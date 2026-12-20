@@ -5,10 +5,11 @@
 `.github/workflows/ci.yml` builds `app-release.apk` and uploads it as the
 artifact `gatget-node-<version>-<sha>` (plus a `.sha256` file).
 
-Without signing secrets, the APK is signed with the CI runner's **debug key**.
-That key changes between runs. Installing a newer test build may therefore
-require uninstalling the previous one first. Configure a release key (below)
-to get seamless updates.
+Without signing secrets, the APK is signed with a **debug key**. CI caches
+that key so consecutive test builds can be installed over each other. GitHub
+evicts caches that are unused for 7 days, though, and a new key then requires
+uninstalling the old build. Configure a release key (below) for reliable
+updates.
 
 ## Release signing
 

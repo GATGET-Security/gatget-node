@@ -22,6 +22,7 @@ TFA, TLS pinning, termproxy.
 |---|---|
 | `flutter analyze` | clean |
 | `flutter test` | all tests pass (core client, models, demo repository, controllers, widget smoke tests) |
+| CI (GitHub Actions) | green: format, l10n drift, analyze, tests, release APK artifact (~61 MB universal APK) |
 | Release APK | built in CI only; the local environment has no Android SDK |
 
 ## Validation debt (must be paid before a public release)
@@ -53,7 +54,7 @@ servers**. This is intentional (BUILD-HEAVY / DEFERRED VALIDATION).
    - `FlutterFragmentActivity` with the AppCompat theme on Android ≤ 8
    - the adaptive icon
    - soft keyboard and extra keys in the terminal
-7. **Release signing** with real secrets. The CI APK currently uses the runner's debug key.
+7. **Release signing** with real secrets. The CI APK currently uses a cached debug key.
 8. **iOS** has not been built yet (no macOS runner). Bundle ID and Face ID string are prepared.
 
 ## Next steps
