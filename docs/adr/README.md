@@ -1,0 +1,16 @@
+# Architecture decision records
+
+Short, append-only records of significant decisions. To change a decision,
+add a new ADR that supersedes the old one. Do not rewrite history.
+
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-greenfield-flutter.md) | Greenfield Flutter app instead of forking an existing client | Accepted |
+| [0002](0002-license.md) | Apache-2.0 for code, trademarks reserved | Accepted (pending owner confirmation) |
+| [0003](0003-state-and-navigation.md) | Riverpod 3 without codegen, go_router with five tabs | Accepted |
+| [0004](0004-dependencies.md) | Dependency policy and current dependencies | Accepted |
+| [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted |
+| [0006](0006-demo-mode.md) | Demo mode as a first-class repository implementation | Accepted |
+| [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted |
+
+Template: Context → Decision → Consequences.

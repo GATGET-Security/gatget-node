@@ -1,0 +1,230 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/proxmox/proxmox.dart';
+import '../data/repository.dart';
+import '../data/servers/server_profile.dart';
+import 'providers.dart';
+
+// -----------------------------------------------------------------------------
+// Cluster-wide data
+// -----------------------------------------------------------------------------
+
+final overviewProvider = FutureProvider.autoDispose<Timestamped<ClusterOverview>>((ref) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref);
+  final data = await repo.overview();
+  return Timestamped(data, DateTime.now());
+});
+
+/// Combined CPU/RAM history of all online nodes (for dashboard sparklines).
+final clusterRrdProvider = FutureProvider.autoDispose<List<RrdPoint>>((ref) async {
+  final repo = ref.watch(repositoryProvider);
+  final nodes = await ref.watch(overviewProvider.selectAsync((o) => o.value.onlineNodes.map((n) => n.name).toList()));
+  autoRefresh(ref, factor: 6);
+  if (nodes.isEmpty) return const [];
+  final series = await Future.wait([
+    for (final n in nodes) repo.nodeRrd(n, RrdTimeframe.hour).catchError((Object _) => <RrdPoint>[]),
+  ]);
+  if (series.length == 1) return series.first;
+  return mergeRrd(series);
+});
+
+/// Merges per-node series by index (same timeframe ⇒ same sample times).
+List<RrdPoint> mergeRrd(List<List<RrdPoint>> series) {
+  final valid = series.where((s) => s.isNotEmpty).toList();
+  if (valid.isEmpty) return const [];
+  final len = valid.map((s) => s.length).reduce((a, b) => a < b ? a : b);
+  return [
+    for (var i = 0; i < len; i++)
+      () {
+        var cpu = 0.0;
+        var memUsed = 0.0;
+        var memTotal = 0.0;
+        for (final s in valid) {
+          final p = s[s.length - len + i];
+          cpu += p.cpu ?? 0;
+          memUsed += p.memUsed ?? 0;
+          memTotal += p.memTotal ?? 0;
+        }
+        return RrdPoint(
+          time: valid.first[valid.first.length - len + i].time,
+          cpu: cpu / valid.length,
+          memUsed: memUsed,
+          memTotal: memTotal,
+        );
+      }(),
+  ];
+}
+
+final recentTasksProvider = FutureProvider.autoDispose<List<ClusterTask>>((ref) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 2);
+  return repo.recentTasks();
+});
+
+final nodeStatusProvider = FutureProvider.autoDispose.family<NodeStatus, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref);
+  return repo.nodeStatus(node);
+});
+
+// -----------------------------------------------------------------------------
+// Guests
+// -----------------------------------------------------------------------------
+
+/// The guest from the latest overview (null if it vanished).
+final guestProvider = Provider.autoDispose.family<AsyncValue<Guest?>, int>((ref, vmid) {
+  return ref.watch(overviewProvider).whenData((o) => o.value.guestById(vmid));
+});
+
+final guestDetailsProvider = FutureProvider.autoDispose.family<GuestDetails, int>((ref, vmid) async {
+  final repo = ref.watch(repositoryProvider);
+  final guest = await ref.watch(overviewProvider.selectAsync((o) => o.value.guestById(vmid)));
+  if (guest == null) {
+    throw ProxmoxApiException('Guest $vmid not found', statusCode: 404);
+  }
+  autoRefresh(ref);
+  return repo.guestDetails(guest);
+});
+
+final guestRrdProvider = FutureProvider.autoDispose.family<List<RrdPoint>, GuestRef>((ref, guest) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 3);
+  return repo.guestRrd(guest, RrdTimeframe.hour);
+});
+
+final guestInterfacesProvider = FutureProvider.autoDispose.family<List<GuestInterface>, GuestRef>((ref, guest) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 6);
+  return repo.guestInterfaces(guest);
+});
+
+final guestTasksProvider = FutureProvider.autoDispose.family<List<ClusterTask>, GuestRef>((ref, guest) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 3);
+  return repo.guestTasks(guest);
+});
+
+final guestBackupsProvider = FutureProvider.autoDispose.family<List<BackupEntry>, GuestRef>((ref, guest) async {
+  final repo = ref.watch(repositoryProvider);
+  return repo.guestBackups(guest);
+});
+
+final taskLogProvider = FutureProvider.autoDispose.family<List<TaskLogLine>, ({String node, String upid})>((
+  ref,
+  task,
+) async {
+  final repo = ref.watch(repositoryProvider);
+  final lines = await repo.taskLog(task.node, task.upid);
+  final status = await repo.taskStatus(task.node, task.upid);
+  if (status.running) {
+    final t = Timer(const Duration(seconds: 2), ref.invalidateSelf);
+    ref.onDispose(t.cancel);
+  }
+  return lines;
+});
+
+// -----------------------------------------------------------------------------
+// Storage
+// -----------------------------------------------------------------------------
+
+final storageOverviewProvider = FutureProvider.autoDispose.family<StorageOverview, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 6);
+  return repo.storageOverview(node);
+});
+
+// -----------------------------------------------------------------------------
+// Favorites (per server, by vmid – stable across migrations)
+// -----------------------------------------------------------------------------
+
+final favoritesProvider = NotifierProvider<FavoritesController, Set<int>>(FavoritesController.new);
+
+class FavoritesController extends Notifier<Set<int>> {
+  static const demoDefaults = {100, 101, 103, 106};
+  String? _serverId;
+
+  @override
+  Set<int> build() {
+    final server = ref.watch(activeServerProvider);
+    _serverId = server?.id;
+    if (server == null) return const {};
+    final raw = ref.read(keyValueStoreProvider).getString('favorites.${server.id}');
+    if (raw == null) return server.isDemo ? demoDefaults : const {};
+    try {
+      return {for (final v in jsonDecode(raw) as List<dynamic>) v as int};
+    } on Object {
+      return const {};
+    }
+  }
+
+  Future<void> toggle(int vmid) async {
+    final id = _serverId;
+    if (id == null) return;
+    final next = {...state};
+    if (!next.remove(vmid)) next.add(vmid);
+    state = next;
+    await ref.read(keyValueStoreProvider).setString('favorites.$id', jsonEncode(next.toList()..sort()));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Actions
+// -----------------------------------------------------------------------------
+
+/// vmid → running action, for inline progress indicators.
+final pendingActionsProvider = NotifierProvider<PendingActionsController, Map<int, String>>(
+  PendingActionsController.new,
+);
+
+class PendingActionsController extends Notifier<Map<int, String>> {
+  @override
+  Map<int, String> build() {
+    ref.watch(activeServerProvider);
+    return const {};
+  }
+
+  void start(int vmid, String action) => state = {...state, vmid: action};
+  void finish(int vmid) => state = {...state}..remove(vmid);
+}
+
+/// Runs a power action as a tracked task. Takes the [ProviderContainer] (not a
+/// WidgetRef) because it outlives the widget that started it.
+Future<TaskStatus> runPowerAction(ProviderContainer container, Guest guest, PowerAction action) =>
+    _runTracked(container, guest, action.name, (repo) => repo.powerAction(guest.ref, action));
+
+Future<TaskStatus> runBackup(ProviderContainer container, Guest guest, String storage) =>
+    _runTracked(container, guest, 'backup', (repo) => repo.createBackup(guest.ref, storage: storage));
+
+Future<TaskStatus> _runTracked(
+  ProviderContainer container,
+  Guest guest,
+  String label,
+  Future<String> Function(ProxmoxRepository repo) start,
+) async {
+  final repo = container.read(repositoryProvider);
+  final pending = container.read(pendingActionsProvider.notifier);
+  pending.start(guest.vmid, label);
+  try {
+    final upid = await start(repo);
+    return await waitForTask(repo, guest.node, upid);
+  } finally {
+    pending.finish(guest.vmid);
+    container
+      ..invalidate(overviewProvider)
+      ..invalidate(guestDetailsProvider(guest.vmid))
+      ..invalidate(guestTasksProvider(guest.ref))
+      ..invalidate(guestBackupsProvider(guest.ref))
+      ..invalidate(recentTasksProvider);
+  }
+}
+
+/// Whether [profile] may open a text console for [guest] (LXC, or nodes).
+bool supportsTextConsole(Guest guest) => guest.type == GuestType.lxc && guest.isRunning;
+
+extension ServerProfileX on ServerProfile {
+  String get displayName => name.isNotEmpty ? name : endpoint.display;
+}

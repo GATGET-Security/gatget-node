@@ -1,0 +1,148 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/dashboard/dashboard_page.dart';
+import '../features/dashboard/tasks_page.dart';
+import '../features/instances/instance_detail_page.dart';
+import '../features/instances/instance_sections.dart';
+import '../features/instances/instances_page.dart';
+import '../features/onboarding/welcome_page.dart';
+import '../features/servers/add_server_page.dart';
+import '../features/servers/certificates_page.dart';
+import '../features/servers/servers_page.dart';
+import '../features/settings/settings_page.dart';
+import '../features/storage/storage_page.dart';
+import '../features/terminal/terminal_page.dart';
+import 'providers.dart';
+import 'shell.dart';
+
+abstract final class Routes {
+  static const welcome = '/welcome';
+  static const addServer = '/add-server';
+  static const dashboard = '/dashboard';
+  static const tasks = '/dashboard/tasks';
+  static const instances = '/instances';
+  static String instance(int vmid) => '/instances/$vmid';
+  static const terminal = '/terminal';
+  static const storage = '/storage';
+  static const settings = '/settings';
+  static const servers = '/settings/servers';
+  static const certificates = '/settings/certificates';
+  static String editServer(String id) => '/settings/servers/$id';
+}
+
+final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+/// Bridges Riverpod → go_router refresh without rebuilding the router.
+class _ServersListenable extends ChangeNotifier {
+  _ServersListenable(Ref ref) {
+    ref.listen(serversProvider.select((s) => s.profiles.isEmpty), (_, _) => notifyListeners());
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _ServersListenable(ref);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: Routes.dashboard,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final hasServers = ref.read(serversProvider).profiles.isNotEmpty;
+      final loc = state.matchedLocation;
+      final onboarding = loc == Routes.welcome || loc == Routes.addServer;
+      if (!hasServers && !onboarding) return Routes.welcome;
+      if (hasServers && loc == Routes.welcome) return Routes.dashboard;
+      return null;
+    },
+    routes: [
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomePage()),
+      GoRoute(path: Routes.addServer, parentNavigatorKey: _rootKey, builder: (_, _) => const AddServerPage()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.dashboard,
+                builder: (_, _) => const DashboardPage(),
+                routes: [GoRoute(path: 'tasks', builder: (_, _) => const TasksPage())],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.instances,
+                builder: (_, state) => InstancesPage(initialFilter: state.uri.queryParameters['filter']),
+                routes: [
+                  GoRoute(
+                    path: ':vmid',
+                    builder: (_, state) => InstanceDetailPage(vmid: _vmid(state)),
+                    routes: [
+                      GoRoute(
+                        path: 'hardware',
+                        builder: (_, s) => HardwarePage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'network',
+                        builder: (_, s) => NetworkPage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'backups',
+                        builder: (_, s) => BackupsPage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'log',
+                        builder: (_, s) => GuestTasksPage(vmid: _vmid(s)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.terminal,
+                builder: (_, state) => TerminalPage(target: state.uri.queryParameters['target']),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.storage, builder: (_, _) => const StoragePage())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.settings,
+                builder: (_, _) => const SettingsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'servers',
+                    builder: (_, _) => const ServersPage(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => AddServerPage(editId: s.pathParameters['id']),
+                      ),
+                    ],
+                  ),
+                  GoRoute(path: 'certificates', builder: (_, _) => const CertificatesPage()),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+int _vmid(GoRouterState s) => int.tryParse(s.pathParameters['vmid'] ?? '') ?? 0;

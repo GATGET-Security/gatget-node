@@ -1,0 +1,44 @@
+name: gatget_node
+description: "GATGET Node – a free, open-source mobile client for Proxmox VE."
+publish_to: 'none'
+homepage: https://github.com/GATGET-Security/gatget-node
+repository: https://github.com/GATGET-Security/gatget-node
+
+# version: <semver>+<build number>. The build number is the Android
+# versionCode / iOS CFBundleVersion and must grow with every release.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+# Keep this list short. Every dependency is attack surface and maintenance
+# load. See docs/adr/0004-dependencies.md before adding one.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+  crypto: ^3.0.6
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  go_router: ^18.2.1
+  http: ^1.7.0
+  intl: ^0.20.2
+  local_auth: ^3.0.4
+  lucide_icons_flutter: ^4.0.5
+  package_info_plus: ^10.2.2
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  xterm: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

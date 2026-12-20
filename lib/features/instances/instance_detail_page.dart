@@ -1,0 +1,346 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/data_providers.dart';
+import '../../app/providers.dart';
+import '../../app/router.dart';
+import '../../core/proxmox/proxmox.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/labels.dart';
+import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/metrics.dart';
+import '../../ui/widgets/status.dart';
+import '../session/session_gate.dart';
+import 'power_actions.dart';
+
+class InstanceDetailPage extends ConsumerWidget {
+  const InstanceDetailPage({super.key, required this.vmid});
+
+  final int vmid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connected = ref.watch(sessionProvider) is SessionConnected;
+    final guest = connected ? ref.watch(guestProvider(vmid)).value : null;
+    final isFav = ref.watch(favoritesProvider).contains(vmid);
+    final l = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(guest?.name ?? 'ID $vmid'),
+        actions: [
+          IconButton(
+            tooltip: isFav ? l.removeFavorite : l.addFavorite,
+            icon: Icon(isFav ? Icons.star_rounded : LucideIcons.star, color: isFav ? context.colors.warning : null),
+            onPressed: () => ref.read(favoritesProvider.notifier).toggle(vmid),
+          ),
+          if (guest != null)
+            IconButton(
+              tooltip: l.actions,
+              icon: const Icon(Icons.more_vert_rounded),
+              onPressed: () => showGuestActions(context, ref, guest),
+            ),
+        ],
+      ),
+      body: SessionGate(child: _DetailBody(vmid: vmid)),
+    );
+  }
+}
+
+class _DetailBody extends ConsumerWidget {
+  const _DetailBody({required this.vmid});
+  final int vmid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guestAsync = ref.watch(guestProvider(vmid));
+    return AsyncView(
+      value: guestAsync,
+      onRetry: () => ref.invalidate(overviewProvider),
+      builder: (context, guest, banner) {
+        if (guest == null) {
+          return EmptyHint(icon: LucideIcons.searchX, text: context.l10n.instanceNotFound(vmid));
+        }
+        final details = ref.watch(guestDetailsProvider(vmid));
+        final g = details.value?.guest ?? guest;
+        return PageList(
+          onRefresh: () async {
+            ref
+              ..invalidate(guestInterfacesProvider(g.ref))
+              ..invalidate(guestRrdProvider(g.ref));
+            await refreshProvider(ref, guestDetailsProvider(vmid).future);
+          },
+          children: [
+            ?banner,
+            if (details.hasError && details.value == null) StaleBanner(error: details.error!),
+            _Header(guest: g),
+            const SizedBox(height: 14),
+            _ActionRow(guest: g),
+            const SizedBox(height: 14),
+            _ResourcesCard(guest: g, details: details.value),
+            const SizedBox(height: 14),
+            _SectionsCard(guest: g),
+            if (g.tags.isNotEmpty || (details.value?.description?.isNotEmpty ?? false)) ...[
+              const SizedBox(height: 14),
+              _NotesCard(guest: g, description: details.value?.description),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Header extends ConsumerWidget {
+  const _Header({required this.guest});
+  final Guest guest;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final g = guest;
+    final pending = ref.watch(pendingActionsProvider)[g.vmid];
+    final ifaces = g.isRunning ? ref.watch(guestInterfacesProvider(g.ref)).value : null;
+    final ip = ifaces == null ? null : primaryAddress(ifaces);
+    final tone = switch (g.state) {
+      GuestState.running => PillTone.success,
+      GuestState.paused => PillTone.warning,
+      GuestState.stopped => PillTone.neutral,
+      GuestState.unknown => PillTone.danger,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (pending != null)
+              Pill(label: context.pendingLabel(pending), tone: PillTone.info)
+            else if (g.template)
+              Pill(label: l.template, tone: PillTone.info)
+            else
+              Pill(label: guestStateLabel(context, g.state), tone: tone, dot: true),
+            if (g.lock != null) ...[
+              const SizedBox(width: 8),
+              Pill(label: l.locked(g.lock!), tone: PillTone.warning, icon: LucideIcons.lock),
+            ],
+            const Spacer(),
+            Text(
+              '${context.guestCode(g)} · ${g.node}',
+              style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+            ),
+          ],
+        ),
+        if (ip != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: ip));
+                context.showSnack(l.copiedValue(ip));
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    const Icon(LucideIcons.monitor, size: 20),
+                    const SizedBox(width: 10),
+                    Text('IP ', style: context.text.titleMedium),
+                    Text(ip, style: context.text.titleMedium),
+                    const SizedBox(width: 8),
+                    Icon(LucideIcons.copy, size: 18, color: context.colors.textMuted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ActionRow extends ConsumerWidget {
+  const _ActionRow({required this.guest});
+  final Guest guest;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final g = guest;
+    final busy = ref.watch(pendingActionsProvider).containsKey(g.vmid);
+    final repo = ref.watch(repositoryProvider);
+
+    final PowerAction? primary = g.template
+        ? null
+        : switch (g.state) {
+            GuestState.running => PowerAction.reboot,
+            GuestState.stopped => PowerAction.start,
+            GuestState.paused => PowerAction.resume,
+            GuestState.unknown => null,
+          };
+
+    VoidCallback? console;
+    if (supportsTextConsole(g)) {
+      console = () => context.go('${Routes.terminal}?target=guest:${g.vmid}');
+    } else if (g.type == GuestType.qemu && g.isRunning) {
+      final uri = repo.webUiUri(guest: g.ref);
+      console = uri == null
+          ? () => context.showSnack(l.vmConsoleDemo)
+          : () => unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: ActionTile(icon: LucideIcons.squareTerminal, label: l.console, onTap: console),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ActionTile(
+            icon: primary == null ? LucideIcons.power : powerActionIcon(primary),
+            label: primary == null ? l.actionStart : context.powerActionLabel(primary),
+            busy: busy,
+            color: primary == PowerAction.start ? context.colors.success : null,
+            onTap: primary == null ? null : () => confirmAndRunPowerAction(context, ref, g, primary),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ActionTile(
+            icon: LucideIcons.ellipsis,
+            label: l.actions,
+            onTap: () => showGuestActions(context, ref, g),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResourcesCard extends ConsumerWidget {
+  const _ResourcesCard({required this.guest, required this.details});
+  final Guest guest;
+  final GuestDetails? details;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final g = guest;
+    final rrd = ref.watch(guestRrdProvider(g.ref)).value ?? const <RrdPoint>[];
+    final cores = details?.totalCores ?? g.cpus;
+    final diskKnown = g.maxdisk > 0 && g.disk > 0;
+    return SectionCard(
+      title: l.resources,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ResourceBar(
+            icon: LucideIcons.cpu,
+            label: l.cpu,
+            value: '${f.percent(g.cpu)} (${l.coresCount(cores)})',
+            fraction: g.cpu,
+          ),
+          ResourceBar(
+            icon: LucideIcons.memoryStick,
+            label: l.ram,
+            value: f.bytesOf(g.mem, g.maxmem),
+            fraction: g.memFraction,
+          ),
+          ResourceBar(
+            icon: LucideIcons.hardDrive,
+            label: l.disk,
+            value: diskKnown ? f.bytesOf(g.disk, g.maxdisk) : l.allocated(f.bytes(g.maxdisk)),
+            fraction: diskKnown ? g.diskFraction : 0,
+          ),
+          if (g.isRunning && rrd.length > 2) ...[
+            const SizedBox(height: 10),
+            _HistoryRow(label: l.cpuLastHour, values: [for (final p in rrd) p.cpu ?? 0]),
+            _HistoryRow(label: l.ramLastHour, values: [for (final p in rrd) p.memFraction ?? 0]),
+          ],
+          if (g.isRunning && g.uptime > Duration.zero) ...[
+            const SizedBox(height: 8),
+            Text(
+              l.uptimeLabel(context.uptime(g.uptime)),
+              style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.label, required this.values});
+  final String label;
+  final List<double> values;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 36,
+          width: double.infinity,
+          child: Sparkline(values: values, color: context.theme.colorScheme.primary),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SectionsCard extends StatelessWidget {
+  const _SectionsCard({required this.guest});
+  final Guest guest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final base = Routes.instance(guest.vmid);
+    return ListCard(
+      children: [
+        NavRow(icon: LucideIcons.cpu, title: l.hardware, onTap: () => context.go('$base/hardware')),
+        NavRow(icon: LucideIcons.network, title: l.network, onTap: () => context.go('$base/network')),
+        NavRow(icon: LucideIcons.archive, title: l.backups, onTap: () => context.go('$base/backups')),
+        NavRow(icon: LucideIcons.fileText, title: l.taskLog, onTap: () => context.go('$base/log')),
+      ],
+    );
+  }
+}
+
+class _NotesCard extends StatelessWidget {
+  const _NotesCard({required this.guest, this.description});
+  final Guest guest;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) => SectionCard(
+    title: context.l10n.notes,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (guest.tags.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [for (final t in guest.tags) Pill(label: t, tone: PillTone.info, icon: LucideIcons.tag)],
+          ),
+        if (description != null && description!.isNotEmpty) ...[
+          if (guest.tags.isNotEmpty) const SizedBox(height: 10),
+          SelectableText(description!.trim(), style: context.text.bodyMedium),
+        ],
+      ],
+    ),
+  );
+}

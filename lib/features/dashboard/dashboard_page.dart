@@ -1,0 +1,412 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/data_providers.dart';
+import '../../app/providers.dart';
+import '../../app/router.dart';
+import '../../core/proxmox/proxmox.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/labels.dart';
+import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/guest_icon.dart';
+import '../../ui/widgets/metrics.dart';
+import '../../ui/widgets/status.dart';
+import '../servers/server_switcher.dart';
+import '../session/session_gate.dart';
+
+class DashboardPage extends ConsumerWidget {
+  const DashboardPage({super.key});
+
+  static void refresh(WidgetRef ref) {
+    ref
+      ..invalidate(overviewProvider)
+      ..invalidate(clusterRrdProvider)
+      ..invalidate(recentTasksProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connected = ref.watch(sessionProvider) is SessionConnected;
+    final updatedAt = connected ? ref.watch(overviewProvider).value?.at : null;
+    final l = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('GATGET Node'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: l.more,
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (v) => switch (v) {
+              'tasks' => context.go(Routes.tasks),
+              'servers' => context.go(Routes.servers),
+              _ => null,
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'tasks', child: Text(l.tasksTitle)),
+              PopupMenuItem(value: 'servers', child: Text(l.manageServers)),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Row(
+              children: [
+                Expanded(child: ServerSwitcher(updatedAt: updatedAt)),
+                const SizedBox(width: 10),
+                SizedBox(
+                  height: 56,
+                  width: 56,
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: IconButton(
+                      tooltip: l.refresh,
+                      icon: const Icon(LucideIcons.refreshCw),
+                      onPressed: connected ? () => refresh(ref) : () => ref.read(sessionProvider.notifier).reconnect(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Expanded(child: SessionGate(child: _DashboardContent())),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardContent extends ConsumerWidget {
+  const _DashboardContent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final overview = ref.watch(overviewProvider);
+    return AsyncView(
+      value: overview,
+      onRetry: () => DashboardPage.refresh(ref),
+      builder: (context, ts, banner) {
+        final o = ts.value;
+        return PageList(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          onRefresh: () async {
+            DashboardPage.refresh(ref);
+            await refreshProvider(ref, overviewProvider.future);
+          },
+          children: [
+            ?banner,
+            _LoadCard(overview: o),
+            _InstanceCounters(overview: o),
+            if (o.isCluster) _NodesSection(overview: o),
+            _FavoritesSection(overview: o),
+            const _ActivitySection(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LoadCard extends ConsumerWidget {
+  const _LoadCard({required this.overview});
+  final ClusterOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final rrd = ref.watch(clusterRrdProvider).value ?? const <RrdPoint>[];
+    final cpuHistory = [
+      for (final p in rrd)
+        if (p.cpu != null) p.cpu!,
+    ];
+    final memHistory = [
+      for (final p in rrd)
+        if (p.memFraction != null) p.memFraction!,
+    ];
+    final storage = overview.guestStorage;
+    final node = overview.nodes.length == 1 ? overview.nodes.first : null;
+    return SectionCard(
+      title: l.load,
+      child: Column(
+        children: [
+          MetricRow(
+            icon: LucideIcons.cpu,
+            label: l.cpu,
+            value: f.percent(overview.cpuFraction),
+            fraction: overview.cpuFraction,
+            history: cpuHistory,
+          ),
+          MetricRow(
+            icon: LucideIcons.memoryStick,
+            label: l.ram,
+            value: f.percent(overview.memFraction),
+            semanticValue: f.bytesOf(overview.memUsed, overview.memTotal),
+            fraction: overview.memFraction,
+            history: memHistory,
+          ),
+          MetricRow(
+            icon: LucideIcons.database,
+            label: l.storage,
+            value: f.percent(overview.storageFraction),
+            semanticValue: f.bytesOf(storage.used, storage.total),
+            fraction: overview.storageFraction,
+            history: const [],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            [
+              l.coresCount(overview.cpuCores),
+              f.bytes(overview.memTotal),
+              if (node != null && node.uptime > Duration.zero) l.uptimeLabel(context.uptime(node.uptime)),
+            ].join(' · '),
+            style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InstanceCounters extends StatelessWidget {
+  const _InstanceCounters({required this.overview});
+  final ClusterOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    Widget tile(IconData icon, Color color, String text, String filter) => Expanded(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go('${Routes.instances}?filter=$filter'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(width: 12),
+                Flexible(child: Text(text, style: context.text.titleMedium?.copyWith(fontSize: 18))),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(l.instances),
+        Row(
+          children: [
+            tile(Icons.play_arrow_rounded, c.success, l.runningCount(overview.runningCount), 'running'),
+            const SizedBox(width: 10),
+            tile(Icons.stop_rounded, c.textMuted, l.stoppedCount(overview.stoppedCount), 'stopped'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NodesSection extends StatelessWidget {
+  const _NodesSection({required this.overview});
+  final ClusterOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(overview.clusterName == null ? l.nodes : '${l.nodes} · ${overview.clusterName}'),
+        ListCard(
+          children: [
+            for (final n in overview.nodes)
+              NavRow(
+                icon: LucideIcons.server,
+                title: n.name,
+                subtitle: n.online
+                    ? '${l.cpu} ${f.percent(n.cpu)} · ${l.ram} ${f.percent(n.memFraction)}'
+                    : l.nodeOffline,
+                trailing: StatusDot(color: n.online ? context.colors.success : context.colors.danger),
+                showChevron: false,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FavoritesSection extends ConsumerWidget {
+  const _FavoritesSection({required this.overview});
+  final ClusterOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final favorites = ref.watch(favoritesProvider);
+    final pending = ref.watch(pendingActionsProvider);
+    final guests = overview.guests.where((g) => favorites.contains(g.vmid)).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(l.favorites),
+        if (guests.isEmpty)
+          Card(
+            child: EmptyHint(
+              icon: LucideIcons.star,
+              text: l.favoritesEmpty,
+              action: TextButton(onPressed: () => context.go(Routes.instances), child: Text(l.showInstances)),
+            ),
+          )
+        else
+          ListCard(
+            children: [
+              for (final g in guests)
+                NavRow(
+                  leading: GuestIcon(g),
+                  title: g.name,
+                  subtitle: context.guestCode(g),
+                  trailing: GuestStateLabel(
+                    g.state,
+                    busyLabel: pending[g.vmid] == null ? null : context.pendingLabel(pending[g.vmid]!),
+                  ),
+                  onTap: () => context.go(Routes.instance(g.vmid)),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _ActivitySection extends ConsumerWidget {
+  const _ActivitySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final tasks = ref.watch(recentTasksProvider);
+    final overview = ref.watch(overviewProvider).value?.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(
+          l.recentActivity,
+          trailing: TextButton(onPressed: () => context.go(Routes.tasks), child: Text(l.showAll)),
+        ),
+        switch (tasks) {
+          AsyncValue(:final value?) when value.isEmpty => Card(
+            child: EmptyHint(icon: LucideIcons.listChecks, text: l.noTasks),
+          ),
+          AsyncValue(:final value?) => ListCard(
+            children: [
+              for (final t in value.take(3)) TaskRow(task: t, guestName: overview?.guestById(t.vmid ?? -1)?.name),
+            ],
+          ),
+          AsyncValue(:final error?) => Card(child: ErrorPanel(error: error)),
+          _ => const Card(
+            child: SizedBox(height: 64, child: Center(child: CircularProgressIndicator())),
+          ),
+        },
+      ],
+    );
+  }
+}
+
+/// One task in activity lists. Tapping opens its log.
+class TaskRow extends StatelessWidget {
+  const TaskRow({super.key, required this.task, this.guestName});
+
+  final ClusterTask task;
+  final String? guestName;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = context.taskTitle(task.type);
+    final target = guestName ?? (task.id?.isNotEmpty ?? false ? task.id : null);
+    final outcome = task.outcome;
+    return NavRow(
+      leading: OutcomeIcon(outcome),
+      title: target == null ? title : '$title · $target',
+      subtitle: outcome == TaskOutcome.failed && task.status != null ? task.status : context.outcomeLabel(outcome),
+      value: context.when(task.startTime),
+      showChevron: false,
+      onTap: () => unawaited(showTaskLog(context, task, title: target == null ? title : '$title · $target')),
+    );
+  }
+}
+
+Future<void> showTaskLog(BuildContext context, ClusterTask task, {required String title}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _TaskLogSheet(task: task, title: title),
+);
+
+class _TaskLogSheet extends ConsumerWidget {
+  const _TaskLogSheet({required this.task, required this.title});
+  final ClusterTask task;
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final log = ref.watch(taskLogProvider((node: task.node, upid: task.upid)));
+    final c = context.colors;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      maxChildSize: 0.95,
+      builder: (context, controller) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+            child: Text(title, style: context.text.titleLarge),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Text(
+              '${task.node} · ${context.fmt.dateTime(task.startTime)} · ${task.user ?? ''}',
+              style: context.text.bodySmall?.copyWith(color: c.textMuted),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              decoration: BoxDecoration(color: c.terminalBackground, borderRadius: BorderRadius.circular(12)),
+              child: AsyncView(
+                value: log,
+                builder: (context, lines, _) => ListView.builder(
+                  controller: controller,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: lines.length,
+                  itemBuilder: (_, i) => SelectableText(
+                    lines[i].text,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12.5,
+                      height: 1.4,
+                      color: lines[i].text.contains('ERROR') ? c.danger : c.terminalForeground,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

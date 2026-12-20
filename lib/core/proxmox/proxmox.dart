@@ -1,0 +1,16 @@
+/// Pure-Dart Proxmox VE API client. No Flutter imports allowed below this
+/// directory (enforced by review, see AGENTS.md) so it can become a package.
+library;
+
+export 'credentials.dart';
+export 'endpoint.dart';
+export 'errors.dart';
+export 'json.dart' show JsonMap;
+export 'models/guest.dart';
+export 'models/node.dart';
+export 'models/resources.dart';
+export 'models/storage.dart';
+export 'models/tasks.dart';
+export 'proxmox_client.dart';
+export 'termproxy.dart';
+export 'tls.dart';

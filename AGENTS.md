@@ -1,0 +1,104 @@
+# AGENTS.md
+
+Instructions for AI coding agents and human contributors. This is the
+**canonical** agent guide; tool-specific files (`CLAUDE.md`, …) only point
+here. Keep this file short and stable. Living state belongs in
+[`docs/context/STATUS.md`](docs/context/STATUS.md).
+
+## Project
+
+GATGET Node is a free, open-source Proxmox VE client for Android, with iOS to
+follow. It is built with Flutter and talks **directly** to the Proxmox REST API.
+
+The priorities below are ordered. When two of them conflict, the earlier one
+wins.
+
+1. **Security and stability.** Never weaken TLS, never leak secrets.
+2. **First-class usability.** Every flow works one-handed on a phone.
+3. **Privacy.** No cloud, accounts, telemetry, analytics, ads or trackers. Never add an SDK that phones home.
+4. **German and English** at the same quality.
+
+## Repository map
+
+```
+lib/
+  core/proxmox/   Pure Dart Proxmox API client, models, TLS pinning (NO Flutter imports)
+  data/           Repository seam: live (API) + demo implementations, stores, profiles, settings
+  app/            Riverpod providers, session state machine, router, app shell
+  features/       Screens, one folder per feature (dashboard, instances, terminal, storage, settings, servers, …)
+  ui/             Design system: theme, formatting, labels, shared widgets
+  l10n/           ARB files (app_en.arb is the template) + generated code
+test/             Unit + widget tests (demo data and mocked HTTP only)
+tool/             Screenshot renderer, icon generator
+docs/             Architecture, ADRs, research, design notes, living status
+```
+
+## Commands
+
+```bash
+flutter pub get
+flutter gen-l10n                      # after editing lib/l10n/*.arb (generated files are committed)
+dart format lib test tool             # page width 120 (analysis_options.yaml)
+flutter analyze
+flutter test
+flutter build apk --release           # needs the Android SDK (CI builds it)
+flutter test tool/screenshots/screenshots_test.dart --update-goldens   # renders tool/screenshots/out/
+python3 tool/icons/generate_icons.py  # regenerates launcher icons
+```
+
+CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
+analyze, test, and a release APK artifact.
+
+## Hard rules
+
+- `lib/core/**` must not import Flutter. It stays extractable as a package.
+- Screens never call `ProxmoxClient` directly. They go through `ProxmoxRepository` (live or demo).
+- **Secrets** (token secrets, passwords) live only in `SecretStore` (Keystore/Keychain):
+  - never in shared preferences or logs
+  - never in exception messages
+  - never in tests or fixtures
+- **TLS:** no accept-all certificate callbacks.
+  - A self-signed certificate is accepted only when its SHA-256 fingerprint matches the pin the user explicitly approved for that host.
+  - HTTP (cleartext) is rejected.
+- **Tests and CI** use only the demo repository and mocked HTTP clients.
+  - Never use real homelab hosts, tokens or passwords in tests, CI, fixtures or docs.
+  - Use `*.invalid` / `example` hosts.
+- **Strings:** every user-facing string goes in `app_en.arb` **and** `app_de.arb`.
+  - German uses the informal "du".
+  - Sizes use IEC units (GiB), as in the Proxmox UI.
+- Do not copy code from AGPL/GPL projects (including the official Proxmox app).
+  - Protocol knowledge is fine.
+  - Code is not. See ADR 0001/0002.
+- New dependencies need a reason in `docs/adr/0004-dependencies.md`.
+  - Licenses must be permissive.
+  - The package must have no network side effects.
+
+## Working mode: BUILD-HEAVY / DEFERRED VALIDATION
+
+- **Build breadth first.** Implement complete vertical slices instead of polishing one screen.
+- **Run cheap checks continuously:** `flutter analyze`, unit and widget tests, the demo-mode smoke test.
+- **Defer expensive validation**, but record it.
+  - Expensive validation means a real PVE server, real devices, biometrics, release signing and store builds.
+  - Everything that was not validated goes in the *Validation debt* list in `docs/context/STATUS.md`.
+  - Pay the debt before a release.
+- Prefer a working demo path over mocks in UI tests. The demo repository is the fixture.
+
+## Context lifecycle
+
+| Artifact | Purpose | Update when |
+|---|---|---|
+| `AGENTS.md` | Stable rules and commands | Rules change (rarely) |
+| `docs/context/STATUS.md` | Current state, next steps, validation debt | End of every work session |
+| `docs/adr/NNNN-*.md` | Decisions with reasons (append-only) | A significant decision is made or superseded |
+| `docs/architecture.md` | How the system fits together | Structure changes |
+| `CHANGELOG.md` | User-visible changes | Every user-visible change |
+
+Keep `STATUS.md` under about 150 lines. Move finished items to `CHANGELOG.md`.
+Never edit an accepted ADR's decision. Write a new ADR that supersedes it.
+
+## Conventions
+
+- State: Riverpod 3 without code generation (`Notifier`, `FutureProvider.autoDispose.family`).
+- Navigation: go_router with `StatefulShellRoute` for the five tabs.
+- Icons: Lucide (`lucide_icons_flutter`). Material icons only where Lucide has no equivalent.
+- Commits: imperative subject (≤ 72 chars), body explains *why*.

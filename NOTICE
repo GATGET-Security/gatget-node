@@ -1,0 +1,11 @@
+GATGET Node for Proxmox VE
+Copyright 2026 The GATGET Node Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The names "GATGET" and "GATGET Node" and the GATGET Node logo are trademarks
+and are not licensed under the Apache License (see TRADEMARKS.md).
+
+Proxmox is a registered trademark of Proxmox Server Solutions GmbH.
+Third-party packages and their licenses are listed in the app under
+Settings → Open-source licenses.

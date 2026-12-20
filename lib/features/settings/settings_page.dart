@@ -1,0 +1,280 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/data_providers.dart';
+import '../../app/providers.dart';
+import '../../app/router.dart';
+import '../../data/settings/app_settings.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/choice_sheet.dart';
+import '../lock/app_lock.dart';
+
+const projectUrl = 'https://github.com/GATGET-Security/gatget-node';
+
+final packageInfoProvider = FutureProvider<PackageInfo>((_) => PackageInfo.fromPlatform());
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final servers = ref.watch(serversProvider);
+    final active = servers.active;
+    final ctrl = ref.read(settingsProvider.notifier);
+
+    String languageLabel(String? code) => switch (code) {
+      'de' => 'Deutsch',
+      'en' => 'English',
+      _ => l.languageSystem,
+    };
+    String refreshLabel(int s) => s <= 0 ? l.refreshOff : l.secondsShort(s);
+    String lockLabel(int s) => switch (s) {
+      0 => l.lockImmediately,
+      < 60 => l.secondsShort(s),
+      _ => l.minutesLong(s ~/ 60),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.navSettings)),
+      body: PageList(
+        children: [
+          SectionHeading(l.settingsServers),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.server,
+                title: l.manageServers,
+                subtitle: active == null ? null : l.activeServer(active.displayName),
+                value: '${servers.profiles.length}',
+                onTap: () => context.go(Routes.servers),
+              ),
+              NavRow(
+                icon: LucideIcons.shieldCheck,
+                title: l.certificatesTitle,
+                subtitle: l.certificatesSubtitle,
+                onTap: () => context.go(Routes.certificates),
+              ),
+              if (!servers.hasDemo)
+                NavRow(
+                  icon: LucideIcons.flaskConical,
+                  title: l.addDemoServer,
+                  subtitle: l.addDemoServerHint,
+                  onTap: () async {
+                    await ref.read(serversProvider.notifier).addDemo();
+                    if (context.mounted) context.go(Routes.dashboard);
+                  },
+                ),
+            ],
+          ),
+          SectionHeading(l.settingsAppearance),
+          ListCard(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(LucideIcons.sunMoon, size: 22),
+                        const SizedBox(width: 14),
+                        Text(l.themeTitle, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AppThemeMode>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(value: AppThemeMode.system, label: Text(l.themeSystem)),
+                          ButtonSegment(value: AppThemeMode.light, label: Text(l.themeLight)),
+                          ButtonSegment(value: AppThemeMode.dark, label: Text(l.themeDark)),
+                        ],
+                        selected: {settings.themeMode},
+                        onSelectionChanged: (s) => ctrl.update((x) => x.copyWith(themeMode: s.first)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              NavRow(
+                icon: LucideIcons.languages,
+                title: l.languageTitle,
+                value: languageLabel(settings.languageCode),
+                onTap: () async {
+                  final picked = await showChoiceSheet<String>(
+                    context,
+                    title: l.languageTitle,
+                    selected: settings.languageCode ?? '',
+                    options: [('', l.languageSystem), ('de', 'Deutsch'), ('en', 'English')],
+                  );
+                  if (picked == null) return;
+                  await ctrl.update(
+                    (x) => picked.isEmpty ? x.copyWith(clearLanguage: true) : x.copyWith(languageCode: picked),
+                  );
+                },
+              ),
+            ],
+          ),
+          SectionHeading(l.settingsData),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.refreshCw,
+                title: l.refreshTitle,
+                subtitle: l.refreshHint,
+                value: refreshLabel(settings.refreshSeconds),
+                onTap: () async {
+                  final picked = await showChoiceSheet<int>(
+                    context,
+                    title: l.refreshTitle,
+                    selected: settings.refreshSeconds,
+                    options: [for (final s in AppSettings.refreshChoices) (s, refreshLabel(s))],
+                  );
+                  if (picked != null) await ctrl.update((x) => x.copyWith(refreshSeconds: picked));
+                },
+              ),
+            ],
+          ),
+          SectionHeading(l.settingsSecurity),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.fingerprint,
+                title: l.appLockTitle,
+                subtitle: l.appLockHint,
+                showChevron: false,
+                trailing: Switch(value: settings.appLock, onChanged: (on) => _toggleLock(context, ref, on)),
+                onTap: () => _toggleLock(context, ref, !settings.appLock),
+              ),
+              if (settings.appLock)
+                NavRow(
+                  icon: LucideIcons.timer,
+                  title: l.lockAfterTitle,
+                  value: lockLabel(settings.lockAfterSeconds),
+                  onTap: () async {
+                    final picked = await showChoiceSheet<int>(
+                      context,
+                      title: l.lockAfterTitle,
+                      selected: settings.lockAfterSeconds,
+                      options: [for (final s in AppSettings.lockChoices) (s, lockLabel(s))],
+                    );
+                    if (picked != null) await ctrl.update((x) => x.copyWith(lockAfterSeconds: picked));
+                  },
+                ),
+            ],
+          ),
+          SectionHeading(l.settingsAbout),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.info,
+                title: 'GATGET Node',
+                subtitle: l.aboutTagline,
+                value: ref.watch(packageInfoProvider).value?.version,
+                showChevron: false,
+              ),
+              NavRow(
+                icon: LucideIcons.eyeOff,
+                title: l.privacyTitle,
+                subtitle: l.privacySubtitle,
+                onTap: () => _showPrivacy(context),
+              ),
+              NavRow(
+                icon: LucideIcons.codeXml,
+                title: l.sourceCode,
+                subtitle: l.sourceCodeHint,
+                trailing: const Icon(LucideIcons.externalLink, size: 18),
+                showChevron: false,
+                onTap: () => unawaited(launchUrl(Uri.parse(projectUrl), mode: LaunchMode.externalApplication)),
+              ),
+              NavRow(
+                icon: LucideIcons.scale,
+                title: l.licenses,
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'GATGET Node',
+                  applicationVersion: ref.read(packageInfoProvider).value?.version,
+                  applicationLegalese: l.legalese,
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: Text(
+              l.trademarkNote,
+              textAlign: TextAlign.center,
+              style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _toggleLock(BuildContext context, WidgetRef ref, bool on) async {
+    final l = context.l10n;
+    final ctrl = ref.read(settingsProvider.notifier);
+    if (!on) {
+      // Disabling also requires proof of presence.
+      final ok = await ref.read(deviceAuthenticatorProvider).authenticate(l.lockReasonDisable);
+      if (ok) await ctrl.update((x) => x.copyWith(appLock: false));
+      return;
+    }
+    final auth = ref.read(deviceAuthenticatorProvider);
+    if (!await auth.isSupported()) {
+      if (context.mounted) context.showSnack(l.appLockUnsupported, error: true);
+      return;
+    }
+    final ok = await auth.authenticate(l.lockReasonEnable);
+    if (ok) await ctrl.update((x) => x.copyWith(appLock: true));
+  }
+
+  void _showPrivacy(BuildContext context) {
+    final l = context.l10n;
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (context) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.privacyTitle, style: context.text.titleLarge),
+                const SizedBox(height: 12),
+                for (final point in [l.privacyPoint1, l.privacyPoint2, l.privacyPoint3, l.privacyPoint4])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, right: 12),
+                          child: Icon(LucideIcons.circleCheck, size: 18, color: context.colors.success),
+                        ),
+                        Expanded(child: Text(point, style: context.text.bodyMedium)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

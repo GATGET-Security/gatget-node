@@ -1,0 +1,306 @@
+import '../json.dart';
+
+/// `/nodes/{node}/storage` entry.
+final class NodeStorage {
+  const NodeStorage({
+    required this.storage,
+    required this.type,
+    required this.content,
+    this.total = 0,
+    this.used = 0,
+    this.available = 0,
+    this.active = true,
+    this.enabled = true,
+    this.shared = false,
+  });
+
+  factory NodeStorage.fromJson(JsonMap j) => NodeStorage(
+    storage: asString(j['storage']) ?? '',
+    type: asString(j['type']) ?? '',
+    content: (asString(j['content']) ?? '').split(',').where((c) => c.isNotEmpty).toList(growable: false),
+    total: asInt(j['total']) ?? 0,
+    used: asInt(j['used']) ?? 0,
+    available: asInt(j['avail']) ?? 0,
+    active: asBool(j['active'], fallback: true),
+    enabled: asBool(j['enabled'], fallback: true),
+    shared: asBool(j['shared']),
+  );
+
+  final String storage;
+
+  /// Plugin type: `dir`, `zfspool`, `lvmthin`, `nfs`, `cifs`, `pbs`, …
+  final String type;
+  final List<String> content;
+  final int total;
+  final int used;
+  final int available;
+  final bool active;
+  final bool enabled;
+  final bool shared;
+
+  bool get holdsBackups => content.contains('backup');
+  double get fraction => total > 0 ? (used / total).clamp(0, 1) : 0;
+}
+
+enum DiskKind { nvme, ssd, hdd, unknown }
+
+enum HealthLevel { good, warning, critical, unknown }
+
+/// `/nodes/{node}/disks/list` entry.
+final class PhysicalDisk {
+  const PhysicalDisk({
+    required this.devPath,
+    this.model,
+    this.serial,
+    this.size = 0,
+    this.kind = DiskKind.unknown,
+    this.health,
+    this.wearout,
+    this.usedBy,
+    this.temperature,
+  });
+
+  factory PhysicalDisk.fromJson(JsonMap j) {
+    final dev = asString(j['devpath']) ?? '';
+    final type = asString(j['type'])?.toLowerCase();
+    final kind = dev.contains('nvme') || type == 'nvme'
+        ? DiskKind.nvme
+        : switch (type) {
+            'ssd' => DiskKind.ssd,
+            'hdd' => DiskKind.hdd,
+            _ => DiskKind.unknown,
+          };
+    return PhysicalDisk(
+      devPath: dev,
+      model: asString(j['model']),
+      serial: asString(j['serial']),
+      size: asInt(j['size']) ?? 0,
+      kind: kind,
+      health: asString(j['health']),
+      wearout: asInt(j['wearout']),
+      usedBy: asString(j['used']),
+    );
+  }
+
+  final String devPath;
+  final String? model;
+  final String? serial;
+  final int size;
+  final DiskKind kind;
+
+  /// SMART health as reported: `PASSED`, `OK`, `FAILED`, `UNKNOWN`.
+  final String? health;
+
+  /// Percentage of rated life *used* (0 = new) – Proxmox semantics.
+  final int? wearout;
+  final String? usedBy;
+
+  /// °C from SMART data, if it could be read.
+  final double? temperature;
+
+  PhysicalDisk withTemperature(double? t) => PhysicalDisk(
+    devPath: devPath,
+    model: model,
+    serial: serial,
+    size: size,
+    kind: kind,
+    health: health,
+    wearout: wearout,
+    usedBy: usedBy,
+    temperature: t,
+  );
+
+  HealthLevel get healthLevel {
+    final h = health?.toUpperCase();
+    if (h == 'FAILED') return HealthLevel.critical;
+    final w = wearout;
+    if (w != null && w >= 90) return HealthLevel.critical;
+    if (w != null && w >= 70) return HealthLevel.warning;
+    if (temperature != null && temperature! >= 70) return HealthLevel.warning;
+    if (h == 'PASSED' || h == 'OK') return HealthLevel.good;
+    return HealthLevel.unknown;
+  }
+}
+
+/// Extracts the drive temperature from `/nodes/{node}/disks/smart` output.
+///
+/// NVMe/`text` reports contain a line like `Temperature: 36 Celsius`; ATA
+/// reports carry attribute 194 (`Temperature_Celsius`) or 190.
+double? parseSmartTemperature(JsonMap smart) {
+  for (final a in asMapList(smart['attributes'])) {
+    final id = asInt(a['id']);
+    final name = asString(a['name'])?.toLowerCase() ?? '';
+    if (id == 194 || id == 190 || name.contains('temperature')) {
+      final raw = asString(a['raw']) ?? '';
+      final m = RegExp(r'^\s*(\d+(?:\.\d+)?)').firstMatch(raw);
+      if (m != null) return double.parse(m.group(1)!);
+    }
+  }
+  final text = asString(smart['text']);
+  if (text != null) {
+    final m = RegExp(
+      r'^Temperature:\s+(\d+(?:\.\d+)?)\s*Celsius',
+      multiLine: true,
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (m != null) return double.parse(m.group(1)!);
+  }
+  return null;
+}
+
+/// `/nodes/{node}/disks/zfs` entry.
+final class ZfsPool {
+  const ZfsPool({
+    required this.name,
+    required this.size,
+    required this.alloc,
+    required this.free,
+    required this.health,
+    this.fragmentation,
+    this.dedup,
+  });
+
+  factory ZfsPool.fromJson(JsonMap j) => ZfsPool(
+    name: asString(j['name']) ?? '',
+    size: asInt(j['size']) ?? 0,
+    alloc: asInt(j['alloc']) ?? 0,
+    free: asInt(j['free']) ?? 0,
+    health: asString(j['health']) ?? 'UNKNOWN',
+    fragmentation: asInt(j['frag']),
+    dedup: asDouble(j['dedup']),
+  );
+
+  final String name;
+  final int size;
+  final int alloc;
+  final int free;
+
+  /// `ONLINE`, `DEGRADED`, `FAULTED`, …
+  final String health;
+  final int? fragmentation;
+  final double? dedup;
+
+  double get fraction => size > 0 ? (alloc / size).clamp(0, 1) : 0;
+
+  HealthLevel get healthLevel => switch (health.toUpperCase()) {
+    'ONLINE' => HealthLevel.good,
+    'DEGRADED' => HealthLevel.warning,
+    'FAULTED' || 'UNAVAIL' || 'REMOVED' || 'OFFLINE' => HealthLevel.critical,
+    _ => HealthLevel.unknown,
+  };
+}
+
+/// `/nodes/{node}/storage/{storage}/content?content=backup` entry.
+final class BackupEntry {
+  const BackupEntry({
+    required this.volid,
+    required this.storage,
+    required this.created,
+    this.vmid,
+    this.size = 0,
+    this.format,
+    this.notes,
+    this.protected = false,
+    this.verified,
+  });
+
+  factory BackupEntry.fromJson(String storage, JsonMap j) {
+    final verification = asMap(j['verification']);
+    final state = asString(verification['state']);
+    return BackupEntry(
+      volid: asString(j['volid']) ?? '',
+      storage: storage,
+      created: asEpoch(j['ctime']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      vmid: asInt(j['vmid']),
+      size: asInt(j['size']) ?? 0,
+      format: asString(j['format']),
+      notes: asString(j['notes']),
+      protected: asBool(j['protected']),
+      verified: state == null ? null : state == 'ok',
+    );
+  }
+
+  final String volid;
+  final String storage;
+  final DateTime created;
+  final int? vmid;
+  final int size;
+  final String? format;
+  final String? notes;
+  final bool protected;
+  final bool? verified;
+}
+
+/// `/cluster/backup` job.
+final class BackupJob {
+  const BackupJob({
+    required this.id,
+    this.schedule,
+    this.storage,
+    this.enabled = true,
+    this.all = false,
+    this.vmids = const [],
+    this.nextRun,
+    this.mode,
+    this.comment,
+  });
+
+  factory BackupJob.fromJson(JsonMap j) => BackupJob(
+    id: asString(j['id']) ?? '',
+    schedule: asString(j['schedule']),
+    storage: asString(j['storage']),
+    enabled: asBool(j['enabled'], fallback: true),
+    all: asBool(j['all']),
+    vmids: (asString(j['vmid']) ?? '')
+        .split(',')
+        .map((s) => int.tryParse(s.trim()))
+        .whereType<int>()
+        .toList(growable: false),
+    nextRun: asEpoch(j['next-run']),
+    mode: asString(j['mode']),
+    comment: asString(j['comment']),
+  );
+
+  final String id;
+  final String? schedule;
+  final String? storage;
+  final bool enabled;
+  final bool all;
+  final List<int> vmids;
+  final DateTime? nextRun;
+  final String? mode;
+  final String? comment;
+
+  bool covers(int vmid) => all || vmids.contains(vmid);
+}
+
+/// Everything the storage tab shows for one node.
+final class StorageOverview {
+  const StorageOverview({
+    required this.node,
+    this.storages = const [],
+    this.zfsPools = const [],
+    this.disks = const [],
+    this.backups = const [],
+    this.backupJobs = const [],
+  });
+
+  final String node;
+  final List<NodeStorage> storages;
+  final List<ZfsPool> zfsPools;
+  final List<PhysicalDisk> disks;
+  final List<BackupEntry> backups;
+  final List<BackupJob> backupJobs;
+
+  /// Most recent backup per guest, newest first.
+  List<BackupEntry> get latestPerGuest {
+    final byVmid = <int, BackupEntry>{};
+    for (final b in backups) {
+      final id = b.vmid;
+      if (id == null) continue;
+      final cur = byVmid[id];
+      if (cur == null || b.created.isAfter(cur.created)) byVmid[id] = b;
+    }
+    return byVmid.values.toList()..sort((a, b) => b.created.compareTo(a.created));
+  }
+}

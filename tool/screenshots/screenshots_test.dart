@@ -1,0 +1,91 @@
+// Renders store/README screenshots of the demo mode with real fonts.
+//
+//   flutter test tool/screenshots/screenshots_test.dart --update-goldens
+//
+// Output: tool/screenshots/out/*.png (git-ignored). Not part of CI.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:xterm/xterm.dart';
+
+import '../../test/helpers/test_app.dart';
+
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final p in paths) {
+    final bytes = File(p).readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
+
+String _flutterRoot() {
+  final env = Platform.environment['FLUTTER_ROOT'];
+  if (env != null) return env;
+  return File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.parent.path;
+}
+
+String _pubCache() => Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    final fonts = '${_flutterRoot()}/bin/cache/artifacts/material_fonts';
+    await _loadFont('Roboto', [
+      for (final w in ['Regular', 'Medium', 'Bold', 'Light']) '$fonts/Roboto-$w.ttf',
+    ]);
+    await _loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
+    final lucide = Directory('${_pubCache()}/hosted/pub.dev')
+        .listSync()
+        .whereType<Directory>()
+        .lastWhere((d) => d.path.contains('lucide_icons_flutter-'));
+    await _loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
+  });
+
+  for (final dark in [true, false]) {
+    final mode = dark ? 'dark' : 'light';
+    testWidgets('screens $mode', (tester) async {
+      final container = await pumpApp(tester, prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'});
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      await shot('01_welcome');
+      await container.read(serversProvider.notifier).addDemo();
+      await shot('02_dashboard');
+
+      await tester.tap(find.text('Instanzen').last);
+      await shot('03_instances');
+
+      await tester.tap(find.text('Fileserver'));
+      await shot('04_detail');
+
+      await tester.tap(find.text('Terminal').last);
+      await settle(tester);
+      await tester.tap(find.text('Shell auf pve'));
+      await settle(tester);
+      container.read(terminalSessionsProvider).active!.terminal
+        ..textInput('pct list')
+        ..keyInput(TerminalKey.enter);
+      await shot('05_terminal');
+
+      await tester.tap(find.text('Speicher').last);
+      await shot('06_storage');
+
+      await tester.tap(find.text('Einstellungen').last);
+      await shot('07_settings');
+
+      await unmountApp(tester);
+    });
+  }
+}
