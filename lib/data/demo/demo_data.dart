@@ -332,6 +332,79 @@ abstract final class DemoData {
     ),
   ];
 
+  static const interfaces = <NodeInterface>[
+    NodeInterface(
+      iface: 'vmbr0',
+      type: 'bridge',
+      active: true,
+      autostart: true,
+      method: 'static',
+      cidr: '192.168.178.2/24',
+      gateway: '192.168.178.1',
+      cidr6: 'fd00::2/64',
+      bridgePorts: ['eno1'],
+      comments: 'LAN',
+    ),
+    NodeInterface(
+      iface: 'vmbr1',
+      type: 'bridge',
+      active: true,
+      autostart: true,
+      method: 'manual',
+      bridgePorts: ['enp2s0'],
+      vlanAware: true,
+      comments: 'Lab',
+    ),
+    NodeInterface(
+      iface: 'vmbr1.30',
+      type: 'vlan',
+      active: true,
+      autostart: true,
+      method: 'static',
+      cidr: '10.30.0.2/24',
+      vlanId: 30,
+      vlanRawDevice: 'vmbr1',
+      comments: 'IoT VLAN',
+    ),
+    NodeInterface(iface: 'eno1', type: 'eth', active: true, method: 'manual'),
+    NodeInterface(iface: 'enp2s0', type: 'eth', active: true, method: 'manual', mtu: 9000),
+  ];
+
+  static const aptUpdates = <AptUpdate>[
+    AptUpdate(
+      package: 'pve-manager',
+      title: 'Proxmox Virtual Environment Management Tools',
+      oldVersion: '9.1.2',
+      version: '9.1.3',
+      priority: 'important',
+      origin: 'Proxmox',
+    ),
+    AptUpdate(
+      package: 'proxmox-kernel-6.14',
+      title: 'Latest Proxmox Kernel Image',
+      oldVersion: '6.14.11-4',
+      version: '6.14.11-5',
+      priority: 'optional',
+      origin: 'Proxmox',
+    ),
+    AptUpdate(
+      package: 'zfsutils-linux',
+      title: 'command-line tools to manage OpenZFS filesystems',
+      oldVersion: '2.3.4-pve1',
+      version: '2.3.5-pve1',
+      priority: 'optional',
+      origin: 'Proxmox',
+    ),
+    AptUpdate(
+      package: 'openssl',
+      title: 'Secure Sockets Layer toolkit - cryptographic utility',
+      oldVersion: '3.5.1-1',
+      version: '3.5.1-1+deb13u1',
+      priority: 'optional',
+      origin: 'Debian',
+    ),
+  ];
+
   static const bridges = <NetworkBridge>[
     NetworkBridge(iface: 'vmbr0', cidr: '192.168.178.2/24', comments: 'LAN'),
     NetworkBridge(iface: 'vmbr1', comments: 'Lab', vlanAware: true),

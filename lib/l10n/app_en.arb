@@ -965,6 +965,45 @@
   "historyYear": "Year",
   "hostname": "Hostname",
   "hostnameHint": "e.g. web-01",
+  "ifaceBond": "Bond",
+  "ifaceBridge": "Bridge",
+  "ifaceBridgeVlanAware": "Bridge, VLAN-aware",
+  "ifaceGateway": "gateway {address}",
+  "@ifaceGateway": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "ifaceInactive": "Inactive",
+  "ifaceOn": "on {device}",
+  "@ifaceOn": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "ifacePending": "Pending",
+  "ifacePort": "Network port",
+  "ifacePorts": "ports {ports}",
+  "@ifacePorts": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "ifaceThisApp": "This app",
+  "ifaceVlan": "VLAN {id}",
+  "@ifaceVlan": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "inactive": "Inactive",
   "includeRam": "Include RAM",
   "includeRamHint": "Saves the running state; takes longer and needs space for the RAM",
@@ -996,6 +1035,14 @@
     }
   },
   "invalidNumber": "Invalid number",
+  "ioWait": "IO wait {value}",
+  "@ioWait": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "ipAddressCidr": "Address/prefix",
   "ipNone": "no {family}",
   "@ipNone": {
@@ -1034,6 +1081,14 @@
   "linkedCloneHint": "Shares the template disks; fast and small, but the template must stay.",
   "linkedCloneOnlyTemplates": "Linked clones are only possible from templates.",
   "load": "Load",
+  "loadAverage": "Load {values}",
+  "@loadAverage": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
   "loadFailed": "Could not load data from the server.",
   "lockAfterTitle": "Lock after",
   "lockFailed": "Not unlocked. Please try again.",
@@ -1157,9 +1212,103 @@
   "noTasks": "No recent tasks",
   "noTemplates": "No container templates on this node yet.",
   "node": "Node",
+  "nodeActions": "Actions",
+  "nodeConnectionLost": "This app loses its connection until the node is back.",
+  "nodeCpuModel": "Processor",
+  "nodeDisks": "Disks and ZFS",
+  "nodeFailedTasks": "{count, plural, =1{1 failed task in 7 days} other{{count} failed tasks in 7 days}}",
+  "@nodeFailedTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nodeKernel": "Kernel",
+  "nodeNeedsPowerOn": "The node does not start again on its own (only via power button, Wake-on-LAN or IPMI).",
+  "nodeNetwork": "Network interfaces",
+  "nodeNetworkReadOnly": "Read-only. Changes to the network – especially the interface this app connects through – can cut the connection to the server; make them in the Proxmox web interface with console access at hand.",
+  "nodeNoDiskData": "No disk data reported.",
+  "nodeNoInterfaces": "No interfaces reported.",
+  "nodeNoUpdates": "No updates available.",
   "nodeOffline": "Offline",
+  "nodePveVersion": "Proxmox VE",
+  "nodeReboot": "Reboot node",
+  "nodeRebootBody": "Proxmox shuts down the running instances (as configured), restarts the host and starts instances marked “start at boot”. Type the node name to confirm.",
+  "nodeRebootHint": "Restarts the host and every running instance on it.",
+  "nodeRebootRequested": "Reboot of {node} requested",
+  "@nodeRebootRequested": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "nodeRebootTitle": "Reboot {node}?",
+  "@nodeRebootTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "nodeRootFs": "Root disk",
+  "nodeRunningGuests": "{count, plural, =0{No running instances} =1{1 running instance is shut down} other{{count} running instances are shut down}}",
+  "@nodeRunningGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nodeSectionUnavailable": "Not available right now.",
+  "nodeShell": "Node shell",
+  "nodeShutdown": "Shut down node",
+  "nodeShutdownBody": "Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.",
+  "nodeShutdownHint": "Powers the host off. Someone has to switch it on again.",
+  "nodeShutdownRequested": "Shutdown of {node} requested",
+  "@nodeShutdownRequested": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "nodeShutdownTitle": "Shut down {node}?",
+  "@nodeShutdownTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "nodeSockets": "{count} sockets",
+  "@nodeSockets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nodeSystem": "System",
+  "nodeTasks": "Tasks on this node",
+  "nodeUpdates": "System updates",
+  "nodeUpdatesCount": "{count, plural, =1{1 update available} other{{count} updates available}}",
+  "@nodeUpdatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nodeUpdatesReadOnly": "From the node’s last package list refresh. Installing updates is left to the web interface or the shell.",
   "nodes": "Nodes",
   "notes": "Notes",
+  "notesEdit": "Edit notes",
+  "notesEmpty": "No notes yet.",
+  "notesHint": "What runs here, how to reach it, what to watch out for …",
+  "notesSaved": "Notes saved",
+  "online": "Online",
   "openInBrowser": "Open in browser",
   "openInBrowserHint": "Proxmox web interface",
   "openInBrowserVmHint": "Graphical console (noVNC) in the Proxmox web interface",
@@ -1205,6 +1354,7 @@
   "pendingStart": "Starting …",
   "pendingStop": "Stopping …",
   "pendingSuspend": "Pausing …",
+  "period24Hours": "24 hours",
   "period30Days": "30 days",
   "period7Days": "7 days",
   "permissionUnknownNote": "Your permissions could not be checked. Proxmox decides when the action runs.",
@@ -1738,6 +1888,7 @@
   "taskOk": "Completed successfully",
   "taskReboot": "Reboot",
   "taskRestore": "Restore",
+  "taskResult": "Result",
   "taskResume": "Resume",
   "taskRollback": "Snapshot rollback",
   "taskRunning": "Running…",
@@ -1772,6 +1923,7 @@
     }
   },
   "taskSuspend": "Pause",
+  "taskType": "Type",
   "taskUnknown": "{title}: result unknown, check the task log",
   "@taskUnknown": {
     "placeholders": {
@@ -1788,6 +1940,7 @@
       }
     }
   },
+  "tasksHistoryNote": "Shows the tasks Proxmox keeps in its recent task list (and, with a node filter, that node’s task history).",
   "tasksTitle": "Tasks",
   "template": "Template",
   "templatesTab": "Container templates",
@@ -1948,6 +2101,14 @@
   "updatesCheckVersion": "Newer build (versionCode)",
   "updatesChecking": "Checking…",
   "updatesChecksTitle": "Checks before installing",
+  "updatesCount": "{count, plural, =1{1 update} other{{count} updates}}",
+  "@updatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "updatesDownload": "Download and verify ({size})",
   "@updatesDownload": {
     "placeholders": {
@@ -1985,6 +2146,7 @@
   "updatesUpToDate": "GATGET Node is up to date.",
   "updatesVerified": "All checks passed.",
   "updatesVerifying": "Verifying…",
+  "uptime": "Uptime",
   "uptimeLabel": "Uptime {uptime}",
   "@uptimeLabel": {
     "placeholders": {

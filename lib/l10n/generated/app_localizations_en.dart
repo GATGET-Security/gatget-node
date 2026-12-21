@@ -1324,6 +1324,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostnameHint => 'e.g. web-01';
 
   @override
+  String get ifaceBond => 'Bond';
+
+  @override
+  String get ifaceBridge => 'Bridge';
+
+  @override
+  String get ifaceBridgeVlanAware => 'Bridge, VLAN-aware';
+
+  @override
+  String ifaceGateway(String address) {
+    return 'gateway $address';
+  }
+
+  @override
+  String get ifaceInactive => 'Inactive';
+
+  @override
+  String ifaceOn(String device) {
+    return 'on $device';
+  }
+
+  @override
+  String get ifacePending => 'Pending';
+
+  @override
+  String get ifacePort => 'Network port';
+
+  @override
+  String ifacePorts(String ports) {
+    return 'ports $ports';
+  }
+
+  @override
+  String get ifaceThisApp => 'This app';
+
+  @override
+  String ifaceVlan(String id) {
+    return 'VLAN $id';
+  }
+
+  @override
   String get inactive => 'Inactive';
 
   @override
@@ -1358,6 +1399,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidNumber => 'Invalid number';
+
+  @override
+  String ioWait(String value) {
+    return 'IO wait $value';
+  }
 
   @override
   String get ipAddressCidr => 'Address/prefix';
@@ -1435,6 +1481,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get load => 'Load';
+
+  @override
+  String loadAverage(String values) {
+    return 'Load $values';
+  }
 
   @override
   String get loadFailed => 'Could not load data from the server.';
@@ -1647,13 +1698,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String get node => 'Node';
 
   @override
+  String get nodeActions => 'Actions';
+
+  @override
+  String get nodeConnectionLost => 'This app loses its connection until the node is back.';
+
+  @override
+  String get nodeCpuModel => 'Processor';
+
+  @override
+  String get nodeDisks => 'Disks and ZFS';
+
+  @override
+  String nodeFailedTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed tasks in 7 days',
+      one: '1 failed task in 7 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeKernel => 'Kernel';
+
+  @override
+  String get nodeNeedsPowerOn =>
+      'The node does not start again on its own (only via power button, Wake-on-LAN or IPMI).';
+
+  @override
+  String get nodeNetwork => 'Network interfaces';
+
+  @override
+  String get nodeNetworkReadOnly =>
+      'Read-only. Changes to the network – especially the interface this app connects through – can cut the connection to the server; make them in the Proxmox web interface with console access at hand.';
+
+  @override
+  String get nodeNoDiskData => 'No disk data reported.';
+
+  @override
+  String get nodeNoInterfaces => 'No interfaces reported.';
+
+  @override
+  String get nodeNoUpdates => 'No updates available.';
+
+  @override
   String get nodeOffline => 'Offline';
+
+  @override
+  String get nodePveVersion => 'Proxmox VE';
+
+  @override
+  String get nodeReboot => 'Reboot node';
+
+  @override
+  String get nodeRebootBody =>
+      'Proxmox shuts down the running instances (as configured), restarts the host and starts instances marked “start at boot”. Type the node name to confirm.';
+
+  @override
+  String get nodeRebootHint => 'Restarts the host and every running instance on it.';
+
+  @override
+  String nodeRebootRequested(String node) {
+    return 'Reboot of $node requested';
+  }
+
+  @override
+  String nodeRebootTitle(String node) {
+    return 'Reboot $node?';
+  }
+
+  @override
+  String get nodeRootFs => 'Root disk';
+
+  @override
+  String nodeRunningGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count running instances are shut down',
+      one: '1 running instance is shut down',
+      zero: 'No running instances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeSectionUnavailable => 'Not available right now.';
+
+  @override
+  String get nodeShell => 'Node shell';
+
+  @override
+  String get nodeShutdown => 'Shut down node';
+
+  @override
+  String get nodeShutdownBody =>
+      'Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.';
+
+  @override
+  String get nodeShutdownHint => 'Powers the host off. Someone has to switch it on again.';
+
+  @override
+  String nodeShutdownRequested(String node) {
+    return 'Shutdown of $node requested';
+  }
+
+  @override
+  String nodeShutdownTitle(String node) {
+    return 'Shut down $node?';
+  }
+
+  @override
+  String nodeSockets(int count) {
+    return '$count sockets';
+  }
+
+  @override
+  String get nodeSystem => 'System';
+
+  @override
+  String get nodeTasks => 'Tasks on this node';
+
+  @override
+  String get nodeUpdates => 'System updates';
+
+  @override
+  String nodeUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeUpdatesReadOnly =>
+      'From the node’s last package list refresh. Installing updates is left to the web interface or the shell.';
 
   @override
   String get nodes => 'Nodes';
 
   @override
   String get notes => 'Notes';
+
+  @override
+  String get notesEdit => 'Edit notes';
+
+  @override
+  String get notesEmpty => 'No notes yet.';
+
+  @override
+  String get notesHint => 'What runs here, how to reach it, what to watch out for …';
+
+  @override
+  String get notesSaved => 'Notes saved';
+
+  @override
+  String get online => 'Online';
 
   @override
   String get openInBrowser => 'Open in browser';
@@ -1751,6 +1956,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingSuspend => 'Pausing …';
+
+  @override
+  String get period24Hours => '24 hours';
 
   @override
   String get period30Days => '30 days';
@@ -2598,6 +2806,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskRestore => 'Restore';
 
   @override
+  String get taskResult => 'Result';
+
+  @override
   String get taskResume => 'Resume';
 
   @override
@@ -2643,6 +2854,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskSuspend => 'Pause';
 
   @override
+  String get taskType => 'Type';
+
+  @override
   String taskUnknown(String title) {
     return '$title: result unknown, check the task log';
   }
@@ -2651,6 +2865,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String taskWarnings(String status) {
     return 'Completed with warnings: $status';
   }
+
+  @override
+  String get tasksHistoryNote =>
+      'Shows the tasks Proxmox keeps in its recent task list (and, with a node filter, that node’s task history).';
 
   @override
   String get tasksTitle => 'Tasks';
@@ -2929,6 +3147,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatesChecksTitle => 'Checks before installing';
 
   @override
+  String updatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count updates', one: '1 update');
+    return '$_temp0';
+  }
+
+  @override
   String updatesDownload(String size) {
     return 'Download and verify ($size)';
   }
@@ -3004,6 +3228,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatesVerifying => 'Verifying…';
+
+  @override
+  String get uptime => 'Uptime';
 
   @override
   String uptimeLabel(String uptime) {

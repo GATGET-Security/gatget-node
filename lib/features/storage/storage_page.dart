@@ -118,12 +118,12 @@ class _NodeStorage extends ConsumerWidget {
         onRefresh: () => refreshProvider(ref, storageOverviewProvider(node).future),
         children: [
           ?banner,
-          for (final pool in s.zfsPools) ...[_PoolCard(pool: pool), const SizedBox(height: 14)],
+          for (final pool in s.zfsPools) ...[ZfsPoolCard(pool: pool), const SizedBox(height: 14)],
           if (s.disks.isNotEmpty) ...[
             ListCard(
               title: l.physicalDisks,
               icon: LucideIcons.hardDrive,
-              children: [for (final d in s.disks) _DiskRow(disk: d)],
+              children: [for (final d in s.disks) DiskRow(disk: d)],
             ),
             const SizedBox(height: 14),
           ],
@@ -143,8 +143,8 @@ class _NodeStorage extends ConsumerWidget {
   }
 }
 
-class _PoolCard extends StatelessWidget {
-  const _PoolCard({required this.pool});
+class ZfsPoolCard extends StatelessWidget {
+  const ZfsPoolCard({super.key, required this.pool});
   final ZfsPool pool;
 
   @override
@@ -179,8 +179,8 @@ class _PoolCard extends StatelessWidget {
   }
 }
 
-class _DiskRow extends StatelessWidget {
-  const _DiskRow({required this.disk});
+class DiskRow extends StatelessWidget {
+  const DiskRow({super.key, required this.disk});
   final PhysicalDisk disk;
 
   @override

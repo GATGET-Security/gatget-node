@@ -164,3 +164,132 @@ final class RrdPoint {
     return (u / t).clamp(0, 1).toDouble();
   }
 }
+
+/// `/nodes/{node}/network` entry: a configured interface (read-only view).
+final class NodeInterface {
+  const NodeInterface({
+    required this.iface,
+    required this.type,
+    this.active = false,
+    this.autostart = false,
+    this.method,
+    this.cidr,
+    this.gateway,
+    this.cidr6,
+    this.gateway6,
+    this.bridgePorts = const [],
+    this.bondSlaves = const [],
+    this.bondMode,
+    this.vlanId,
+    this.vlanRawDevice,
+    this.vlanAware = false,
+    this.mtu,
+    this.comments,
+    this.pendingChanges = false,
+  });
+
+  factory NodeInterface.fromJson(JsonMap j) {
+    final address = asString(j['address']);
+    final netmask = asString(j['netmask']);
+    List<String> words(Object? v) =>
+        (asString(v) ?? '').split(RegExp(r'[\s,]+')).where((s) => s.isNotEmpty).toList(growable: false);
+    return NodeInterface(
+      iface: asString(j['iface']) ?? '',
+      type: asString(j['type']) ?? 'unknown',
+      active: asBool(j['active']),
+      autostart: asBool(j['autostart']),
+      method: asString(j['method']),
+      cidr:
+          asString(j['cidr']) ??
+          (address == null
+              ? null
+              : netmask == null
+              ? address
+              : '$address/$netmask'),
+      gateway: asString(j['gateway']),
+      cidr6: asString(j['cidr6']) ?? asString(j['address6']),
+      gateway6: asString(j['gateway6']),
+      bridgePorts: words(j['bridge_ports']),
+      bondSlaves: words(j['slaves']),
+      bondMode: asString(j['bond_mode']),
+      vlanId: asInt(j['vlan-id']),
+      vlanRawDevice: asString(j['vlan-raw-device']),
+      vlanAware: asBool(j['bridge_vlan_aware']),
+      mtu: asInt(j['mtu']),
+      comments: asString(j['comments'])?.trim(),
+      // Changes written but not applied yet (`/etc/network/interfaces.new`).
+      pendingChanges: j['pending'] is Map && (j['pending'] as Map).isNotEmpty,
+    );
+  }
+
+  final String iface;
+
+  /// `bridge`, `bond`, `eth`, `vlan`, `alias`, `OVSBridge`, …
+  final String type;
+  final bool active;
+  final bool autostart;
+
+  /// `static`, `manual`, `dhcp`.
+  final String? method;
+  final String? cidr;
+  final String? gateway;
+  final String? cidr6;
+  final String? gateway6;
+  final List<String> bridgePorts;
+  final List<String> bondSlaves;
+  final String? bondMode;
+  final int? vlanId;
+  final String? vlanRawDevice;
+  final bool vlanAware;
+  final int? mtu;
+  final String? comments;
+  final bool pendingChanges;
+
+  bool get isBridge => type == 'bridge' || type == 'OVSBridge';
+  bool get isVlan => type == 'vlan' || vlanId != null || RegExp(r'\.\d+$').hasMatch(iface);
+
+  /// Address without prefix length, for matching the app's own connection.
+  String? get ipv4 => cidr?.split('/').first;
+  String? get ipv6 => cidr6?.split('/').first;
+
+  /// Sort order: bridges, bonds, VLANs, physical ports, everything else.
+  int get rank => isBridge
+      ? 0
+      : type == 'bond' || type == 'OVSBond'
+      ? 1
+      : isVlan
+      ? 2
+      : type == 'eth'
+      ? 3
+      : 4;
+}
+
+/// `/nodes/{node}/apt/update` entry: an available package update (read
+/// from the node's last package index refresh; nothing is installed).
+final class AptUpdate {
+  const AptUpdate({required this.package, this.title, this.oldVersion, this.version, this.priority, this.origin});
+
+  factory AptUpdate.fromJson(JsonMap j) => AptUpdate(
+    package: asString(j['Package']) ?? '',
+    title: asString(j['Title']),
+    oldVersion: asString(j['OldVersion']),
+    version: asString(j['Version']),
+    priority: asString(j['Priority']),
+    origin: asString(j['Origin']),
+  );
+
+  final String package;
+  final String? title;
+  final String? oldVersion;
+  final String? version;
+  final String? priority;
+  final String? origin;
+}
+
+/// `POST /nodes/{node}/status` commands.
+enum NodePowerAction {
+  reboot,
+  shutdown;
+
+  String get apiName => name;
+}

@@ -17,7 +17,9 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
+import '../manage/manage_providers.dart';
 import '../session/session_gate.dart';
+import '../tasks/task_runner.dart';
 import 'power_actions.dart';
 
 class InstanceDetailPage extends ConsumerWidget {
@@ -86,10 +88,8 @@ class _DetailBody extends ConsumerWidget {
             _ResourcesCard(guest: g, details: details.value),
             const SizedBox(height: 14),
             _SectionsCard(guest: g),
-            if (g.tags.isNotEmpty || (details.value?.description?.isNotEmpty ?? false)) ...[
-              const SizedBox(height: 14),
-              _NotesCard(guest: g, description: details.value?.description),
-            ],
+            const SizedBox(height: 14),
+            _NotesCard(guest: g, description: details.value?.description),
           ],
         );
       },
@@ -338,28 +338,151 @@ class _SectionsCard extends StatelessWidget {
   }
 }
 
-class _NotesCard extends StatelessWidget {
+/// Tags and the guest's notes (`description`). Notes can be edited; the
+/// config digest read when the editor opens is sent back, so a change made
+/// meanwhile elsewhere is refused instead of overwritten.
+class _NotesCard extends ConsumerWidget {
   const _NotesCard({required this.guest, this.description});
   final Guest guest;
   final String? description;
 
   @override
-  Widget build(BuildContext context) => SectionCard(
-    title: context.l10n.notes,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (guest.tags.isNotEmpty)
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final t in guest.tags) Pill(label: t, tone: PillTone.info, icon: LucideIcons.tag)],
-          ),
-        if (description != null && description!.isNotEmpty) ...[
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final canEdit = hasPrivileges(ref, '/vms/${guest.vmid}', [Privilege.vmConfigOptions]);
+    final text = description?.trim() ?? '';
+    return SectionCard(
+      title: l.notes,
+      trailing: IconButton(
+        tooltip: l.notesEdit,
+        icon: const Icon(LucideIcons.pencil, size: 20),
+        onPressed: canEdit && !guest.template ? () => unawaited(editGuestNotes(context, ref, guest)) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (guest.tags.isNotEmpty)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [for (final t in guest.tags) Pill(label: t, tone: PillTone.info, icon: LucideIcons.tag)],
+            ),
           if (guest.tags.isNotEmpty) const SizedBox(height: 10),
-          SelectableText(description!.trim(), style: context.text.bodyMedium),
+          if (text.isNotEmpty)
+            SelectableText(text, style: context.text.bodyMedium)
+          else
+            Text(l.notesEmpty, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
         ],
-      ],
-    ),
+      ),
+    );
+  }
+}
+
+Future<void> editGuestNotes(BuildContext context, WidgetRef ref, Guest guest) async {
+  final l = context.l10n;
+  final serverId = activeServerId(ref);
+  final EditableConfig config;
+  try {
+    // Fresh read: the digest belongs to exactly the text being edited.
+    config = await ref.read(repositoryProvider).editableConfig(guest.ref);
+  } on Object catch (e) {
+    if (context.mounted) await showErrorDetails(context, e, title: l.notesEdit);
+    return;
+  }
+  if (!context.mounted) return;
+  final original = asText(config.raw['description']);
+  final edited = await showModalBottomSheet<String>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (_) => _NotesSheet(initial: original, title: guest.name),
   );
+  if (edited == null || edited == original || !context.mounted) return;
+  final trimmed = edited.trimRight();
+  await runTask(
+    context,
+    ref,
+    title: l.notesEdit,
+    node: guest.node,
+    vmid: guest.vmid,
+    serverId: serverId,
+    actionKey: 'notes|${guest.vmid}',
+    start: (repo) async {
+      await repo.updateConfig(
+        guest.ref,
+        trimmed.isEmpty ? const {} : {'description': trimmed},
+        delete: trimmed.isEmpty ? const ['description'] : const [],
+        digest: config.digest,
+      );
+      return null;
+    },
+    successMessage: l.notesSaved,
+    onFinished: (c) => invalidateGuest(c, guest),
+  );
+}
+
+/// `description` as text (Proxmox returns it URL-decoded already).
+String asText(Object? v) => v == null ? '' : '$v';
+
+class _NotesSheet extends StatefulWidget {
+  const _NotesSheet({required this.initial, required this.title});
+  final String initial;
+  final String title;
+
+  @override
+  State<_NotesSheet> createState() => _NotesSheetState();
+}
+
+class _NotesSheetState extends State<_NotesSheet> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${l.notes} · ${widget.title}', style: context.text.titleLarge),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _controller,
+                minLines: 5,
+                maxLines: 12,
+                maxLength: 8000,
+                keyboardType: TextInputType.multiline,
+                decoration: InputDecoration(hintText: l.notesHint, border: const OutlineInputBorder()),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pop(_controller.text),
+                      child: Text(l.save),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -578,6 +578,31 @@ final class ProxmoxClient {
       ..sort((a, b) => a.fileName.toLowerCase().compareTo(b.fileName.toLowerCase()));
   }
 
+  /// All configured interfaces of [node] (bridges, bonds, VLANs, ports).
+  Future<List<NodeInterface>> nodeNetwork(String node) async {
+    final data = await get('${_node(node)}/network');
+    return [for (final j in asMapList(data)) NodeInterface.fromJson(j)]
+      ..sort((a, b) => a.rank != b.rank ? a.rank.compareTo(b.rank) : a.iface.compareTo(b.iface));
+  }
+
+  /// Updates from the node's last package index refresh. Reading does not
+  /// refresh the index and installs nothing.
+  Future<List<AptUpdate>> aptUpdates(String node) async {
+    final data = await get('${_node(node)}/apt/update');
+    return [for (final j in asMapList(data)) AptUpdate.fromJson(j)]..sort((a, b) => a.package.compareTo(b.package));
+  }
+
+  /// Recent tasks of one node (all guests and node-level tasks).
+  Future<List<ClusterTask>> nodeTasks(String node, {int limit = 50}) async {
+    final data = await get('${_node(node)}/tasks', query: {'limit': '$limit'});
+    return [for (final j in asMapList(data)) ClusterTask.fromJson(j)]
+      ..sort((a, b) => b.startTime.compareTo(a.startTime));
+  }
+
+  /// Reboots or shuts down [node]. Needs Sys.PowerMgmt on `/nodes/{node}`.
+  Future<void> nodePower(String node, NodePowerAction action) async =>
+      post('${_node(node)}/status', body: {'command': action.apiName});
+
   Future<List<NetworkBridge>> bridges(String node) async {
     final data = await get('${_node(node)}/network', query: {'type': 'any_bridge'});
     return [for (final j in asMapList(data)) NetworkBridge.fromJson(j)]..sort((a, b) => a.iface.compareTo(b.iface));

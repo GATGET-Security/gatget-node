@@ -88,6 +88,17 @@ abstract interface class ProxmoxRepository {
   Future<NodeStatus> nodeStatus(String node);
   Future<List<RrdPoint>> nodeRrd(String node, RrdTimeframe timeframe);
 
+  /// Configured interfaces of [node] (read-only).
+  Future<List<NodeInterface>> nodeNetwork(String node);
+
+  /// Available package updates from the node's last index refresh.
+  Future<List<AptUpdate>> aptUpdates(String node);
+  Future<List<ClusterTask>> nodeTasks(String node);
+
+  /// Reboots or shuts down a node. Synchronous: completes once Proxmox
+  /// accepted the command.
+  Future<void> nodePower(String node, NodePowerAction action);
+
   Future<GuestDetails> guestDetails(Guest guest);
   Future<List<RrdPoint>> guestRrd(GuestRef ref, RrdTimeframe timeframe);
   Future<List<GuestInterface>> guestInterfaces(GuestRef ref);

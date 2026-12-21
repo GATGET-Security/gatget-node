@@ -114,7 +114,7 @@ class _DashboardContent extends ConsumerWidget {
             const AlertsSection(),
             _LoadCard(overview: o),
             _InstanceCounters(overview: o),
-            if (o.isCluster) _NodesSection(overview: o),
+            _NodesSection(overview: o),
             _FavoritesSection(overview: o),
             const _ActivitySection(),
           ],
@@ -237,30 +237,67 @@ class _InstanceCounters extends ConsumerWidget {
   }
 }
 
-class _NodesSection extends StatelessWidget {
+/// Compact system state: one row per node, opening the node page. Problems
+/// themselves are listed in the alerts above; here only a status dot and
+/// the number of available updates, so nothing is shown twice.
+class _NodesSection extends ConsumerWidget {
   const _NodesSection({required this.overview});
   final ClusterOverview overview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final f = context.fmt;
+    final c = context.colors;
+    final heading = !overview.isCluster
+        ? l.nodeSystem
+        : overview.clusterName == null
+        ? l.nodes
+        : '${l.nodes} · ${overview.clusterName}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(overview.clusterName == null ? l.nodes : '${l.nodes} · ${overview.clusterName}'),
+        SectionHeading(heading),
         ListCard(
           children: [
             for (final n in overview.nodes)
-              NavRow(
-                icon: LucideIcons.server,
-                title: n.name,
-                subtitle: n.online
-                    ? '${l.cpu} ${f.percent(n.cpu)} · ${l.ram} ${f.percent(n.memFraction)}'
-                    : l.nodeOffline,
-                trailing: StatusDot(color: n.online ? context.colors.success : context.colors.danger),
-                showChevron: false,
-              ),
+              () {
+                final storage = n.online ? ref.watch(storageOverviewProvider(n.name)).value : null;
+                final updates = n.online ? ref.watch(aptUpdatesProvider(n.name)).value : null;
+                final levels = [
+                  for (final p in storage?.zfsPools ?? const <ZfsPool>[]) p.healthLevel,
+                  for (final d in storage?.disks ?? const <PhysicalDisk>[]) d.healthLevel,
+                ];
+                final color = !n.online || levels.contains(HealthLevel.critical)
+                    ? c.danger
+                    : levels.contains(HealthLevel.warning)
+                    ? c.warning
+                    : c.success;
+                return NavRow(
+                  icon: LucideIcons.server,
+                  title: n.name,
+                  subtitle: n.online
+                      ? [
+                          '${l.cpu} ${f.percent(n.cpu)}',
+                          '${l.ram} ${f.percent(n.memFraction)}',
+                          if (n.uptime > Duration.zero) l.uptimeLabel(context.uptime(n.uptime)),
+                        ].join(' · ')
+                      : l.nodeOffline,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (updates != null && updates.isNotEmpty) ...[
+                        Flexible(
+                          child: Pill(label: l.updatesCount(updates.length), tone: PillTone.info),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      StatusDot(color: color),
+                    ],
+                  ),
+                  onTap: () => context.go(Routes.node(n.name)),
+                );
+              }(),
           ],
         ),
       ],

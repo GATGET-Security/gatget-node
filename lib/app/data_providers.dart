@@ -91,6 +91,34 @@ final nodeStatusProvider = FutureProvider.autoDispose.family<NodeStatus, String>
   return repo.nodeStatus(node);
 });
 
+/// One node's CPU/RAM/network history (node detail page).
+final nodeRrdProvider = FutureProvider.autoDispose.family<List<RrdPoint>, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 6);
+  return repo.nodeRrd(node, RrdTimeframe.hour);
+});
+
+/// Interface configuration changes rarely.
+final nodeNetworkProvider = FutureProvider.autoDispose.family<List<NodeInterface>, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 60);
+  return repo.nodeNetwork(node);
+});
+
+/// The package index is refreshed by Proxmox once a day; polling it more
+/// often than every few minutes shows nothing new.
+final aptUpdatesProvider = FutureProvider.autoDispose.family<List<AptUpdate>, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 120);
+  return repo.aptUpdates(node);
+});
+
+final nodeTasksProvider = FutureProvider.autoDispose.family<List<ClusterTask>, String>((ref, node) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 3);
+  return repo.nodeTasks(node);
+});
+
 // -----------------------------------------------------------------------------
 // Guests
 // -----------------------------------------------------------------------------

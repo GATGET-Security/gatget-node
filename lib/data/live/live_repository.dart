@@ -41,6 +41,18 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   Future<List<RrdPoint>> nodeRrd(String node, RrdTimeframe timeframe) => client.nodeRrd(node, timeframe);
 
   @override
+  Future<List<NodeInterface>> nodeNetwork(String node) => client.nodeNetwork(node);
+
+  @override
+  Future<List<AptUpdate>> aptUpdates(String node) => client.aptUpdates(node);
+
+  @override
+  Future<List<ClusterTask>> nodeTasks(String node) => client.nodeTasks(node);
+
+  @override
+  Future<void> nodePower(String node, NodePowerAction action) => client.nodePower(node, action);
+
+  @override
   Future<GuestDetails> guestDetails(Guest guest) async {
     final results = await Future.wait([client.guestStatusRaw(guest.ref), client.guestConfigRaw(guest.ref)]);
     return GuestDetails.fromJson(guest, results[0], results[1]);

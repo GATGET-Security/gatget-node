@@ -219,6 +219,12 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   final _tasks = <_DemoTask>[];
   final _backups = <BackupEntry>[];
   final _jobs = [...DemoData.backupJobs];
+
+  /// Set by a simulated node reboot/shutdown.
+  DateTime? _nodeBootedAt;
+  DateTime? _nodeDownUntil;
+  bool get _nodeDown => _nodeDownUntil != null && _clock().isBefore(_nodeDownUntil!);
+  Duration get _nodeUptime => _nodeBootedAt == null ? DemoData.nodeUptime : _clock().difference(_nodeBootedAt!);
   int _jobCounter = 0;
   final _timers = <Timer>[];
   final _sessions = <DemoShellSession>[];
@@ -530,14 +536,14 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       nodes: [
         NodeSummary(
           name: DemoData.node,
-          online: true,
+          online: !_nodeDown,
           cpu: _nodeCpu(now),
           cpus: DemoData.nodeCores,
           mem: _nodeMem(now),
           maxmem: DemoData.nodeMemory,
           disk: rootUsed.round(),
           maxdisk: DemoData.nodeRoot,
-          uptime: DemoData.nodeUptime,
+          uptime: _nodeDown ? Duration.zero : _nodeUptime,
         ),
       ],
       guests: _snapshot(),
@@ -560,6 +566,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   @override
   Future<NodeStatus> nodeStatus(String node) async {
     await _delay();
+    if (_nodeDown) throw const ProxmoxConnectionException('node is restarting');
     final now = _clock();
     return NodeStatus(
       node: node,
@@ -572,11 +579,66 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       swapTotal: 8 * 1024 * 1024 * 1024,
       rootTotal: DemoData.nodeRoot,
       rootUsed: 13 * 1024 * 1024 * 1024,
-      uptime: DemoData.nodeUptime,
+      uptime: _nodeUptime,
       loadAvg: const [0.06, 0.08, 0.05],
       ioWait: 0.0012,
       kernel: DemoData.kernel,
       pveVersion: DemoData.pveVersion,
+    );
+  }
+
+  @override
+  Future<List<NodeInterface>> nodeNetwork(String node) async {
+    await _delay();
+    return DemoData.interfaces;
+  }
+
+  @override
+  Future<List<AptUpdate>> aptUpdates(String node) async {
+    await _delay();
+    return DemoData.aptUpdates;
+  }
+
+  @override
+  Future<List<ClusterTask>> nodeTasks(String node) async {
+    await _delay();
+    return [for (final t in _tasks.take(50)) t.toClusterTask()];
+  }
+
+  /// Simulates a node reboot or shutdown: running guests stop, the node is
+  /// offline for a moment, then comes back and starts its "start at boot"
+  /// guests (a real shut-down node would need someone to power it on).
+  @override
+  Future<void> nodePower(String node, NodePowerAction action) async {
+    await _delay();
+    if (node != DemoData.node) throw _error("no such node '$node'");
+    if (_nodeDown) throw const ProxmoxConnectionException('node is restarting');
+    final now = _clock();
+    for (final g in _guests.values) {
+      if (g.state != GuestState.stopped) {
+        g
+          ..state = GuestState.stopped
+          ..bootedAt = null;
+      }
+    }
+    final downtime = taskDuration * (action == NodePowerAction.reboot ? 4 : 6);
+    _nodeDownUntil = now.add(downtime);
+    _timers.add(
+      Timer(downtime, () {
+        final up = _clock();
+        _nodeBootedAt = up;
+        for (final g in _guests.values) {
+          if (!g.template && '${g.config['onboot']}' == '1') {
+            g
+              ..state = GuestState.running
+              ..bootedAt = up;
+          }
+        }
+        _tasks.insert(
+          0,
+          _DemoTask(upid: _upid('startall', '', up), type: 'startall', id: '', start: up, end: up, status: 'OK'),
+        );
+      }),
     );
   }
 

@@ -2303,6 +2303,72 @@ abstract class AppLocalizations {
   /// **'e.g. web-01'**
   String get hostnameHint;
 
+  /// No description provided for @ifaceBond.
+  ///
+  /// In en, this message translates to:
+  /// **'Bond'**
+  String get ifaceBond;
+
+  /// No description provided for @ifaceBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge'**
+  String get ifaceBridge;
+
+  /// No description provided for @ifaceBridgeVlanAware.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge, VLAN-aware'**
+  String get ifaceBridgeVlanAware;
+
+  /// No description provided for @ifaceGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'gateway {address}'**
+  String ifaceGateway(String address);
+
+  /// No description provided for @ifaceInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get ifaceInactive;
+
+  /// No description provided for @ifaceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on {device}'**
+  String ifaceOn(String device);
+
+  /// No description provided for @ifacePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ifacePending;
+
+  /// No description provided for @ifacePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Network port'**
+  String get ifacePort;
+
+  /// No description provided for @ifacePorts.
+  ///
+  /// In en, this message translates to:
+  /// **'ports {ports}'**
+  String ifacePorts(String ports);
+
+  /// No description provided for @ifaceThisApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app'**
+  String get ifaceThisApp;
+
+  /// No description provided for @ifaceVlan.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN {id}'**
+  String ifaceVlan(String id);
+
   /// No description provided for @inactive.
   ///
   /// In en, this message translates to:
@@ -2362,6 +2428,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid number'**
   String get invalidNumber;
+
+  /// No description provided for @ioWait.
+  ///
+  /// In en, this message translates to:
+  /// **'IO wait {value}'**
+  String ioWait(String value);
 
   /// No description provided for @ipAddressCidr.
   ///
@@ -2506,6 +2578,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load'**
   String get load;
+
+  /// No description provided for @loadAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Load {values}'**
+  String loadAverage(String values);
 
   /// No description provided for @loadFailed.
   ///
@@ -2891,11 +2969,209 @@ abstract class AppLocalizations {
   /// **'Node'**
   String get node;
 
+  /// No description provided for @nodeActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get nodeActions;
+
+  /// No description provided for @nodeConnectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'This app loses its connection until the node is back.'**
+  String get nodeConnectionLost;
+
+  /// No description provided for @nodeCpuModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor'**
+  String get nodeCpuModel;
+
+  /// No description provided for @nodeDisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Disks and ZFS'**
+  String get nodeDisks;
+
+  /// No description provided for @nodeFailedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed task in 7 days} other{{count} failed tasks in 7 days}}'**
+  String nodeFailedTasks(int count);
+
+  /// No description provided for @nodeKernel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kernel'**
+  String get nodeKernel;
+
+  /// No description provided for @nodeNeedsPowerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The node does not start again on its own (only via power button, Wake-on-LAN or IPMI).'**
+  String get nodeNeedsPowerOn;
+
+  /// No description provided for @nodeNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network interfaces'**
+  String get nodeNetwork;
+
+  /// No description provided for @nodeNetworkReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only. Changes to the network – especially the interface this app connects through – can cut the connection to the server; make them in the Proxmox web interface with console access at hand.'**
+  String get nodeNetworkReadOnly;
+
+  /// No description provided for @nodeNoDiskData.
+  ///
+  /// In en, this message translates to:
+  /// **'No disk data reported.'**
+  String get nodeNoDiskData;
+
+  /// No description provided for @nodeNoInterfaces.
+  ///
+  /// In en, this message translates to:
+  /// **'No interfaces reported.'**
+  String get nodeNoInterfaces;
+
+  /// No description provided for @nodeNoUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates available.'**
+  String get nodeNoUpdates;
+
   /// No description provided for @nodeOffline.
   ///
   /// In en, this message translates to:
   /// **'Offline'**
   String get nodeOffline;
+
+  /// No description provided for @nodePveVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox VE'**
+  String get nodePveVersion;
+
+  /// No description provided for @nodeReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot node'**
+  String get nodeReboot;
+
+  /// No description provided for @nodeRebootBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox shuts down the running instances (as configured), restarts the host and starts instances marked “start at boot”. Type the node name to confirm.'**
+  String get nodeRebootBody;
+
+  /// No description provided for @nodeRebootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarts the host and every running instance on it.'**
+  String get nodeRebootHint;
+
+  /// No description provided for @nodeRebootRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot of {node} requested'**
+  String nodeRebootRequested(String node);
+
+  /// No description provided for @nodeRebootTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot {node}?'**
+  String nodeRebootTitle(String node);
+
+  /// No description provided for @nodeRootFs.
+  ///
+  /// In en, this message translates to:
+  /// **'Root disk'**
+  String get nodeRootFs;
+
+  /// No description provided for @nodeRunningGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No running instances} =1{1 running instance is shut down} other{{count} running instances are shut down}}'**
+  String nodeRunningGuests(int count);
+
+  /// No description provided for @nodeSectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now.'**
+  String get nodeSectionUnavailable;
+
+  /// No description provided for @nodeShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Node shell'**
+  String get nodeShell;
+
+  /// No description provided for @nodeShutdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shut down node'**
+  String get nodeShutdown;
+
+  /// No description provided for @nodeShutdownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.'**
+  String get nodeShutdownBody;
+
+  /// No description provided for @nodeShutdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Powers the host off. Someone has to switch it on again.'**
+  String get nodeShutdownHint;
+
+  /// No description provided for @nodeShutdownRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Shutdown of {node} requested'**
+  String nodeShutdownRequested(String node);
+
+  /// No description provided for @nodeShutdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shut down {node}?'**
+  String nodeShutdownTitle(String node);
+
+  /// No description provided for @nodeSockets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sockets'**
+  String nodeSockets(int count);
+
+  /// No description provided for @nodeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get nodeSystem;
+
+  /// No description provided for @nodeTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks on this node'**
+  String get nodeTasks;
+
+  /// No description provided for @nodeUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'System updates'**
+  String get nodeUpdates;
+
+  /// No description provided for @nodeUpdatesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update available} other{{count} updates available}}'**
+  String nodeUpdatesCount(int count);
+
+  /// No description provided for @nodeUpdatesReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'From the node’s last package list refresh. Installing updates is left to the web interface or the shell.'**
+  String get nodeUpdatesReadOnly;
 
   /// No description provided for @nodes.
   ///
@@ -2908,6 +3184,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes'**
   String get notes;
+
+  /// No description provided for @notesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit notes'**
+  String get notesEdit;
+
+  /// No description provided for @notesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet.'**
+  String get notesEmpty;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What runs here, how to reach it, what to watch out for …'**
+  String get notesHint;
+
+  /// No description provided for @notesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes saved'**
+  String get notesSaved;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
 
   /// No description provided for @openInBrowser.
   ///
@@ -3094,6 +3400,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pausing …'**
   String get pendingSuspend;
+
+  /// No description provided for @period24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get period24Hours;
 
   /// No description provided for @period30Days.
   ///
@@ -4559,6 +4871,12 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get taskRestore;
 
+  /// No description provided for @taskResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get taskResult;
+
   /// No description provided for @taskResume.
   ///
   /// In en, this message translates to:
@@ -4637,6 +4955,12 @@ abstract class AppLocalizations {
   /// **'Pause'**
   String get taskSuspend;
 
+  /// No description provided for @taskType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get taskType;
+
   /// No description provided for @taskUnknown.
   ///
   /// In en, this message translates to:
@@ -4648,6 +4972,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed with warnings: {status}'**
   String taskWarnings(String status);
+
+  /// No description provided for @tasksHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the tasks Proxmox keeps in its recent task list (and, with a node filter, that node’s task history).'**
+  String get tasksHistoryNote;
 
   /// No description provided for @tasksTitle.
   ///
@@ -5147,6 +5477,12 @@ abstract class AppLocalizations {
   /// **'Checks before installing'**
   String get updatesChecksTitle;
 
+  /// No description provided for @updatesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update} other{{count} updates}}'**
+  String updatesCount(int count);
+
   /// No description provided for @updatesDownload.
   ///
   /// In en, this message translates to:
@@ -5284,6 +5620,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verifying…'**
   String get updatesVerifying;
+
+  /// No description provided for @uptime.
+  ///
+  /// In en, this message translates to:
+  /// **'Uptime'**
+  String get uptime;
 
   /// No description provided for @uptimeLabel.
   ///

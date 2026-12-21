@@ -1332,6 +1332,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hostnameHint => 'z. B. web-01';
 
   @override
+  String get ifaceBond => 'Bond';
+
+  @override
+  String get ifaceBridge => 'Bridge';
+
+  @override
+  String get ifaceBridgeVlanAware => 'Bridge, VLAN-fähig';
+
+  @override
+  String ifaceGateway(String address) {
+    return 'Gateway $address';
+  }
+
+  @override
+  String get ifaceInactive => 'Inaktiv';
+
+  @override
+  String ifaceOn(String device) {
+    return 'auf $device';
+  }
+
+  @override
+  String get ifacePending => 'Ausstehend';
+
+  @override
+  String get ifacePort => 'Netzwerkport';
+
+  @override
+  String ifacePorts(String ports) {
+    return 'Ports $ports';
+  }
+
+  @override
+  String get ifaceThisApp => 'Diese App';
+
+  @override
+  String ifaceVlan(String id) {
+    return 'VLAN $id';
+  }
+
+  @override
   String get inactive => 'Inaktiv';
 
   @override
@@ -1366,6 +1407,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get invalidNumber => 'Ungültige Zahl';
+
+  @override
+  String ioWait(String value) {
+    return 'IO-Wartezeit $value';
+  }
 
   @override
   String get ipAddressCidr => 'Adresse/Präfix';
@@ -1444,6 +1490,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get load => 'Auslastung';
+
+  @override
+  String loadAverage(String values) {
+    return 'Last $values';
+  }
 
   @override
   String get loadFailed => 'Daten konnten nicht vom Server geladen werden.';
@@ -1656,13 +1707,167 @@ class AppLocalizationsDe extends AppLocalizations {
   String get node => 'Node';
 
   @override
+  String get nodeActions => 'Aktionen';
+
+  @override
+  String get nodeConnectionLost => 'Diese App verliert die Verbindung, bis der Knoten wieder da ist.';
+
+  @override
+  String get nodeCpuModel => 'Prozessor';
+
+  @override
+  String get nodeDisks => 'Laufwerke und ZFS';
+
+  @override
+  String nodeFailedTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fehlgeschlagene Aufgaben in 7 Tagen',
+      one: '1 fehlgeschlagene Aufgabe in 7 Tagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeKernel => 'Kernel';
+
+  @override
+  String get nodeNeedsPowerOn =>
+      'Der Knoten startet nicht von selbst wieder (nur per Einschaltknopf, Wake-on-LAN oder IPMI).';
+
+  @override
+  String get nodeNetwork => 'Netzwerkschnittstellen';
+
+  @override
+  String get nodeNetworkReadOnly =>
+      'Nur Anzeige. Änderungen am Netzwerk – besonders an der Schnittstelle, über die diese App verbunden ist – können die Verbindung zum Server trennen; nimm sie in der Proxmox-Weboberfläche vor, mit Konsolenzugang in Reichweite.';
+
+  @override
+  String get nodeNoDiskData => 'Keine Laufwerksdaten gemeldet.';
+
+  @override
+  String get nodeNoInterfaces => 'Keine Schnittstellen gemeldet.';
+
+  @override
+  String get nodeNoUpdates => 'Keine Updates verfügbar.';
+
+  @override
   String get nodeOffline => 'Offline';
+
+  @override
+  String get nodePveVersion => 'Proxmox VE';
+
+  @override
+  String get nodeReboot => 'Knoten neu starten';
+
+  @override
+  String get nodeRebootBody =>
+      'Proxmox fährt die laufenden Instanzen herunter (wie konfiguriert), startet den Host neu und startet Instanzen mit „Beim Booten starten“. Gib zur Bestätigung den Knotennamen ein.';
+
+  @override
+  String get nodeRebootHint => 'Startet den Host und alle laufenden Instanzen darauf neu.';
+
+  @override
+  String nodeRebootRequested(String node) {
+    return 'Neustart von $node angefordert';
+  }
+
+  @override
+  String nodeRebootTitle(String node) {
+    return '$node neu starten?';
+  }
+
+  @override
+  String get nodeRootFs => 'Systemlaufwerk';
+
+  @override
+  String nodeRunningGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count laufende Instanzen werden heruntergefahren',
+      one: '1 laufende Instanz wird heruntergefahren',
+      zero: 'Keine laufenden Instanzen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeSectionUnavailable => 'Gerade nicht verfügbar.';
+
+  @override
+  String get nodeShell => 'Knoten-Shell';
+
+  @override
+  String get nodeShutdown => 'Knoten herunterfahren';
+
+  @override
+  String get nodeShutdownBody =>
+      'Proxmox fährt die laufenden Instanzen herunter und schaltet den Host aus. Gib zur Bestätigung den Knotennamen ein.';
+
+  @override
+  String get nodeShutdownHint => 'Schaltet den Host aus. Jemand muss ihn wieder einschalten.';
+
+  @override
+  String nodeShutdownRequested(String node) {
+    return 'Herunterfahren von $node angefordert';
+  }
+
+  @override
+  String nodeShutdownTitle(String node) {
+    return '$node herunterfahren?';
+  }
+
+  @override
+  String nodeSockets(int count) {
+    return '$count Sockel';
+  }
+
+  @override
+  String get nodeSystem => 'System';
+
+  @override
+  String get nodeTasks => 'Aufgaben auf diesem Knoten';
+
+  @override
+  String get nodeUpdates => 'Systemupdates';
+
+  @override
+  String nodeUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Updates verfügbar',
+      one: '1 Update verfügbar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeUpdatesReadOnly =>
+      'Stand der letzten Paketlisten-Aktualisierung des Knotens. Installieren kannst du Updates über die Weboberfläche oder die Shell.';
 
   @override
   String get nodes => 'Nodes';
 
   @override
   String get notes => 'Notizen';
+
+  @override
+  String get notesEdit => 'Notizen bearbeiten';
+
+  @override
+  String get notesEmpty => 'Noch keine Notizen.';
+
+  @override
+  String get notesHint => 'Was hier läuft, wie man es erreicht, worauf zu achten ist …';
+
+  @override
+  String get notesSaved => 'Notizen gespeichert';
+
+  @override
+  String get online => 'Online';
 
   @override
   String get openInBrowser => 'Im Browser öffnen';
@@ -1761,6 +1966,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pendingSuspend => 'Wird pausiert …';
+
+  @override
+  String get period24Hours => '24 Stunden';
 
   @override
   String get period30Days => '30 Tage';
@@ -2616,6 +2824,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskRestore => 'Wiederherstellen';
 
   @override
+  String get taskResult => 'Ergebnis';
+
+  @override
   String get taskResume => 'Fortsetzen';
 
   @override
@@ -2661,6 +2872,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskSuspend => 'Pausieren';
 
   @override
+  String get taskType => 'Typ';
+
+  @override
   String taskUnknown(String title) {
     return '$title: Ergebnis unbekannt, prüfe das Task-Log';
   }
@@ -2669,6 +2883,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String taskWarnings(String status) {
     return 'Mit Warnungen abgeschlossen: $status';
   }
+
+  @override
+  String get tasksHistoryNote =>
+      'Zeigt die Aufgaben aus der aktuellen Aufgabenliste von Proxmox (mit Knotenfilter zusätzlich den Verlauf dieses Knotens).';
 
   @override
   String get tasksTitle => 'Aufgaben';
@@ -2948,6 +3166,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updatesChecksTitle => 'Prüfungen vor der Installation';
 
   @override
+  String updatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Updates', one: '1 Update');
+    return '$_temp0';
+  }
+
+  @override
   String updatesDownload(String size) {
     return 'Herunterladen und prüfen ($size)';
   }
@@ -3024,6 +3248,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updatesVerifying => 'Wird verifiziert …';
+
+  @override
+  String get uptime => 'Laufzeit';
 
   @override
   String uptimeLabel(String uptime) {

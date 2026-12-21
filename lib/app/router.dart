@@ -9,6 +9,7 @@ import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
 import '../features/manage/config_page.dart';
+import '../features/nodes/node_page.dart';
 import '../features/manage/snapshots_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/servers/add_server_page.dart';
@@ -27,6 +28,10 @@ abstract final class Routes {
   static const addServer = '/add-server';
   static const dashboard = '/dashboard';
   static const tasks = '/dashboard/tasks';
+  static String tasksFor({String? node, int? vmid}) => node == null && vmid == null
+      ? tasks
+      : Uri(path: tasks, queryParameters: {'node': ?node, if (vmid != null) 'vmid': '$vmid'}).toString();
+  static String node(String name) => '/dashboard/node/${Uri.encodeComponent(name)}';
   static const instances = '/instances';
   static String instance(int vmid) => '/instances/$vmid';
   static const terminal = '/terminal';
@@ -76,7 +81,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.dashboard,
                 builder: (_, _) => const DashboardPage(),
-                routes: [GoRoute(path: 'tasks', builder: (_, _) => const TasksPage())],
+                routes: [
+                  GoRoute(
+                    path: 'tasks',
+                    builder: (_, state) => TasksPage(
+                      node: state.uri.queryParameters['node'],
+                      vmid: int.tryParse(state.uri.queryParameters['vmid'] ?? ''),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'node/:node',
+                    builder: (_, state) => NodePage(node: state.pathParameters['node'] ?? ''),
+                  ),
+                ],
               ),
             ],
           ),
