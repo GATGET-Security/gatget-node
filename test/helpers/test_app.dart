@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/app.dart';
@@ -84,4 +85,11 @@ Future<ProviderContainer> pumpApp(
 Future<void> unmountApp(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(seconds: 1));
+}
+
+/// Sends the Android system back gesture, exactly as the engine does.
+Future<void> systemBack(WidgetTester tester) async {
+  final message = const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute'));
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage('flutter/navigation', message, (_) {});
+  await tester.pump();
 }

@@ -76,7 +76,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextFormField, 'Hostname'), 'wiki');
       await shot('03c_wizard');
       // System back leaves the wizard from its first step.
-      await tester.binding.handlePopRoute();
+      await systemBack(tester);
       await settle(tester);
 
       await tester.tap(find.text('Fileserver'));
