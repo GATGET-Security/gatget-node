@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
-import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/maintenance/backend.dart';
 import 'package:gatget_node/data/maintenance/records.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
@@ -73,13 +72,8 @@ final class FakeBackend implements MaintenanceBackend {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-ServerProfile server(String id) => ServerProfile(
-  id: id,
-  name: id,
-  host: '$id.invalid',
-  authMethod: AuthMethod.apiToken,
-  tokenId: 'a@pve!t',
-);
+ServerProfile server(String id) =>
+    ServerProfile(id: id, name: id, host: '$id.invalid', authMethod: AuthMethod.apiToken, tokenId: 'a@pve!t');
 
 void main() {
   late FakeBackend backend;

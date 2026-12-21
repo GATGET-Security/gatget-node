@@ -328,9 +328,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupExcludeHint => 'Ausschließen (optional):';
 
   @override
-  String get backupFailed => 'Backup fehlgeschlagen';
-
-  @override
   String get backupHealthFailed => 'Fehlgeschlagen';
 
   @override
@@ -534,11 +531,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupSelection => 'Instanzen';
-
-  @override
-  String backupStarted(String name) {
-    return 'Backup von $name gestartet';
-  }
 
   @override
   String get backupStatusExplained =>
@@ -1236,6 +1228,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get guideHint =>
+      'Die App tippt den Befehl nur ein. Du schickst ihn mit Enter ab und beantwortest Rückfragen selbst.';
+
+  @override
+  String get guideInsert => 'Einfügen';
+
+  @override
+  String get guideNext => 'Nächster Schritt';
+
+  @override
+  String get guidePrevious => 'Vorheriger Schritt';
+
+  @override
   String get hapticsHint => 'Kurze Vibration bei Aktionen und Bestätigungen';
 
   @override
@@ -1572,6 +1577,1256 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get mntAvailable => 'Verfügbare Updates';
+
+  @override
+  String get mntBackupChecking => 'Suche das letzte Backup …';
+
+  @override
+  String get mntBackupFirst => 'Zuerst sichern';
+
+  @override
+  String get mntBackupLastFailed => 'Das letzte Backup ist fehlgeschlagen.';
+
+  @override
+  String get mntBackupNone => 'Kein Backup gefunden.';
+
+  @override
+  String mntBackupOld(String when) {
+    return 'Letztes Backup: $when – nicht mehr ganz frisch';
+  }
+
+  @override
+  String mntBackupRecent(String when) {
+    return 'Letztes Backup: $when';
+  }
+
+  @override
+  String get mntBackupSpace => 'Der Backup-Speicher wird knapp. Ein weiteres Backup passt eventuell nicht mehr.';
+
+  @override
+  String get mntBackupUnknown => 'Der Backup-Status konnte nicht gelesen werden.';
+
+  @override
+  String get mntBrokenBlock => 'Eine frühere Installation wurde nicht abgeschlossen. Schließe sie zuerst ab.';
+
+  @override
+  String get mntBrokenPackages => 'Pakete nicht vollständig installiert';
+
+  @override
+  String get mntBrokenPackagesHint =>
+      'Einige Pakete sind nur halb installiert oder nicht eingerichtet. Das muss vor weiteren Updates behoben werden.';
+
+  @override
+  String mntBusy(String program) {
+    return 'Die Paketverwaltung ist belegt ($program). Die App wartet darauf und hebt die Sperre nie selbst auf.';
+  }
+
+  @override
+  String get mntCertAutoHint =>
+      'Dieses Zertifikat erneuert Proxmox normalerweise selbst. Passiert das nicht, sieh in den Aufgaben des Knotens nach.';
+
+  @override
+  String get mntCertCustomHint =>
+      'Das ist dein eigenes Zertifikat. Erneuere es auf dem Weg, auf dem du es eingerichtet hast (zum Beispiel ACME). Diese App fragt dich danach nach dem neuen.';
+
+  @override
+  String mntCertExpired(String date) {
+    return 'Abgelaufen am $date';
+  }
+
+  @override
+  String mntCertValid(String date) {
+    return 'Gültig bis $date';
+  }
+
+  @override
+  String get mntCertificate => 'Zertifikat der Weboberfläche';
+
+  @override
+  String get mntChangelog => 'Änderungsprotokoll anzeigen';
+
+  @override
+  String get mntChangelogUnavailable => 'Für dieses Paket ist kein Änderungsprotokoll verfügbar.';
+
+  @override
+  String get mntCheck => 'Nach Updates suchen';
+
+  @override
+  String get mntCheckAgain => 'Erneut prüfen';
+
+  @override
+  String mntCheckAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Systeme prüfen',
+      one: '1 System prüfen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCheckFailed => 'Die letzte Prüfung ist fehlgeschlagen';
+
+  @override
+  String get mntCheckFailedHint => 'Prüfe erneut, um den Grund zu sehen.';
+
+  @override
+  String mntCheckedAt(String when) {
+    return 'Geprüft: $when';
+  }
+
+  @override
+  String get mntChecking => 'Suche nach Updates …';
+
+  @override
+  String mntCheckingAll(int done, int total) {
+    return '$done von $total geprüft';
+  }
+
+  @override
+  String mntChecksBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte verhindern das Upgrade',
+      one: '1 Punkt verhindert das Upgrade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntChecksOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Prüfungen bestanden',
+      one: '1 Prüfung bestanden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntChecksPassed => 'Alle Prüfungen bestanden';
+
+  @override
+  String mntChecksWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Hinweise', one: '1 Hinweis');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkBackports => 'Backports sind aktiv';
+
+  @override
+  String get mntCkBackportsHint => 'Pakete aus Backports können stören. Schalte die Quelle für das Upgrade ab.';
+
+  @override
+  String get mntCkBackup => 'Backup aus den letzten 24 Stunden';
+
+  @override
+  String get mntCkBackupHint => 'Ohne aktuelles, erfolgreiches Backup gibt es keinen Weg zurück.';
+
+  @override
+  String get mntCkBootSpace => 'Freier Platz auf /boot';
+
+  @override
+  String get mntCkBusy => 'Paketverwaltung belegt';
+
+  @override
+  String get mntCkContainer => 'Proxmox kann die neue Version als Container starten';
+
+  @override
+  String mntCkContainerBad(String version) {
+    return 'pve-container $version auf deinem Knoten kennt diese Version noch nicht. Der Container startet danach eventuell nicht mehr. Aktualisiere zuerst den Knoten.';
+  }
+
+  @override
+  String get mntCkContainerUnknown =>
+      'Die Version von pve-container konnte nicht gelesen werden. Stelle sicher, dass der Knoten aktuell ist.';
+
+  @override
+  String get mntCkExcluded => 'Daten außerhalb des Backups';
+
+  @override
+  String get mntCkExcludedHint =>
+      'Diese Laufwerke sind in keinem Backup enthalten. Sichere wichtige Daten daraus separat.';
+
+  @override
+  String mntCkFailedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fehlgeschlagene Dienste',
+      one: '1 fehlgeschlagener Dienst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntCkForeign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Pakete ohne Quelle',
+      one: '1 Paket ohne Quelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkForeignHint => 'Von Hand installiert oder übrig geblieben. Sie werden nicht mit hochgestuft.';
+
+  @override
+  String mntCkHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zurückgehaltene Pakete',
+      one: '1 zurückgehaltenes Paket',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkHeldHint => 'Zurückgehaltene Pakete bleiben auf der alten Version und können das Upgrade blockieren.';
+
+  @override
+  String get mntCkNesting => 'Container-Option „Nesting“';
+
+  @override
+  String get mntCkNestingHint =>
+      'Neuere Versionen brauchen in unprivilegierten Containern „Nesting“, sonst starten einige Dienste nicht. Aktiviere es in den Container-Optionen.';
+
+  @override
+  String get mntCkNoBroken => 'Keine unvollständigen Pakete';
+
+  @override
+  String get mntCkNoHeld => 'Keine zurückgehaltenen Pakete';
+
+  @override
+  String get mntCkNoThirdParty => 'Keine Drittanbieter-Quellen';
+
+  @override
+  String get mntCkNotVerified => 'Backup nicht verifiziert';
+
+  @override
+  String get mntCkNotVerifiedHint =>
+      'Nur Proxmox Backup Server kann Archive verifizieren. Sicherheit gibt ein testweises Wiederherstellen.';
+
+  @override
+  String mntCkPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count normale Updates stehen aus',
+      one: '1 normales Update steht aus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkPendingHint => 'Installiere zuerst die normalen Updates.';
+
+  @override
+  String get mntCkRebootHint => 'Starte das System vor dem Upgrade neu.';
+
+  @override
+  String get mntCkRoot => 'Root-Rechte';
+
+  @override
+  String get mntCkServices => 'Programme mit eigenen Upgrade-Schritten';
+
+  @override
+  String get mntCkServicesHint =>
+      'Datenbanken und Laufzeitumgebungen wechseln oft die Hauptversion. Lies vorher deren Upgrade-Hinweise.';
+
+  @override
+  String get mntCkSources => 'Paketquellen der Distribution';
+
+  @override
+  String mntCkSourcesMixed(String names) {
+    return 'Es sind Quellen einer anderen Version aktiv: $names';
+  }
+
+  @override
+  String get mntCkSourcesNone => 'Es ist keine Paketquelle der Distribution aktiv.';
+
+  @override
+  String get mntCkSpace => 'Freier Speicherplatz';
+
+  @override
+  String get mntCkSpaceUnknown => 'Konnte nicht ermittelt werden.';
+
+  @override
+  String mntCkSpaceValue(String free, String needed) {
+    return '$free frei, $needed empfohlen';
+  }
+
+  @override
+  String get mntCkSystem => 'Unterstützte Ausgangsversion';
+
+  @override
+  String get mntCkSystemBad => 'Das System hat nicht mehr die Version, von der dieses Upgrade ausgeht.';
+
+  @override
+  String mntCkThirdParty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Drittanbieter-Quellen',
+      one: '1 Drittanbieter-Quelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkThirdPartyHint =>
+      'Kläre, ob es dort schon Pakete für die neue Version gibt. Wenn nicht, schalte sie vor dem Upgrade ab.';
+
+  @override
+  String get mntCkUpToDate => 'Alle normalen Updates installiert';
+
+  @override
+  String get mntCkVerified => 'Backup verifiziert';
+
+  @override
+  String get mntCkVerifyFailed => 'Die Verifikation des Backups ist fehlgeschlagen';
+
+  @override
+  String mntConsoleTab(String name) {
+    return 'Upgrade $name';
+  }
+
+  @override
+  String get mntDetails => 'Details';
+
+  @override
+  String mntDownloadSize(String size) {
+    return '$size Download';
+  }
+
+  @override
+  String mntDuration(String duration) {
+    return 'Dauer: $duration';
+  }
+
+  @override
+  String get mntFailInterruptedBefore =>
+      'Eine frühere Installation wurde unterbrochen und muss zuerst abgeschlossen werden.';
+
+  @override
+  String get mntFailLocked =>
+      'Ein anderes Programm hat die Paketverwaltung benutzt. Versuche es erneut, wenn es fertig ist.';
+
+  @override
+  String get mntFailNetwork =>
+      'Pakete konnten nicht heruntergeladen werden. Prüfe Netzwerk und Paketquellen des Systems.';
+
+  @override
+  String get mntFailNoSpace => 'Der Datenträger ist voll. Schaffe Platz und prüfe dann erneut.';
+
+  @override
+  String get mntFailPackage => 'Ein Paket konnte nicht installiert werden. Die Ausgabe zeigt, welches.';
+
+  @override
+  String get mntFilterAll => 'Alle';
+
+  @override
+  String get mntFilterEmpty => 'Keine passenden Systeme.';
+
+  @override
+  String get mntFilterKind => 'Nach Typ filtern';
+
+  @override
+  String get mntFilterOutdated => 'Alte Version';
+
+  @override
+  String get mntFilterProblems => 'Probleme';
+
+  @override
+  String get mntFilterRestart => 'Neustart';
+
+  @override
+  String get mntFilterUpdates => 'Updates';
+
+  @override
+  String mntFreeSpaceOn(String mount) {
+    return 'Frei auf $mount';
+  }
+
+  @override
+  String get mntGuided => 'Mehrere nacheinander aktualisieren';
+
+  @override
+  String get mntGuidedContinue => 'Trotzdem weiter';
+
+  @override
+  String get mntGuidedDone => 'Alle Systeme erledigt';
+
+  @override
+  String get mntGuidedDoneHint =>
+      'Neustarts passieren nie automatisch. Die Übersicht zeigt, welche Systeme einen brauchen.';
+
+  @override
+  String get mntGuidedFinish => 'Abschließen';
+
+  @override
+  String get mntGuidedHint =>
+      'Die App geht die Systeme nacheinander durch. Du bestätigst jede Installation einzeln. Schlägt eine fehl, hält die App dort an.';
+
+  @override
+  String mntGuidedInstall(String name) {
+    return '$name prüfen und aktualisieren';
+  }
+
+  @override
+  String mntGuidedNext(String name) {
+    return 'Weiter mit $name';
+  }
+
+  @override
+  String get mntGuidedSkip => 'Überspringen';
+
+  @override
+  String get mntGuidedSkipped => 'Übersprungen';
+
+  @override
+  String mntGuidedStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mit $count Systemen beginnen',
+      one: 'Mit 1 System beginnen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntGuidedStopped =>
+      'Dieses Update war nicht erfolgreich. Sieh es dir an, bevor du mit dem nächsten System weitermachst.';
+
+  @override
+  String get mntGuidedWaiting => 'Warte auf das Ergebnis …';
+
+  @override
+  String get mntHeld => 'Von dir zurückgehalten';
+
+  @override
+  String get mntHistory => 'Update-Verlauf';
+
+  @override
+  String get mntHistoryEmpty => 'Noch keine Updates mit der App installiert.';
+
+  @override
+  String get mntHistoryNote => 'Zeigt Updates, die mit dieser App auf diesem Gerät gestartet wurden.';
+
+  @override
+  String get mntImpact => 'Was dich erwartet';
+
+  @override
+  String get mntImpactDuration => 'Meist 15 bis 60 Minuten, auf langsamen Datenträgern länger.';
+
+  @override
+  String get mntImpactLxc => 'Der Container nutzt den Kernel des Knotens; es wird kein Kernel ausgetauscht.';
+
+  @override
+  String get mntImpactNoWayBack => 'Zurück geht es nur über das Wiederherstellen des Backups.';
+
+  @override
+  String get mntImpactQuestions =>
+      'Die Paketverwaltung stellt Rückfragen, zum Beispiel zu geänderten Konfigurationsdateien. Du entscheidest in der Konsole.';
+
+  @override
+  String get mntImpactServices => 'Dienste halten während des Upgrades an und starten neu.';
+
+  @override
+  String get mntImpactVm => 'Ein neuer Kernel wird installiert und braucht am Ende einen Neustart.';
+
+  @override
+  String get mntIncomplete => 'Unvollständige Antwort';
+
+  @override
+  String get mntIncompleteHint =>
+      'Die Antwort des Systems war abgeschnitten. Deshalb wird nichts als aktuell angezeigt. Versuche es erneut.';
+
+  @override
+  String get mntIndexAge => 'Paketlisten vom';
+
+  @override
+  String get mntInstall => 'Updates installieren …';
+
+  @override
+  String get mntInstallConfigNote => 'Von dir geänderte Konfigurationsdateien bleiben erhalten.';
+
+  @override
+  String get mntInstallNodeNote => 'Deine Instanzen laufen weiter. Der Knoten wird nicht automatisch neu gestartet.';
+
+  @override
+  String get mntInstallNow => 'Jetzt installieren';
+
+  @override
+  String get mntInstallServicesNote => 'Dienste können kurz neu starten. Das System selbst wird nicht neu gestartet.';
+
+  @override
+  String mntInstallTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Updates installieren?',
+      one: '1 Update installieren?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntInstalledVersion => 'Installierte Version';
+
+  @override
+  String get mntJobFailed => 'Installation fehlgeschlagen';
+
+  @override
+  String get mntJobInterrupted => 'Installation unterbrochen';
+
+  @override
+  String get mntJobInterruptedHint =>
+      'Das System wurde neu gestartet oder die Installation beendet, bevor sie fertig war. Prüfe das System.';
+
+  @override
+  String get mntJobNotStarted => 'Installation nicht gestartet';
+
+  @override
+  String get mntJobNotStartedHint => 'Der Auftrag kam nie beim System an. Es wurde nichts installiert.';
+
+  @override
+  String get mntJobOtherServer => 'Das gehört zu einem anderen als dem aktiven Server.';
+
+  @override
+  String get mntJobPlanChanged => 'Die Updates haben sich geändert';
+
+  @override
+  String get mntJobPlanChangedHint =>
+      'Nach deiner Bestätigung gab es neue Paketversionen. Es wurde nichts installiert. Prüfe erneut.';
+
+  @override
+  String get mntJobRunning => 'Updates werden installiert';
+
+  @override
+  String get mntJobRunningHint =>
+      'Die Installation läuft auf dem System selbst. Sie geht weiter, wenn du die App schließt oder die Verbindung abbricht.';
+
+  @override
+  String get mntJobSucceeded => 'Updates installiert';
+
+  @override
+  String get mntJobSucceededHint => 'Die Paketverwaltung hat ohne Fehler abgeschlossen.';
+
+  @override
+  String get mntJobUnknown => 'Ausgang noch unbekannt';
+
+  @override
+  String get mntJobUnknownHint =>
+      'Es ist unklar, ob die Installation begonnen hat. Die App fragt nach, sobald das System antwortet, und startet sie nicht erneut.';
+
+  @override
+  String get mntJobWrongSystem => 'Falsches System';
+
+  @override
+  String get mntJobWrongSystemHint => 'Das System ist nicht das geprüfte. Es wurde nichts installiert.';
+
+  @override
+  String get mntKeptBack => 'Vorerst nicht installiert';
+
+  @override
+  String mntKeptConfigs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Konfigurationsdateien behalten',
+      one: '1 Konfigurationsdatei behalten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntKeptConfigsHint =>
+      'Die Pakete brachten neue Versionen mit. Deine waren geändert und bleiben aktiv, die neuen liegen daneben:';
+
+  @override
+  String get mntKindNode => 'Proxmox-Knoten';
+
+  @override
+  String get mntKindSsh => 'SSH-Host';
+
+  @override
+  String mntLastContact(String time) {
+    return 'letzter Kontakt $time';
+  }
+
+  @override
+  String get mntLinkFailed => 'Nicht zugewiesen';
+
+  @override
+  String get mntLinkHost => 'SSH-Host zuweisen';
+
+  @override
+  String get mntLinkNodeHint =>
+      'Wähle den Host, der dieser Knoten ist. Die App vergleicht dessen Zertifikat mit dem der Proxmox-API, bevor sie den Host verwendet.';
+
+  @override
+  String mntLinkTitle(String name) {
+    return 'SSH-Host für $name';
+  }
+
+  @override
+  String get mntLinkVerifying => 'Prüfe, ob es der richtige Rechner ist …';
+
+  @override
+  String get mntLinkVmHint =>
+      'Wähle den Host, der diese VM ist. Die App vergleicht dessen Netzwerkadressen (MAC) mit der VM-Konfiguration, bevor sie den Host verwendet.';
+
+  @override
+  String mntLinked(String host, String name) {
+    return '$host ist jetzt $name zugewiesen';
+  }
+
+  @override
+  String get mntLinkedHost => 'Zugewiesener SSH-Host';
+
+  @override
+  String mntMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get mntNewVersion => 'Neue Version';
+
+  @override
+  String get mntNoConsole =>
+      'Für dieses System hat die App keine Konsole. Führe die Schritte in einem anderen Terminal aus.';
+
+  @override
+  String get mntNoContact => 'Keine Verbindung zum System';
+
+  @override
+  String get mntNoContactHint =>
+      'Das sagt nichts über das Update aus: Es läuft auf dem System weiter. Die Anzeige geht weiter, sobald die Verbindung wieder da ist.';
+
+  @override
+  String get mntNoSpaceBlock => 'Für diese Updates ist nicht genug Speicherplatz frei.';
+
+  @override
+  String get mntNotStarted => 'Es wurde nichts installiert';
+
+  @override
+  String get mntNotStartedCheckAgain => 'Die Updateliste ist veraltet. Prüfe zuerst erneut.';
+
+  @override
+  String get mntNotStartedInProgress => 'Auf diesem System läuft noch ein anderes Update oder eine Prüfung.';
+
+  @override
+  String get mntNotStartedRefused =>
+      'Das System konnte die Installation nicht starten, zum Beispiel weil der Datenträger voll oder schreibgeschützt ist.';
+
+  @override
+  String get mntNotStartedWrongSystem =>
+      'Das System, das geantwortet hat, ist nicht das geprüfte. Prüfe erneut, bevor du installierst.';
+
+  @override
+  String get mntNothingToInstall => 'Alles ist aktuell.';
+
+  @override
+  String get mntOpenConsole => 'Konsole öffnen';
+
+  @override
+  String get mntOpenNode => 'Zum Knoten';
+
+  @override
+  String get mntOrigin => 'Quelle';
+
+  @override
+  String get mntOutput => 'Ausgabe';
+
+  @override
+  String get mntPackageManager => 'Paketverwaltung';
+
+  @override
+  String mntPackageNew(String version) {
+    return 'Neu: $version';
+  }
+
+  @override
+  String get mntPackageRemoved => 'Wird entfernt';
+
+  @override
+  String mntPackages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Pakete', one: '1 Paket');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPhaseChecking => 'Ergebnis wird geprüft';
+
+  @override
+  String get mntPhaseDownloading => 'Wird heruntergeladen';
+
+  @override
+  String get mntPhaseInstalling => 'Wird installiert';
+
+  @override
+  String get mntPhaseStarting => 'Wird gestartet';
+
+  @override
+  String get mntPhaseVerifying => 'System und Updates werden geprüft';
+
+  @override
+  String get mntPlanFailed =>
+      'Die Paketverwaltung konnte die Updates nicht berechnen. Deshalb kann hier nichts installiert werden.';
+
+  @override
+  String get mntProblemAgentDisabled => 'Gast-Agent ausgeschaltet';
+
+  @override
+  String get mntProblemAgentDisabledHint =>
+      'Eine VM erreicht die App über den QEMU-Gast-Agenten. Installiere ihn in der VM, aktiviere ihn in den VM-Optionen und starte die VM neu – oder weise einen SSH-Host zu.';
+
+  @override
+  String get mntProblemAgentExec => 'Gast-Agent erlaubt keine Befehle';
+
+  @override
+  String get mntProblemAgentExecHint =>
+      'Der Gast-Agent in der VM ist so eingestellt, dass er Befehle ablehnt. Ändere das in der VM oder weise einen SSH-Host zu.';
+
+  @override
+  String get mntProblemAgentForbidden => 'Berechtigung für den Gast-Agenten fehlt';
+
+  @override
+  String get mntProblemAgentForbiddenHint =>
+      'Deine Anmeldung darf keine Befehle über den Gast-Agenten ausführen. Proxmox VE 9 braucht dafür VM.GuestAgent.Unrestricted, Version 8 VM.Monitor. Alternativ kannst du einen SSH-Host zuweisen.';
+
+  @override
+  String get mntProblemAgentNotRunning => 'Gast-Agent antwortet nicht';
+
+  @override
+  String get mntProblemAgentNotRunningHint =>
+      'Der Gast-Agent ist aktiviert, läuft in der VM aber nicht. Installiere oder starte ihn dort (Paket qemu-guest-agent) – oder weise einen SSH-Host zu.';
+
+  @override
+  String get mntProblemMissing => 'Instanz nicht gefunden';
+
+  @override
+  String get mntProblemMissingHint =>
+      'Der Knoten kennt diese Instanz nicht. Vielleicht wurde sie verschoben oder gelöscht.';
+
+  @override
+  String get mntProblemNoShell => 'Keine nutzbare Shell';
+
+  @override
+  String get mntProblemNoShellHint =>
+      'Das System hat keine Linux-Shell, die die App nutzen könnte. Bei Windows und geschlossenen Appliances ist das normal.';
+
+  @override
+  String get mntProblemNotLinked => 'SSH-Zugang zum Knoten fehlt';
+
+  @override
+  String get mntProblemNotLinkedHint =>
+      'Die App aktualisiert Container über ihren Proxmox-Knoten. So braucht kein Container einen eigenen Zugang. Weise dem Knoten einmalig einen SSH-Host mit Root-Rechten zu.';
+
+  @override
+  String get mntProblemNotRoot => 'Root-Rechte fehlen';
+
+  @override
+  String get mntProblemNotRootHint =>
+      'Updates brauchen Root-Rechte. Melde dich als root an oder erlaube dem Benutzer auf dem System sudo ohne Passwort.';
+
+  @override
+  String get mntProblemSignIn => 'Anmeldung nötig';
+
+  @override
+  String get mntProblemSignInHint =>
+      'Passwort oder Passphrase für den SSH-Host ist nicht gespeichert. Melde dich an, um fortzufahren.';
+
+  @override
+  String get mntProblemStopped => 'Läuft nicht';
+
+  @override
+  String get mntProblemStoppedHint =>
+      'Updates lassen sich nur prüfen, während die Instanz läuft. Die App startet sie nicht von selbst.';
+
+  @override
+  String get mntProblemWindows => 'Windows wird nicht unterstützt';
+
+  @override
+  String get mntProblemWindowsHint =>
+      'Für Windows gibt es keinen verlässlichen offiziellen Weg, Updates über den Gast-Agenten zu installieren. Nutze Windows Update in der VM.';
+
+  @override
+  String get mntProblemWrongMachine => 'Das ist ein anderer Rechner';
+
+  @override
+  String get mntProblemWrongMachineHint =>
+      'Der SSH-Host weist sich nicht als dieses System aus. Deshalb passiert dort nichts. Wähle den richtigen Host.';
+
+  @override
+  String get mntPveAllBackedUp => 'Jede Instanz hat ein Backup';
+
+  @override
+  String get mntPveChecking => 'Der Knoten führt die offizielle Checkliste aus …';
+
+  @override
+  String get mntPveGuide => 'Offizielle Anleitung';
+
+  @override
+  String get mntPveIncomplete =>
+      'Die Checkliste lief nicht bis zum Ende durch. Dass Probleme fehlen, beweist deshalb nichts.';
+
+  @override
+  String mntPveNoBackup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Instanzen ohne Backup',
+      one: '1 Instanz ohne Backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPveNoTool =>
+      'Deine Proxmox-Version enthält keine Checkliste für eine nächste Hauptversion. Es gibt gerade also nichts vorzubereiten.';
+
+  @override
+  String get mntPveNotAutomated =>
+      'Dieses Upgrade führt die App bewusst nicht aus: Geht es schief, sind alle Instanzen offline. Folge der offiziellen Anleitung, am besten mit direktem Zugriff auf den Rechner.';
+
+  @override
+  String get mntPveReadiness => 'Nächste Proxmox-Version';
+
+  @override
+  String get mntPveReadinessHint => 'Führt die offizielle Checkliste aus, ändert nichts';
+
+  @override
+  String mntPveResult(String tool) {
+    return 'Ergebnis von $tool';
+  }
+
+  @override
+  String get mntRecovery => 'Falls etwas schiefgeht';
+
+  @override
+  String get mntRecoveryGuest =>
+      'Bricht das Upgrade ab, melde dich wieder in der Konsole an und wiederhole den letzten Schritt. Funktioniert das System nicht mehr, stelle das Backup über die Backup-Seite der Instanz wieder her.';
+
+  @override
+  String get mntRecoverySsh =>
+      'Bricht das Upgrade ab, verbinde dich erneut und wiederhole den letzten Schritt. Dieses System sichert Proxmox nicht: Nutze dein eigenes Backup, falls es nicht mehr funktioniert.';
+
+  @override
+  String get mntRefreshFailed =>
+      'Die Paketlisten konnten nicht vollständig aktualisiert werden. Die angezeigten Updates sind eventuell veraltet.';
+
+  @override
+  String mntRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Updates stehen noch aus',
+      one: '1 Update steht noch aus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntRemovals(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Pakete werden entfernt: $names',
+      one: '1 Paket wird entfernt: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntRepairConfigure => 'Ausstehende Pakete einrichten';
+
+  @override
+  String get mntRepairFix => 'Fehlende Abhängigkeiten installieren';
+
+  @override
+  String get mntRepairOpen => 'In der Konsole beheben';
+
+  @override
+  String get mntRepairTitle => 'Installation abschließen';
+
+  @override
+  String get mntRestartBecause => 'Neustart wegen';
+
+  @override
+  String get mntRestartFlagged => 'Einige Updates wirken erst nach einem Neustart.';
+
+  @override
+  String get mntRestartKernel => 'Ein neuer Kernel wird erst nach einem Neustart aktiv.';
+
+  @override
+  String get mntRestartNeeded => 'Neustart nötig';
+
+  @override
+  String get mntSafety => 'Absicherung';
+
+  @override
+  String mntSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get mntSecurity => 'Sicherheit';
+
+  @override
+  String mntSecurityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sicherheitsupdates',
+      one: '1 Sicherheitsupdate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntShowAllPackages(int count) {
+    return 'Alle $count anzeigen';
+  }
+
+  @override
+  String get mntSignIn => 'Anmelden';
+
+  @override
+  String get mntSnapshotNote =>
+      'Ein Snapshot ist ein schneller zusätzlicher Rückweg, aber kein Ersatz für ein Backup: Er liegt auf demselben Speicher und geht mit ihm verloren.';
+
+  @override
+  String get mntSources => 'Paketquellen';
+
+  @override
+  String get mntSourcesEnterprise =>
+      'Die Enterprise-Quelle ist ohne Subscription aktiv. Ihre Updates können nicht geladen werden.';
+
+  @override
+  String get mntSourcesNoProxmox => 'Keine Proxmox-Quelle ist aktiv: Dieser Knoten bekommt keine Proxmox-Updates.';
+
+  @override
+  String mntSourcesOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktive Quellen',
+      one: '1 aktive Quelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSpaceFreed(String size) {
+    return '$size werden frei';
+  }
+
+  @override
+  String mntSpaceUsed(String size) {
+    return '$size mehr Speicherbedarf';
+  }
+
+  @override
+  String get mntStale => 'Prüfung älter als eine Woche';
+
+  @override
+  String get mntStaleServices => 'Dienste mit alten Dateien';
+
+  @override
+  String mntStaleServicesHint(String names) {
+    return 'Diese Programme nutzen noch ersetzte Dateien, bis sie neu gestartet werden: $names';
+  }
+
+  @override
+  String mntStartedAt(String when) {
+    return 'Gestartet: $when';
+  }
+
+  @override
+  String get mntStarting => 'Wird gestartet …';
+
+  @override
+  String get mntStatusFailed => 'Update fehlgeschlagen';
+
+  @override
+  String get mntStatusNotChecked => 'Nicht geprüft';
+
+  @override
+  String get mntStatusProblem => 'Prüfung nicht möglich';
+
+  @override
+  String get mntStatusRestart => 'Neustart nötig';
+
+  @override
+  String get mntStatusRunning => 'Wird installiert';
+
+  @override
+  String get mntStatusUnknownJob => 'Ausgang offen';
+
+  @override
+  String get mntStatusUnsupported => 'Nicht unterstützt';
+
+  @override
+  String get mntStatusUpToDate => 'Aktuell';
+
+  @override
+  String get mntStepFull => 'Vollständiges Upgrade';
+
+  @override
+  String get mntStepHold => 'Sitzung absichern';
+
+  @override
+  String get mntStepHoldHint =>
+      'Führe diesen Befehl nach einem Verbindungsabbruch erneut aus, um in dieselbe Sitzung zurückzukehren.';
+
+  @override
+  String get mntStepInstallUpgrader => 'Upgrade-Werkzeug von Ubuntu installieren';
+
+  @override
+  String get mntStepMinimal => 'Zuerst minimales Upgrade';
+
+  @override
+  String get mntStepRefresh => 'Paketlisten aktualisieren';
+
+  @override
+  String get mntStepRelease => 'Release-Upgrade starten';
+
+  @override
+  String get mntStepSaveSources => 'Paketquellen sichern';
+
+  @override
+  String get mntStepSwitchSources => 'Quellen auf die neue Version umstellen';
+
+  @override
+  String get mntSteps => 'Upgrade-Schritte';
+
+  @override
+  String get mntStepsConsoleHint =>
+      'Melde dich in der Container-Konsole als root an. Die Konsole läuft auf dem Knoten weiter, wenn dein Handy die Verbindung verliert.';
+
+  @override
+  String get mntStepsSshHint =>
+      'Ohne den ersten Schritt endet eine SSH-Sitzung zusammen mit deiner Verbindung – mitten im Upgrade.';
+
+  @override
+  String mntSumChecked(int checked, int total) {
+    return '$checked von $total Systemen geprüft';
+  }
+
+  @override
+  String mntSumFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fehlgeschlagene Updates',
+      one: '1 fehlgeschlagenes Update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntSumNone => 'Noch kein System geprüft';
+
+  @override
+  String get mntSumOk => 'Alle geprüften Systeme sind aktuell';
+
+  @override
+  String mntSumRestart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Neustarts nötig',
+      one: '1 Neustart nötig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Updates laufen',
+      one: '1 Update läuft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumSecurity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mit Sicherheitsupdates',
+      one: '1 mit Sicherheitsupdates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Systeme mit Updates',
+      one: '1 System mit Updates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSupportEnded(String date) {
+    return 'Keine Sicherheitsupdates mehr seit $date';
+  }
+
+  @override
+  String get mntSupportEndedShort => 'Version nicht mehr unterstützt';
+
+  @override
+  String mntSupportEnding(String date) {
+    return 'Unterstützung endet $date';
+  }
+
+  @override
+  String get mntSupportEndingShort => 'Unterstützung endet bald';
+
+  @override
+  String mntSupportLts(String date) {
+    return 'Langzeitunterstützung bis $date';
+  }
+
+  @override
+  String get mntSupportUnknown => 'Keine Angaben zum Supportzeitraum';
+
+  @override
+  String mntSupportedUntil(String date) {
+    return 'Unterstützt bis $date';
+  }
+
+  @override
+  String get mntSystemGone => 'Dieses System gibt es auf dem aktiven Server nicht mehr.';
+
+  @override
+  String get mntTechnicalDetails => 'Technische Details';
+
+  @override
+  String get mntTemplateDownload => 'Neue Version herunterladen';
+
+  @override
+  String mntTemplateNewer(String version) {
+    return 'Version $version verfügbar';
+  }
+
+  @override
+  String get mntTemplates => 'Container-Vorlagen';
+
+  @override
+  String get mntTemplatesCheck => 'Nach neueren Vorlagen suchen';
+
+  @override
+  String get mntTemplatesCurrent => 'Deine Vorlagen sind aktuell';
+
+  @override
+  String get mntTemplatesHint => 'Vergleicht deine heruntergeladenen Vorlagen mit dem Proxmox-Katalog.';
+
+  @override
+  String get mntTitle => 'Updates & Wartung';
+
+  @override
+  String get mntUnlink => 'Zuweisung aufheben';
+
+  @override
+  String get mntUnmanagedConsoleHint =>
+      'Die App kann diese Pakete nicht selbst anzeigen oder installieren. Mit dem üblichen Befehl kannst du in der Konsole aktualisieren:';
+
+  @override
+  String get mntUnmanagedHint =>
+      'Dieses System aktualisiert sich selbst oder hat keine Paketverwaltung, die die App kennt.';
+
+  @override
+  String mntUnmanagedTitle(String os) {
+    return '$os: keine direkten Updates';
+  }
+
+  @override
+  String get mntUpdates => 'Updates';
+
+  @override
+  String mntUpdatesOf(String name) {
+    return 'Updates · $name';
+  }
+
+  @override
+  String get mntUpgradeBlocked => 'Behebe zuerst die rot markierten Punkte.';
+
+  @override
+  String get mntUpgradeChecking => 'System wird geprüft …';
+
+  @override
+  String get mntUpgradeConfirmBody =>
+      'Zurück geht es nur über das Wiederherstellen des Backups. Dienste auf diesem System werden unterbrochen.';
+
+  @override
+  String mntUpgradeConfirmTitle(String name, String os, String version) {
+    return '$name auf $os $version hochstufen?';
+  }
+
+  @override
+  String get mntUpgradeConsole => 'Proxmox-Upgrade-Konsole';
+
+  @override
+  String mntUpgradeDone(String os) {
+    return 'Jetzt läuft $os';
+  }
+
+  @override
+  String get mntUpgradeDoneHint =>
+      'Alle Pakete sind installiert. Starte das System neu und prüfe deine Dienste. Behalte das Backup, bis alles funktioniert.';
+
+  @override
+  String get mntUpgradeIntro =>
+      'Das ist kein normales Update: Das ganze System wechselt auf eine neue Hauptversion. Die App prüft und bereitet vor, das Upgrade selbst führst du in der Konsole aus.';
+
+  @override
+  String get mntUpgradeNone => 'Keine neuere Version, zu der die App einen sicheren Weg kennt.';
+
+  @override
+  String get mntUpgradeStart => 'Geführtes Upgrade beginnen';
+
+  @override
+  String get mntUpgradeSubtitle => 'Neue Hauptversion mit Prüfung und Anleitung';
+
+  @override
+  String mntUpgradeTo(String os, String version) {
+    return 'Upgrade auf $os $version';
+  }
+
+  @override
+  String get mntUpgradeUnfinished =>
+      'Das Upgrade hat begonnen, ist aber nicht abgeschlossen. Mach mit den Schritten in der Konsole weiter; einen Schritt zu wiederholen schadet nicht.';
+
+  @override
+  String get mntUpgradeVerify => 'Ergebnis prüfen';
+
+  @override
+  String get mntViaApiHint =>
+      'Über die API liefert Proxmox nur die Liste der Updates. Um sie hier zu installieren und Sicherheitsupdates und Größen zu sehen, weise diesem Knoten einen SSH-Host mit Root-Rechten zu.';
+
+  @override
+  String get mntViaApiTitle => 'Direkt in der App installieren';
+
+  @override
   String get mode => 'Modus';
 
   @override
@@ -1750,9 +3005,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nodeNoInterfaces => 'Keine Schnittstellen gemeldet.';
 
   @override
-  String get nodeNoUpdates => 'Keine Updates verfügbar.';
-
-  @override
   String get nodeOffline => 'Offline';
 
   @override
@@ -1843,10 +3095,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get nodeUpdatesReadOnly =>
-      'Stand der letzten Paketlisten-Aktualisierung des Knotens. Installieren kannst du Updates über die Weboberfläche oder die Shell.';
 
   @override
   String get nodes => 'Nodes';
@@ -2411,9 +3659,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get showInstances => 'Instanzen anzeigen';
-
-  @override
-  String get showLess => 'Weniger anzeigen';
 
   @override
   String get showMore => 'Mehr anzeigen';

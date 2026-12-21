@@ -228,6 +228,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
       await records.change(
         (r) => r.copyWith(reports: {...r.reports, target.key: report}, failures: {...r.failures}..remove(target.key)),
       );
+      if (target.kind == SystemKind.node && ref.mounted) ref.invalidate(aptUpdatesProvider(target.node!));
       return report;
     } on Object catch (e) {
       final failure = CheckFailure(
@@ -367,6 +368,9 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     var status = await backend.status(target, jobId, prompter: prompter);
     final job = ref.mounted ? ref.read(maintenanceRecordsProvider(records.scope)).job(jobId) : null;
     if (job == null) return status;
+    // The result is known already; its files may have been removed from the
+    // system since. That does not turn it into something else.
+    if (!job.isOpen && (!status.result.isFinal || status.result == JobResult.notStarted)) return job.lastStatus;
     if (status.result == JobResult.notStarted && DateTime.now().difference(job.startedAt) < startGrace) {
       status = JobStatus.unknown;
     }

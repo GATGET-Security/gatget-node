@@ -8,10 +8,12 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
 import '../labels.dart';
+import '../maintenance_labels.dart';
 
 /// User-facing title + hint for any error the app can encounter.
 ({String title, String hint}) describeError(BuildContext context, Object error) {
   final l = context.l10n;
+  if (describeMaintenanceError(l, error) case final d?) return d;
   return switch (error) {
     ProxmoxConnectionException(isTimeout: true) => (title: l.errorTimeoutTitle, hint: l.errorConnectionHint),
     ProxmoxConnectionException() => (title: l.errorConnectionTitle, hint: l.errorConnectionHint),

@@ -1,0 +1,673 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/maintenance_providers.dart';
+import '../../app/maintenance_summary.dart';
+import '../../app/providers.dart';
+import '../../core/maintenance/maintenance.dart';
+import '../../data/maintenance/records.dart';
+import '../../data/maintenance/target.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/haptics.dart';
+import '../../ui/labels.dart';
+import '../../ui/maintenance_labels.dart';
+import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/status.dart';
+import '../provisioning/form_widgets.dart';
+import '../session/session_gate.dart';
+import '../terminal/console_guide.dart';
+import 'console_flow.dart';
+import 'install_flow.dart';
+import 'job_view.dart';
+import 'link_host.dart';
+import 'package_sheet.dart';
+import 'sources_card.dart';
+import 'upgrade_page.dart';
+
+/// Updates of one system: node, container, VM or SSH host.
+class SystemMaintenancePage extends ConsumerWidget {
+  const SystemMaintenancePage({super.key, required this.targetKey});
+
+  /// See [MaintenanceTarget.key].
+  final String targetKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final connected = ref.watch(sessionProvider) is SessionConnected;
+    final target = connected ? ref.watch(maintenanceTargetProvider(targetKey)).value : null;
+    return Scaffold(
+      appBar: AppBar(title: Text(target == null ? l.mntUpdates : l.mntUpdatesOf(target.name))),
+      body: SessionGate(
+        child: Consumer(
+          builder: (context, ref, _) => AsyncView(
+            value: ref.watch(maintenanceTargetProvider(targetKey)),
+            builder: (context, target, _) => target == null
+                ? Center(
+                    child: EmptyHint(icon: LucideIcons.searchX, text: l.mntSystemGone),
+                  )
+                : _SystemBody(target: target),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SystemBody extends ConsumerWidget {
+  const _SystemBody({required this.target});
+  final MaintenanceTarget target;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(systemStateProvider(target));
+    final job = s.openJob;
+    final report = s.report;
+    return PageList(
+      onRefresh: () => checkSystem(context, ref, target),
+      children: [
+        if (job != null) ...[JobCard(target: target, job: job), const SizedBox(height: 14)],
+        _StatusCard(state: s),
+        if (s.problem != null || s.failure != null) ...[const SizedBox(height: 14), _ProblemCard(state: s)],
+        if (report != null) ...[
+          _Hints(state: s, report: report),
+          if (report.updates.isNotEmpty) ...[const SizedBox(height: 14), _UpdatesCard(target: target, report: report)],
+          const SizedBox(height: 14),
+          _SystemCard(target: target, report: report),
+        ],
+        if (target.kind == SystemKind.node) ...[const SizedBox(height: 14), SourcesCard(node: target.node!)],
+        _LinkCard(target: target),
+        _HistoryCard(target: target),
+      ],
+    );
+  }
+}
+
+/// Entry to a running update, or one whose outcome is not known.
+class JobCard extends StatelessWidget {
+  const JobCard({super.key, required this.target, required this.job});
+  final MaintenanceTarget target;
+  final UpdateJob job;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.jobResult(job.result, failure: job.failure);
+    return ListCard(
+      children: [
+        NavRow(
+          leading: job.result == JobResult.running
+              ? const SizedBox.square(dimension: 21, child: CircularProgressIndicator(strokeWidth: 2.4))
+              : Icon(jobIcon(job.result), size: 21, color: jobColor(context, job.result)),
+          title: text.title,
+          subtitle: context.l10n.mntStartedAt(context.when(job.startedAt)),
+          onTap: () => unawaited(openJobPage(context, target, job)),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusCard extends ConsumerWidget {
+  const _StatusCard({required this.state});
+  final SystemState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.colors;
+    final s = state;
+    final target = s.target;
+    final activity = ref.watch(maintenanceProvider);
+    final checking = activity.checking.contains(target.key);
+    final starting = activity.starting.contains(target.key);
+    final report = s.report;
+    final now = DateTime.now();
+    final managed = report?.packageManager.managed ?? true;
+    final count = s.updateCount;
+    final canCheck = s.known == null && !checking && !starting;
+    final canInstall =
+        count > 0 && managed && s.openJob == null && canCheck && !(report?.viaApi ?? target.kind == SystemKind.node);
+
+    final (icon, color, title) = switch (s.status) {
+      _ when checking => (LucideIcons.refreshCw, context.theme.colorScheme.primary, l.mntChecking),
+      MaintenanceStatus.updates || MaintenanceStatus.working when count > 0 => (
+        LucideIcons.packagePlus,
+        s.securityCount > 0 ? c.warning : context.theme.colorScheme.primary,
+        l.nodeUpdatesCount(count),
+      ),
+      MaintenanceStatus.upToDate => (LucideIcons.circleCheck, c.success, l.mntStatusUpToDate),
+      MaintenanceStatus.restart => (LucideIcons.rotateCw, c.warning, l.mntStatusRestart),
+      MaintenanceStatus.failed => (LucideIcons.circleX, c.danger, l.mntStatusFailed),
+      MaintenanceStatus.problem => (LucideIcons.triangleAlert, c.warning, l.mntStatusProblem),
+      MaintenanceStatus.unsupported => (LucideIcons.packageSearch, c.textMuted, l.mntStatusUnsupported),
+      MaintenanceStatus.stopped => (LucideIcons.power, c.textMuted, l.stateStopped),
+      _ => (LucideIcons.packageSearch, c.textMuted, l.mntStatusNotChecked),
+    };
+
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (checking)
+                const SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.6))
+              else
+                Icon(icon, size: 28, color: color),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.text.titleLarge?.copyWith(fontSize: 20)),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        report?.os.displayName ?? context.systemCode(target),
+                        if (report != null) l.mntCheckedAt(context.when(report.checkedAt)),
+                      ].join(' · '),
+                      style: context.text.bodySmall?.copyWith(color: c.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (report != null && (s.securityCount > 0 || s.needsRestart || s.isStale(now))) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (s.securityCount > 0)
+                  Pill(
+                    label: l.mntSecurityCount(s.securityCount),
+                    tone: PillTone.warning,
+                    icon: LucideIcons.shieldAlert,
+                  ),
+                if (s.needsRestart && s.status != MaintenanceStatus.restart)
+                  Pill(label: l.mntStatusRestart, tone: PillTone.warning, icon: LucideIcons.rotateCw),
+                if (s.isStale(now)) Pill(label: l.mntStale, icon: LucideIcons.clock),
+              ],
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (canInstall) ...[
+            FilledButton.icon(
+              onPressed: () => unawaited(_install(context, ref)),
+              icon: const Icon(LucideIcons.packageCheck, size: 20),
+              label: Text(l.mntInstall),
+            ),
+            const SizedBox(height: 8),
+          ] else if (starting) ...[
+            FilledButton(onPressed: null, child: Text(l.mntStarting)),
+            const SizedBox(height: 8),
+          ],
+          if (canInstall || starting)
+            OutlinedButton.icon(
+              onPressed: canCheck ? () => unawaited(checkSystem(context, ref, target)) : null,
+              icon: const Icon(LucideIcons.refreshCw, size: 18),
+              label: Text(l.mntCheck),
+            )
+          else
+            FilledButton.tonalIcon(
+              onPressed: canCheck ? () => unawaited(checkSystem(context, ref, target)) : null,
+              icon: const Icon(LucideIcons.refreshCw, size: 18),
+              label: Text(l.mntCheck),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _install(BuildContext context, WidgetRef ref) async {
+    Haptics.tap(ref);
+    final job = await confirmAndInstall(context, ref, state.target);
+    if (job != null && context.mounted) await openJobPage(context, state.target, job);
+  }
+}
+
+/// Why nothing can be checked or installed, and what the user can do.
+class _ProblemCard extends ConsumerWidget {
+  const _ProblemCard({required this.state});
+  final SystemState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final target = state.target;
+    final problem = state.problem;
+    final failure = state.failure;
+    final text = problem != null
+        ? describeAccessProblem(l, problem)
+        : failure?.message != null
+        ? describeError(context, failure!.message!)
+        : (title: l.mntCheckFailed, hint: l.mntCheckFailedHint);
+    final node = target.node;
+    final linkNode = problem == AccessProblem.nodeNotLinked;
+    final relink = problem == AccessProblem.wrongMachine;
+    final linkVm =
+        target.kind == SystemKind.qemu &&
+        const {
+          AccessProblem.agentDisabled,
+          AccessProblem.agentNotRunning,
+          AccessProblem.agentForbidden,
+          AccessProblem.agentExecDisabled,
+          AccessProblem.noShell,
+        }.contains(problem);
+    return SectionCard(
+      title: text.title,
+      icon: problem == AccessProblem.guestStopped ? LucideIcons.power : LucideIcons.triangleAlert,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(text.hint, style: context.text.bodyMedium),
+          if (linkNode || relink || linkVm) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () async {
+                // Containers are reached through their node.
+                final to = target.kind == SystemKind.lxc ? MaintenanceTarget.node(node!) : target;
+                if (await linkSshHost(context, ref, to) && context.mounted) {
+                  unawaited(checkSystem(context, ref, target));
+                }
+              },
+              icon: const Icon(LucideIcons.keyRound, size: 18),
+              label: Text(l.mntLinkHost),
+            ),
+          ] else if (problem == AccessProblem.signInNeeded) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => unawaited(checkSystem(context, ref, target)),
+              icon: const Icon(LucideIcons.logIn, size: 18),
+              label: Text(l.mntSignIn),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Findings of the last check that need attention.
+class _Hints extends ConsumerWidget {
+  const _Hints({required this.state, required this.report});
+  final SystemState state;
+  final SystemReport report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final r = report;
+    final target = state.target;
+    final console = consoleOf(ref, target);
+    final viaApi = r.viaApi;
+    final canUpgradeConsole = viaApi && ref.watch(repositoryProvider).canUseUpgradeConsole;
+    final hints = <Widget>[
+      if (r.problems.contains(CheckProblem.busy))
+        FormNotice(text: l.mntBusy(r.busyWith ?? '?'), warning: true, icon: LucideIcons.lock),
+      if (r.problems.contains(CheckProblem.refreshFailed))
+        _DetailNotice(text: l.mntRefreshFailed, details: r.problemDetails),
+      if (r.problems.contains(CheckProblem.planFailed)) _DetailNotice(text: l.mntPlanFailed, details: r.problemDetails),
+      if (r.problems.contains(CheckProblem.brokenPackages))
+        _DetailNotice(
+          text: l.mntBrokenPackagesHint,
+          details: [?r.brokenDetails],
+          action: console == null
+              ? null
+              : TextButton(
+                  onPressed: () => openGuide(
+                    context,
+                    ref,
+                    target: target,
+                    console: console,
+                    title: l.mntRepairTitle,
+                    steps: repairSteps(context),
+                  ),
+                  child: Text(l.mntRepairOpen),
+                ),
+        ),
+      if (r.enoughSpace == false) FormNotice(text: l.mntNoSpaceBlock, warning: true, icon: LucideIcons.hardDrive),
+      if (!r.isRoot && r.packageManager.managed)
+        FormNotice(text: l.mntProblemNotRootHint, warning: true, icon: LucideIcons.lock),
+      if (!r.packageManager.managed) _Unmanaged(target: target, report: r, console: console),
+      if (viaApi)
+        SectionCard(
+          title: l.mntViaApiTitle,
+          icon: LucideIcons.info,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.mntViaApiHint, style: context.text.bodyMedium),
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: () async {
+                  if (await linkSshHost(context, ref, target) && context.mounted) {
+                    unawaited(checkSystem(context, ref, target));
+                  }
+                },
+                icon: const Icon(LucideIcons.keyRound, size: 18),
+                label: Text(l.mntLinkHost),
+              ),
+              if (canUpgradeConsole && r.updateCount > 0) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => openUpgradeConsole(context, target.node!),
+                  icon: const Icon(LucideIcons.squareTerminal, size: 18),
+                  label: Text(l.mntUpgradeConsole),
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+    if (hints.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: hints),
+    );
+  }
+}
+
+/// Notice whose technical details are shown on request.
+class _DetailNotice extends StatelessWidget {
+  const _DetailNotice({required this.text, this.details = const [], this.action});
+  final String text;
+  final List<String> details;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final lines = details.where((d) => d.trim().isNotEmpty).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FormNotice(text: text, warning: true),
+        if (lines.isNotEmpty || action != null)
+          Transform.translate(
+            offset: const Offset(0, -10),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                if (lines.isNotEmpty)
+                  TextButton(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text(l.mntDetails),
+                        content: SingleChildScrollView(
+                          child: SelectableText(
+                            lines.join('\n'),
+                            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                          ),
+                        ),
+                        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.close))],
+                      ),
+                    ),
+                    child: Text(l.mntDetails),
+                  ),
+                ?action,
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Recognised systems whose packages the app does not manage: explain, and
+/// offer the usual command in the console.
+class _Unmanaged extends ConsumerWidget {
+  const _Unmanaged({required this.target, required this.report, required this.console});
+  final MaintenanceTarget target;
+  final SystemReport report;
+  final String? console;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final command = report.packageManager.consoleCommand;
+    return SectionCard(
+      title: l.mntUnmanagedTitle(report.os.displayName),
+      icon: LucideIcons.info,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(command == null ? l.mntUnmanagedHint : l.mntUnmanagedConsoleHint, style: context.text.bodyMedium),
+          if (command != null) ...[
+            const SizedBox(height: 10),
+            CommandText(command),
+            if (console != null) ...[
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
+                onPressed: () => openGuide(
+                  context,
+                  ref,
+                  target: target,
+                  console: console!,
+                  title: l.mntUpdates,
+                  steps: [GuideStep(title: l.mntUpdatesOf(target.name), command: command)],
+                ),
+                icon: const Icon(LucideIcons.squareTerminal, size: 18),
+                label: Text(l.mntOpenConsole),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _UpdatesCard extends StatefulWidget {
+  const _UpdatesCard({required this.target, required this.report});
+  final MaintenanceTarget target;
+  final SystemReport report;
+
+  @override
+  State<_UpdatesCard> createState() => _UpdatesCardState();
+}
+
+class _UpdatesCardState extends State<_UpdatesCard> {
+  static const _preview = 6;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = widget.report;
+    final shown = _all ? r.updates : r.updates.take(_preview);
+    final size = r.downloadSize;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListCard(
+          title: l.mntAvailable,
+          icon: LucideIcons.packagePlus,
+          trailing: size == null
+              ? null
+              : Text(
+                  context.fmt.bytes(size),
+                  style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+                ),
+          children: [
+            for (final u in shown) PackageRow(target: widget.target, update: u),
+            if (r.updates.length > _preview && !_all)
+              TextButton(
+                onPressed: () => setState(() => _all = true),
+                child: Text(l.mntShowAllPackages(r.updates.length)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Release, support and technical details.
+class _SystemCard extends ConsumerWidget {
+  const _SystemCard({required this.target, required this.report});
+  final MaintenanceTarget target;
+  final SystemReport report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final r = report;
+    final support = context.supportLabel(r.os, DateTime.now());
+    final path = nextUpgrade(r.os);
+    final isNode = target.kind == SystemKind.node;
+    final details = <(String, String)>[
+      (l.mntPackageManager, r.packageManager == PackageManager.none ? '–' : r.packageManager.name),
+      if (r.kernel != null) (l.nodeKernel, r.kernel!),
+      if (r.indexAge != null) (l.mntIndexAge, context.when(r.indexAge!)),
+      for (final s in r.space) (l.mntFreeSpaceOn(s.mount), l.freeOf(f.bytes(s.free), f.bytes(s.total))),
+      if (r.held.isNotEmpty) (l.mntHeld, r.held.join(', ')),
+      if (r.keptBack.isNotEmpty) (l.mntKeptBack, r.keptBack.join(', ')),
+      if (r.rebootPackages.isNotEmpty) (l.mntRestartBecause, r.rebootPackages.join(', ')),
+      if (r.staleProcesses.isNotEmpty) (l.mntStaleServices, r.staleProcesses.take(20).join(', ')),
+    ];
+    return ListCard(
+      children: [
+        NavRow(
+          icon: LucideIcons.disc3,
+          title: r.os.displayName,
+          subtitle: support?.text ?? l.mntSupportUnknown,
+          trailing: support == null || support.tone == PillTone.success
+              ? null
+              : StatusDot(color: support.tone == PillTone.danger ? context.colors.danger : context.colors.warning),
+          showChevron: false,
+        ),
+        if (path != null && !isNode)
+          NavRow(
+            icon: LucideIcons.circleArrowUp,
+            title: l.mntUpgradeTo(osName(path.id), path.to),
+            subtitle: l.mntUpgradeSubtitle,
+            onTap: () => unawaited(openUpgradePage(context, target)),
+          ),
+        if (isNode && !r.viaApi)
+          NavRow(
+            icon: LucideIcons.clipboardCheck,
+            title: l.mntPveReadiness,
+            subtitle: l.mntPveReadinessHint,
+            onTap: () => unawaited(openNodeReadinessPage(context, target)),
+          ),
+        Theme(
+          data: context.theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            leading: const Icon(LucideIcons.info, size: 21),
+            title: Text(l.mntTechnicalDetails, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+            children: [
+              for (final (label, value) in details)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
+                      SelectableText(value, style: context.text.bodyMedium),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Which SSH host is used for a node or VM.
+class _LinkCard extends ConsumerWidget {
+  const _LinkCard({required this.target});
+  final MaintenanceTarget target;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    if (target.kind != SystemKind.node && target.kind != SystemKind.qemu) return const SizedBox.shrink();
+    final host = ref.watch(maintenanceLinkProvider(target.key));
+    if (host == null || host.demo) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: ListCard(
+        children: [
+          NavRow(
+            icon: LucideIcons.keyRound,
+            title: l.mntLinkedHost,
+            subtitle: '${host.displayName} · ${host.address}',
+            trailing: IconButton(
+              tooltip: l.mntUnlink,
+              icon: const Icon(LucideIcons.unlink, size: 18),
+              onPressed: () => unawaited(ref.read(maintenanceProvider.notifier).unlink(target)),
+            ),
+            showChevron: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryCard extends ConsumerWidget {
+  const _HistoryCard({required this.target});
+  final MaintenanceTarget target;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final jobs = ref
+        .watch(maintenanceViewProvider.select((r) => r.jobs))
+        .where((j) => j.targetKey == target.key && !j.isOpen)
+        .take(5)
+        .toList();
+    if (jobs.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(context.l10n.mntHistory),
+        ListCard(
+          children: [for (final j in jobs) JobHistoryRow(job: j, target: target)],
+        ),
+      ],
+    );
+  }
+}
+
+/// Finished update in a history list.
+class JobHistoryRow extends StatelessWidget {
+  const JobHistoryRow({super.key, required this.job, required this.target, this.showName = false});
+  final UpdateJob job;
+
+  /// `null` when the system is gone; its result stays readable.
+  final MaintenanceTarget? target;
+  final bool showName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = context.jobResult(job.result, failure: job.failure);
+    return NavRow(
+      leading: Icon(jobIcon(job.result), size: 21, color: jobColor(context, job.result)),
+      title: showName ? job.targetName : text.title,
+      subtitle: [if (showName) text.title, if (job.packages > 0) l.mntPackages(job.packages)].join(' · '),
+      value: context.when(job.startedAt),
+      onTap: target == null ? null : () => unawaited(openJobPage(context, target!, job)),
+    );
+  }
+}
+
+String osName(String id) => switch (id) {
+  'debian' => 'Debian',
+  'ubuntu' => 'Ubuntu',
+  _ => id,
+};

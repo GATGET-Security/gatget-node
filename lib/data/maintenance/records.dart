@@ -66,6 +66,16 @@ final class UpdateJob {
 
   bool get isOpen => !result.isFinal;
 
+  /// What is remembered of the job, without its output.
+  JobStatus get lastStatus => JobStatus(
+    result: result,
+    startedAt: startedAt,
+    endedAt: endedAt,
+    remaining: remaining,
+    failure: failure,
+    reboot: reboot ? RebootNeed.flagged : RebootNeed.none,
+  );
+
   UpdateJob withStatus(JobStatus s) => UpdateJob(
     id: id,
     targetKey: targetKey,

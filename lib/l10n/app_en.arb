@@ -268,7 +268,6 @@
     }
   },
   "backupExcludeHint": "Exclude (optional):",
-  "backupFailed": "Backup failed",
   "backupHealthFailed": "Failed",
   "backupHealthNoArchive": "No archive",
   "backupHealthNotCovered": "No job",
@@ -429,14 +428,6 @@
   "backupSelectInclude": "Selected",
   "backupSelectPool": "Pool",
   "backupSelection": "Instances",
-  "backupStarted": "Backup of {name} started",
-  "@backupStarted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "backupStatusExplained": "“Current” means a recent archive exists. Whether it can be restored is only confirmed for archives Proxmox Backup Server verified. Failures are only assigned to an instance when the task belongs to it alone.",
   "backupTabArchives": "Archives",
   "backupTabGuests": "Instances",
@@ -908,6 +899,10 @@
       }
     }
   },
+  "guideHint": "The app only types the command. You send it with Enter and answer any questions yourself.",
+  "guideInsert": "Insert",
+  "guideNext": "Next step",
+  "guidePrevious": "Previous step",
   "hapticsHint": "Short vibrations on actions and confirmations",
   "hapticsTitle": "Haptic feedback",
   "hardware": "Hardware",
@@ -1145,6 +1140,777 @@
       }
     }
   },
+  "mntAvailable": "Available updates",
+  "mntBackupChecking": "Looking for the last backup …",
+  "mntBackupFirst": "Back up first",
+  "mntBackupLastFailed": "The last backup failed.",
+  "mntBackupNone": "No backup found.",
+  "mntBackupOld": "Last backup: {when} – not very recent",
+  "@mntBackupOld": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mntBackupRecent": "Last backup: {when}",
+  "@mntBackupRecent": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mntBackupSpace": "The backup storage is getting full. Another backup may not fit.",
+  "mntBackupUnknown": "The backup status could not be read.",
+  "mntBrokenBlock": "An earlier installation was not completed. Finish it first.",
+  "mntBrokenPackages": "Packages not completely installed",
+  "mntBrokenPackagesHint": "Some packages are only half installed or not configured. This has to be fixed before further updates.",
+  "mntBusy": "The package manager is in use ({program}). The app waits for it and never removes its lock.",
+  "@mntBusy": {
+    "placeholders": {
+      "program": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCertAutoHint": "Proxmox normally renews this certificate by itself. Check the task list of the node if that does not happen.",
+  "mntCertCustomHint": "This is your own certificate. Renew it the way you installed it (for example ACME); this app then asks you to confirm the new one.",
+  "mntCertExpired": "Expired on {date}",
+  "@mntCertExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCertValid": "Valid until {date}",
+  "@mntCertValid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCertificate": "Web interface certificate",
+  "mntChangelog": "Show changelog",
+  "mntChangelogUnavailable": "No changelog available for this package.",
+  "mntCheck": "Check for updates",
+  "mntCheckAgain": "Check again",
+  "mntCheckAll": "{count, plural, =1{Check 1 system} other{Check {count} systems}}",
+  "@mntCheckAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCheckFailed": "The last check failed",
+  "mntCheckFailedHint": "Check again to see the reason.",
+  "mntCheckedAt": "Checked: {when}",
+  "@mntCheckedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mntChecking": "Checking for updates …",
+  "mntCheckingAll": "{done} of {total} checked",
+  "@mntCheckingAll": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mntChecksBlocked": "{count, plural, =1{1 point prevents the upgrade} other{{count} points prevent the upgrade}}",
+  "@mntChecksBlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntChecksOk": "{count, plural, =1{1 check passed} other{{count} checks passed}}",
+  "@mntChecksOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntChecksPassed": "All checks passed",
+  "mntChecksWarnings": "{count, plural, =1{1 point to note} other{{count} points to note}}",
+  "@mntChecksWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkBackports": "Backports are active",
+  "mntCkBackportsHint": "Packages from backports can get in the way. Disable the source for the upgrade.",
+  "mntCkBackup": "Backup from the last 24 hours",
+  "mntCkBackupHint": "Without a recent successful backup there is no way back.",
+  "mntCkBootSpace": "Free space on /boot",
+  "mntCkBusy": "Package manager in use",
+  "mntCkContainer": "Proxmox can run the new release as a container",
+  "mntCkContainerBad": "Your node’s pve-container {version} does not know this release yet. The container might not start afterwards. Update the node first.",
+  "@mntCkContainerBad": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCkContainerUnknown": "The version of pve-container could not be read. Make sure the node is up to date.",
+  "mntCkExcluded": "Data outside the backup",
+  "mntCkExcludedHint": "These volumes are in no backup. Save important data from them separately.",
+  "mntCkFailedUnits": "{count, plural, =1{1 failed service} other{{count} failed services}}",
+  "@mntCkFailedUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkForeign": "{count, plural, =1{1 package without a source} other{{count} packages without a source}}",
+  "@mntCkForeign": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkForeignHint": "Installed by hand or left over. They are not upgraded.",
+  "mntCkHeld": "{count, plural, =1{1 held package} other{{count} held packages}}",
+  "@mntCkHeld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkHeldHint": "Held packages stay on the old version and can block the upgrade.",
+  "mntCkNesting": "Container option “Nesting”",
+  "mntCkNestingHint": "Newer releases need “Nesting” in unprivileged containers, otherwise some services do not start. Enable it in the container options.",
+  "mntCkNoBroken": "No incomplete packages",
+  "mntCkNoHeld": "No held packages",
+  "mntCkNoThirdParty": "No third-party sources",
+  "mntCkNotVerified": "Backup not verified",
+  "mntCkNotVerifiedHint": "Only Proxmox Backup Server can verify archives. A test restore gives certainty.",
+  "mntCkPending": "{count, plural, =1{1 regular update pending} other{{count} regular updates pending}}",
+  "@mntCkPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkPendingHint": "Install the normal updates first.",
+  "mntCkRebootHint": "Restart the system before the upgrade.",
+  "mntCkRoot": "Root rights",
+  "mntCkServices": "Programs with their own upgrade steps",
+  "mntCkServicesHint": "Databases and runtimes often change their major version. Read their upgrade notes first.",
+  "mntCkSources": "Package sources of the distribution",
+  "mntCkSourcesMixed": "Sources of another release are active: {names}",
+  "@mntCkSourcesMixed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCkSourcesNone": "No package source of the distribution is active.",
+  "mntCkSpace": "Free disk space",
+  "mntCkSpaceUnknown": "Could not be determined.",
+  "mntCkSpaceValue": "{free} free, {needed} recommended",
+  "@mntCkSpaceValue": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "mntCkSystem": "Supported starting point",
+  "mntCkSystemBad": "The system no longer runs the release this upgrade starts from.",
+  "mntCkThirdParty": "{count, plural, =1{1 third-party source} other{{count} third-party sources}}",
+  "@mntCkThirdParty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntCkThirdPartyHint": "Find out whether they already offer packages for the new release. If not, disable them before the upgrade.",
+  "mntCkUpToDate": "All regular updates installed",
+  "mntCkVerified": "Backup verified",
+  "mntCkVerifyFailed": "The backup failed its verification",
+  "mntConsoleTab": "Upgrade {name}",
+  "@mntConsoleTab": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntDetails": "Details",
+  "mntDownloadSize": "{size} download",
+  "@mntDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mntDuration": "Duration: {duration}",
+  "@mntDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "mntFailInterruptedBefore": "An earlier installation was interrupted and has to be finished first.",
+  "mntFailLocked": "Another program was using the package manager. Try again when it is done.",
+  "mntFailNetwork": "Packages could not be downloaded. Check the network and the package sources of the system.",
+  "mntFailNoSpace": "The disk is full. Free some space, then check again.",
+  "mntFailPackage": "A package could not be installed. The output shows which one.",
+  "mntFilterAll": "All",
+  "mntFilterEmpty": "No matching systems.",
+  "mntFilterKind": "Filter by type",
+  "mntFilterOutdated": "Old release",
+  "mntFilterProblems": "Problems",
+  "mntFilterRestart": "Restart",
+  "mntFilterUpdates": "Updates",
+  "mntFreeSpaceOn": "Free on {mount}",
+  "@mntFreeSpaceOn": {
+    "placeholders": {
+      "mount": {
+        "type": "String"
+      }
+    }
+  },
+  "mntGuided": "Update several in a row",
+  "mntGuidedContinue": "Continue anyway",
+  "mntGuidedDone": "All systems done",
+  "mntGuidedDoneHint": "Restarts are never done automatically. The overview shows which systems need one.",
+  "mntGuidedFinish": "Finish",
+  "mntGuidedHint": "The app goes through the systems one by one. You confirm each installation; if one fails, the app stops there.",
+  "mntGuidedInstall": "Check and update {name}",
+  "@mntGuidedInstall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntGuidedNext": "Continue with {name}",
+  "@mntGuidedNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntGuidedSkip": "Skip",
+  "mntGuidedSkipped": "Skipped",
+  "mntGuidedStart": "{count, plural, =1{Start with 1 system} other{Start with {count} systems}}",
+  "@mntGuidedStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntGuidedStopped": "This update did not succeed. Look into it before you go on with the next system.",
+  "mntGuidedWaiting": "Waiting for the result …",
+  "mntHeld": "Held back by you",
+  "mntHistory": "Update history",
+  "mntHistoryEmpty": "No updates installed with the app yet.",
+  "mntHistoryNote": "Shows updates started with this app on this device.",
+  "mntImpact": "What to expect",
+  "mntImpactDuration": "Usually 15 to 60 minutes, longer on slow disks.",
+  "mntImpactLxc": "The container shares the kernel of the node; no kernel is replaced.",
+  "mntImpactNoWayBack": "Going back is only possible by restoring the backup.",
+  "mntImpactQuestions": "The package manager asks questions, for example about changed configuration files. You decide in the console.",
+  "mntImpactServices": "Services stop and restart during the upgrade.",
+  "mntImpactVm": "A new kernel is installed and needs a restart at the end.",
+  "mntIncomplete": "Incomplete answer",
+  "mntIncompleteHint": "The answer of the system was cut off. Nothing is shown as up to date because of that. Try again.",
+  "mntIndexAge": "Package lists from",
+  "mntInstall": "Install updates …",
+  "mntInstallConfigNote": "Configuration files you changed stay as they are.",
+  "mntInstallNodeNote": "Your instances keep running. The node is not restarted automatically.",
+  "mntInstallNow": "Install now",
+  "mntInstallServicesNote": "Services may restart briefly. The system itself is not restarted.",
+  "mntInstallTitle": "{count, plural, =1{Install 1 update?} other{Install {count} updates?}}",
+  "@mntInstallTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntInstalledVersion": "Installed version",
+  "mntJobFailed": "Installation failed",
+  "mntJobInterrupted": "Installation interrupted",
+  "mntJobInterruptedHint": "The system restarted or the installation was stopped before it finished. Check the system.",
+  "mntJobNotStarted": "Installation did not start",
+  "mntJobNotStartedHint": "The request never reached the system. Nothing was installed.",
+  "mntJobOtherServer": "This belongs to a different server than the active one.",
+  "mntJobPlanChanged": "The updates have changed",
+  "mntJobPlanChangedHint": "New package versions appeared after you confirmed. Nothing was installed. Check again.",
+  "mntJobRunning": "Updates are being installed",
+  "mntJobRunningHint": "The installation runs on the system itself. It continues when you close the app or lose the connection.",
+  "mntJobSucceeded": "Updates installed",
+  "mntJobSucceededHint": "The package manager finished without errors.",
+  "mntJobUnknown": "Outcome not known yet",
+  "mntJobUnknownHint": "It is unclear whether the installation started. The app looks it up as soon as the system answers and does not start it again.",
+  "mntJobWrongSystem": "Wrong system",
+  "mntJobWrongSystemHint": "The system is not the one you checked. Nothing was installed.",
+  "mntKeptBack": "Not installed for now",
+  "mntKeptConfigs": "{count, plural, =1{1 configuration file kept} other{{count} configuration files kept}}",
+  "@mntKeptConfigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntKeptConfigsHint": "The packages brought new versions, but yours were changed and stay active. The new ones are next to them:",
+  "mntKindNode": "Proxmox node",
+  "mntKindSsh": "SSH host",
+  "mntLastContact": "last contact {time}",
+  "@mntLastContact": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mntLinkFailed": "Not assigned",
+  "mntLinkHost": "Assign SSH host",
+  "mntLinkNodeHint": "Choose the host that is this node. The app compares its certificate with the one of the Proxmox API before it uses the host.",
+  "mntLinkTitle": "SSH host for {name}",
+  "@mntLinkTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntLinkVerifying": "Checking whether it is the right machine …",
+  "mntLinkVmHint": "Choose the host that is this VM. The app compares its network addresses (MAC) with the VM configuration before it uses the host.",
+  "mntLinked": "{host} assigned to {name}",
+  "@mntLinked": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntLinkedHost": "Assigned SSH host",
+  "mntMinutes": "{count} min",
+  "@mntMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntNewVersion": "New version",
+  "mntNoConsole": "The app has no console for this system. Run the steps in another terminal.",
+  "mntNoContact": "No connection to the system",
+  "mntNoContactHint": "That says nothing about the update: it keeps running on the system. The display continues as soon as the connection is back.",
+  "mntNoSpaceBlock": "Not enough free disk space for these updates.",
+  "mntNotStarted": "Nothing was installed",
+  "mntNotStartedCheckAgain": "The list of updates is outdated. Check again first.",
+  "mntNotStartedInProgress": "Another update or check of this system is still running.",
+  "mntNotStartedRefused": "The system could not start the installation, for example because its disk is full or read-only.",
+  "mntNotStartedWrongSystem": "The system that answered is not the one you checked. Check again before installing.",
+  "mntNothingToInstall": "Everything is up to date.",
+  "mntOpenConsole": "Open console",
+  "mntOpenNode": "To the node",
+  "mntOrigin": "Source",
+  "mntOutput": "Output",
+  "mntPackageManager": "Package manager",
+  "mntPackageNew": "New: {version}",
+  "@mntPackageNew": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mntPackageRemoved": "Will be removed",
+  "mntPackages": "{count, plural, =1{1 package} other{{count} packages}}",
+  "@mntPackages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntPhaseChecking": "Checking the result",
+  "mntPhaseDownloading": "Downloading",
+  "mntPhaseInstalling": "Installing",
+  "mntPhaseStarting": "Starting",
+  "mntPhaseVerifying": "Verifying system and updates",
+  "mntPlanFailed": "The package manager could not work out the updates, so nothing can be installed here.",
+  "mntProblemAgentDisabled": "Guest agent switched off",
+  "mntProblemAgentDisabledHint": "The app reaches a VM through the QEMU guest agent. Install it in the VM, enable it in the VM options and restart the VM – or assign an SSH host.",
+  "mntProblemAgentExec": "Guest agent does not allow commands",
+  "mntProblemAgentExecHint": "The guest agent in the VM is configured to refuse commands. Change that in the VM, or assign an SSH host.",
+  "mntProblemAgentForbidden": "Permission for the guest agent missing",
+  "mntProblemAgentForbiddenHint": "Your sign-in may not run commands through the guest agent. Proxmox VE 9 needs VM.GuestAgent.Unrestricted, version 8 VM.Monitor. Alternatively, assign an SSH host.",
+  "mntProblemAgentNotRunning": "Guest agent does not answer",
+  "mntProblemAgentNotRunningHint": "The guest agent is enabled but not running in the VM. Install or start it there (package qemu-guest-agent) – or assign an SSH host.",
+  "mntProblemMissing": "Instance not found",
+  "mntProblemMissingHint": "The node does not know this instance. It may have been moved or deleted.",
+  "mntProblemNoShell": "No usable shell",
+  "mntProblemNoShellHint": "The system has no Linux shell the app could use. This is normal for Windows and closed appliances.",
+  "mntProblemNotLinked": "SSH access to the node missing",
+  "mntProblemNotLinkedHint": "The app updates containers through their Proxmox node, so no container needs its own access. Assign an SSH host with root rights to the node once.",
+  "mntProblemNotRoot": "Root rights missing",
+  "mntProblemNotRootHint": "Updates need root rights. Sign in as root, or allow the user sudo without a password on the system.",
+  "mntProblemSignIn": "Sign-in needed",
+  "mntProblemSignInHint": "The password or passphrase for the SSH host is not stored. Sign in to continue.",
+  "mntProblemStopped": "Not running",
+  "mntProblemStoppedHint": "Updates can only be checked while the instance is running. The app does not start it on its own.",
+  "mntProblemWindows": "Windows is not supported",
+  "mntProblemWindowsHint": "Windows has no dependable official way to install updates through the guest agent. Use Windows Update in the VM.",
+  "mntProblemWrongMachine": "This is a different machine",
+  "mntProblemWrongMachineHint": "The SSH host does not prove to be this system, so nothing is done there. Choose the right host.",
+  "mntPveAllBackedUp": "Every instance has a backup",
+  "mntPveChecking": "The node runs the official checklist …",
+  "mntPveGuide": "Official guide",
+  "mntPveIncomplete": "The checklist did not run to its end. Missing problems prove nothing.",
+  "mntPveNoBackup": "{count, plural, =1{1 instance without a backup} other{{count} instances without a backup}}",
+  "@mntPveNoBackup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntPveNoTool": "Your Proxmox version comes without a checklist for a next major version. So there is nothing to prepare right now.",
+  "mntPveNotAutomated": "The app deliberately does not run this upgrade: if it breaks, every instance is offline. Follow the official guide, best with direct access to the machine.",
+  "mntPveReadiness": "Next Proxmox version",
+  "mntPveReadinessHint": "Runs the official checklist, changes nothing",
+  "mntPveResult": "Result of {tool}",
+  "@mntPveResult": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "mntRecovery": "If something goes wrong",
+  "mntRecoveryGuest": "If the upgrade stops, sign in to the console again and repeat the last step. If the system no longer works, restore the backup from the instance’s backup page.",
+  "mntRecoverySsh": "If the upgrade stops, connect again and repeat the last step. This system is not backed up by Proxmox: use your own backup if it no longer works.",
+  "mntRefreshFailed": "The package lists could not be refreshed completely. The updates shown may be outdated.",
+  "mntRemaining": "{count, plural, =1{1 update is still pending} other{{count} updates are still pending}}",
+  "@mntRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntRemovals": "{count, plural, =1{1 package is removed: {names}} other{{count} packages are removed: {names}}}",
+  "@mntRemovals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "mntRepairConfigure": "Set up pending packages",
+  "mntRepairFix": "Install missing dependencies",
+  "mntRepairOpen": "Fix in the console",
+  "mntRepairTitle": "Finish the installation",
+  "mntRestartBecause": "Restart because of",
+  "mntRestartFlagged": "Some updates only take effect after a restart.",
+  "mntRestartKernel": "A new kernel only becomes active after a restart.",
+  "mntRestartNeeded": "Restart needed",
+  "mntSafety": "Safety net",
+  "mntSeconds": "{count} s",
+  "@mntSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSecurity": "Security",
+  "mntSecurityCount": "{count, plural, =1{1 security update} other{{count} security updates}}",
+  "@mntSecurityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntShowAllPackages": "Show all {count}",
+  "@mntShowAllPackages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSignIn": "Sign in",
+  "mntSnapshotNote": "A snapshot is a quick extra way back, but no replacement for a backup: it is on the same storage and lost with it.",
+  "mntSources": "Package sources",
+  "mntSourcesEnterprise": "The enterprise source is active without a subscription. Its updates cannot be loaded.",
+  "mntSourcesNoProxmox": "No Proxmox source is active: this node gets no Proxmox updates.",
+  "mntSourcesOk": "{count, plural, =1{1 active source} other{{count} active sources}}",
+  "@mntSourcesOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSpaceFreed": "{size} freed",
+  "@mntSpaceFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mntSpaceUsed": "{size} more disk space",
+  "@mntSpaceUsed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mntStale": "Checked more than a week ago",
+  "mntStaleServices": "Services with old files",
+  "mntStaleServicesHint": "These programs still use replaced files until they are restarted: {names}",
+  "@mntStaleServicesHint": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "mntStartedAt": "Started: {when}",
+  "@mntStartedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mntStarting": "Starting …",
+  "mntStatusFailed": "Update failed",
+  "mntStatusNotChecked": "Not checked",
+  "mntStatusProblem": "Check failed",
+  "mntStatusRestart": "Restart needed",
+  "mntStatusRunning": "Installing",
+  "mntStatusUnknownJob": "Outcome open",
+  "mntStatusUnsupported": "Not supported",
+  "mntStatusUpToDate": "Up to date",
+  "mntStepFull": "Full upgrade",
+  "mntStepHold": "Protect the session",
+  "mntStepHoldHint": "Run this command again after a lost connection to return to the same session.",
+  "mntStepInstallUpgrader": "Install Ubuntu’s upgrade tool",
+  "mntStepMinimal": "Minimal upgrade first",
+  "mntStepRefresh": "Refresh the package lists",
+  "mntStepRelease": "Start the release upgrade",
+  "mntStepSaveSources": "Save the package sources",
+  "mntStepSwitchSources": "Switch the sources to the new release",
+  "mntSteps": "Upgrade steps",
+  "mntStepsConsoleHint": "Sign in as root in the container console. The console keeps running on the node when your phone loses the connection.",
+  "mntStepsSshHint": "Without the first step an SSH session ends together with your connection – in the middle of the upgrade.",
+  "mntSumChecked": "{checked} of {total} systems checked",
+  "@mntSumChecked": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSumFailed": "{count, plural, =1{1 failed update} other{{count} failed updates}}",
+  "@mntSumFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSumNone": "No system checked yet",
+  "mntSumOk": "All checked systems are up to date",
+  "mntSumRestart": "{count, plural, =1{1 restart needed} other{{count} restarts needed}}",
+  "@mntSumRestart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSumRunning": "{count, plural, =1{1 update in progress} other{{count} updates in progress}}",
+  "@mntSumRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSumSecurity": "{count, plural, =1{1 with security updates} other{{count} with security updates}}",
+  "@mntSumSecurity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSumUpdates": "{count, plural, =1{1 system with updates} other{{count} systems with updates}}",
+  "@mntSumUpdates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntSupportEnded": "No security updates since {date}",
+  "@mntSupportEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntSupportEndedShort": "Release no longer supported",
+  "mntSupportEnding": "Support ends {date}",
+  "@mntSupportEnding": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntSupportEndingShort": "Support ends soon",
+  "mntSupportLts": "Long-term support until {date}",
+  "@mntSupportLts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntSupportUnknown": "No support dates known",
+  "mntSupportedUntil": "Supported until {date}",
+  "@mntSupportedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mntSystemGone": "This system no longer exists on the active server.",
+  "mntTechnicalDetails": "Technical details",
+  "mntTemplateDownload": "Download the new version",
+  "mntTemplateNewer": "Version {version} available",
+  "@mntTemplateNewer": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mntTemplates": "Container templates",
+  "mntTemplatesCheck": "Look for newer templates",
+  "mntTemplatesCurrent": "Your templates are up to date",
+  "mntTemplatesHint": "Compares your downloaded templates with the Proxmox catalog.",
+  "mntTitle": "Updates & maintenance",
+  "mntUnlink": "Remove assignment",
+  "mntUnmanagedConsoleHint": "The app cannot show or install these packages itself. You can update in the console with the usual command:",
+  "mntUnmanagedHint": "This system updates itself or has no package manager the app knows.",
+  "mntUnmanagedTitle": "{os}: no direct updates",
+  "@mntUnmanagedTitle": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "mntUpdates": "Updates",
+  "mntUpdatesOf": "Updates · {name}",
+  "@mntUpdatesOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mntUpgradeBlocked": "Fix the points marked in red first.",
+  "mntUpgradeChecking": "Checking the system …",
+  "mntUpgradeConfirmBody": "There is no way back except restoring the backup. Services on this system will be interrupted.",
+  "mntUpgradeConfirmTitle": "Upgrade {name} to {os} {version}?",
+  "@mntUpgradeConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "os": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mntUpgradeConsole": "Proxmox upgrade console",
+  "mntUpgradeDone": "Now running {os}",
+  "@mntUpgradeDone": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "mntUpgradeDoneHint": "All packages are installed. Restart the system and check your services. Keep the backup until everything works.",
+  "mntUpgradeIntro": "This is not a normal update: the whole system moves to a new release. The app checks and prepares it; you run the upgrade itself in the console.",
+  "mntUpgradeNone": "No newer release the app knows a safe way to.",
+  "mntUpgradeStart": "Start guided upgrade",
+  "mntUpgradeSubtitle": "New release with checks and step-by-step guide",
+  "mntUpgradeTo": "Upgrade to {os} {version}",
+  "@mntUpgradeTo": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mntUpgradeUnfinished": "The upgrade has begun but is not finished. Continue with the steps in the console; repeating a step does no harm.",
+  "mntUpgradeVerify": "Check the result",
+  "mntViaApiHint": "Proxmox only offers the list of updates through its API. To install them here – and to see security updates and sizes – assign an SSH host with root rights to this node.",
+  "mntViaApiTitle": "Install directly in the app",
   "mode": "Mode",
   "more": "More",
   "moveUp": "Move up",
@@ -1230,7 +1996,6 @@
   "nodeNetworkReadOnly": "Read-only. Changes to the network – especially the interface this app connects through – can cut the connection to the server; make them in the Proxmox web interface with console access at hand.",
   "nodeNoDiskData": "No disk data reported.",
   "nodeNoInterfaces": "No interfaces reported.",
-  "nodeNoUpdates": "No updates available.",
   "nodeOffline": "Offline",
   "nodePveVersion": "Proxmox VE",
   "nodeReboot": "Reboot node",
@@ -1301,7 +2066,6 @@
       }
     }
   },
-  "nodeUpdatesReadOnly": "From the node’s last package list refresh. Installing updates is left to the web interface or the shell.",
   "nodes": "Nodes",
   "notes": "Notes",
   "notesEdit": "Edit notes",
@@ -1633,7 +2397,6 @@
   "sharedStorage": "Shared storage",
   "showAll": "Show all",
   "showInstances": "Show instances",
-  "showLess": "Show less",
   "showMore": "Show more",
   "showPassword": "Show",
   "size": "Size",

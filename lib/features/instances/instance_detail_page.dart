@@ -11,12 +11,14 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
+import '../maintenance/maintenance_page.dart';
 import '../manage/manage_providers.dart';
 import '../session/session_gate.dart';
 import '../tasks/task_runner.dart';
@@ -321,6 +323,11 @@ class _SectionsCard extends StatelessWidget {
     final base = Routes.instance(guest.vmid);
     return ListCard(
       children: [
+        if (!guest.template)
+          MaintenanceRow(
+            target: MaintenanceTarget.guest(guest),
+            onTap: () => context.go(Routes.instanceUpdates(guest.vmid)),
+          ),
         NavRow(icon: LucideIcons.cpu, title: l.hardware, onTap: () => context.go('$base/hardware')),
         NavRow(icon: LucideIcons.network, title: l.network, onTap: () => context.go('$base/network')),
         NavRow(

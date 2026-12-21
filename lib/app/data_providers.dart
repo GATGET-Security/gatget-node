@@ -193,6 +193,15 @@ final backupOverviewProvider = FutureProvider.autoDispose<Timestamped<BackupOver
   return Timestamped(await repo.backupOverview(), DateTime.now());
 });
 
+/// Backup status of one guest; `null` value for guests that are gone.
+final guestBackupStatusProvider = Provider.autoDispose.family<AsyncValue<GuestBackupStatus?>, int>((ref, vmid) {
+  final guest = ref.watch(guestProvider(vmid)).value;
+  return ref.watch(backupOverviewProvider).whenData((o) {
+    if (guest == null) return null;
+    return guestBackupStatuses([guest], o.value, DateTime.now()).firstOrNull;
+  });
+});
+
 /// Refreshes everything a backup action can change.
 void invalidateBackups(ProviderContainer c) {
   c

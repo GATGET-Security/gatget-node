@@ -276,9 +276,14 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   Future<SystemReport> _nodeViaApi(String node, bool refresh) async {
     var refreshFailed = false;
     if (refresh) {
-      final upid = await repository.aptRefresh(node);
-      final task = await waitForTask(repository, node, upid);
-      refreshFailed = !task.outcome.succeeded;
+      try {
+        final upid = await repository.aptRefresh(node);
+        final task = await waitForTask(repository, node, upid);
+        refreshFailed = !task.outcome.succeeded;
+      } on ProxmoxPermissionException {
+        // Without Sys.Modify the known list is still readable.
+        refreshFailed = true;
+      }
     }
     final updates = await repository.aptUpdates(node);
     NodePackages? packages;

@@ -289,10 +289,11 @@ abstract final class DemoData {
       type: 'lxc',
     ),
     ApplianceTemplate(
-      template: 'alpine-3.22-default_20250617_amd64.tar.xz',
+      // Newer than the downloaded one.
+      template: 'alpine-3.22-default_20251016_amd64.tar.xz',
       headline: 'Alpine Linux 3.22',
       os: 'alpine-3.22',
-      version: '20250617',
+      version: '20251016',
       section: 'system',
       type: 'lxc',
     ),
@@ -368,41 +369,6 @@ abstract final class DemoData {
     ),
     NodeInterface(iface: 'eno1', type: 'eth', active: true, method: 'manual'),
     NodeInterface(iface: 'enp2s0', type: 'eth', active: true, method: 'manual', mtu: 9000),
-  ];
-
-  static const aptUpdates = <AptUpdate>[
-    AptUpdate(
-      package: 'pve-manager',
-      title: 'Proxmox Virtual Environment Management Tools',
-      oldVersion: '9.1.2',
-      version: '9.1.3',
-      priority: 'important',
-      origin: 'Proxmox',
-    ),
-    AptUpdate(
-      package: 'proxmox-kernel-6.14',
-      title: 'Latest Proxmox Kernel Image',
-      oldVersion: '6.14.11-4',
-      version: '6.14.11-5',
-      priority: 'optional',
-      origin: 'Proxmox',
-    ),
-    AptUpdate(
-      package: 'zfsutils-linux',
-      title: 'command-line tools to manage OpenZFS filesystems',
-      oldVersion: '2.3.4-pve1',
-      version: '2.3.5-pve1',
-      priority: 'optional',
-      origin: 'Proxmox',
-    ),
-    AptUpdate(
-      package: 'openssl',
-      title: 'Secure Sockets Layer toolkit - cryptographic utility',
-      oldVersion: '3.5.1-1',
-      version: '3.5.1-1+deb13u1',
-      priority: 'optional',
-      origin: 'Debian',
-    ),
   ];
 
   static const bridges = <NetworkBridge>[

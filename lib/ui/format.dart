@@ -41,6 +41,9 @@ final class Fmt {
   String time(DateTime t) => DateFormat.Hm(locale).format(t);
   String date(DateTime t) => DateFormat.yMd(locale).format(t);
   String shortDate(DateTime t) => DateFormat.Md(locale).format(t);
+
+  /// Month and year: support periods are not announced to the day.
+  String month(DateTime t) => DateFormat.yMMM(locale).format(t);
   String dateTime(DateTime t) => DateFormat.yMd(locale).add_Hm().format(t);
 }
 

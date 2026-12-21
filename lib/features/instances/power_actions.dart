@@ -239,18 +239,21 @@ class _GuestActionsSheet extends ConsumerWidget {
   }
 }
 
-/// Picks a backup storage and starts a backup.
-Future<void> showBackupSheet(BuildContext context, WidgetRef ref, Guest guest) async {
+/// Picks a backup storage and runs a backup. Returns `true` only once
+/// Proxmox reported it as finished successfully.
+Future<bool> showBackupSheet(BuildContext context, WidgetRef ref, Guest guest) async {
+  final serverId = activeServerId(ref);
   final storage = await showModalBottomSheet<String>(
     context: context,
     useSafeArea: true,
     builder: (_) => _BackupSheet(guest: guest),
   );
-  if (storage == null || !context.mounted) return;
+  if (storage == null || !context.mounted) return false;
   final l = context.l10n;
-  await runTask(
+  return runTask(
     context,
     ref,
+    serverId: serverId,
     title: l.backupTitle(guest.name),
     node: guest.node,
     vmid: guest.vmid,
@@ -258,6 +261,7 @@ Future<void> showBackupSheet(BuildContext context, WidgetRef ref, Guest guest) a
     start: (repo) => repo.createBackup(guest.ref, storage: storage),
     successMessage: l.backupDone(guest.name),
     onFinished: (c) => c
+      ..invalidate(backupOverviewProvider)
       ..invalidate(guestBackupsProvider(guest.ref))
       ..invalidate(guestTasksProvider(guest.ref))
       ..invalidate(overviewProvider),

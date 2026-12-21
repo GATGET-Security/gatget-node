@@ -65,6 +65,10 @@ final class AptRepository {
   final List<String> suites;
   final List<String> components;
 
+  /// Offers Proxmox packages, from Proxmox or a mirror.
+  bool get isProxmox =>
+      components.any((c) => c.startsWith('pve-')) ||
+      uris.any((u) => Uri.tryParse(u)?.host.endsWith('.proxmox.com') ?? false);
   bool get isEnterprise => uris.any((u) => Uri.tryParse(u)?.host == 'enterprise.proxmox.com');
 }
 

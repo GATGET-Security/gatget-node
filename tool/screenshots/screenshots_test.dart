@@ -7,7 +7,11 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/data/demo/demo_maintenance.dart';
+import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
@@ -96,6 +100,53 @@ void main() {
 
       await tester.tap(find.text('Einstellungen').last);
       await shot('07_settings');
+
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
+    testWidgets('maintenance $mode', (tester) async {
+      debugDisableShadows = false;
+      final container = await pumpApp(
+        tester,
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        overrides: [
+          maintenanceBackendProvider.overrideWith(
+            (ref) => DemoMaintenanceBackend(
+              ref.watch(repositoryProvider) as DemoProxmoxRepository,
+              jobDuration: const Duration(hours: 1),
+            ),
+          ),
+        ],
+      );
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      final router = container.read(routerProvider);
+      await container.read(serversProvider.notifier).addDemo();
+      await settle(tester);
+      router.go(Routes.maintenance);
+      await shot('10_maintenance');
+      router.go(Routes.instanceUpdates(100));
+      await shot('11_guest_updates');
+      await tester.tap(find.text('Updates installieren …'));
+      await shot('12_install');
+      await tester.tap(find.text('Jetzt installieren'));
+      await shot('13_progress');
+      await systemBack(tester);
+      router.go(Routes.nodeUpdates('pve'));
+      await shot('14_node_updates');
+      router.go(Routes.instanceUpdates(103));
+      await settle(tester);
+      await tester.dragUntilVisible(
+        find.textContaining('Upgrade auf'),
+        find.byType(Scrollable).last,
+        const Offset(0, -200),
+      );
+      await tester.tap(find.textContaining('Upgrade auf'));
+      await shot('15_upgrade');
 
       await unmountApp(tester);
       debugDisableShadows = true;

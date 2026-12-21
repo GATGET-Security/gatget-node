@@ -96,6 +96,53 @@ final class ApplianceTemplate {
   bool get isSystem => section == 'system';
 }
 
+/// A downloaded template the index offers in a newer version.
+final class TemplateUpdate {
+  const TemplateUpdate({required this.installed, required this.available, required this.storage});
+
+  /// File name on the storage.
+  final String installed;
+  final ApplianceTemplate available;
+  final String storage;
+}
+
+/// Compares downloaded templates with the index of the node: same system
+/// and architecture, higher version. Files that do not follow the naming
+/// scheme are ignored.
+List<TemplateUpdate> templateUpdates(Iterable<StorageContent> downloaded, Iterable<ApplianceTemplate> index) {
+  ({String key, List<int> version})? parse(String file) {
+    final m = RegExp(r'^(.+)_([^_]+)_([a-z0-9]+)\.tar\.\w+$').firstMatch(file);
+    if (m == null) return null;
+    return (key: '${m[1]}_${m[3]}', version: [for (final n in RegExp(r'\d+').allMatches(m[2]!)) int.parse(n[0]!)]);
+  }
+
+  int compare(List<int> a, List<int> b) {
+    for (var i = 0; i < a.length && i < b.length; i++) {
+      if (a[i] != b[i]) return a[i].compareTo(b[i]);
+    }
+    return a.length.compareTo(b.length);
+  }
+
+  // Newest downloaded version per system; older copies next to it are fine.
+  final newest = <String, (List<int>, StorageContent)>{};
+  for (final c in downloaded) {
+    final p = parse(c.fileName);
+    if (p == null) continue;
+    final current = newest[p.key];
+    if (current == null || compare(p.version, current.$1) > 0) newest[p.key] = (p.version, c);
+  }
+  final result = <String, (List<int>, TemplateUpdate)>{};
+  for (final t in index) {
+    final p = parse(t.template);
+    final own = p == null ? null : newest[p.key];
+    if (own == null || compare(p!.version, own.$1) <= 0) continue;
+    final best = result[p.key];
+    if (best != null && compare(p.version, best.$1) <= 0) continue;
+    result[p.key] = (p.version, TemplateUpdate(installed: own.$2.fileName, available: t, storage: own.$2.storage));
+  }
+  return [for (final r in result.values) r.$2]..sort((a, b) => a.installed.compareTo(b.installed));
+}
+
 /// `GET …/{vmid}/snapshot` entry.
 final class GuestSnapshot {
   const GuestSnapshot({required this.name, this.description, this.time, this.parent, this.includesRam = false});

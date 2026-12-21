@@ -9,6 +9,7 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
@@ -17,6 +18,7 @@ import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart' show TaskRow;
 import '../dashboard/network_row.dart';
+import '../maintenance/maintenance_page.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../storage/storage_page.dart' show DiskRow, ZfsPoolCard;
@@ -321,58 +323,23 @@ class _DisksSection extends ConsumerWidget {
   }
 }
 
-class _UpdatesSection extends ConsumerStatefulWidget {
+/// Entry to the node's update page; the packages themselves are there.
+class _UpdatesSection extends StatelessWidget {
   const _UpdatesSection({required this.node});
   final String node;
 
   @override
-  ConsumerState<_UpdatesSection> createState() => _UpdatesSectionState();
-}
-
-class _UpdatesSectionState extends ConsumerState<_UpdatesSection> {
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final data = ref.watch(aptUpdatesProvider(widget.node));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(l.nodeUpdates),
-        switch (data) {
-          AsyncValue(:final value?) when value.isEmpty => Card(
-            child: EmptyHint(icon: LucideIcons.circleCheck, text: l.nodeNoUpdates),
-          ),
-          AsyncValue(:final value?) => ListCard(
-            title: l.nodeUpdatesCount(value.length),
-            icon: LucideIcons.packagePlus,
-            children: [
-              for (final u in _all ? value : value.take(5))
-                NavRow(
-                  icon: LucideIcons.package,
-                  title: u.package,
-                  subtitle: [
-                    if (u.oldVersion != null && u.version != null) '${u.oldVersion} → ${u.version}',
-                    ?u.origin,
-                  ].join(' · '),
-                  showChevron: false,
-                ),
-              if (value.length > 5 && !_all)
-                TextButton(onPressed: () => setState(() => _all = true), child: Text(l.showMore)),
-            ],
-          ),
-          AsyncValue(:final error?) => _Unreadable(error: error, privilege: Privilege.sysAudit),
-          _ => const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: LoadingPanel()),
-          ),
-        },
-        const SizedBox(height: 8),
-        FormNotice(text: l.nodeUpdatesReadOnly, icon: LucideIcons.info),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SectionHeading(context.l10n.nodeUpdates),
+      ListCard(
+        children: [
+          MaintenanceRow(target: MaintenanceTarget.node(node), onTap: () => context.go(Routes.nodeUpdates(node))),
+        ],
+      ),
+    ],
+  );
 }
 
 class _TasksSection extends ConsumerWidget {

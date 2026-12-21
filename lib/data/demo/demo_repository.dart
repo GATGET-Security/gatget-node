@@ -221,6 +221,9 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   final _templates = <String>[];
   final _tasks = <_DemoTask>[];
   final _backups = <BackupEntry>[];
+
+  /// Set by tests: backups end with an error.
+  bool failBackups = false;
   final _jobs = [...DemoData.backupJobs];
 
   /// Set by a simulated node reboot/shutdown.
@@ -961,6 +964,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       ],
       () {
         g.lock = null;
+        if (failBackups) throw const _DemoTaskFailure('job errors: storage is not online');
         _backups.add(_backupEntry(g, _clock(), storage: storage));
       },
     );

@@ -16,7 +16,6 @@ import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
-import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
@@ -27,8 +26,10 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
 import 'commands_sheet.dart';
+import 'console_guide.dart';
 import 'quiet_console.dart';
 import 'ssh_host_page.dart';
+import 'ssh_prompts.dart';
 import 'terminal_sessions.dart';
 
 /// Native terminal for node shells, LXC consoles (Proxmox termproxy) and
@@ -43,14 +44,15 @@ class TerminalPage extends ConsumerStatefulWidget {
   ConsumerState<TerminalPage> createState() => _TerminalPageState();
 }
 
-class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPrompter {
+class _TerminalPageState extends ConsumerState<TerminalPage> {
   final _focus = FocusNode(debugLabel: 'terminal');
   late final TerminalSessionsController _sessions = ref.read(terminalSessionsProvider.notifier);
+  late final SshPrompter _prompter = DialogSshPrompter(() => mounted ? context : null);
 
   @override
   void initState() {
     super.initState();
-    _sessions.prompter = this;
+    _sessions.prompter = _prompter;
     _handleTarget();
   }
 
@@ -71,7 +73,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
 
   @override
   void dispose() {
-    if (identical(_sessions.prompter, this)) _sessions.prompter = null;
+    if (identical(_sessions.prompter, _prompter)) _sessions.prompter = null;
     _focus.dispose();
     super.dispose();
   }
@@ -94,6 +96,13 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
     final kind = raw.substring(0, sep);
     final value = raw.substring(sep + 1);
     if (kind == 'node' && value.isNotEmpty) return (target: NodeShellTarget(value), title: value);
+    if (kind == 'upgrade' && value.isNotEmpty) {
+      return (target: NodeUpgradeTarget(value), title: context.l10n.mntConsoleTab(value));
+    }
+    if (kind == 'ssh') {
+      final host = ref.read(sshHostsProvider.notifier).byId(value);
+      return host == null ? null : (target: SshTarget(host), title: host.displayName);
+    }
     if (kind != 'guest') return null;
     final vmid = int.tryParse(value);
     if (vmid == null) return null;
@@ -123,81 +132,6 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
     }
   }
 
-  // --- SshPrompter -----------------------------------------------------------
-
-  @override
-  Future<bool> confirmHostKey(SshHost host, SshHostKey key) async {
-    if (!mounted) return false;
-    final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        icon: const Icon(LucideIcons.keyRound),
-        title: Text(l.sshNewHostKeyTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.sshNewHostKeyBody(host.address)),
-              const SizedBox(height: 12),
-              Text(key.type, style: context.text.labelLarge),
-              const SizedBox(height: 4),
-              SelectableText(key.fingerprint, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
-              const SizedBox(height: 12),
-              Text(l.sshNewHostKeyHint, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.sshTrustAndConnect)),
-        ],
-      ),
-    );
-    return ok ?? false;
-  }
-
-  @override
-  Future<String?> askPassword(SshHost host) =>
-      _askSecret(context.l10n.sshPasswordFor(host.address), context.l10n.password);
-
-  @override
-  Future<String?> askPassphrase(SshHost host) =>
-      _askSecret(context.l10n.sshPassphraseFor(host.displayName), context.l10n.sshPassphrase);
-
-  Future<String?> _askSecret(String title, String label) async {
-    if (!mounted) return null;
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(labelText: label),
-          onSubmitted: (v) => Navigator.of(context).pop(v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: Text(context.l10n.sshConnect),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    return result;
-  }
-
-  // ---------------------------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -217,6 +151,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
                 Expanded(
                   child: _TerminalSurface(tab: active, focus: _focus, fontSize: fontSize, fullscreen: fullscreen),
                 ),
+                ConsoleGuideBar(tab: active),
                 _ExtraKeys(tab: active, onKeyboard: _toggleKeyboard, fullscreen: fullscreen),
               ],
             ),

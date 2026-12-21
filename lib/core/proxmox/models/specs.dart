@@ -657,6 +657,24 @@ final class EditableConfig {
     return result;
   }
 
+  /// Container options that decide which systems can run inside.
+  bool get unprivileged => asBool(raw['unprivileged']);
+  bool get nesting => parsePropertyString(asString(raw['features']))['nesting'] == '1';
+
+  /// Volumes that `vzdump` leaves out, as `mp0 (/srv/share)`.
+  ///
+  /// Container mount points are only saved with `backup=1`, bind and device
+  /// mounts never; VM disks are saved unless they have `backup=0`.
+  List<String> get excludedFromBackup {
+    final pattern = type == GuestType.qemu ? RegExp(r'^(scsi|virtio|sata|ide)\d+$') : RegExp(r'^mp\d+$');
+    return [
+      for (final k in raw.keys.where(pattern.hasMatch).toList()..sort())
+        if (parsePropertyString(asString(raw[k]), firstKey: 'volume') case final p when p['media'] != 'cdrom')
+          if (type == GuestType.qemu ? p['backup'] == '0' : p['backup'] != '1' || (p['volume'] ?? '').startsWith('/'))
+            p['mp'] == null ? k : '$k (${p['mp']})',
+    ];
+  }
+
   /// Next free `netN` key.
   String get nextNetKey {
     for (var i = 0; i < 32; i++) {

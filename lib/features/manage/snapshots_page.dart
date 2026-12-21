@@ -43,7 +43,7 @@ class SnapshotsPage extends StatelessWidget {
             FilledButton.icon(
               onPressed: guest.template || !canCreate || busy
                   ? null
-                  : () => unawaited(_createSnapshot(context, ref, guest)),
+                  : () => unawaited(takeSnapshot(context, ref, guest)),
               icon: const Icon(LucideIcons.camera, size: 20),
               label: Text(l.takeSnapshot),
             ),
@@ -79,16 +79,17 @@ class SnapshotsPage extends StatelessWidget {
   );
 }
 
-Future<void> _createSnapshot(BuildContext context, WidgetRef ref, Guest guest) async {
+/// Asks for a name and takes a snapshot; `true` once Proxmox finished it.
+Future<bool> takeSnapshot(BuildContext context, WidgetRef ref, Guest guest) async {
   final result = await showModalBottomSheet<({String name, String description, bool ram})>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     builder: (_) => _CreateSnapshotSheet(guest: guest),
   );
-  if (result == null || !context.mounted) return;
+  if (result == null || !context.mounted) return false;
   final l = context.l10n;
-  await runTask(
+  return runTask(
     context,
     ref,
     title: l.snapshotCreateTitle(result.name, guest.name),

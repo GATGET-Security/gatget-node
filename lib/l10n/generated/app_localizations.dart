@@ -599,12 +599,6 @@ abstract class AppLocalizations {
   /// **'Exclude (optional):'**
   String get backupExcludeHint;
 
-  /// No description provided for @backupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup failed'**
-  String get backupFailed;
-
   /// No description provided for @backupHealthFailed.
   ///
   /// In en, this message translates to:
@@ -940,12 +934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instances'**
   String get backupSelection;
-
-  /// No description provided for @backupStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup of {name} started'**
-  String backupStarted(String name);
 
   /// No description provided for @backupStatusExplained.
   ///
@@ -2123,6 +2111,30 @@ abstract class AppLocalizations {
   /// **'{name} deleted'**
   String guestDeleted(String name);
 
+  /// No description provided for @guideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only types the command. You send it with Enter and answer any questions yourself.'**
+  String get guideHint;
+
+  /// No description provided for @guideInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get guideInsert;
+
+  /// No description provided for @guideNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get guideNext;
+
+  /// No description provided for @guidePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous step'**
+  String get guidePrevious;
+
   /// No description provided for @hapticsHint.
   ///
   /// In en, this message translates to:
@@ -2711,6 +2723,1884 @@ abstract class AppLocalizations {
   /// **'Your account lacks the permission {privilege}.'**
   String missingPrivilege(String privilege);
 
+  /// No description provided for @mntAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available updates'**
+  String get mntAvailable;
+
+  /// No description provided for @mntBackupChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the last backup …'**
+  String get mntBackupChecking;
+
+  /// No description provided for @mntBackupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up first'**
+  String get mntBackupFirst;
+
+  /// No description provided for @mntBackupLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup failed.'**
+  String get mntBackupLastFailed;
+
+  /// No description provided for @mntBackupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup found.'**
+  String get mntBackupNone;
+
+  /// No description provided for @mntBackupOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when} – not very recent'**
+  String mntBackupOld(String when);
+
+  /// No description provided for @mntBackupRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when}'**
+  String mntBackupRecent(String when);
+
+  /// No description provided for @mntBackupSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup storage is getting full. Another backup may not fit.'**
+  String get mntBackupSpace;
+
+  /// No description provided for @mntBackupUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup status could not be read.'**
+  String get mntBackupUnknown;
+
+  /// No description provided for @mntBrokenBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier installation was not completed. Finish it first.'**
+  String get mntBrokenBlock;
+
+  /// No description provided for @mntBrokenPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages not completely installed'**
+  String get mntBrokenPackages;
+
+  /// No description provided for @mntBrokenPackagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Some packages are only half installed or not configured. This has to be fixed before further updates.'**
+  String get mntBrokenPackagesHint;
+
+  /// No description provided for @mntBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The package manager is in use ({program}). The app waits for it and never removes its lock.'**
+  String mntBusy(String program);
+
+  /// No description provided for @mntCertAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox normally renews this certificate by itself. Check the task list of the node if that does not happen.'**
+  String get mntCertAutoHint;
+
+  /// No description provided for @mntCertCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own certificate. Renew it the way you installed it (for example ACME); this app then asks you to confirm the new one.'**
+  String get mntCertCustomHint;
+
+  /// No description provided for @mntCertExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on {date}'**
+  String mntCertExpired(String date);
+
+  /// No description provided for @mntCertValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String mntCertValid(String date);
+
+  /// No description provided for @mntCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Web interface certificate'**
+  String get mntCertificate;
+
+  /// No description provided for @mntChangelog.
+  ///
+  /// In en, this message translates to:
+  /// **'Show changelog'**
+  String get mntChangelog;
+
+  /// No description provided for @mntChangelogUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No changelog available for this package.'**
+  String get mntChangelogUnavailable;
+
+  /// No description provided for @mntCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get mntCheck;
+
+  /// No description provided for @mntCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get mntCheckAgain;
+
+  /// No description provided for @mntCheckAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Check 1 system} other{Check {count} systems}}'**
+  String mntCheckAll(int count);
+
+  /// No description provided for @mntCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last check failed'**
+  String get mntCheckFailed;
+
+  /// No description provided for @mntCheckFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again to see the reason.'**
+  String get mntCheckFailedHint;
+
+  /// No description provided for @mntCheckedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked: {when}'**
+  String mntCheckedAt(String when);
+
+  /// No description provided for @mntChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates …'**
+  String get mntChecking;
+
+  /// No description provided for @mntCheckingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} checked'**
+  String mntCheckingAll(int done, int total);
+
+  /// No description provided for @mntChecksBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point prevents the upgrade} other{{count} points prevent the upgrade}}'**
+  String mntChecksBlocked(int count);
+
+  /// No description provided for @mntChecksOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 check passed} other{{count} checks passed}}'**
+  String mntChecksOk(int count);
+
+  /// No description provided for @mntChecksPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'All checks passed'**
+  String get mntChecksPassed;
+
+  /// No description provided for @mntChecksWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point to note} other{{count} points to note}}'**
+  String mntChecksWarnings(int count);
+
+  /// No description provided for @mntCkBackports.
+  ///
+  /// In en, this message translates to:
+  /// **'Backports are active'**
+  String get mntCkBackports;
+
+  /// No description provided for @mntCkBackportsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages from backports can get in the way. Disable the source for the upgrade.'**
+  String get mntCkBackportsHint;
+
+  /// No description provided for @mntCkBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from the last 24 hours'**
+  String get mntCkBackup;
+
+  /// No description provided for @mntCkBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a recent successful backup there is no way back.'**
+  String get mntCkBackupHint;
+
+  /// No description provided for @mntCkBootSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Free space on /boot'**
+  String get mntCkBootSpace;
+
+  /// No description provided for @mntCkBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Package manager in use'**
+  String get mntCkBusy;
+
+  /// No description provided for @mntCkContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox can run the new release as a container'**
+  String get mntCkContainer;
+
+  /// No description provided for @mntCkContainerBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Your node’s pve-container {version} does not know this release yet. The container might not start afterwards. Update the node first.'**
+  String mntCkContainerBad(String version);
+
+  /// No description provided for @mntCkContainerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The version of pve-container could not be read. Make sure the node is up to date.'**
+  String get mntCkContainerUnknown;
+
+  /// No description provided for @mntCkExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Data outside the backup'**
+  String get mntCkExcluded;
+
+  /// No description provided for @mntCkExcludedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These volumes are in no backup. Save important data from them separately.'**
+  String get mntCkExcludedHint;
+
+  /// No description provided for @mntCkFailedUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed service} other{{count} failed services}}'**
+  String mntCkFailedUnits(int count);
+
+  /// No description provided for @mntCkForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package without a source} other{{count} packages without a source}}'**
+  String mntCkForeign(int count);
+
+  /// No description provided for @mntCkForeignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed by hand or left over. They are not upgraded.'**
+  String get mntCkForeignHint;
+
+  /// No description provided for @mntCkHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 held package} other{{count} held packages}}'**
+  String mntCkHeld(int count);
+
+  /// No description provided for @mntCkHeldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Held packages stay on the old version and can block the upgrade.'**
+  String get mntCkHeldHint;
+
+  /// No description provided for @mntCkNesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Container option “Nesting”'**
+  String get mntCkNesting;
+
+  /// No description provided for @mntCkNestingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer releases need “Nesting” in unprivileged containers, otherwise some services do not start. Enable it in the container options.'**
+  String get mntCkNestingHint;
+
+  /// No description provided for @mntCkNoBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'No incomplete packages'**
+  String get mntCkNoBroken;
+
+  /// No description provided for @mntCkNoHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'No held packages'**
+  String get mntCkNoHeld;
+
+  /// No description provided for @mntCkNoThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'No third-party sources'**
+  String get mntCkNoThirdParty;
+
+  /// No description provided for @mntCkNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup not verified'**
+  String get mntCkNotVerified;
+
+  /// No description provided for @mntCkNotVerifiedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Proxmox Backup Server can verify archives. A test restore gives certainty.'**
+  String get mntCkNotVerifiedHint;
+
+  /// No description provided for @mntCkPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 regular update pending} other{{count} regular updates pending}}'**
+  String mntCkPending(int count);
+
+  /// No description provided for @mntCkPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the normal updates first.'**
+  String get mntCkPendingHint;
+
+  /// No description provided for @mntCkRebootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the system before the upgrade.'**
+  String get mntCkRebootHint;
+
+  /// No description provided for @mntCkRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root rights'**
+  String get mntCkRoot;
+
+  /// No description provided for @mntCkServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs with their own upgrade steps'**
+  String get mntCkServices;
+
+  /// No description provided for @mntCkServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Databases and runtimes often change their major version. Read their upgrade notes first.'**
+  String get mntCkServicesHint;
+
+  /// No description provided for @mntCkSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Package sources of the distribution'**
+  String get mntCkSources;
+
+  /// No description provided for @mntCkSourcesMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources of another release are active: {names}'**
+  String mntCkSourcesMixed(String names);
+
+  /// No description provided for @mntCkSourcesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No package source of the distribution is active.'**
+  String get mntCkSourcesNone;
+
+  /// No description provided for @mntCkSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Free disk space'**
+  String get mntCkSpace;
+
+  /// No description provided for @mntCkSpaceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be determined.'**
+  String get mntCkSpaceUnknown;
+
+  /// No description provided for @mntCkSpaceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} free, {needed} recommended'**
+  String mntCkSpaceValue(String free, String needed);
+
+  /// No description provided for @mntCkSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported starting point'**
+  String get mntCkSystem;
+
+  /// No description provided for @mntCkSystemBad.
+  ///
+  /// In en, this message translates to:
+  /// **'The system no longer runs the release this upgrade starts from.'**
+  String get mntCkSystemBad;
+
+  /// No description provided for @mntCkThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 third-party source} other{{count} third-party sources}}'**
+  String mntCkThirdParty(int count);
+
+  /// No description provided for @mntCkThirdPartyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find out whether they already offer packages for the new release. If not, disable them before the upgrade.'**
+  String get mntCkThirdPartyHint;
+
+  /// No description provided for @mntCkUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All regular updates installed'**
+  String get mntCkUpToDate;
+
+  /// No description provided for @mntCkVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup verified'**
+  String get mntCkVerified;
+
+  /// No description provided for @mntCkVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup failed its verification'**
+  String get mntCkVerifyFailed;
+
+  /// No description provided for @mntConsoleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade {name}'**
+  String mntConsoleTab(String name);
+
+  /// No description provided for @mntDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mntDetails;
+
+  /// No description provided for @mntDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} download'**
+  String mntDownloadSize(String size);
+
+  /// No description provided for @mntDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: {duration}'**
+  String mntDuration(String duration);
+
+  /// No description provided for @mntFailInterruptedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier installation was interrupted and has to be finished first.'**
+  String get mntFailInterruptedBefore;
+
+  /// No description provided for @mntFailLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program was using the package manager. Try again when it is done.'**
+  String get mntFailLocked;
+
+  /// No description provided for @mntFailNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages could not be downloaded. Check the network and the package sources of the system.'**
+  String get mntFailNetwork;
+
+  /// No description provided for @mntFailNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'The disk is full. Free some space, then check again.'**
+  String get mntFailNoSpace;
+
+  /// No description provided for @mntFailPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'A package could not be installed. The output shows which one.'**
+  String get mntFailPackage;
+
+  /// No description provided for @mntFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get mntFilterAll;
+
+  /// No description provided for @mntFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching systems.'**
+  String get mntFilterEmpty;
+
+  /// No description provided for @mntFilterKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by type'**
+  String get mntFilterKind;
+
+  /// No description provided for @mntFilterOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Old release'**
+  String get mntFilterOutdated;
+
+  /// No description provided for @mntFilterProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get mntFilterProblems;
+
+  /// No description provided for @mntFilterRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get mntFilterRestart;
+
+  /// No description provided for @mntFilterUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get mntFilterUpdates;
+
+  /// No description provided for @mntFreeSpaceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Free on {mount}'**
+  String mntFreeSpaceOn(String mount);
+
+  /// No description provided for @mntGuided.
+  ///
+  /// In en, this message translates to:
+  /// **'Update several in a row'**
+  String get mntGuided;
+
+  /// No description provided for @mntGuidedContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue anyway'**
+  String get mntGuidedContinue;
+
+  /// No description provided for @mntGuidedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All systems done'**
+  String get mntGuidedDone;
+
+  /// No description provided for @mntGuidedDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarts are never done automatically. The overview shows which systems need one.'**
+  String get mntGuidedDoneHint;
+
+  /// No description provided for @mntGuidedFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get mntGuidedFinish;
+
+  /// No description provided for @mntGuidedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app goes through the systems one by one. You confirm each installation; if one fails, the app stops there.'**
+  String get mntGuidedHint;
+
+  /// No description provided for @mntGuidedInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and update {name}'**
+  String mntGuidedInstall(String name);
+
+  /// No description provided for @mntGuidedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {name}'**
+  String mntGuidedNext(String name);
+
+  /// No description provided for @mntGuidedSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get mntGuidedSkip;
+
+  /// No description provided for @mntGuidedSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get mntGuidedSkipped;
+
+  /// No description provided for @mntGuidedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start with 1 system} other{Start with {count} systems}}'**
+  String mntGuidedStart(int count);
+
+  /// No description provided for @mntGuidedStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'This update did not succeed. Look into it before you go on with the next system.'**
+  String get mntGuidedStopped;
+
+  /// No description provided for @mntGuidedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the result …'**
+  String get mntGuidedWaiting;
+
+  /// No description provided for @mntHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held back by you'**
+  String get mntHeld;
+
+  /// No description provided for @mntHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Update history'**
+  String get mntHistory;
+
+  /// No description provided for @mntHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates installed with the app yet.'**
+  String get mntHistoryEmpty;
+
+  /// No description provided for @mntHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows updates started with this app on this device.'**
+  String get mntHistoryNote;
+
+  /// No description provided for @mntImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'What to expect'**
+  String get mntImpact;
+
+  /// No description provided for @mntImpactDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually 15 to 60 minutes, longer on slow disks.'**
+  String get mntImpactDuration;
+
+  /// No description provided for @mntImpactLxc.
+  ///
+  /// In en, this message translates to:
+  /// **'The container shares the kernel of the node; no kernel is replaced.'**
+  String get mntImpactLxc;
+
+  /// No description provided for @mntImpactNoWayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Going back is only possible by restoring the backup.'**
+  String get mntImpactNoWayBack;
+
+  /// No description provided for @mntImpactQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'The package manager asks questions, for example about changed configuration files. You decide in the console.'**
+  String get mntImpactQuestions;
+
+  /// No description provided for @mntImpactServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services stop and restart during the upgrade.'**
+  String get mntImpactServices;
+
+  /// No description provided for @mntImpactVm.
+  ///
+  /// In en, this message translates to:
+  /// **'A new kernel is installed and needs a restart at the end.'**
+  String get mntImpactVm;
+
+  /// No description provided for @mntIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete answer'**
+  String get mntIncomplete;
+
+  /// No description provided for @mntIncompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer of the system was cut off. Nothing is shown as up to date because of that. Try again.'**
+  String get mntIncompleteHint;
+
+  /// No description provided for @mntIndexAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Package lists from'**
+  String get mntIndexAge;
+
+  /// No description provided for @mntInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install updates …'**
+  String get mntInstall;
+
+  /// No description provided for @mntInstallConfigNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration files you changed stay as they are.'**
+  String get mntInstallConfigNote;
+
+  /// No description provided for @mntInstallNodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your instances keep running. The node is not restarted automatically.'**
+  String get mntInstallNodeNote;
+
+  /// No description provided for @mntInstallNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Install now'**
+  String get mntInstallNow;
+
+  /// No description provided for @mntInstallServicesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Services may restart briefly. The system itself is not restarted.'**
+  String get mntInstallServicesNote;
+
+  /// No description provided for @mntInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Install 1 update?} other{Install {count} updates?}}'**
+  String mntInstallTitle(int count);
+
+  /// No description provided for @mntInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version'**
+  String get mntInstalledVersion;
+
+  /// No description provided for @mntJobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation failed'**
+  String get mntJobFailed;
+
+  /// No description provided for @mntJobInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation interrupted'**
+  String get mntJobInterrupted;
+
+  /// No description provided for @mntJobInterruptedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The system restarted or the installation was stopped before it finished. Check the system.'**
+  String get mntJobInterruptedHint;
+
+  /// No description provided for @mntJobNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation did not start'**
+  String get mntJobNotStarted;
+
+  /// No description provided for @mntJobNotStartedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The request never reached the system. Nothing was installed.'**
+  String get mntJobNotStartedHint;
+
+  /// No description provided for @mntJobOtherServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This belongs to a different server than the active one.'**
+  String get mntJobOtherServer;
+
+  /// No description provided for @mntJobPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The updates have changed'**
+  String get mntJobPlanChanged;
+
+  /// No description provided for @mntJobPlanChangedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New package versions appeared after you confirmed. Nothing was installed. Check again.'**
+  String get mntJobPlanChangedHint;
+
+  /// No description provided for @mntJobRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates are being installed'**
+  String get mntJobRunning;
+
+  /// No description provided for @mntJobRunningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The installation runs on the system itself. It continues when you close the app or lose the connection.'**
+  String get mntJobRunningHint;
+
+  /// No description provided for @mntJobSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates installed'**
+  String get mntJobSucceeded;
+
+  /// No description provided for @mntJobSucceededHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The package manager finished without errors.'**
+  String get mntJobSucceededHint;
+
+  /// No description provided for @mntJobUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome not known yet'**
+  String get mntJobUnknown;
+
+  /// No description provided for @mntJobUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is unclear whether the installation started. The app looks it up as soon as the system answers and does not start it again.'**
+  String get mntJobUnknownHint;
+
+  /// No description provided for @mntJobWrongSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong system'**
+  String get mntJobWrongSystem;
+
+  /// No description provided for @mntJobWrongSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The system is not the one you checked. Nothing was installed.'**
+  String get mntJobWrongSystemHint;
+
+  /// No description provided for @mntKeptBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed for now'**
+  String get mntKeptBack;
+
+  /// No description provided for @mntKeptConfigs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 configuration file kept} other{{count} configuration files kept}}'**
+  String mntKeptConfigs(int count);
+
+  /// No description provided for @mntKeptConfigsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The packages brought new versions, but yours were changed and stay active. The new ones are next to them:'**
+  String get mntKeptConfigsHint;
+
+  /// No description provided for @mntKindNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox node'**
+  String get mntKindNode;
+
+  /// No description provided for @mntKindSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH host'**
+  String get mntKindSsh;
+
+  /// No description provided for @mntLastContact.
+  ///
+  /// In en, this message translates to:
+  /// **'last contact {time}'**
+  String mntLastContact(String time);
+
+  /// No description provided for @mntLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get mntLinkFailed;
+
+  /// No description provided for @mntLinkHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign SSH host'**
+  String get mntLinkHost;
+
+  /// No description provided for @mntLinkNodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the host that is this node. The app compares its certificate with the one of the Proxmox API before it uses the host.'**
+  String get mntLinkNodeHint;
+
+  /// No description provided for @mntLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH host for {name}'**
+  String mntLinkTitle(String name);
+
+  /// No description provided for @mntLinkVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether it is the right machine …'**
+  String get mntLinkVerifying;
+
+  /// No description provided for @mntLinkVmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the host that is this VM. The app compares its network addresses (MAC) with the VM configuration before it uses the host.'**
+  String get mntLinkVmHint;
+
+  /// No description provided for @mntLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} assigned to {name}'**
+  String mntLinked(String host, String name);
+
+  /// No description provided for @mntLinkedHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned SSH host'**
+  String get mntLinkedHost;
+
+  /// No description provided for @mntMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String mntMinutes(int count);
+
+  /// No description provided for @mntNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get mntNewVersion;
+
+  /// No description provided for @mntNoConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no console for this system. Run the steps in another terminal.'**
+  String get mntNoConsole;
+
+  /// No description provided for @mntNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the system'**
+  String get mntNoContact;
+
+  /// No description provided for @mntNoContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'That says nothing about the update: it keeps running on the system. The display continues as soon as the connection is back.'**
+  String get mntNoContactHint;
+
+  /// No description provided for @mntNoSpaceBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free disk space for these updates.'**
+  String get mntNoSpaceBlock;
+
+  /// No description provided for @mntNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was installed'**
+  String get mntNotStarted;
+
+  /// No description provided for @mntNotStartedCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The list of updates is outdated. Check again first.'**
+  String get mntNotStartedCheckAgain;
+
+  /// No description provided for @mntNotStartedInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Another update or check of this system is still running.'**
+  String get mntNotStartedInProgress;
+
+  /// No description provided for @mntNotStartedRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The system could not start the installation, for example because its disk is full or read-only.'**
+  String get mntNotStartedRefused;
+
+  /// No description provided for @mntNotStartedWrongSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'The system that answered is not the one you checked. Check again before installing.'**
+  String get mntNotStartedWrongSystem;
+
+  /// No description provided for @mntNothingToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date.'**
+  String get mntNothingToInstall;
+
+  /// No description provided for @mntOpenConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Open console'**
+  String get mntOpenConsole;
+
+  /// No description provided for @mntOpenNode.
+  ///
+  /// In en, this message translates to:
+  /// **'To the node'**
+  String get mntOpenNode;
+
+  /// No description provided for @mntOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get mntOrigin;
+
+  /// No description provided for @mntOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get mntOutput;
+
+  /// No description provided for @mntPackageManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Package manager'**
+  String get mntPackageManager;
+
+  /// No description provided for @mntPackageNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {version}'**
+  String mntPackageNew(String version);
+
+  /// No description provided for @mntPackageRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed'**
+  String get mntPackageRemoved;
+
+  /// No description provided for @mntPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package} other{{count} packages}}'**
+  String mntPackages(int count);
+
+  /// No description provided for @mntPhaseChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the result'**
+  String get mntPhaseChecking;
+
+  /// No description provided for @mntPhaseDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get mntPhaseDownloading;
+
+  /// No description provided for @mntPhaseInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing'**
+  String get mntPhaseInstalling;
+
+  /// No description provided for @mntPhaseStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get mntPhaseStarting;
+
+  /// No description provided for @mntPhaseVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying system and updates'**
+  String get mntPhaseVerifying;
+
+  /// No description provided for @mntPlanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The package manager could not work out the updates, so nothing can be installed here.'**
+  String get mntPlanFailed;
+
+  /// No description provided for @mntProblemAgentDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest agent switched off'**
+  String get mntProblemAgentDisabled;
+
+  /// No description provided for @mntProblemAgentDisabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app reaches a VM through the QEMU guest agent. Install it in the VM, enable it in the VM options and restart the VM – or assign an SSH host.'**
+  String get mntProblemAgentDisabledHint;
+
+  /// No description provided for @mntProblemAgentExec.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest agent does not allow commands'**
+  String get mntProblemAgentExec;
+
+  /// No description provided for @mntProblemAgentExecHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest agent in the VM is configured to refuse commands. Change that in the VM, or assign an SSH host.'**
+  String get mntProblemAgentExecHint;
+
+  /// No description provided for @mntProblemAgentForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission for the guest agent missing'**
+  String get mntProblemAgentForbidden;
+
+  /// No description provided for @mntProblemAgentForbiddenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in may not run commands through the guest agent. Proxmox VE 9 needs VM.GuestAgent.Unrestricted, version 8 VM.Monitor. Alternatively, assign an SSH host.'**
+  String get mntProblemAgentForbiddenHint;
+
+  /// No description provided for @mntProblemAgentNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest agent does not answer'**
+  String get mntProblemAgentNotRunning;
+
+  /// No description provided for @mntProblemAgentNotRunningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest agent is enabled but not running in the VM. Install or start it there (package qemu-guest-agent) – or assign an SSH host.'**
+  String get mntProblemAgentNotRunningHint;
+
+  /// No description provided for @mntProblemMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance not found'**
+  String get mntProblemMissing;
+
+  /// No description provided for @mntProblemMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The node does not know this instance. It may have been moved or deleted.'**
+  String get mntProblemMissingHint;
+
+  /// No description provided for @mntProblemNoShell.
+  ///
+  /// In en, this message translates to:
+  /// **'No usable shell'**
+  String get mntProblemNoShell;
+
+  /// No description provided for @mntProblemNoShellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The system has no Linux shell the app could use. This is normal for Windows and closed appliances.'**
+  String get mntProblemNoShellHint;
+
+  /// No description provided for @mntProblemNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH access to the node missing'**
+  String get mntProblemNotLinked;
+
+  /// No description provided for @mntProblemNotLinkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app updates containers through their Proxmox node, so no container needs its own access. Assign an SSH host with root rights to the node once.'**
+  String get mntProblemNotLinkedHint;
+
+  /// No description provided for @mntProblemNotRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root rights missing'**
+  String get mntProblemNotRoot;
+
+  /// No description provided for @mntProblemNotRootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates need root rights. Sign in as root, or allow the user sudo without a password on the system.'**
+  String get mntProblemNotRootHint;
+
+  /// No description provided for @mntProblemSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in needed'**
+  String get mntProblemSignIn;
+
+  /// No description provided for @mntProblemSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password or passphrase for the SSH host is not stored. Sign in to continue.'**
+  String get mntProblemSignInHint;
+
+  /// No description provided for @mntProblemStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not running'**
+  String get mntProblemStopped;
+
+  /// No description provided for @mntProblemStoppedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates can only be checked while the instance is running. The app does not start it on its own.'**
+  String get mntProblemStoppedHint;
+
+  /// No description provided for @mntProblemWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows is not supported'**
+  String get mntProblemWindows;
+
+  /// No description provided for @mntProblemWindowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows has no dependable official way to install updates through the guest agent. Use Windows Update in the VM.'**
+  String get mntProblemWindowsHint;
+
+  /// No description provided for @mntProblemWrongMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a different machine'**
+  String get mntProblemWrongMachine;
+
+  /// No description provided for @mntProblemWrongMachineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH host does not prove to be this system, so nothing is done there. Choose the right host.'**
+  String get mntProblemWrongMachineHint;
+
+  /// No description provided for @mntPveAllBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every instance has a backup'**
+  String get mntPveAllBackedUp;
+
+  /// No description provided for @mntPveChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'The node runs the official checklist …'**
+  String get mntPveChecking;
+
+  /// No description provided for @mntPveGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Official guide'**
+  String get mntPveGuide;
+
+  /// No description provided for @mntPveIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The checklist did not run to its end. Missing problems prove nothing.'**
+  String get mntPveIncomplete;
+
+  /// No description provided for @mntPveNoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 instance without a backup} other{{count} instances without a backup}}'**
+  String mntPveNoBackup(int count);
+
+  /// No description provided for @mntPveNoTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Proxmox version comes without a checklist for a next major version. So there is nothing to prepare right now.'**
+  String get mntPveNoTool;
+
+  /// No description provided for @mntPveNotAutomated.
+  ///
+  /// In en, this message translates to:
+  /// **'The app deliberately does not run this upgrade: if it breaks, every instance is offline. Follow the official guide, best with direct access to the machine.'**
+  String get mntPveNotAutomated;
+
+  /// No description provided for @mntPveReadiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Proxmox version'**
+  String get mntPveReadiness;
+
+  /// No description provided for @mntPveReadinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the official checklist, changes nothing'**
+  String get mntPveReadinessHint;
+
+  /// No description provided for @mntPveResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result of {tool}'**
+  String mntPveResult(String tool);
+
+  /// No description provided for @mntRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'If something goes wrong'**
+  String get mntRecovery;
+
+  /// No description provided for @mntRecoveryGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'If the upgrade stops, sign in to the console again and repeat the last step. If the system no longer works, restore the backup from the instance’s backup page.'**
+  String get mntRecoveryGuest;
+
+  /// No description provided for @mntRecoverySsh.
+  ///
+  /// In en, this message translates to:
+  /// **'If the upgrade stops, connect again and repeat the last step. This system is not backed up by Proxmox: use your own backup if it no longer works.'**
+  String get mntRecoverySsh;
+
+  /// No description provided for @mntRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The package lists could not be refreshed completely. The updates shown may be outdated.'**
+  String get mntRefreshFailed;
+
+  /// No description provided for @mntRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update is still pending} other{{count} updates are still pending}}'**
+  String mntRemaining(int count);
+
+  /// No description provided for @mntRemovals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package is removed: {names}} other{{count} packages are removed: {names}}}'**
+  String mntRemovals(int count, String names);
+
+  /// No description provided for @mntRepairConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up pending packages'**
+  String get mntRepairConfigure;
+
+  /// No description provided for @mntRepairFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Install missing dependencies'**
+  String get mntRepairFix;
+
+  /// No description provided for @mntRepairOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix in the console'**
+  String get mntRepairOpen;
+
+  /// No description provided for @mntRepairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the installation'**
+  String get mntRepairTitle;
+
+  /// No description provided for @mntRestartBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart because of'**
+  String get mntRestartBecause;
+
+  /// No description provided for @mntRestartFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Some updates only take effect after a restart.'**
+  String get mntRestartFlagged;
+
+  /// No description provided for @mntRestartKernel.
+  ///
+  /// In en, this message translates to:
+  /// **'A new kernel only becomes active after a restart.'**
+  String get mntRestartKernel;
+
+  /// No description provided for @mntRestartNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart needed'**
+  String get mntRestartNeeded;
+
+  /// No description provided for @mntSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety net'**
+  String get mntSafety;
+
+  /// No description provided for @mntSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String mntSeconds(int count);
+
+  /// No description provided for @mntSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get mntSecurity;
+
+  /// No description provided for @mntSecurityCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 security update} other{{count} security updates}}'**
+  String mntSecurityCount(int count);
+
+  /// No description provided for @mntShowAllPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String mntShowAllPackages(int count);
+
+  /// No description provided for @mntSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get mntSignIn;
+
+  /// No description provided for @mntSnapshotNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A snapshot is a quick extra way back, but no replacement for a backup: it is on the same storage and lost with it.'**
+  String get mntSnapshotNote;
+
+  /// No description provided for @mntSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Package sources'**
+  String get mntSources;
+
+  /// No description provided for @mntSourcesEnterprise.
+  ///
+  /// In en, this message translates to:
+  /// **'The enterprise source is active without a subscription. Its updates cannot be loaded.'**
+  String get mntSourcesEnterprise;
+
+  /// No description provided for @mntSourcesNoProxmox.
+  ///
+  /// In en, this message translates to:
+  /// **'No Proxmox source is active: this node gets no Proxmox updates.'**
+  String get mntSourcesNoProxmox;
+
+  /// No description provided for @mntSourcesOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active source} other{{count} active sources}}'**
+  String mntSourcesOk(int count);
+
+  /// No description provided for @mntSpaceFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} freed'**
+  String mntSpaceFreed(String size);
+
+  /// No description provided for @mntSpaceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} more disk space'**
+  String mntSpaceUsed(String size);
+
+  /// No description provided for @mntStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked more than a week ago'**
+  String get mntStale;
+
+  /// No description provided for @mntStaleServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services with old files'**
+  String get mntStaleServices;
+
+  /// No description provided for @mntStaleServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These programs still use replaced files until they are restarted: {names}'**
+  String mntStaleServicesHint(String names);
+
+  /// No description provided for @mntStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started: {when}'**
+  String mntStartedAt(String when);
+
+  /// No description provided for @mntStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting …'**
+  String get mntStarting;
+
+  /// No description provided for @mntStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed'**
+  String get mntStatusFailed;
+
+  /// No description provided for @mntStatusNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked'**
+  String get mntStatusNotChecked;
+
+  /// No description provided for @mntStatusProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get mntStatusProblem;
+
+  /// No description provided for @mntStatusRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart needed'**
+  String get mntStatusRestart;
+
+  /// No description provided for @mntStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing'**
+  String get mntStatusRunning;
+
+  /// No description provided for @mntStatusUnknownJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome open'**
+  String get mntStatusUnknownJob;
+
+  /// No description provided for @mntStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported'**
+  String get mntStatusUnsupported;
+
+  /// No description provided for @mntStatusUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get mntStatusUpToDate;
+
+  /// No description provided for @mntStepFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full upgrade'**
+  String get mntStepFull;
+
+  /// No description provided for @mntStepHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect the session'**
+  String get mntStepHold;
+
+  /// No description provided for @mntStepHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this command again after a lost connection to return to the same session.'**
+  String get mntStepHoldHint;
+
+  /// No description provided for @mntStepInstallUpgrader.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Ubuntu’s upgrade tool'**
+  String get mntStepInstallUpgrader;
+
+  /// No description provided for @mntStepMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal upgrade first'**
+  String get mntStepMinimal;
+
+  /// No description provided for @mntStepRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh the package lists'**
+  String get mntStepRefresh;
+
+  /// No description provided for @mntStepRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the release upgrade'**
+  String get mntStepRelease;
+
+  /// No description provided for @mntStepSaveSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the package sources'**
+  String get mntStepSaveSources;
+
+  /// No description provided for @mntStepSwitchSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the sources to the new release'**
+  String get mntStepSwitchSources;
+
+  /// No description provided for @mntSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade steps'**
+  String get mntSteps;
+
+  /// No description provided for @mntStepsConsoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as root in the container console. The console keeps running on the node when your phone loses the connection.'**
+  String get mntStepsConsoleHint;
+
+  /// No description provided for @mntStepsSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the first step an SSH session ends together with your connection – in the middle of the upgrade.'**
+  String get mntStepsSshHint;
+
+  /// No description provided for @mntSumChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'{checked} of {total} systems checked'**
+  String mntSumChecked(int checked, int total);
+
+  /// No description provided for @mntSumFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed update} other{{count} failed updates}}'**
+  String mntSumFailed(int count);
+
+  /// No description provided for @mntSumNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No system checked yet'**
+  String get mntSumNone;
+
+  /// No description provided for @mntSumOk.
+  ///
+  /// In en, this message translates to:
+  /// **'All checked systems are up to date'**
+  String get mntSumOk;
+
+  /// No description provided for @mntSumRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 restart needed} other{{count} restarts needed}}'**
+  String mntSumRestart(int count);
+
+  /// No description provided for @mntSumRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update in progress} other{{count} updates in progress}}'**
+  String mntSumRunning(int count);
+
+  /// No description provided for @mntSumSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 with security updates} other{{count} with security updates}}'**
+  String mntSumSecurity(int count);
+
+  /// No description provided for @mntSumUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system with updates} other{{count} systems with updates}}'**
+  String mntSumUpdates(int count);
+
+  /// No description provided for @mntSupportEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'No security updates since {date}'**
+  String mntSupportEnded(String date);
+
+  /// No description provided for @mntSupportEndedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Release no longer supported'**
+  String get mntSupportEndedShort;
+
+  /// No description provided for @mntSupportEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Support ends {date}'**
+  String mntSupportEnding(String date);
+
+  /// No description provided for @mntSupportEndingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Support ends soon'**
+  String get mntSupportEndingShort;
+
+  /// No description provided for @mntSupportLts.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term support until {date}'**
+  String mntSupportLts(String date);
+
+  /// No description provided for @mntSupportUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No support dates known'**
+  String get mntSupportUnknown;
+
+  /// No description provided for @mntSupportedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported until {date}'**
+  String mntSupportedUntil(String date);
+
+  /// No description provided for @mntSystemGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This system no longer exists on the active server.'**
+  String get mntSystemGone;
+
+  /// No description provided for @mntTechnicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get mntTechnicalDetails;
+
+  /// No description provided for @mntTemplateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the new version'**
+  String get mntTemplateDownload;
+
+  /// No description provided for @mntTemplateNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} available'**
+  String mntTemplateNewer(String version);
+
+  /// No description provided for @mntTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Container templates'**
+  String get mntTemplates;
+
+  /// No description provided for @mntTemplatesCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for newer templates'**
+  String get mntTemplatesCheck;
+
+  /// No description provided for @mntTemplatesCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your templates are up to date'**
+  String get mntTemplatesCurrent;
+
+  /// No description provided for @mntTemplatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares your downloaded templates with the Proxmox catalog.'**
+  String get mntTemplatesHint;
+
+  /// No description provided for @mntTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates & maintenance'**
+  String get mntTitle;
+
+  /// No description provided for @mntUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove assignment'**
+  String get mntUnlink;
+
+  /// No description provided for @mntUnmanagedConsoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot show or install these packages itself. You can update in the console with the usual command:'**
+  String get mntUnmanagedConsoleHint;
+
+  /// No description provided for @mntUnmanagedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This system updates itself or has no package manager the app knows.'**
+  String get mntUnmanagedHint;
+
+  /// No description provided for @mntUnmanagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{os}: no direct updates'**
+  String mntUnmanagedTitle(String os);
+
+  /// No description provided for @mntUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get mntUpdates;
+
+  /// No description provided for @mntUpdatesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates · {name}'**
+  String mntUpdatesOf(String name);
+
+  /// No description provided for @mntUpgradeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the points marked in red first.'**
+  String get mntUpgradeBlocked;
+
+  /// No description provided for @mntUpgradeChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the system …'**
+  String get mntUpgradeChecking;
+
+  /// No description provided for @mntUpgradeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no way back except restoring the backup. Services on this system will be interrupted.'**
+  String get mntUpgradeConfirmBody;
+
+  /// No description provided for @mntUpgradeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade {name} to {os} {version}?'**
+  String mntUpgradeConfirmTitle(String name, String os, String version);
+
+  /// No description provided for @mntUpgradeConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox upgrade console'**
+  String get mntUpgradeConsole;
+
+  /// No description provided for @mntUpgradeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Now running {os}'**
+  String mntUpgradeDone(String os);
+
+  /// No description provided for @mntUpgradeDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All packages are installed. Restart the system and check your services. Keep the backup until everything works.'**
+  String get mntUpgradeDoneHint;
+
+  /// No description provided for @mntUpgradeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a normal update: the whole system moves to a new release. The app checks and prepares it; you run the upgrade itself in the console.'**
+  String get mntUpgradeIntro;
+
+  /// No description provided for @mntUpgradeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer release the app knows a safe way to.'**
+  String get mntUpgradeNone;
+
+  /// No description provided for @mntUpgradeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start guided upgrade'**
+  String get mntUpgradeStart;
+
+  /// No description provided for @mntUpgradeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New release with checks and step-by-step guide'**
+  String get mntUpgradeSubtitle;
+
+  /// No description provided for @mntUpgradeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {os} {version}'**
+  String mntUpgradeTo(String os, String version);
+
+  /// No description provided for @mntUpgradeUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The upgrade has begun but is not finished. Continue with the steps in the console; repeating a step does no harm.'**
+  String get mntUpgradeUnfinished;
+
+  /// No description provided for @mntUpgradeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get mntUpgradeVerify;
+
+  /// No description provided for @mntViaApiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox only offers the list of updates through its API. To install them here – and to see security updates and sizes – assign an SSH host with root rights to this node.'**
+  String get mntViaApiHint;
+
+  /// No description provided for @mntViaApiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install directly in the app'**
+  String get mntViaApiTitle;
+
   /// No description provided for @mode.
   ///
   /// In en, this message translates to:
@@ -3035,12 +4925,6 @@ abstract class AppLocalizations {
   /// **'No interfaces reported.'**
   String get nodeNoInterfaces;
 
-  /// No description provided for @nodeNoUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'No updates available.'**
-  String get nodeNoUpdates;
-
   /// No description provided for @nodeOffline.
   ///
   /// In en, this message translates to:
@@ -3166,12 +5050,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 update available} other{{count} updates available}}'**
   String nodeUpdatesCount(int count);
-
-  /// No description provided for @nodeUpdatesReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'From the node’s last package list refresh. Installing updates is left to the web interface or the shell.'**
-  String get nodeUpdatesReadOnly;
 
   /// No description provided for @nodes.
   ///
@@ -4126,12 +6004,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show instances'**
   String get showInstances;
-
-  /// No description provided for @showLess.
-  ///
-  /// In en, this message translates to:
-  /// **'Show less'**
-  String get showLess;
 
   /// No description provided for @showMore.
   ///

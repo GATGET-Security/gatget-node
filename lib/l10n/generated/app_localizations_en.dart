@@ -327,9 +327,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExcludeHint => 'Exclude (optional):';
 
   @override
-  String get backupFailed => 'Backup failed';
-
-  @override
   String get backupHealthFailed => 'Failed';
 
   @override
@@ -531,11 +528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSelection => 'Instances';
-
-  @override
-  String backupStarted(String name) {
-    return 'Backup of $name started';
-  }
 
   @override
   String get backupStatusExplained =>
@@ -1228,6 +1220,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get guideHint => 'The app only types the command. You send it with Enter and answer any questions yourself.';
+
+  @override
+  String get guideInsert => 'Insert';
+
+  @override
+  String get guideNext => 'Next step';
+
+  @override
+  String get guidePrevious => 'Previous step';
+
+  @override
   String get hapticsHint => 'Short vibrations on actions and confirmations';
 
   @override
@@ -1563,6 +1567,1248 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mntAvailable => 'Available updates';
+
+  @override
+  String get mntBackupChecking => 'Looking for the last backup …';
+
+  @override
+  String get mntBackupFirst => 'Back up first';
+
+  @override
+  String get mntBackupLastFailed => 'The last backup failed.';
+
+  @override
+  String get mntBackupNone => 'No backup found.';
+
+  @override
+  String mntBackupOld(String when) {
+    return 'Last backup: $when – not very recent';
+  }
+
+  @override
+  String mntBackupRecent(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String get mntBackupSpace => 'The backup storage is getting full. Another backup may not fit.';
+
+  @override
+  String get mntBackupUnknown => 'The backup status could not be read.';
+
+  @override
+  String get mntBrokenBlock => 'An earlier installation was not completed. Finish it first.';
+
+  @override
+  String get mntBrokenPackages => 'Packages not completely installed';
+
+  @override
+  String get mntBrokenPackagesHint =>
+      'Some packages are only half installed or not configured. This has to be fixed before further updates.';
+
+  @override
+  String mntBusy(String program) {
+    return 'The package manager is in use ($program). The app waits for it and never removes its lock.';
+  }
+
+  @override
+  String get mntCertAutoHint =>
+      'Proxmox normally renews this certificate by itself. Check the task list of the node if that does not happen.';
+
+  @override
+  String get mntCertCustomHint =>
+      'This is your own certificate. Renew it the way you installed it (for example ACME); this app then asks you to confirm the new one.';
+
+  @override
+  String mntCertExpired(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String mntCertValid(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get mntCertificate => 'Web interface certificate';
+
+  @override
+  String get mntChangelog => 'Show changelog';
+
+  @override
+  String get mntChangelogUnavailable => 'No changelog available for this package.';
+
+  @override
+  String get mntCheck => 'Check for updates';
+
+  @override
+  String get mntCheckAgain => 'Check again';
+
+  @override
+  String mntCheckAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Check $count systems',
+      one: 'Check 1 system',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCheckFailed => 'The last check failed';
+
+  @override
+  String get mntCheckFailedHint => 'Check again to see the reason.';
+
+  @override
+  String mntCheckedAt(String when) {
+    return 'Checked: $when';
+  }
+
+  @override
+  String get mntChecking => 'Checking for updates …';
+
+  @override
+  String mntCheckingAll(int done, int total) {
+    return '$done of $total checked';
+  }
+
+  @override
+  String mntChecksBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points prevent the upgrade',
+      one: '1 point prevents the upgrade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntChecksOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count checks passed',
+      one: '1 check passed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntChecksPassed => 'All checks passed';
+
+  @override
+  String mntChecksWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points to note',
+      one: '1 point to note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkBackports => 'Backports are active';
+
+  @override
+  String get mntCkBackportsHint => 'Packages from backports can get in the way. Disable the source for the upgrade.';
+
+  @override
+  String get mntCkBackup => 'Backup from the last 24 hours';
+
+  @override
+  String get mntCkBackupHint => 'Without a recent successful backup there is no way back.';
+
+  @override
+  String get mntCkBootSpace => 'Free space on /boot';
+
+  @override
+  String get mntCkBusy => 'Package manager in use';
+
+  @override
+  String get mntCkContainer => 'Proxmox can run the new release as a container';
+
+  @override
+  String mntCkContainerBad(String version) {
+    return 'Your node’s pve-container $version does not know this release yet. The container might not start afterwards. Update the node first.';
+  }
+
+  @override
+  String get mntCkContainerUnknown =>
+      'The version of pve-container could not be read. Make sure the node is up to date.';
+
+  @override
+  String get mntCkExcluded => 'Data outside the backup';
+
+  @override
+  String get mntCkExcludedHint => 'These volumes are in no backup. Save important data from them separately.';
+
+  @override
+  String mntCkFailedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed services',
+      one: '1 failed service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntCkForeign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages without a source',
+      one: '1 package without a source',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkForeignHint => 'Installed by hand or left over. They are not upgraded.';
+
+  @override
+  String mntCkHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count held packages',
+      one: '1 held package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkHeldHint => 'Held packages stay on the old version and can block the upgrade.';
+
+  @override
+  String get mntCkNesting => 'Container option “Nesting”';
+
+  @override
+  String get mntCkNestingHint =>
+      'Newer releases need “Nesting” in unprivileged containers, otherwise some services do not start. Enable it in the container options.';
+
+  @override
+  String get mntCkNoBroken => 'No incomplete packages';
+
+  @override
+  String get mntCkNoHeld => 'No held packages';
+
+  @override
+  String get mntCkNoThirdParty => 'No third-party sources';
+
+  @override
+  String get mntCkNotVerified => 'Backup not verified';
+
+  @override
+  String get mntCkNotVerifiedHint => 'Only Proxmox Backup Server can verify archives. A test restore gives certainty.';
+
+  @override
+  String mntCkPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regular updates pending',
+      one: '1 regular update pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkPendingHint => 'Install the normal updates first.';
+
+  @override
+  String get mntCkRebootHint => 'Restart the system before the upgrade.';
+
+  @override
+  String get mntCkRoot => 'Root rights';
+
+  @override
+  String get mntCkServices => 'Programs with their own upgrade steps';
+
+  @override
+  String get mntCkServicesHint =>
+      'Databases and runtimes often change their major version. Read their upgrade notes first.';
+
+  @override
+  String get mntCkSources => 'Package sources of the distribution';
+
+  @override
+  String mntCkSourcesMixed(String names) {
+    return 'Sources of another release are active: $names';
+  }
+
+  @override
+  String get mntCkSourcesNone => 'No package source of the distribution is active.';
+
+  @override
+  String get mntCkSpace => 'Free disk space';
+
+  @override
+  String get mntCkSpaceUnknown => 'Could not be determined.';
+
+  @override
+  String mntCkSpaceValue(String free, String needed) {
+    return '$free free, $needed recommended';
+  }
+
+  @override
+  String get mntCkSystem => 'Supported starting point';
+
+  @override
+  String get mntCkSystemBad => 'The system no longer runs the release this upgrade starts from.';
+
+  @override
+  String mntCkThirdParty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count third-party sources',
+      one: '1 third-party source',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkThirdPartyHint =>
+      'Find out whether they already offer packages for the new release. If not, disable them before the upgrade.';
+
+  @override
+  String get mntCkUpToDate => 'All regular updates installed';
+
+  @override
+  String get mntCkVerified => 'Backup verified';
+
+  @override
+  String get mntCkVerifyFailed => 'The backup failed its verification';
+
+  @override
+  String mntConsoleTab(String name) {
+    return 'Upgrade $name';
+  }
+
+  @override
+  String get mntDetails => 'Details';
+
+  @override
+  String mntDownloadSize(String size) {
+    return '$size download';
+  }
+
+  @override
+  String mntDuration(String duration) {
+    return 'Duration: $duration';
+  }
+
+  @override
+  String get mntFailInterruptedBefore => 'An earlier installation was interrupted and has to be finished first.';
+
+  @override
+  String get mntFailLocked => 'Another program was using the package manager. Try again when it is done.';
+
+  @override
+  String get mntFailNetwork =>
+      'Packages could not be downloaded. Check the network and the package sources of the system.';
+
+  @override
+  String get mntFailNoSpace => 'The disk is full. Free some space, then check again.';
+
+  @override
+  String get mntFailPackage => 'A package could not be installed. The output shows which one.';
+
+  @override
+  String get mntFilterAll => 'All';
+
+  @override
+  String get mntFilterEmpty => 'No matching systems.';
+
+  @override
+  String get mntFilterKind => 'Filter by type';
+
+  @override
+  String get mntFilterOutdated => 'Old release';
+
+  @override
+  String get mntFilterProblems => 'Problems';
+
+  @override
+  String get mntFilterRestart => 'Restart';
+
+  @override
+  String get mntFilterUpdates => 'Updates';
+
+  @override
+  String mntFreeSpaceOn(String mount) {
+    return 'Free on $mount';
+  }
+
+  @override
+  String get mntGuided => 'Update several in a row';
+
+  @override
+  String get mntGuidedContinue => 'Continue anyway';
+
+  @override
+  String get mntGuidedDone => 'All systems done';
+
+  @override
+  String get mntGuidedDoneHint => 'Restarts are never done automatically. The overview shows which systems need one.';
+
+  @override
+  String get mntGuidedFinish => 'Finish';
+
+  @override
+  String get mntGuidedHint =>
+      'The app goes through the systems one by one. You confirm each installation; if one fails, the app stops there.';
+
+  @override
+  String mntGuidedInstall(String name) {
+    return 'Check and update $name';
+  }
+
+  @override
+  String mntGuidedNext(String name) {
+    return 'Continue with $name';
+  }
+
+  @override
+  String get mntGuidedSkip => 'Skip';
+
+  @override
+  String get mntGuidedSkipped => 'Skipped';
+
+  @override
+  String mntGuidedStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start with $count systems',
+      one: 'Start with 1 system',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntGuidedStopped => 'This update did not succeed. Look into it before you go on with the next system.';
+
+  @override
+  String get mntGuidedWaiting => 'Waiting for the result …';
+
+  @override
+  String get mntHeld => 'Held back by you';
+
+  @override
+  String get mntHistory => 'Update history';
+
+  @override
+  String get mntHistoryEmpty => 'No updates installed with the app yet.';
+
+  @override
+  String get mntHistoryNote => 'Shows updates started with this app on this device.';
+
+  @override
+  String get mntImpact => 'What to expect';
+
+  @override
+  String get mntImpactDuration => 'Usually 15 to 60 minutes, longer on slow disks.';
+
+  @override
+  String get mntImpactLxc => 'The container shares the kernel of the node; no kernel is replaced.';
+
+  @override
+  String get mntImpactNoWayBack => 'Going back is only possible by restoring the backup.';
+
+  @override
+  String get mntImpactQuestions =>
+      'The package manager asks questions, for example about changed configuration files. You decide in the console.';
+
+  @override
+  String get mntImpactServices => 'Services stop and restart during the upgrade.';
+
+  @override
+  String get mntImpactVm => 'A new kernel is installed and needs a restart at the end.';
+
+  @override
+  String get mntIncomplete => 'Incomplete answer';
+
+  @override
+  String get mntIncompleteHint =>
+      'The answer of the system was cut off. Nothing is shown as up to date because of that. Try again.';
+
+  @override
+  String get mntIndexAge => 'Package lists from';
+
+  @override
+  String get mntInstall => 'Install updates …';
+
+  @override
+  String get mntInstallConfigNote => 'Configuration files you changed stay as they are.';
+
+  @override
+  String get mntInstallNodeNote => 'Your instances keep running. The node is not restarted automatically.';
+
+  @override
+  String get mntInstallNow => 'Install now';
+
+  @override
+  String get mntInstallServicesNote => 'Services may restart briefly. The system itself is not restarted.';
+
+  @override
+  String mntInstallTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Install $count updates?',
+      one: 'Install 1 update?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntInstalledVersion => 'Installed version';
+
+  @override
+  String get mntJobFailed => 'Installation failed';
+
+  @override
+  String get mntJobInterrupted => 'Installation interrupted';
+
+  @override
+  String get mntJobInterruptedHint =>
+      'The system restarted or the installation was stopped before it finished. Check the system.';
+
+  @override
+  String get mntJobNotStarted => 'Installation did not start';
+
+  @override
+  String get mntJobNotStartedHint => 'The request never reached the system. Nothing was installed.';
+
+  @override
+  String get mntJobOtherServer => 'This belongs to a different server than the active one.';
+
+  @override
+  String get mntJobPlanChanged => 'The updates have changed';
+
+  @override
+  String get mntJobPlanChangedHint =>
+      'New package versions appeared after you confirmed. Nothing was installed. Check again.';
+
+  @override
+  String get mntJobRunning => 'Updates are being installed';
+
+  @override
+  String get mntJobRunningHint =>
+      'The installation runs on the system itself. It continues when you close the app or lose the connection.';
+
+  @override
+  String get mntJobSucceeded => 'Updates installed';
+
+  @override
+  String get mntJobSucceededHint => 'The package manager finished without errors.';
+
+  @override
+  String get mntJobUnknown => 'Outcome not known yet';
+
+  @override
+  String get mntJobUnknownHint =>
+      'It is unclear whether the installation started. The app looks it up as soon as the system answers and does not start it again.';
+
+  @override
+  String get mntJobWrongSystem => 'Wrong system';
+
+  @override
+  String get mntJobWrongSystemHint => 'The system is not the one you checked. Nothing was installed.';
+
+  @override
+  String get mntKeptBack => 'Not installed for now';
+
+  @override
+  String mntKeptConfigs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count configuration files kept',
+      one: '1 configuration file kept',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntKeptConfigsHint =>
+      'The packages brought new versions, but yours were changed and stay active. The new ones are next to them:';
+
+  @override
+  String get mntKindNode => 'Proxmox node';
+
+  @override
+  String get mntKindSsh => 'SSH host';
+
+  @override
+  String mntLastContact(String time) {
+    return 'last contact $time';
+  }
+
+  @override
+  String get mntLinkFailed => 'Not assigned';
+
+  @override
+  String get mntLinkHost => 'Assign SSH host';
+
+  @override
+  String get mntLinkNodeHint =>
+      'Choose the host that is this node. The app compares its certificate with the one of the Proxmox API before it uses the host.';
+
+  @override
+  String mntLinkTitle(String name) {
+    return 'SSH host for $name';
+  }
+
+  @override
+  String get mntLinkVerifying => 'Checking whether it is the right machine …';
+
+  @override
+  String get mntLinkVmHint =>
+      'Choose the host that is this VM. The app compares its network addresses (MAC) with the VM configuration before it uses the host.';
+
+  @override
+  String mntLinked(String host, String name) {
+    return '$host assigned to $name';
+  }
+
+  @override
+  String get mntLinkedHost => 'Assigned SSH host';
+
+  @override
+  String mntMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get mntNewVersion => 'New version';
+
+  @override
+  String get mntNoConsole => 'The app has no console for this system. Run the steps in another terminal.';
+
+  @override
+  String get mntNoContact => 'No connection to the system';
+
+  @override
+  String get mntNoContactHint =>
+      'That says nothing about the update: it keeps running on the system. The display continues as soon as the connection is back.';
+
+  @override
+  String get mntNoSpaceBlock => 'Not enough free disk space for these updates.';
+
+  @override
+  String get mntNotStarted => 'Nothing was installed';
+
+  @override
+  String get mntNotStartedCheckAgain => 'The list of updates is outdated. Check again first.';
+
+  @override
+  String get mntNotStartedInProgress => 'Another update or check of this system is still running.';
+
+  @override
+  String get mntNotStartedRefused =>
+      'The system could not start the installation, for example because its disk is full or read-only.';
+
+  @override
+  String get mntNotStartedWrongSystem =>
+      'The system that answered is not the one you checked. Check again before installing.';
+
+  @override
+  String get mntNothingToInstall => 'Everything is up to date.';
+
+  @override
+  String get mntOpenConsole => 'Open console';
+
+  @override
+  String get mntOpenNode => 'To the node';
+
+  @override
+  String get mntOrigin => 'Source';
+
+  @override
+  String get mntOutput => 'Output';
+
+  @override
+  String get mntPackageManager => 'Package manager';
+
+  @override
+  String mntPackageNew(String version) {
+    return 'New: $version';
+  }
+
+  @override
+  String get mntPackageRemoved => 'Will be removed';
+
+  @override
+  String mntPackages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count packages', one: '1 package');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPhaseChecking => 'Checking the result';
+
+  @override
+  String get mntPhaseDownloading => 'Downloading';
+
+  @override
+  String get mntPhaseInstalling => 'Installing';
+
+  @override
+  String get mntPhaseStarting => 'Starting';
+
+  @override
+  String get mntPhaseVerifying => 'Verifying system and updates';
+
+  @override
+  String get mntPlanFailed => 'The package manager could not work out the updates, so nothing can be installed here.';
+
+  @override
+  String get mntProblemAgentDisabled => 'Guest agent switched off';
+
+  @override
+  String get mntProblemAgentDisabledHint =>
+      'The app reaches a VM through the QEMU guest agent. Install it in the VM, enable it in the VM options and restart the VM – or assign an SSH host.';
+
+  @override
+  String get mntProblemAgentExec => 'Guest agent does not allow commands';
+
+  @override
+  String get mntProblemAgentExecHint =>
+      'The guest agent in the VM is configured to refuse commands. Change that in the VM, or assign an SSH host.';
+
+  @override
+  String get mntProblemAgentForbidden => 'Permission for the guest agent missing';
+
+  @override
+  String get mntProblemAgentForbiddenHint =>
+      'Your sign-in may not run commands through the guest agent. Proxmox VE 9 needs VM.GuestAgent.Unrestricted, version 8 VM.Monitor. Alternatively, assign an SSH host.';
+
+  @override
+  String get mntProblemAgentNotRunning => 'Guest agent does not answer';
+
+  @override
+  String get mntProblemAgentNotRunningHint =>
+      'The guest agent is enabled but not running in the VM. Install or start it there (package qemu-guest-agent) – or assign an SSH host.';
+
+  @override
+  String get mntProblemMissing => 'Instance not found';
+
+  @override
+  String get mntProblemMissingHint => 'The node does not know this instance. It may have been moved or deleted.';
+
+  @override
+  String get mntProblemNoShell => 'No usable shell';
+
+  @override
+  String get mntProblemNoShellHint =>
+      'The system has no Linux shell the app could use. This is normal for Windows and closed appliances.';
+
+  @override
+  String get mntProblemNotLinked => 'SSH access to the node missing';
+
+  @override
+  String get mntProblemNotLinkedHint =>
+      'The app updates containers through their Proxmox node, so no container needs its own access. Assign an SSH host with root rights to the node once.';
+
+  @override
+  String get mntProblemNotRoot => 'Root rights missing';
+
+  @override
+  String get mntProblemNotRootHint =>
+      'Updates need root rights. Sign in as root, or allow the user sudo without a password on the system.';
+
+  @override
+  String get mntProblemSignIn => 'Sign-in needed';
+
+  @override
+  String get mntProblemSignInHint => 'The password or passphrase for the SSH host is not stored. Sign in to continue.';
+
+  @override
+  String get mntProblemStopped => 'Not running';
+
+  @override
+  String get mntProblemStoppedHint =>
+      'Updates can only be checked while the instance is running. The app does not start it on its own.';
+
+  @override
+  String get mntProblemWindows => 'Windows is not supported';
+
+  @override
+  String get mntProblemWindowsHint =>
+      'Windows has no dependable official way to install updates through the guest agent. Use Windows Update in the VM.';
+
+  @override
+  String get mntProblemWrongMachine => 'This is a different machine';
+
+  @override
+  String get mntProblemWrongMachineHint =>
+      'The SSH host does not prove to be this system, so nothing is done there. Choose the right host.';
+
+  @override
+  String get mntPveAllBackedUp => 'Every instance has a backup';
+
+  @override
+  String get mntPveChecking => 'The node runs the official checklist …';
+
+  @override
+  String get mntPveGuide => 'Official guide';
+
+  @override
+  String get mntPveIncomplete => 'The checklist did not run to its end. Missing problems prove nothing.';
+
+  @override
+  String mntPveNoBackup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instances without a backup',
+      one: '1 instance without a backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPveNoTool =>
+      'Your Proxmox version comes without a checklist for a next major version. So there is nothing to prepare right now.';
+
+  @override
+  String get mntPveNotAutomated =>
+      'The app deliberately does not run this upgrade: if it breaks, every instance is offline. Follow the official guide, best with direct access to the machine.';
+
+  @override
+  String get mntPveReadiness => 'Next Proxmox version';
+
+  @override
+  String get mntPveReadinessHint => 'Runs the official checklist, changes nothing';
+
+  @override
+  String mntPveResult(String tool) {
+    return 'Result of $tool';
+  }
+
+  @override
+  String get mntRecovery => 'If something goes wrong';
+
+  @override
+  String get mntRecoveryGuest =>
+      'If the upgrade stops, sign in to the console again and repeat the last step. If the system no longer works, restore the backup from the instance’s backup page.';
+
+  @override
+  String get mntRecoverySsh =>
+      'If the upgrade stops, connect again and repeat the last step. This system is not backed up by Proxmox: use your own backup if it no longer works.';
+
+  @override
+  String get mntRefreshFailed =>
+      'The package lists could not be refreshed completely. The updates shown may be outdated.';
+
+  @override
+  String mntRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates are still pending',
+      one: '1 update is still pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntRemovals(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages are removed: $names',
+      one: '1 package is removed: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntRepairConfigure => 'Set up pending packages';
+
+  @override
+  String get mntRepairFix => 'Install missing dependencies';
+
+  @override
+  String get mntRepairOpen => 'Fix in the console';
+
+  @override
+  String get mntRepairTitle => 'Finish the installation';
+
+  @override
+  String get mntRestartBecause => 'Restart because of';
+
+  @override
+  String get mntRestartFlagged => 'Some updates only take effect after a restart.';
+
+  @override
+  String get mntRestartKernel => 'A new kernel only becomes active after a restart.';
+
+  @override
+  String get mntRestartNeeded => 'Restart needed';
+
+  @override
+  String get mntSafety => 'Safety net';
+
+  @override
+  String mntSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get mntSecurity => 'Security';
+
+  @override
+  String mntSecurityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count security updates',
+      one: '1 security update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntShowAllPackages(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get mntSignIn => 'Sign in';
+
+  @override
+  String get mntSnapshotNote =>
+      'A snapshot is a quick extra way back, but no replacement for a backup: it is on the same storage and lost with it.';
+
+  @override
+  String get mntSources => 'Package sources';
+
+  @override
+  String get mntSourcesEnterprise =>
+      'The enterprise source is active without a subscription. Its updates cannot be loaded.';
+
+  @override
+  String get mntSourcesNoProxmox => 'No Proxmox source is active: this node gets no Proxmox updates.';
+
+  @override
+  String mntSourcesOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active sources',
+      one: '1 active source',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSpaceFreed(String size) {
+    return '$size freed';
+  }
+
+  @override
+  String mntSpaceUsed(String size) {
+    return '$size more disk space';
+  }
+
+  @override
+  String get mntStale => 'Checked more than a week ago';
+
+  @override
+  String get mntStaleServices => 'Services with old files';
+
+  @override
+  String mntStaleServicesHint(String names) {
+    return 'These programs still use replaced files until they are restarted: $names';
+  }
+
+  @override
+  String mntStartedAt(String when) {
+    return 'Started: $when';
+  }
+
+  @override
+  String get mntStarting => 'Starting …';
+
+  @override
+  String get mntStatusFailed => 'Update failed';
+
+  @override
+  String get mntStatusNotChecked => 'Not checked';
+
+  @override
+  String get mntStatusProblem => 'Check failed';
+
+  @override
+  String get mntStatusRestart => 'Restart needed';
+
+  @override
+  String get mntStatusRunning => 'Installing';
+
+  @override
+  String get mntStatusUnknownJob => 'Outcome open';
+
+  @override
+  String get mntStatusUnsupported => 'Not supported';
+
+  @override
+  String get mntStatusUpToDate => 'Up to date';
+
+  @override
+  String get mntStepFull => 'Full upgrade';
+
+  @override
+  String get mntStepHold => 'Protect the session';
+
+  @override
+  String get mntStepHoldHint => 'Run this command again after a lost connection to return to the same session.';
+
+  @override
+  String get mntStepInstallUpgrader => 'Install Ubuntu’s upgrade tool';
+
+  @override
+  String get mntStepMinimal => 'Minimal upgrade first';
+
+  @override
+  String get mntStepRefresh => 'Refresh the package lists';
+
+  @override
+  String get mntStepRelease => 'Start the release upgrade';
+
+  @override
+  String get mntStepSaveSources => 'Save the package sources';
+
+  @override
+  String get mntStepSwitchSources => 'Switch the sources to the new release';
+
+  @override
+  String get mntSteps => 'Upgrade steps';
+
+  @override
+  String get mntStepsConsoleHint =>
+      'Sign in as root in the container console. The console keeps running on the node when your phone loses the connection.';
+
+  @override
+  String get mntStepsSshHint =>
+      'Without the first step an SSH session ends together with your connection – in the middle of the upgrade.';
+
+  @override
+  String mntSumChecked(int checked, int total) {
+    return '$checked of $total systems checked';
+  }
+
+  @override
+  String mntSumFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed updates',
+      one: '1 failed update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntSumNone => 'No system checked yet';
+
+  @override
+  String get mntSumOk => 'All checked systems are up to date';
+
+  @override
+  String mntSumRestart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restarts needed',
+      one: '1 restart needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates in progress',
+      one: '1 update in progress',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumSecurity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count with security updates',
+      one: '1 with security updates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count systems with updates',
+      one: '1 system with updates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSupportEnded(String date) {
+    return 'No security updates since $date';
+  }
+
+  @override
+  String get mntSupportEndedShort => 'Release no longer supported';
+
+  @override
+  String mntSupportEnding(String date) {
+    return 'Support ends $date';
+  }
+
+  @override
+  String get mntSupportEndingShort => 'Support ends soon';
+
+  @override
+  String mntSupportLts(String date) {
+    return 'Long-term support until $date';
+  }
+
+  @override
+  String get mntSupportUnknown => 'No support dates known';
+
+  @override
+  String mntSupportedUntil(String date) {
+    return 'Supported until $date';
+  }
+
+  @override
+  String get mntSystemGone => 'This system no longer exists on the active server.';
+
+  @override
+  String get mntTechnicalDetails => 'Technical details';
+
+  @override
+  String get mntTemplateDownload => 'Download the new version';
+
+  @override
+  String mntTemplateNewer(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get mntTemplates => 'Container templates';
+
+  @override
+  String get mntTemplatesCheck => 'Look for newer templates';
+
+  @override
+  String get mntTemplatesCurrent => 'Your templates are up to date';
+
+  @override
+  String get mntTemplatesHint => 'Compares your downloaded templates with the Proxmox catalog.';
+
+  @override
+  String get mntTitle => 'Updates & maintenance';
+
+  @override
+  String get mntUnlink => 'Remove assignment';
+
+  @override
+  String get mntUnmanagedConsoleHint =>
+      'The app cannot show or install these packages itself. You can update in the console with the usual command:';
+
+  @override
+  String get mntUnmanagedHint => 'This system updates itself or has no package manager the app knows.';
+
+  @override
+  String mntUnmanagedTitle(String os) {
+    return '$os: no direct updates';
+  }
+
+  @override
+  String get mntUpdates => 'Updates';
+
+  @override
+  String mntUpdatesOf(String name) {
+    return 'Updates · $name';
+  }
+
+  @override
+  String get mntUpgradeBlocked => 'Fix the points marked in red first.';
+
+  @override
+  String get mntUpgradeChecking => 'Checking the system …';
+
+  @override
+  String get mntUpgradeConfirmBody =>
+      'There is no way back except restoring the backup. Services on this system will be interrupted.';
+
+  @override
+  String mntUpgradeConfirmTitle(String name, String os, String version) {
+    return 'Upgrade $name to $os $version?';
+  }
+
+  @override
+  String get mntUpgradeConsole => 'Proxmox upgrade console';
+
+  @override
+  String mntUpgradeDone(String os) {
+    return 'Now running $os';
+  }
+
+  @override
+  String get mntUpgradeDoneHint =>
+      'All packages are installed. Restart the system and check your services. Keep the backup until everything works.';
+
+  @override
+  String get mntUpgradeIntro =>
+      'This is not a normal update: the whole system moves to a new release. The app checks and prepares it; you run the upgrade itself in the console.';
+
+  @override
+  String get mntUpgradeNone => 'No newer release the app knows a safe way to.';
+
+  @override
+  String get mntUpgradeStart => 'Start guided upgrade';
+
+  @override
+  String get mntUpgradeSubtitle => 'New release with checks and step-by-step guide';
+
+  @override
+  String mntUpgradeTo(String os, String version) {
+    return 'Upgrade to $os $version';
+  }
+
+  @override
+  String get mntUpgradeUnfinished =>
+      'The upgrade has begun but is not finished. Continue with the steps in the console; repeating a step does no harm.';
+
+  @override
+  String get mntUpgradeVerify => 'Check the result';
+
+  @override
+  String get mntViaApiHint =>
+      'Proxmox only offers the list of updates through its API. To install them here – and to see security updates and sizes – assign an SSH host with root rights to this node.';
+
+  @override
+  String get mntViaApiTitle => 'Install directly in the app';
+
+  @override
   String get mode => 'Mode';
 
   @override
@@ -1741,9 +2987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeNoInterfaces => 'No interfaces reported.';
 
   @override
-  String get nodeNoUpdates => 'No updates available.';
-
-  @override
   String get nodeOffline => 'Offline';
 
   @override
@@ -1834,10 +3077,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get nodeUpdatesReadOnly =>
-      'From the node’s last package list refresh. Installing updates is left to the web interface or the shell.';
 
   @override
   String get nodes => 'Nodes';
@@ -2395,9 +3634,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showInstances => 'Show instances';
-
-  @override
-  String get showLess => 'Show less';
 
   @override
   String get showMore => 'Show more';

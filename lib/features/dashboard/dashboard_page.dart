@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
+import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/ui_state.dart';
@@ -18,6 +19,7 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
+import '../maintenance/maintenance_page.dart';
 import '../servers/server_switcher.dart';
 import 'alerts_section.dart';
 import 'favorites_order.dart';
@@ -298,9 +300,29 @@ class _NodesSection extends ConsumerWidget {
                   onTap: () => context.go(Routes.node(n.name)),
                 );
               }(),
+            const _MaintenanceEntry(),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// One line about updates of all systems, from remembered results: opening
+/// the dashboard never asks a system.
+class _MaintenanceEntry extends ConsumerWidget {
+  const _MaintenanceEntry();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summary = ref.watch(maintenanceSummaryProvider).value;
+    final urgent = summary != null && (summary.count(MaintenanceStatus.failed) > 0 || summary.withSecurity > 0);
+    return NavRow(
+      icon: LucideIcons.wrench,
+      title: context.l10n.mntTitle,
+      subtitle: summary == null ? null : maintenanceHeadline(context, summary),
+      trailing: urgent ? StatusDot(color: context.colors.warning) : null,
+      onTap: () => context.go(Routes.maintenance),
     );
   }
 }

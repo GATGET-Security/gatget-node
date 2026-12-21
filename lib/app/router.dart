@@ -8,6 +8,9 @@ import '../features/dashboard/tasks_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
+import '../data/maintenance/target.dart';
+import '../features/maintenance/maintenance_page.dart';
+import '../features/maintenance/system_page.dart';
 import '../features/manage/config_page.dart';
 import '../features/nodes/node_page.dart';
 import '../features/manage/snapshots_page.dart';
@@ -32,8 +35,14 @@ abstract final class Routes {
       ? tasks
       : Uri(path: tasks, queryParameters: {'node': ?node, if (vmid != null) 'vmid': '$vmid'}).toString();
   static String node(String name) => '/dashboard/node/${Uri.encodeComponent(name)}';
+  static String nodeUpdates(String name) => '${node(name)}/updates';
+  static const maintenance = '/dashboard/maintenance';
+
+  /// [key] as in `MaintenanceTarget.key`, e.g. `guest/100`.
+  static String maintenanceOf(String key) => '$maintenance/${key.split('/').map(Uri.encodeComponent).join('/')}';
   static const instances = '/instances';
   static String instance(int vmid) => '/instances/$vmid';
+  static String instanceUpdates(int vmid) => '${instance(vmid)}/updates';
   static const terminal = '/terminal';
   static const storage = '/storage';
   static const backups = '/storage/backups';
@@ -92,6 +101,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'node/:node',
                     builder: (_, state) => NodePage(node: state.pathParameters['node'] ?? ''),
+                    routes: [
+                      GoRoute(
+                        path: 'updates',
+                        builder: (_, state) => SystemMaintenancePage(
+                          targetKey: MaintenanceTarget.nodeKey(state.pathParameters['node'] ?? ''),
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'maintenance',
+                    builder: (_, _) => const MaintenancePage(),
+                    routes: [
+                      GoRoute(
+                        path: ':kind/:id',
+                        builder: (_, state) => SystemMaintenancePage(
+                          targetKey: '${state.pathParameters['kind']}/${state.pathParameters['id']}',
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -118,6 +147,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'backups',
                         builder: (_, s) => BackupsPage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'updates',
+                        builder: (_, s) => SystemMaintenancePage(targetKey: 'guest/${_vmid(s)}'),
                       ),
                       GoRoute(
                         path: 'log',

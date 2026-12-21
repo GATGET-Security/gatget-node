@@ -116,8 +116,12 @@ void main() {
       expect(find.text('9.1.2'), findsOneWidget);
       await scrollTo(tester, find.text('vmbr1.30'));
       expect(find.textContaining('VLAN 30'), findsOneWidget);
-      await scrollTo(tester, find.text('4 updates available'));
-      expect(find.text('4 updates available'), findsOneWidget);
+      await scrollTo(tester, find.text('4 updates'));
+      expect(find.text('4 updates'), findsOneWidget);
+      await tester.tap(find.text('4 updates'));
+      await settle(tester);
+      expect(find.text('Updates · pve'), findsOneWidget);
+      expect(find.text('proxmox-kernel-6.14'), findsOneWidget);
     });
 
     testWidgets('node reboot needs the typed node name', (tester) async {
