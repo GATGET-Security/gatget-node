@@ -4,29 +4,37 @@ import 'dart:io';
 
 import '../../core/proxmox/proxmox.dart';
 import '../repository.dart';
+import '../terminal_output.dart';
 
 /// [TerminalSession] over Proxmox `termproxy` + `vncwebsocket`.
 final class TermProxySession implements TerminalSession {
+  /// Wraps a console WebSocket that is already connected and logged in.
+  /// Reading starts at once; output is kept until [output] is listened to.
+  TermProxySession.attach(WebSocket socket) : this._(socket);
+
   TermProxySession._(this._socket) {
     _decoder = const Utf8Decoder(allowMalformed: true).startChunkedConversion(_StringSink(_output.add));
     _subscription = _socket.listen(
       _onData,
       // No close frame (null) or an abnormal close (1006) means the
-      // connection broke; a regular close comes with a status code.
-      onDone: () => _finish(lost: !_closing && (_socket.closeCode == null || _socket.closeCode == 1006)),
-      onError: (Object e) => _finish(lost: !_closing),
+      // connection broke; a regular close comes with a status code. Only a
+      // console that confirmed the login can be "lost": one that ends
+      // before that was refused and must not be retried automatically.
+      onDone: () => _finish(lost: _accepted && !_closing && (_socket.closeCode == null || _socket.closeCode == 1006)),
+      onError: (Object e) => _finish(lost: _accepted && !_closing),
       cancelOnError: true,
     );
     _keepAlive = Timer.periodic(TermProxyProtocol.keepAliveInterval, (_) => _send(TermProxyProtocol.keepAlive));
   }
 
   final WebSocket _socket;
-  final _output = StreamController<String>.broadcast();
+  final _output = TerminalOutput();
   final _done = Completer<void>();
   late final ByteConversionSink _decoder;
   late final StreamSubscription<dynamic> _subscription;
   late final Timer _keepAlive;
   bool _accepted = false;
+  bool _unconfirmedOutput = false;
   bool _closing = false;
   bool _lost = false;
 
@@ -67,13 +75,16 @@ final class TermProxySession implements TerminalSession {
       final List<int> b => b,
       _ => const <int>[],
     };
-    if (!_accepted) {
-      // The first frame starts with "OK" once the ticket was accepted. Any
-      // other first frame is passed through as output (still a sign of life).
+    if (!_accepted && !_unconfirmedOutput) {
+      // termproxy answers the login with "OK" once the ticket was accepted;
+      // only that confirms the session. Anything else is passed through as
+      // output but leaves the session unconfirmed.
       if (bytes.length >= 2 && bytes[0] == 0x4F && bytes[1] == 0x4B) {
         bytes = bytes.sublist(2);
+        _accepted = true;
+      } else {
+        _unconfirmedOutput = true;
       }
-      _accepted = true;
     }
     if (bytes.isNotEmpty) _decoder.add(bytes);
   }

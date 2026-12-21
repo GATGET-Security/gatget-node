@@ -7,6 +7,7 @@ import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/storage/stores.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:xterm/xterm.dart';
 
 /// Session whose end and connection loss the test controls.
 final class FakeSession implements TerminalSession {
@@ -125,6 +126,35 @@ void main() {
     expect(active().interrupted, isFalse);
     expect(active().session, same(repo.sessions.last));
     expect(screen(active()), contains('NEW SESSION'));
+  });
+
+  term('a reconnect never repeats earlier input', (tester) async {
+    await ctrl.open(const NodeShellTarget('pve'), 'pve');
+    final first = repo.sessions.first;
+    active().terminal.textInput('rm -rf /tmp/x');
+    active().terminal.keyInput(TerminalKey.enter);
+    expect(first.written.toString(), contains('rm -rf /tmp/x'));
+
+    first.end(lost: true);
+    await tester.pump();
+    // Typed while disconnected: goes nowhere, is not queued.
+    active().terminal.textInput('reboot');
+    await tester.pump(const Duration(seconds: 2));
+    expect(repo.sessions, hasLength(2));
+    expect(repo.sessions.last.written.toString(), isEmpty);
+    expect(screen(active()), contains('NEW SESSION'));
+    container.read(terminalSessionsProvider.notifier).close(active().key);
+  });
+
+  term('a console that ends before confirming the login shows an error', (tester) async {
+    await ctrl.open(const NodeShellTarget('pve'), 'pve');
+    repo.sessions.first
+      ..confirmed = false
+      ..end(lost: false);
+    await tester.pump(const Duration(seconds: 5));
+    expect(repo.sessions, hasLength(1), reason: 'never retried automatically');
+    expect(active().error, isA<ProxmoxAuthException>());
+    expect(active().closed, isFalse);
   });
 
   term('a shell that exits normally is not reopened', (tester) async {

@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dartssh2/dartssh2.dart';
 
 import '../repository.dart';
+import '../terminal_output.dart';
 import 'ssh_host.dart';
 
 /// What the connection needs from the user. Implemented by the terminal UI.
@@ -83,7 +84,7 @@ final class SshTerminalSession implements TerminalSession {
 
   final SSHClient _client;
   final SSHSession _session;
-  final _output = StreamController<String>.broadcast();
+  final _output = TerminalOutput();
   final _done = Completer<void>();
   late final ByteConversionSink _decoder;
   late final List<StreamSubscription<Uint8List>> _subs;
@@ -185,7 +186,7 @@ final class SshTerminalSession implements TerminalSession {
     }
     if (!_output.isClosed) {
       _decoder.close();
-      unawaited(_output.close());
+      _output.close();
     }
   }
 

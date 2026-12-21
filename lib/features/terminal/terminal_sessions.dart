@@ -269,6 +269,13 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     if (session.lostConnection) {
       tab.interrupted = true;
       _scheduleRetry(tab);
+    } else if (!session.confirmed) {
+      // Ended before the server confirmed the login (ticket refused, no
+      // console permission): an error the user can retry, never retried
+      // automatically.
+      tab
+        ..interrupted = false
+        ..error = const ProxmoxAuthException('console login not confirmed');
     } else {
       tab.closed = true;
     }

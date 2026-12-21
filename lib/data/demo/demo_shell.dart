@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../core/proxmox/proxmox.dart';
 import '../repository.dart';
+import '../terminal_output.dart';
 import 'demo_data.dart';
 
 /// A tiny simulated shell so the terminal can be tried in demo mode.
@@ -38,7 +39,7 @@ final class DemoShellSession implements TerminalSession {
   final bool isNode;
   final List<Guest> Function() _guests;
   final DateTime Function() _clock;
-  final _out = StreamController<String>.broadcast();
+  final _out = TerminalOutput();
   final _done = Completer<void>();
   final _line = StringBuffer();
   String _escape = '';
@@ -243,6 +244,6 @@ final class DemoShellSession implements TerminalSession {
   @override
   Future<void> close() async {
     if (!_done.isCompleted) _done.complete();
-    await _out.close();
+    _out.close();
   }
 }
