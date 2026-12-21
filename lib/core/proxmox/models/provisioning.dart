@@ -120,25 +120,68 @@ final class GuestSnapshot {
   bool get isCurrent => name == 'current';
 }
 
+/// Whether a privilege is known to be granted, known to be missing, or
+/// could not be determined (old server, failed query). Unknown is never
+/// shown as granted; the server enforces permissions in any case.
+enum Access {
+  granted,
+  denied,
+  unknown;
+
+  /// Combines several privileges: one denied → denied, else one unknown →
+  /// unknown, else granted.
+  static Access all(Iterable<Access> parts) {
+    var result = Access.granted;
+    for (final a in parts) {
+      if (a == Access.denied) return Access.denied;
+      if (a == Access.unknown) result = Access.unknown;
+    }
+    return result;
+  }
+}
+
+enum _PermissionKind { known, everything, unknown }
+
 /// Effective privileges on one ACL path (`GET /access/permissions?path=…`).
 final class PermissionSet {
-  const PermissionSet(this.privileges);
+  const PermissionSet(Set<String> this.privileges) : _kind = _PermissionKind.known;
+  const PermissionSet._(this._kind) : privileges = null;
 
-  /// Grants everything. Used by the demo and as a fallback when the server
-  /// is too old to report permissions (the server still enforces them).
-  static const all = PermissionSet(null);
+  /// Grants everything: the simulated demo server.
+  static const all = PermissionSet._(_PermissionKind.everything);
+
+  /// The privileges could not be determined (server too old, query
+  /// failed). Actions stay possible – the server decides – but the UI must
+  /// not present them as confirmed.
+  static const unknown = PermissionSet._(_PermissionKind.unknown);
 
   factory PermissionSet.fromJson(String path, JsonMap j) {
     final entry = asMap(j[path]);
     return PermissionSet({for (final e in entry.entries) e.key});
   }
 
-  /// `null` means "unknown, assume allowed".
+  final _PermissionKind _kind;
+
+  /// The reported privileges; `null` for [all] and [unknown].
   final Set<String>? privileges;
 
-  bool has(String privilege) => privileges == null || privileges!.contains(privilege);
+  bool get isKnown => _kind != _PermissionKind.unknown;
+
+  Access access(String privilege) => switch (_kind) {
+    _PermissionKind.everything => Access.granted,
+    _PermissionKind.unknown => Access.unknown,
+    _PermissionKind.known => privileges!.contains(privilege) ? Access.granted : Access.denied,
+  };
+
+  Access accessAll(Iterable<String> required) => Access.all(required.map(access));
+
+  /// Whether an attempt makes sense: granted or unknown, not denied.
+  bool has(String privilege) => access(privilege) != Access.denied;
   bool hasAll(Iterable<String> required) => required.every(has);
   bool hasAny(Iterable<String> options) => options.any(has);
+
+  /// Confirmed granted (not merely unknown).
+  bool grants(String privilege) => access(privilege) == Access.granted;
 }
 
 /// Privilege names used by the app (see `pveum role list`).

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/ui_state.dart';
 
@@ -58,6 +59,11 @@ void main() {
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
 
+    // Alerts come first on the dashboard; scroll the counters into view.
+    for (var i = 0; i < 10 && find.textContaining('stopped').hitTestable().evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pump();
+    }
     await tester.tap(find.textContaining('stopped').first);
     await settle(tester);
     expect(container.read(instanceListProvider).state, StateFilter.stopped);

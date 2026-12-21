@@ -36,11 +36,26 @@ final class Upid {
   final DateTime startTime;
 }
 
-enum TaskOutcome { running, ok, warning, failed }
+/// Result of a Proxmox task. `unknown`: the task ended but reported no
+/// exit status (e.g. the node lost track of it) – neither success nor a
+/// confirmed failure.
+enum TaskOutcome {
+  running,
+  ok,
+  warning,
+  failed,
+  unknown;
 
-TaskOutcome _outcome({required bool running, String? exitStatus}) {
+  /// Finished as intended (possibly with warnings).
+  bool get succeeded => this == ok || this == warning;
+}
+
+/// Maps a task's exit status: `OK`, `WARNINGS: n`, an error text, or
+/// nothing (unknown).
+TaskOutcome taskOutcome({required bool running, String? exitStatus}) {
   if (running) return TaskOutcome.running;
-  final s = exitStatus ?? '';
+  final s = (exitStatus ?? '').trim();
+  if (s.isEmpty) return TaskOutcome.unknown;
   if (s == 'OK') return TaskOutcome.ok;
   if (s.startsWith('WARNINGS')) return TaskOutcome.warning;
   return TaskOutcome.failed;
@@ -79,7 +94,7 @@ final class TaskStatus {
   final String? user;
   final DateTime? startTime;
 
-  TaskOutcome get outcome => _outcome(running: running, exitStatus: exitStatus);
+  TaskOutcome get outcome => taskOutcome(running: running, exitStatus: exitStatus);
 }
 
 /// Entry of `/cluster/tasks` (recent tasks of all nodes).
@@ -122,7 +137,7 @@ final class ClusterTask {
   final String? status;
 
   bool get isRunning => endTime == null && (status == null || status!.isEmpty);
-  TaskOutcome get outcome => _outcome(running: isRunning, exitStatus: status);
+  TaskOutcome get outcome => taskOutcome(running: isRunning, exitStatus: status);
   int? get vmid => int.tryParse(id ?? '');
 }
 

@@ -30,23 +30,58 @@ final permissionsProvider = FutureProvider.autoDispose.family<PermissionSet, Str
   try {
     return await repo.permissions(path);
   } on ProxmoxException {
-    // Unknown: let the server decide when the action is attempted.
-    return PermissionSet.all;
+    // Unknown (not granted): the server decides when the action is tried.
+    return PermissionSet.unknown;
   }
 });
 
-/// Whether the user may do something on [path]. `true` while loading, so
-/// buttons do not flicker; the server enforces permissions in any case.
-bool hasPrivileges(WidgetRef ref, String path, List<String> privileges) {
+/// Whether an action on [path] is worth offering: not known to be denied.
+/// `true` while loading, so buttons do not flicker; the server enforces
+/// permissions in any case.
+bool hasPrivileges(WidgetRef ref, String path, List<String> privileges) =>
+    privilegeAccess(ref, path, privileges) != Access.denied;
+
+/// Granted, denied or unknown (also while loading).
+Access privilegeAccess(WidgetRef ref, String path, List<String> privileges) {
   final p = ref.watch(permissionsProvider(path)).value;
-  return p == null || p.hasAll(privileges);
+  return p == null ? Access.unknown : p.accessAll(privileges);
 }
+
+/// Reads the privileges on [path] once (e.g. right before a destructive
+/// action); failures count as unknown.
+Future<Access> checkAccess(ProviderContainer container, String path, List<String> privileges) async {
+  try {
+    final p = await container.read(permissionsProvider(path).future);
+    return p.accessAll(privileges);
+  } on Object {
+    return Access.unknown;
+  }
+}
+
+/// The active server's id, captured when the user sees what an action will
+/// do (before a confirmation), and passed to [runTask] as `serverId`.
+String? activeServerId(WidgetRef ref) => ref.read(activeServerProvider)?.id;
+
+/// "Server · node" line for confirmations, so the target is unambiguous.
+String actionTarget(BuildContext context, WidgetRef ref, String node) {
+  final server = ref.read(activeServerProvider);
+  return context.l10n.confirmTarget(server?.name ?? '', node);
+}
+
+/// Actions being started or followed right now (server, node, guest,
+/// kind). A second identical request – a double tap, a repeated
+/// confirmation – is dropped instead of running twice.
+final _inFlight = <String>{};
 
 /// Starts an action and follows its Proxmox task.
 ///
 /// Returns true only once Proxmox reported the task as finished with `OK`
 /// (or `WARNINGS`). Errors before the task starts (validation, permissions,
 /// lock) are shown in a dialog with the server's message.
+///
+/// With [serverId] (captured before the user confirmed), nothing is sent if
+/// the active server changed in the meantime. Identical actions already in
+/// flight are not started again; [actionKey] overrides the automatic key.
 Future<bool> runTask(
   BuildContext context,
   WidgetRef ref, {
@@ -58,8 +93,49 @@ Future<bool> runTask(
   String? successMessage,
   void Function(ProviderContainer container)? onFinished,
   bool showProgress = true,
+  String? serverId,
+  String? actionKey,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
+  final current = container.read(activeServerProvider)?.id;
+  if (serverId != null && serverId != current) {
+    context.showSnack(context.l10n.serverChangedAbort, error: true);
+    return false;
+  }
+  final key = '$current|${actionKey ?? '$node|${vmid ?? ''}|$pendingLabel|$title'}';
+  if (!_inFlight.add(key)) return false;
+  try {
+    return await _runTask(
+      context,
+      ref,
+      container: container,
+      title: title,
+      node: node,
+      start: start,
+      vmid: vmid,
+      pendingLabel: pendingLabel,
+      successMessage: successMessage,
+      onFinished: onFinished,
+      showProgress: showProgress,
+    );
+  } finally {
+    _inFlight.remove(key);
+  }
+}
+
+Future<bool> _runTask(
+  BuildContext context,
+  WidgetRef ref, {
+  required ProviderContainer container,
+  required String title,
+  required String node,
+  required Future<String?> Function(ProxmoxRepository repo) start,
+  required int? vmid,
+  required String pendingLabel,
+  required String? successMessage,
+  required void Function(ProviderContainer container)? onFinished,
+  required bool showProgress,
+}) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l = context.l10n;
   final navContext = Navigator.of(context, rootNavigator: true).context;
@@ -111,11 +187,16 @@ Future<bool> runTask(
     finished();
   }
 
-  final ok = status != null && (status.outcome == TaskOutcome.ok || status.outcome == TaskOutcome.warning);
+  final outcome = status?.outcome;
+  final ok = outcome?.succeeded ?? false;
   Haptics.taskFinished(container, ok: ok);
   final String text;
-  if (ok) {
+  if (outcome == TaskOutcome.ok) {
     text = successMessage ?? l.taskSucceeded(title);
+  } else if (outcome == TaskOutcome.warning) {
+    text = l.taskSucceededWithWarnings(title);
+  } else if (outcome == TaskOutcome.unknown) {
+    text = l.taskUnknown(title);
   } else if (status != null && status.running) {
     text = l.taskStillRunning(title);
   } else if (status != null) {
@@ -210,6 +291,7 @@ class TaskProgressSheet extends ConsumerWidget {
       TaskOutcome.ok => l.taskOk,
       TaskOutcome.warning => l.taskWarnings(s?.exitStatus ?? ''),
       TaskOutcome.failed => l.taskFailedStatus(s?.exitStatus ?? ''),
+      TaskOutcome.unknown => l.taskEndedUnknown,
     };
     return DraggableScrollableSheet(
       expand: false,

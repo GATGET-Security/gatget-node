@@ -39,7 +39,7 @@ Future<void> confirmAndRunPowerAction(BuildContext context, WidgetRef ref, Guest
   final okText = l.actionDone(context.powerActionLabel(action), guest.name);
   try {
     final status = await runPowerAction(container, guest, action);
-    final ok = status.outcome == TaskOutcome.ok || status.outcome == TaskOutcome.warning;
+    final ok = status.outcome.succeeded;
     messenger?.showSnackBar(SnackBar(content: Text(ok ? okText : '$failText: ${status.exitStatus ?? ''}')));
   } on Object catch (e) {
     final detail = context.mounted ? describeError(context, e).hint : e.toString();

@@ -56,6 +56,19 @@ class PlatformBridge {
   }
 
   /// Private directory for downloaded updates (inside the app's cache).
+  /// Hides the app's content from the recent-apps preview. Android 13+
+  /// always does (screenshots stay possible); older versions only while
+  /// [enabled], using FLAG_SECURE, which also blocks screenshots.
+  Future<void> setPrivacyScreen({required bool enabled}) async {
+    try {
+      await _channel.invokeMethod<bool>('setPrivacyScreen', {'enabled': enabled});
+    } on PlatformException {
+      // Not fatal: the app lock still covers the content on return.
+    } on MissingPluginException {
+      // Tests and platforms without the channel.
+    }
+  }
+
   Future<String?> updateDirectory() async {
     try {
       return await _channel.invokeMethod<String>('updateDirectory');

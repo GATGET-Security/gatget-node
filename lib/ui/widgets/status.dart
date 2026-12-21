@@ -138,6 +138,7 @@ PillTone taskTone(TaskOutcome o) => switch (o) {
   TaskOutcome.warning => PillTone.warning,
   TaskOutcome.failed => PillTone.danger,
   TaskOutcome.running => PillTone.info,
+  TaskOutcome.unknown => PillTone.neutral,
 };
 
 IconData taskIcon(TaskOutcome o) => switch (o) {
@@ -145,6 +146,7 @@ IconData taskIcon(TaskOutcome o) => switch (o) {
   TaskOutcome.warning => LucideIcons.triangleAlert,
   TaskOutcome.failed => LucideIcons.circleX,
   TaskOutcome.running => LucideIcons.loaderCircle,
+  TaskOutcome.unknown => LucideIcons.circleHelp,
 };
 
 /// Filled check-circle like in the mockups.
@@ -162,6 +164,7 @@ class OutcomeIcon extends StatelessWidget {
     final (icon, color) = switch (outcome) {
       TaskOutcome.ok => (Icons.check_circle_rounded, c.success),
       TaskOutcome.warning => (Icons.warning_rounded, c.warning),
+      TaskOutcome.unknown => (Icons.help_rounded, c.textMuted),
       _ => (Icons.cancel_rounded, c.danger),
     };
     return Icon(icon, color: color, size: size);

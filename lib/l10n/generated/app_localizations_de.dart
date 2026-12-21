@@ -469,6 +469,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die VM wird angehalten und behält ihren Arbeitsspeicher. Dienste sind bis zum Fortsetzen nicht erreichbar.';
 
   @override
+  String confirmTarget(String server, String node) {
+    return 'Server: $server · Knoten: $node';
+  }
+
+  @override
   String get connect => 'Verbinden';
 
   @override
@@ -1355,6 +1360,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get outcomeRunning => 'Läuft';
 
   @override
+  String get outcomeUnknown => 'Unbekannt';
+
+  @override
   String get outcomeWarning => 'Mit Warnungen';
 
   @override
@@ -1415,6 +1423,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pendingSuspend => 'Wird pausiert …';
+
+  @override
+  String get permissionUnknownNote =>
+      'Deine Berechtigungen konnten nicht geprüft werden. Proxmox entscheidet beim Ausführen.';
 
   @override
   String get physicalDisks => 'Physische Laufwerke';
@@ -1684,6 +1696,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String serverAdded(String name) {
     return '$name hinzugefügt';
   }
+
+  @override
+  String get serverChangedAbort => 'Der aktive Server hat sich geändert. Es wurde nichts ausgeführt.';
 
   @override
   String get serverNameHelper => 'Optional – standardmäßig der Cluster- oder Node-Name';
@@ -2083,6 +2098,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDestroy => 'Löschen';
 
   @override
+  String get taskEndedUnknown => 'Ohne Ergebnis beendet – prüfe das Protokoll';
+
+  @override
   String taskFailed(String title, String exit) {
     return '$title fehlgeschlagen: $exit';
   }
@@ -2150,6 +2168,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String taskSucceeded(String title) {
     return '$title: erledigt';
+  }
+
+  @override
+  String taskSucceededWithWarnings(String title) {
+    return '$title: erledigt, mit Warnungen – prüfe das Aufgabenprotokoll';
   }
 
   @override

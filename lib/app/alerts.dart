@@ -186,14 +186,15 @@ Iterable<HealthAlert> _failedBackups(List<ClusterTask> tasks, DateTime now) sync
   for (final t in backups) {
     if (t.outcome != TaskOutcome.failed) continue;
     if (now.difference(t.startTime) > backupFailureWindow) continue;
-    // A later successful run of the same job (node) or guest resolves it.
-    final resolved = backups.any(
-      (o) =>
-          o.startTime.isAfter(t.startTime) &&
-          (o.outcome == TaskOutcome.ok || o.outcome == TaskOutcome.warning) &&
-          o.node == t.node &&
-          (t.vmid == null || o.vmid == null || o.vmid == t.vmid),
-    );
+    // Only a later successful backup of exactly the same guest on the same
+    // node resolves it. Multi-guest runs carry no guest id, and different
+    // jobs on one node cannot be told apart from their tasks, so such a
+    // failure stays listed until it leaves the window.
+    final resolved =
+        t.vmid != null &&
+        backups.any(
+          (o) => o.startTime.isAfter(t.startTime) && o.outcome.succeeded && o.node == t.node && o.vmid == t.vmid,
+        );
     if (!resolved) yield BackupFailedAlert(t);
   }
 }

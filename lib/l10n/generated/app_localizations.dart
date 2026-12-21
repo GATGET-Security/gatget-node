@@ -857,6 +857,12 @@ abstract class AppLocalizations {
   /// **'The VM is paused and keeps its memory. Services are unavailable until it is resumed.'**
   String get confirmSuspendBody;
 
+  /// No description provided for @confirmTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {server} · Node: {node}'**
+  String confirmTarget(String server, String node);
+
   /// No description provided for @connect.
   ///
   /// In en, this message translates to:
@@ -2405,6 +2411,12 @@ abstract class AppLocalizations {
   /// **'Running'**
   String get outcomeRunning;
 
+  /// No description provided for @outcomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get outcomeUnknown;
+
   /// No description provided for @outcomeWarning.
   ///
   /// In en, this message translates to:
@@ -2518,6 +2530,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pausing …'**
   String get pendingSuspend;
+
+  /// No description provided for @permissionUnknownNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your permissions could not be checked. Proxmox decides when the action runs.'**
+  String get permissionUnknownNote;
 
   /// No description provided for @physicalDisks.
   ///
@@ -2962,6 +2980,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} added'**
   String serverAdded(String name);
+
+  /// No description provided for @serverChangedAbort.
+  ///
+  /// In en, this message translates to:
+  /// **'The active server changed. Nothing was done.'**
+  String get serverChangedAbort;
 
   /// No description provided for @serverNameHelper.
   ///
@@ -3695,6 +3719,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get taskDestroy;
 
+  /// No description provided for @taskEndedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended without a result – check the log'**
+  String get taskEndedUnknown;
+
   /// No description provided for @taskFailed.
   ///
   /// In en, this message translates to:
@@ -3814,6 +3844,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}: done'**
   String taskSucceeded(String title);
+
+  /// No description provided for @taskSucceededWithWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: done, with warnings – check the task log'**
+  String taskSucceededWithWarnings(String title);
 
   /// No description provided for @taskSuspend.
   ///

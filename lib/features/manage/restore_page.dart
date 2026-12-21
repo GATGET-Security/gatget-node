@@ -64,6 +64,7 @@ class _RestorePageState extends ConsumerState<RestorePage> {
   }
 
   Future<void> _restore() async {
+    if (_busy) return;
     setState(() => _vmidError = null);
     if (!_form.currentState!.validate()) {
       Haptics.heavy(ref);
@@ -72,21 +73,36 @@ class _RestorePageState extends ConsumerState<RestorePage> {
     final l = context.l10n;
     final g = widget.guest;
     final repo = ref.read(repositoryProvider);
-    final targetId = _overwrite ? g.vmid : int.parse(_vmid.text.trim());
+    final serverId = activeServerId(ref);
+    final overwrite = _overwrite;
+    final targetId = overwrite ? g.vmid : int.parse(_vmid.text.trim());
+    // Frozen now: later edits of the form cannot change what runs after the
+    // checks and the confirmation below.
+    final spec = RestoreSpec(
+      node: g.node,
+      type: g.type,
+      archive: widget.backup.volid,
+      vmid: targetId,
+      storage: _sameStorage ? null : _storage,
+      overwrite: overwrite,
+      unique: !overwrite && _unique,
+      start: _start,
+    );
     setState(() => _busy = true);
     try {
-      if (!_overwrite && !await repo.isVmidFree(targetId)) {
+      if (!overwrite && !await repo.isVmidFree(targetId)) {
         setState(() => _vmidError = l.vVmidTaken);
         return;
       }
       final perms = await repo.permissions('/vms/$targetId');
       if (!mounted) return;
-      final needed = _overwrite ? Privilege.vmBackup : Privilege.vmAllocate;
-      if (!perms.has(needed)) {
+      final needed = overwrite ? Privilege.vmBackup : Privilege.vmAllocate;
+      final access = perms.access(needed);
+      if (access == Access.denied) {
         context.showSnack(l.missingPrivilege(needed), error: true);
         return;
       }
-      if (_overwrite) {
+      if (overwrite) {
         final ok = await showConfirmSheet(
           context,
           icon: LucideIcons.archiveRestore,
@@ -95,26 +111,20 @@ class _RestorePageState extends ConsumerState<RestorePage> {
           confirmLabel: l.restoreOverwriteAction,
           destructive: true,
           typeToConfirm: '${g.vmid}',
+          target: actionTarget(context, ref, g.node),
+          access: access,
         );
         if (!ok || !mounted) return;
       }
-      final spec = RestoreSpec(
-        node: g.node,
-        type: g.type,
-        archive: widget.backup.volid,
-        vmid: targetId,
-        storage: _sameStorage ? null : _storage,
-        overwrite: _overwrite,
-        unique: !_overwrite && _unique,
-        start: _start,
-      );
       final ok = await runTask(
         context,
         ref,
         title: l.restoreTitle(targetId),
         node: g.node,
-        vmid: _overwrite ? g.vmid : null,
+        vmid: overwrite ? g.vmid : null,
         pendingLabel: 'restore',
+        serverId: serverId,
+        actionKey: 'restore|${spec.node}|${spec.vmid}',
         start: (repo) => repo.restoreBackup(spec),
         successMessage: l.restoreDone(targetId),
         onFinished: (c) {

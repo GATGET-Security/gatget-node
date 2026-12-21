@@ -362,6 +362,17 @@
   "confirmShutdownBody": "The guest system is asked to shut down cleanly. Its services will be unavailable.",
   "confirmStopBody": "The instance is switched off immediately, like pulling the plug. Unsaved data may be lost.",
   "confirmSuspendBody": "The VM is paused and keeps its memory. Services are unavailable until it is resumed.",
+  "confirmTarget": "Server: {server} · Node: {node}",
+  "@confirmTarget": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "connect": "Connect",
   "console": "Console",
   "containerCreated": "Container {name} created",
@@ -934,6 +945,7 @@
   "outcomeFailed": "Failed",
   "outcomeOk": "Successful",
   "outcomeRunning": "Running",
+  "outcomeUnknown": "Unknown",
   "outcomeWarning": "With warnings",
   "password": "Password",
   "passwordOrKeyRequired": "Set a password or at least one SSH key.",
@@ -967,6 +979,7 @@
   "pendingStart": "Starting …",
   "pendingStop": "Stopping …",
   "pendingSuspend": "Pausing …",
+  "permissionUnknownNote": "Your permissions could not be checked. Proxmox decides when the action runs.",
   "physicalDisks": "Physical disks",
   "pressBackAgainToExit": "Press back again to exit",
   "privacyPoint1": "No telemetry, no analytics, no ads, no trackers.",
@@ -1161,6 +1174,7 @@
       }
     }
   },
+  "serverChangedAbort": "The active server changed. Nothing was done.",
   "serverNameHelper": "Optional – defaults to the cluster or node name",
   "serverNameLabel": "Display name",
   "serverSaved": "Server saved",
@@ -1380,6 +1394,7 @@
   "taskContinuesInBackground": "The task keeps running on the server if you close this.",
   "taskCreate": "Create",
   "taskDestroy": "Delete",
+  "taskEndedUnknown": "Ended without a result – check the log",
   "taskFailed": "{title} failed: {exit}",
   "@taskFailed": {
     "placeholders": {
@@ -1432,6 +1447,14 @@
   "taskStopAll": "Stop all",
   "taskSucceeded": "{title}: done",
   "@taskSucceeded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "taskSucceededWithWarnings": "{title}: done, with warnings – check the task log",
+  "@taskSucceededWithWarnings": {
     "placeholders": {
       "title": {
         "type": "String"

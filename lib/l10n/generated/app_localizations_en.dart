@@ -465,6 +465,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The VM is paused and keeps its memory. Services are unavailable until it is resumed.';
 
   @override
+  String confirmTarget(String server, String node) {
+    return 'Server: $server · Node: $node';
+  }
+
+  @override
   String get connect => 'Connect';
 
   @override
@@ -1348,6 +1353,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outcomeRunning => 'Running';
 
   @override
+  String get outcomeUnknown => 'Unknown';
+
+  @override
   String get outcomeWarning => 'With warnings';
 
   @override
@@ -1407,6 +1415,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingSuspend => 'Pausing …';
+
+  @override
+  String get permissionUnknownNote => 'Your permissions could not be checked. Proxmox decides when the action runs.';
 
   @override
   String get physicalDisks => 'Physical disks';
@@ -1673,6 +1684,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String serverAdded(String name) {
     return '$name added';
   }
+
+  @override
+  String get serverChangedAbort => 'The active server changed. Nothing was done.';
 
   @override
   String get serverNameHelper => 'Optional – defaults to the cluster or node name';
@@ -2070,6 +2084,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDestroy => 'Delete';
 
   @override
+  String get taskEndedUnknown => 'Ended without a result – check the log';
+
+  @override
   String taskFailed(String title, String exit) {
     return '$title failed: $exit';
   }
@@ -2137,6 +2154,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String taskSucceeded(String title) {
     return '$title: done';
+  }
+
+  @override
+  String taskSucceededWithWarnings(String title) {
+    return '$title: done, with warnings – check the task log';
   }
 
   @override

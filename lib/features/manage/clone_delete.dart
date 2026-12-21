@@ -67,6 +67,7 @@ class _ClonePageState extends ConsumerState<ClonePage> {
   }
 
   Future<void> _clone() async {
+    if (_busy) return;
     setState(() => _vmidError = null);
     if (!_form.currentState!.validate()) {
       Haptics.heavy(ref);
@@ -221,9 +222,25 @@ Future<void> confirmDeleteGuest(BuildContext context, WidgetRef ref, Guest guest
     );
     return;
   }
-  final perms = await ref.read(repositoryProvider).permissions('/vms/${guest.vmid}');
+  final serverId = activeServerId(ref);
+  final repo = ref.read(repositoryProvider);
+  // Re-read the state: the list the user tapped in may be stale.
+  final GuestDetails fresh;
+  try {
+    fresh = await repo.guestDetails(guest);
+  } on ProxmoxException catch (e) {
+    if (context.mounted) await showErrorDetails(context, e);
+    return;
+  }
   if (!context.mounted) return;
-  if (!perms.has(Privilege.vmAllocate)) {
+  if (fresh.guest.state != GuestState.stopped) {
+    context.showSnack(l.deleteNeedsStop, error: true);
+    return;
+  }
+  final perms = await repo.permissions('/vms/${guest.vmid}');
+  if (!context.mounted) return;
+  final access = perms.access(Privilege.vmAllocate);
+  if (access == Access.denied) {
     context.showSnack(l.missingPrivilege(Privilege.vmAllocate), error: true);
     return;
   }
@@ -236,6 +253,8 @@ Future<void> confirmDeleteGuest(BuildContext context, WidgetRef ref, Guest guest
     confirmLabel: l.deletePermanently,
     destructive: true,
     typeToConfirm: '${guest.vmid}',
+    target: actionTarget(context, ref, guest.node),
+    access: access,
   );
   if (!ok || !context.mounted) return;
   final router = GoRouter.maybeOf(context);
@@ -246,6 +265,7 @@ Future<void> confirmDeleteGuest(BuildContext context, WidgetRef ref, Guest guest
     node: guest.node,
     vmid: guest.vmid,
     pendingLabel: 'delete',
+    serverId: serverId,
     start: (repo) => repo.deleteGuest(guest.ref),
     successMessage: l.guestDeleted(guest.name),
     onFinished: (c) {

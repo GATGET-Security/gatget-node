@@ -60,6 +60,7 @@ extension Labels on BuildContext {
     TaskOutcome.warning => l10n.outcomeWarning,
     TaskOutcome.failed => l10n.outcomeFailed,
     TaskOutcome.running => l10n.outcomeRunning,
+    TaskOutcome.unknown => l10n.outcomeUnknown,
   };
 
   String powerActionLabel(PowerAction a) => switch (a) {

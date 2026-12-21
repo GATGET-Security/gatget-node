@@ -104,8 +104,10 @@ Future<void> _createSnapshot(BuildContext context, WidgetRef ref, Guest guest) a
 Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, GuestSnapshot s) async {
   final l = context.l10n;
   final path = '/vms/${guest.vmid}';
-  final canRollback = ref.read(permissionsProvider(path)).value?.has(Privilege.vmSnapshotRollback) ?? true;
-  final canDelete = ref.read(permissionsProvider(path)).value?.has(Privilege.vmSnapshot) ?? true;
+  final serverId = activeServerId(ref);
+  final perms = ref.read(permissionsProvider(path)).value ?? PermissionSet.unknown;
+  final canRollback = perms.has(Privilege.vmSnapshotRollback);
+  final canDelete = perms.has(Privilege.vmSnapshot);
   final action = await showModalBottomSheet<String>(
     context: context,
     useSafeArea: true,
@@ -146,6 +148,8 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
       body: l.rollbackBody,
       confirmLabel: l.rollback,
       destructive: true,
+      target: actionTarget(context, ref, guest.node),
+      access: perms.access(Privilege.vmSnapshotRollback),
     );
     if (!ok || !context.mounted) return;
     await runTask(
@@ -154,6 +158,8 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
       title: l.rollbackTitle(guest.name, s.name),
       node: guest.node,
       vmid: guest.vmid,
+      serverId: serverId,
+      actionKey: 'snapshot|${guest.node}|${guest.vmid}',
       start: (repo) => repo.rollbackSnapshot(guest.ref, s.name),
       successMessage: l.rollbackDone(s.name),
       onFinished: (c) => invalidateGuest(c, guest),
@@ -166,6 +172,8 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
       body: l.deleteSnapshotBody,
       confirmLabel: l.deleteSnapshot,
       destructive: true,
+      target: actionTarget(context, ref, guest.node),
+      access: perms.access(Privilege.vmSnapshot),
     );
     if (!ok || !context.mounted) return;
     await runTask(
@@ -174,6 +182,8 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
       title: l.deleteSnapshotTitle(s.name),
       node: guest.node,
       vmid: guest.vmid,
+      serverId: serverId,
+      actionKey: 'snapshot|${guest.node}|${guest.vmid}',
       start: (repo) => repo.deleteSnapshot(guest.ref, s.name),
       successMessage: l.snapshotDeleted(s.name),
       onFinished: (c) => invalidateGuest(c, guest),

@@ -210,8 +210,8 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
     try {
       return await client.permissions(path);
     } on ProxmoxApiException {
-      // Very old servers: let the server decide on each call instead.
-      return PermissionSet.all;
+      // Very old servers: unknown – the server decides on each call.
+      return PermissionSet.unknown;
     }
   }
 

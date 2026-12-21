@@ -67,15 +67,30 @@ void main() {
     expect(storageAlerts[1].severity, AlertSeverity.warning);
   });
 
-  test('a failed backup is reported until a later run on the node succeeds', () {
-    final failed = backupTask(now.subtract(const Duration(hours: 9)), 'job errors');
-    expect(computeAlerts(overview: overview(), tasks: [failed], now: now).whereType<BackupFailedAlert>(), hasLength(1));
-
-    final later = backupTask(now.subtract(const Duration(hours: 1)), 'OK');
+  test('a failed backup is resolved only by a later success of the same guest', () {
+    Iterable<BackupFailedAlert> failures(List<ClusterTask> tasks) =>
+        computeAlerts(overview: overview(), tasks: tasks, now: now).whereType<BackupFailedAlert>();
+    final failed = backupTask(now.subtract(const Duration(hours: 9)), 'job errors', vmid: '100');
+    expect(failures([failed]), hasLength(1));
+    expect(failures([failed, backupTask(now.subtract(const Duration(hours: 1)), 'OK', vmid: '100')]), isEmpty);
+    expect(failures([failed, backupTask(now.subtract(const Duration(hours: 1)), 'WARNINGS: 1', vmid: '100')]), isEmpty);
+    // Another guest, another node, an earlier run or a multi-guest run say
+    // nothing about this guest.
+    expect(failures([failed, backupTask(now.subtract(const Duration(hours: 1)), 'OK', vmid: '101')]), hasLength(1));
     expect(
-      computeAlerts(overview: overview(), tasks: [failed, later], now: now).whereType<BackupFailedAlert>(),
-      isEmpty,
+      failures([failed, backupTask(now.subtract(const Duration(hours: 1)), 'OK', vmid: '100', node: 'pve2')]),
+      hasLength(1),
     );
+    expect(failures([failed, backupTask(now.subtract(const Duration(hours: 10)), 'OK', vmid: '100')]), hasLength(1));
+    expect(failures([failed, backupTask(now.subtract(const Duration(hours: 1)), 'OK')]), hasLength(1));
+
+    // A failed multi-guest run cannot be matched to a later run reliably.
+    final job = backupTask(now.subtract(const Duration(hours: 9)), 'job errors');
+    expect(failures([job, backupTask(now.subtract(const Duration(hours: 1)), 'OK')]), hasLength(1));
+    expect(failures([job, backupTask(now.subtract(const Duration(hours: 1)), 'OK', vmid: '100')]), hasLength(1));
+
+    // A task that ended without a status is not a failure.
+    expect(failures([backupTask(now.subtract(const Duration(hours: 2)), '')]), isEmpty);
 
     final old = backupTask(now.subtract(const Duration(days: 9)), 'job errors');
     expect(computeAlerts(overview: overview(), tasks: [old], now: now).whereType<BackupFailedAlert>(), isEmpty);

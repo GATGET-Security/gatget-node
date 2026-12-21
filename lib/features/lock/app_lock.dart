@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/updates.dart' show platformBridgeProvider;
 import '../../ui/context_ext.dart';
 
 /// Biometric / device-credential check. Abstracted for tests.
@@ -103,10 +104,19 @@ class AppLockGate extends ConsumerStatefulWidget {
 }
 
 class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingObserver {
+  /// Covers the content while the app is not in front (app switcher), so
+  /// no snapshot shows it; only with the app lock on.
+  bool _obscured = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.listenManual(
+      settingsProvider.select((s) => s.appLock),
+      (_, enabled) => unawaited(ref.read(platformBridgeProvider).setPrivacyScreen(enabled: enabled)),
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -118,12 +128,17 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final ctrl = ref.read(appLockProvider.notifier);
+    final lockOn = ref.read(settingsProvider).appLock;
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         ctrl.backgrounded();
+        if (lockOn && !_obscured) setState(() => _obscured = true);
       case AppLifecycleState.resumed:
         ctrl.resumed();
-      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        if (_obscured) setState(() => _obscured = false);
+      case AppLifecycleState.inactive:
+        if (lockOn && !_obscured) setState(() => _obscured = true);
+      case AppLifecycleState.detached:
         break;
     }
   }
@@ -141,6 +156,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
           ),
         ),
         if (locked) const Positioned.fill(child: _LockScreen()),
+        if (_obscured && !locked) Positioned.fill(child: ColoredBox(color: context.colors.background)),
       ],
     );
   }

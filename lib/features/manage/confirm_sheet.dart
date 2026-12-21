@@ -1,5 +1,7 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 
 /// Confirmation for disruptive or destructive actions.
@@ -15,6 +17,8 @@ Future<bool> showConfirmSheet(
   bool destructive = false,
   String? typeToConfirm,
   List<String> bullets = const [],
+  String? target,
+  Access access = Access.granted,
 }) async {
   final result = await showModalBottomSheet<bool>(
     context: context,
@@ -28,6 +32,8 @@ Future<bool> showConfirmSheet(
       destructive: destructive,
       typeToConfirm: typeToConfirm,
       bullets: bullets,
+      target: target,
+      access: access,
     ),
   );
   return result ?? false;
@@ -42,6 +48,8 @@ class _ConfirmSheet extends StatefulWidget {
     required this.destructive,
     required this.typeToConfirm,
     required this.bullets,
+    required this.target,
+    required this.access,
   });
 
   final IconData icon;
@@ -51,6 +59,11 @@ class _ConfirmSheet extends StatefulWidget {
   final bool destructive;
   final String? typeToConfirm;
   final List<String> bullets;
+
+  /// Where the action runs (server and node), shown so the user can be sure
+  /// of the target.
+  final String? target;
+  final Access access;
 
   @override
   State<_ConfirmSheet> createState() => _ConfirmSheetState();
@@ -87,6 +100,18 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                   Expanded(child: Text(widget.title, style: context.text.titleLarge)),
                 ],
               ),
+              if (widget.target case final target?) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(LucideIcons.server, size: 16, color: c.textMuted),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(target, style: context.text.labelLarge?.copyWith(color: c.textMuted)),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 12),
               Text(widget.body, style: context.text.bodyMedium),
               for (final b in widget.bullets)
@@ -100,6 +125,17 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                     ],
                   ),
                 ),
+              if (widget.access == Access.unknown) ...[
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(LucideIcons.shieldQuestion, size: 16, color: c.textMuted),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(l.permissionUnknownNote, style: context.text.bodySmall)),
+                  ],
+                ),
+              ],
               if (widget.typeToConfirm != null) ...[
                 const SizedBox(height: 16),
                 TextField(

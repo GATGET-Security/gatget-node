@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gatget_node/app/providers.dart';
 
 import '../helpers/test_app.dart';
@@ -21,6 +22,7 @@ void main() {
     expect(find.text('GATGET Node'), findsWidgets);
     expect(find.text('Homeserver'), findsOneWidget);
     expect(find.text('Load'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Favorites'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Favorites'), findsOneWidget);
     expect(find.text('Fileserver'), findsWidgets);
     await unmountApp(tester);
