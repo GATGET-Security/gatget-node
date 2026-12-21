@@ -205,6 +205,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alreadyDownloaded => 'Bereits auf diesem Speicher';
 
   @override
+  String andMore(int count) {
+    return '… und $count weitere';
+  }
+
+  @override
   String get appLockHint => 'Fingerabdruck, Gesicht oder Geräte-PIN beim Öffnen';
 
   @override
@@ -220,6 +225,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String get architecture => 'Architektur';
 
   @override
+  String archiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Archive',
+      one: '1 Archiv',
+      zero: 'keine Archive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archiveDelete => 'Archiv löschen';
+
+  @override
+  String get archiveDeleteBody => 'Das Archiv wird dauerhaft gelöscht. Es kann danach nicht wiederhergestellt werden.';
+
+  @override
+  String get archiveDeleteHint => 'Entfernt dieses Archiv dauerhaft.';
+
+  @override
+  String get archiveDeleteProtected => 'Geschützte Archive können nicht gelöscht werden. Hebe zuerst den Schutz auf.';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return 'Backup von $name löschen?';
+  }
+
+  @override
+  String get archiveDeleted => 'Archiv gelöscht';
+
+  @override
+  String get archiveEncrypted => 'verschlüsselt';
+
+  @override
+  String get archiveProtect => 'Schützen';
+
+  @override
+  String get archiveProtectHint => 'Wird nie durch Aufbewahrungsregeln oder Bereinigungen entfernt.';
+
+  @override
+  String get archiveProtected => 'Geschützt';
+
+  @override
+  String get archiveProtectedDone => 'Archiv geschützt';
+
+  @override
+  String get archiveUnprotect => 'Schutz aufheben';
+
+  @override
+  String get archiveUnprotectBody =>
+      'Ohne Schutz kann der nächste Backup-Lauf oder eine Bereinigung dieses Archiv gemäß den Aufbewahrungsregeln löschen.';
+
+  @override
+  String get archiveUnprotectHint => 'Aufbewahrungsregeln können es danach entfernen.';
+
+  @override
+  String get archiveUnprotectedDone => 'Schutz aufgehoben';
+
+  @override
+  String archivesSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Archive', one: '1 Archiv');
+    return '$_temp0 · $size';
+  }
+
+  @override
   String get authApiToken => 'API-Token';
 
   @override
@@ -232,21 +303,202 @@ class AppLocalizationsDe extends AppLocalizations {
   String get back => 'Zurück';
 
   @override
+  String backupAllExcept(String ids) {
+    return 'Alle außer $ids';
+  }
+
+  @override
+  String get backupAllGuests => 'Alle Instanzen';
+
+  @override
+  String get backupAllNodes => 'Alle Knoten';
+
+  @override
+  String get backupComment => 'Kommentar';
+
+  @override
+  String get backupCoverageUnknown => 'Auftragszuordnung unbekannt';
+
+  @override
   String backupDone(String name) {
     return 'Backup von $name abgeschlossen';
   }
 
   @override
+  String get backupExcludeHint => 'Ausschließen (optional):';
+
+  @override
   String get backupFailed => 'Backup fehlgeschlagen';
+
+  @override
+  String get backupHealthFailed => 'Fehlgeschlagen';
+
+  @override
+  String get backupHealthNoArchive => 'Kein Archiv';
+
+  @override
+  String get backupHealthNotCovered => 'Kein Auftrag';
+
+  @override
+  String get backupHealthOk => 'Aktuell';
+
+  @override
+  String get backupHealthOverdue => 'Überfällig';
 
   @override
   String get backupHint => 'Snapshot-Modus mit zstd-Kompression. Die Instanz läuft weiter.';
 
   @override
+  String get backupIncludeHint => 'Diese Instanzen sichern:';
+
+  @override
+  String get backupIncompleteNote =>
+      'Einige Backup-Daten konnten nicht gelesen werden (fehlende Berechtigungen oder nicht erreichbarer Speicher). Diese Teile werden als unbekannt angezeigt – nicht als fehlend.';
+
+  @override
+  String backupJobDisable(String id) {
+    return '$id deaktivieren';
+  }
+
+  @override
+  String get backupJobDisabled => 'deaktiviert';
+
+  @override
+  String backupJobDisabledDone(String id) {
+    return '$id deaktiviert';
+  }
+
+  @override
+  String get backupJobEdit => 'Auftrag bearbeiten';
+
+  @override
+  String backupJobEnable(String id) {
+    return '$id aktivieren';
+  }
+
+  @override
+  String backupJobEnabled(String id) {
+    return '$id aktiviert';
+  }
+
+  @override
+  String get backupJobNew => 'Neuer Auftrag';
+
+  @override
+  String get backupJobOptions => 'Optionen';
+
+  @override
+  String get backupJobSaved => 'Backup-Auftrag gespeichert';
+
+  @override
+  String backupJobStartedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup auf $count Knoten gestartet',
+      one: 'Backup auf 1 Knoten gestartet',
+    );
+    return '$_temp0 – verfolge es in der Aufgabenliste.';
+  }
+
+  @override
+  String get backupJobs => 'Backup-Aufträge';
+
+  @override
+  String get backupJobsUnreadable => 'Backup-Aufträge konnten nicht gelesen werden. Dafür ist Sys.Audit auf / nötig.';
+
+  @override
+  String get backupLastRun => 'Letzter Lauf';
+
+  @override
+  String backupLastTaskFailed(String when) {
+    return 'Backup fehlgeschlagen $when';
+  }
+
+  @override
+  String backupLatestArchive(String when, String storage) {
+    return 'Zuletzt $when auf $storage';
+  }
+
+  @override
+  String get backupManagement => 'Backup-Verwaltung';
+
+  @override
+  String get backupManagementHint => 'Aufträge, Zeitpläne, Aufbewahrung, Archive';
+
+  @override
+  String get backupModeSnapshot => 'Snapshot';
+
+  @override
+  String get backupModeStop => 'Stoppen';
+
+  @override
+  String get backupModeSuspend => 'Pausieren';
+
+  @override
+  String get backupNextRun => 'Nächster Lauf';
+
+  @override
+  String backupNextRuns(String times) {
+    return 'Nächste: $times';
+  }
+
+  @override
+  String get backupNoArchiveFound => 'Kein Archiv gefunden';
+
+  @override
+  String get backupNoJobs => 'Noch keine Backup-Aufträge. Ohne Auftrag sichert Proxmox nichts automatisch.';
+
+  @override
+  String get backupNoProblems => 'Keine Backup-Probleme gefunden.';
+
+  @override
   String get backupNoStorage => 'Auf diesem Node ist kein Speicher für Backups verfügbar.';
 
   @override
+  String get backupNoTargets => 'Kein Speicher für Backups gefunden.';
+
+  @override
+  String backupOnNode(String node) {
+    return 'nur auf $node';
+  }
+
+  @override
+  String get backupPickAtLeastOne => 'Wähle mindestens eine Instanz.';
+
+  @override
   String get backupPickGuest => 'Welche Instanz sichern?';
+
+  @override
+  String backupPool(String pool) {
+    return 'Pool $pool';
+  }
+
+  @override
+  String get backupPoolName => 'Pool-Name';
+
+  @override
+  String get backupProblemsOnly => 'Probleme';
+
+  @override
+  String get backupRecentRuns => 'Letzte Backup-Aufgaben';
+
+  @override
+  String backupRunNodes(String nodes) {
+    return 'Knoten: $nodes';
+  }
+
+  @override
+  String get backupRunNow => 'Jetzt ausführen';
+
+  @override
+  String get backupRunNowBody =>
+      'Startet den Auftrag einmalig mit seinen gespeicherten Einstellungen. Der Zeitplan bleibt unverändert.';
+
+  @override
+  String backupRunNowTitle(String name) {
+    return '„$name“ jetzt ausführen?';
+  }
 
   @override
   String backupSchedule(String schedule, String storage) {
@@ -254,9 +506,61 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get backupScheduleCustom => 'Zeitplan (Proxmox-Format)';
+
+  @override
+  String get backupScheduleHelp => 'z. B. 03:00 · mon..fri 22:30 · sat,sun 04:00';
+
+  @override
+  String get backupScheduleLabel => 'Zeitplan';
+
+  @override
+  String get backupSchedulePreviewUnavailable =>
+      'Keine Vorschau für diesen Zeitplan – Proxmox prüft ihn beim Speichern.';
+
+  @override
+  String backupScheduleZone(String zone) {
+    return 'Proxmox führt ihn in der Server-Zeitzone ($zone) aus; die Zeiten oben sind in deiner Gerätezeit angegeben.';
+  }
+
+  @override
+  String get backupSelectAll => 'Alle';
+
+  @override
+  String get backupSelectInclude => 'Ausgewählte';
+
+  @override
+  String get backupSelectPool => 'Pool';
+
+  @override
+  String get backupSelection => 'Instanzen';
+
+  @override
   String backupStarted(String name) {
     return 'Backup von $name gestartet';
   }
+
+  @override
+  String get backupStatusExplained =>
+      '„Aktuell“ heißt: Ein aktuelles Archiv ist vorhanden. Ob es sich wiederherstellen lässt, ist nur bei Archiven bestätigt, die Proxmox Backup Server verifiziert hat. Fehler werden einer Instanz nur zugeordnet, wenn die Aufgabe allein zu ihr gehört.';
+
+  @override
+  String get backupTabArchives => 'Archive';
+
+  @override
+  String get backupTabGuests => 'Instanzen';
+
+  @override
+  String get backupTabJobs => 'Aufträge';
+
+  @override
+  String get backupTarget => 'Zielspeicher';
+
+  @override
+  String get backupTargets => 'Backup-Ziele';
+
+  @override
+  String get backupTimezone => 'Zeitzone';
 
   @override
   String backupTitle(String name) {
@@ -1040,6 +1344,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get increase => 'Erhöhen';
 
   @override
+  String get instance => 'Instanz';
+
+  @override
   String instanceNotFound(int vmid) {
     return 'Instanz $vmid nicht gefunden';
   }
@@ -1056,6 +1363,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String interfaceSaved(String key) {
     return '$key gespeichert';
   }
+
+  @override
+  String get invalidNumber => 'Ungültige Zahl';
 
   @override
   String get ipAddressCidr => 'Adresse/Präfix';
@@ -1075,7 +1385,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get isoImage => 'ISO-Image';
 
   @override
+  String get jobRunNotFound => 'Kein Lauf gefunden';
+
+  @override
+  String get jobRunUnknown => 'Nicht zuordenbar';
+
+  @override
+  String get jobRunUnknownHint =>
+      'Der letzte Lauf wird nur angezeigt, wenn er diesem Auftrag eindeutig zugeordnet werden kann (tägliche oder wöchentliche Zeitpläne).';
+
+  @override
+  String get keepDaily => 'Täglich';
+
+  @override
+  String get keepHourly => 'Stündlich';
+
+  @override
+  String get keepLast => 'Letzte';
+
+  @override
+  String get keepMonthly => 'Monatlich';
+
+  @override
   String get keepSecretHint => 'Leer lassen, um den gespeicherten Wert zu behalten';
+
+  @override
+  String get keepWeekly => 'Wöchentlich';
+
+  @override
+  String get keepYearly => 'Jährlich';
 
   @override
   String get languageSystem => 'Systemsprache';
@@ -1425,6 +1763,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pendingSuspend => 'Wird pausiert …';
 
   @override
+  String get period30Days => '30 Tage';
+
+  @override
+  String get period7Days => '7 Tage';
+
+  @override
   String get permissionUnknownNote =>
       'Deine Berechtigungen konnten nicht geprüft werden. Proxmox entscheidet beim Ausführen.';
 
@@ -1467,6 +1811,72 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privilegedWarning =>
       'Privilegierte Container können den Host gefährden, wenn sie kompromittiert werden. Nutze sie nur, wenn es nötig ist.';
+
+  @override
+  String get pruneChanged =>
+      'Die Archivliste hat sich seit der Vorschau geändert. Es wurde nichts gelöscht – prüfe die Vorschau erneut.';
+
+  @override
+  String get pruneConfirmBody =>
+      'Genau die Archive aus der Vorschau werden dauerhaft gelöscht. Hat sich die Liste inzwischen geändert, wird nichts gelöscht. Gib zur Bestätigung die Anzahl der Archive ein.';
+
+  @override
+  String pruneConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Archive entfernen?',
+      one: '1 Archiv entfernen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pruneDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Archive entfernt',
+      one: '1 Archiv entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pruneExplained =>
+      'Nur Vorschau: Es wird nichts gelöscht, bevor du bestätigst. Geschützte Archive werden nie entfernt.';
+
+  @override
+  String get pruneKeep => 'Bleibt';
+
+  @override
+  String get prunePickStorage => 'Wähle einen Speicher, um eine Bereinigung vorab zu prüfen.';
+
+  @override
+  String get prunePreview => 'Bereinigen';
+
+  @override
+  String get pruneRemove => 'Würde entfernt';
+
+  @override
+  String pruneRun(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Archive entfernen',
+      one: '1 Archiv entfernen',
+      zero: 'Nichts zu entfernen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pruneSummary(int remove, int keep) {
+    return 'Würde $remove entfernen · $keep behalten';
+  }
+
+  @override
+  String get pruneUntouched => 'Unberührt (Name nicht im vzdump-Format)';
 
   @override
   String get quietCauseConsoleGetty =>
@@ -1547,6 +1957,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get repeatPassword => 'Passwort wiederholen';
 
   @override
+  String get required => 'Pflichtfeld';
+
+  @override
   String resizeDiskTitle(String disk, String name) {
     return '$disk von $name vergrößern';
   }
@@ -1563,6 +1976,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resources => 'Ressourcen';
 
   @override
+  String get restore => 'Wiederherstellen';
+
+  @override
   String get restoreAsNew => 'Neue Instanz';
 
   @override
@@ -1572,6 +1988,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String restoreDone(int vmid) {
     return 'Backup nach $vmid wiederhergestellt';
   }
+
+  @override
+  String get restoreFromArchiveHint => 'Ziel und Optionen wählst du auf der nächsten Seite.';
+
+  @override
+  String get restoreNeedsGuest =>
+      'Die Instanz existiert nicht mehr. Stelle sie über die Proxmox-Weboberfläche wieder her.';
 
   @override
   String get restoreNeedsStop => 'Die Instanz muss gestoppt sein, bevor sie ersetzt werden kann.';
@@ -1604,6 +2027,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String restoreTitle(int vmid) {
     return 'Backup nach $vmid wiederherstellen';
   }
+
+  @override
+  String get retention => 'Aufbewahrung';
+
+  @override
+  String get retentionEmpty => 'Setze mindestens einen Wert oder wähle „Alle behalten“.';
+
+  @override
+  String get retentionFromStorage => 'Einstellungen des Speichers';
+
+  @override
+  String get retentionHint =>
+      'Aufbewahrungsregeln legen fest, welche älteren Archive Proxmox nach jedem Lauf entfernt.';
+
+  @override
+  String get retentionKeepAll => 'Alle behalten';
+
+  @override
+  String get retentionOwn => 'Eigene Aufbewahrung für diesen Auftrag';
 
   @override
   String get retry => 'Erneut versuchen';
@@ -1670,6 +2112,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get savedCommandsHint => 'Ein Befehl wird nur eingetippt, nie ausgeführt. Prüfe ihn und drücke selbst Enter.';
+
+  @override
+  String get schedulePresetDaily => 'Täglich 03:00';
+
+  @override
+  String get schedulePresetSixHours => 'Alle 6 Std.';
+
+  @override
+  String get schedulePresetWeekdays => 'Mo–Fr 03:00';
+
+  @override
+  String get schedulePresetWeekly => 'Sonntags 03:00';
 
   @override
   String get seabiosHint => 'Klassisches BIOS; funktioniert mit fast jedem Betriebssystem';
@@ -1754,6 +2208,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showLess => 'Weniger anzeigen';
 
   @override
+  String get showMore => 'Mehr anzeigen';
+
+  @override
   String get showPassword => 'Anzeigen';
 
   @override
@@ -1812,6 +2269,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sourceCodeHint => 'GitHub · Apache-2.0';
+
+  @override
+  String get spaceFull => 'Fast voll';
+
+  @override
+  String get spaceMayNotFit => 'Nächster Lauf passt evtl. nicht';
+
+  @override
+  String get spaceNearlyFull => 'Wird knapp';
 
   @override
   String get sshAddHost => 'SSH-Host hinzufügen';
@@ -2048,10 +2514,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storage => 'Speicher';
 
   @override
+  String storageFree(String free, String total) {
+    return '$free frei von $total';
+  }
+
+  @override
   String get storageFromBackup => 'Speicher wie im Backup';
 
   @override
+  String storageLocalKind(String type) {
+    return 'Speicher ($type)';
+  }
+
+  @override
   String get storageLocations => 'Speicherorte';
+
+  @override
+  String get storagePbs => 'Proxmox Backup Server';
+
+  @override
+  String get storageShared => 'gemeinsam';
 
   @override
   String get storageTypeDir => 'Verzeichnis';
@@ -2622,6 +3104,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get verified => 'Verifiziert';
+
+  @override
+  String get verifyFailed => 'Verifizierung fehlgeschlagen';
+
+  @override
+  String get verifyNone => 'Nicht verifiziert';
+
+  @override
+  String get verifyNotSupported => 'Archiv vorhanden';
 
   @override
   String get vlanAware => 'VLAN-fähig';

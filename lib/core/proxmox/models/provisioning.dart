@@ -201,6 +201,8 @@ abstract final class Privilege {
   static const datastoreAllocateSpace = 'Datastore.AllocateSpace';
   static const datastoreAllocateTemplate = 'Datastore.AllocateTemplate';
   static const datastoreAudit = 'Datastore.Audit';
+  static const datastoreAllocate = 'Datastore.Allocate';
+  static const sysPowerMgmt = 'Sys.PowerMgmt';
   static const sysModify = 'Sys.Modify';
   static const sysAudit = 'Sys.Audit';
   static const sysConsole = 'Sys.Console';

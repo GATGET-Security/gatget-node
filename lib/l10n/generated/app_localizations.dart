@@ -395,6 +395,12 @@ abstract class AppLocalizations {
   /// **'Already on this storage'**
   String get alreadyDownloaded;
 
+  /// No description provided for @andMore.
+  ///
+  /// In en, this message translates to:
+  /// **'… and {count} more'**
+  String andMore(int count);
+
   /// No description provided for @appLockHint.
   ///
   /// In en, this message translates to:
@@ -425,6 +431,108 @@ abstract class AppLocalizations {
   /// **'Architecture'**
   String get architecture;
 
+  /// No description provided for @archiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no archives} =1{1 archive} other{{count} archives}}'**
+  String archiveCount(int count);
+
+  /// No description provided for @archiveDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete archive'**
+  String get archiveDelete;
+
+  /// No description provided for @archiveDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is deleted permanently. It cannot be restored afterwards.'**
+  String get archiveDeleteBody;
+
+  /// No description provided for @archiveDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this archive permanently.'**
+  String get archiveDeleteHint;
+
+  /// No description provided for @archiveDeleteProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected archives cannot be deleted. Remove the protection first.'**
+  String get archiveDeleteProtected;
+
+  /// No description provided for @archiveDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete backup of {name}?'**
+  String archiveDeleteTitle(String name);
+
+  /// No description provided for @archiveDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive deleted'**
+  String get archiveDeleted;
+
+  /// No description provided for @archiveEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'encrypted'**
+  String get archiveEncrypted;
+
+  /// No description provided for @archiveProtect.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect'**
+  String get archiveProtect;
+
+  /// No description provided for @archiveProtectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Never removed by retention rules or clean-ups.'**
+  String get archiveProtectHint;
+
+  /// No description provided for @archiveProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get archiveProtected;
+
+  /// No description provided for @archiveProtectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive protected'**
+  String get archiveProtectedDone;
+
+  /// No description provided for @archiveUnprotect.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove protection'**
+  String get archiveUnprotect;
+
+  /// No description provided for @archiveUnprotectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without protection, the next backup run or clean-up may delete this archive according to the retention rules.'**
+  String get archiveUnprotectBody;
+
+  /// No description provided for @archiveUnprotectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention rules may remove it afterwards.'**
+  String get archiveUnprotectHint;
+
+  /// No description provided for @archiveUnprotectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection removed'**
+  String get archiveUnprotectedDone;
+
+  /// No description provided for @archivesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 archive} other{{count} archives}} · {size}'**
+  String archivesSummary(int count, String size);
+
   /// No description provided for @authApiToken.
   ///
   /// In en, this message translates to:
@@ -449,11 +557,47 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get back;
 
+  /// No description provided for @backupAllExcept.
+  ///
+  /// In en, this message translates to:
+  /// **'All except {ids}'**
+  String backupAllExcept(String ids);
+
+  /// No description provided for @backupAllGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'All instances'**
+  String get backupAllGuests;
+
+  /// No description provided for @backupAllNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'All nodes'**
+  String get backupAllNodes;
+
+  /// No description provided for @backupComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get backupComment;
+
+  /// No description provided for @backupCoverageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'job assignment unknown'**
+  String get backupCoverageUnknown;
+
   /// No description provided for @backupDone.
   ///
   /// In en, this message translates to:
   /// **'Backup of {name} completed'**
   String backupDone(String name);
+
+  /// No description provided for @backupExcludeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude (optional):'**
+  String get backupExcludeHint;
 
   /// No description provided for @backupFailed.
   ///
@@ -461,11 +605,203 @@ abstract class AppLocalizations {
   /// **'Backup failed'**
   String get backupFailed;
 
+  /// No description provided for @backupHealthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get backupHealthFailed;
+
+  /// No description provided for @backupHealthNoArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'No archive'**
+  String get backupHealthNoArchive;
+
+  /// No description provided for @backupHealthNotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'No job'**
+  String get backupHealthNotCovered;
+
+  /// No description provided for @backupHealthOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get backupHealthOk;
+
+  /// No description provided for @backupHealthOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get backupHealthOverdue;
+
   /// No description provided for @backupHint.
   ///
   /// In en, this message translates to:
   /// **'Snapshot mode with zstd compression. The instance keeps running.'**
   String get backupHint;
+
+  /// No description provided for @backupIncludeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up these instances:'**
+  String get backupIncludeHint;
+
+  /// No description provided for @backupIncompleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some backup data could not be read (missing permissions or an unavailable storage). Those parts are shown as unknown – not as missing.'**
+  String get backupIncompleteNote;
+
+  /// No description provided for @backupJobDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable {id}'**
+  String backupJobDisable(String id);
+
+  /// No description provided for @backupJobDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'disabled'**
+  String get backupJobDisabled;
+
+  /// No description provided for @backupJobDisabledDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} disabled'**
+  String backupJobDisabledDone(String id);
+
+  /// No description provided for @backupJobEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit job'**
+  String get backupJobEdit;
+
+  /// No description provided for @backupJobEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {id}'**
+  String backupJobEnable(String id);
+
+  /// No description provided for @backupJobEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} enabled'**
+  String backupJobEnabled(String id);
+
+  /// No description provided for @backupJobNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New job'**
+  String get backupJobNew;
+
+  /// No description provided for @backupJobOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get backupJobOptions;
+
+  /// No description provided for @backupJobSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup job saved'**
+  String get backupJobSaved;
+
+  /// No description provided for @backupJobStartedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Backup started on 1 node} other{Backup started on {count} nodes}} – follow it in the task list.'**
+  String backupJobStartedOn(int count);
+
+  /// No description provided for @backupJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup jobs'**
+  String get backupJobs;
+
+  /// No description provided for @backupJobsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup jobs could not be read. Reading them needs Sys.Audit on /.'**
+  String get backupJobsUnreadable;
+
+  /// No description provided for @backupLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Last run'**
+  String get backupLastRun;
+
+  /// No description provided for @backupLastTaskFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'backup failed {when}'**
+  String backupLastTaskFailed(String when);
+
+  /// No description provided for @backupLatestArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest {when} on {storage}'**
+  String backupLatestArchive(String when, String storage);
+
+  /// No description provided for @backupManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup management'**
+  String get backupManagement;
+
+  /// No description provided for @backupManagementHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs, schedules, retention, archives'**
+  String get backupManagementHint;
+
+  /// No description provided for @backupModeSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot'**
+  String get backupModeSnapshot;
+
+  /// No description provided for @backupModeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get backupModeStop;
+
+  /// No description provided for @backupModeSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get backupModeSuspend;
+
+  /// No description provided for @backupNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Next run'**
+  String get backupNextRun;
+
+  /// No description provided for @backupNextRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {times}'**
+  String backupNextRuns(String times);
+
+  /// No description provided for @backupNoArchiveFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No archive found'**
+  String get backupNoArchiveFound;
+
+  /// No description provided for @backupNoJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup jobs yet. Without a job, Proxmox backs up nothing automatically.'**
+  String get backupNoJobs;
+
+  /// No description provided for @backupNoProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup problems found.'**
+  String get backupNoProblems;
 
   /// No description provided for @backupNoStorage.
   ///
@@ -473,11 +809,77 @@ abstract class AppLocalizations {
   /// **'No backup storage is available on this node.'**
   String get backupNoStorage;
 
+  /// No description provided for @backupNoTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage for backups found.'**
+  String get backupNoTargets;
+
+  /// No description provided for @backupOnNode.
+  ///
+  /// In en, this message translates to:
+  /// **'only on {node}'**
+  String backupOnNode(String node);
+
+  /// No description provided for @backupPickAtLeastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one instance.'**
+  String get backupPickAtLeastOne;
+
   /// No description provided for @backupPickGuest.
   ///
   /// In en, this message translates to:
   /// **'Back up which instance?'**
   String get backupPickGuest;
+
+  /// No description provided for @backupPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool {pool}'**
+  String backupPool(String pool);
+
+  /// No description provided for @backupPoolName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool name'**
+  String get backupPoolName;
+
+  /// No description provided for @backupProblemsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get backupProblemsOnly;
+
+  /// No description provided for @backupRecentRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent backup tasks'**
+  String get backupRecentRuns;
+
+  /// No description provided for @backupRunNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes: {nodes}'**
+  String backupRunNodes(String nodes);
+
+  /// No description provided for @backupRunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Run now'**
+  String get backupRunNow;
+
+  /// No description provided for @backupRunNowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts the job once with its saved settings. The schedule stays unchanged.'**
+  String get backupRunNowBody;
+
+  /// No description provided for @backupRunNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run „{name}“ now?'**
+  String backupRunNowTitle(String name);
 
   /// No description provided for @backupSchedule.
   ///
@@ -485,11 +887,107 @@ abstract class AppLocalizations {
   /// **'Schedule {schedule} · to {storage}'**
   String backupSchedule(String schedule, String storage);
 
+  /// No description provided for @backupScheduleCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule (Proxmox format)'**
+  String get backupScheduleCustom;
+
+  /// No description provided for @backupScheduleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 03:00 · mon..fri 22:30 · sat,sun 04:00'**
+  String get backupScheduleHelp;
+
+  /// No description provided for @backupScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get backupScheduleLabel;
+
+  /// No description provided for @backupSchedulePreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview for this schedule – Proxmox checks it when saving.'**
+  String get backupSchedulePreviewUnavailable;
+
+  /// No description provided for @backupScheduleZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox runs it in the server time zone ({zone}); times above are shown in your device time.'**
+  String backupScheduleZone(String zone);
+
+  /// No description provided for @backupSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get backupSelectAll;
+
+  /// No description provided for @backupSelectInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get backupSelectInclude;
+
+  /// No description provided for @backupSelectPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool'**
+  String get backupSelectPool;
+
+  /// No description provided for @backupSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Instances'**
+  String get backupSelection;
+
   /// No description provided for @backupStarted.
   ///
   /// In en, this message translates to:
   /// **'Backup of {name} started'**
   String backupStarted(String name);
+
+  /// No description provided for @backupStatusExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'“Current” means a recent archive exists. Whether it can be restored is only confirmed for archives Proxmox Backup Server verified. Failures are only assigned to an instance when the task belongs to it alone.'**
+  String get backupStatusExplained;
+
+  /// No description provided for @backupTabArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Archives'**
+  String get backupTabArchives;
+
+  /// No description provided for @backupTabGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Instances'**
+  String get backupTabGuests;
+
+  /// No description provided for @backupTabJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get backupTabJobs;
+
+  /// No description provided for @backupTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target storage'**
+  String get backupTarget;
+
+  /// No description provided for @backupTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup targets'**
+  String get backupTargets;
+
+  /// No description provided for @backupTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get backupTimezone;
 
   /// No description provided for @backupTitle.
   ///
@@ -1829,6 +2327,12 @@ abstract class AppLocalizations {
   /// **'Increase'**
   String get increase;
 
+  /// No description provided for @instance.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance'**
+  String get instance;
+
   /// No description provided for @instanceNotFound.
   ///
   /// In en, this message translates to:
@@ -1852,6 +2356,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{key} saved'**
   String interfaceSaved(String key);
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get invalidNumber;
 
   /// No description provided for @ipAddressCidr.
   ///
@@ -1883,11 +2393,65 @@ abstract class AppLocalizations {
   /// **'ISO image'**
   String get isoImage;
 
+  /// No description provided for @jobRunNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No run found'**
+  String get jobRunNotFound;
+
+  /// No description provided for @jobRunUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assignable'**
+  String get jobRunUnknown;
+
+  /// No description provided for @jobRunUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The last run is only shown when it can be assigned to this job without doubt (daily or weekly schedules).'**
+  String get jobRunUnknownHint;
+
+  /// No description provided for @keepDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get keepDaily;
+
+  /// No description provided for @keepHourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get keepHourly;
+
+  /// No description provided for @keepLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get keepLast;
+
+  /// No description provided for @keepMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get keepMonthly;
+
   /// No description provided for @keepSecretHint.
   ///
   /// In en, this message translates to:
   /// **'Leave empty to keep the saved value'**
   String get keepSecretHint;
+
+  /// No description provided for @keepWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get keepWeekly;
+
+  /// No description provided for @keepYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get keepYearly;
 
   /// No description provided for @languageSystem.
   ///
@@ -2531,6 +3095,18 @@ abstract class AppLocalizations {
   /// **'Pausing …'**
   String get pendingSuspend;
 
+  /// No description provided for @period30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get period30Days;
+
+  /// No description provided for @period7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get period7Days;
+
   /// No description provided for @permissionUnknownNote.
   ///
   /// In en, this message translates to:
@@ -2608,6 +3184,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privileged containers can endanger the host if compromised. Only use them when you need to.'**
   String get privilegedWarning;
+
+  /// No description provided for @pruneChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive list changed since the preview. Nothing was deleted – check the preview again.'**
+  String get pruneChanged;
+
+  /// No description provided for @pruneConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly the archives from the preview are deleted permanently. If the list changed in the meantime, nothing is deleted. Type the number of archives to confirm.'**
+  String get pruneConfirmBody;
+
+  /// No description provided for @pruneConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 archive?} other{Remove {count} archives?}}'**
+  String pruneConfirmTitle(int count);
+
+  /// No description provided for @pruneDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 archive removed} other{{count} archives removed}}'**
+  String pruneDone(int count);
+
+  /// No description provided for @pruneExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only: nothing is deleted until you confirm. Protected archives are never removed.'**
+  String get pruneExplained;
+
+  /// No description provided for @pruneKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get pruneKeep;
+
+  /// No description provided for @prunePickStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a storage to preview a clean-up.'**
+  String get prunePickStorage;
+
+  /// No description provided for @prunePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up'**
+  String get prunePreview;
+
+  /// No description provided for @pruneRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Would be removed'**
+  String get pruneRemove;
+
+  /// No description provided for @pruneRun.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to remove} =1{Remove 1 archive} other{Remove {count} archives}}'**
+  String pruneRun(int count);
+
+  /// No description provided for @pruneSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Would remove {remove} · keep {keep}'**
+  String pruneSummary(int remove, int keep);
+
+  /// No description provided for @pruneUntouched.
+  ///
+  /// In en, this message translates to:
+  /// **'Not touched (name not in vzdump format)'**
+  String get pruneUntouched;
 
   /// No description provided for @quietCauseConsoleGetty.
   ///
@@ -2741,6 +3389,12 @@ abstract class AppLocalizations {
   /// **'Repeat password'**
   String get repeatPassword;
 
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
   /// No description provided for @resizeDiskTitle.
   ///
   /// In en, this message translates to:
@@ -2765,6 +3419,12 @@ abstract class AppLocalizations {
   /// **'Resources'**
   String get resources;
 
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
   /// No description provided for @restoreAsNew.
   ///
   /// In en, this message translates to:
@@ -2782,6 +3442,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup restored to {vmid}'**
   String restoreDone(int vmid);
+
+  /// No description provided for @restoreFromArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose target and options on the next page.'**
+  String get restoreFromArchiveHint;
+
+  /// No description provided for @restoreNeedsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance no longer exists. Restore it from the Proxmox web interface.'**
+  String get restoreNeedsGuest;
 
   /// No description provided for @restoreNeedsStop.
   ///
@@ -2830,6 +3502,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore backup to {vmid}'**
   String restoreTitle(int vmid);
+
+  /// No description provided for @retention.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get retention;
+
+  /// No description provided for @retentionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set at least one value or choose “Keep all”.'**
+  String get retentionEmpty;
+
+  /// No description provided for @retentionFromStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage settings'**
+  String get retentionFromStorage;
+
+  /// No description provided for @retentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention rules decide which older archives Proxmox removes after each run.'**
+  String get retentionHint;
+
+  /// No description provided for @retentionKeepAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all'**
+  String get retentionKeepAll;
+
+  /// No description provided for @retentionOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own retention for this job'**
+  String get retentionOwn;
 
   /// No description provided for @retry.
   ///
@@ -2938,6 +3646,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A command is only typed in, never run. Check it and press Enter yourself.'**
   String get savedCommandsHint;
+
+  /// No description provided for @schedulePresetDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily 03:00'**
+  String get schedulePresetDaily;
+
+  /// No description provided for @schedulePresetSixHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 6 h'**
+  String get schedulePresetSixHours;
+
+  /// No description provided for @schedulePresetWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon–Fri 03:00'**
+  String get schedulePresetWeekdays;
+
+  /// No description provided for @schedulePresetWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sundays 03:00'**
+  String get schedulePresetWeekly;
 
   /// No description provided for @seabiosHint.
   ///
@@ -3089,6 +3821,12 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get showLess;
 
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
   /// No description provided for @showPassword.
   ///
   /// In en, this message translates to:
@@ -3196,6 +3934,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GitHub · Apache-2.0'**
   String get sourceCodeHint;
+
+  /// No description provided for @spaceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost full'**
+  String get spaceFull;
+
+  /// No description provided for @spaceMayNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next run may not fit'**
+  String get spaceMayNotFit;
+
+  /// No description provided for @spaceNearlyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting full'**
+  String get spaceNearlyFull;
 
   /// No description provided for @sshAddHost.
   ///
@@ -3623,17 +4379,41 @@ abstract class AppLocalizations {
   /// **'Storage'**
   String get storage;
 
+  /// No description provided for @storageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} free of {total}'**
+  String storageFree(String free, String total);
+
   /// No description provided for @storageFromBackup.
   ///
   /// In en, this message translates to:
   /// **'Storage as in the backup'**
   String get storageFromBackup;
 
+  /// No description provided for @storageLocalKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage ({type})'**
+  String storageLocalKind(String type);
+
   /// No description provided for @storageLocations.
   ///
   /// In en, this message translates to:
   /// **'Storage locations'**
   String get storageLocations;
+
+  /// No description provided for @storagePbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox Backup Server'**
+  String get storagePbs;
+
+  /// No description provided for @storageShared.
+  ///
+  /// In en, this message translates to:
+  /// **'shared'**
+  String get storageShared;
 
   /// No description provided for @storageTypeDir.
   ///
@@ -4648,6 +5428,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified'**
   String get verified;
+
+  /// No description provided for @verifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed'**
+  String get verifyFailed;
+
+  /// No description provided for @verifyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get verifyNone;
+
+  /// No description provided for @verifyNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive present'**
+  String get verifyNotSupported;
 
   /// No description provided for @vlanAware.
   ///

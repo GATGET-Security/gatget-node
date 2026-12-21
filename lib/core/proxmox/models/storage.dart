@@ -1,4 +1,5 @@
 import '../json.dart';
+import 'backup.dart';
 
 /// `/nodes/{node}/storage` entry.
 final class NodeStorage {
@@ -216,7 +217,9 @@ final class ZfsPool {
   };
 }
 
-/// `/nodes/{node}/storage/{storage}/content?content=backup` entry.
+/// `/nodes/{node}/storage/{storage}/content?content=backup` entry: an
+/// archive that exists. Whether it is restorable is only known for archives
+/// Proxmox Backup Server verified ([verify]).
 final class BackupEntry {
   const BackupEntry({
     required this.volid,
@@ -227,12 +230,16 @@ final class BackupEntry {
     this.format,
     this.notes,
     this.protected = false,
-    this.verified,
+    this.verify = VerifyState.notSupported,
+    this.encrypted = false,
+    this.node,
   });
 
-  factory BackupEntry.fromJson(String storage, JsonMap j) {
-    final verification = asMap(j['verification']);
-    final state = asString(verification['state']);
+  /// [storageType] decides what a missing verification means: "not
+  /// verified" on PBS, "not supported" everywhere else.
+  factory BackupEntry.fromJson(String storage, JsonMap j, {String? storageType, String? node}) {
+    final state = asString(asMap(j['verification'])['state']);
+    final pbs = storageType == 'pbs';
     return BackupEntry(
       volid: asString(j['volid']) ?? '',
       storage: storage,
@@ -242,7 +249,14 @@ final class BackupEntry {
       format: asString(j['format']),
       notes: asString(j['notes']),
       protected: asBool(j['protected']),
-      verified: state == null ? null : state == 'ok',
+      verify: switch (state) {
+        'ok' => VerifyState.ok,
+        'failed' => VerifyState.failed,
+        _ when pbs => VerifyState.none,
+        _ => VerifyState.notSupported,
+      },
+      encrypted: (asString(j['encrypted']) ?? '').isNotEmpty,
+      node: node,
     );
   }
 
@@ -254,7 +268,33 @@ final class BackupEntry {
   final String? format;
   final String? notes;
   final bool protected;
-  final bool? verified;
+  final VerifyState verify;
+  final bool encrypted;
+
+  /// Node the archive was listed on (shared storages: any node that sees it).
+  final String? node;
+
+  /// Confirmed verified (PBS only); `false` for a failed verification;
+  /// `null` when unknown or not supported.
+  bool? get verified => switch (verify) {
+    VerifyState.ok => true,
+    VerifyState.failed => false,
+    _ => null,
+  };
+
+  BackupEntry copyWith({bool? protected, VerifyState? verify, String? node}) => BackupEntry(
+    volid: volid,
+    storage: storage,
+    created: created,
+    vmid: vmid,
+    size: size,
+    format: format,
+    notes: notes,
+    protected: protected ?? this.protected,
+    verify: verify ?? this.verify,
+    encrypted: encrypted,
+    node: node ?? this.node,
+  );
 }
 
 /// `/cluster/backup` job.
@@ -266,26 +306,43 @@ final class BackupJob {
     this.enabled = true,
     this.all = false,
     this.vmids = const [],
+    this.exclude = const [],
+    this.pool,
+    this.node,
     this.nextRun,
     this.mode,
+    this.compress,
+    this.retention,
     this.comment,
   });
 
   factory BackupJob.fromJson(JsonMap j) => BackupJob(
     id: asString(j['id']) ?? '',
-    schedule: asString(j['schedule']),
+    schedule: asString(j['schedule']) ?? _legacySchedule(j),
     storage: asString(j['storage']),
     enabled: asBool(j['enabled'], fallback: true),
     all: asBool(j['all']),
-    vmids: (asString(j['vmid']) ?? '')
-        .split(',')
-        .map((s) => int.tryParse(s.trim()))
-        .whereType<int>()
-        .toList(growable: false),
+    vmids: _ids(j['vmid']),
+    exclude: _ids(j['exclude']),
+    pool: asString(j['pool']),
+    node: asString(j['node']),
     nextRun: asEpoch(j['next-run']),
     mode: asString(j['mode']),
+    compress: asString(j['compress']),
+    retention: RetentionPolicy.tryParse(j['prune-backups']),
     comment: asString(j['comment']),
   );
+
+  static List<int> _ids(Object? raw) =>
+      (asString(raw) ?? '').split(',').map((s) => int.tryParse(s.trim())).whereType<int>().toList(growable: false);
+
+  /// Jobs from before PVE 7 store `dow` and `starttime` instead.
+  static String? _legacySchedule(JsonMap j) {
+    final start = asString(j['starttime']);
+    if (start == null) return null;
+    final dow = asString(j['dow']);
+    return dow == null || dow.isEmpty ? start : '$dow $start';
+  }
 
   final String id;
   final String? schedule;
@@ -293,11 +350,70 @@ final class BackupJob {
   final bool enabled;
   final bool all;
   final List<int> vmids;
+  final List<int> exclude;
+  final String? pool;
+
+  /// Runs only on this node; `null` = every node.
+  final String? node;
   final DateTime? nextRun;
   final String? mode;
+  final String? compress;
+
+  /// `null` = the target storage's retention applies.
+  final RetentionPolicy? retention;
   final String? comment;
 
-  bool covers(int vmid) => all || vmids.contains(vmid);
+  BackupSelection get selection => pool != null && pool!.isNotEmpty
+      ? BackupSelection.pool
+      : all
+      ? BackupSelection.all
+      : BackupSelection.include;
+
+  /// Whether the job includes [vmid] on [guestNode]: `true`, `false`, or
+  /// `null` when only Proxmox can tell (pool members).
+  bool? includes(int vmid, {String? guestNode}) {
+    if (node != null && guestNode != null && node != guestNode) return false;
+    return switch (selection) {
+      BackupSelection.all => !exclude.contains(vmid),
+      BackupSelection.include => vmids.contains(vmid),
+      BackupSelection.pool => null,
+    };
+  }
+
+  /// Like [includes], counting "unknown" as not covered.
+  bool covers(int vmid) => includes(vmid) ?? false;
+
+  BackupJob withEnabled(bool value) => BackupJob(
+    id: id,
+    schedule: schedule,
+    storage: storage,
+    enabled: value,
+    all: all,
+    vmids: vmids,
+    exclude: exclude,
+    pool: pool,
+    node: node,
+    nextRun: nextRun,
+    mode: mode,
+    compress: compress,
+    retention: retention,
+    comment: comment,
+  );
+
+  BackupJobSpec toSpec() => BackupJobSpec(
+    schedule: schedule ?? '',
+    storage: storage ?? '',
+    enabled: enabled,
+    selection: selection,
+    vmids: vmids,
+    exclude: exclude,
+    pool: pool,
+    node: node,
+    mode: mode ?? 'snapshot',
+    compress: compress ?? 'zstd',
+    retention: retention,
+    comment: comment,
+  );
 }
 
 /// Everything the storage tab shows for one node.

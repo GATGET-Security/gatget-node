@@ -3,8 +3,10 @@ import 'dart:math' as math;
 
 import '../../core/proxmox/json.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../backups/backup_overview.dart';
 import '../repository.dart';
 import 'demo_data.dart';
+import 'demo_prune.dart';
 import 'demo_shell.dart';
 
 typedef DemoClock = DateTime Function();
@@ -162,6 +164,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
     _templates.addAll(DemoData.containerTemplates);
     _seedTasks(now);
     _seedBackups(now);
+    _bootTime = now;
   }
 
   static JsonMap _initialConfig(DemoGuestSpec s) {
@@ -215,6 +218,8 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   final _templates = <String>[];
   final _tasks = <_DemoTask>[];
   final _backups = <BackupEntry>[];
+  final _jobs = [...DemoData.backupJobs];
+  int _jobCounter = 0;
   final _timers = <Timer>[];
   final _sessions = <DemoShellSession>[];
   int _pidCounter = 0x1A2B0;
@@ -362,6 +367,13 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       'INFO: Backup job finished with errors',
       'TASK ERROR: job errors',
     ]);
+    add('vzdump', '', _lastWeekly(now), const Duration(minutes: 14, seconds: 3), 'OK', [
+      'INFO: starting new backup job: vzdump 103 200 --storage pbs-offsite --mode snapshot',
+      'INFO: Finished Backup of VM 103 (00:06:12)',
+      'INFO: Finished Backup of VM 200 (00:07:49)',
+      'INFO: Backup job finished successfully',
+      'TASK OK',
+    ]);
     add('aptupdate', '', nightly.subtract(const Duration(hours: 1, minutes: 21)), const Duration(seconds: 14), 'OK', [
       'starting apt-get update',
       'Hit:1 http://download.proxmox.com/debian/pve trixie InRelease',
@@ -408,6 +420,31 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
     }
     // The manual backup from 36 minutes ago.
     _backups.add(_backupEntry(_guests[100]!, now.subtract(const Duration(minutes: 35))));
+    // The oldest Home Assistant archive is kept on purpose.
+    final ha = _backups.where((b) => b.vmid == 200).reduce((a, b) => a.created.isBefore(b.created) ? a : b);
+    _backups[_backups.indexOf(ha)] = ha.copyWith(protected: true);
+
+    // Weekly off-site copies on Proxmox Backup Server: the newest is not
+    // verified yet, one older Jellyfin snapshot failed verification.
+    final sunday = _lastWeekly(now);
+    for (final vmid in const [103, 200]) {
+      for (var week = 0; week < 4; week++) {
+        final t = sunday.subtract(Duration(days: 7 * week)).add(Duration(minutes: vmid % 7));
+        final verify = week == 0
+            ? VerifyState.none
+            : vmid == 103 && week == 2
+            ? VerifyState.failed
+            : VerifyState.ok;
+        _backups.add(_backupEntry(_guests[vmid]!, t, storage: 'pbs-offsite').copyWith(verify: verify));
+      }
+    }
+  }
+
+  /// Last Sunday 01:30 (the off-site job's schedule).
+  DateTime _lastWeekly(DateTime now) {
+    var t = DateTime(now.year, now.month, now.day - (now.weekday % 7), 1, 30);
+    if (now.isBefore(t)) t = t.subtract(const Duration(days: 7));
+    return t;
   }
 
   /// Configuration captured in each backup, for restores.
@@ -415,10 +452,21 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
 
   BackupEntry _backupEntry(_DemoGuest g, DateTime t, {String storage = 'nas-backup'}) {
     String two(int v) => v.toString().padLeft(2, '0');
-    final stamp = '${t.year}_${two(t.month)}_${two(t.day)}-${two(t.hour)}_${two(t.minute)}_${two(t.second)}';
+    final pbs = storage == 'pbs-offsite';
     final kind = g.isLxc ? 'lxc' : 'qemu';
-    final ext = g.isLxc ? 'tar.zst' : 'vma.zst';
-    final volid = '$storage:backup/vzdump-$kind-${g.vmid}-$stamp.$ext';
+    final String volid;
+    final String ext;
+    if (pbs) {
+      final u = t.toUtc();
+      ext = g.isLxc ? 'pbs-ct' : 'pbs-vm';
+      volid =
+          '$storage:backup/${g.isLxc ? 'ct' : 'vm'}/${g.vmid}/'
+          '${u.year}-${two(u.month)}-${two(u.day)}T${two(u.hour)}:${two(u.minute)}:${two(u.second)}Z';
+    } else {
+      final stamp = '${t.year}_${two(t.month)}_${two(t.day)}-${two(t.hour)}_${two(t.minute)}_${two(t.second)}';
+      ext = g.isLxc ? 'tar.zst' : 'vma.zst';
+      volid = '$storage:backup/vzdump-$kind-${g.vmid}-$stamp.$ext';
+    }
     _archiveConfigs[volid] = (g.type, g.name, {...g.config});
     return BackupEntry(
       volid: volid,
@@ -428,7 +476,8 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       size: (g.disk * g.spec.diskUsed * 0.55).round(),
       format: ext,
       notes: g.name,
-      verified: true,
+      verify: pbs ? VerifyState.none : VerifyState.notSupported,
+      node: DemoData.node,
     );
   }
 
@@ -699,7 +748,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       zfsPools: DemoData.zfsPools,
       disks: DemoData.disks,
       backups: List.unmodifiable(_backups),
-      backupJobs: const [DemoData.backupJob],
+      backupJobs: List.unmodifiable(_jobs),
     );
   }
 
@@ -729,6 +778,204 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
         _backups.add(_backupEntry(g, _clock(), storage: storage));
       },
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Backup management
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<BackupOverview> backupOverview() async {
+    await _delay();
+    final guests = _snapshot().where((g) => !g.template);
+    final enabled = _jobs.where((j) => j.enabled);
+    return BackupOverview(
+      jobs: List.unmodifiable(_jobs),
+      storages: [
+        for (final s in DemoData.storages)
+          if (s.holdsBackups) BackupStorage(node: DemoData.node, storage: _withUsage(s)),
+      ],
+      archives: List.unmodifiable(_backups),
+      uncovered: [
+        for (final g in guests)
+          if (!enabled.any((j) => j.covers(g.vmid))) UncoveredGuest(vmid: g.vmid, name: g.name, type: g.type.apiName),
+      ],
+      tasks: [
+        for (final t in _tasks)
+          if (t.type == 'vzdump') t.toClusterTask(),
+      ],
+      nodes: const [DemoData.node],
+      nodeTimes: {DemoData.node: NodeTime(timezone: 'Europe/Berlin', offset: _clock().timeZoneOffset)},
+    );
+  }
+
+  /// The storage with its fill level following the simulated archives.
+  NodeStorage _withUsage(NodeStorage s) {
+    final extra = _backups
+        .where((b) => b.storage == s.storage && b.created.isAfter(_bootTime))
+        .fold(0, (a, b) => a + b.size);
+    final used = (s.used + extra).clamp(0, s.total);
+    return NodeStorage(
+      storage: s.storage,
+      type: s.type,
+      content: s.content,
+      total: s.total,
+      used: used,
+      available: s.total - used,
+      shared: s.shared,
+    );
+  }
+
+  /// Archives newer than this were made in the running demo.
+  late final DateTime _bootTime;
+
+  BackupJob _job(String id) => _jobs.where((j) => j.id == id).firstOrNull ?? (throw _error("job '$id' does not exist"));
+
+  static BackupJob _jobFromSpec(String id, BackupJobSpec spec) => BackupJob(
+    id: id,
+    schedule: spec.schedule.trim(),
+    storage: spec.storage,
+    enabled: spec.enabled,
+    all: spec.selection == BackupSelection.all,
+    vmids: spec.selection == BackupSelection.include ? spec.vmids : const [],
+    exclude: spec.selection == BackupSelection.all ? spec.exclude : const [],
+    pool: spec.selection == BackupSelection.pool ? spec.pool : null,
+    node: spec.node,
+    mode: spec.mode,
+    compress: spec.compress,
+    retention: spec.retention,
+    comment: spec.comment?.trim().isEmpty ?? true ? null : spec.comment!.trim(),
+  );
+
+  void _checkSpec(BackupJobSpec spec) {
+    if (CalendarSchedule.tryParse(spec.schedule) == null && !_dateSchedule.hasMatch(spec.schedule.trim())) {
+      throw _paramError('schedule', 'value does not match the regex pattern');
+    }
+    if (!DemoData.storages.any((s) => s.storage == spec.storage && s.holdsBackups)) {
+      throw _paramError('storage', "storage '${spec.storage}' does not exist");
+    }
+    if (!spec.isValid) throw _paramError('vmid', 'no guests selected');
+  }
+
+  static final _dateSchedule = RegExp(r'^(monthly|weekly|yearly|annually|quarterly|semiannually)$');
+
+  @override
+  Future<void> createBackupJob(BackupJobSpec spec) async {
+    await _delay();
+    _checkSpec(spec);
+    _jobs.add(_jobFromSpec('backup-demo${++_jobCounter}', spec));
+  }
+
+  @override
+  Future<void> updateBackupJob(String id, BackupJobSpec spec) async {
+    await _delay();
+    _checkSpec(spec);
+    final i = _jobs.indexOf(_job(id));
+    _jobs[i] = _jobFromSpec(id, spec);
+  }
+
+  @override
+  Future<void> setBackupJobEnabled(String id, {required bool enabled}) async {
+    await _delay();
+    final i = _jobs.indexOf(_job(id));
+    _jobs[i] = _jobFromSpec(id, _jobs[i].toSpec()).withEnabled(enabled);
+  }
+
+  @override
+  Future<BackupJobRun> runBackupJob(String id, List<String> nodes) async {
+    await _delay();
+    final job = _job(id);
+    final storage = job.storage ?? 'nas-backup';
+    final started = <String, String>{};
+    for (final node in nodes) {
+      if (node != DemoData.node) continue;
+      final targets = [
+        for (final g in _guests.values)
+          if (!g.template && (job.includes(g.vmid) ?? false) && g.lock == null) g,
+      ];
+      for (final g in targets) {
+        g.lock = 'backup';
+      }
+      started[node] = _runTask(
+        'vzdump',
+        '',
+        [
+          'INFO: starting new backup job: vzdump ${job.all ? '--all 1' : job.vmids.join(' ')} --storage $storage',
+          for (final g in targets) 'INFO: Finished Backup of VM ${g.vmid}',
+          'INFO: Backup job finished successfully',
+        ],
+        () {
+          for (final g in targets) {
+            g.lock = null;
+            _backups.add(_backupEntry(g, _clock(), storage: storage));
+          }
+        },
+        factor: 1.5,
+      );
+    }
+    return BackupJobRun(
+      started: started,
+      failed: [
+        for (final n in nodes)
+          if (!started.containsKey(n)) n,
+      ],
+    );
+  }
+
+  BackupEntry _archive(String volid) =>
+      _backups.where((b) => b.volid == volid).firstOrNull ?? (throw _error("volume '$volid' does not exist"));
+
+  @override
+  Future<String?> deleteBackup(BackupEntry entry) async {
+    await _delay();
+    final current = _archive(entry.volid);
+    if (current.protected) throw _error('backup is protected');
+    _backups.remove(current);
+    _archiveConfigs.remove(current.volid);
+    return null;
+  }
+
+  @override
+  Future<void> setBackupProtected(BackupEntry entry, {required bool protected}) async {
+    await _delay();
+    final current = _archive(entry.volid);
+    _backups[_backups.indexOf(current)] = current.copyWith(protected: protected);
+  }
+
+  List<BackupEntry> _pruneScope(PruneRequest r) => [
+    for (final b in _backups)
+      if (b.storage == r.storage && (r.vmid == null || b.vmid == r.vmid)) b,
+  ];
+
+  RetentionPolicy? _policyFor(PruneRequest r) =>
+      r.policy ?? _jobs.where((j) => j.storage == r.storage && j.retention != null).firstOrNull?.retention;
+
+  @override
+  Future<List<PruneCandidate>> pruneSimulation(PruneRequest request) async {
+    await _delay();
+    final policy = _policyFor(request);
+    final scope = _pruneScope(request);
+    final marks = policy == null ? {for (final b in scope) b.volid: PruneMark.keep} : simulatePrune(scope, policy);
+    return [
+      for (final b in scope)
+        PruneCandidate(
+          volid: b.volid,
+          created: b.created,
+          mark: marks[b.volid] ?? PruneMark.keep,
+          vmid: b.vmid,
+          type: _guests[b.vmid]?.type.apiName,
+        ),
+    ]..sort((a, b) => b.created.compareTo(a.created));
+  }
+
+  @override
+  Future<String?> prune(PruneRequest request) async {
+    await _delay();
+    final policy = _policyFor(request);
+    if (policy == null) return null;
+    final marks = simulatePrune(_pruneScope(request), policy);
+    _backups.removeWhere((b) => marks[b.volid] == PruneMark.remove && !b.protected);
+    return null;
   }
 
   @override

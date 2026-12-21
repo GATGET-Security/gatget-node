@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/proxmox/proxmox.dart';
+import '../data/backups/backup_overview.dart';
 import '../data/repository.dart';
 import '../data/servers/server_profile.dart';
 import 'providers.dart';
@@ -155,6 +156,23 @@ final storageOverviewProvider = FutureProvider.autoDispose.family<StorageOvervie
   autoRefresh(ref, factor: 6);
   return repo.storageOverview(node);
 });
+
+/// Cluster-wide backup data. Archive lists and jobs change at most a few
+/// times a day, so this refreshes far less often than live metrics.
+final backupOverviewProvider = FutureProvider.autoDispose<Timestamped<BackupOverview>>((ref) async {
+  final repo = ref.watch(repositoryProvider);
+  autoRefresh(ref, factor: 12);
+  return Timestamped(await repo.backupOverview(), DateTime.now());
+});
+
+/// Refreshes everything a backup action can change.
+void invalidateBackups(ProviderContainer c) {
+  c
+    ..invalidate(backupOverviewProvider)
+    ..invalidate(storageOverviewProvider)
+    ..invalidate(guestBackupsProvider)
+    ..invalidate(recentTasksProvider);
+}
 
 // -----------------------------------------------------------------------------
 // Favorites (per server, by vmid – stable across migrations)

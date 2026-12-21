@@ -189,6 +189,17 @@ abstract final class DemoData {
       available: 4 * _tib + 624 * _gib,
       shared: true,
     ),
+    // Off-site Proxmox Backup Server: deduplicated, verifies archives, and
+    // nearly full – the backup screens warn about it.
+    NodeStorage(
+      storage: 'pbs-offsite',
+      type: 'pbs',
+      content: ['backup'],
+      total: 2 * _tib,
+      used: 1 * _tib + 830 * _gib,
+      available: 194 * _gib,
+      shared: true,
+    ),
   ];
 
   static const zfsPools = <ZfsPool>[
@@ -326,12 +337,27 @@ abstract final class DemoData {
     NetworkBridge(iface: 'vmbr1', comments: 'Lab', vlanAware: true),
   ];
 
-  static const backupJob = BackupJob(
-    id: 'backup-nightly',
-    schedule: '03:00',
-    storage: 'nas-backup',
-    all: true,
-    mode: 'snapshot',
-    comment: 'Nightly backup',
-  );
+  static const backupJobs = <BackupJob>[
+    BackupJob(
+      id: 'backup-nightly',
+      schedule: '03:00',
+      storage: 'nas-backup',
+      all: true,
+      // The Windows test VM is deliberately left out.
+      exclude: [201],
+      mode: 'snapshot',
+      compress: 'zstd',
+      retention: RetentionPolicy(daily: 7, weekly: 4),
+      comment: 'Nightly backup',
+    ),
+    BackupJob(
+      id: 'backup-offsite',
+      schedule: 'sun 01:30',
+      storage: 'pbs-offsite',
+      vmids: [103, 200],
+      mode: 'snapshot',
+      retention: RetentionPolicy(weekly: 4, monthly: 3),
+      comment: 'Weekly off-site copy',
+    ),
+  ];
 }

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import '../../core/proxmox/proxmox.dart';
+import '../backups/backup_overview.dart';
 import '../repository.dart';
 import 'termproxy_session.dart';
 
@@ -123,6 +125,138 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   @override
   Future<String> createBackup(GuestRef ref, {required String storage}) =>
       client.createBackup(ref.node, ref.vmid, storage: storage);
+
+  // ---------------------------------------------------------------------------
+  // Backup management
+  // ---------------------------------------------------------------------------
+
+  /// Whether [e] means "not allowed / not readable" rather than a broken
+  /// connection (which must surface as an error).
+  static bool _unreadable(Object e) => e is ProxmoxApiException || e is ProxmoxPermissionException;
+
+  @override
+  Future<BackupOverview> backupOverview() async {
+    final nodeItems = await client.clusterResources(type: 'node');
+    final nodes = [
+      for (final n in nodeItems)
+        if (n['status'] == 'online' && n['node'] is String) n['node']! as String,
+    ]..sort();
+
+    Future<T?> attempt<T>(Future<T> Function() f) async {
+      try {
+        return await f();
+      } on Object catch (e) {
+        if (_unreadable(e)) return null;
+        rethrow;
+      }
+    }
+
+    final jobsF = attempt(client.backupJobs);
+    final uncoveredF = attempt(client.notBackedUp);
+    final tasksF = attempt(client.clusterTasks);
+    final timesF = Future.wait([for (final n in nodes) attempt(() => client.nodeTime(n))]);
+    final storageLists = await Future.wait([for (final n in nodes) attempt(() => client.nodeStorages(n))]);
+
+    // Shared storages are listed once, through the first node that sees
+    // them; a node whose storages cannot be read contributes nothing.
+    final storages = <BackupStorage>[];
+    final seenShared = <String>{};
+    for (var i = 0; i < nodes.length; i++) {
+      for (final s in storageLists[i] ?? const <NodeStorage>[]) {
+        if (!s.enabled || !s.holdsBackups) continue;
+        if (s.shared && !seenShared.add(s.storage)) continue;
+        storages.add(BackupStorage(node: nodes[i], storage: s, readable: s.active));
+      }
+    }
+    final archiveLists = await Future.wait([
+      for (final s in storages)
+        s.readable
+            ? attempt(() => client.backups(s.node, s.name, storageType: s.storage.type))
+            : Future<List<BackupEntry>?>.value(),
+    ]);
+    final readableStorages = [
+      for (var i = 0; i < storages.length; i++)
+        archiveLists[i] == null && storages[i].readable
+            ? BackupStorage(node: storages[i].node, storage: storages[i].storage, readable: false)
+            : storages[i],
+    ];
+    final times = await timesF;
+    final jobs = await jobsF;
+    return BackupOverview(
+      jobs: jobs ?? const [],
+      jobsReadable: jobs != null,
+      storages: readableStorages,
+      archives: [for (final l in archiveLists) ...?l],
+      uncovered: await uncoveredF,
+      tasks: [
+        for (final t in await tasksF ?? const <ClusterTask>[])
+          if (t.type == 'vzdump') t,
+      ],
+      nodes: nodes,
+      nodeTimes: {
+        for (var i = 0; i < nodes.length; i++)
+          if (times[i] != null) nodes[i]: times[i]!,
+      },
+    );
+  }
+
+  /// Short random job id (Proxmox ids: letter first, then `[a-z0-9_-]`).
+  static String _newJobId() {
+    final r = Random.secure();
+    return 'backup-${List.generate(8, (_) => r.nextInt(16).toRadixString(16)).join()}';
+  }
+
+  @override
+  Future<void> createBackupJob(BackupJobSpec spec) => client.createBackupJob(_newJobId(), spec);
+
+  @override
+  Future<void> updateBackupJob(String id, BackupJobSpec spec) => client.updateBackupJob(id, spec);
+
+  @override
+  Future<void> setBackupJobEnabled(String id, {required bool enabled}) =>
+      client.setBackupJobEnabled(id, enabled: enabled);
+
+  @override
+  Future<BackupJobRun> runBackupJob(String id, List<String> nodes) async {
+    final params = vzdumpParamsFromJob(await client.backupJobConfig(id));
+    final started = <String, String>{};
+    final failed = <String>[];
+    for (final n in nodes) {
+      try {
+        started[n] = await client.vzdump(n, params);
+      } on ProxmoxApiException {
+        failed.add(n);
+      }
+    }
+    if (started.isEmpty && failed.isNotEmpty) {
+      throw ProxmoxApiException('backup job could not be started', statusCode: 500);
+    }
+    return BackupJobRun(started: started, failed: failed);
+  }
+
+  static String _nodeOf(BackupEntry e) {
+    final n = e.node;
+    if (n == null || n.isEmpty) throw ProxmoxApiException('unknown node for archive', statusCode: 400);
+    return n;
+  }
+
+  @override
+  Future<String?> deleteBackup(BackupEntry entry) {
+    if (entry.protected) throw ProxmoxApiException('backup is protected', statusCode: 400);
+    return client.deleteVolume(_nodeOf(entry), entry.storage, entry.volid);
+  }
+
+  @override
+  Future<void> setBackupProtected(BackupEntry entry, {required bool protected}) =>
+      client.setVolumeProtected(_nodeOf(entry), entry.storage, entry.volid, protected: protected);
+
+  @override
+  Future<List<PruneCandidate>> pruneSimulation(PruneRequest r) =>
+      client.pruneSimulation(r.node, r.storage, policy: r.policy, type: r.type, vmid: r.vmid);
+
+  @override
+  Future<String?> prune(PruneRequest r) =>
+      client.prune(r.node, r.storage, policy: r.policy, type: r.type, vmid: r.vmid);
 
   @override
   Future<TerminalSession> openTerminal(TerminalTarget target) => TermProxySession.connect(

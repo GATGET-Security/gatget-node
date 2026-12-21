@@ -8,10 +8,12 @@ import 'credentials.dart';
 import 'endpoint.dart';
 import 'errors.dart';
 import 'json.dart';
+import 'models/backup.dart';
 import 'models/guest.dart';
 import 'models/node.dart';
 import 'models/provisioning.dart';
 import 'models/resources.dart';
+import 'models/schedule.dart';
 import 'models/specs.dart';
 import 'models/storage.dart';
 import 'models/tasks.dart';
@@ -415,17 +417,109 @@ final class ProxmoxClient {
     }
   }
 
-  Future<List<BackupEntry>> backups(String node, String storage, {int? vmid}) async {
+  Future<List<BackupEntry>> backups(String node, String storage, {int? vmid, String? storageType}) async {
     final data = await get(
-      '${_node(node)}/storage/${Uri.encodeComponent(storage)}/content',
+      '${_storagePath(node, storage)}/content',
       query: {'content': 'backup', if (vmid != null) 'vmid': '$vmid'},
     );
-    return [for (final j in asMapList(data)) BackupEntry.fromJson(storage, j)];
+    return [for (final j in asMapList(data)) BackupEntry.fromJson(storage, j, storageType: storageType, node: node)];
+  }
+
+  static String _storagePath(String node, String storage) => '${_node(node)}/storage/${Uri.encodeComponent(storage)}';
+
+  /// The node's time zone and UTC offset; backup schedules are evaluated in
+  /// it.
+  Future<NodeTime> nodeTime(String node) async {
+    final j = asMap(await get('${_node(node)}/time'));
+    return NodeTime.fromEpochs(
+      timezone: asString(j['timezone']) ?? 'UTC',
+      time: asInt(j['time']) ?? 0,
+      localtime: asInt(j['localtime']) ?? asInt(j['time']) ?? 0,
+    );
   }
 
   Future<List<BackupJob>> backupJobs() async {
     final data = await get('/cluster/backup');
     return [for (final j in asMapList(data)) BackupJob.fromJson(j)];
+  }
+
+  /// The full stored configuration of one job (all fields, for "run now").
+  Future<JsonMap> backupJobConfig(String id) async => asMap(await get('/cluster/backup/${Uri.encodeComponent(id)}'));
+
+  Future<void> createBackupJob(String id, BackupJobSpec spec) async =>
+      post('/cluster/backup', body: spec.toParams(id: id));
+
+  /// Replaces the job's settings with [spec]; fields that no longer apply
+  /// are deleted.
+  Future<void> updateBackupJob(String id, BackupJobSpec spec) async {
+    final deletions = spec.deletions;
+    await put(
+      '/cluster/backup/${Uri.encodeComponent(id)}',
+      body: {...spec.toParams(), if (deletions.isNotEmpty) 'delete': deletions.join(',')},
+    );
+  }
+
+  Future<void> setBackupJobEnabled(String id, {required bool enabled}) async =>
+      put('/cluster/backup/${Uri.encodeComponent(id)}', body: {'enabled': enabled ? '1' : '0'});
+
+  /// Guests no backup job includes; `null` on servers without the endpoint.
+  Future<List<UncoveredGuest>?> notBackedUp() async {
+    try {
+      final data = await get('/cluster/backup-info/not-backed-up');
+      return [for (final j in asMapList(data)) UncoveredGuest.fromJson(j)];
+    } on ProxmoxApiException catch (e) {
+      if (e.statusCode == 501 || e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Starts `vzdump` on [node] with [params] and returns the task id.
+  Future<String> vzdump(String node, Map<String, String> params) async =>
+      asString(await post('${_node(node)}/vzdump', body: params)) ?? '';
+
+  /// Deletes one archive. Proxmox refuses protected archives.
+  /// Returns a task id when the storage deletes asynchronously.
+  Future<String?> deleteVolume(String node, String storage, String volid) async {
+    final data = await delete('${_storagePath(node, storage)}/content/${Uri.encodeComponent(volid)}');
+    final upid = asString(data);
+    return upid != null && upid.startsWith('UPID:') ? upid : null;
+  }
+
+  Future<void> setVolumeProtected(String node, String storage, String volid, {required bool protected}) async => put(
+    '${_storagePath(node, storage)}/content/${Uri.encodeComponent(volid)}',
+    body: {'protected': protected ? '1' : '0'},
+  );
+
+  static Map<String, String> _pruneQuery(RetentionPolicy? policy, {String? type, int? vmid}) => {
+    if (policy != null) 'prune-backups': policy.format(),
+    'type': ?type,
+    if (vmid != null) 'vmid': '$vmid',
+  };
+
+  /// Simulates pruning: which archives the rules would keep or remove.
+  /// Nothing is deleted.
+  Future<List<PruneCandidate>> pruneSimulation(
+    String node,
+    String storage, {
+    RetentionPolicy? policy,
+    String? type,
+    int? vmid,
+  }) async {
+    final data = await get(
+      '${_storagePath(node, storage)}/prunebackups',
+      query: _pruneQuery(policy, type: type, vmid: vmid),
+    );
+    return [for (final j in asMapList(data)) PruneCandidate.fromJson(j)];
+  }
+
+  /// Prunes with the same arguments as a previewed [pruneSimulation].
+  Future<String?> prune(String node, String storage, {RetentionPolicy? policy, String? type, int? vmid}) async {
+    final data = await delete(
+      '${_storagePath(node, storage)}/prunebackups',
+      query: _pruneQuery(policy, type: type, vmid: vmid),
+    );
+    final upid = asString(data);
+    return upid != null && upid.startsWith('UPID:') ? upid : null;
   }
 
   /// Starts a `vzdump` backup of one guest and returns the task id.

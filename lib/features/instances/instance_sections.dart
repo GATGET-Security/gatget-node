@@ -9,10 +9,10 @@ import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
-import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart';
 import '../session/session_gate.dart';
-import '../manage/restore_page.dart';
+import '../backups/backup_actions.dart';
+import '../backups/backup_labels.dart';
 import 'power_actions.dart';
 
 /// Scaffold for the detail sub pages; resolves the guest first.
@@ -266,10 +266,10 @@ class BackupsPage extends StatelessWidget {
                         f.bytes(b.size),
                         if (b.notes != null && b.notes!.isNotEmpty) b.notes!,
                       ].join(' · '),
-                      trailing: b.verified == true
-                          ? Pill(label: l.verified, tone: PillTone.success, icon: LucideIcons.shieldCheck)
-                          : null,
-                      onTap: busy ? null : () => openRestorePage(context, guest, b),
+                      trailing: VerifyPill(b.verify),
+                      onTap: busy
+                          ? null
+                          : () => showArchiveActions(context, ref, b, cluster: ref.read(overviewProvider).value?.value),
                     ),
                 ],
               ),

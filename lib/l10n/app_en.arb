@@ -189,15 +189,76 @@
     }
   },
   "alreadyDownloaded": "Already on this storage",
+  "andMore": "… and {count} more",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appLockHint": "Fingerprint, face or device PIN when opening the app",
   "appLockTitle": "App lock",
   "appLockUnsupported": "No screen lock is set up on this device.",
   "appTitle": "GATGET Node",
   "architecture": "Architecture",
+  "archiveCount": "{count, plural, =0{no archives} =1{1 archive} other{{count} archives}}",
+  "@archiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveDelete": "Delete archive",
+  "archiveDeleteBody": "The archive is deleted permanently. It cannot be restored afterwards.",
+  "archiveDeleteHint": "Removes this archive permanently.",
+  "archiveDeleteProtected": "Protected archives cannot be deleted. Remove the protection first.",
+  "archiveDeleteTitle": "Delete backup of {name}?",
+  "@archiveDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveDeleted": "Archive deleted",
+  "archiveEncrypted": "encrypted",
+  "archiveProtect": "Protect",
+  "archiveProtectHint": "Never removed by retention rules or clean-ups.",
+  "archiveProtected": "Protected",
+  "archiveProtectedDone": "Archive protected",
+  "archiveUnprotect": "Remove protection",
+  "archiveUnprotectBody": "Without protection, the next backup run or clean-up may delete this archive according to the retention rules.",
+  "archiveUnprotectHint": "Retention rules may remove it afterwards.",
+  "archiveUnprotectedDone": "Protection removed",
+  "archivesSummary": "{count, plural, =1{1 archive} other{{count} archives}} · {size}",
+  "@archivesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "authApiToken": "API token",
   "authMethodLabel": "Sign in with",
   "authPassword": "Password",
   "back": "Back",
+  "backupAllExcept": "All except {ids}",
+  "@backupAllExcept": {
+    "placeholders": {
+      "ids": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAllGuests": "All instances",
+  "backupAllNodes": "All nodes",
+  "backupComment": "Comment",
+  "backupCoverageUnknown": "job assignment unknown",
   "backupDone": "Backup of {name} completed",
   "@backupDone": {
     "placeholders": {
@@ -206,10 +267,141 @@
       }
     }
   },
+  "backupExcludeHint": "Exclude (optional):",
   "backupFailed": "Backup failed",
+  "backupHealthFailed": "Failed",
+  "backupHealthNoArchive": "No archive",
+  "backupHealthNotCovered": "No job",
+  "backupHealthOk": "Current",
+  "backupHealthOverdue": "Overdue",
   "backupHint": "Snapshot mode with zstd compression. The instance keeps running.",
+  "backupIncludeHint": "Back up these instances:",
+  "backupIncompleteNote": "Some backup data could not be read (missing permissions or an unavailable storage). Those parts are shown as unknown – not as missing.",
+  "backupJobDisable": "Disable {id}",
+  "@backupJobDisable": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupJobDisabled": "disabled",
+  "backupJobDisabledDone": "{id} disabled",
+  "@backupJobDisabledDone": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupJobEdit": "Edit job",
+  "backupJobEnable": "Enable {id}",
+  "@backupJobEnable": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupJobEnabled": "{id} enabled",
+  "@backupJobEnabled": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupJobNew": "New job",
+  "backupJobOptions": "Options",
+  "backupJobSaved": "Backup job saved",
+  "backupJobStartedOn": "{count, plural, =1{Backup started on 1 node} other{Backup started on {count} nodes}} – follow it in the task list.",
+  "@backupJobStartedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupJobs": "Backup jobs",
+  "backupJobsUnreadable": "Backup jobs could not be read. Reading them needs Sys.Audit on /.",
+  "backupLastRun": "Last run",
+  "backupLastTaskFailed": "backup failed {when}",
+  "@backupLastTaskFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupLatestArchive": "Latest {when} on {storage}",
+  "@backupLatestArchive": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "storage": {
+        "type": "String"
+      }
+    }
+  },
+  "backupManagement": "Backup management",
+  "backupManagementHint": "Jobs, schedules, retention, archives",
+  "backupModeSnapshot": "Snapshot",
+  "backupModeStop": "Stop",
+  "backupModeSuspend": "Suspend",
+  "backupNextRun": "Next run",
+  "backupNextRuns": "Next: {times}",
+  "@backupNextRuns": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNoArchiveFound": "No archive found",
+  "backupNoJobs": "No backup jobs yet. Without a job, Proxmox backs up nothing automatically.",
+  "backupNoProblems": "No backup problems found.",
   "backupNoStorage": "No backup storage is available on this node.",
+  "backupNoTargets": "No storage for backups found.",
+  "backupOnNode": "only on {node}",
+  "@backupOnNode": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPickAtLeastOne": "Pick at least one instance.",
   "backupPickGuest": "Back up which instance?",
+  "backupPool": "Pool {pool}",
+  "@backupPool": {
+    "placeholders": {
+      "pool": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPoolName": "Pool name",
+  "backupProblemsOnly": "Problems",
+  "backupRecentRuns": "Recent backup tasks",
+  "backupRunNodes": "Nodes: {nodes}",
+  "@backupRunNodes": {
+    "placeholders": {
+      "nodes": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRunNow": "Run now",
+  "backupRunNowBody": "Starts the job once with its saved settings. The schedule stays unchanged.",
+  "backupRunNowTitle": "Run „{name}“ now?",
+  "@backupRunNowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "backupSchedule": "Schedule {schedule} · to {storage}",
   "@backupSchedule": {
     "placeholders": {
@@ -221,6 +413,22 @@
       }
     }
   },
+  "backupScheduleCustom": "Schedule (Proxmox format)",
+  "backupScheduleHelp": "e.g. 03:00 · mon..fri 22:30 · sat,sun 04:00",
+  "backupScheduleLabel": "Schedule",
+  "backupSchedulePreviewUnavailable": "No preview for this schedule – Proxmox checks it when saving.",
+  "backupScheduleZone": "Proxmox runs it in the server time zone ({zone}); times above are shown in your device time.",
+  "@backupScheduleZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSelectAll": "All",
+  "backupSelectInclude": "Selected",
+  "backupSelectPool": "Pool",
+  "backupSelection": "Instances",
   "backupStarted": "Backup of {name} started",
   "@backupStarted": {
     "placeholders": {
@@ -229,6 +437,13 @@
       }
     }
   },
+  "backupStatusExplained": "“Current” means a recent archive exists. Whether it can be restored is only confirmed for archives Proxmox Backup Server verified. Failures are only assigned to an instance when the task belongs to it alone.",
+  "backupTabArchives": "Archives",
+  "backupTabGuests": "Instances",
+  "backupTabJobs": "Jobs",
+  "backupTarget": "Target storage",
+  "backupTargets": "Backup targets",
+  "backupTimezone": "Time zone",
   "backupTitle": "Back up {name}",
   "@backupTitle": {
     "placeholders": {
@@ -754,6 +969,7 @@
   "includeRam": "Include RAM",
   "includeRamHint": "Saves the running state; takes longer and needs space for the RAM",
   "increase": "Increase",
+  "instance": "Instance",
   "instanceNotFound": "Instance {vmid} not found",
   "@instanceNotFound": {
     "placeholders": {
@@ -779,6 +995,7 @@
       }
     }
   },
+  "invalidNumber": "Invalid number",
   "ipAddressCidr": "Address/prefix",
   "ipNone": "no {family}",
   "@ipNone": {
@@ -791,7 +1008,16 @@
   "ipOff": "Off",
   "ipStatic": "Static",
   "isoImage": "ISO image",
+  "jobRunNotFound": "No run found",
+  "jobRunUnknown": "Not assignable",
+  "jobRunUnknownHint": "The last run is only shown when it can be assigned to this job without doubt (daily or weekly schedules).",
+  "keepDaily": "Daily",
+  "keepHourly": "Hourly",
+  "keepLast": "Last",
+  "keepMonthly": "Monthly",
   "keepSecretHint": "Leave empty to keep the saved value",
+  "keepWeekly": "Weekly",
+  "keepYearly": "Yearly",
   "languageSystem": "System language",
   "languageTitle": "Language",
   "lastBackupAt": "Last backup: {time}",
@@ -979,6 +1205,8 @@
   "pendingStart": "Starting …",
   "pendingStop": "Stopping …",
   "pendingSuspend": "Pausing …",
+  "period30Days": "30 days",
+  "period7Days": "7 days",
   "permissionUnknownNote": "Your permissions could not be checked. Proxmox decides when the action runs.",
   "physicalDisks": "Physical disks",
   "pressBackAgainToExit": "Press back again to exit",
@@ -992,6 +1220,49 @@
   "privileged": "Privileged",
   "privilegedNeedsSysModify": "Privileged containers need the permission Sys.Modify on /.",
   "privilegedWarning": "Privileged containers can endanger the host if compromised. Only use them when you need to.",
+  "pruneChanged": "The archive list changed since the preview. Nothing was deleted – check the preview again.",
+  "pruneConfirmBody": "Exactly the archives from the preview are deleted permanently. If the list changed in the meantime, nothing is deleted. Type the number of archives to confirm.",
+  "pruneConfirmTitle": "{count, plural, =1{Remove 1 archive?} other{Remove {count} archives?}}",
+  "@pruneConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pruneDone": "{count, plural, =1{1 archive removed} other{{count} archives removed}}",
+  "@pruneDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pruneExplained": "Preview only: nothing is deleted until you confirm. Protected archives are never removed.",
+  "pruneKeep": "Kept",
+  "prunePickStorage": "Pick a storage to preview a clean-up.",
+  "prunePreview": "Clean up",
+  "pruneRemove": "Would be removed",
+  "pruneRun": "{count, plural, =0{Nothing to remove} =1{Remove 1 archive} other{Remove {count} archives}}",
+  "@pruneRun": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pruneSummary": "Would remove {remove} · keep {keep}",
+  "@pruneSummary": {
+    "placeholders": {
+      "remove": {
+        "type": "int"
+      },
+      "keep": {
+        "type": "int"
+      }
+    }
+  },
+  "pruneUntouched": "Not touched (name not in vzdump format)",
   "quietCauseConsoleGetty": "If Enter does not help: console mode “console” needs a login service (getty) on /dev/console inside the container.",
   "quietCauseConsoleOff": "The console device of the container is disabled (console: 0).",
   "quietCauseLoginPrompt": "A login prompt printed before you connected is not shown again. Press Enter to display it.",
@@ -1034,6 +1305,7 @@
     }
   },
   "repeatPassword": "Repeat password",
+  "required": "Required",
   "resizeDiskTitle": "Grow {disk} of {name}",
   "@resizeDiskTitle": {
     "placeholders": {
@@ -1048,6 +1320,7 @@
   "resizeLxcHint": "Disks can only grow, never shrink. Proxmox enlarges the container file system automatically.",
   "resizeVmHint": "Disks can only grow, never shrink. Afterwards, enlarge the partition and file system inside the VM.",
   "resources": "Resources",
+  "restore": "Restore",
   "restoreAsNew": "New instance",
   "restoreBackup": "Restore backup",
   "restoreDone": "Backup restored to {vmid}",
@@ -1058,6 +1331,8 @@
       }
     }
   },
+  "restoreFromArchiveHint": "Choose target and options on the next page.",
+  "restoreNeedsGuest": "The instance no longer exists. Restore it from the Proxmox web interface.",
   "restoreNeedsStop": "The instance must be stopped before it can be replaced.",
   "restoreOverwriteAction": "Replace with backup",
   "restoreOverwriteBody": "The current state is replaced by the backup from {date}. This cannot be undone.",
@@ -1094,6 +1369,12 @@
       }
     }
   },
+  "retention": "Retention",
+  "retentionEmpty": "Set at least one value or choose “Keep all”.",
+  "retentionFromStorage": "Storage settings",
+  "retentionHint": "Retention rules decide which older archives Proxmox removes after each run.",
+  "retentionKeepAll": "Keep all",
+  "retentionOwn": "Own retention for this job",
   "retry": "Try again",
   "rollback": "Roll back",
   "rollbackBody": "All changes made since this snapshot are lost. A running guest is stopped for the rollback.",
@@ -1153,6 +1434,10 @@
   "savedCommands": "Saved commands",
   "savedCommandsEmpty": "No saved commands yet.",
   "savedCommandsHint": "A command is only typed in, never run. Check it and press Enter yourself.",
+  "schedulePresetDaily": "Daily 03:00",
+  "schedulePresetSixHours": "Every 6 h",
+  "schedulePresetWeekdays": "Mon–Fri 03:00",
+  "schedulePresetWeekly": "Sundays 03:00",
   "seabiosHint": "Classic BIOS; works with almost every OS",
   "searchInstances": "Search name, ID or tag",
   "searchTemplates": "Search templates",
@@ -1199,6 +1484,7 @@
   "showAll": "Show all",
   "showInstances": "Show instances",
   "showLess": "Show less",
+  "showMore": "Show more",
   "showPassword": "Show",
   "size": "Size",
   "snapshotBase": "current base",
@@ -1241,6 +1527,9 @@
   "sortName": "Name",
   "sourceCode": "Source code",
   "sourceCodeHint": "GitHub · Apache-2.0",
+  "spaceFull": "Almost full",
+  "spaceMayNotFit": "Next run may not fit",
+  "spaceNearlyFull": "Getting full",
   "sshAddHost": "Add SSH host",
   "sshAddHostHint": "Direct SSH with password or key",
   "sshAuthFailedHint": "The server rejected the user name, password or key.",
@@ -1371,8 +1660,29 @@
     }
   },
   "storage": "Storage",
+  "storageFree": "{free} free of {total}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "storageFromBackup": "Storage as in the backup",
+  "storageLocalKind": "Storage ({type})",
+  "@storageLocalKind": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "storageLocations": "Storage locations",
+  "storagePbs": "Proxmox Backup Server",
+  "storageShared": "shared",
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
@@ -1733,6 +2043,9 @@
   "vUserName": "No spaces, control characters or @",
   "vVmidTaken": "This ID is already in use",
   "verified": "Verified",
+  "verifyFailed": "Verification failed",
+  "verifyNone": "Not verified",
+  "verifyNotSupported": "Archive present",
   "vlanAware": "VLAN aware",
   "vlanTag": "VLAN tag (optional)",
   "vlanTagHint": "Leave empty for untagged traffic",

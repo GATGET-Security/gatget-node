@@ -16,6 +16,7 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
+import '../backups/backup_labels.dart';
 import '../instances/power_actions.dart';
 import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
@@ -230,28 +231,22 @@ class _BackupsCard extends ConsumerWidget {
         for (final b in latest)
           () {
             final guest = overview.guestById(b.vmid ?? -1);
+            // States what is known: the archive exists; "verified" only when
+            // Proxmox Backup Server verified it.
             return NavRow(
               leading: guest == null ? const Icon(LucideIcons.folder, size: 24) : GuestIcon(guest, size: 24),
               title: guest?.name ?? 'ID ${b.vmid}',
-              subtitle: context.when(b.created),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.check_circle_rounded, color: context.colors.success, size: 20),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      l.outcomeOk,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: context.colors.success, fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                ],
-              ),
+              subtitle: '${context.when(b.created)} · ${b.storage}',
+              trailing: VerifyPill(b.verify),
               onTap: guest == null ? null : () => context.go('${Routes.instance(guest.vmid)}/backups'),
             );
           }(),
+        NavRow(
+          icon: LucideIcons.calendarCog,
+          title: l.backupManagement,
+          subtitle: l.backupManagementHint,
+          onTap: () => context.push(Routes.backups),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: FilledButton.icon(

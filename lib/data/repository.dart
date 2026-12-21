@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../core/proxmox/proxmox.dart';
+import 'backups/backup_overview.dart';
 import 'ssh/ssh_host.dart';
 
 /// What a terminal session is attached to.
@@ -104,6 +105,35 @@ abstract interface class ProxmoxRepository {
 
   /// Starts a backup; returns the task id (UPID).
   Future<String> createBackup(GuestRef ref, {required String storage});
+
+  // ---------------------------------------------------------------------------
+  // Backup management (cluster-wide). Nothing here deletes or restores on
+  // its own: every destructive call is a single, explicitly confirmed step.
+  // ---------------------------------------------------------------------------
+
+  /// Jobs, backup storages, archives (shared storages once), uncovered
+  /// guests and recent backup tasks. Parts that cannot be read are marked
+  /// as unknown instead of looking empty.
+  Future<BackupOverview> backupOverview();
+
+  Future<void> createBackupJob(BackupJobSpec spec);
+  Future<void> updateBackupJob(String id, BackupJobSpec spec);
+  Future<void> setBackupJobEnabled(String id, {required bool enabled});
+
+  /// Runs job [id] once, now, on exactly [nodes] (Proxmox has no "run job"
+  /// call: this starts `vzdump` with the job's stored options per node).
+  Future<BackupJobRun> runBackupJob(String id, List<String> nodes);
+
+  /// Deletes one archive. Proxmox refuses protected archives; the app
+  /// refuses them before asking.
+  Future<String?> deleteBackup(BackupEntry entry);
+  Future<void> setBackupProtected(BackupEntry entry, {required bool protected});
+
+  /// Which archives [request] would keep or remove. Deletes nothing.
+  Future<List<PruneCandidate>> pruneSimulation(PruneRequest request);
+
+  /// Prunes with exactly the arguments of a previewed [pruneSimulation].
+  Future<String?> prune(PruneRequest request);
 
   Future<TerminalSession> openTerminal(TerminalTarget target);
 

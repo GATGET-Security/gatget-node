@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/backups/backups_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/dashboard/tasks_page.dart';
 import '../features/instances/instance_detail_page.dart';
@@ -30,6 +31,7 @@ abstract final class Routes {
   static String instance(int vmid) => '/instances/$vmid';
   static const terminal = '/terminal';
   static const storage = '/storage';
+  static const backups = '/storage/backups';
   static const settings = '/settings';
   static const servers = '/settings/servers';
   static const certificates = '/settings/certificates';
@@ -127,7 +129,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.storage, builder: (_, _) => const StoragePage())],
+            routes: [
+              GoRoute(
+                path: Routes.storage,
+                builder: (_, _) => const StoragePage(),
+                routes: [GoRoute(path: 'backups', builder: (_, _) => const BackupManagementPage())],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [
