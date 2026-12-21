@@ -126,6 +126,7 @@ final diagnosticsRecorderProvider = Provider<void>((ref) {
 
 String _targetKind(TerminalTarget target) => switch (target) {
   NodeShellTarget() => 'node shell',
+  NodeUpgradeTarget() => 'node upgrade console',
   GuestConsoleTarget(:final guest) => '${guest.type.apiName} console',
   SshTarget() => 'ssh',
 };

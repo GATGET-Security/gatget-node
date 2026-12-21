@@ -10,6 +10,7 @@ import 'errors.dart';
 import 'json.dart';
 import 'models/backup.dart';
 import 'models/guest.dart';
+import 'models/maintenance.dart';
 import 'models/node.dart';
 import 'models/provisioning.dart';
 import 'models/resources.dart';
@@ -241,6 +242,7 @@ final class ProxmoxClient {
     String path, {
     Map<String, String>? query,
     Map<String, String>? body,
+    Map<String, List<String>> lists = const {},
     bool auth = true,
   }) async {
     if (auth) {
@@ -251,7 +253,17 @@ final class ProxmoxClient {
       ..followRedirects = false
       ..headers['Accept'] = 'application/json';
     if (auth) request.headers.addAll(authHeaders(includeCsrf: method != 'GET'));
-    if (body != null) request.bodyFields = body;
+    if (body != null) {
+      request.bodyFields = body;
+      // Array parameters are repeated form fields.
+      if (lists.isNotEmpty) {
+        request.body = [
+          if (request.body.isNotEmpty) request.body,
+          for (final MapEntry(:key, :value) in lists.entries)
+            for (final v in value) '${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(v)}',
+        ].join('&');
+      }
+    }
 
     final http.Response response;
     try {
@@ -592,6 +604,48 @@ final class ProxmoxClient {
     return [for (final j in asMapList(data)) AptUpdate.fromJson(j)]..sort((a, b) => a.package.compareTo(b.package));
   }
 
+  /// Refreshes the node's package index (`apt-get update`). Installs
+  /// nothing. Returns the task id.
+  Future<String> aptRefresh(String node) async => _upid(await post('${_node(node)}/apt/update'));
+
+  Future<String> aptChangelog(String node, String package, {String? version}) async =>
+      asString(await get('${_node(node)}/apt/changelog', query: {'name': package, 'version': ?version})) ?? '';
+
+  Future<NodePackages> nodePackages(String node) async =>
+      NodePackages.fromJson(asMapList(await get('${_node(node)}/apt/versions')));
+
+  Future<AptRepositories> aptRepositories(String node) async =>
+      AptRepositories.fromJson(asMap(await get('${_node(node)}/apt/repositories')));
+
+  /// Whether the node has an active subscription (needed for the enterprise
+  /// repository).
+  Future<bool> hasSubscription(String node) async =>
+      asString(asMap(await get('${_node(node)}/subscription'))['status']) == 'active';
+
+  Future<List<NodeCertificate>> nodeCertificates(String node) async => [
+    for (final j in asMapList(await get('${_node(node)}/certificates/info'))) NodeCertificate.fromJson(j),
+  ];
+
+  /// Runs [command] in a VM through the guest agent, with [input] on its
+  /// standard input. Returns the process id for [agentExecStatus].
+  Future<int> agentExec(GuestRef ref, List<String> command, {String? input}) async {
+    final data = await _send(
+      'POST',
+      '${ref.path}/agent/exec',
+      body: {'input-data': ?input},
+      lists: {'command': command},
+    );
+    final pid = asInt(asMap(data)['pid']);
+    if (pid == null) throw const ProxmoxProtocolException('No process id in response');
+    return pid;
+  }
+
+  Future<AgentExecStatus> agentExecStatus(GuestRef ref, int pid) async =>
+      AgentExecStatus.fromJson(asMap(await get('${ref.path}/agent/exec-status', query: {'pid': '$pid'})));
+
+  Future<AgentOsInfo> agentOsInfo(GuestRef ref) async =>
+      AgentOsInfo.fromJson(asMap(asMap(await get('${ref.path}/agent/get-osinfo'))['result']));
+
   /// Recent tasks of one node (all guests and node-level tasks).
   Future<List<ClusterTask>> nodeTasks(String node, {int limit = 50}) async {
     final data = await get('${_node(node)}/tasks', query: {'limit': '$limit'});
@@ -708,10 +762,15 @@ final class ProxmoxClient {
   }
 
   /// Opens a terminal proxy for a node shell (`guest == null`) or a guest.
-  Future<TermProxyTicket> termProxy(String node, {GuestRef? guest}) async {
+  /// [upgrade] starts the official upgrade console instead of a shell;
+  /// Proxmox does that only for `root@pam` signed in with a password.
+  Future<TermProxyTicket> termProxy(String node, {GuestRef? guest, bool upgrade = false}) async {
     final path = guest == null ? '${_node(node)}/termproxy' : '${guest.path}/termproxy';
-    return TermProxyTicket.fromJson(asMap(await post(path)));
+    return TermProxyTicket.fromJson(asMap(await post(path, body: {if (guest == null && upgrade) 'cmd': 'upgrade'})));
   }
+
+  /// Whether Proxmox starts the upgrade console for this sign-in.
+  bool get canUseUpgradeConsole => _token == null && _ticket?.userId == 'root@pam';
 
   /// WebSocket URL for an opened [TermProxyTicket].
   Uri termProxySocketUri(String node, TermProxyTicket ticket, {GuestRef? guest}) {

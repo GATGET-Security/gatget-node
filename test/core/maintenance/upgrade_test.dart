@@ -136,6 +136,17 @@ void main() {
     expect(level(r, UpgradeCheckKind.backports), CheckLevel.warning);
   });
 
+  test('progress is judged by the system, not by what the app did', () {
+    final p = path('debian', '13');
+    const trixie = '|Debian|Debian|trixie|stable|trixie|main|http://deb.debian.org/debian';
+    final os13 = osDebian12.replaceAll('12', '13').replaceAll('bookworm', 'trixie');
+    expect(upgradeProgress(p, facts(readiness())), UpgradeProgress.notStarted);
+    // Seen in a real upgrade that broke off: new sources, old system.
+    expect(upgradeProgress(p, facts(readiness(sources: trixie, pending: 160))), UpgradeProgress.unfinished);
+    expect(upgradeProgress(p, facts(readiness(os: os13, sources: trixie, pending: 3))), UpgradeProgress.unfinished);
+    expect(upgradeProgress(p, facts(readiness(os: os13, sources: trixie))), UpgradeProgress.finished);
+  });
+
   test('backup gate', () {
     BackupFacts b({int hours = 1, bool failed = false, bool? verified}) => BackupFacts(
       latest: now.subtract(Duration(hours: hours)),

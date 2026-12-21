@@ -1,0 +1,494 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/maintenance/maintenance.dart';
+import '../core/proxmox/proxmox.dart';
+import '../data/demo/demo_maintenance.dart';
+import '../data/demo/demo_repository.dart';
+import '../data/maintenance/backend.dart';
+import '../data/maintenance/live_backend.dart';
+import '../data/maintenance/records.dart';
+import '../data/maintenance/target.dart';
+import '../data/servers/server_profile.dart';
+import '../data/ssh/ssh_host.dart';
+import '../data/ssh/ssh_session.dart';
+import 'data_providers.dart';
+import 'network_watch.dart';
+import 'providers.dart';
+import 'ssh_providers.dart';
+
+// -----------------------------------------------------------------------------
+// Records (persisted per server, independent of the active one)
+// -----------------------------------------------------------------------------
+
+final maintenanceStoreProvider = Provider<MaintenanceStore>(
+  (ref) => MaintenanceStore(ref.watch(keyValueStoreProvider)),
+);
+
+/// Remembered results, jobs and links of one server (its id), or of the
+/// SSH hosts ([MaintenanceStore.sshScope]). Stays loaded when the active
+/// server changes, so an answer that arrives late still finds its place.
+final maintenanceRecordsProvider = NotifierProvider.family<RecordsController, MaintenanceRecords, String>(
+  RecordsController.new,
+);
+
+class RecordsController extends Notifier<MaintenanceRecords> {
+  RecordsController(this.scope);
+  final String scope;
+
+  /// The demo homelab starts fresh with every app start, and so do its
+  /// records.
+  bool get _persistent => scope != ServerProfile.demo.id;
+
+  @override
+  MaintenanceRecords build() {
+    if (_persistent) return ref.read(maintenanceStoreProvider).load(scope);
+    final repo = ref.read(sessionProvider);
+    return repo is SessionConnected && repo.repository is DemoProxmoxRepository
+        ? MaintenanceRecords(reports: DemoMaintenanceBackend(repo.repository as DemoProxmoxRepository).seedReports())
+        : const MaintenanceRecords();
+  }
+
+  Future<void> change(MaintenanceRecords Function(MaintenanceRecords) f) async {
+    state = f(state);
+    if (_persistent) await ref.read(maintenanceStoreProvider).save(scope, state);
+  }
+
+  /// Drops everything about one system.
+  Future<void> forget(String key) => change(
+    (r) => MaintenanceRecords(
+      reports: {...r.reports}..remove(key),
+      failures: {...r.failures}..remove(key),
+      jobs: r.jobs.where((j) => j.targetKey != key).toList(),
+      links: {...r.links}..removeWhere((k, host) => k == key || 'ssh/$host' == key),
+    ),
+  );
+}
+
+/// Deletes the records of a removed server.
+Future<void> deleteMaintenanceRecords(Ref ref, String scope) async {
+  await ref.read(maintenanceStoreProvider).delete(scope);
+  ref.invalidate(maintenanceRecordsProvider(scope));
+}
+
+String _scopeOf(String serverId, String key) => key.startsWith('ssh/') ? MaintenanceStore.sshScope : serverId;
+
+/// Records of the active server and – with a real server – the SSH hosts.
+final maintenanceViewProvider = Provider<MaintenanceRecords>((ref) {
+  final server = ref.watch(activeServerProvider);
+  if (server == null) return const MaintenanceRecords();
+  final own = ref.watch(maintenanceRecordsProvider(server.id));
+  if (server.isDemo) return own;
+  final ssh = ref.watch(maintenanceRecordsProvider(MaintenanceStore.sshScope));
+  return MaintenanceRecords(
+    reports: {...own.reports, ...ssh.reports},
+    failures: {...own.failures, ...ssh.failures},
+    jobs: [...own.jobs, ...ssh.jobs]..sort((a, b) => b.startedAt.compareTo(a.startedAt)),
+    links: own.links,
+  );
+});
+
+// -----------------------------------------------------------------------------
+// Backend and targets
+// -----------------------------------------------------------------------------
+
+/// SSH host that is the system behind a target key.
+SshHost? linkedHost(Ref ref, String serverId, String key) {
+  final hosts = ref.read(sshHostsProvider.notifier);
+  if (key.startsWith('ssh/')) return hosts.byId(key.substring(4));
+  final id = ref.read(maintenanceRecordsProvider(serverId)).links[key];
+  return id == null ? null : hosts.byId(id);
+}
+
+final maintenanceBackendProvider = Provider<MaintenanceBackend>((ref) {
+  final repo = ref.watch(repositoryProvider);
+  final serverId = ref.watch(activeServerProvider.select((s) => s?.id)) ?? '';
+  final MaintenanceBackend backend = repo is DemoProxmoxRepository
+      ? DemoMaintenanceBackend(repo)
+      : LiveMaintenanceBackend(
+          repository: repo,
+          openSsh: (host, prompter) => ref.read(sshConnectorProvider).openExec(host, prompter: prompter),
+          hostFor: (key) => linkedHost(ref, serverId, key),
+        );
+  ref.onDispose(backend.dispose);
+  return backend;
+});
+
+/// Id of the SSH host assigned to a node or VM, `null` if there is none
+/// (or it was deleted). The demo counts as set up.
+final maintenanceLinkProvider = Provider.autoDispose.family<SshHost?, String>((ref, key) {
+  final id = ref.watch(maintenanceViewProvider.select((r) => r.links[key]));
+  final hosts = ref.watch(sshHostsProvider);
+  if (ref.watch(demoModeProvider)) return key.startsWith('node/') ? hosts.firstOrNull : null;
+  return hosts.where((h) => h.id == id).firstOrNull;
+});
+
+/// Systems of the overview: nodes, guests (no templates), then SSH hosts
+/// that are not one of them already.
+final maintenanceTargetsProvider = Provider.autoDispose<AsyncValue<List<MaintenanceTarget>>>((ref) {
+  final links = ref.watch(maintenanceViewProvider.select((r) => r.links.values.toSet()));
+  final hosts = ref.watch(sshHostsProvider);
+  return ref.watch(overviewProvider).whenData((o) {
+    final guests = o.value.guests.where((g) => !g.template).toList()..sort((a, b) => a.vmid.compareTo(b.vmid));
+    return [
+      for (final n in o.value.nodes) MaintenanceTarget.node(n.name),
+      for (final g in guests) MaintenanceTarget.guest(g),
+      for (final h in hosts)
+        if (!h.demo && !links.contains(h.id)) MaintenanceTarget.ssh(h),
+    ];
+  });
+});
+
+/// What is already known to prevent a check, without connecting.
+AccessProblem? knownProblem(MaintenanceTarget target, ClusterOverview? overview, {required bool nodeLinked}) {
+  if (!target.isGuest) return null;
+  final guest = overview?.guests.where((g) => g.vmid == target.vmid).firstOrNull;
+  if (guest == null) return overview == null ? null : AccessProblem.guestMissing;
+  if (!guest.isRunning) return AccessProblem.guestStopped;
+  if (target.kind == SystemKind.lxc && !nodeLinked) return AccessProblem.nodeNotLinked;
+  return null;
+}
+
+final knownProblemProvider = Provider.autoDispose.family<AccessProblem?, MaintenanceTarget>((ref, target) {
+  final overview = ref.watch(overviewProvider).value?.value;
+  final node = target.node;
+  final linked = node != null && ref.watch(maintenanceLinkProvider(MaintenanceTarget.nodeKey(node))) != null;
+  return knownProblem(target, overview, nodeLinked: linked);
+});
+
+// -----------------------------------------------------------------------------
+// Activity
+// -----------------------------------------------------------------------------
+
+/// Progress of "check all".
+final class BatchCheck {
+  const BatchCheck({required this.total, this.done = 0, this.cancelled = false});
+  final int total;
+  final int done;
+  final bool cancelled;
+}
+
+final class MaintenanceActivity {
+  const MaintenanceActivity({this.checking = const {}, this.starting = const {}, this.batch});
+
+  /// Target keys being checked or started right now.
+  final Set<String> checking;
+  final Set<String> starting;
+  final BatchCheck? batch;
+
+  bool isBusy(String key) => checking.contains(key) || starting.contains(key);
+}
+
+final maintenanceProvider = NotifierProvider<MaintenanceController, MaintenanceActivity>(MaintenanceController.new);
+
+/// Checks systems and starts updates on the active server.
+///
+/// Rebuilt when the active server changes: running requests of the old
+/// server end without touching the new one, but what they learn is still
+/// stored under the server they belong to.
+class MaintenanceController extends Notifier<MaintenanceActivity> {
+  @override
+  MaintenanceActivity build() {
+    ref.watch(activeServerProvider.select((s) => s?.id));
+    ref.watch(sessionConnectedProvider);
+    return const MaintenanceActivity();
+  }
+
+  /// Two systems at a time: enough to be quick, gentle to small servers.
+  static const parallelChecks = 2;
+
+  /// While a start request may still be on its way, "no such job" is not
+  /// taken as an answer.
+  static const startGrace = Duration(seconds: 90);
+
+  String get _serverId => ref.read(activeServerProvider)?.id ?? '';
+
+  RecordsController _records(String serverId, String key) =>
+      ref.read(maintenanceRecordsProvider(_scopeOf(serverId, key)).notifier);
+
+  void _set({Set<String>? checking, Set<String>? starting, BatchCheck? batch, bool clearBatch = false}) {
+    if (!ref.mounted) return;
+    state = MaintenanceActivity(
+      checking: checking ?? state.checking,
+      starting: starting ?? state.starting,
+      batch: clearBatch ? null : batch ?? state.batch,
+    );
+  }
+
+  /// Checks one system. Never throws: problems are kept as the system's
+  /// state. A second call while one runs is ignored.
+  Future<SystemReport?> check(MaintenanceTarget target, {bool refresh = true, SshPrompter? prompter}) async {
+    if (state.checking.contains(target.key)) return null;
+    final records = _records(_serverId, target.key);
+    final backend = ref.read(maintenanceBackendProvider);
+    _set(checking: {...state.checking, target.key});
+    try {
+      final report = await backend.check(target, refresh: refresh, prompter: prompter);
+      await records.change(
+        (r) => r.copyWith(reports: {...r.reports, target.key: report}, failures: {...r.failures}..remove(target.key)),
+      );
+      return report;
+    } on Object catch (e) {
+      final failure = CheckFailure(
+        at: DateTime.now(),
+        problem: e is MaintenanceException ? e.problem : null,
+        message: e,
+      );
+      await records.change((r) => r.copyWith(failures: {...r.failures, target.key: failure}));
+      return null;
+    } finally {
+      if (ref.mounted) _set(checking: {...state.checking}..remove(target.key));
+    }
+  }
+
+  /// Checks [targets] with limited parallelism. Hosts without a stored
+  /// password are not asked for one here.
+  Future<void> checkAll(List<MaintenanceTarget> targets, {bool refresh = true}) async {
+    if (state.batch != null || targets.isEmpty) return;
+    _set(batch: BatchCheck(total: targets.length));
+    final queue = [...targets];
+    Future<void> worker() async {
+      while (queue.isNotEmpty && ref.mounted && !(state.batch?.cancelled ?? true)) {
+        await check(queue.removeAt(0), refresh: refresh);
+        final b = ref.mounted ? state.batch : null;
+        if (b != null) {
+          _set(
+            batch: BatchCheck(total: b.total, done: b.done + 1, cancelled: b.cancelled),
+          );
+        }
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < parallelChecks; i++) worker()]);
+    _set(clearBatch: true);
+  }
+
+  /// Lets the running checks finish and starts no further ones.
+  void cancelBatch() {
+    final b = state.batch;
+    if (b != null) {
+      _set(
+        batch: BatchCheck(total: b.total, done: b.done, cancelled: true),
+      );
+    }
+  }
+
+  /// Starts installing exactly the updates of [report]. Sent once: the job
+  /// is stored first, and a lost answer leaves it as "unknown" for the job
+  /// page to look up.
+  ///
+  /// Returns the job to follow, or throws if nothing was started.
+  Future<UpdateJob> startUpdate(
+    MaintenanceTarget target,
+    SystemReport report, {
+    required String serverId,
+    SshPrompter? prompter,
+  }) async {
+    final digest = report.planDigest;
+    if (serverId != _serverId) throw const UpdateNotStarted(NotStartedReason.serverChanged);
+    if (digest == null) throw const UpdateNotStarted(NotStartedReason.checkAgain);
+    final records = _records(serverId, target.key);
+    final current = ref.read(maintenanceRecordsProvider(records.scope));
+    final open = current.openJobOf(target.key);
+    if (open != null) return open;
+    if (state.isBusy(target.key)) throw const UpdateNotStarted(NotStartedReason.inProgress);
+    final backend = ref.read(maintenanceBackendProvider);
+
+    _set(starting: {...state.starting, target.key});
+    final job = UpdateJob(
+      id: newJobId(),
+      targetKey: target.key,
+      targetName: target.name,
+      startedAt: DateTime.now(),
+      packages: report.updateCount,
+      security: report.securityCount,
+    );
+    Future<void> discard() => records.change((r) => r.copyWith(jobs: r.jobs.where((j) => j.id != job.id).toList()));
+    try {
+      await records.change((r) => r.putJob(job));
+      final StartResult result;
+      try {
+        result = await backend.start(
+          target,
+          jobId: job.id,
+          ident: report.ident,
+          planDigest: digest,
+          prompter: prompter,
+        );
+      } on Object {
+        // Thrown only before the request was sent.
+        await discard();
+        rethrow;
+      }
+      switch (result.outcome) {
+        case StartOutcome.started || StartOutcome.duplicate:
+          final running = job.copyWith(result: JobResult.running);
+          await records.change((r) => r.putJob(running));
+          return running;
+        case StartOutcome.unknown:
+          return job;
+        case StartOutcome.active when result.activeJobId != null:
+          // Started from another device, or before the app was reinstalled:
+          // follow that job instead.
+          await discard();
+          final other = UpdateJob(
+            id: result.activeJobId!,
+            targetKey: target.key,
+            targetName: target.name,
+            startedAt: DateTime.now(),
+            result: JobResult.running,
+          );
+          await records.change((r) => r.job(other.id) == null ? r.putJob(other) : r);
+          return other;
+        case StartOutcome.active:
+          await discard();
+          throw const UpdateNotStarted(NotStartedReason.inProgress);
+        case StartOutcome.wrongSystem:
+          await discard();
+          throw const UpdateNotStarted(NotStartedReason.wrongSystem);
+        case StartOutcome.notRoot:
+          await discard();
+          throw const MaintenanceException(AccessProblem.notRoot);
+        case StartOutcome.unsupported || StartOutcome.refused:
+          await discard();
+          throw const UpdateNotStarted(NotStartedReason.refused);
+      }
+    } finally {
+      if (ref.mounted) _set(starting: {...state.starting}..remove(target.key));
+    }
+  }
+
+  /// Reads a job's state and remembers it. When the job just ended, the
+  /// system is checked again, so the overview shows what is left.
+  Future<JobStatus> refreshJob(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) async {
+    final records = _records(_serverId, target.key);
+    final backend = ref.read(maintenanceBackendProvider);
+    var status = await backend.status(target, jobId, prompter: prompter);
+    final job = ref.mounted ? ref.read(maintenanceRecordsProvider(records.scope)).job(jobId) : null;
+    if (job == null) return status;
+    if (status.result == JobResult.notStarted && DateTime.now().difference(job.startedAt) < startGrace) {
+      status = JobStatus.unknown;
+    }
+    if (status.result != job.result) await records.change((r) => r.putJob(job.withStatus(status)));
+    if (job.isOpen && status.result.isFinal && ref.mounted) unawaited(check(target, refresh: false));
+    return status;
+  }
+
+  Future<void> markSeen(UpdateJob job) async {
+    if (job.seen || job.isOpen) return;
+    await _records(_serverId, job.targetKey).change((r) => r.putJob((r.job(job.id) ?? job).copyWith(seen: true)));
+  }
+
+  /// Removes a job from the list; it changes nothing on the system.
+  Future<void> forgetJob(UpdateJob job) =>
+      _records(_serverId, job.targetKey).change((r) => r.copyWith(jobs: r.jobs.where((j) => j.id != job.id).toList()));
+
+  /// Assigns [host] to a node or VM after the machine proved to be it.
+  Future<void> link(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
+    final records = _records(_serverId, target.key);
+    await ref.read(maintenanceBackendProvider).verifyHost(target, host, prompter: prompter);
+    await records.change(
+      (r) => r.copyWith(links: {...r.links, target.key: host.id}, failures: {...r.failures}..remove(target.key)),
+    );
+  }
+
+  Future<void> unlink(MaintenanceTarget target) =>
+      _records(_serverId, target.key).change((r) => r.copyWith(links: {...r.links}..remove(target.key)));
+}
+
+enum NotStartedReason {
+  /// The active server changed since the user saw the updates.
+  serverChanged,
+
+  /// The list is not (or no longer) installable as shown.
+  checkAgain,
+
+  /// Another update or check of this system is running.
+  inProgress,
+  wrongSystem,
+  refused,
+}
+
+/// Nothing was installed or changed.
+final class UpdateNotStarted implements Exception {
+  const UpdateNotStarted(this.reason);
+  final NotStartedReason reason;
+}
+
+// -----------------------------------------------------------------------------
+// Following a job
+// -----------------------------------------------------------------------------
+
+final class JobView {
+  const JobView({this.status, this.error, this.lastContact});
+
+  /// Last known state; `null` before the first answer.
+  final JobStatus? status;
+
+  /// Why the state cannot be read right now. Says nothing about the job.
+  final Object? error;
+  final DateTime? lastContact;
+
+  bool get isFinal => status?.result.isFinal ?? false;
+}
+
+/// Follows one job while someone watches: polls in the foreground, backs
+/// off without connection, stops when the job ended.
+final jobWatchProvider = NotifierProvider.autoDispose
+    .family<JobWatcher, JobView, ({MaintenanceTarget target, String jobId})>(JobWatcher.new);
+
+class JobWatcher extends Notifier<JobView> {
+  JobWatcher(this.arg);
+  final ({MaintenanceTarget target, String jobId}) arg;
+
+  Timer? _timer;
+  int _errors = 0;
+  bool _polling = false;
+
+  static const interval = Duration(milliseconds: 2500);
+
+  @override
+  JobView build() {
+    ref.watch(maintenanceBackendProvider);
+    final foreground = ref.read(appForegroundProvider);
+    void resumed() {
+      if (foreground.value) unawaited(poll());
+    }
+
+    foreground.addListener(resumed);
+    ref.listen(networkStatusProvider, (_, s) {
+      if (s.online) unawaited(poll());
+    });
+    ref.onDispose(() {
+      _timer?.cancel();
+      foreground.removeListener(resumed);
+    });
+    scheduleMicrotask(poll);
+    return const JobView();
+  }
+
+  /// Reads the state now; [prompter] allows asking for a password.
+  Future<void> poll({SshPrompter? prompter}) async {
+    if (_polling || !ref.mounted || state.isFinal) return;
+    _timer?.cancel();
+    if (!ref.read(appForegroundProvider).value) return;
+    _polling = true;
+    try {
+      final status = await ref.read(maintenanceProvider.notifier).refreshJob(arg.target, arg.jobId, prompter: prompter);
+      if (!ref.mounted) return;
+      _errors = 0;
+      state = JobView(status: status, lastContact: DateTime.now());
+    } on Object catch (e) {
+      if (!ref.mounted) return;
+      _errors++;
+      state = JobView(status: state.status, error: e, lastContact: state.lastContact);
+    } finally {
+      _polling = false;
+    }
+    if (state.isFinal) return;
+    // Missing sign-ins or rights do not come back on their own.
+    if (state.error is MaintenanceException) return;
+    _timer = Timer(interval * (_errors == 0 ? 1 : (1 << _errors.clamp(1, 4))), poll);
+  }
+}

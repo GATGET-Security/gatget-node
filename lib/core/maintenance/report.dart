@@ -52,6 +52,7 @@ final class SystemReport {
     required this.os,
     required this.packageManager,
     this.isRoot = true,
+    this.viaApi = false,
     this.kernel,
     this.inContainer = false,
     this.updates = const [],
@@ -136,6 +137,7 @@ final class SystemReport {
       os: OsRelease.fromJson((j['os'] as Map).cast<String, dynamic>()),
       packageManager: PackageManager.parse(j['pm'] as String?),
       isRoot: j['root'] as bool? ?? true,
+      viaApi: j['api'] as bool? ?? false,
       kernel: j['kernel'] as String?,
       inContainer: j['ct'] as bool? ?? false,
       updates: [
@@ -161,6 +163,10 @@ final class SystemReport {
   final OsRelease os;
   final PackageManager packageManager;
   final bool isRoot;
+
+  /// Built from the Proxmox API alone: no security marking, no sizes, no
+  /// plan to install.
+  final bool viaApi;
   final String? kernel;
   final bool inContainer;
   final List<PackageUpdate> updates;
@@ -201,7 +207,7 @@ final class SystemReport {
   List<PackageUpdate> get removals => updates.where((u) => u.removed).toList();
 
   /// Whether the package manager tells security updates apart.
-  bool get securityKnown => packageManager == PackageManager.apt || packageManager == PackageManager.dnf;
+  bool get securityKnown => !viaApi && (packageManager == PackageManager.apt || packageManager == PackageManager.dnf);
 
   FreeSpace? spaceOf(String mount) =>
       space.where((s) => s.mount == mount).firstOrNull ?? space.where((s) => s.mount == '/').firstOrNull;
@@ -223,6 +229,7 @@ final class SystemReport {
     'os': os.toJson(),
     'pm': packageManager.name,
     if (!isRoot) 'root': false,
+    if (viaApi) 'api': true,
     'kernel': ?kernel,
     if (inContainer) 'ct': true,
     'updates': [for (final u in updates.take(400)) u.toJson()],

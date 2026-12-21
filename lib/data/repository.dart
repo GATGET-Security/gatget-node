@@ -24,6 +24,18 @@ final class NodeShellTarget extends TerminalTarget {
   String get key => 'node:$node';
 }
 
+/// The official upgrade console of a node: an interactive
+/// `apt-get dist-upgrade` started by Proxmox itself.
+final class NodeUpgradeTarget extends TerminalTarget {
+  const NodeUpgradeTarget(this.node);
+
+  @override
+  final String node;
+
+  @override
+  String get key => 'upgrade:$node';
+}
+
 final class GuestConsoleTarget extends TerminalTarget {
   const GuestConsoleTarget(this.guest);
 
@@ -93,6 +105,26 @@ abstract interface class ProxmoxRepository {
 
   /// Available package updates from the node's last index refresh.
   Future<List<AptUpdate>> aptUpdates(String node);
+
+  /// Refreshes the node's package index; returns the task id. Installs
+  /// nothing.
+  Future<String> aptRefresh(String node);
+  Future<String> aptChangelog(String node, String package, {String? version});
+  Future<NodePackages> nodePackages(String node);
+  Future<AptRepositories> aptRepositories(String node);
+  Future<bool> hasSubscription(String node);
+  Future<List<NodeCertificate>> nodeCertificates(String node);
+
+  /// Whether Proxmox offers its upgrade console to this sign-in
+  /// (`root@pam` with password; never API tokens).
+  bool get canUseUpgradeConsole;
+
+  /// Starts a command in a VM through the QEMU guest agent; [agentExecStatus]
+  /// returns its output. Used by the maintenance channel only.
+  Future<int> agentExec(GuestRef ref, List<String> command, {String? input});
+  Future<AgentExecStatus> agentExecStatus(GuestRef ref, int pid);
+  Future<AgentOsInfo> agentOsInfo(GuestRef ref);
+
   Future<List<ClusterTask>> nodeTasks(String node);
 
   /// Reboots or shuts down a node. Synchronous: completes once Proxmox

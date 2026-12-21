@@ -68,6 +68,186 @@ bool _isEncrypted(String pem) {
   }
 }
 
+/// Connects, verifies the host key, signs in and hands the client to [use].
+/// The client is closed again when anything of that fails.
+Future<T> _withClient<T>({
+  required SshHost host,
+  required SshCredentials credentials,
+  required SshPrompter prompter,
+  required Future<void> Function(SshHostKey key) onPin,
+  required Duration timeout,
+  required Future<T> Function(SSHClient client) use,
+}) async {
+  final SSHSocket socket;
+  try {
+    socket = await SSHSocket.connect(host.host, host.port, timeout: timeout);
+  } on SocketException catch (e) {
+    throw SshException(SshFailure.connection, e.osError?.message ?? e.message);
+  } on TimeoutException {
+    throw const SshException(SshFailure.timeout);
+  }
+
+  SshHostKey? mismatch;
+  var rejected = false;
+  List<SSHKeyPair>? identities;
+  if (host.auth == SshAuthMethod.key) {
+    final pem = credentials.privateKey ?? '';
+    try {
+      identities = SSHKeyPair.fromPem(pem, credentials.passphrase);
+    } on Object {
+      socket.destroy();
+      throw SshException(checkPrivateKey(pem, credentials.passphrase) ?? SshFailure.keyInvalid);
+    }
+  }
+
+  final client = SSHClient(
+    socket,
+    username: host.username,
+    identities: identities,
+    onPasswordRequest: host.auth == SshAuthMethod.password ? () => credentials.password : null,
+    // Servers that only offer keyboard-interactive get the password for a
+    // single hidden prompt; anything else is declined.
+    onUserInfoRequest: host.auth == SshAuthMethod.password
+        ? (request) => request.prompts.length == 1 && !request.prompts.first.echo ? [credentials.password ?? ''] : null
+        : null,
+    onVerifyHostKeyBlob: (type, _, blob) async {
+      final key = SshHostKey(type: type, fingerprint: sshFingerprint(blob));
+      switch (decideHostKey(host, key)) {
+        case HostKeyDecision.accept:
+          return true;
+        case HostKeyDecision.mismatch:
+          mismatch = key;
+          return false;
+        case HostKeyDecision.askUser:
+          final ok = await prompter.confirmHostKey(host, key);
+          if (!ok) {
+            rejected = true;
+            return false;
+          }
+          await onPin(key);
+          return true;
+      }
+    },
+  );
+  try {
+    await client.authenticated.timeout(timeout * 4);
+    return await use(client);
+  } on Object catch (e) {
+    unawaited(client.close());
+    if (mismatch != null) throw SshException(SshFailure.hostKeyMismatch, null, mismatch);
+    if (rejected) throw const SshException(SshFailure.hostKeyRejected);
+    if (e is SSHAuthError || e is SSHAuthFailError || e is SSHAuthAbortError) {
+      throw const SshException(SshFailure.authFailed);
+    }
+    if (e is TimeoutException) throw const SshException(SshFailure.timeout);
+    if (e is SocketException) throw SshException(SshFailure.connection, e.message);
+    throw SshException(SshFailure.connection, e.runtimeType.toString());
+  }
+}
+
+/// Result of one remote command.
+final class SshExecResult {
+  const SshExecResult({required this.stdout, this.stderr = '', this.exitCode});
+  final String stdout;
+  final String stderr;
+  final int? exitCode;
+}
+
+/// Runs commands without a terminal over one authenticated connection.
+abstract interface class SshExec {
+  /// Runs [command] with [input] on its standard input. Throws an
+  /// [SshException] when the connection broke before the command ended –
+  /// whether the command took effect is then unknown.
+  Future<SshExecResult> run(String command, {required String input, Duration timeout});
+
+  bool get isClosed;
+  Future<void> close();
+}
+
+final class SshExecConnection implements SshExec {
+  SshExecConnection._(this._client);
+  final SSHClient _client;
+
+  /// More output than any maintenance script produces.
+  static const maxOutput = 8 * 1024 * 1024;
+
+  static Future<SshExecConnection> connect({
+    required SshHost host,
+    required SshCredentials credentials,
+    required SshPrompter prompter,
+    required Future<void> Function(SshHostKey key) onPin,
+    Duration timeout = const Duration(seconds: 15),
+  }) => _withClient(
+    host: host,
+    credentials: credentials,
+    prompter: prompter,
+    onPin: onPin,
+    timeout: timeout,
+    use: (client) async => SshExecConnection._(client),
+  );
+
+  @override
+  bool get isClosed => _client.isClosed;
+
+  @override
+  Future<SshExecResult> run(
+    String command, {
+    required String input,
+    Duration timeout = const Duration(minutes: 2),
+  }) async {
+    final SSHSession session;
+    try {
+      session = await _client.execute(command).timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      throw const SshException(SshFailure.timeout);
+    } on Object catch (e) {
+      throw SshException(SshFailure.connection, e.runtimeType.toString());
+    }
+    try {
+      final out = BytesBuilder(copy: false);
+      final err = BytesBuilder(copy: false);
+      Future<void> collect(Stream<Uint8List> stream, BytesBuilder into, int limit) async {
+        await for (final chunk in stream) {
+          if (into.length + chunk.length > limit) {
+            throw const SshException(SshFailure.connection, 'too much output');
+          }
+          into.add(chunk);
+        }
+      }
+
+      final collected = Future.wait([
+        collect(session.stdout, out, maxOutput),
+        collect(session.stderr, err, 256 * 1024),
+      ]);
+      session.stdin.add(utf8.encode(input));
+      unawaited(session.stdin.close());
+      await collected.timeout(timeout);
+      await session.done.timeout(const Duration(seconds: 10));
+      if (session.exitCode == null && session.exitSignal == null && _client.isClosed) {
+        throw const SshException(SshFailure.connection, 'connection lost');
+      }
+      return SshExecResult(
+        stdout: utf8.decode(out.takeBytes(), allowMalformed: true),
+        stderr: utf8.decode(err.takeBytes(), allowMalformed: true),
+        exitCode: session.exitCode,
+      );
+    } on SshException {
+      rethrow;
+    } on TimeoutException {
+      throw const SshException(SshFailure.timeout);
+    } on Object catch (e) {
+      throw SshException(SshFailure.connection, e.runtimeType.toString());
+    } finally {
+      session.close();
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    unawaited(_client.disconnect());
+  }
+}
+
 /// [TerminalSession] over SSH (dartssh2, pure Dart).
 final class SshTerminalSession implements TerminalSession {
   SshTerminalSession._(this._client, this._session) {
@@ -103,77 +283,19 @@ final class SshTerminalSession implements TerminalSession {
     int cols = 80,
     int rows = 24,
     Duration timeout = const Duration(seconds: 15),
-  }) async {
-    final SSHSocket socket;
-    try {
-      socket = await SSHSocket.connect(host.host, host.port, timeout: timeout);
-    } on SocketException catch (e) {
-      throw SshException(SshFailure.connection, e.osError?.message ?? e.message);
-    } on TimeoutException {
-      throw const SshException(SshFailure.timeout);
-    }
-
-    SshHostKey? mismatch;
-    var rejected = false;
-    List<SSHKeyPair>? identities;
-    if (host.auth == SshAuthMethod.key) {
-      final pem = credentials.privateKey ?? '';
-      try {
-        identities = SSHKeyPair.fromPem(pem, credentials.passphrase);
-      } on Object {
-        socket.destroy();
-        throw SshException(checkPrivateKey(pem, credentials.passphrase) ?? SshFailure.keyInvalid);
-      }
-    }
-
-    final client = SSHClient(
-      socket,
-      username: host.username,
-      identities: identities,
-      onPasswordRequest: host.auth == SshAuthMethod.password ? () => credentials.password : null,
-      // Servers that only offer keyboard-interactive get the password for a
-      // single hidden prompt; anything else is declined.
-      onUserInfoRequest: host.auth == SshAuthMethod.password
-          ? (request) =>
-                request.prompts.length == 1 && !request.prompts.first.echo ? [credentials.password ?? ''] : null
-          : null,
-      onVerifyHostKeyBlob: (type, _, blob) async {
-        final key = SshHostKey(type: type, fingerprint: sshFingerprint(blob));
-        switch (decideHostKey(host, key)) {
-          case HostKeyDecision.accept:
-            return true;
-          case HostKeyDecision.mismatch:
-            mismatch = key;
-            return false;
-          case HostKeyDecision.askUser:
-            final ok = await prompter.confirmHostKey(host, key);
-            if (!ok) {
-              rejected = true;
-              return false;
-            }
-            await onPin(key);
-            return true;
-        }
-      },
-    );
-    try {
-      await client.authenticated.timeout(timeout * 4);
-      final session = await client.shell(
+  }) => _withClient(
+    host: host,
+    credentials: credentials,
+    prompter: prompter,
+    onPin: onPin,
+    timeout: timeout,
+    use: (client) async => SshTerminalSession._(
+      client,
+      await client.shell(
         pty: SSHPtyConfig(type: 'xterm-256color', width: cols, height: rows),
-      );
-      return SshTerminalSession._(client, session);
-    } on Object catch (e) {
-      unawaited(client.close());
-      if (mismatch != null) throw SshException(SshFailure.hostKeyMismatch, null, mismatch);
-      if (rejected) throw const SshException(SshFailure.hostKeyRejected);
-      if (e is SSHAuthError || e is SSHAuthFailError || e is SSHAuthAbortError) {
-        throw const SshException(SshFailure.authFailed);
-      }
-      if (e is TimeoutException) throw const SshException(SshFailure.timeout);
-      if (e is SocketException) throw SshException(SshFailure.connection, e.message);
-      throw SshException(SshFailure.connection, e.runtimeType.toString());
-    }
-  }
+      ),
+    ),
+  );
 
   bool get _endedByTransport => _session.exitCode == null && _session.exitSignal == null && _client.isClosed;
 

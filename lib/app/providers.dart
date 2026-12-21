@@ -10,6 +10,7 @@ import '../data/servers/server_profile.dart';
 import '../data/settings/app_settings.dart';
 import '../data/storage/bound_secrets.dart';
 import '../data/storage/stores.dart';
+import 'maintenance_providers.dart' show deleteMaintenanceRecords;
 
 // -----------------------------------------------------------------------------
 // Infrastructure (overridden in main() and in tests)
@@ -115,6 +116,7 @@ class ServersController extends Notifier<ServersState> {
     final profile = state.profiles.where((p) => p.id == id).firstOrNull;
     if (profile != null) await _secrets.delete(profile.secretKey);
     await _kv.remove('favorites.$id');
+    await deleteMaintenanceRecords(ref, id);
     final list = state.profiles.where((p) => p.id != id).toList();
     final active = state.activeId == id ? list.firstOrNull?.id : state.activeId;
     await _persist(ServersState(profiles: list, activeId: active));

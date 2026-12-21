@@ -214,6 +214,27 @@ UpgradeReadiness evaluateUpgrade(UpgradeContext c) {
   ]);
 }
 
+/// How far a release upgrade got, judged by the system itself.
+enum UpgradeProgress {
+  notStarted,
+
+  /// The package sources already name the new release, the system is still
+  /// the old one (or packages are missing): continue, do not start over.
+  unfinished,
+  finished,
+}
+
+UpgradeProgress upgradeProgress(UpgradePath path, ReadinessFacts f) {
+  final version = f.os.version ?? '';
+  if (f.os.id == path.id && (version == path.to || version.startsWith('${path.to}.'))) {
+    return f.pending == 0 && !f.simulationFailed && f.brokenDetails == null
+        ? UpgradeProgress.finished
+        : UpgradeProgress.unfinished;
+  }
+  final switched = f.sources.any((s) => s.isOfficial(f.os) && (s.codename ?? '').startsWith(path.toCodename));
+  return switched ? UpgradeProgress.unfinished : UpgradeProgress.notStarted;
+}
+
 /// One step of the guided upgrade. Commands are constants built from the
 /// path's code names; the app types them into a console and the user sends
 /// them.

@@ -9,6 +9,7 @@ export 'errors.dart';
 export 'json.dart' show JsonMap, parsePropertyString;
 export 'models/backup.dart';
 export 'models/guest.dart';
+export 'models/maintenance.dart';
 export 'models/node.dart';
 export 'models/provisioning.dart';
 export 'models/resources.dart';

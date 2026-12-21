@@ -47,6 +47,38 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   Future<List<AptUpdate>> aptUpdates(String node) => client.aptUpdates(node);
 
   @override
+  Future<String> aptRefresh(String node) => client.aptRefresh(node);
+
+  @override
+  Future<String> aptChangelog(String node, String package, {String? version}) =>
+      client.aptChangelog(node, package, version: version);
+
+  @override
+  Future<NodePackages> nodePackages(String node) => client.nodePackages(node);
+
+  @override
+  Future<AptRepositories> aptRepositories(String node) => client.aptRepositories(node);
+
+  @override
+  Future<bool> hasSubscription(String node) => client.hasSubscription(node);
+
+  @override
+  Future<List<NodeCertificate>> nodeCertificates(String node) => client.nodeCertificates(node);
+
+  @override
+  bool get canUseUpgradeConsole => client.canUseUpgradeConsole;
+
+  @override
+  Future<int> agentExec(GuestRef ref, List<String> command, {String? input}) =>
+      client.agentExec(ref, command, input: input);
+
+  @override
+  Future<AgentExecStatus> agentExecStatus(GuestRef ref, int pid) => client.agentExecStatus(ref, pid);
+
+  @override
+  Future<AgentOsInfo> agentOsInfo(GuestRef ref) => client.agentOsInfo(ref);
+
+  @override
   Future<List<ClusterTask>> nodeTasks(String node) => client.nodeTasks(node);
 
   @override
@@ -270,9 +302,10 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
     client: client,
     httpClient: _httpClientFactory(),
     node: target.node,
+    upgrade: target is NodeUpgradeTarget,
     guest: switch (target) {
       GuestConsoleTarget(:final guest) => guest.ref,
-      NodeShellTarget() => null,
+      NodeShellTarget() || NodeUpgradeTarget() => null,
       SshTarget() => throw UnsupportedError('SSH sessions are opened by the SSH connector'),
     },
   );

@@ -1,0 +1,410 @@
+import 'dart:async';
+
+import '../../core/maintenance/maintenance.dart';
+import '../../core/proxmox/proxmox.dart';
+import '../repository.dart';
+import '../ssh/ssh_host.dart';
+import '../ssh/ssh_session.dart';
+import 'backend.dart';
+import 'target.dart';
+
+typedef SshExecOpener = Future<SshExec> Function(SshHost host, SshPrompter? prompter);
+
+/// Runs one script on one system and returns its raw output.
+typedef ScriptRunner = Future<String> Function(String script, {Duration timeout});
+
+/// [MaintenanceBackend] for real systems.
+///
+/// | System | Way |
+/// |---|---|
+/// | Node | SSH to the host assigned to the node; read-only through the API |
+/// | Container | the same SSH connection and `pct exec` |
+/// | VM | assigned SSH host, otherwise the QEMU guest agent |
+/// | SSH host | SSH |
+///
+/// Before a connection is used for a node or VM, the machine proves that it
+/// is the assigned one. Connections are closed after [idleTimeout].
+final class LiveMaintenanceBackend implements MaintenanceBackend {
+  LiveMaintenanceBackend({
+    required this.repository,
+    required this.openSsh,
+    required this.hostFor,
+    this.idleTimeout = const Duration(seconds: 45),
+    this.agentPollInterval = const Duration(seconds: 1),
+  });
+
+  final ProxmoxRepository repository;
+  final SshExecOpener openSsh;
+
+  /// SSH host assigned to a target key (`node/…`, `guest/…`, `ssh/…`).
+  final SshHost? Function(String targetKey) hostFor;
+  final Duration idleTimeout;
+  final Duration agentPollInterval;
+
+  final _pool = <String, _PooledConnection>{};
+  bool _disposed = false;
+
+  // --- Operations -----------------------------------------------------------
+
+  @override
+  Future<SystemReport> check(MaintenanceTarget target, {required bool refresh, SshPrompter? prompter}) async {
+    if (target.kind == SystemKind.node && hostFor(target.key) == null) return _nodeViaApi(target.node!, refresh);
+    final run = await _runner(target, prompter);
+    final raw = await run(
+      buildCheckScript(refresh: refresh, mode: target.updateMode),
+      timeout: refresh ? const Duration(minutes: 5) : const Duration(minutes: 2),
+    );
+    return SystemReport.fromOutput(_parse(raw));
+  }
+
+  @override
+  Future<StartResult> start(
+    MaintenanceTarget target, {
+    required String jobId,
+    required String ident,
+    required String planDigest,
+    SshPrompter? prompter,
+  }) async {
+    final script = buildStartScript(jobId: jobId, ident: ident, planDigest: planDigest, mode: target.updateMode);
+    // Everything up to here can fail without any effect. From the moment
+    // the script is sent, a lost answer means "unknown".
+    final run = await _runner(target, prompter);
+    try {
+      return StartResult.fromOutput(ScriptOutput.parse(await run(script, timeout: const Duration(seconds: 60))));
+    } on MaintenanceException {
+      rethrow;
+    } on ProxmoxPermissionException {
+      rethrow;
+    } on Object {
+      return const StartResult(StartOutcome.unknown);
+    }
+  }
+
+  @override
+  Future<JobStatus> status(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) async {
+    final run = await _runner(target, prompter);
+    return JobStatus.fromOutput(_parse(await run(buildStatusScript(jobId), timeout: const Duration(seconds: 45))));
+  }
+
+  @override
+  Future<List<String>> changelog(MaintenanceTarget target, PackageUpdate update) async {
+    if (target.kind == SystemKind.node) {
+      return (await repository.aptChangelog(target.node!, update.name, version: update.to)).split('\n');
+    }
+    final run = await _runner(target, null);
+    final out = _parse(await run(buildChangelogScript(update.name), timeout: const Duration(seconds: 60)));
+    return out.section('changelog');
+  }
+
+  @override
+  Future<ReadinessFacts> readiness(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final run = await _runner(target, prompter);
+    return ReadinessFacts.fromOutput(_parse(await run(buildReadinessScript(), timeout: const Duration(minutes: 2))));
+  }
+
+  @override
+  Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final run = await _runner(target, prompter);
+    return ProxmoxChecklist.fromOutput(
+      _parse(await run(buildProxmoxChecklistScript(), timeout: const Duration(minutes: 4))),
+    );
+  }
+
+  @override
+  Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
+    final connection = await _connection(host, prompter);
+    await _prove(connection, target);
+  }
+
+  static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
+
+  // --- Ways to a system -----------------------------------------------------
+
+  Future<ScriptRunner> _runner(MaintenanceTarget target, SshPrompter? prompter) async {
+    if (_disposed) throw const ProxmoxConnectionException('server was switched');
+    switch (target.kind) {
+      case SystemKind.node:
+      case SystemKind.lxc:
+        final nodeTarget = MaintenanceTarget.node(target.node!);
+        final host = hostFor(nodeTarget.key);
+        if (host == null) throw const MaintenanceException(AccessProblem.nodeNotLinked);
+        final connection = await _connection(host, prompter);
+        await _prove(connection, nodeTarget);
+        final root = connection.root!;
+        if (root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
+        if (target.kind == SystemKind.node) return _ssh(connection, '${root.prefix}/bin/sh -s');
+        final vmid = target.vmid!;
+        if (vmid < 100 || vmid > 999999999) throw ArgumentError.value(vmid, 'vmid');
+        return _ssh(connection, '${root.prefix}/usr/sbin/pct exec $vmid -- /bin/sh -s', onFailure: _pctFailure);
+      case SystemKind.qemu:
+        final host = hostFor(target.key);
+        if (host == null) return _agent(target.guestRef!);
+        final connection = await _connection(host, prompter);
+        await _prove(connection, target);
+        return _ssh(connection, '${connection.root!.prefix}/bin/sh -s');
+      case SystemKind.ssh:
+        final host = hostFor(target.key);
+        if (host == null) throw const SshException(SshFailure.connection, 'host not available');
+        final connection = await _connection(host, prompter);
+        await _identify(connection);
+        return _ssh(connection, '${connection.root!.prefix}/bin/sh -s');
+    }
+  }
+
+  ScriptRunner _ssh(_PooledConnection connection, String command, {void Function(SshExecResult)? onFailure}) =>
+      (script, {timeout = const Duration(minutes: 2)}) async {
+        final result = await connection.use((exec) => exec.run(command, input: script, timeout: timeout));
+        if (!result.stdout.contains('@@end')) onFailure?.call(result);
+        return result.stdout;
+      };
+
+  static void _pctFailure(SshExecResult r) {
+    final text = r.stderr.toLowerCase();
+    if (text.contains('not running')) throw const MaintenanceException(AccessProblem.guestStopped);
+    if (text.contains('does not exist')) throw const MaintenanceException(AccessProblem.guestMissing);
+    // lxc-attach: 127 = command not found inside the container.
+    if (r.exitCode == 127 || text.contains('failed to exec')) {
+      throw const MaintenanceException(AccessProblem.noShell);
+    }
+  }
+
+  ScriptRunner _agent(GuestRef ref) => (script, {timeout = const Duration(minutes: 2)}) async {
+    final int pid;
+    try {
+      pid = await repository.agentExec(ref, const ['/bin/sh', '-s'], input: script);
+    } on ProxmoxPermissionException catch (e) {
+      throw MaintenanceException(AccessProblem.agentForbidden, e.message);
+    } on ProxmoxApiException catch (e) {
+      throw _agentProblem(e) ?? e;
+    }
+    final deadline = DateTime.now().add(timeout);
+    var errors = 0;
+    while (true) {
+      try {
+        final s = await repository.agentExecStatus(ref, pid);
+        errors = 0;
+        if (s.exited) {
+          if (s.truncated) throw const FormatException('truncated agent output');
+          return s.stdout;
+        }
+      } on ProxmoxConnectionException {
+        // Reading the state again is safe; the command keeps running.
+        if (++errors > 5) rethrow;
+      }
+      if (DateTime.now().isAfter(deadline)) {
+        throw const ProxmoxConnectionException('guest agent command timed out', isTimeout: true);
+      }
+      await Future<void>.delayed(agentPollInterval);
+    }
+  };
+
+  static MaintenanceException? _agentProblem(ProxmoxApiException e) {
+    final text = e.message.toLowerCase();
+    final problem = text.contains('no qemu guest agent configured')
+        ? AccessProblem.agentDisabled
+        : text.contains('guest agent is not running') || text.contains('got timeout')
+        ? AccessProblem.agentNotRunning
+        : text.contains('has been disabled') || text.contains('not allowed') || text.contains('commandnotfound')
+        ? AccessProblem.agentExecDisabled
+        : text.contains('not running')
+        ? AccessProblem.guestStopped
+        // The guest has no /bin/sh: Windows or an appliance.
+        : text.contains('failed to execute child process') || text.contains('createprocess')
+        ? AccessProblem.noShell
+        : null;
+    return problem == null ? null : MaintenanceException(problem, e.message);
+  }
+
+  // --- Identity -------------------------------------------------------------
+
+  /// Finds out which machine answers and whether root rights are available:
+  /// signed in as root, or a `sudo` the administrator already allows
+  /// without password. No password is ever sent to `sudo`.
+  Future<MachineIdentity> _identify(_PooledConnection connection) async {
+    if (connection.identity case final known?) return known;
+    Future<MachineIdentity?> attempt(String command) async {
+      final r = await connection.use(
+        (exec) => exec.run(command, input: buildIdentityScript(), timeout: const Duration(seconds: 30)),
+      );
+      final o = _parse(r.stdout);
+      return o.complete ? MachineIdentity.fromOutput(o) : null;
+    }
+
+    final plain = await attempt('/bin/sh -s');
+    if (plain == null) throw const MaintenanceException(AccessProblem.noShell);
+    if (plain.isRoot) {
+      connection.root = _Root.direct;
+      return connection.identity = plain;
+    }
+    final sudo = await attempt('${_Root.sudo.prefix}/bin/sh -s');
+    final viaSudo = sudo != null && sudo.isRoot;
+    connection.root = viaSudo ? _Root.sudo : _Root.none;
+    return connection.identity = viaSudo ? sudo : plain;
+  }
+
+  Future<void> _prove(_PooledConnection connection, MaintenanceTarget target) async {
+    if (connection.proven.contains(target.key)) return;
+    final machine = await _identify(connection);
+    switch (target.kind) {
+      case SystemKind.node:
+        // Without root the certificate files are not readable.
+        if (connection.root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
+        final expected = {
+          for (final c in await repository.nodeCertificates(target.node!))
+            if (!c.isRoot && isSha256(c.fingerprint)) c.fingerprint,
+        };
+        if (!machine.certificates.any(expected.contains)) {
+          throw MaintenanceException(AccessProblem.wrongMachine, machine.hostname);
+        }
+      case SystemKind.qemu:
+        final config = await repository.editableConfig(target.guestRef!);
+        final macs = {
+          for (final net in config.networks.values)
+            for (final m in RegExp(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}').allMatches(net)) m[0]!.toLowerCase(),
+        };
+        if (!machine.macs.any(macs.contains)) {
+          throw MaintenanceException(AccessProblem.wrongMachine, machine.hostname);
+        }
+      case SystemKind.lxc || SystemKind.ssh:
+        break;
+    }
+    connection.proven.add(target.key);
+  }
+
+  // --- Node without SSH: what the API offers ----------------------------------
+
+  Future<SystemReport> _nodeViaApi(String node, bool refresh) async {
+    var refreshFailed = false;
+    if (refresh) {
+      final upid = await repository.aptRefresh(node);
+      final task = await waitForTask(repository, node, upid);
+      refreshFailed = !task.outcome.succeeded;
+    }
+    final updates = await repository.aptUpdates(node);
+    NodePackages? packages;
+    try {
+      packages = await repository.nodePackages(node);
+    } on ProxmoxException {
+      // Optional: restart hint and version stay unknown.
+    }
+    return nodeReportFromApi(updates, packages, refreshFailed: refreshFailed, refreshed: refresh);
+  }
+
+  // --- Connections ------------------------------------------------------------
+
+  Future<_PooledConnection> _connection(SshHost host, SshPrompter? prompter) async {
+    // A changed address, user or host key never reuses an old connection.
+    final key = '${host.id}|${host.credentialBinding}|${host.hostKeyFingerprint}';
+    final pooled = _pool[key];
+    if (pooled != null && !pooled.isClosed) return pooled;
+    final SshExec exec;
+    try {
+      exec = await openSsh(host, prompter);
+    } on SshException catch (e) {
+      final needsUser =
+          (e.kind == SshFailure.authFailed && e.detail == 'password required') ||
+          e.kind == SshFailure.passphraseRequired;
+      if (needsUser) throw const MaintenanceException(AccessProblem.signInNeeded);
+      rethrow;
+    }
+    if (_disposed) {
+      unawaited(exec.close());
+      throw const ProxmoxConnectionException('server was switched');
+    }
+    return _pool[key] = _PooledConnection(exec, idleTimeout);
+  }
+
+  @override
+  void resetConnections() {
+    for (final c in _pool.values) {
+      c.close();
+    }
+    _pool.clear();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    resetConnections();
+  }
+}
+
+/// Report for a node from API data only. It cannot tell security updates
+/// or sizes, and carries no plan: installing needs a full check.
+SystemReport nodeReportFromApi(
+  List<AptUpdate> updates,
+  NodePackages? packages, {
+  bool refreshFailed = false,
+  bool refreshed = false,
+}) {
+  final running = packages?.runningKernel;
+  final newer = running != null && packages!.kernels.any((k) => isNewerKernel(k, running));
+  final version = packages?.managerVersion;
+  return SystemReport(
+    checkedAt: DateTime.now(),
+    ident: '',
+    os: OsRelease(
+      id: 'proxmox',
+      version: version == null ? null : RegExp(r'^\d+(\.\d+)*').stringMatch(version),
+      name: version == null ? 'Proxmox VE' : 'Proxmox VE $version',
+    ),
+    packageManager: PackageManager.apt,
+    viaApi: true,
+    kernel: running,
+    updates: [
+      for (final u in updates)
+        PackageUpdate(name: u.package, from: u.oldVersion, to: u.version, title: u.title, origin: u.origin),
+    ],
+    indexAge: refreshed && !refreshFailed ? DateTime.now() : null,
+    reboot: newer ? RebootNeed.newerKernel : RebootNeed.none,
+    problems: {if (refreshFailed) CheckProblem.refreshFailed},
+  );
+}
+
+enum _Root {
+  direct(''),
+  sudo('/usr/bin/sudo -n '),
+  none('');
+
+  const _Root(this.prefix);
+  final String prefix;
+}
+
+final class _PooledConnection {
+  _PooledConnection(this._exec, this._idle) {
+    _touch();
+  }
+
+  final SshExec _exec;
+  final Duration _idle;
+  Timer? _timer;
+  int _active = 0;
+
+  MachineIdentity? identity;
+  _Root? root;
+  final proven = <String>{};
+
+  bool _closed = false;
+  bool get isClosed => _closed || _exec.isClosed;
+
+  Future<T> use<T>(Future<T> Function(SshExec exec) action) async {
+    _timer?.cancel();
+    _active++;
+    try {
+      return await action(_exec);
+    } finally {
+      if (--_active == 0) _touch();
+    }
+  }
+
+  void _touch() {
+    _timer?.cancel();
+    _timer = Timer(_idle, close);
+  }
+
+  void close() {
+    _closed = true;
+    _timer?.cancel();
+    unawaited(_exec.close());
+  }
+}

@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/demo/demo_shell.dart';
+import '../data/maintenance/records.dart' show MaintenanceStore;
 import '../data/repository.dart';
 import '../data/storage/stores.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import 'maintenance_providers.dart' show maintenanceRecordsProvider;
 import 'providers.dart';
 
 const _hostsKey = 'ssh.hosts';
@@ -96,6 +98,7 @@ class SshHostsController extends Notifier<List<SshHost>> {
       await secrets.delete(host.secretKey(kind));
     }
     await _persist(_saved..removeWhere((h) => h.id == id));
+    await ref.read(maintenanceRecordsProvider(MaintenanceStore.sshScope).notifier).forget('ssh/$id');
   }
 
   Future<void> pin(String id, SshHostKey key) async {
@@ -140,13 +143,49 @@ final class SshConnector {
   );
 
   Future<TerminalSession> open(SshHost stale, {required SshPrompter? prompter, int cols = 80, int rows = 24}) async {
-    final hosts = _ref.read(sshHostsProvider.notifier);
-    // Only hosts of the current mode, with their latest pin state: the demo
-    // mode never reaches a real machine, and a real server never the demo.
-    final host = hosts.byId(stale.id);
-    if (host == null || host.demo != stale.demo) throw const SshException(SshFailure.connection, 'host not available');
+    final host = _current(stale);
     if (host.demo) return _openDemo(host, prompter);
+    return _withCredentials(
+      host,
+      prompter,
+      (credentials, prompter, onPin) => SshTerminalSession.connect(
+        host: host,
+        credentials: credentials,
+        prompter: prompter,
+        onPin: onPin,
+        cols: cols,
+        rows: rows,
+      ),
+    );
+  }
 
+  /// Connects for commands without a terminal (maintenance). Never
+  /// available for the demo host.
+  Future<SshExec> openExec(SshHost stale, {required SshPrompter? prompter}) {
+    final host = _current(stale);
+    if (host.demo) throw const SshException(SshFailure.connection, 'demo host');
+    return _withCredentials(
+      host,
+      prompter,
+      (credentials, prompter, onPin) =>
+          SshExecConnection.connect(host: host, credentials: credentials, prompter: prompter, onPin: onPin),
+    );
+  }
+
+  /// Only hosts of the current mode, with their latest pin state: the demo
+  /// mode never reaches a real machine, and a real server never the demo.
+  SshHost _current(SshHost stale) {
+    final host = _ref.read(sshHostsProvider.notifier).byId(stale.id);
+    if (host == null || host.demo != stale.demo) throw const SshException(SshFailure.connection, 'host not available');
+    return host;
+  }
+
+  Future<T> _withCredentials<T>(
+    SshHost host,
+    SshPrompter? prompter,
+    Future<T> Function(SshCredentials, SshPrompter, Future<void> Function(SshHostKey) onPin) connect,
+  ) async {
+    final hosts = _ref.read(sshHostsProvider.notifier);
     final secrets = _ref.read(boundSecretsProvider);
     final binding = host.credentialBinding;
     String? password;
@@ -157,20 +196,17 @@ final class SshConnector {
           ? await secrets.read(host.secretKey('password'), binding, purgeStale: true)
           : null;
       password ??= await prompter?.askPassword(host);
-      if (password == null) throw const SshException(SshFailure.authFailed, 'password required');
+      if (password == null) throw const SshException(SshFailure.authFailed, passwordRequired);
     } else {
       privateKey = await secrets.read(host.secretKey('key'), binding, purgeStale: true);
       if (privateKey == null || privateKey.isEmpty) throw const SshException(SshFailure.keyInvalid);
       passphrase = await secrets.read(host.secretKey('passphrase'), binding, purgeStale: true);
     }
 
-    Future<SshTerminalSession> attempt() => SshTerminalSession.connect(
-      host: host,
-      credentials: SshCredentials(password: password, privateKey: privateKey, passphrase: passphrase),
-      prompter: prompter ?? const _NoPrompter(),
-      onPin: (key) => hosts.pin(host.id, key),
-      cols: cols,
-      rows: rows,
+    Future<T> attempt() => connect(
+      SshCredentials(password: password, privateKey: privateKey, passphrase: passphrase),
+      prompter ?? const _NoPrompter(),
+      (key) => hosts.pin(host.id, key),
     );
 
     try {
@@ -182,6 +218,9 @@ final class SshConnector {
       return attempt();
     }
   }
+
+  /// Detail of an [SshFailure.authFailed] that only means "not stored".
+  static const passwordRequired = 'password required';
 
   Future<TerminalSession> _openDemo(SshHost host, SshPrompter? prompter) async {
     switch (decideHostKey(host, demoHostKey)) {

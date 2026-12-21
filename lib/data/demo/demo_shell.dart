@@ -4,6 +4,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../repository.dart';
 import '../terminal_output.dart';
 import 'demo_data.dart';
+import 'demo_systems.dart';
 
 /// A tiny simulated shell so the terminal can be tried in demo mode.
 ///
@@ -16,6 +17,7 @@ final class DemoShellSession implements TerminalSession {
     required this.isNode,
     required this._guests,
     DateTime Function()? clock,
+    this.system,
     this.silentUntilEnter = false,
   }) : _clock = clock ?? DateTime.now {
     if (!silentUntilEnter) scheduleMicrotask(_greet);
@@ -37,6 +39,9 @@ final class DemoShellSession implements TerminalSession {
 
   final String hostname;
   final bool isNode;
+
+  /// Reacts to the commands of the guided release upgrade.
+  final DemoSystem? system;
   final List<Guest> Function() _guests;
   final DateTime Function() _clock;
   final _out = TerminalOutput();
@@ -71,7 +76,9 @@ final class DemoShellSession implements TerminalSession {
       // A sleeping getty answers Enter with a fresh login prompt; the demo
       // then logs in on its own.
       if (data.contains('\r') || data.contains('\n')) {
-        _emit('\r\nDebian GNU/Linux 12 $hostname tty1\r\n\r\n$hostname login: root (demo: automatic)\r\n\r\n');
+        _emit(
+          '\r\n${system?.os.displayName ?? 'Debian GNU/Linux 12'} $hostname tty1\r\n\r\n$hostname login: root (demo: automatic)\r\n\r\n',
+        );
         _greet();
       }
       return;
@@ -134,6 +141,10 @@ final class DemoShellSession implements TerminalSession {
   bool _execute(String cmd) {
     if (cmd.isEmpty) return true;
     final now = _clock();
+    if (system?.execute(cmd, now) case final output?) {
+      _emit(output.replaceAll('\n', '\r\n'));
+      return true;
+    }
     final parts = cmd.split(RegExp(r'\s+'));
     final out = StringBuffer();
     switch (parts.first) {
@@ -188,10 +199,10 @@ final class DemoShellSession implements TerminalSession {
         out.writeln('    inet ${_ipFor(hostname)}/24 brd 192.168.178.255 scope global');
       case 'cat':
         if (parts.length > 1 && parts[1] == '/etc/os-release') {
-          out.writeln('PRETTY_NAME="Debian GNU/Linux 13 (trixie)"');
-          out.writeln('NAME="Debian GNU/Linux"');
-          out.writeln('VERSION_ID="13"');
-          out.writeln('ID=debian');
+          final os = system?.os;
+          out.writeln('PRETTY_NAME="${os?.displayName ?? 'Debian GNU/Linux 13 (trixie)'}"');
+          out.writeln('VERSION_ID="${os?.version ?? '13'}"');
+          out.writeln('ID=${os?.id ?? 'debian'}');
         } else {
           out.writeln('cat: ${parts.length > 1 ? parts[1] : ''}: Permission denied (demo)');
         }

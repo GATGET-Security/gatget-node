@@ -4,10 +4,13 @@ import 'dart:math' as math;
 import '../../core/proxmox/json.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../backups/backup_overview.dart';
+import '../maintenance/target.dart';
 import '../repository.dart';
 import 'demo_data.dart';
+import 'demo_maintenance.dart';
 import 'demo_prune.dart';
 import 'demo_shell.dart';
+import 'demo_systems.dart';
 
 typedef DemoClock = DateTime Function();
 
@@ -233,6 +236,15 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
 
   @override
   bool get isDemo => true;
+
+  /// Software state of the node and guests (updates, releases).
+  late final Map<String, DemoSystem> systems = demoSystems(_clock());
+
+  DateTime get now => _clock();
+
+  /// [factor] times the usual latency, for slower operations.
+  Future<void> simulateDelay([double factor = 1]) =>
+      latency == Duration.zero ? Future.value() : Future<void>.delayed(latency * factor);
 
   Future<void> _delay() => latency == Duration.zero ? Future.value() : Future<void>.delayed(latency);
 
@@ -596,7 +608,122 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   @override
   Future<List<AptUpdate>> aptUpdates(String node) async {
     await _delay();
-    return DemoData.aptUpdates;
+    return demoAptUpdates(systems[MaintenanceTarget.nodeKey(node)]!);
+  }
+
+  @override
+  Future<String> aptRefresh(String node) async {
+    await _delay();
+    return _runTask('aptupdate', '', const [
+      'starting apt-get update',
+      'Hit:1 http://download.proxmox.com/debian/pve trixie InRelease',
+      'Hit:2 http://deb.debian.org/debian trixie InRelease',
+      'Reading package lists...',
+    ], () => systems[MaintenanceTarget.nodeKey(node)]!.lastRefresh = _clock());
+  }
+
+  @override
+  Future<String> aptChangelog(String node, String package, {String? version}) async {
+    await _delay();
+    return demoChangelog(package, version ?? '');
+  }
+
+  @override
+  Future<NodePackages> nodePackages(String node) async {
+    await _delay();
+    return const NodePackages(
+      managerVersion: '9.1.2',
+      runningKernel: DemoData.kernel,
+      kernels: [DemoData.kernel],
+      containerVersion: '6.0.18',
+    );
+  }
+
+  @override
+  Future<AptRepositories> aptRepositories(String node) async {
+    await _delay();
+    return const AptRepositories(
+      repositories: [
+        AptRepository(
+          path: '/etc/apt/sources.list.d/debian.sources',
+          enabled: true,
+          uris: ['http://deb.debian.org/debian/'],
+          suites: ['trixie', 'trixie-updates'],
+          components: ['main', 'contrib'],
+        ),
+        AptRepository(
+          path: '/etc/apt/sources.list.d/debian.sources',
+          enabled: true,
+          uris: ['http://security.debian.org/debian-security/'],
+          suites: ['trixie-security'],
+          components: ['main', 'contrib'],
+        ),
+        AptRepository(
+          path: '/etc/apt/sources.list.d/proxmox.sources',
+          enabled: true,
+          uris: ['http://download.proxmox.com/debian/pve'],
+          suites: ['trixie'],
+          components: ['pve-no-subscription'],
+        ),
+        AptRepository(
+          path: '/etc/apt/sources.list.d/pve-enterprise.sources',
+          enabled: false,
+          uris: ['https://enterprise.proxmox.com/debian/pve'],
+          suites: ['trixie'],
+          components: ['pve-enterprise'],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<bool> hasSubscription(String node) async => false;
+
+  @override
+  Future<List<NodeCertificate>> nodeCertificates(String node) async {
+    await _delay();
+    final now = _clock();
+    return [
+      NodeCertificate(
+        fileName: 'pve-root-ca.pem',
+        fingerprint: 'c' * 64,
+        subject: '/CN=Proxmox Virtual Environment',
+        notAfter: now.add(const Duration(days: 3100)),
+      ),
+      NodeCertificate(
+        fileName: 'pve-ssl.pem',
+        fingerprint: 'd' * 64,
+        subject: '/CN=pve.example',
+        notAfter: now.add(const Duration(days: 511)),
+      ),
+      // An own certificate nobody renews: the app points it out.
+      NodeCertificate(
+        fileName: 'pveproxy-ssl.pem',
+        fingerprint: 'e' * 64,
+        subject: '/CN=pve.example',
+        issuer: '/CN=Example CA',
+        notAfter: now.add(const Duration(days: 19)),
+      ),
+    ];
+  }
+
+  @override
+  bool get canUseUpgradeConsole => true;
+
+  @override
+  Future<int> agentExec(GuestRef ref, List<String> command, {String? input}) =>
+      throw UnsupportedError('the demo simulates maintenance without the agent');
+
+  @override
+  Future<AgentExecStatus> agentExecStatus(GuestRef ref, int pid) =>
+      throw UnsupportedError('the demo simulates maintenance without the agent');
+
+  @override
+  Future<AgentOsInfo> agentOsInfo(GuestRef ref) async {
+    await _delay();
+    final os = systems['guest/${ref.vmid}']?.os;
+    if (os == null) throw _error('QEMU guest agent is not running');
+    return AgentOsInfo(id: os.id, name: os.displayName, versionId: os.version);
   }
 
   @override
@@ -627,6 +754,9 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       Timer(downtime, () {
         final up = _clock();
         _nodeBootedAt = up;
+        for (final s in systems.values) {
+          s.restarted(up);
+        }
         for (final g in _guests.values) {
           if (!g.template && '${g.config['onboot']}' == '1') {
             g
@@ -747,6 +877,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
       switch (action) {
         case PowerAction.start:
         case PowerAction.reboot:
+          systems['guest/${g.vmid}']?.restarted(now);
           g
             ..applyPending()
             ..state = GuestState.running
@@ -1037,12 +1168,19 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   Future<TerminalSession> openTerminal(TerminalTarget target) async {
     await _delay();
     final session = switch (target) {
-      NodeShellTarget(:final node) => DemoShellSession(hostname: node, isNode: true, guests: _snapshot, clock: _clock),
+      NodeShellTarget(:final node) || NodeUpgradeTarget(:final node) => DemoShellSession(
+        hostname: node,
+        isNode: true,
+        guests: _snapshot,
+        clock: _clock,
+        system: systems[MaintenanceTarget.nodeKey(node)],
+      ),
       GuestConsoleTarget(:final guest) => DemoShellSession(
         hostname: guest.name.toLowerCase().replaceAll(' ', '-'),
         isNode: false,
         guests: _snapshot,
         clock: _clock,
+        system: systems['guest/${guest.vmid}'],
         // The demo file server shows only a cursor until Enter, like a real
         // container whose getty printed its prompt at boot.
         silentUntilEnter: guest.vmid == 100,

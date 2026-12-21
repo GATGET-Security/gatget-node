@@ -8,6 +8,7 @@ import '../core/proxmox/proxmox.dart';
 import '../features/terminal/terminal_sessions.dart';
 import 'data_providers.dart';
 import 'diagnostics.dart';
+import 'maintenance_providers.dart';
 import 'providers.dart';
 
 /// Describes the device's current network as a set of route identities;
@@ -146,7 +147,10 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
 
   void _recover({required bool online}) {
     final session = ref.read(sessionProvider);
-    if (session is SessionConnected) session.repository.resetConnections();
+    if (session is SessionConnected) {
+      session.repository.resetConnections();
+      ref.read(maintenanceBackendProvider).resetConnections();
+    }
     ref.read(terminalSessionsProvider.notifier).onNetworkChanged(online: online);
     if (!online) return;
     switch (session) {

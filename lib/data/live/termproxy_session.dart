@@ -43,8 +43,9 @@ final class TermProxySession implements TerminalSession {
     required HttpClient httpClient,
     required String node,
     GuestRef? guest,
+    bool upgrade = false,
   }) async {
-    final ticket = await client.termProxy(node, guest: guest);
+    final ticket = await client.termProxy(node, guest: guest, upgrade: upgrade);
     final uri = client.termProxySocketUri(node, ticket, guest: guest);
     // Ownership moves to the session, which closes it in close().
     // ignore: close_sinks

@@ -36,6 +36,19 @@ enum StartOutcome {
         };
 }
 
+/// Outcome plus the job that already runs, for [StartOutcome.active].
+final class StartResult {
+  const StartResult(this.outcome, {this.activeJobId});
+
+  factory StartResult.fromOutput(ScriptOutput o) {
+    final active = o['active'];
+    return StartResult(StartOutcome.fromOutput(o), activeJobId: active != null && isJobId(active) ? active : null);
+  }
+
+  final StartOutcome outcome;
+  final String? activeJobId;
+}
+
 enum JobPhase { starting, verifying, downloading, installing, checking }
 
 /// How an update ended – or why that is not known.
