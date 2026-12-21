@@ -105,6 +105,69 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addressesStopped => 'Starte die Instanz, um ihre Adressen zu sehen';
 
   @override
+  String alertBackupFailed(String name) {
+    return 'Backup von $name fehlgeschlagen';
+  }
+
+  @override
+  String alertBackupJobFailed(String node) {
+    return 'Backup-Job auf $node fehlgeschlagen';
+  }
+
+  @override
+  String alertBackupOverdue(String name) {
+    return 'Backup von $name ist überfällig';
+  }
+
+  @override
+  String get alertConnection => 'Server nicht erreichbar';
+
+  @override
+  String alertDiskFailed(String disk) {
+    return '$disk: SMART-Prüfung fehlgeschlagen';
+  }
+
+  @override
+  String alertDiskTemperature(String disk) {
+    return '$disk ist sehr warm';
+  }
+
+  @override
+  String alertDiskWear(String disk, int used) {
+    return '$disk: $used % der Lebensdauer verbraucht';
+  }
+
+  @override
+  String alertNodeOffline(String node) {
+    return 'Node $node ist offline';
+  }
+
+  @override
+  String get alertNodeOfflineHint => 'Seine Instanzen sind über diesen Cluster nicht erreichbar';
+
+  @override
+  String alertStorageFull(String storage, String percent) {
+    return '$storage ist zu $percent belegt';
+  }
+
+  @override
+  String alertZfs(String pool, String health) {
+    return 'ZFS-Pool $pool ist $health';
+  }
+
+  @override
+  String alertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Hinweise', one: '1 Hinweis');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsCritical(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Warnungen', one: '1 Warnung');
+    return '$_temp0';
+  }
+
+  @override
   String allocated(String size) {
     return '$size zugewiesen';
   }
@@ -433,6 +496,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get created => 'Erstellt';
 
   @override
+  String dataAsOf(String time) {
+    return 'Daten von $time';
+  }
+
+  @override
   String dateAt(String date, String time) {
     return '$date, $time';
   }
@@ -649,6 +717,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorUnknownTitle => 'Etwas ist schiefgelaufen';
 
   @override
+  String get favoriteMissing => 'Auf diesem Server nicht gefunden';
+
+  @override
   String get favorites => 'Favoriten';
 
   @override
@@ -817,6 +888,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageTitle => 'Sprache';
 
   @override
+  String lastBackupAt(String time) {
+    return 'Letztes Backup: $time';
+  }
+
+  @override
   String get legalese => '© GATGET-Mitwirkende · Apache License 2.0';
 
   @override
@@ -917,6 +993,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get more => 'Mehr';
 
   @override
+  String get moveUp => 'Nach oben';
+
+  @override
   String get name => 'Name';
 
   @override
@@ -950,6 +1029,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get networkDevices => 'Netzwerkgeräte';
 
   @override
+  String networkSemantics(String down, String up) {
+    return 'Netzwerk: Empfang $down, Senden $up';
+  }
+
+  @override
   String get newContainer => 'Neuer Container';
 
   @override
@@ -974,6 +1058,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get no => 'Nein';
+
+  @override
+  String get noAlerts => 'Keine Probleme erkannt';
 
   @override
   String get noBackups => 'Noch keine Backups dieser Instanz';
@@ -1386,10 +1473,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsServers => 'Server';
 
   @override
+  String get sharedStorage => 'Gemeinsamer Speicher';
+
+  @override
   String get showAll => 'Alle anzeigen';
 
   @override
   String get showInstances => 'Instanzen anzeigen';
+
+  @override
+  String get showLess => 'Weniger anzeigen';
 
   @override
   String get showPassword => 'Anzeigen';
@@ -1429,6 +1522,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sortCpu => 'CPU-Auslastung';
+
+  @override
+  String get sortFavorites => 'Favoriten sortieren';
+
+  @override
+  String get sortFavoritesHint => 'Ziehe am Griff oder nutze den Pfeil, um einen Eintrag zu verschieben.';
 
   @override
   String get sortId => 'ID';

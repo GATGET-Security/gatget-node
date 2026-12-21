@@ -54,6 +54,8 @@ void main() {
   for (final dark in [true, false]) {
     final mode = dark ? 'dark' : 'light';
     testWidgets('screens $mode', (tester) async {
+      // flutter_test draws shadows as solid outlines by default.
+      debugDisableShadows = false;
       final container = await pumpApp(tester, prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'});
       Future<void> shot(String name) async {
         await settle(tester);
@@ -66,6 +68,16 @@ void main() {
 
       await tester.tap(find.text('Instanzen').last);
       await shot('03_instances');
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await shot('03b_create');
+      await tester.tap(find.text('Neuer Container'));
+      await settle(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Hostname'), 'wiki');
+      await shot('03c_wizard');
+      // System back leaves the wizard from its first step.
+      await tester.binding.handlePopRoute();
+      await settle(tester);
 
       await tester.tap(find.text('Fileserver'));
       await shot('04_detail');
@@ -86,6 +98,7 @@ void main() {
       await shot('07_settings');
 
       await unmountApp(tester);
+      debugDisableShadows = true;
     });
   }
 }

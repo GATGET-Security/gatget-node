@@ -43,17 +43,24 @@ List<RrdPoint> mergeRrd(List<List<RrdPoint>> series) {
         var cpu = 0.0;
         var memUsed = 0.0;
         var memTotal = 0.0;
+        double? netIn;
+        double? netOut;
         for (final s in valid) {
           final p = s[s.length - len + i];
           cpu += p.cpu ?? 0;
           memUsed += p.memUsed ?? 0;
           memTotal += p.memTotal ?? 0;
+          // Unknown stays unknown: a missing sample must not read as 0 B/s.
+          if (p.netIn != null) netIn = (netIn ?? 0) + p.netIn!;
+          if (p.netOut != null) netOut = (netOut ?? 0) + p.netOut!;
         }
         return RrdPoint(
           time: valid.first[valid.first.length - len + i].time,
           cpu: cpu / valid.length,
           memUsed: memUsed,
           memTotal: memTotal,
+          netIn: netIn,
+          netOut: netOut,
         );
       }(),
   ];

@@ -263,6 +263,84 @@ abstract class AppLocalizations {
   /// **'Start the instance to see its addresses'**
   String get addressesStopped;
 
+  /// No description provided for @alertBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup of {name} failed'**
+  String alertBackupFailed(String name);
+
+  /// No description provided for @alertBackupJobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup job on {node} failed'**
+  String alertBackupJobFailed(String node);
+
+  /// No description provided for @alertBackupOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup of {name} is overdue'**
+  String alertBackupOverdue(String name);
+
+  /// No description provided for @alertConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Server not reachable'**
+  String get alertConnection;
+
+  /// No description provided for @alertDiskFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{disk}: SMART check failed'**
+  String alertDiskFailed(String disk);
+
+  /// No description provided for @alertDiskTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'{disk} is running hot'**
+  String alertDiskTemperature(String disk);
+
+  /// No description provided for @alertDiskWear.
+  ///
+  /// In en, this message translates to:
+  /// **'{disk}: {used} % of rated life used'**
+  String alertDiskWear(String disk, int used);
+
+  /// No description provided for @alertNodeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Node {node} is offline'**
+  String alertNodeOffline(String node);
+
+  /// No description provided for @alertNodeOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its instances are not reachable through this cluster'**
+  String get alertNodeOfflineHint;
+
+  /// No description provided for @alertStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage} is {percent} full'**
+  String alertStorageFull(String storage, String percent);
+
+  /// No description provided for @alertZfs.
+  ///
+  /// In en, this message translates to:
+  /// **'ZFS pool {pool} is {health}'**
+  String alertZfs(String pool, String health);
+
+  /// No description provided for @alertsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 notice} other{{count} notices}}'**
+  String alertsCount(int count);
+
+  /// No description provided for @alertsCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 alert} other{{count} alerts}}'**
+  String alertsCritical(int count);
+
   /// No description provided for @allocated.
   ///
   /// In en, this message translates to:
@@ -827,6 +905,12 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get created;
 
+  /// No description provided for @dataAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'data from {time}'**
+  String dataAsOf(String time);
+
   /// No description provided for @dateAt.
   ///
   /// In en, this message translates to:
@@ -1193,6 +1277,12 @@ abstract class AppLocalizations {
   /// **'Something went wrong'**
   String get errorUnknownTitle;
 
+  /// No description provided for @favoriteMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on this server'**
+  String get favoriteMissing;
+
   /// No description provided for @favorites.
   ///
   /// In en, this message translates to:
@@ -1493,6 +1583,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageTitle;
 
+  /// No description provided for @lastBackupAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {time}'**
+  String lastBackupAt(String time);
+
   /// No description provided for @legalese.
   ///
   /// In en, this message translates to:
@@ -1667,6 +1763,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get more;
 
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
   /// No description provided for @name.
   ///
   /// In en, this message translates to:
@@ -1733,6 +1835,12 @@ abstract class AppLocalizations {
   /// **'Network devices'**
   String get networkDevices;
 
+  /// No description provided for @networkSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Network: download {down}, upload {up}'**
+  String networkSemantics(String down, String up);
+
   /// No description provided for @newContainer.
   ///
   /// In en, this message translates to:
@@ -1780,6 +1888,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
+
+  /// No description provided for @noAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems detected'**
+  String get noAlerts;
 
   /// No description provided for @noBackups.
   ///
@@ -2513,6 +2627,12 @@ abstract class AppLocalizations {
   /// **'Servers'**
   String get settingsServers;
 
+  /// No description provided for @sharedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared storage'**
+  String get sharedStorage;
+
   /// No description provided for @showAll.
   ///
   /// In en, this message translates to:
@@ -2524,6 +2644,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show instances'**
   String get showInstances;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
 
   /// No description provided for @showPassword.
   ///
@@ -2590,6 +2716,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CPU usage'**
   String get sortCpu;
+
+  /// No description provided for @sortFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort favorites'**
+  String get sortFavorites;
+
+  /// No description provided for @sortFavoritesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handle or use the arrow to move an entry.'**
+  String get sortFavoritesHint;
 
   /// No description provided for @sortId.
   ///

@@ -53,6 +53,105 @@
   "addressesNoAgent": "No addresses reported. Install and enable the QEMU guest agent to see VM addresses.",
   "addressesNone": "No IP addresses reported",
   "addressesStopped": "Start the instance to see its addresses",
+  "alertBackupFailed": "Backup of {name} failed",
+  "@alertBackupFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBackupJobFailed": "Backup job on {node} failed",
+  "@alertBackupJobFailed": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBackupOverdue": "Backup of {name} is overdue",
+  "@alertBackupOverdue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertConnection": "Server not reachable",
+  "alertDiskFailed": "{disk}: SMART check failed",
+  "@alertDiskFailed": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDiskTemperature": "{disk} is running hot",
+  "@alertDiskTemperature": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDiskWear": "{disk}: {used} % of rated life used",
+  "@alertDiskWear": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      },
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "alertNodeOffline": "Node {node} is offline",
+  "@alertNodeOffline": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "alertNodeOfflineHint": "Its instances are not reachable through this cluster",
+  "alertStorageFull": "{storage} is {percent} full",
+  "@alertStorageFull": {
+    "placeholders": {
+      "storage": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "alertZfs": "ZFS pool {pool} is {health}",
+  "@alertZfs": {
+    "placeholders": {
+      "pool": {
+        "type": "String"
+      },
+      "health": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsCount": "{count, plural, =1{1 notice} other{{count} notices}}",
+  "@alertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsCritical": "{count, plural, =1{1 alert} other{{count} alerts}}",
+  "@alertsCritical": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allocated": "{size} allocated",
   "@allocated": {
     "placeholders": {
@@ -291,6 +390,14 @@
     }
   },
   "created": "Created",
+  "dataAsOf": "data from {time}",
+  "@dataAsOf": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dateAt": "{date}, {time}",
   "@dateAt": {
     "placeholders": {
@@ -431,6 +538,7 @@
   "errorProtocolTitle": "Unexpected response",
   "errorTimeoutTitle": "Connection timed out",
   "errorUnknownTitle": "Something went wrong",
+  "favoriteMissing": "Not found on this server",
   "favorites": "Favorites",
   "favoritesEmpty": "Mark instances with the star to see them here.",
   "fileName": "File name",
@@ -547,6 +655,14 @@
   "keepSecretHint": "Leave empty to keep the saved value",
   "languageSystem": "System language",
   "languageTitle": "Language",
+  "lastBackupAt": "Last backup: {time}",
+  "@lastBackupAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "legalese": "© GATGET contributors · Apache License 2.0",
   "licenses": "Open-source licenses",
   "linkedClone": "Linked",
@@ -611,6 +727,7 @@
   },
   "mode": "Mode",
   "more": "More",
+  "moveUp": "Move up",
   "name": "Name",
   "navInstances": "Instances",
   "navOverview": "Overview",
@@ -622,6 +739,17 @@
   "netChangeRunningHint": "The guest is running. Changing the network can interrupt your connection to it.",
   "network": "Network",
   "networkDevices": "Network devices",
+  "networkSemantics": "Network: download {down}, upload {up}",
+  "@networkSemantics": {
+    "placeholders": {
+      "down": {
+        "type": "String"
+      },
+      "up": {
+        "type": "String"
+      }
+    }
+  },
   "newContainer": "New container",
   "newContainerHint": "Lightweight Linux container (LXC)",
   "newSize": "New size: {size}",
@@ -637,6 +765,7 @@
   "newVmid": "New ID (VMID)",
   "next": "Next",
   "no": "No",
+  "noAlerts": "No problems detected",
   "noBackups": "No backups of this instance yet",
   "noBackupsYet": "No backups found",
   "noBridges": "No network bridge found on this node.",
@@ -887,8 +1016,10 @@
   "settingsData": "Data",
   "settingsSecurity": "Security",
   "settingsServers": "Servers",
+  "sharedStorage": "Shared storage",
   "showAll": "Show all",
   "showInstances": "Show instances",
+  "showLess": "Show less",
   "showPassword": "Show",
   "size": "Size",
   "snapshotBase": "current base",
@@ -924,6 +1055,8 @@
   "socketsHint": "Usually 1",
   "sortBy": "Sort",
   "sortCpu": "CPU usage",
+  "sortFavorites": "Sort favorites",
+  "sortFavoritesHint": "Drag the handle or use the arrow to move an entry.",
   "sortId": "ID",
   "sortMemory": "Memory usage",
   "sortName": "Name",

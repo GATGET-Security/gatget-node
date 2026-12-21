@@ -104,6 +104,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressesStopped => 'Start the instance to see its addresses';
 
   @override
+  String alertBackupFailed(String name) {
+    return 'Backup of $name failed';
+  }
+
+  @override
+  String alertBackupJobFailed(String node) {
+    return 'Backup job on $node failed';
+  }
+
+  @override
+  String alertBackupOverdue(String name) {
+    return 'Backup of $name is overdue';
+  }
+
+  @override
+  String get alertConnection => 'Server not reachable';
+
+  @override
+  String alertDiskFailed(String disk) {
+    return '$disk: SMART check failed';
+  }
+
+  @override
+  String alertDiskTemperature(String disk) {
+    return '$disk is running hot';
+  }
+
+  @override
+  String alertDiskWear(String disk, int used) {
+    return '$disk: $used % of rated life used';
+  }
+
+  @override
+  String alertNodeOffline(String node) {
+    return 'Node $node is offline';
+  }
+
+  @override
+  String get alertNodeOfflineHint => 'Its instances are not reachable through this cluster';
+
+  @override
+  String alertStorageFull(String storage, String percent) {
+    return '$storage is $percent full';
+  }
+
+  @override
+  String alertZfs(String pool, String health) {
+    return 'ZFS pool $pool is $health';
+  }
+
+  @override
+  String alertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count notices', one: '1 notice');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsCritical(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count alerts', one: '1 alert');
+    return '$_temp0';
+  }
+
+  @override
   String allocated(String size) {
     return '$size allocated';
   }
@@ -430,6 +493,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get created => 'Created';
 
   @override
+  String dataAsOf(String time) {
+    return 'data from $time';
+  }
+
+  @override
   String dateAt(String date, String time) {
     return '$date, $time';
   }
@@ -644,6 +712,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknownTitle => 'Something went wrong';
 
   @override
+  String get favoriteMissing => 'Not found on this server';
+
+  @override
   String get favorites => 'Favorites';
 
   @override
@@ -812,6 +883,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTitle => 'Language';
 
   @override
+  String lastBackupAt(String time) {
+    return 'Last backup: $time';
+  }
+
+  @override
   String get legalese => '© GATGET contributors · Apache License 2.0';
 
   @override
@@ -911,6 +987,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get more => 'More';
 
   @override
+  String get moveUp => 'Move up';
+
+  @override
   String get name => 'Name';
 
   @override
@@ -944,6 +1023,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkDevices => 'Network devices';
 
   @override
+  String networkSemantics(String down, String up) {
+    return 'Network: download $down, upload $up';
+  }
+
+  @override
   String get newContainer => 'New container';
 
   @override
@@ -968,6 +1052,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no => 'No';
+
+  @override
+  String get noAlerts => 'No problems detected';
 
   @override
   String get noBackups => 'No backups of this instance yet';
@@ -1377,10 +1464,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsServers => 'Servers';
 
   @override
+  String get sharedStorage => 'Shared storage';
+
+  @override
   String get showAll => 'Show all';
 
   @override
   String get showInstances => 'Show instances';
+
+  @override
+  String get showLess => 'Show less';
 
   @override
   String get showPassword => 'Show';
@@ -1420,6 +1513,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortCpu => 'CPU usage';
+
+  @override
+  String get sortFavorites => 'Sort favorites';
+
+  @override
+  String get sortFavoritesHint => 'Drag the handle or use the arrow to move an entry.';
 
   @override
   String get sortId => 'ID';

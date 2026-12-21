@@ -19,6 +19,9 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../servers/server_switcher.dart';
+import 'alerts_section.dart';
+import 'favorites_order.dart';
+import 'network_row.dart';
 import '../session/session_gate.dart';
 
 class DashboardPage extends ConsumerWidget {
@@ -104,6 +107,7 @@ class _DashboardContent extends ConsumerWidget {
           },
           children: [
             ?banner,
+            const AlertsSection(),
             _LoadCard(overview: o),
             _InstanceCounters(overview: o),
             if (o.isCluster) _NodesSection(overview: o),
@@ -162,6 +166,7 @@ class _LoadCard extends ConsumerWidget {
             fraction: overview.storageFraction,
             history: const [],
           ),
+          if (NetworkRow.hasData(rrd)) NetworkRow(rrd: rrd),
           const SizedBox(height: 6),
           Text(
             [
@@ -263,11 +268,20 @@ class _FavoritesSection extends ConsumerWidget {
     final l = context.l10n;
     final favorites = ref.watch(favoritesProvider);
     final pending = ref.watch(pendingActionsProvider);
-    final guests = overview.guests.where((g) => favorites.contains(g.vmid)).toList();
+    final guests = [for (final id in favorites) ?overview.guestById(id)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(l.favorites),
+        SectionHeading(
+          l.favorites,
+          trailing: guests.length > 1
+              ? IconButton(
+                  tooltip: l.sortFavorites,
+                  icon: const Icon(LucideIcons.arrowUpDown, size: 20),
+                  onPressed: () => unawaited(showFavoritesOrderSheet(context)),
+                )
+              : null,
+        ),
         if (guests.isEmpty)
           Card(
             child: EmptyHint(
