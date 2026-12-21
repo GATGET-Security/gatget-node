@@ -141,33 +141,65 @@ final storageOverviewProvider = FutureProvider.autoDispose.family<StorageOvervie
 // Favorites (per server, by vmid – stable across migrations)
 // -----------------------------------------------------------------------------
 
-final favoritesProvider = NotifierProvider<FavoritesController, Set<int>>(FavoritesController.new);
+/// Favorite vmids in the order the user arranged them.
+final favoritesProvider = NotifierProvider<FavoritesController, List<int>>(FavoritesController.new);
 
-class FavoritesController extends Notifier<Set<int>> {
-  static const demoDefaults = {100, 101, 103, 106};
+class FavoritesController extends Notifier<List<int>> {
+  static const demoDefaults = [100, 101, 103, 106];
   String? _serverId;
 
   @override
-  Set<int> build() {
+  List<int> build() {
     final server = ref.watch(activeServerProvider);
     _serverId = server?.id;
-    if (server == null) return const {};
+    if (server == null) return const [];
     final raw = ref.read(keyValueStoreProvider).getString('favorites.${server.id}');
-    if (raw == null) return server.isDemo ? demoDefaults : const {};
+    if (raw == null) return server.isDemo ? demoDefaults : const [];
     try {
-      return {for (final v in jsonDecode(raw) as List<dynamic>) v as int};
+      final seen = <int>{};
+      // v0.1 stored a sorted set; the order is kept as the initial order.
+      return [
+        for (final v in jsonDecode(raw) as List<dynamic>)
+          if (v is int && seen.add(v)) v,
+      ];
     } on Object {
-      return const {};
+      return const [];
     }
   }
 
-  Future<void> toggle(int vmid) async {
+  Future<void> toggle(int vmid) {
+    final next = [...state];
+    if (!next.remove(vmid)) next.add(vmid);
+    return _save(next);
+  }
+
+  Future<void> remove(int vmid) async {
+    if (state.contains(vmid)) await _save([...state]..remove(vmid));
+  }
+
+  /// Moves an entry like [ReorderableListView.onReorderItem] (new index
+  /// already adjusted for the removed item).
+  Future<void> move(int from, int to) async {
+    if (from < 0 || from >= state.length) return;
+    final next = [...state];
+    final item = next.removeAt(from);
+    next.insert(to.clamp(0, next.length), item);
+    await _save(next);
+  }
+
+  /// Replaces the order with [ordered] (unknown ids are ignored).
+  Future<void> reorder(List<int> ordered) => _save([
+    for (final v in ordered)
+      if (state.contains(v)) v,
+    for (final v in state)
+      if (!ordered.contains(v)) v,
+  ]);
+
+  Future<void> _save(List<int> next) async {
     final id = _serverId;
     if (id == null) return;
-    final next = {...state};
-    if (!next.remove(vmid)) next.add(vmid);
-    state = next;
-    await ref.read(keyValueStoreProvider).setString('favorites.$id', jsonEncode(next.toList()..sort()));
+    state = List.unmodifiable(next);
+    await ref.read(keyValueStoreProvider).setString('favorites.$id', jsonEncode(next));
   }
 }
 

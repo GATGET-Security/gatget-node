@@ -64,6 +64,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addFavorite => 'Zu Favoriten hinzufügen';
 
   @override
+  String get addGib => 'Hinzufügen';
+
+  @override
+  String get addInterface => 'Schnittstelle hinzufügen';
+
+  @override
   String get addServer => 'Server hinzufügen';
 
   @override
@@ -167,6 +173,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backups => 'Backups';
+
+  @override
+  String balloonAboveMemory(int balloon) {
+    return 'Der Mindest-Arbeitsspeicher (Ballooning, $balloon MiB) ist größer als der neue Wert. Senke ihn zuerst in der Weboberfläche.';
+  }
 
   @override
   String get bootCdFirst => 'Zuerst CD/ISO';
@@ -284,7 +295,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearFilters => 'Filter zurücksetzen';
 
   @override
+  String get clone => 'Klonen';
+
+  @override
+  String cloneDone(String name, int vmid) {
+    return '$name ($vmid) erstellt';
+  }
+
+  @override
+  String get cloneHint => 'Vollständige Kopie erstellen';
+
+  @override
+  String get cloneMode => 'Klon-Art';
+
+  @override
+  String cloneOf(String name) {
+    return '$name klonen';
+  }
+
+  @override
+  String get cloneRunningHint =>
+      'Die Instanz läuft. Container lassen sich im laufenden Betrieb nur klonen, wenn ihr Speicher Snapshots unterstützt.';
+
+  @override
+  String get cloneTemplateHint => 'Instanz aus dieser Vorlage erstellen';
+
+  @override
+  String cloneTitle(String name, int vmid) {
+    return '$name nach $vmid klonen';
+  }
+
+  @override
   String get close => 'Schließen';
+
+  @override
+  String get configSaved => 'Konfiguration gespeichert';
+
+  @override
+  String get configSavedRunning => 'Gespeichert. Manche Änderungen gelten evtl. erst nach einem Neustart.';
+
+  @override
+  String get configuration => 'Konfiguration';
+
+  @override
+  String get configurationHint => 'CPU, Arbeitsspeicher, Festplatten, Netzwerk';
 
   @override
   String get confirm => 'Bestätigen';
@@ -347,6 +401,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cpu => 'CPU';
 
   @override
+  String get cpuAndMemory => 'CPU & Arbeitsspeicher';
+
+  @override
   String get cpuLastHour => 'CPU · letzte Stunde';
 
   @override
@@ -373,6 +430,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get created => 'Erstellt';
+
+  @override
   String dateAt(String date, String time) {
     return '$date, $time';
   }
@@ -384,6 +444,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get delete => 'Löschen';
 
   @override
+  String get deleteGuest => 'Löschen';
+
+  @override
+  String get deleteGuestBackupsKept => 'Vorhandene Backups bleiben erhalten.';
+
+  @override
+  String get deleteGuestBody => 'Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteGuestDisks => 'Alle Festplatten dieser Instanz werden gelöscht, auch nicht referenzierte.';
+
+  @override
+  String get deleteGuestHint => 'Entfernt die Instanz und ihre Festplatten';
+
+  @override
+  String get deleteGuestJobs => 'Sie wird aus Backup-Jobs, Replikation und HA entfernt.';
+
+  @override
+  String deleteGuestTitle(String name) {
+    return '$name löschen?';
+  }
+
+  @override
+  String get deleteNeedsStop => 'Nur gestoppte Instanzen können gelöscht werden. Fahre sie zuerst herunter.';
+
+  @override
+  String get deleteNeedsStopShort => 'Stoppe die Instanz zuerst';
+
+  @override
+  String get deletePermanently => 'Endgültig löschen';
+
+  @override
   String get deleteServerBody =>
       'Die Verbindung und ihre gespeicherten Zugangsdaten werden von diesem Gerät entfernt. Auf dem Server ändert sich nichts.';
 
@@ -393,10 +485,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get deleteSnapshot => 'Snapshot löschen';
+
+  @override
+  String get deleteSnapshotBody => 'Du kannst danach nicht mehr zu diesem Zustand zurückkehren.';
+
+  @override
+  String get deleteSnapshotHint => 'Der aktuelle Zustand bleibt unverändert';
+
+  @override
+  String deleteSnapshotTitle(String snapshot) {
+    return 'Snapshot $snapshot löschen?';
+  }
+
+  @override
   String get demoBadge => 'Demo';
 
   @override
   String get demoServerSubtitle => 'Demo · simuliertes Homelab';
+
+  @override
+  String get descriptionOptional => 'Beschreibung (optional)';
 
   @override
   String get disabled => 'Deaktiviert';
@@ -405,13 +514,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String diskResized(String disk) {
+    return '$disk vergrößert';
+  }
+
+  @override
   String get diskSize => 'Festplattengröße (GiB)';
 
   @override
   String get diskUnknown => 'Unbekannt';
 
   @override
-  String get disks => 'Laufwerke';
+  String get disks => 'Festplatten';
 
   @override
   String get download => 'Herunterladen';
@@ -468,6 +582,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get edit => 'Bearbeiten';
+
+  @override
+  String get editConfiguration => 'Konfiguration bearbeiten';
 
   @override
   String get editServer => 'Server bearbeiten';
@@ -586,16 +703,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fromUrlTab => 'Von URL';
 
   @override
+  String get fullClone => 'Vollständig';
+
+  @override
+  String get fullCloneHint => 'Unabhängige Kopie aller Festplatten; braucht den vollen Speicherplatz.';
+
+  @override
   String get gatewayOptional => 'Gateway (optional)';
 
   @override
   String get general => 'Allgemein';
 
   @override
+  String growDisk(String disk) {
+    return '$disk vergrößern';
+  }
+
+  @override
+  String get growDiskAction => 'Festplatte vergrößern';
+
+  @override
   String get guestAgent => 'QEMU Guest Agent';
 
   @override
   String get guestAgentHint => 'Aktivieren, wenn du den qemu-guest-agent in der VM installierst';
+
+  @override
+  String guestDeleted(String name) {
+    return '$name gelöscht';
+  }
 
   @override
   String get hardware => 'Hardware';
@@ -628,6 +764,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inactive => 'Inaktiv';
 
   @override
+  String get includeRam => 'RAM einschließen';
+
+  @override
+  String get includeRamHint => 'Sichert den laufenden Zustand; dauert länger und braucht Platz für den RAM';
+
+  @override
   String get increase => 'Erhöhen';
 
   @override
@@ -637,6 +779,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get instances => 'Instanzen';
+
+  @override
+  String interfaceRemoved(String key) {
+    return '$key entfernt';
+  }
+
+  @override
+  String interfaceSaved(String key) {
+    return '$key gespeichert';
+  }
 
   @override
   String get ipAddressCidr => 'Adresse/Präfix';
@@ -669,6 +821,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get licenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get linkedClone => 'Verknüpft';
+
+  @override
+  String get linkedCloneHint =>
+      'Teilt die Festplatten der Vorlage; schnell und klein, aber die Vorlage muss erhalten bleiben.';
+
+  @override
+  String get linkedCloneOnlyTemplates => 'Verknüpfte Klone sind nur von Vorlagen möglich.';
 
   @override
   String get load => 'Auslastung';
@@ -722,6 +884,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get lxcNetLiveHint => 'Netzwerkänderungen laufender Container gelten sofort.';
+
+  @override
+  String get lxcSnapshotHint =>
+      'Container-Snapshots brauchen einen Speicher mit Snapshot-Unterstützung (z. B. ZFS, LVM-Thin, Ceph). Snapshots ersetzen keine Backups.';
+
+  @override
   String get machine => 'Maschinentyp';
 
   @override
@@ -772,6 +941,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nestingHint => 'Nötig für aktuelle systemd-Distributionen und für Docker im Container';
 
   @override
+  String get netChangeRunningHint => 'Der Gast läuft. Eine Netzwerkänderung kann deine Verbindung zu ihm unterbrechen.';
+
+  @override
   String get network => 'Netzwerk';
 
   @override
@@ -784,10 +956,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newContainerHint => 'Leichtgewichtiger Linux-Container (LXC)';
 
   @override
+  String newSize(String size) {
+    return 'Neue Größe: $size';
+  }
+
+  @override
   String get newVm => 'Neue virtuelle Maschine';
 
   @override
   String get newVmHint => 'Vollständige VM (QEMU/KVM) aus einem ISO-Image';
+
+  @override
+  String get newVmid => 'Neue ID (VMID)';
 
   @override
   String get next => 'Weiter';
@@ -803,6 +983,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noBridges => 'Keine Netzwerk-Bridge auf diesem Node gefunden.';
+
+  @override
+  String get noDisks => 'Keine vergrößerbaren Festplatten';
 
   @override
   String get noInstances => 'Noch keine Instanzen auf diesem Server';
@@ -830,6 +1013,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noServerHint => 'Füge deinen Proxmox-VE-Server hinzu oder probiere die Demo aus.';
+
+  @override
+  String get noSnapshots => 'Noch keine Snapshots.';
 
   @override
   String noStorageFor(String content) {
@@ -903,10 +1089,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pendingBackup => 'Sichert …';
 
   @override
+  String get pendingClone => 'Wird geklont…';
+
+  @override
+  String get pendingDelete => 'Wird gelöscht…';
+
+  @override
   String get pendingGeneric => 'Wird ausgeführt …';
 
   @override
   String get pendingReboot => 'Startet neu …';
+
+  @override
+  String pendingRestart(String keys) {
+    return 'Wird erst nach einem Neustart wirksam: $keys';
+  }
+
+  @override
+  String get pendingRestore => 'Wird wiederhergestellt…';
 
   @override
   String get pendingResume => 'Wird fortgesetzt …';
@@ -988,16 +1188,104 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wird verschlüsselt auf diesem Gerät gespeichert. Tipp: API-Tokens sind die sicherere Wahl.';
 
   @override
+  String get remove => 'Entfernen';
+
+  @override
   String get removeFavorite => 'Aus Favoriten entfernen';
+
+  @override
+  String get removeInterfaceBody =>
+      'Der Gast verliert diese Netzwerkverbindung sofort oder nach dem nächsten Neustart.';
+
+  @override
+  String removeInterfaceTitle(String key) {
+    return '$key entfernen?';
+  }
 
   @override
   String get repeatPassword => 'Passwort wiederholen';
 
   @override
+  String resizeDiskTitle(String disk, String name) {
+    return '$disk von $name vergrößern';
+  }
+
+  @override
+  String get resizeLxcHint =>
+      'Festplatten können nur wachsen, nie schrumpfen. Proxmox vergrößert das Dateisystem des Containers automatisch.';
+
+  @override
+  String get resizeVmHint =>
+      'Festplatten können nur wachsen, nie schrumpfen. Vergrößere danach Partition und Dateisystem in der VM.';
+
+  @override
   String get resources => 'Ressourcen';
 
   @override
+  String get restoreAsNew => 'Neue Instanz';
+
+  @override
+  String get restoreBackup => 'Backup wiederherstellen';
+
+  @override
+  String restoreDone(int vmid) {
+    return 'Backup nach $vmid wiederhergestellt';
+  }
+
+  @override
+  String get restoreNeedsStop => 'Die Instanz muss gestoppt sein, bevor sie ersetzt werden kann.';
+
+  @override
+  String get restoreOverwriteAction => 'Durch Backup ersetzen';
+
+  @override
+  String restoreOverwriteBody(String date) {
+    return 'Der aktuelle Zustand wird durch das Backup vom $date ersetzt. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String restoreOverwriteTitle(String name) {
+    return '$name ersetzen?';
+  }
+
+  @override
+  String get restoreReplace => 'Ersetzen';
+
+  @override
+  String restoreReplaceHint(String code) {
+    return '$code wird mit dem Backup überschrieben. Die aktuellen Festplatten werden gelöscht.';
+  }
+
+  @override
+  String get restoreTarget => 'Wiederherstellen als';
+
+  @override
+  String restoreTitle(int vmid) {
+    return 'Backup nach $vmid wiederherstellen';
+  }
+
+  @override
   String get retry => 'Erneut versuchen';
+
+  @override
+  String get rollback => 'Zurücksetzen';
+
+  @override
+  String get rollbackBody =>
+      'Alle Änderungen seit diesem Snapshot gehen verloren. Ein laufender Gast wird dafür gestoppt.';
+
+  @override
+  String rollbackDone(String snapshot) {
+    return 'Auf $snapshot zurückgesetzt';
+  }
+
+  @override
+  String get rollbackHint => 'Zu diesem Zustand zurückkehren';
+
+  @override
+  String rollbackTitle(String name, String snapshot) {
+    return '$name auf $snapshot zurücksetzen?';
+  }
 
   @override
   String get rootDisk => 'Speicher für die Root-Disk';
@@ -1012,7 +1300,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sameStorage => 'Gleicher Speicher wie die Quelle';
+
+  @override
   String get saveAndTest => 'Testen & speichern';
+
+  @override
+  String get saveChanges => 'Änderungen speichern';
+
+  @override
+  String saveConfigTitle(String name) {
+    return 'Konfiguration von $name speichern';
+  }
+
+  @override
+  String saveInterfaceTitle(String key, String name) {
+    return '$key von $name speichern';
+  }
 
   @override
   String get seabiosHint => 'Klassisches BIOS; funktioniert mit fast jedem Betriebssystem';
@@ -1091,6 +1395,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showPassword => 'Anzeigen';
 
   @override
+  String get size => 'Größe';
+
+  @override
+  String get snapshotBase => 'aktuelle Basis';
+
+  @override
+  String snapshotCreateTitle(String snapshot, String name) {
+    return 'Snapshot $snapshot von $name';
+  }
+
+  @override
+  String snapshotCreated(String snapshot) {
+    return 'Snapshot $snapshot erstellt';
+  }
+
+  @override
+  String snapshotDeleted(String snapshot) {
+    return 'Snapshot $snapshot gelöscht';
+  }
+
+  @override
+  String get snapshots => 'Snapshots';
+
+  @override
   String get sockets => 'CPU-Sockel';
 
   @override
@@ -1134,6 +1462,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startAfterCreate => 'Nach dem Erstellen starten';
+
+  @override
+  String get startAfterRestore => 'Nach dem Wiederherstellen starten';
 
   @override
   String get startBackup => 'Backup starten';
@@ -1197,6 +1528,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storage => 'Speicher';
 
   @override
+  String get storageFromBackup => 'Speicher wie im Backup';
+
+  @override
   String get storageLocations => 'Speicherorte';
 
   @override
@@ -1207,6 +1541,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get switchServer => 'Server wechseln';
+
+  @override
+  String get takeSnapshot => 'Snapshot erstellen';
+
+  @override
+  String takeSnapshotOf(String name) {
+    return 'Snapshot von $name';
+  }
+
+  @override
+  String get tapBackupToRestore => 'Tippe auf ein Backup, um es wiederherzustellen.';
 
   @override
   String get targetStorage => 'Ziel-Speicher';
@@ -1458,10 +1803,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get typeContainer => 'Container (LXC)';
 
   @override
+  String typeToConfirm(String value) {
+    return 'Zum Bestätigen $value eingeben';
+  }
+
+  @override
   String get typeVm => 'Virtuelle Maschine (QEMU)';
 
   @override
   String get uefiHint => 'Moderne Firmware; legt eine EFI-Disk an';
+
+  @override
+  String get uniqueMac => 'Neue MAC-Adressen';
+
+  @override
+  String get uniqueMacHint => 'Vermeidet Konflikte, wenn das Original weiterläuft';
 
   @override
   String get unprivileged => 'Unprivilegiert';
@@ -1587,10 +1943,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get vmHotplugHint =>
+      'Bei laufenden VMs brauchen CPU- und RAM-Änderungen Hotplug-Unterstützung, sonst gelten sie erst nach dem nächsten Neustart.';
+
+  @override
   String get vmNameHint => 'z. B. win11-test';
 
   @override
   String get vmNetworkHint => 'Die VM konfiguriert ihre IP-Adresse selbst (DHCP oder im Gast).';
+
+  @override
+  String get vmSnapshotHint =>
+      'Snapshots brauchen qcow2-Disks oder einen Speicher mit Snapshot-Unterstützung. Snapshots ersetzen keine Backups.';
 
   @override
   String get vmid => 'ID (VMID)';
@@ -1638,6 +2002,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get windowsHint =>
       'Windows braucht VirtIO-Treiber für die Standard-Festplatte und -Netzwerkkarte. Die Proxmox-Vorgaben für Windows nutzen stattdessen emulierte Geräte.';
+
+  @override
+  String get withRam => 'mit RAM';
 
   @override
   String get yes => 'Ja';

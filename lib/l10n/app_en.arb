@@ -40,6 +40,8 @@
   "addDemoServer": "Add demo server",
   "addDemoServerHint": "Simulated homelab with sample data",
   "addFavorite": "Add to favorites",
+  "addGib": "Add",
+  "addInterface": "Add interface",
   "addServer": "Add server",
   "addServerIntro": "Connect directly to your Proxmox VE server. No cloud, no account – your data stays between this device and your server.",
   "addressHelper": "IP address or hostname, optionally with port (default 8006)",
@@ -109,6 +111,14 @@
     }
   },
   "backups": "Backups",
+  "balloonAboveMemory": "The minimum memory (ballooning, {balloon} MiB) is larger than the new memory size. Lower it in the web interface first.",
+  "@balloonAboveMemory": {
+    "placeholders": {
+      "balloon": {
+        "type": "int"
+      }
+    }
+  },
   "bootCdFirst": "CD/ISO first",
   "bootCdFirstHint": "Always boots the ISO; change it after installing",
   "bootDiskFirst": "Disk first",
@@ -165,7 +175,46 @@
   "chooseTemplate": "Choose a template",
   "clear": "Clear",
   "clearFilters": "Clear filters",
+  "clone": "Clone",
+  "cloneDone": "{name} ({vmid}) created",
+  "@cloneDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "vmid": {
+        "type": "int"
+      }
+    }
+  },
+  "cloneHint": "Create a full copy",
+  "cloneMode": "Clone type",
+  "cloneOf": "Clone {name}",
+  "@cloneOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloneRunningHint": "The instance is running. Containers can only be cloned while running if their storage supports snapshots.",
+  "cloneTemplateHint": "Create an instance from this template",
+  "cloneTitle": "Clone {name} to {vmid}",
+  "@cloneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "vmid": {
+        "type": "int"
+      }
+    }
+  },
   "close": "Close",
+  "configSaved": "Configuration saved",
+  "configSavedRunning": "Saved. Some changes may only apply after a restart.",
+  "configuration": "Configuration",
+  "configurationHint": "CPU, memory, disks, network",
   "confirm": "Confirm",
   "confirmActionTitle": "{action} {name}?",
   "@confirmActionTitle": {
@@ -213,6 +262,7 @@
     }
   },
   "cpu": "CPU",
+  "cpuAndMemory": "CPU & memory",
   "cpuLastHour": "CPU · last hour",
   "create": "Create",
   "createBackup": "Back up now",
@@ -240,6 +290,7 @@
       }
     }
   },
+  "created": "Created",
   "dateAt": "{date}, {time}",
   "@dateAt": {
     "placeholders": {
@@ -253,6 +304,23 @@
   },
   "decrease": "Decrease",
   "delete": "Delete",
+  "deleteGuest": "Delete",
+  "deleteGuestBackupsKept": "Existing backups are kept.",
+  "deleteGuestBody": "This cannot be undone.",
+  "deleteGuestDisks": "All disks of this instance are deleted, including unreferenced ones.",
+  "deleteGuestHint": "Removes the instance and its disks",
+  "deleteGuestJobs": "It is removed from backup jobs, replication and HA.",
+  "deleteGuestTitle": "Delete {name}?",
+  "@deleteGuestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteNeedsStop": "Only stopped instances can be deleted. Shut it down first.",
+  "deleteNeedsStopShort": "Stop the instance first",
+  "deletePermanently": "Delete permanently",
   "deleteServerBody": "The connection and its saved credentials are removed from this device. Nothing changes on the server.",
   "deleteServerTitle": "Remove {name}?",
   "@deleteServerTitle": {
@@ -262,10 +330,30 @@
       }
     }
   },
+  "deleteSnapshot": "Delete snapshot",
+  "deleteSnapshotBody": "You can no longer return to this state.",
+  "deleteSnapshotHint": "The current state is not affected",
+  "deleteSnapshotTitle": "Delete snapshot {snapshot}?",
+  "@deleteSnapshotTitle": {
+    "placeholders": {
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
   "demoBadge": "Demo",
   "demoServerSubtitle": "Demo · simulated homelab",
+  "descriptionOptional": "Description (optional)",
   "disabled": "Disabled",
   "disk": "Disk",
+  "diskResized": "{disk} enlarged",
+  "@diskResized": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
   "diskSize": "Disk size (GiB)",
   "diskUnknown": "Unknown",
   "disks": "Disks",
@@ -323,6 +411,7 @@
     }
   },
   "edit": "Edit",
+  "editConfiguration": "Edit configuration",
   "editServer": "Edit server",
   "enabled": "Enabled",
   "errorApiTitle": "Proxmox reported an error",
@@ -382,10 +471,29 @@
     }
   },
   "fromUrlTab": "From URL",
+  "fullClone": "Full",
+  "fullCloneHint": "Independent copy of all disks; needs the full disk space.",
   "gatewayOptional": "Gateway (optional)",
   "general": "General",
+  "growDisk": "Grow {disk}",
+  "@growDisk": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
+  "growDiskAction": "Grow disk",
   "guestAgent": "QEMU guest agent",
   "guestAgentHint": "Enable if you install qemu-guest-agent in the VM",
+  "guestDeleted": "{name} deleted",
+  "@guestDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "hardware": "Hardware",
   "healthCritical": "Critical",
   "healthGood": "Good",
@@ -396,6 +504,8 @@
   "hostname": "Hostname",
   "hostnameHint": "e.g. web-01",
   "inactive": "Inactive",
+  "includeRam": "Include RAM",
+  "includeRamHint": "Saves the running state; takes longer and needs space for the RAM",
   "increase": "Increase",
   "instanceNotFound": "Instance {vmid} not found",
   "@instanceNotFound": {
@@ -406,6 +516,22 @@
     }
   },
   "instances": "Instances",
+  "interfaceRemoved": "{key} removed",
+  "@interfaceRemoved": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "interfaceSaved": "{key} saved",
+  "@interfaceSaved": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "ipAddressCidr": "Address/prefix",
   "ipNone": "no {family}",
   "@ipNone": {
@@ -423,6 +549,9 @@
   "languageTitle": "Language",
   "legalese": "© GATGET contributors · Apache License 2.0",
   "licenses": "Open-source licenses",
+  "linkedClone": "Linked",
+  "linkedCloneHint": "Shares the template disks; fast and small, but the template must stay.",
+  "linkedCloneOnlyTemplates": "Linked clones are only possible from templates.",
   "load": "Load",
   "loadFailed": "Could not load data from the server.",
   "lockAfterTitle": "Lock after",
@@ -459,6 +588,8 @@
       }
     }
   },
+  "lxcNetLiveHint": "Network changes of running containers apply immediately.",
+  "lxcSnapshotHint": "Container snapshots need storage with snapshot support (e.g. ZFS, LVM-thin, Ceph). Snapshots do not replace backups.",
   "machine": "Machine type",
   "manageServers": "Manage servers",
   "memory": "Memory",
@@ -488,17 +619,28 @@
   "navTerminal": "Terminal",
   "nesting": "Nesting",
   "nestingHint": "Needed by current systemd distributions and for Docker inside the container",
+  "netChangeRunningHint": "The guest is running. Changing the network can interrupt your connection to it.",
   "network": "Network",
   "networkDevices": "Network devices",
   "newContainer": "New container",
   "newContainerHint": "Lightweight Linux container (LXC)",
+  "newSize": "New size: {size}",
+  "@newSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "newVm": "New virtual machine",
   "newVmHint": "Full VM (QEMU/KVM) from an ISO image",
+  "newVmid": "New ID (VMID)",
   "next": "Next",
   "no": "No",
   "noBackups": "No backups of this instance yet",
   "noBackupsYet": "No backups found",
   "noBridges": "No network bridge found on this node.",
+  "noDisks": "No resizable disks",
   "noInstances": "No instances on this server yet",
   "noMatches": "No instances match the filter",
   "noMedium": "No medium",
@@ -508,6 +650,7 @@
   "noOnlineNodes": "No node is online",
   "noServer": "No server",
   "noServerHint": "Add your Proxmox VE server or try the demo.",
+  "noSnapshots": "No snapshots yet.",
   "noStorageFor": "No active storage accepts \"{content}\" on this node.",
   "@noStorageFor": {
     "placeholders": {
@@ -538,8 +681,19 @@
   "passwordOrKeyRequired": "Set a password or at least one SSH key.",
   "passwordRequired": "Please enter the password",
   "pendingBackup": "Backing up …",
+  "pendingClone": "Cloning…",
+  "pendingDelete": "Deleting…",
   "pendingGeneric": "Working …",
   "pendingReboot": "Rebooting …",
+  "pendingRestart": "Waiting for a restart to apply: {keys}",
+  "@pendingRestart": {
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingRestore": "Restoring…",
   "pendingResume": "Resuming …",
   "pendingShutdown": "Shutting down …",
   "pendingStart": "Starting …",
@@ -565,10 +719,101 @@
   "refreshTitle": "Auto refresh",
   "rememberPassword": "Remember password",
   "rememberPasswordHint": "Stored encrypted on this device. Tip: API tokens are the safer choice.",
+  "remove": "Remove",
   "removeFavorite": "Remove from favorites",
+  "removeInterfaceBody": "The guest loses this network connection immediately or after the next restart.",
+  "removeInterfaceTitle": "Remove {key}?",
+  "@removeInterfaceTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "repeatPassword": "Repeat password",
+  "resizeDiskTitle": "Grow {disk} of {name}",
+  "@resizeDiskTitle": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resizeLxcHint": "Disks can only grow, never shrink. Proxmox enlarges the container file system automatically.",
+  "resizeVmHint": "Disks can only grow, never shrink. Afterwards, enlarge the partition and file system inside the VM.",
   "resources": "Resources",
+  "restoreAsNew": "New instance",
+  "restoreBackup": "Restore backup",
+  "restoreDone": "Backup restored to {vmid}",
+  "@restoreDone": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNeedsStop": "The instance must be stopped before it can be replaced.",
+  "restoreOverwriteAction": "Replace with backup",
+  "restoreOverwriteBody": "The current state is replaced by the backup from {date}. This cannot be undone.",
+  "@restoreOverwriteBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreOverwriteTitle": "Replace {name}?",
+  "@restoreOverwriteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreReplace": "Replace",
+  "restoreReplaceHint": "{code} is overwritten with the backup. Its current disks are deleted.",
+  "@restoreReplaceHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreTarget": "Restore as",
+  "restoreTitle": "Restore backup to {vmid}",
+  "@restoreTitle": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      }
+    }
+  },
   "retry": "Try again",
+  "rollback": "Roll back",
+  "rollbackBody": "All changes made since this snapshot are lost. A running guest is stopped for the rollback.",
+  "rollbackDone": "Rolled back to {snapshot}",
+  "@rollbackDone": {
+    "placeholders": {
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
+  "rollbackHint": "Return to this state",
+  "rollbackTitle": "Roll back {name} to {snapshot}?",
+  "@rollbackTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
   "rootDisk": "Root disk storage",
   "rootPassword": "Root password",
   "runningCount": "{count} running",
@@ -579,7 +824,28 @@
       }
     }
   },
+  "sameStorage": "Same storage as the source",
   "saveAndTest": "Test & save",
+  "saveChanges": "Save changes",
+  "saveConfigTitle": "Save configuration of {name}",
+  "@saveConfigTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveInterfaceTitle": "Save {key} of {name}",
+  "@saveInterfaceTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "seabiosHint": "Classic BIOS; works with almost every OS",
   "searchInstances": "Search name, ID or tag",
   "searchTemplates": "Search templates",
@@ -624,6 +890,36 @@
   "showAll": "Show all",
   "showInstances": "Show instances",
   "showPassword": "Show",
+  "size": "Size",
+  "snapshotBase": "current base",
+  "snapshotCreateTitle": "Snapshot {snapshot} of {name}",
+  "@snapshotCreateTitle": {
+    "placeholders": {
+      "snapshot": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshotCreated": "Snapshot {snapshot} created",
+  "@snapshotCreated": {
+    "placeholders": {
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshotDeleted": "Snapshot {snapshot} deleted",
+  "@snapshotDeleted": {
+    "placeholders": {
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshots": "Snapshots",
   "sockets": "CPU sockets",
   "socketsHint": "Usually 1",
   "sortBy": "Sort",
@@ -639,6 +935,7 @@
   "stageFinishing": "Finishing …",
   "stageLogin": "Signing in …",
   "startAfterCreate": "Start after creation",
+  "startAfterRestore": "Start after restore",
   "startBackup": "Start backup",
   "startDownload": "Start download",
   "startOnBoot": "Start at boot",
@@ -675,10 +972,21 @@
     }
   },
   "storage": "Storage",
+  "storageFromBackup": "Storage as in the backup",
   "storageLocations": "Storage locations",
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "takeSnapshot": "Take snapshot",
+  "takeSnapshotOf": "Snapshot of {name}",
+  "@takeSnapshotOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tapBackupToRestore": "Tap a backup to restore it.",
   "targetStorage": "Target storage",
   "taskAptUpdate": "Update package lists",
   "taskBackup": "Backup",
@@ -827,8 +1135,18 @@
   "tryDemo": "Try the demo",
   "type": "Type",
   "typeContainer": "Container (LXC)",
+  "typeToConfirm": "Type {value} to confirm",
+  "@typeToConfirm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "typeVm": "Virtual machine (QEMU)",
   "uefiHint": "Modern firmware; adds an EFI disk",
+  "uniqueMac": "New MAC addresses",
+  "uniqueMacHint": "Avoids conflicts if the original keeps running",
   "unprivileged": "Unprivileged",
   "unprivilegedContainer": "Unprivileged container",
   "unprivilegedHint": "Recommended: root in the container is not root on the host",
@@ -926,8 +1244,10 @@
       }
     }
   },
+  "vmHotplugHint": "For running VMs, CPU and memory changes need hotplug support; otherwise they apply after the next restart.",
   "vmNameHint": "e.g. win11-test",
   "vmNetworkHint": "The VM configures its IP address itself (DHCP or inside the guest).",
+  "vmSnapshotHint": "Snapshots need qcow2 disks or storage with snapshot support. Snapshots do not replace backups.",
   "vmid": "ID (VMID)",
   "vmidHint": "Suggested by the server; must be unique in the cluster",
   "wearout": "Wear {value}",
@@ -949,6 +1269,7 @@
   "welcomeTitle": "Welcome to GATGET Node",
   "win11NeedsUefi": "Windows 11 needs UEFI and a TPM; both are added automatically.",
   "windowsHint": "Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.",
+  "withRam": "with RAM",
   "yes": "Yes",
   "yesterdayAt": "Yesterday, {time}",
   "@yesterdayAt": {

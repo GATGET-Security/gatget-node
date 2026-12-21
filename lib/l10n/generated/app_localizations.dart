@@ -185,6 +185,18 @@ abstract class AppLocalizations {
   /// **'Add to favorites'**
   String get addFavorite;
 
+  /// No description provided for @addGib.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addGib;
+
+  /// No description provided for @addInterface.
+  ///
+  /// In en, this message translates to:
+  /// **'Add interface'**
+  String get addInterface;
+
   /// No description provided for @addServer.
   ///
   /// In en, this message translates to:
@@ -370,6 +382,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backups'**
   String get backups;
+
+  /// No description provided for @balloonAboveMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'The minimum memory (ballooning, {balloon} MiB) is larger than the new memory size. Lower it in the web interface first.'**
+  String balloonAboveMemory(int balloon);
 
   /// No description provided for @bootCdFirst.
   ///
@@ -581,11 +599,83 @@ abstract class AppLocalizations {
   /// **'Clear filters'**
   String get clearFilters;
 
+  /// No description provided for @clone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone'**
+  String get clone;
+
+  /// No description provided for @cloneDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({vmid}) created'**
+  String cloneDone(String name, int vmid);
+
+  /// No description provided for @cloneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a full copy'**
+  String get cloneHint;
+
+  /// No description provided for @cloneMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone type'**
+  String get cloneMode;
+
+  /// No description provided for @cloneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone {name}'**
+  String cloneOf(String name);
+
+  /// No description provided for @cloneRunningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance is running. Containers can only be cloned while running if their storage supports snapshots.'**
+  String get cloneRunningHint;
+
+  /// No description provided for @cloneTemplateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an instance from this template'**
+  String get cloneTemplateHint;
+
+  /// No description provided for @cloneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone {name} to {vmid}'**
+  String cloneTitle(String name, int vmid);
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @configSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration saved'**
+  String get configSaved;
+
+  /// No description provided for @configSavedRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Some changes may only apply after a restart.'**
+  String get configSavedRunning;
+
+  /// No description provided for @configuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get configuration;
+
+  /// No description provided for @configurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU, memory, disks, network'**
+  String get configurationHint;
 
   /// No description provided for @confirm.
   ///
@@ -683,6 +773,12 @@ abstract class AppLocalizations {
   /// **'CPU'**
   String get cpu;
 
+  /// No description provided for @cpuAndMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU & memory'**
+  String get cpuAndMemory;
+
   /// No description provided for @cpuLastHour.
   ///
   /// In en, this message translates to:
@@ -725,6 +821,12 @@ abstract class AppLocalizations {
   /// **'Create VM {vmid} ({name})'**
   String createVmTitle(int vmid, String name);
 
+  /// No description provided for @created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get created;
+
   /// No description provided for @dateAt.
   ///
   /// In en, this message translates to:
@@ -743,6 +845,66 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @deleteGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteGuest;
+
+  /// No description provided for @deleteGuestBackupsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing backups are kept.'**
+  String get deleteGuestBackupsKept;
+
+  /// No description provided for @deleteGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteGuestBody;
+
+  /// No description provided for @deleteGuestDisks.
+  ///
+  /// In en, this message translates to:
+  /// **'All disks of this instance are deleted, including unreferenced ones.'**
+  String get deleteGuestDisks;
+
+  /// No description provided for @deleteGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the instance and its disks'**
+  String get deleteGuestHint;
+
+  /// No description provided for @deleteGuestJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from backup jobs, replication and HA.'**
+  String get deleteGuestJobs;
+
+  /// No description provided for @deleteGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteGuestTitle(String name);
+
+  /// No description provided for @deleteNeedsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Only stopped instances can be deleted. Shut it down first.'**
+  String get deleteNeedsStop;
+
+  /// No description provided for @deleteNeedsStopShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the instance first'**
+  String get deleteNeedsStopShort;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deletePermanently;
+
   /// No description provided for @deleteServerBody.
   ///
   /// In en, this message translates to:
@@ -754,6 +916,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name}?'**
   String deleteServerTitle(String name);
+
+  /// No description provided for @deleteSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete snapshot'**
+  String get deleteSnapshot;
+
+  /// No description provided for @deleteSnapshotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer return to this state.'**
+  String get deleteSnapshotBody;
+
+  /// No description provided for @deleteSnapshotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The current state is not affected'**
+  String get deleteSnapshotHint;
+
+  /// No description provided for @deleteSnapshotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete snapshot {snapshot}?'**
+  String deleteSnapshotTitle(String snapshot);
 
   /// No description provided for @demoBadge.
   ///
@@ -767,6 +953,12 @@ abstract class AppLocalizations {
   /// **'Demo · simulated homelab'**
   String get demoServerSubtitle;
 
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
   /// No description provided for @disabled.
   ///
   /// In en, this message translates to:
@@ -778,6 +970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disk'**
   String get disk;
+
+  /// No description provided for @diskResized.
+  ///
+  /// In en, this message translates to:
+  /// **'{disk} enlarged'**
+  String diskResized(String disk);
 
   /// No description provided for @diskSize.
   ///
@@ -874,6 +1072,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get edit;
+
+  /// No description provided for @editConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit configuration'**
+  String get editConfiguration;
 
   /// No description provided for @editServer.
   ///
@@ -1085,6 +1289,18 @@ abstract class AppLocalizations {
   /// **'From URL'**
   String get fromUrlTab;
 
+  /// No description provided for @fullClone.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get fullClone;
+
+  /// No description provided for @fullCloneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent copy of all disks; needs the full disk space.'**
+  String get fullCloneHint;
+
   /// No description provided for @gatewayOptional.
   ///
   /// In en, this message translates to:
@@ -1097,6 +1313,18 @@ abstract class AppLocalizations {
   /// **'General'**
   String get general;
 
+  /// No description provided for @growDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow {disk}'**
+  String growDisk(String disk);
+
+  /// No description provided for @growDiskAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow disk'**
+  String get growDiskAction;
+
   /// No description provided for @guestAgent.
   ///
   /// In en, this message translates to:
@@ -1108,6 +1336,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable if you install qemu-guest-agent in the VM'**
   String get guestAgentHint;
+
+  /// No description provided for @guestDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String guestDeleted(String name);
 
   /// No description provided for @hardware.
   ///
@@ -1169,6 +1403,18 @@ abstract class AppLocalizations {
   /// **'Inactive'**
   String get inactive;
 
+  /// No description provided for @includeRam.
+  ///
+  /// In en, this message translates to:
+  /// **'Include RAM'**
+  String get includeRam;
+
+  /// No description provided for @includeRamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the running state; takes longer and needs space for the RAM'**
+  String get includeRamHint;
+
   /// No description provided for @increase.
   ///
   /// In en, this message translates to:
@@ -1186,6 +1432,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instances'**
   String get instances;
+
+  /// No description provided for @interfaceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} removed'**
+  String interfaceRemoved(String key);
+
+  /// No description provided for @interfaceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} saved'**
+  String interfaceSaved(String key);
 
   /// No description provided for @ipAddressCidr.
   ///
@@ -1246,6 +1504,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licenses'**
   String get licenses;
+
+  /// No description provided for @linkedClone.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get linkedClone;
+
+  /// No description provided for @linkedCloneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares the template disks; fast and small, but the template must stay.'**
+  String get linkedCloneHint;
+
+  /// No description provided for @linkedCloneOnlyTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked clones are only possible from templates.'**
+  String get linkedCloneOnlyTemplates;
 
   /// No description provided for @load.
   ///
@@ -1337,6 +1613,18 @@ abstract class AppLocalizations {
   /// **'Sign in to {name}'**
   String loginTitle(String name);
 
+  /// No description provided for @lxcNetLiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Network changes of running containers apply immediately.'**
+  String get lxcNetLiveHint;
+
+  /// No description provided for @lxcSnapshotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Container snapshots need storage with snapshot support (e.g. ZFS, LVM-thin, Ceph). Snapshots do not replace backups.'**
+  String get lxcSnapshotHint;
+
   /// No description provided for @machine.
   ///
   /// In en, this message translates to:
@@ -1427,6 +1715,12 @@ abstract class AppLocalizations {
   /// **'Needed by current systemd distributions and for Docker inside the container'**
   String get nestingHint;
 
+  /// No description provided for @netChangeRunningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest is running. Changing the network can interrupt your connection to it.'**
+  String get netChangeRunningHint;
+
   /// No description provided for @network.
   ///
   /// In en, this message translates to:
@@ -1451,6 +1745,12 @@ abstract class AppLocalizations {
   /// **'Lightweight Linux container (LXC)'**
   String get newContainerHint;
 
+  /// No description provided for @newSize.
+  ///
+  /// In en, this message translates to:
+  /// **'New size: {size}'**
+  String newSize(String size);
+
   /// No description provided for @newVm.
   ///
   /// In en, this message translates to:
@@ -1462,6 +1762,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full VM (QEMU/KVM) from an ISO image'**
   String get newVmHint;
+
+  /// No description provided for @newVmid.
+  ///
+  /// In en, this message translates to:
+  /// **'New ID (VMID)'**
+  String get newVmid;
 
   /// No description provided for @next.
   ///
@@ -1492,6 +1798,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No network bridge found on this node.'**
   String get noBridges;
+
+  /// No description provided for @noDisks.
+  ///
+  /// In en, this message translates to:
+  /// **'No resizable disks'**
+  String get noDisks;
 
   /// No description provided for @noInstances.
   ///
@@ -1546,6 +1858,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your Proxmox VE server or try the demo.'**
   String get noServerHint;
+
+  /// No description provided for @noSnapshots.
+  ///
+  /// In en, this message translates to:
+  /// **'No snapshots yet.'**
+  String get noSnapshots;
 
   /// No description provided for @noStorageFor.
   ///
@@ -1685,6 +2003,18 @@ abstract class AppLocalizations {
   /// **'Backing up …'**
   String get pendingBackup;
 
+  /// No description provided for @pendingClone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloning…'**
+  String get pendingClone;
+
+  /// No description provided for @pendingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get pendingDelete;
+
   /// No description provided for @pendingGeneric.
   ///
   /// In en, this message translates to:
@@ -1696,6 +2026,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rebooting …'**
   String get pendingReboot;
+
+  /// No description provided for @pendingRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a restart to apply: {keys}'**
+  String pendingRestart(String keys);
+
+  /// No description provided for @pendingRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get pendingRestore;
 
   /// No description provided for @pendingResume.
   ///
@@ -1847,11 +2189,29 @@ abstract class AppLocalizations {
   /// **'Stored encrypted on this device. Tip: API tokens are the safer choice.'**
   String get rememberPasswordHint;
 
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
   /// No description provided for @removeFavorite.
   ///
   /// In en, this message translates to:
   /// **'Remove from favorites'**
   String get removeFavorite;
+
+  /// No description provided for @removeInterfaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest loses this network connection immediately or after the next restart.'**
+  String get removeInterfaceBody;
+
+  /// No description provided for @removeInterfaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {key}?'**
+  String removeInterfaceTitle(String key);
 
   /// No description provided for @repeatPassword.
   ///
@@ -1859,17 +2219,131 @@ abstract class AppLocalizations {
   /// **'Repeat password'**
   String get repeatPassword;
 
+  /// No description provided for @resizeDiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow {disk} of {name}'**
+  String resizeDiskTitle(String disk, String name);
+
+  /// No description provided for @resizeLxcHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Disks can only grow, never shrink. Proxmox enlarges the container file system automatically.'**
+  String get resizeLxcHint;
+
+  /// No description provided for @resizeVmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Disks can only grow, never shrink. Afterwards, enlarge the partition and file system inside the VM.'**
+  String get resizeVmHint;
+
   /// No description provided for @resources.
   ///
   /// In en, this message translates to:
   /// **'Resources'**
   String get resources;
 
+  /// No description provided for @restoreAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New instance'**
+  String get restoreAsNew;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored to {vmid}'**
+  String restoreDone(int vmid);
+
+  /// No description provided for @restoreNeedsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance must be stopped before it can be replaced.'**
+  String get restoreNeedsStop;
+
+  /// No description provided for @restoreOverwriteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with backup'**
+  String get restoreOverwriteAction;
+
+  /// No description provided for @restoreOverwriteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current state is replaced by the backup from {date}. This cannot be undone.'**
+  String restoreOverwriteBody(String date);
+
+  /// No description provided for @restoreOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name}?'**
+  String restoreOverwriteTitle(String name);
+
+  /// No description provided for @restoreReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get restoreReplace;
+
+  /// No description provided for @restoreReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} is overwritten with the backup. Its current disks are deleted.'**
+  String restoreReplaceHint(String code);
+
+  /// No description provided for @restoreTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore as'**
+  String get restoreTarget;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup to {vmid}'**
+  String restoreTitle(int vmid);
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @rollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll back'**
+  String get rollback;
+
+  /// No description provided for @rollbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes made since this snapshot are lost. A running guest is stopped for the rollback.'**
+  String get rollbackBody;
+
+  /// No description provided for @rollbackDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolled back to {snapshot}'**
+  String rollbackDone(String snapshot);
+
+  /// No description provided for @rollbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to this state'**
+  String get rollbackHint;
+
+  /// No description provided for @rollbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll back {name} to {snapshot}?'**
+  String rollbackTitle(String name, String snapshot);
 
   /// No description provided for @rootDisk.
   ///
@@ -1889,11 +2363,35 @@ abstract class AppLocalizations {
   /// **'{count} running'**
   String runningCount(int count);
 
+  /// No description provided for @sameStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Same storage as the source'**
+  String get sameStorage;
+
   /// No description provided for @saveAndTest.
   ///
   /// In en, this message translates to:
   /// **'Test & save'**
   String get saveAndTest;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @saveConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save configuration of {name}'**
+  String saveConfigTitle(String name);
+
+  /// No description provided for @saveInterfaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {key} of {name}'**
+  String saveInterfaceTitle(String key, String name);
 
   /// No description provided for @seabiosHint.
   ///
@@ -2033,6 +2531,42 @@ abstract class AppLocalizations {
   /// **'Show'**
   String get showPassword;
 
+  /// No description provided for @size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get size;
+
+  /// No description provided for @snapshotBase.
+  ///
+  /// In en, this message translates to:
+  /// **'current base'**
+  String get snapshotBase;
+
+  /// No description provided for @snapshotCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot {snapshot} of {name}'**
+  String snapshotCreateTitle(String snapshot, String name);
+
+  /// No description provided for @snapshotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot {snapshot} created'**
+  String snapshotCreated(String snapshot);
+
+  /// No description provided for @snapshotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot {snapshot} deleted'**
+  String snapshotDeleted(String snapshot);
+
+  /// No description provided for @snapshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshots'**
+  String get snapshots;
+
   /// No description provided for @sockets.
   ///
   /// In en, this message translates to:
@@ -2122,6 +2656,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start after creation'**
   String get startAfterCreate;
+
+  /// No description provided for @startAfterRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Start after restore'**
+  String get startAfterRestore;
 
   /// No description provided for @startBackup.
   ///
@@ -2237,6 +2777,12 @@ abstract class AppLocalizations {
   /// **'Storage'**
   String get storage;
 
+  /// No description provided for @storageFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage as in the backup'**
+  String get storageFromBackup;
+
   /// No description provided for @storageLocations.
   ///
   /// In en, this message translates to:
@@ -2260,6 +2806,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch server'**
   String get switchServer;
+
+  /// No description provided for @takeSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Take snapshot'**
+  String get takeSnapshot;
+
+  /// No description provided for @takeSnapshotOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot of {name}'**
+  String takeSnapshotOf(String name);
+
+  /// No description provided for @tapBackupToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a backup to restore it.'**
+  String get tapBackupToRestore;
 
   /// No description provided for @targetStorage.
   ///
@@ -2711,6 +3275,12 @@ abstract class AppLocalizations {
   /// **'Container (LXC)'**
   String get typeContainer;
 
+  /// No description provided for @typeToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {value} to confirm'**
+  String typeToConfirm(String value);
+
   /// No description provided for @typeVm.
   ///
   /// In en, this message translates to:
@@ -2722,6 +3292,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Modern firmware; adds an EFI disk'**
   String get uefiHint;
+
+  /// No description provided for @uniqueMac.
+  ///
+  /// In en, this message translates to:
+  /// **'New MAC addresses'**
+  String get uniqueMac;
+
+  /// No description provided for @uniqueMacHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoids conflicts if the original keeps running'**
+  String get uniqueMacHint;
 
   /// No description provided for @unprivileged.
   ///
@@ -2933,6 +3515,12 @@ abstract class AppLocalizations {
   /// **'Bus: {bus}'**
   String vmDiskHint(String bus);
 
+  /// No description provided for @vmHotplugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For running VMs, CPU and memory changes need hotplug support; otherwise they apply after the next restart.'**
+  String get vmHotplugHint;
+
   /// No description provided for @vmNameHint.
   ///
   /// In en, this message translates to:
@@ -2944,6 +3532,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The VM configures its IP address itself (DHCP or inside the guest).'**
   String get vmNetworkHint;
+
+  /// No description provided for @vmSnapshotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshots need qcow2 disks or storage with snapshot support. Snapshots do not replace backups.'**
+  String get vmSnapshotHint;
 
   /// No description provided for @vmid.
   ///
@@ -3028,6 +3622,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.'**
   String get windowsHint;
+
+  /// No description provided for @withRam.
+  ///
+  /// In en, this message translates to:
+  /// **'with RAM'**
+  String get withRam;
 
   /// No description provided for @yes.
   ///

@@ -80,6 +80,10 @@ extension Labels on BuildContext {
     'suspend' => l10n.pendingSuspend,
     'resume' => l10n.pendingResume,
     'backup' => l10n.pendingBackup,
+    'clone' => l10n.pendingClone,
+    'delete' => l10n.pendingDelete,
+    'restore' => l10n.pendingRestore,
+    'resize' => l10n.pendingGeneric,
     _ => l10n.pendingGeneric,
   };
 

@@ -118,21 +118,30 @@ class _Header extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (pending != null)
-              Pill(label: context.pendingLabel(pending), tone: PillTone.info)
-            else if (g.template)
-              Pill(label: l.template, tone: PillTone.info)
-            else
-              Pill(label: guestStateLabel(context, g.state), tone: tone, dot: true),
-            if (g.lock != null) ...[
-              const SizedBox(width: 8),
-              Pill(label: l.locked(g.lock!), tone: PillTone.warning, icon: LucideIcons.lock),
-            ],
-            const Spacer(),
-            Text(
-              '${context.guestCode(g)} · ${g.node}',
-              style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+            Expanded(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (pending != null)
+                    Pill(label: context.pendingLabel(pending), tone: PillTone.info)
+                  else if (g.template)
+                    Pill(label: l.template, tone: PillTone.info)
+                  else
+                    Pill(label: guestStateLabel(context, g.state), tone: tone, dot: true),
+                  if (g.lock != null) Pill(label: l.locked(g.lock!), tone: PillTone.warning, icon: LucideIcons.lock),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${context.guestCode(g)} · ${g.node}',
+                style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+              ),
             ),
           ],
         ),
@@ -312,6 +321,14 @@ class _SectionsCard extends StatelessWidget {
       children: [
         NavRow(icon: LucideIcons.cpu, title: l.hardware, onTap: () => context.go('$base/hardware')),
         NavRow(icon: LucideIcons.network, title: l.network, onTap: () => context.go('$base/network')),
+        NavRow(
+          icon: LucideIcons.slidersHorizontal,
+          title: l.configuration,
+          subtitle: l.configurationHint,
+          onTap: () => context.go('$base/config'),
+        ),
+        if (!guest.template)
+          NavRow(icon: LucideIcons.camera, title: l.snapshots, onTap: () => context.go('$base/snapshots')),
         NavRow(icon: LucideIcons.archive, title: l.backups, onTap: () => context.go('$base/backups')),
         NavRow(icon: LucideIcons.fileText, title: l.taskLog, onTap: () => context.go('$base/log')),
       ],

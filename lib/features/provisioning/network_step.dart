@@ -11,6 +11,47 @@ import 'provisioning_providers.dart';
 
 /// Network settings shared by both wizards.
 class NetDraft extends ChangeNotifier {
+  NetDraft();
+
+  /// Prefilled from an existing `netN` property string of a guest.
+  factory NetDraft.fromProperty(String raw) {
+    final p = parsePropertyString(raw);
+    final d = NetDraft()
+      ..bridge = p['bridge']
+      ..firewall = p['firewall'] == '1'
+      .._originalIp = p['ip']
+      .._originalIp6 = p['ip6'];
+    d.vlan.text = p['tag'] ?? '';
+    switch (p['ip']) {
+      case null || 'manual':
+        d.ipv4 = Ipv4Mode.none;
+      case 'dhcp':
+        d.ipv4 = Ipv4Mode.dhcp;
+      case final ip:
+        d
+          ..ipv4 = Ipv4Mode.static
+          ..ipv4Cidr.text = ip
+          ..gateway4.text = p['gw'] ?? '';
+    }
+    switch (p['ip6']) {
+      case null || 'manual':
+        d.ipv6 = Ipv6Mode.none;
+      case 'auto':
+        d.ipv6 = Ipv6Mode.auto;
+      case 'dhcp':
+        d.ipv6 = Ipv6Mode.dhcp;
+      case final ip:
+        d
+          ..ipv6 = Ipv6Mode.static
+          ..ipv6Cidr.text = ip
+          ..gateway6.text = p['gw6'] ?? '';
+    }
+    return d;
+  }
+
+  String? _originalIp;
+  String? _originalIp6;
+
   String? bridge;
   bool firewall = true;
   Ipv4Mode ipv4 = Ipv4Mode.dhcp;
@@ -39,6 +80,41 @@ class NetDraft extends ChangeNotifier {
     ipv6Cidr: ipv6Cidr.text.trim(),
     gateway6: gateway6.text.trim(),
   );
+
+  /// Applies the draft to an existing property string, keeping the MAC
+  /// address, NIC model and any option this form does not show.
+  String applyTo(String raw, {required bool container}) {
+    String? ip;
+    String? gw;
+    String? ip6;
+    String? gw6;
+    if (container) {
+      // `manual` (configured inside the container) is kept when "off" is chosen.
+      ip = switch (ipv4) {
+        Ipv4Mode.dhcp => 'dhcp',
+        Ipv4Mode.static => ipv4Cidr.text.trim(),
+        Ipv4Mode.none => _originalIp == 'manual' ? null : '',
+      };
+      gw = ipv4 == Ipv4Mode.static ? gateway4.text.trim() : '';
+      ip6 = switch (ipv6) {
+        Ipv6Mode.auto => 'auto',
+        Ipv6Mode.dhcp => 'dhcp',
+        Ipv6Mode.static => ipv6Cidr.text.trim(),
+        Ipv6Mode.none => _originalIp6 == 'manual' ? null : '',
+      };
+      gw6 = ipv6 == Ipv6Mode.static ? gateway6.text.trim() : '';
+    }
+    return editNetProperty(
+      raw,
+      bridge: bridge,
+      vlan: vlanTag?.toString() ?? '',
+      firewall: firewall,
+      ip: ip,
+      gw: gw,
+      ip6: ip6,
+      gw6: gw6,
+    );
+  }
 
   /// Human readable summary for the confirmation page.
   String describe(BuildContext context, {required bool container}) {

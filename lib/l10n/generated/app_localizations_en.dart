@@ -64,6 +64,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFavorite => 'Add to favorites';
 
   @override
+  String get addGib => 'Add';
+
+  @override
+  String get addInterface => 'Add interface';
+
+  @override
   String get addServer => 'Add server';
 
   @override
@@ -166,6 +172,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backups => 'Backups';
+
+  @override
+  String balloonAboveMemory(int balloon) {
+    return 'The minimum memory (ballooning, $balloon MiB) is larger than the new memory size. Lower it in the web interface first.';
+  }
 
   @override
   String get bootCdFirst => 'CD/ISO first';
@@ -282,7 +293,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFilters => 'Clear filters';
 
   @override
+  String get clone => 'Clone';
+
+  @override
+  String cloneDone(String name, int vmid) {
+    return '$name ($vmid) created';
+  }
+
+  @override
+  String get cloneHint => 'Create a full copy';
+
+  @override
+  String get cloneMode => 'Clone type';
+
+  @override
+  String cloneOf(String name) {
+    return 'Clone $name';
+  }
+
+  @override
+  String get cloneRunningHint =>
+      'The instance is running. Containers can only be cloned while running if their storage supports snapshots.';
+
+  @override
+  String get cloneTemplateHint => 'Create an instance from this template';
+
+  @override
+  String cloneTitle(String name, int vmid) {
+    return 'Clone $name to $vmid';
+  }
+
+  @override
   String get close => 'Close';
+
+  @override
+  String get configSaved => 'Configuration saved';
+
+  @override
+  String get configSavedRunning => 'Saved. Some changes may only apply after a restart.';
+
+  @override
+  String get configuration => 'Configuration';
+
+  @override
+  String get configurationHint => 'CPU, memory, disks, network';
 
   @override
   String get confirm => 'Confirm';
@@ -344,6 +398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cpu => 'CPU';
 
   @override
+  String get cpuAndMemory => 'CPU & memory';
+
+  @override
   String get cpuLastHour => 'CPU · last hour';
 
   @override
@@ -370,6 +427,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get created => 'Created';
+
+  @override
   String dateAt(String date, String time) {
     return '$date, $time';
   }
@@ -381,6 +441,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get deleteGuest => 'Delete';
+
+  @override
+  String get deleteGuestBackupsKept => 'Existing backups are kept.';
+
+  @override
+  String get deleteGuestBody => 'This cannot be undone.';
+
+  @override
+  String get deleteGuestDisks => 'All disks of this instance are deleted, including unreferenced ones.';
+
+  @override
+  String get deleteGuestHint => 'Removes the instance and its disks';
+
+  @override
+  String get deleteGuestJobs => 'It is removed from backup jobs, replication and HA.';
+
+  @override
+  String deleteGuestTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteNeedsStop => 'Only stopped instances can be deleted. Shut it down first.';
+
+  @override
+  String get deleteNeedsStopShort => 'Stop the instance first';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
   String get deleteServerBody =>
       'The connection and its saved credentials are removed from this device. Nothing changes on the server.';
 
@@ -390,16 +482,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deleteSnapshot => 'Delete snapshot';
+
+  @override
+  String get deleteSnapshotBody => 'You can no longer return to this state.';
+
+  @override
+  String get deleteSnapshotHint => 'The current state is not affected';
+
+  @override
+  String deleteSnapshotTitle(String snapshot) {
+    return 'Delete snapshot $snapshot?';
+  }
+
+  @override
   String get demoBadge => 'Demo';
 
   @override
   String get demoServerSubtitle => 'Demo · simulated homelab';
 
   @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
   String get disabled => 'Disabled';
 
   @override
   String get disk => 'Disk';
+
+  @override
+  String diskResized(String disk) {
+    return '$disk enlarged';
+  }
 
   @override
   String get diskSize => 'Disk size (GiB)';
@@ -465,6 +579,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edit => 'Edit';
+
+  @override
+  String get editConfiguration => 'Edit configuration';
 
   @override
   String get editServer => 'Edit server';
@@ -581,16 +698,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fromUrlTab => 'From URL';
 
   @override
+  String get fullClone => 'Full';
+
+  @override
+  String get fullCloneHint => 'Independent copy of all disks; needs the full disk space.';
+
+  @override
   String get gatewayOptional => 'Gateway (optional)';
 
   @override
   String get general => 'General';
 
   @override
+  String growDisk(String disk) {
+    return 'Grow $disk';
+  }
+
+  @override
+  String get growDiskAction => 'Grow disk';
+
+  @override
   String get guestAgent => 'QEMU guest agent';
 
   @override
   String get guestAgentHint => 'Enable if you install qemu-guest-agent in the VM';
+
+  @override
+  String guestDeleted(String name) {
+    return '$name deleted';
+  }
 
   @override
   String get hardware => 'Hardware';
@@ -623,6 +759,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inactive => 'Inactive';
 
   @override
+  String get includeRam => 'Include RAM';
+
+  @override
+  String get includeRamHint => 'Saves the running state; takes longer and needs space for the RAM';
+
+  @override
   String get increase => 'Increase';
 
   @override
@@ -632,6 +774,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instances => 'Instances';
+
+  @override
+  String interfaceRemoved(String key) {
+    return '$key removed';
+  }
+
+  @override
+  String interfaceSaved(String key) {
+    return '$key saved';
+  }
 
   @override
   String get ipAddressCidr => 'Address/prefix';
@@ -664,6 +816,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenses => 'Open-source licenses';
+
+  @override
+  String get linkedClone => 'Linked';
+
+  @override
+  String get linkedCloneHint => 'Shares the template disks; fast and small, but the template must stay.';
+
+  @override
+  String get linkedCloneOnlyTemplates => 'Linked clones are only possible from templates.';
 
   @override
   String get load => 'Load';
@@ -717,6 +878,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lxcNetLiveHint => 'Network changes of running containers apply immediately.';
+
+  @override
+  String get lxcSnapshotHint =>
+      'Container snapshots need storage with snapshot support (e.g. ZFS, LVM-thin, Ceph). Snapshots do not replace backups.';
+
+  @override
   String get machine => 'Machine type';
 
   @override
@@ -767,6 +935,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nestingHint => 'Needed by current systemd distributions and for Docker inside the container';
 
   @override
+  String get netChangeRunningHint => 'The guest is running. Changing the network can interrupt your connection to it.';
+
+  @override
   String get network => 'Network';
 
   @override
@@ -779,10 +950,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newContainerHint => 'Lightweight Linux container (LXC)';
 
   @override
+  String newSize(String size) {
+    return 'New size: $size';
+  }
+
+  @override
   String get newVm => 'New virtual machine';
 
   @override
   String get newVmHint => 'Full VM (QEMU/KVM) from an ISO image';
+
+  @override
+  String get newVmid => 'New ID (VMID)';
 
   @override
   String get next => 'Next';
@@ -798,6 +977,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBridges => 'No network bridge found on this node.';
+
+  @override
+  String get noDisks => 'No resizable disks';
 
   @override
   String get noInstances => 'No instances on this server yet';
@@ -825,6 +1007,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noServerHint => 'Add your Proxmox VE server or try the demo.';
+
+  @override
+  String get noSnapshots => 'No snapshots yet.';
 
   @override
   String noStorageFor(String content) {
@@ -898,10 +1083,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingBackup => 'Backing up …';
 
   @override
+  String get pendingClone => 'Cloning…';
+
+  @override
+  String get pendingDelete => 'Deleting…';
+
+  @override
   String get pendingGeneric => 'Working …';
 
   @override
   String get pendingReboot => 'Rebooting …';
+
+  @override
+  String pendingRestart(String keys) {
+    return 'Waiting for a restart to apply: $keys';
+  }
+
+  @override
+  String get pendingRestore => 'Restoring…';
 
   @override
   String get pendingResume => 'Resuming …';
@@ -982,16 +1181,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rememberPasswordHint => 'Stored encrypted on this device. Tip: API tokens are the safer choice.';
 
   @override
+  String get remove => 'Remove';
+
+  @override
   String get removeFavorite => 'Remove from favorites';
+
+  @override
+  String get removeInterfaceBody => 'The guest loses this network connection immediately or after the next restart.';
+
+  @override
+  String removeInterfaceTitle(String key) {
+    return 'Remove $key?';
+  }
 
   @override
   String get repeatPassword => 'Repeat password';
 
   @override
+  String resizeDiskTitle(String disk, String name) {
+    return 'Grow $disk of $name';
+  }
+
+  @override
+  String get resizeLxcHint =>
+      'Disks can only grow, never shrink. Proxmox enlarges the container file system automatically.';
+
+  @override
+  String get resizeVmHint =>
+      'Disks can only grow, never shrink. Afterwards, enlarge the partition and file system inside the VM.';
+
+  @override
   String get resources => 'Resources';
 
   @override
+  String get restoreAsNew => 'New instance';
+
+  @override
+  String get restoreBackup => 'Restore backup';
+
+  @override
+  String restoreDone(int vmid) {
+    return 'Backup restored to $vmid';
+  }
+
+  @override
+  String get restoreNeedsStop => 'The instance must be stopped before it can be replaced.';
+
+  @override
+  String get restoreOverwriteAction => 'Replace with backup';
+
+  @override
+  String restoreOverwriteBody(String date) {
+    return 'The current state is replaced by the backup from $date. This cannot be undone.';
+  }
+
+  @override
+  String restoreOverwriteTitle(String name) {
+    return 'Replace $name?';
+  }
+
+  @override
+  String get restoreReplace => 'Replace';
+
+  @override
+  String restoreReplaceHint(String code) {
+    return '$code is overwritten with the backup. Its current disks are deleted.';
+  }
+
+  @override
+  String get restoreTarget => 'Restore as';
+
+  @override
+  String restoreTitle(int vmid) {
+    return 'Restore backup to $vmid';
+  }
+
+  @override
   String get retry => 'Try again';
+
+  @override
+  String get rollback => 'Roll back';
+
+  @override
+  String get rollbackBody =>
+      'All changes made since this snapshot are lost. A running guest is stopped for the rollback.';
+
+  @override
+  String rollbackDone(String snapshot) {
+    return 'Rolled back to $snapshot';
+  }
+
+  @override
+  String get rollbackHint => 'Return to this state';
+
+  @override
+  String rollbackTitle(String name, String snapshot) {
+    return 'Roll back $name to $snapshot?';
+  }
 
   @override
   String get rootDisk => 'Root disk storage';
@@ -1005,7 +1291,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sameStorage => 'Same storage as the source';
+
+  @override
   String get saveAndTest => 'Test & save';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String saveConfigTitle(String name) {
+    return 'Save configuration of $name';
+  }
+
+  @override
+  String saveInterfaceTitle(String key, String name) {
+    return 'Save $key of $name';
+  }
 
   @override
   String get seabiosHint => 'Classic BIOS; works with almost every OS';
@@ -1084,6 +1386,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showPassword => 'Show';
 
   @override
+  String get size => 'Size';
+
+  @override
+  String get snapshotBase => 'current base';
+
+  @override
+  String snapshotCreateTitle(String snapshot, String name) {
+    return 'Snapshot $snapshot of $name';
+  }
+
+  @override
+  String snapshotCreated(String snapshot) {
+    return 'Snapshot $snapshot created';
+  }
+
+  @override
+  String snapshotDeleted(String snapshot) {
+    return 'Snapshot $snapshot deleted';
+  }
+
+  @override
+  String get snapshots => 'Snapshots';
+
+  @override
   String get sockets => 'CPU sockets';
 
   @override
@@ -1127,6 +1453,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startAfterCreate => 'Start after creation';
+
+  @override
+  String get startAfterRestore => 'Start after restore';
 
   @override
   String get startBackup => 'Start backup';
@@ -1190,6 +1519,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storage => 'Storage';
 
   @override
+  String get storageFromBackup => 'Storage as in the backup';
+
+  @override
   String get storageLocations => 'Storage locations';
 
   @override
@@ -1200,6 +1532,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchServer => 'Switch server';
+
+  @override
+  String get takeSnapshot => 'Take snapshot';
+
+  @override
+  String takeSnapshotOf(String name) {
+    return 'Snapshot of $name';
+  }
+
+  @override
+  String get tapBackupToRestore => 'Tap a backup to restore it.';
 
   @override
   String get targetStorage => 'Target storage';
@@ -1451,10 +1794,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeContainer => 'Container (LXC)';
 
   @override
+  String typeToConfirm(String value) {
+    return 'Type $value to confirm';
+  }
+
+  @override
   String get typeVm => 'Virtual machine (QEMU)';
 
   @override
   String get uefiHint => 'Modern firmware; adds an EFI disk';
+
+  @override
+  String get uniqueMac => 'New MAC addresses';
+
+  @override
+  String get uniqueMacHint => 'Avoids conflicts if the original keeps running';
 
   @override
   String get unprivileged => 'Unprivileged';
@@ -1580,10 +1934,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get vmHotplugHint =>
+      'For running VMs, CPU and memory changes need hotplug support; otherwise they apply after the next restart.';
+
+  @override
   String get vmNameHint => 'e.g. win11-test';
 
   @override
   String get vmNetworkHint => 'The VM configures its IP address itself (DHCP or inside the guest).';
+
+  @override
+  String get vmSnapshotHint =>
+      'Snapshots need qcow2 disks or storage with snapshot support. Snapshots do not replace backups.';
 
   @override
   String get vmid => 'ID (VMID)';
@@ -1630,6 +1992,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get windowsHint =>
       'Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.';
+
+  @override
+  String get withRam => 'with RAM';
 
   @override
   String get yes => 'Yes';

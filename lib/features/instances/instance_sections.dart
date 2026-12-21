@@ -12,11 +12,12 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart';
 import '../session/session_gate.dart';
+import '../manage/restore_page.dart';
 import 'power_actions.dart';
 
 /// Scaffold for the detail sub pages; resolves the guest first.
-class _GuestSubPage extends ConsumerWidget {
-  const _GuestSubPage({required this.vmid, required this.title, required this.builder});
+class GuestSubPage extends ConsumerWidget {
+  const GuestSubPage({super.key, required this.vmid, required this.title, required this.builder});
 
   final int vmid;
   final String title;
@@ -80,7 +81,7 @@ class HardwarePage extends StatelessWidget {
   final int vmid;
 
   @override
-  Widget build(BuildContext context) => _GuestSubPage(
+  Widget build(BuildContext context) => GuestSubPage(
     vmid: vmid,
     title: context.l10n.hardware,
     builder: (context, ref, guest) {
@@ -149,7 +150,7 @@ class NetworkPage extends StatelessWidget {
   final int vmid;
 
   @override
-  Widget build(BuildContext context) => _GuestSubPage(
+  Widget build(BuildContext context) => GuestSubPage(
     vmid: vmid,
     title: context.l10n.network,
     builder: (context, ref, guest) {
@@ -216,7 +217,7 @@ class BackupsPage extends StatelessWidget {
   final int vmid;
 
   @override
-  Widget build(BuildContext context) => _GuestSubPage(
+  Widget build(BuildContext context) => GuestSubPage(
     vmid: vmid,
     title: context.l10n.backups,
     builder: (context, ref, guest) {
@@ -244,6 +245,16 @@ class BackupsPage extends StatelessWidget {
                 child: EmptyHint(icon: LucideIcons.archive, text: l.noBackups),
               )
             else
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(
+                  l.tapBackupToRestore,
+                  style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                ),
+              ),
+            if (list.isEmpty)
+              const SizedBox.shrink()
+            else
               ListCard(
                 children: [
                   for (final b in list)
@@ -258,7 +269,7 @@ class BackupsPage extends StatelessWidget {
                       trailing: b.verified == true
                           ? Pill(label: l.verified, tone: PillTone.success, icon: LucideIcons.shieldCheck)
                           : null,
-                      showChevron: false,
+                      onTap: busy ? null : () => openRestorePage(context, guest, b),
                     ),
                 ],
               ),
@@ -274,7 +285,7 @@ class GuestTasksPage extends StatelessWidget {
   final int vmid;
 
   @override
-  Widget build(BuildContext context) => _GuestSubPage(
+  Widget build(BuildContext context) => GuestSubPage(
     vmid: vmid,
     title: context.l10n.taskLog,
     builder: (context, ref, guest) {

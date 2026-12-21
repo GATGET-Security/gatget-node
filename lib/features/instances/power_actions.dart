@@ -13,6 +13,8 @@ import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
+import '../manage/clone_delete.dart';
+import '../tasks/task_runner.dart';
 
 IconData powerActionIcon(PowerAction a) => switch (a) {
   PowerAction.start => LucideIcons.play,
@@ -91,13 +93,58 @@ Future<bool> _confirm(BuildContext context, Guest guest, PowerAction action) asy
   return result ?? false;
 }
 
+sealed class _GuestAction {
+  const _GuestAction();
+}
+
+final class _Simple extends _GuestAction {
+  const _Simple(this.id);
+  final String id;
+}
+
+final class _Power extends _GuestAction {
+  const _Power(this.action);
+  final PowerAction action;
+}
+
 /// Bottom sheet with every action available for [guest].
-Future<void> showGuestActions(BuildContext context, WidgetRef ref, Guest guest) => showModalBottomSheet<void>(
-  context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
-  builder: (_) => _GuestActionsSheet(guest: guest),
-);
+///
+/// The sheet only returns the choice; the action runs with the caller's
+/// [context] and [ref], which outlive the sheet. (Running it from the sheet's
+/// own context silently dropped actions once the sheet was closed.)
+Future<void> showGuestActions(BuildContext context, WidgetRef ref, Guest guest) async {
+  final choice = await showModalBottomSheet<_GuestAction>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (_) => _GuestActionsSheet(guest: guest),
+  );
+  if (choice == null || !context.mounted) return;
+  final base = Routes.instance(guest.vmid);
+  switch (choice) {
+    case _Power(:final action):
+      await confirmAndRunPowerAction(context, ref, guest, action);
+    case _Simple(id: 'console'):
+      context.go('${Routes.terminal}?target=guest:${guest.vmid}');
+    case _Simple(id: 'backup'):
+      await showBackupSheet(context, ref, guest);
+    case _Simple(id: 'config'):
+      context.go('$base/config');
+    case _Simple(id: 'snapshots'):
+      context.go('$base/snapshots');
+    case _Simple(id: 'clone'):
+      await openClonePage(context, guest);
+    case _Simple(id: 'favorite'):
+      await ref.read(favoritesProvider.notifier).toggle(guest.vmid);
+    case _Simple(id: 'browser'):
+      final uri = ref.read(repositoryProvider).webUiUri(guest: guest.ref);
+      if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+    case _Simple(id: 'delete'):
+      await confirmDeleteGuest(context, ref, guest);
+    case _Simple():
+      break;
+  }
+}
 
 class _GuestActionsSheet extends ConsumerWidget {
   const _GuestActionsSheet({required this.guest});
@@ -111,7 +158,8 @@ class _GuestActionsSheet extends ConsumerWidget {
     final repo = ref.watch(repositoryProvider);
     final webUi = repo.webUiUri(guest: guest.ref);
     final actions = PowerAction.values.where((a) => a.appliesTo(guest.type, guest.state));
-    void close() => Navigator.of(context).pop();
+    void choose(_GuestAction a) => Navigator.of(context).pop(a);
+    final danger = context.colors.danger;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -127,54 +175,62 @@ class _GuestActionsSheet extends ConsumerWidget {
               ListTile(
                 leading: const Icon(LucideIcons.squareTerminal),
                 title: Text(l.console),
-                onTap: () {
-                  close();
-                  context.go('${Routes.terminal}?target=guest:${guest.vmid}');
-                },
+                onTap: () => choose(const _Simple('console')),
               ),
             if (!guest.template)
               for (final a in actions)
                 ListTile(
                   enabled: !busy,
-                  leading: Icon(powerActionIcon(a), color: a.isForceful ? context.colors.danger : null),
-                  title: Text(
-                    context.powerActionLabel(a),
-                    style: a.isForceful ? TextStyle(color: context.colors.danger) : null,
-                  ),
+                  leading: Icon(powerActionIcon(a), color: a.isForceful ? danger : null),
+                  title: Text(context.powerActionLabel(a), style: a.isForceful ? TextStyle(color: danger) : null),
                   subtitle: a.isForceful ? Text(l.actionStopHint) : null,
-                  onTap: () {
-                    close();
-                    unawaited(confirmAndRunPowerAction(context, ref, guest, a));
-                  },
+                  onTap: () => choose(_Power(a)),
                 ),
             if (!guest.template)
               ListTile(
                 enabled: !busy,
                 leading: const Icon(LucideIcons.archive),
                 title: Text(l.createBackup),
-                onTap: () {
-                  close();
-                  unawaited(showBackupSheet(context, ref, guest));
-                },
+                onTap: () => choose(const _Simple('backup')),
               ),
+            ListTile(
+              leading: const Icon(LucideIcons.slidersHorizontal),
+              title: Text(l.editConfiguration),
+              onTap: () => choose(const _Simple('config')),
+            ),
+            if (!guest.template)
+              ListTile(
+                leading: const Icon(LucideIcons.camera),
+                title: Text(l.snapshots),
+                onTap: () => choose(const _Simple('snapshots')),
+              ),
+            ListTile(
+              enabled: !busy,
+              leading: const Icon(LucideIcons.copy),
+              title: Text(l.clone),
+              subtitle: Text(guest.template ? l.cloneTemplateHint : l.cloneHint),
+              onTap: () => choose(const _Simple('clone')),
+            ),
             ListTile(
               leading: Icon(isFav ? Icons.star_rounded : LucideIcons.star),
               title: Text(isFav ? l.removeFavorite : l.addFavorite),
-              onTap: () {
-                unawaited(ref.read(favoritesProvider.notifier).toggle(guest.vmid));
-                close();
-              },
+              onTap: () => choose(const _Simple('favorite')),
             ),
             if (webUi != null)
               ListTile(
                 leading: const Icon(LucideIcons.externalLink),
                 title: Text(l.openInBrowser),
                 subtitle: Text(guest.type == GuestType.qemu ? l.openInBrowserVmHint : l.openInBrowserHint),
-                onTap: () {
-                  close();
-                  unawaited(launchUrl(webUi, mode: LaunchMode.externalApplication));
-                },
+                onTap: () => choose(const _Simple('browser')),
               ),
+            const Divider(indent: 16, endIndent: 16),
+            ListTile(
+              enabled: !busy,
+              leading: Icon(LucideIcons.trash2, color: danger),
+              title: Text(l.deleteGuest, style: TextStyle(color: danger)),
+              subtitle: Text(guest.state == GuestState.stopped ? l.deleteGuestHint : l.deleteNeedsStopShort),
+              onTap: () => choose(const _Simple('delete')),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -191,19 +247,21 @@ Future<void> showBackupSheet(BuildContext context, WidgetRef ref, Guest guest) a
     builder: (_) => _BackupSheet(guest: guest),
   );
   if (storage == null || !context.mounted) return;
-  final container = ProviderScope.containerOf(context, listen: false);
   final l = context.l10n;
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  messenger?.showSnackBar(SnackBar(content: Text(l.backupStarted(guest.name))));
-  try {
-    final status = await runBackup(container, guest, storage);
-    final ok = status.outcome == TaskOutcome.ok || status.outcome == TaskOutcome.warning;
-    messenger?.showSnackBar(
-      SnackBar(content: Text(ok ? l.backupDone(guest.name) : '${l.backupFailed}: ${status.exitStatus ?? ''}')),
-    );
-  } on Object catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text('${l.backupFailed}: $e')));
-  }
+  await runTask(
+    context,
+    ref,
+    title: l.backupTitle(guest.name),
+    node: guest.node,
+    vmid: guest.vmid,
+    pendingLabel: 'backup',
+    start: (repo) => repo.createBackup(guest.ref, storage: storage),
+    successMessage: l.backupDone(guest.name),
+    onFinished: (c) => c
+      ..invalidate(guestBackupsProvider(guest.ref))
+      ..invalidate(guestTasksProvider(guest.ref))
+      ..invalidate(overviewProvider),
+  );
 }
 
 class _BackupSheet extends ConsumerStatefulWidget {

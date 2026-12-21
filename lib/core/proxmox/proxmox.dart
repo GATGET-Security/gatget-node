@@ -5,7 +5,7 @@ library;
 export 'credentials.dart';
 export 'endpoint.dart';
 export 'errors.dart';
-export 'json.dart' show JsonMap;
+export 'json.dart' show JsonMap, parsePropertyString;
 export 'models/guest.dart';
 export 'models/node.dart';
 export 'models/provisioning.dart';

@@ -7,6 +7,8 @@ import '../features/dashboard/tasks_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
+import '../features/manage/config_page.dart';
+import '../features/manage/snapshots_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/servers/add_server_page.dart';
 import '../features/servers/certificates_page.dart';
@@ -97,6 +99,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'log',
                         builder: (_, s) => GuestTasksPage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'config',
+                        builder: (_, s) => ConfigPage(vmid: _vmid(s)),
+                      ),
+                      GoRoute(
+                        path: 'snapshots',
+                        builder: (_, s) => SnapshotsPage(vmid: _vmid(s)),
                       ),
                     ],
                   ),

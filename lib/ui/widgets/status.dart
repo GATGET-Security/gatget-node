@@ -101,9 +101,13 @@ class Pill extends StatelessWidget {
         children: [
           if (dot) ...[StatusDot(color: color, size: 8), const SizedBox(width: 6)],
           if (icon != null) ...[Icon(icon, size: 15, color: color), const SizedBox(width: 5)],
-          Text(
-            label,
-            style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
           ),
         ],
       ),
