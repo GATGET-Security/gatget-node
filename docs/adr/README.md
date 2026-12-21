@@ -16,6 +16,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0009](0009-network-recovery.md) | Network change detection without a connectivity plugin | Accepted |
 | [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted, partly superseded by 0011 |
 | [0011](0011-update-check-and-key-continuity.md) | Optional update check and test-key continuity | Accepted, signing parts superseded by 0012 |
-| [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted |
+| [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
+| [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
 
 Template: Context → Decision → Consequences.

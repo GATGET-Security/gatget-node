@@ -1,6 +1,6 @@
 # 0012 – One permanent release key for every APK
 
-**Status:** Accepted · **Date:** 2026-12 · Supersedes the test-key and rotation parts of [0011](0011-update-check-and-key-continuity.md)
+**Status:** Accepted, partly superseded by [0013](0013-protected-release-path.md) (CI builds keep the test key; release signing only on a protected path) · **Date:** 2026-12 · Supersedes the test-key and rotation parts of [0011](0011-update-check-and-key-continuity.md)
 
 ## Context
 

@@ -66,11 +66,12 @@ GitHub for the latest release without any account or token.
   [CI run](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml)
   and download the `gatget-node-*` artifact.
 
-Android 7.0 or newer is required. Every APK, from CI and from releases, is
-signed with the same permanent release key, so each newer build installs as
-an update (see [docs/release.md](docs/release.md)). Builds made before the
-switch to the release key have to be uninstalled once. The optional in-app
-update check (Settings → Updates) only offers an APK whose checksum, app ID,
+Android 7.0 or newer is required. Test builds from CI are signed with the
+test key, so each newer test build installs as an update over the previous
+one. Public releases will be signed with a separate release key on a
+protected path (see [docs/release.md](docs/release.md)); moving from a test
+build to a release build needs one reinstall. The optional in-app update
+check (Settings → Updates) only offers an APK whose checksum, app ID,
 versionCode and signing certificate pass verification.
 
 ## Connect your server

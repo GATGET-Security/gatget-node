@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Step 2 of the release signing setup (docs/release.md): stores the release
-# key in the GitHub Actions secrets of the repository. Requires a JDK
-# (keytool) and the GitHub CLI (gh), logged in with admin rights on the repo.
+# Step 4 of the release signing setup (docs/release.md): stores the release
+# key as secrets of the protected GitHub environment "release", which only
+# the manual release workflow uses (ADR 0013). CI and agent branches never
+# see them. Requires a JDK (keytool) and the GitHub CLI (gh), logged in with
+# admin rights on the repo; the environment must exist.
 #
 #   tool/release/set_github_secrets.sh [keystore]   # default: ~/gatget-release/gatget-release.jks
 #
@@ -13,15 +15,17 @@
 set -euo pipefail
 
 repo=GATGET-Security/gatget-node
+env_name=release
 alias=gatget
-case "${1:-}" in -h|--help) sed -n '2,13p' "$0"; exit 0 ;; esac
+case "${1:-}" in -h|--help) sed -n '2,15p' "$0"; exit 0 ;; esac
 keystore=${1:-"$HOME/gatget-release/gatget-release.jks"}
 
 command -v keytool >/dev/null || { echo "keytool not found. Install a JDK (17 or newer)." >&2; exit 1; }
 command -v gh >/dev/null || { echo "gh (GitHub CLI) not found: https://cli.github.com" >&2; exit 1; }
 [ -f "$keystore" ] || { echo "Keystore not found: $keystore" >&2; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "gh is not logged in. Run: gh auth login" >&2; exit 1; }
-gh secret list --repo "$repo" >/dev/null 2>&1 || { echo "gh cannot manage the secrets of $repo (admin rights needed)." >&2; exit 1; }
+gh api "repos/$repo/environments/$env_name" >/dev/null 2>&1 || { echo "Environment '$env_name' not found in $repo. Create it first (docs/release.md, step 3)." >&2; exit 1; }
+gh secret list --repo "$repo" --env "$env_name" >/dev/null 2>&1 || { echo "gh cannot manage the secrets of $repo (admin rights needed)." >&2; exit 1; }
 
 read -r -s -p "Keystore password: " pass; echo
 export GATGET_KS_PASS="$pass"
@@ -38,14 +42,14 @@ echo "Key found. Certificate SHA-256: $hex"
 read -r -p "Upload this key to the secrets of $repo? [y/N] " answer
 case "$answer" in y|Y|yes|j|J|ja) ;; *) unset pass; echo "Cancelled. Nothing was uploaded."; exit 1 ;; esac
 
-base64 < "$keystore" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$repo"
-printf '%s' "$pass" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$repo"
-printf '%s' "$pass" | gh secret set ANDROID_KEY_PASSWORD --repo "$repo"
-printf '%s' "$alias" | gh secret set ANDROID_KEY_ALIAS --repo "$repo"
+base64 < "$keystore" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$repo" --env "$env_name"
+printf '%s' "$pass" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$repo" --env "$env_name"
+printf '%s' "$pass" | gh secret set ANDROID_KEY_PASSWORD --repo "$repo" --env "$env_name"
+printf '%s' "$alias" | gh secret set ANDROID_KEY_ALIAS --repo "$repo" --env "$env_name"
 unset pass
 
 echo
-echo "Secrets stored (GitHub shows names and dates only):"
-gh secret list --repo "$repo" | grep -E '^ANDROID_(KEYSTORE_BASE64|KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)[[:space:]]' | sed 's/^/  /'
+echo "Secrets stored in the '$env_name' environment (GitHub shows names and dates only):"
+gh secret list --repo "$repo" --env "$env_name" | grep -E '^ANDROID_(KEYSTORE_BASE64|KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)[[:space:]]' | sed 's/^/  /'
 echo
 echo "Next: send the fingerprint above to the maintainer, or commit it as android/release-cert.sha256."

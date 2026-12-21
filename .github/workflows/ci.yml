@@ -86,50 +86,26 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      # Every APK is signed with the permanent release key as soon as its
-      # certificate is pinned in android/release-cert.sha256 (ADR 0012), so
-      # every build installs as an update over the previous one. Until then
-      # the old test key is used. There is no fallback between the two.
-      - name: Signing mode
-        id: signing
-        run: |
-          if [ -s android/release-cert.sha256 ]; then
-            echo "mode=release" >> "$GITHUB_OUTPUT"
-            echo "Signing with the release key pinned in android/release-cert.sha256."
-          else
-            echo "mode=test" >> "$GITHUB_OUTPUT"
-            echo "No release key pinned yet: signing with the test key (android/test-cert.sha256)."
-          fi
-
-      # The key exists only inside this step, in a private temporary directory
-      # (tool/release/build_signed_apk.sh). Nothing secret is printed or uploaded.
-      - name: Build (release key)
-        if: steps.signing.outputs.mode == 'release'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          flutter pub get
-          tool/release/build_signed_apk.sh android/release-cert.sha256
-
-      # Transitional: the old test key from this branch's cache, never generated.
+      # Development builds (every branch, agent branches included) are signed
+      # only with the transitional test key from this branch's Actions cache,
+      # so existing test installs keep updating (android/test-cert.sha256).
+      # This workflow never reads release signing secrets: public release
+      # signing lives in release.yml, behind the protected "release"
+      # environment (ADR 0013). The key is restored, never generated.
       - name: Test signing key (cache)
-        if: steps.signing.outputs.mode == 'test'
         uses: actions/cache/restore@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
       - name: Build (test key)
-        if: steps.signing.outputs.mode == 'test'
         run: |
           if [ ! -s ~/.android/debug.keystore ]; then
-            echo "::error::Test signing key missing and no release key pinned. See docs/release.md."
+            echo "::error::Test signing key missing from the Actions cache. A new key would break updates of existing test installs; see docs/release.md."
             exit 1
           fi
           rm -f android/key.properties
+          unset GATGET_KEYSTORE_FILE GATGET_REQUIRE_RELEASE_KEY
           flutter pub get
           code=$(( ($(date -u +%s) - 1767225600) / 60 ))
           echo "versionCode $code"
