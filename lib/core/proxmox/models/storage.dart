@@ -416,33 +416,18 @@ final class BackupJob {
   );
 }
 
-/// Everything the storage tab shows for one node.
+/// Everything the storage tab shows for one node. Backups are loaded
+/// cluster-wide, once, by the backup overview.
 final class StorageOverview {
   const StorageOverview({
     required this.node,
     this.storages = const [],
     this.zfsPools = const [],
     this.disks = const [],
-    this.backups = const [],
-    this.backupJobs = const [],
   });
 
   final String node;
   final List<NodeStorage> storages;
   final List<ZfsPool> zfsPools;
   final List<PhysicalDisk> disks;
-  final List<BackupEntry> backups;
-  final List<BackupJob> backupJobs;
-
-  /// Most recent backup per guest, newest first.
-  List<BackupEntry> get latestPerGuest {
-    final byVmid = <int, BackupEntry>{};
-    for (final b in backups) {
-      final id = b.vmid;
-      if (id == null) continue;
-      final cur = byVmid[id];
-      if (cur == null || b.created.isAfter(cur.created)) byVmid[id] = b;
-    }
-    return byVmid.values.toList()..sort((a, b) => b.created.compareTo(a.created));
-  }
 }

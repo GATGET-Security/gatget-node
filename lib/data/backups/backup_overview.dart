@@ -69,6 +69,18 @@ final class BackupOverview {
 
   BackupStorage? storageNamed(String name) => storages.where((s) => s.name == name).firstOrNull;
 
+  /// Newest archive per guest, newest first.
+  List<BackupEntry> get latestPerGuest {
+    final byVmid = <int, BackupEntry>{};
+    for (final b in archives) {
+      final id = b.vmid;
+      if (id == null) continue;
+      final cur = byVmid[id];
+      if (cur == null || b.created.isAfter(cur.created)) byVmid[id] = b;
+    }
+    return byVmid.values.toList()..sort((a, b) => b.created.compareTo(a.created));
+  }
+
   List<BackupEntry> archivesOf(int vmid) =>
       archives.where((a) => a.vmid == vmid).toList()..sort((a, b) => b.created.compareTo(a.created));
 }
@@ -165,7 +177,7 @@ GuestBackupStatus _status(Guest g, BackupOverview o, List<BackupJob> enabled, Se
   final tasks = o.tasks.where((t) => t.type == 'vzdump' && t.vmid == g.vmid && !t.isRunning).toList()
     ..sort((a, b) => b.startTime.compareTo(a.startTime));
   final task = tasks.firstOrNull;
-  final interval = _expectedInterval([for (final a in archives) a.created]);
+  final interval = expectedBackupInterval([for (final a in archives) a.created]);
 
   final BackupHealth health;
   if (task != null &&
@@ -177,7 +189,7 @@ GuestBackupStatus _status(Guest g, BackupOverview o, List<BackupJob> enabled, Se
   } else if (latest == null) {
     // Without every storage listed, "no archive" cannot be claimed.
     health = o.storages.every((s) => s.readable) && covered == true ? BackupHealth.noArchive : BackupHealth.unknown;
-  } else if (covered == true && interval != null && now.difference(latest.created) > _threshold(interval)) {
+  } else if (covered == true && interval != null && now.difference(latest.created) > overdueThreshold(interval)) {
     health = BackupHealth.overdue;
   } else if (covered == null) {
     health = BackupHealth.unknown;
@@ -196,14 +208,17 @@ GuestBackupStatus _status(Guest g, BackupOverview o, List<BackupJob> enabled, Se
   );
 }
 
-Duration _threshold(Duration interval) {
+/// How old the newest archive may get before it counts as overdue: 1.5 ×
+/// the usual interval, at least the interval plus 6 hours.
+Duration overdueThreshold(Duration interval) {
   final a = interval * 1.5;
   final b = interval + const Duration(hours: 6);
   return a > b ? a : b;
 }
 
-/// Median gap between the newest archives; `null` with fewer than two.
-Duration? _expectedInterval(List<DateTime> newestFirst) {
+/// Median gap between the newest archives (newest first); `null` with fewer
+/// than two – the interval is then unknown, and nothing is guessed.
+Duration? expectedBackupInterval(List<DateTime> newestFirst) {
   if (newestFirst.length < 2) return null;
   final gaps = <Duration>[
     for (var i = 0; i < newestFirst.length - 1 && i < 6; i++) newestFirst[i].difference(newestFirst[i + 1]),

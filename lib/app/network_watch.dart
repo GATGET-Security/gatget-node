@@ -126,11 +126,13 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         _pausedAt ??= DateTime.now();
+        ref.read(appForegroundProvider).value = false;
         _timer?.cancel();
         _timer = null;
       case AppLifecycleState.resumed:
         final pausedAt = _pausedAt;
         _pausedAt = null;
+        ref.read(appForegroundProvider).value = true;
         if (pausedAt != null && DateTime.now().difference(pausedAt) >= NetworkWatcher.resumeThreshold) {
           final seconds = DateTime.now().difference(pausedAt).inSeconds;
           ref.read(diagnosticsLogProvider).info('app', 'resumed after $seconds s, refreshing connections');

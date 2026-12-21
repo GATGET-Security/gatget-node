@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/proxmox/proxmox.dart';
@@ -354,11 +355,40 @@ final class Timestamped<T> {
   final DateTime at;
 }
 
+/// Whether the app is in the foreground. [NetworkWatcher] keeps it current;
+/// read, never watched, so leaving the app triggers no reload.
+final appForegroundProvider = Provider<ValueNotifier<bool>>((ref) {
+  final notifier = ValueNotifier(true);
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});
+
 /// Re-runs the calling provider after the user's refresh interval. Riverpod
 /// pauses providers that are not visible, so background tabs do not poll.
+/// While the app is in the background a due refresh waits for its return,
+/// so nothing polls the server from the pocket.
 void autoRefresh(Ref ref, {double factor = 1}) {
   final interval = ref.watch(settingsProvider.select((s) => s.refreshInterval));
   if (interval == null) return;
-  final timer = Timer(interval * factor, ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
+  final foreground = ref.read(appForegroundProvider);
+  VoidCallback? waiting;
+  void stopWaiting() {
+    final w = waiting;
+    if (w != null) foreground.removeListener(w);
+    waiting = null;
+  }
+
+  final timer = Timer(interval * factor, () {
+    if (foreground.value) return ref.invalidateSelf();
+    waiting = () {
+      if (!foreground.value) return;
+      stopWaiting();
+      ref.invalidateSelf();
+    };
+    foreground.addListener(waiting!);
+  });
+  ref.onDispose(() {
+    timer.cancel();
+    stopWaiting();
+  });
 }

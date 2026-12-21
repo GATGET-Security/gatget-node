@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/alerts.dart';
 import 'package:gatget_node/app/data_providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/backups/backup_overview.dart';
 
 final now = DateTime(2026, 12, 21, 12);
 
@@ -101,14 +102,13 @@ void main() {
     List<BackupEntry> daily(int vmid, int skipDays) => [
       for (var d = skipDays; d < skipDays + 5; d++) backup(vmid, now.subtract(Duration(days: d, hours: 9))),
     ];
-    final storage = StorageOverview(
-      node: 'pve',
-      backupJobs: [job],
-      backups: [...daily(100, 0), ...daily(101, 2), backup(102, now.subtract(const Duration(days: 30)))],
+    final backups = BackupOverview(
+      jobs: [job],
+      archives: [...daily(100, 0), ...daily(101, 2), backup(102, now.subtract(const Duration(days: 30)))],
     );
     final alerts = computeAlerts(
       overview: overview(guests: [guest(100), guest(101), guest(102), guest(103), guest(9000, template: true)]),
-      storage: [storage],
+      backups: backups,
       now: now,
     ).whereType<BackupOverdueAlert>();
     // 101 missed two daily runs; 102 has a single backup (interval unknown),
@@ -117,10 +117,9 @@ void main() {
   });
 
   test('no enabled backup job means no overdue alerts', () {
-    final storage = StorageOverview(
-      node: 'pve',
-      backupJobs: const [BackupJob(id: 'off', all: true, enabled: false)],
-      backups: [
+    final backups = BackupOverview(
+      jobs: const [BackupJob(id: 'off', all: true, enabled: false)],
+      archives: [
         backup(100, now.subtract(const Duration(days: 20))),
         backup(100, now.subtract(const Duration(days: 21))),
       ],
@@ -128,7 +127,7 @@ void main() {
     expect(
       computeAlerts(
         overview: overview(guests: [guest(100)]),
-        storage: [storage],
+        backups: backups,
         now: now,
       ).whereType<BackupOverdueAlert>(),
       isEmpty,

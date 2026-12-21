@@ -127,7 +127,7 @@ class _NodeStorage extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
-          _BackupsCard(storage: s, overview: overview),
+          _BackupsCard(overview: overview),
           const SizedBox(height: 14),
           ListCard(
             title: l.storageLocations,
@@ -205,20 +205,30 @@ class DiskRow extends StatelessWidget {
   }
 }
 
+/// Cluster-wide backup summary (loaded once for all nodes) with the way
+/// into the backup management.
 class _BackupsCard extends ConsumerWidget {
-  const _BackupsCard({required this.storage, required this.overview});
-  final StorageOverview storage;
+  const _BackupsCard({required this.overview});
   final ClusterOverview overview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final latest = storage.latestPerGuest.take(6).toList();
-    final job = storage.backupJobs.where((j) => j.enabled).firstOrNull;
+    final backups = ref.watch(backupOverviewProvider);
+    final data = backups.value?.value;
+    final latest = data?.latestPerGuest.take(6).toList() ?? const <BackupEntry>[];
+    final job = data?.jobs.where((j) => j.enabled).firstOrNull;
     return ListCard(
       title: l.backups,
       icon: LucideIcons.calendarClock,
       children: [
+        if (data == null && backups.hasError)
+          EmptyHint(icon: LucideIcons.eyeOff, text: l.backupIncompleteNote)
+        else if (data == null)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: LoadingPanel()),
+          ),
         if (job != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -227,7 +237,7 @@ class _BackupsCard extends ConsumerWidget {
               style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
             ),
           ),
-        if (latest.isEmpty) EmptyHint(icon: LucideIcons.archive, text: l.noBackupsYet),
+        if (data != null && latest.isEmpty) EmptyHint(icon: LucideIcons.archive, text: l.noBackupsYet),
         for (final b in latest)
           () {
             final guest = overview.guestById(b.vmid ?? -1);

@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/proxmox/proxmox.dart';
+import '../data/backups/backup_overview.dart';
 import 'data_providers.dart';
+
+export '../data/backups/backup_overview.dart' show expectedBackupInterval;
 
 enum AlertSeverity { critical, warning, info }
 
@@ -100,6 +103,7 @@ List<HealthAlert> computeAlerts({
   required ClusterOverview overview,
   List<ClusterTask> tasks = const [],
   List<StorageOverview> storage = const [],
+  BackupOverview? backups,
   DateTime? lastUpdate,
   Object? refreshError,
   DateTime? now,
@@ -125,7 +129,7 @@ List<HealthAlert> computeAlerts({
   }
 
   alerts.addAll(_failedBackups(tasks, at));
-  alerts.addAll(_overdueBackups(overview, storage, at));
+  if (backups != null) alerts.addAll(_overdueBackups(overview, backups, at));
 
   for (final so in storage) {
     for (final d in so.disks) {
@@ -199,45 +203,17 @@ Iterable<HealthAlert> _failedBackups(List<ClusterTask> tasks, DateTime now) sync
   }
 }
 
-Iterable<HealthAlert> _overdueBackups(ClusterOverview overview, List<StorageOverview> storage, DateTime now) sync* {
-  final jobs = [
-    for (final s in storage)
-      for (final j in s.backupJobs)
-        if (j.enabled) j,
-  ];
-  if (jobs.isEmpty) return;
-  final byGuest = <int, Set<DateTime>>{};
-  for (final s in storage) {
-    for (final b in s.backups) {
-      final id = b.vmid;
-      if (id != null) (byGuest[id] ??= {}).add(b.created);
-    }
-  }
-  for (final g in overview.realGuests) {
-    if (!jobs.any((j) => j.covers(g.vmid))) continue;
-    final times = (byGuest[g.vmid] ?? const <DateTime>{}).toList()..sort((a, b) => b.compareTo(a));
-    final interval = expectedBackupInterval(times);
-    if (interval == null) continue;
-    final age = now.difference(times.first);
-    final threshold = _max(interval * 1.5, interval + const Duration(hours: 6));
-    if (age > threshold) {
-      yield BackupOverdueAlert(guest: g, lastBackup: times.first, expectedInterval: interval);
+/// Same rule as the backup screen ([guestBackupStatuses]): one source of
+/// truth for "overdue".
+Iterable<HealthAlert> _overdueBackups(ClusterOverview overview, BackupOverview backups, DateTime now) sync* {
+  for (final s in guestBackupStatuses(overview.guests, backups, now)) {
+    final last = s.latestArchive;
+    final interval = s.expectedInterval;
+    if (s.health == BackupHealth.overdue && last != null && interval != null) {
+      yield BackupOverdueAlert(guest: s.guest, lastBackup: last.created, expectedInterval: interval);
     }
   }
 }
-
-/// Median gap between the newest backups (newest first); null with fewer
-/// than two backups.
-Duration? expectedBackupInterval(List<DateTime> newestFirst) {
-  if (newestFirst.length < 2) return null;
-  final gaps = <Duration>[
-    for (var i = 0; i < newestFirst.length - 1 && i < 6; i++) newestFirst[i].difference(newestFirst[i + 1]),
-  ]..sort();
-  final median = gaps[gaps.length ~/ 2];
-  return median < const Duration(hours: 1) ? const Duration(hours: 1) : median;
-}
-
-Duration _max(Duration a, Duration b) => a > b ? a : b;
 
 /// Storage details of every online node, as far as they loaded.
 final nodeStorageProvider = Provider.autoDispose<List<StorageOverview>>((ref) {
@@ -253,6 +229,7 @@ final alertsProvider = Provider.autoDispose<List<HealthAlert>>((ref) {
     overview: data.value,
     tasks: ref.watch(recentTasksProvider).value ?? const [],
     storage: ref.watch(nodeStorageProvider),
+    backups: ref.watch(backupOverviewProvider).value?.value,
     lastUpdate: data.at,
     refreshError: overview.hasError ? overview.error : null,
   );

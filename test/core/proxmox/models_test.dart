@@ -338,16 +338,6 @@ void main() {
       });
       expect(pool.healthLevel, HealthLevel.good);
       expect(pool.fraction, closeTo(0.611, 0.01));
-
-      final overview = StorageOverview(
-        node: 'pve',
-        backups: [
-          BackupEntry.fromJson('nas', {'volid': 'a', 'vmid': 100, 'ctime': 1000}),
-          BackupEntry.fromJson('nas', {'volid': 'b', 'vmid': 100, 'ctime': 3000}),
-          BackupEntry.fromJson('nas', {'volid': 'c', 'vmid': 106, 'ctime': 2000}),
-        ],
-      );
-      expect(overview.latestPerGuest.map((b) => b.volid), ['b', 'c']);
     });
 
     test('backup job coverage', () {

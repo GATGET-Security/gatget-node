@@ -92,36 +92,31 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
     }
   }
 
+  /// SMART temperatures need `smartctl` runs on the node; they change
+  /// slowly, so they are read at most every [_temperatureMaxAge].
+  static const _temperatureMaxAge = Duration(minutes: 10);
+  final _temperatures = <String, (double?, DateTime)>{};
+
+  Future<double?> _temperature(String node, String devPath) async {
+    final key = '$node|$devPath';
+    final cached = _temperatures[key];
+    if (cached != null && DateTime.now().difference(cached.$2) < _temperatureMaxAge) return cached.$1;
+    try {
+      final t = await client.diskTemperature(node, devPath);
+      _temperatures[key] = (t, DateTime.now());
+      return t;
+    } on ProxmoxException {
+      return cached?.$1;
+    }
+  }
+
   @override
   Future<StorageOverview> storageOverview(String node) async {
     final storagesF = client.nodeStorages(node);
     final zfsF = _optional(() => client.zfsPools(node), const <ZfsPool>[]);
-    final disksF = _optional(() => client.nodeDisks(node), const <PhysicalDisk>[]);
-    final jobsF = _optional(() => client.backupJobs(), const <BackupJob>[]);
-
-    final storages = await storagesF;
-    final backupStorages = storages.where((s) => s.active && s.enabled && s.holdsBackups);
-    final backupLists = await Future.wait([
-      for (final s in backupStorages) _optional(() => client.backups(node, s.storage), const <BackupEntry>[]),
-    ]);
-
-    final disks = await disksF;
-    final withTemps = await Future.wait([
-      for (final d in disks)
-        client
-            .diskTemperature(node, d.devPath)
-            .then(d.withTemperature)
-            .catchError((Object _) => d, test: (e) => e is ProxmoxException),
-    ]);
-
-    return StorageOverview(
-      node: node,
-      storages: storages,
-      zfsPools: await zfsF,
-      disks: withTemps,
-      backups: [for (final l in backupLists) ...l],
-      backupJobs: await jobsF,
-    );
+    final disks = await _optional(() => client.nodeDisks(node), const <PhysicalDisk>[]);
+    final withTemps = await Future.wait([for (final d in disks) _temperature(node, d.devPath).then(d.withTemperature)]);
+    return StorageOverview(node: node, storages: await storagesF, zfsPools: await zfsF, disks: withTemps);
   }
 
   @override

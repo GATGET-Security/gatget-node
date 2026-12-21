@@ -804,14 +804,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   @override
   Future<StorageOverview> storageOverview(String node) async {
     await _delay();
-    return StorageOverview(
-      node: node,
-      storages: DemoData.storages,
-      zfsPools: DemoData.zfsPools,
-      disks: DemoData.disks,
-      backups: List.unmodifiable(_backups),
-      backupJobs: List.unmodifiable(_jobs),
-    );
+    return StorageOverview(node: node, storages: DemoData.storages, zfsPools: DemoData.zfsPools, disks: DemoData.disks);
   }
 
   @override

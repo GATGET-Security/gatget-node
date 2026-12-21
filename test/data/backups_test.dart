@@ -268,6 +268,20 @@ void main() {
     });
   });
 
+  test('latest archive per guest, newest first', () {
+    final o = BackupOverview(
+      archives: [
+        _archive(100, now.subtract(const Duration(days: 2))),
+        _archive(100, now),
+        _archive(106, now.subtract(const Duration(days: 1))),
+      ],
+    );
+    expect(o.latestPerGuest.map((b) => (b.vmid, b.created)), [
+      (100, now),
+      (106, now.subtract(const Duration(days: 1))),
+    ]);
+  });
+
   group('demo prune simulation', () {
     test('keeps per rule, never touches protected archives', () {
       final archives = [

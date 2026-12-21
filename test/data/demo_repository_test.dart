@@ -44,12 +44,13 @@ void main() {
     expect(after.length, before.length + 1);
   });
 
-  test('storage overview contains pool, disk, jobs and backups', () async {
+  test('storage overview contains pool and disks; backups come cluster-wide', () async {
     final s = await repo.storageOverview('pve');
     expect(s.zfsPools.single.name, 'rpool');
     expect(s.disks, isNotEmpty);
-    expect(s.backupJobs, isNotEmpty);
-    expect(s.latestPerGuest, isNotEmpty);
+    final b = await repo.backupOverview();
+    expect(b.jobs, isNotEmpty);
+    expect(b.latestPerGuest, isNotEmpty);
   });
 
   test('demo shell answers commands', () async {
