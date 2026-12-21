@@ -1483,7 +1483,6 @@
   "terminalKeyboard": "Show or hide keyboard",
   "terminalNewSession": "New session",
   "terminalNewSessionNotice": "Reconnected. This is a new session; programs from before were not resumed.",
-  "terminalNewSessionShort": "New",
   "terminalNoTargets": "No node or running container available",
   "terminalNodeShell": "Shell on {node}",
   "@terminalNodeShell": {

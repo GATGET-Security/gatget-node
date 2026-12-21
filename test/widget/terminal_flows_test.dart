@@ -181,7 +181,9 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('many sessions with long names: the active one stays visible, "New" stays reachable', (tester) async {
+  testWidgets('many sessions with long names: the active one stays visible, the bar belongs to the sessions', (
+    tester,
+  ) async {
     final container = await pumpApp(tester, prefs: {}, size: const Size(320, 568));
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
@@ -202,12 +204,30 @@ void main() {
     expect(screen.contains(chipOf(tabs.last).center), isTrue);
     // Long names are shortened, so a chip never takes the whole width.
     expect(chipOf(tabs.last).width, lessThan(260));
-    expect(screen.contains(tester.getCenter(find.text('New'))), isTrue);
-
-    // Switching to the first session scrolls back to it.
-    ctrl.activate(tabs.first.key);
+    // No "New" chip in the bar: the + in the app bar opens sessions, and the
+    // scrolling session row spans the full width.
+    expect(find.widgetWithText(ActionChip, 'New'), findsNothing);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byTooltip('New session')), findsOneWidget);
+    final bar = tester.getRect(
+      find.ancestor(of: find.widgetWithText(InputChip, tabs.last.title), matching: find.byType(SingleChildScrollView)),
+    );
+    expect(bar.left, screen.left);
+    expect(bar.right, screen.right);
+    // Closing a single session still works from its chip.
+    await tester.tap(
+      find.descendant(of: find.widgetWithText(InputChip, tabs.last.title), matching: find.byTooltip('Close session')),
+    );
     await settle(tester, steps: 4);
-    expect(screen.contains(chipOf(tabs.first).center), isTrue);
+    expect(container.read(terminalSessionsProvider).tabs, hasLength(7));
+    final remaining = container.read(terminalSessionsProvider).tabs;
+
+    // Switching to the first session with one tap scrolls back to it.
+    ctrl.activate(remaining.first.key);
+    await settle(tester, steps: 4);
+    expect(screen.contains(chipOf(remaining.first).center), isTrue);
+    await tester.tap(find.widgetWithText(InputChip, remaining.first.title));
+    await settle(tester, steps: 2);
+    expect(container.read(terminalSessionsProvider).active?.key, remaining.first.key);
     expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });

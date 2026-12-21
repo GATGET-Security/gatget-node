@@ -645,7 +645,6 @@
   "terminalKeyboard": "Tastatur ein- oder ausblenden",
   "terminalNewSession": "Neue Sitzung",
   "terminalNewSessionNotice": "Wieder verbunden. Das ist eine neue Sitzung; vorher laufende Programme wurden nicht fortgesetzt.",
-  "terminalNewSessionShort": "Neu",
   "terminalNoTargets": "Kein Node oder laufender Container verfügbar",
   "terminalNodeShell": "Shell auf {node}",
   "terminalNodeShellHint": "Node-Shell",

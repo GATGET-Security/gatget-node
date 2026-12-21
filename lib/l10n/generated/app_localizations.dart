@@ -3959,12 +3959,6 @@ abstract class AppLocalizations {
   /// **'Reconnected. This is a new session; programs from before were not resumed.'**
   String get terminalNewSessionNotice;
 
-  /// No description provided for @terminalNewSessionShort.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get terminalNewSessionShort;
-
   /// No description provided for @terminalNoTargets.
   ///
   /// In en, this message translates to:

@@ -2218,9 +2218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalNewSessionNotice => 'Reconnected. This is a new session; programs from before were not resumed.';
 
   @override
-  String get terminalNewSessionShort => 'New';
-
-  @override
   String get terminalNoTargets => 'No node or running container available';
 
   @override

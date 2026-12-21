@@ -213,7 +213,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
           ? _EmptyTerminal(onOpen: _open, onAddSsh: () => openSshHostPage(context))
           : Column(
               children: [
-                if (!fullscreen) _SessionChips(state: state, onAdd: () => _pickTarget(context)),
+                if (!fullscreen) _SessionChips(state: state),
                 Expanded(
                   child: _TerminalSurface(tab: active, focus: _focus, fontSize: fontSize, fullscreen: fullscreen),
                 ),
@@ -282,14 +282,13 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
 }
 
 /// Horizontal session bar: one tap switches sessions. The active chip is
-/// scrolled into view whenever it changes, long names are shortened (the full
-/// name shows on long press), and "New" stays pinned on the right so it is
-/// reachable with many sessions.
+/// scrolled into view whenever it changes, and long names are shortened (the
+/// full name shows on long press). The whole width belongs to the sessions;
+/// new sessions are opened with the + button in the app bar.
 class _SessionChips extends ConsumerStatefulWidget {
-  const _SessionChips({required this.state, required this.onAdd});
+  const _SessionChips({required this.state});
 
   final TerminalSessionsState state;
-  final VoidCallback onAdd;
 
   @override
   ConsumerState<_SessionChips> createState() => _SessionChipsState();
@@ -349,58 +348,42 @@ class _SessionChipsState extends ConsumerState<_SessionChips> {
     _keys.removeWhere((k, _) => !state.tabs.any((t) => t.key == k));
     return SizedBox(
       height: 48,
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              label: l.terminalSessionCount(state.tabs.length),
-              container: true,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(12, 2, 4, 6),
-                child: Row(
-                  children: [
-                    for (final tab in state.tabs)
-                      Padding(
-                        key: _keys.putIfAbsent(tab.key, GlobalKey.new),
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InputChip(
-                          selected: tab == active,
-                          showCheckmark: false,
-                          visualDensity: VisualDensity.compact,
-                          avatar: tab.target is SshTarget
-                              ? Icon(LucideIcons.keyRound, size: 15, color: _statusColor(c, tab))
-                              : StatusDot(color: _statusColor(c, tab)),
-                          label: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: _maxLabelWidth),
-                            child: Text(tab.title, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
-                          ),
-                          tooltip: tab.interrupted ? l.terminalWaitingForNetwork : tab.title,
-                          onPressed: () {
-                            Haptics.selection(ref);
-                            ctrl.activate(tab.key);
-                          },
-                          onDeleted: () => ctrl.close(tab.key),
-                          deleteButtonTooltipMessage: l.terminalCloseSession,
-                        ),
-                      ),
-                  ],
+      child: Semantics(
+        label: l.terminalSessionCount(state.tabs.length),
+        container: true,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 2, 4, 6),
+          child: Row(
+            children: [
+              for (final tab in state.tabs)
+                Padding(
+                  key: _keys.putIfAbsent(tab.key, GlobalKey.new),
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InputChip(
+                    selected: tab == active,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    avatar: tab.target is SshTarget
+                        ? Icon(LucideIcons.keyRound, size: 15, color: _statusColor(c, tab))
+                        : StatusDot(color: _statusColor(c, tab)),
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: _maxLabelWidth),
+                      child: Text(tab.title, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
+                    ),
+                    tooltip: tab.interrupted ? l.terminalWaitingForNetwork : tab.title,
+                    onPressed: () {
+                      Haptics.selection(ref);
+                      ctrl.activate(tab.key);
+                    },
+                    onDeleted: () => ctrl.close(tab.key),
+                    deleteButtonTooltipMessage: l.terminalCloseSession,
+                  ),
                 ),
-              ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 2, 12, 6),
-            child: ActionChip(
-              visualDensity: VisualDensity.compact,
-              avatar: const Icon(LucideIcons.plus, size: 16),
-              label: Text(l.terminalNewSessionShort),
-              tooltip: l.terminalNewSession,
-              onPressed: widget.onAdd,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

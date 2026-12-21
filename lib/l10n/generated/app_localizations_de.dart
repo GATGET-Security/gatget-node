@@ -2231,9 +2231,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wieder verbunden. Das ist eine neue Sitzung; vorher laufende Programme wurden nicht fortgesetzt.';
 
   @override
-  String get terminalNewSessionShort => 'Neu';
-
-  @override
   String get terminalNoTargets => 'Kein Node oder laufender Container verfügbar';
 
   @override
