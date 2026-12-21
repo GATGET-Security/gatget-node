@@ -3,33 +3,20 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-21 · **Version:** 0.3.0 (test version)
+**Last updated:** 2026-12-21 · **Version:** 0.4.0 (test version)
 
 ## State
 
-0.3.0 fixes the confirmed findings of an independent review of 0.2.1
-(`41f8bb2`) and adds backup management, a node page, a task center and guest
-notes. See CHANGELOG.md and ADR 0014.
-
-Every finding was first verified against the code, then fixed and covered by
-a regression test:
-
-- credentials bound to the server or SSH identity
-- TLS pins enforced for CA-valid certificates (REST and WebSocket)
-- structured diagnostics errors only
-- demo mode isolated from real SSH hosts
-- three-valued permissions
-- task outcomes including warnings and unknown
-- backup failure correlation per guest
-- double execution and server-switch guards, frozen parameters
-- recents preview
-- early terminal output lost by broadcast streams
-- termproxy sessions confirmed only by `OK`
+0.4.0 adds update and maintenance management for nodes, containers, VMs and
+SSH hosts, a guided assistant for release upgrades, and six more languages.
+See CHANGELOG.md, ADR 0015–0017 and
+[research/update-management.md](../research/update-management.md).
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | clean |
-| `flutter test` | all tests pass, incl. local TLS servers with throwaway certificates, backup schedule/attribution/prune edge cases, destructive-action races, terminal buffering, background polling, demo flows for backups, node page, task center and notes |
+| `flutter test` | all tests pass: engine, live backend with a fake SSH connection, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
+| Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04 and dnf 4: check, install, lock, changed plan, reboot during a job, cut connection. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
 | CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
 | Release APK | built in CI only; the local environment has no Android SDK |
 
@@ -39,6 +26,14 @@ Implemented, but **not yet verified on real hardware or real servers**
 (BUILD-HEAVY / DEFERRED VALIDATION). Writes only against a **disposable test
 PVE** (VM or spare box), never against the production homelab, never in CI.
 
+0. **0.4 maintenance on a test PVE (8.x and 9.x), first:**
+   - link the node (certificate check), `pct exec` on real containers, `sudo` user
+   - install on a disposable container; switch Wi-Fi off during it; close the app; reopen
+   - node updates incl. a kernel; restart hint; `pveupgrade` console with `root@pam`
+   - VM through the guest agent (permission names on 8 and 9, long output, agent restarted by its own update) and through SSH
+   - Alpine (`apk`) and Fedora/RHEL guests; Debian 12 → 13 with the assistant, in an LXC and a VM
+   - `pve8to9 --full` on a real PVE 8; certificate expiry card
+   - languages: review by native speakers (es, fr, id, pt, ru, zh)
 1. **0.3 security fixes on a device:**
    - pinned self-signed server: connect, then swap in a different (also a CA-signed) certificate; must be refused for REST and console
    - edit a profile's host/user/port: the app must ask for the secret again
@@ -69,6 +64,12 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 
 ## Honest limitations
 
+- **Installing updates needs SSH** with root or password-less `sudo`; Proxmox has no API for it. With a token alone, node updates are read-only.
+- **Release upgrades** are guided, not executed by the app (ADR 0016). Proxmox VE major upgrades: readiness check only.
+- **Security marking** depends on the source: Proxmox's own repositories and Alpine publish none per package.
+- **zypper, pacman, Windows:** recognised and explained, not managed.
+- **Support dates** in the app are as of 2026-12-21 and need an update with each release (`core/maintenance/os_release.dart`).
+- **Docker/Compose** updates are evaluated, not implemented (research/update-management.md).
 - **CPU temperature:** the Proxmox API has no endpoint for it, so the app shows none.
 - **Backup last run** is "not assignable" for schedules outside the supported calendar subset (date parts), for unknown node time zones and when two enabled jobs could have produced the same task. `/cluster/tasks` holds only recent history.
 - **Multi-guest backup failures** cannot be attributed to a single guest from the task list; they stay listed for 7 days unless the same guest later succeeds.
@@ -81,7 +82,8 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 
 ## Next steps
 
-- Pay validation debt 1–4 on a disposable test PVE and the Samsung phone.
+- Pay validation debt 0–4 on a disposable test PVE and the Samsung phone.
+- After that: reconsider automatic execution of single release upgrade paths (needs a new ADR); read-only list of Compose projects.
 - **Release key** (postponed by the owner): when wanted, follow docs/release.md; release signing runs only in `release.yml` with the protected `release` environment.
 - Optional: SFTP file browser on top of existing SSH sessions (dartssh2 supports SFTP; not started).
 - Widgets / quick tiles, F-Droid metadata.

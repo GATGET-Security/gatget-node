@@ -179,11 +179,20 @@ final class DemoSystem {
 }
 
 final class DemoJob {
-  DemoJob({required this.id, required this.startedAt, required this.packages, required this.fails});
+  DemoJob({
+    required this.id,
+    required this.startedAt,
+    required this.packages,
+    required this.fails,
+    this.planChanged = false,
+  });
   final String id;
   final DateTime startedAt;
   final List<PackageUpdate> packages;
   final bool fails;
+
+  /// The confirmed plan was no longer the current one: nothing is installed.
+  final bool planChanged;
   DateTime? finishedAt;
 }
 

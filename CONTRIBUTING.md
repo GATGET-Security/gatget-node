@@ -17,17 +17,20 @@ homelab, including tasks, backups and a shell.
 - Keep changes focused, with one topic per PR.
 - Run `dart format lib test tool`, `flutter analyze` and `flutter test` before pushing. CI checks the same.
 - Add or update tests for logic changes. Add widget tests for new screens.
-- Every new user-facing string goes into **both** `lib/l10n/app_en.arb` and `lib/l10n/app_de.arb`. Then run `flutter gen-l10n` and commit the generated files.
+- Every new user-facing string goes into **all** `lib/l10n/app_*.arb` files (a test checks this). Then run `flutter gen-l10n` and commit the generated files.
 - Document significant decisions as an ADR in `docs/adr/`.
 - **Never** include real hostnames, IPs, tokens or passwords in code, tests, screenshots or issues.
 
 ## Translations
 
-Translations live in `lib/l10n/app_<lang>.arb`. To add a language:
+Translations live in `lib/l10n/app_<lang>.arb`. Spanish, French, Indonesian,
+Portuguese (Brazil), Russian and Chinese were machine-assisted; corrections
+by native speakers are very welcome. To add a language:
 
 1. Copy `app_en.arb` and translate the values.
 2. Keep the placeholders (`{name}`) and ICU plural syntax unchanged.
-3. Add the language code to `AppSettings.supportedLanguages`.
+3. Add the language code to `AppSettings.supportedLanguages`, its name to `settings_page.dart`, and the locale to `android/app/src/main/res/xml/locales_config.xml` and `ios/Runner/Info.plist`.
+4. Add its plural categories to `test/l10n/translations_test.dart` and run `flutter gen-l10n` and the tests.
 
 ## Code of conduct
 

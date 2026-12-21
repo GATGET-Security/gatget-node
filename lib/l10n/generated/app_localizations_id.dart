@@ -1,0 +1,4532 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get aboutTagline => 'Klien Proxmox VE gratis & open source';
+
+  @override
+  String get accessHint => 'Tetapkan kata sandi root, kunci SSH, atau keduanya.';
+
+  @override
+  String actionDone(String action, String name) {
+    return '$name: “$action” selesai';
+  }
+
+  @override
+  String actionFailed(String action) {
+    return '“$action” gagal';
+  }
+
+  @override
+  String get actionReboot => 'Mulai ulang';
+
+  @override
+  String get actionResume => 'Lanjutkan';
+
+  @override
+  String get actionShutdown => 'Matikan';
+
+  @override
+  String get actionStart => 'Jalankan';
+
+  @override
+  String get actionStop => 'Paksa berhenti';
+
+  @override
+  String get actionStopHint => 'Seperti mencabut kabel listrik – data yang belum disimpan bisa hilang.';
+
+  @override
+  String get actionSuspend => 'Jeda';
+
+  @override
+  String get actions => 'Tindakan';
+
+  @override
+  String activeServer(String name) {
+    return 'Aktif: $name';
+  }
+
+  @override
+  String get add => 'Tambah';
+
+  @override
+  String get addCommandTitle => 'Simpan perintah';
+
+  @override
+  String get addDemoServer => 'Tambah server demo';
+
+  @override
+  String get addDemoServerHint => 'Simulasi homelab dengan data contoh';
+
+  @override
+  String get addFavorite => 'Tambahkan ke favorit';
+
+  @override
+  String get addGib => 'Tambah';
+
+  @override
+  String get addInterface => 'Tambah interface';
+
+  @override
+  String get addServer => 'Tambah server';
+
+  @override
+  String get addServerIntro =>
+      'Terhubung langsung ke server Proxmox VE Anda. Tanpa cloud, tanpa akun – data Anda tetap berada di antara perangkat ini dan server Anda.';
+
+  @override
+  String get addressHelper => 'Alamat IP atau hostname, port opsional (default 8006)';
+
+  @override
+  String get addressInsecure => 'HTTP tanpa enkripsi tidak didukung. Proxmox selalu menggunakan HTTPS.';
+
+  @override
+  String get addressInvalid => 'Alamat tidak valid';
+
+  @override
+  String get addressLabel => 'Alamat server';
+
+  @override
+  String get addressRequired => 'Masukkan alamat server';
+
+  @override
+  String get addresses => 'Alamat IP';
+
+  @override
+  String get addressesNoAgent =>
+      'Tidak ada alamat yang dilaporkan. Instal dan aktifkan QEMU guest agent untuk melihat alamat VM.';
+
+  @override
+  String get addressesNone => 'Tidak ada alamat IP yang dilaporkan';
+
+  @override
+  String get addressesStopped => 'Jalankan instans untuk melihat alamatnya';
+
+  @override
+  String alertBackupFailed(String name) {
+    return 'Backup $name gagal';
+  }
+
+  @override
+  String alertBackupJobFailed(String node) {
+    return 'Job backup di $node gagal';
+  }
+
+  @override
+  String alertBackupOverdue(String name) {
+    return 'Backup $name terlambat';
+  }
+
+  @override
+  String get alertConnection => 'Server tidak dapat dijangkau';
+
+  @override
+  String alertDiskFailed(String disk) {
+    return '$disk: pemeriksaan SMART gagal';
+  }
+
+  @override
+  String alertDiskTemperature(String disk) {
+    return 'Suhu $disk tinggi';
+  }
+
+  @override
+  String alertDiskWear(String disk, int used) {
+    return '$disk: $used% masa pakai sudah terpakai';
+  }
+
+  @override
+  String alertNodeOffline(String node) {
+    return 'Node $node offline';
+  }
+
+  @override
+  String get alertNodeOfflineHint => 'Instans di node ini tidak dapat dijangkau melalui cluster ini';
+
+  @override
+  String alertStorageFull(String storage, String percent) {
+    return '$storage sudah terisi $percent';
+  }
+
+  @override
+  String alertZfs(String pool, String health) {
+    return 'Pool ZFS $pool berstatus $health';
+  }
+
+  @override
+  String get alertsCollapse => 'Sembunyikan peringatan';
+
+  @override
+  String alertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pemberitahuan');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsCritical(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count peringatan');
+    return '$_temp0';
+  }
+
+  @override
+  String get alertsExpand => 'Tampilkan peringatan';
+
+  @override
+  String alertsSummaryCritical(int count) {
+    return '$count kritis';
+  }
+
+  @override
+  String alertsSummaryInfo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pemberitahuan');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsSummaryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count peringatan');
+    return '$_temp0';
+  }
+
+  @override
+  String allocated(String size) {
+    return '$size dialokasikan';
+  }
+
+  @override
+  String get alreadyDownloaded => 'Sudah ada di storage ini';
+
+  @override
+  String andMore(int count) {
+    return '… dan $count lainnya';
+  }
+
+  @override
+  String get appLockHint => 'Sidik jari, wajah, atau PIN perangkat saat membuka aplikasi';
+
+  @override
+  String get appLockTitle => 'Kunci aplikasi';
+
+  @override
+  String get appLockUnsupported => 'Kunci layar belum diatur di perangkat ini.';
+
+  @override
+  String get appTitle => 'GATGET Node';
+
+  @override
+  String get architecture => 'Arsitektur';
+
+  @override
+  String archiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arsip', zero: 'tidak ada arsip');
+    return '$_temp0';
+  }
+
+  @override
+  String get archiveDelete => 'Hapus arsip';
+
+  @override
+  String get archiveDeleteBody => 'Arsip akan dihapus secara permanen. Setelah itu, arsip tidak dapat dipulihkan lagi.';
+
+  @override
+  String get archiveDeleteHint => 'Menghapus arsip ini secara permanen.';
+
+  @override
+  String get archiveDeleteProtected =>
+      'Arsip yang dilindungi tidak dapat dihapus. Cabut perlindungannya terlebih dahulu.';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return 'Hapus backup $name?';
+  }
+
+  @override
+  String get archiveDeleted => 'Arsip dihapus';
+
+  @override
+  String get archiveEncrypted => 'terenkripsi';
+
+  @override
+  String get archiveProtect => 'Lindungi';
+
+  @override
+  String get archiveProtectHint => 'Tidak pernah dihapus oleh aturan retensi atau pembersihan.';
+
+  @override
+  String get archiveProtected => 'Dilindungi';
+
+  @override
+  String get archiveProtectedDone => 'Arsip dilindungi';
+
+  @override
+  String get archiveUnprotect => 'Cabut perlindungan';
+
+  @override
+  String get archiveUnprotectBody =>
+      'Tanpa perlindungan, backup atau pembersihan berikutnya dapat menghapus arsip ini sesuai aturan retensi.';
+
+  @override
+  String get archiveUnprotectHint => 'Setelah itu, aturan retensi dapat menghapusnya.';
+
+  @override
+  String get archiveUnprotectedDone => 'Perlindungan dicabut';
+
+  @override
+  String archivesSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arsip');
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get authApiToken => 'Token API';
+
+  @override
+  String get authMethodLabel => 'Login dengan';
+
+  @override
+  String get authPassword => 'Kata sandi';
+
+  @override
+  String get back => 'Kembali';
+
+  @override
+  String backupAllExcept(String ids) {
+    return 'Semua kecuali $ids';
+  }
+
+  @override
+  String get backupAllGuests => 'Semua instans';
+
+  @override
+  String get backupAllNodes => 'Semua node';
+
+  @override
+  String get backupComment => 'Komentar';
+
+  @override
+  String get backupCoverageUnknown => 'keterkaitan job tidak diketahui';
+
+  @override
+  String backupDone(String name) {
+    return 'Backup $name selesai';
+  }
+
+  @override
+  String get backupExcludeHint => 'Kecualikan (opsional):';
+
+  @override
+  String get backupHealthFailed => 'Gagal';
+
+  @override
+  String get backupHealthNoArchive => 'Tidak ada arsip';
+
+  @override
+  String get backupHealthNotCovered => 'Tidak ada job';
+
+  @override
+  String get backupHealthOk => 'Terkini';
+
+  @override
+  String get backupHealthOverdue => 'Terlambat';
+
+  @override
+  String get backupHint => 'Mode snapshot dengan kompresi zstd. Instans tetap berjalan.';
+
+  @override
+  String get backupIncludeHint => 'Backup instans berikut:';
+
+  @override
+  String get backupIncompleteNote =>
+      'Sebagian data backup tidak dapat dibaca (izin kurang atau storage tidak tersedia). Bagian tersebut ditampilkan sebagai tidak diketahui – bukan sebagai tidak ada.';
+
+  @override
+  String backupJobDisable(String id) {
+    return 'Nonaktifkan $id';
+  }
+
+  @override
+  String get backupJobDisabled => 'nonaktif';
+
+  @override
+  String backupJobDisabledDone(String id) {
+    return '$id dinonaktifkan';
+  }
+
+  @override
+  String get backupJobEdit => 'Edit job';
+
+  @override
+  String backupJobEnable(String id) {
+    return 'Aktifkan $id';
+  }
+
+  @override
+  String backupJobEnabled(String id) {
+    return '$id diaktifkan';
+  }
+
+  @override
+  String get backupJobNew => 'Job baru';
+
+  @override
+  String get backupJobOptions => 'Opsi';
+
+  @override
+  String get backupJobSaved => 'Job backup disimpan';
+
+  @override
+  String backupJobStartedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Backup dimulai di $count node');
+    return '$_temp0 – pantau di daftar tugas.';
+  }
+
+  @override
+  String get backupJobs => 'Job backup';
+
+  @override
+  String get backupJobsUnreadable =>
+      'Job backup tidak dapat dibaca. Untuk membacanya diperlukan izin Sys.Audit pada /.';
+
+  @override
+  String get backupLastRun => 'Eksekusi terakhir';
+
+  @override
+  String backupLastTaskFailed(String when) {
+    return 'backup gagal ($when)';
+  }
+
+  @override
+  String backupLatestArchive(String when, String storage) {
+    return 'Terbaru: $when di $storage';
+  }
+
+  @override
+  String get backupManagement => 'Manajemen backup';
+
+  @override
+  String get backupManagementHint => 'Job, jadwal, retensi, arsip';
+
+  @override
+  String get backupModeSnapshot => 'Snapshot';
+
+  @override
+  String get backupModeStop => 'Stop';
+
+  @override
+  String get backupModeSuspend => 'Suspend';
+
+  @override
+  String get backupNextRun => 'Eksekusi berikutnya';
+
+  @override
+  String backupNextRuns(String times) {
+    return 'Berikutnya: $times';
+  }
+
+  @override
+  String get backupNoArchiveFound => 'Arsip tidak ditemukan';
+
+  @override
+  String get backupNoJobs => 'Belum ada job backup. Tanpa job, Proxmox tidak membuat backup apa pun secara otomatis.';
+
+  @override
+  String get backupNoProblems => 'Tidak ditemukan masalah backup.';
+
+  @override
+  String get backupNoStorage => 'Tidak ada storage backup yang tersedia di node ini.';
+
+  @override
+  String get backupNoTargets => 'Storage untuk backup tidak ditemukan.';
+
+  @override
+  String backupOnNode(String node) {
+    return 'hanya di $node';
+  }
+
+  @override
+  String get backupPickAtLeastOne => 'Pilih minimal satu instans.';
+
+  @override
+  String get backupPickGuest => 'Backup instans yang mana?';
+
+  @override
+  String backupPool(String pool) {
+    return 'Pool $pool';
+  }
+
+  @override
+  String get backupPoolName => 'Nama pool';
+
+  @override
+  String get backupProblemsOnly => 'Masalah';
+
+  @override
+  String get backupRecentRuns => 'Tugas backup terbaru';
+
+  @override
+  String backupRunNodes(String nodes) {
+    return 'Node: $nodes';
+  }
+
+  @override
+  String get backupRunNow => 'Jalankan sekarang';
+
+  @override
+  String get backupRunNowBody => 'Menjalankan job satu kali dengan setelan yang tersimpan. Jadwal tidak berubah.';
+
+  @override
+  String backupRunNowTitle(String name) {
+    return 'Jalankan “$name” sekarang?';
+  }
+
+  @override
+  String backupSchedule(String schedule, String storage) {
+    return 'Jadwal $schedule · ke $storage';
+  }
+
+  @override
+  String get backupScheduleCustom => 'Jadwal (format Proxmox)';
+
+  @override
+  String get backupScheduleHelp => 'mis. 03:00 · mon..fri 22:30 · sat,sun 04:00';
+
+  @override
+  String get backupScheduleLabel => 'Jadwal';
+
+  @override
+  String get backupSchedulePreviewUnavailable =>
+      'Pratinjau tidak tersedia untuk jadwal ini – Proxmox memeriksanya saat disimpan.';
+
+  @override
+  String backupScheduleZone(String zone) {
+    return 'Proxmox menjalankannya dalam zona waktu server ($zone); waktu di atas ditampilkan dalam waktu perangkat Anda.';
+  }
+
+  @override
+  String get backupSelectAll => 'Semua';
+
+  @override
+  String get backupSelectInclude => 'Dipilih';
+
+  @override
+  String get backupSelectPool => 'Pool';
+
+  @override
+  String get backupSelection => 'Instans';
+
+  @override
+  String get backupStatusExplained =>
+      '“Terkini” berarti ada arsip yang masih baru. Kepastian bahwa arsip bisa dipulihkan hanya ada untuk arsip yang sudah diverifikasi Proxmox Backup Server. Kegagalan hanya dikaitkan dengan sebuah instans jika tugasnya khusus untuk instans itu.';
+
+  @override
+  String get backupTabArchives => 'Arsip';
+
+  @override
+  String get backupTabGuests => 'Instans';
+
+  @override
+  String get backupTabJobs => 'Job';
+
+  @override
+  String get backupTarget => 'Storage tujuan';
+
+  @override
+  String get backupTargets => 'Tujuan backup';
+
+  @override
+  String get backupTimezone => 'Zona waktu';
+
+  @override
+  String backupTitle(String name) {
+    return 'Backup $name';
+  }
+
+  @override
+  String get backups => 'Backup';
+
+  @override
+  String balloonAboveMemory(int balloon) {
+    return 'Memori minimum (ballooning, $balloon MiB) lebih besar daripada ukuran memori yang baru. Turunkan dahulu di antarmuka web.';
+  }
+
+  @override
+  String get bootCdFirst => 'CD/ISO dahulu';
+
+  @override
+  String get bootCdFirstHint => 'Selalu boot dari ISO; ubah setelah instalasi';
+
+  @override
+  String get bootDiskFirst => 'Disk dahulu';
+
+  @override
+  String get bootDiskFirstHint => 'Boot ke installer hanya selama disk masih kosong';
+
+  @override
+  String get bootOrder => 'Urutan boot';
+
+  @override
+  String bridge(String bridge) {
+    return 'Bridge $bridge';
+  }
+
+  @override
+  String get bridgeLabel => 'Bridge';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String certChangedBody(String host) {
+    return 'Sertifikat $host berbeda dari yang sebelumnya Anda percayai. Ini terjadi setelah sertifikat diperpanjang – atau saat ada serangan. Lanjutkan hanya jika Anda sendiri yang mengganti sertifikatnya.';
+  }
+
+  @override
+  String get certChangedTitle => 'Sertifikat berubah';
+
+  @override
+  String get certCompareHint =>
+      'Bandingkan fingerprint dengan yang ada di antarmuka web Proxmox: Node → System → Certificates.';
+
+  @override
+  String get certExpired => 'Kedaluwarsa';
+
+  @override
+  String get certFingerprint => 'Fingerprint SHA-256';
+
+  @override
+  String get certIssuer => 'Penerbit';
+
+  @override
+  String get certReviewAction => 'Tinjau sertifikat';
+
+  @override
+  String certReviewBody(String host) {
+    return '$host menggunakan sertifikat yang tidak ditandatangani oleh otoritas yang dikenal. Ini wajar untuk Proxmox, yang membuat sertifikat self-signed saat instalasi.';
+  }
+
+  @override
+  String get certReviewTitle => 'Percayai sertifikat ini?';
+
+  @override
+  String get certSelfSigned => 'Self-signed';
+
+  @override
+  String get certSubject => 'Diterbitkan untuk';
+
+  @override
+  String get certTrust => 'Percayai dan hubungkan';
+
+  @override
+  String get certTrustNew => 'Percayai sertifikat baru';
+
+  @override
+  String get certType => 'Jenis';
+
+  @override
+  String get certValidUntil => 'Berlaku hingga';
+
+  @override
+  String get certificatePinned => 'Disematkan – hanya sertifikat yang persis ini yang diterima:';
+
+  @override
+  String get certificateSystemTrusted =>
+      'Menggunakan sertifikat yang dipercaya oleh sistem (mis. Let’s Encrypt). Tidak ada yang disematkan.';
+
+  @override
+  String get certificatesEmpty => 'Belum ada server yang ditambahkan';
+
+  @override
+  String get certificatesIntro =>
+      'Sertifikat self-signed dipercaya saat pertama kali digunakan, lalu disematkan. Jika server kemudian menunjukkan sertifikat yang berbeda, GATGET Node menolak koneksi dan bertanya kepada Anda.';
+
+  @override
+  String get certificatesSubtitle => 'Sertifikat server tepercaya';
+
+  @override
+  String get certificatesTitle => 'Sertifikat';
+
+  @override
+  String get checksum => 'Checksum';
+
+  @override
+  String get checksumHint => 'Proxmox memverifikasi file setelah diunduh dan menghapusnya jika checksum tidak cocok.';
+
+  @override
+  String get checksumOptional => 'Checksum (disarankan)';
+
+  @override
+  String get chooseTemplate => 'Pilih template';
+
+  @override
+  String get clear => 'Kosongkan';
+
+  @override
+  String get clearFilters => 'Hapus filter';
+
+  @override
+  String get clone => 'Kloning';
+
+  @override
+  String cloneDone(String name, int vmid) {
+    return '$name ($vmid) dibuat';
+  }
+
+  @override
+  String get cloneHint => 'Buat salinan penuh';
+
+  @override
+  String get cloneMode => 'Jenis kloning';
+
+  @override
+  String cloneOf(String name) {
+    return 'Kloning $name';
+  }
+
+  @override
+  String get cloneRunningHint =>
+      'Instans sedang berjalan. Container hanya bisa dikloning saat berjalan jika storage-nya mendukung snapshot.';
+
+  @override
+  String get cloneTemplateHint => 'Buat instans dari template ini';
+
+  @override
+  String cloneTitle(String name, int vmid) {
+    return 'Kloning $name ke $vmid';
+  }
+
+  @override
+  String get close => 'Tutup';
+
+  @override
+  String get commandInserted => 'Perintah disisipkan. Tekan Enter untuk menjalankannya.';
+
+  @override
+  String get commandLabel => 'Label';
+
+  @override
+  String get commandNoSecrets =>
+      'Satu baris. Jangan simpan kata sandi atau token di sini; perintah tersimpan tidak dienkripsi.';
+
+  @override
+  String get commandText => 'Perintah';
+
+  @override
+  String get configSaved => 'Konfigurasi disimpan';
+
+  @override
+  String get configSavedRunning => 'Disimpan. Beberapa perubahan mungkin baru berlaku setelah dimulai ulang.';
+
+  @override
+  String get configuration => 'Konfigurasi';
+
+  @override
+  String get configurationHint => 'CPU, memori, disk, jaringan';
+
+  @override
+  String get confirm => 'Konfirmasi';
+
+  @override
+  String confirmActionTitle(String action, String name) {
+    return '$action $name?';
+  }
+
+  @override
+  String get confirmRebootBody => 'Layanan yang berjalan di dalamnya tidak tersedia untuk sementara.';
+
+  @override
+  String get confirmShutdownBody => 'Sistem guest diminta untuk mati secara normal. Layanannya tidak akan tersedia.';
+
+  @override
+  String get confirmStopBody =>
+      'Instans langsung dimatikan, seperti mencabut kabel listrik. Data yang belum disimpan bisa hilang.';
+
+  @override
+  String get confirmSuspendBody =>
+      'VM dijeda dan isi memorinya dipertahankan. Layanan tidak tersedia sampai VM dilanjutkan.';
+
+  @override
+  String confirmTarget(String server, String node) {
+    return 'Server: $server · Node: $node';
+  }
+
+  @override
+  String get connect => 'Hubungkan';
+
+  @override
+  String get console => 'Konsol';
+
+  @override
+  String containerCreated(String name) {
+    return 'Container $name dibuat';
+  }
+
+  @override
+  String get containerTemplate => 'Template CT';
+
+  @override
+  String get copied => 'Disalin';
+
+  @override
+  String copiedValue(String value) {
+    return '$value disalin';
+  }
+
+  @override
+  String get copy => 'Salin';
+
+  @override
+  String get cores => 'Core CPU';
+
+  @override
+  String coresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count core');
+    return '$_temp0';
+  }
+
+  @override
+  String get cpu => 'CPU';
+
+  @override
+  String get cpuAndMemory => 'CPU & memori';
+
+  @override
+  String get cpuLastHour => 'CPU · 1 jam terakhir';
+
+  @override
+  String get create => 'Buat';
+
+  @override
+  String get createBackup => 'Backup sekarang';
+
+  @override
+  String createContainerTitle(int vmid, String name) {
+    return 'Buat CT $vmid ($name)';
+  }
+
+  @override
+  String get createInstance => 'Buat';
+
+  @override
+  String get createTaskHint =>
+      'Proxmox menjalankan pembuatan ini sebagai tugas. Anda dapat memantau progres dan log-nya; tidak ada yang dinyatakan selesai sebelum Proxmox mengonfirmasinya.';
+
+  @override
+  String createVmTitle(int vmid, String name) {
+    return 'Buat VM $vmid ($name)';
+  }
+
+  @override
+  String get created => 'Dibuat';
+
+  @override
+  String get credentialsIdentityChanged =>
+      'Alamat, port, pengguna, atau metode login berubah: masukkan kembali kredensialnya. Kredensial tersimpan hanya digunakan untuk tujuan yang berlaku saat kredensial itu dimasukkan.';
+
+  @override
+  String dataAsOf(String time) {
+    return 'data per $time';
+  }
+
+  @override
+  String dateAt(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get decrease => 'Kurangi';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get deleteCommandTitle => 'Hapus perintah ini?';
+
+  @override
+  String get deleteGuest => 'Hapus';
+
+  @override
+  String get deleteGuestBackupsKept => 'Backup yang ada tetap disimpan.';
+
+  @override
+  String get deleteGuestBody => 'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get deleteGuestDisks => 'Semua disk instans ini akan dihapus, termasuk yang tidak direferensikan.';
+
+  @override
+  String get deleteGuestHint => 'Menghapus instans beserta disk-nya';
+
+  @override
+  String get deleteGuestJobs => 'Instans ini dikeluarkan dari job backup, replikasi, dan HA.';
+
+  @override
+  String deleteGuestTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get deleteNeedsStop => 'Hanya instans yang berhenti yang dapat dihapus. Matikan dahulu instans ini.';
+
+  @override
+  String get deleteNeedsStopShort => 'Hentikan instans dahulu';
+
+  @override
+  String get deletePermanently => 'Hapus permanen';
+
+  @override
+  String get deleteServerBody =>
+      'Koneksi dan kredensial tersimpannya dihapus dari perangkat ini. Tidak ada yang berubah di server.';
+
+  @override
+  String deleteServerTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get deleteSnapshot => 'Hapus snapshot';
+
+  @override
+  String get deleteSnapshotBody => 'Anda tidak akan bisa kembali lagi ke kondisi ini.';
+
+  @override
+  String get deleteSnapshotHint => 'Kondisi saat ini tidak terpengaruh';
+
+  @override
+  String deleteSnapshotTitle(String snapshot) {
+    return 'Hapus snapshot $snapshot?';
+  }
+
+  @override
+  String get demoBadge => 'Demo';
+
+  @override
+  String get demoServerSubtitle => 'Demo · simulasi homelab';
+
+  @override
+  String get descriptionOptional => 'Deskripsi (opsional)';
+
+  @override
+  String get diagnosticsClear => 'Kosongkan log';
+
+  @override
+  String get diagnosticsClearConfirm => 'Hapus semua entri diagnostik di perangkat ini?';
+
+  @override
+  String get diagnosticsCleared => 'Log dikosongkan';
+
+  @override
+  String get diagnosticsCopied => 'Laporan disalin ke papan klip';
+
+  @override
+  String get diagnosticsCopy => 'Salin laporan';
+
+  @override
+  String get diagnosticsEmpty => 'Belum ada entri.';
+
+  @override
+  String diagnosticsErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count error', zero: 'tidak ada error');
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entri');
+    return '$_temp0';
+  }
+
+  @override
+  String get diagnosticsIntro =>
+      'Aplikasi menyimpan log kecil berisi peristiwa koneksi, jaringan, dan terminal serta error, hanya di perangkat ini. Tidak ada yang dikirim secara otomatis: Anda yang menentukan apakah laporan dibagikan.';
+
+  @override
+  String get diagnosticsPreview => 'Entri terbaru';
+
+  @override
+  String get diagnosticsPrivacy =>
+      'Disaring sebelum disimpan: tanpa kata sandi, token, alamat, nama server, node, atau guest, dan tanpa input maupun output terminal.';
+
+  @override
+  String get diagnosticsReportSubject => 'Diagnostik GATGET Node';
+
+  @override
+  String get diagnosticsShare => 'Bagikan laporan';
+
+  @override
+  String get diagnosticsSubtitle => 'Log error lokal untuk laporan bug';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostik';
+
+  @override
+  String get disabled => 'Nonaktif';
+
+  @override
+  String get disk => 'Disk';
+
+  @override
+  String diskResized(String disk) {
+    return '$disk diperbesar';
+  }
+
+  @override
+  String get diskSize => 'Ukuran disk (GiB)';
+
+  @override
+  String get diskUnknown => 'Tidak diketahui';
+
+  @override
+  String get disks => 'Disk';
+
+  @override
+  String get download => 'Unduh';
+
+  @override
+  String downloadDone(String file) {
+    return '$file diunduh';
+  }
+
+  @override
+  String get downloadHint => 'Node mengunduh file langsung ke storage';
+
+  @override
+  String get downloadIso => 'Unduh ISO';
+
+  @override
+  String get downloadSecurityHint =>
+      'Hanya HTTPS dengan verifikasi sertifikat yang digunakan. Ambil URL dan checksum dari situs resmi penerbitnya.';
+
+  @override
+  String get downloadTemplates => 'Unduh template';
+
+  @override
+  String get downloadTitle => 'Unduh ISO / template';
+
+  @override
+  String get downloadUrl => 'URL HTTPS';
+
+  @override
+  String downloadingFile(String file) {
+    return 'Unduh $file';
+  }
+
+  @override
+  String durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days hari');
+    return '$_temp0';
+  }
+
+  @override
+  String durationDaysHours(int days, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days hari $hours jam');
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours jam';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours jam $minutes mnt';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes mnt';
+  }
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editCommandTitle => 'Edit perintah';
+
+  @override
+  String get editConfiguration => 'Edit konfigurasi';
+
+  @override
+  String get editServer => 'Edit server';
+
+  @override
+  String get enabled => 'Aktif';
+
+  @override
+  String get errorApiTitle => 'Proxmox melaporkan error';
+
+  @override
+  String get errorAuthHint => 'Periksa nama pengguna, token atau kata sandi, serta izin pengguna tersebut.';
+
+  @override
+  String get errorAuthTitle => 'Login gagal';
+
+  @override
+  String get errorCertificateChangedHint =>
+      'Server menunjukkan sertifikat yang berbeda dari yang disematkan. Jika Anda memperpanjangnya, tinjau dan percayai sertifikat yang baru.';
+
+  @override
+  String get errorCertificateChangedTitle => 'Sertifikat telah berubah';
+
+  @override
+  String get errorCertificateHint => 'Sertifikat server belum dipercaya. Tinjau fingerprint-nya untuk melanjutkan.';
+
+  @override
+  String get errorCertificateTitle => 'Sertifikat tidak tepercaya';
+
+  @override
+  String get errorConnectionHint =>
+      'Periksa alamatnya dan pastikan perangkat ini berada di jaringan atau VPN yang sama dengan server.';
+
+  @override
+  String get errorConnectionTitle => 'Server tidak dapat dijangkau';
+
+  @override
+  String get errorMissingSecretHint =>
+      'Kredensial tersimpan tidak ada di perangkat ini. Edit server dan masukkan kembali.';
+
+  @override
+  String get errorMissingSecretTitle => 'Kredensial tidak ada';
+
+  @override
+  String get errorPermissionHint =>
+      'Pengguna atau token tidak memiliki izin Proxmox yang diperlukan untuk tindakan ini.';
+
+  @override
+  String get errorPermissionTitle => 'Izin ditolak';
+
+  @override
+  String get errorProtocolHint => 'Server mengirim respons yang tidak terduga. Apakah ini server Proxmox VE?';
+
+  @override
+  String get errorProtocolTitle => 'Respons tidak terduga';
+
+  @override
+  String get errorTimeoutTitle => 'Waktu koneksi habis';
+
+  @override
+  String get errorUnknownTitle => 'Terjadi kesalahan';
+
+  @override
+  String get favoriteMissing => 'Tidak ditemukan di server ini';
+
+  @override
+  String get favorites => 'Favorit';
+
+  @override
+  String get favoritesEmpty => 'Tandai instans dengan bintang agar muncul di sini.';
+
+  @override
+  String get fileName => 'Nama file';
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get filterRunning => 'Berjalan';
+
+  @override
+  String get filterStopped => 'Berhenti';
+
+  @override
+  String get firewall => 'Firewall';
+
+  @override
+  String get firewallHint => 'Terapkan aturan firewall Proxmox pada interface ini';
+
+  @override
+  String get firmware => 'Firmware';
+
+  @override
+  String get forget => 'Lupakan';
+
+  @override
+  String get forgetCertificateBody => 'Pada koneksi berikutnya, Anda akan diminta meninjau sertifikatnya lagi.';
+
+  @override
+  String get forgetCertificateTitle => 'Lupakan sertifikat?';
+
+  @override
+  String fragmentation(String value) {
+    return 'Fragmentasi $value';
+  }
+
+  @override
+  String freeOf(String free, String total) {
+    return '$free kosong dari $total';
+  }
+
+  @override
+  String freeRam(String free) {
+    return 'RAM kosong $free';
+  }
+
+  @override
+  String get fromUrlTab => 'Dari URL';
+
+  @override
+  String get fullClone => 'Penuh';
+
+  @override
+  String get fullCloneHint => 'Salinan mandiri dari semua disk; membutuhkan ruang disk penuh.';
+
+  @override
+  String get gatewayOptional => 'Gateway (opsional)';
+
+  @override
+  String get general => 'Umum';
+
+  @override
+  String growDisk(String disk) {
+    return 'Perbesar $disk';
+  }
+
+  @override
+  String get growDiskAction => 'Perbesar disk';
+
+  @override
+  String get guestAgent => 'QEMU guest agent';
+
+  @override
+  String get guestAgentHint => 'Aktifkan jika Anda menginstal qemu-guest-agent di VM';
+
+  @override
+  String guestDeleted(String name) {
+    return '$name dihapus';
+  }
+
+  @override
+  String get guideHint =>
+      'Aplikasi hanya mengetikkan perintahnya. Anda sendiri yang mengirimnya dengan Enter dan menjawab pertanyaan yang muncul.';
+
+  @override
+  String get guideInsert => 'Sisipkan';
+
+  @override
+  String get guideNext => 'Langkah berikutnya';
+
+  @override
+  String get guidePrevious => 'Langkah sebelumnya';
+
+  @override
+  String get hapticsHint => 'Getaran singkat saat ada tindakan dan konfirmasi';
+
+  @override
+  String get hapticsTitle => 'Respons getar';
+
+  @override
+  String get hardware => 'Hardware';
+
+  @override
+  String get healthCritical => 'Kritis';
+
+  @override
+  String get healthGood => 'Baik';
+
+  @override
+  String get healthUnknown => 'Tidak diketahui';
+
+  @override
+  String get healthWarning => 'Peringatan';
+
+  @override
+  String get healthy => 'Sehat';
+
+  @override
+  String get hidePassword => 'Sembunyikan';
+
+  @override
+  String get historyAverage => 'Rata-rata';
+
+  @override
+  String historyClusterSource(String step) {
+    return 'Data RRD Proxmox dari semua node yang online, dirata-ratakan per $step.';
+  }
+
+  @override
+  String get historyCpu => 'Penggunaan CPU';
+
+  @override
+  String get historyDay => 'Hari';
+
+  @override
+  String get historyHour => 'Jam';
+
+  @override
+  String get historyIn => 'Masuk';
+
+  @override
+  String get historyLatest => 'Terbaru';
+
+  @override
+  String get historyMemory => 'Penggunaan memori';
+
+  @override
+  String historyMemoryOf(String used, String total) {
+    return '$used dari $total';
+  }
+
+  @override
+  String get historyMonth => 'Bulan';
+
+  @override
+  String get historyNetwork => 'Lalu lintas jaringan';
+
+  @override
+  String get historyNoData => 'Proxmox belum memiliki data untuk periode ini.';
+
+  @override
+  String get historyOpen => 'Buka riwayat';
+
+  @override
+  String get historyOut => 'Keluar';
+
+  @override
+  String get historyPeak => 'Puncak';
+
+  @override
+  String historySource(String node, String step) {
+    return 'Data RRD Proxmox dari $node, dirata-ratakan per $step.';
+  }
+
+  @override
+  String get historyTitle => 'Riwayat';
+
+  @override
+  String get historyWeek => 'Minggu';
+
+  @override
+  String get historyYear => 'Tahun';
+
+  @override
+  String get hostname => 'Hostname';
+
+  @override
+  String get hostnameHint => 'mis. web-01';
+
+  @override
+  String get ifaceBond => 'Bond';
+
+  @override
+  String get ifaceBridge => 'Bridge';
+
+  @override
+  String get ifaceBridgeVlanAware => 'Bridge, VLAN-aware';
+
+  @override
+  String ifaceGateway(String address) {
+    return 'gateway $address';
+  }
+
+  @override
+  String get ifaceInactive => 'Tidak aktif';
+
+  @override
+  String ifaceOn(String device) {
+    return 'di $device';
+  }
+
+  @override
+  String get ifacePending => 'Tertunda';
+
+  @override
+  String get ifacePort => 'Port jaringan';
+
+  @override
+  String ifacePorts(String ports) {
+    return 'port $ports';
+  }
+
+  @override
+  String get ifaceThisApp => 'Aplikasi ini';
+
+  @override
+  String ifaceVlan(String id) {
+    return 'VLAN $id';
+  }
+
+  @override
+  String get inactive => 'Tidak aktif';
+
+  @override
+  String get includeRam => 'Sertakan RAM';
+
+  @override
+  String get includeRamHint => 'Menyimpan kondisi yang sedang berjalan; lebih lama dan membutuhkan ruang untuk isi RAM';
+
+  @override
+  String get increase => 'Tambah';
+
+  @override
+  String get instance => 'Instans';
+
+  @override
+  String instanceNotFound(int vmid) {
+    return 'Instans $vmid tidak ditemukan';
+  }
+
+  @override
+  String get instances => 'Instans';
+
+  @override
+  String interfaceRemoved(String key) {
+    return '$key dihapus';
+  }
+
+  @override
+  String interfaceSaved(String key) {
+    return '$key disimpan';
+  }
+
+  @override
+  String get invalidNumber => 'Angka tidak valid';
+
+  @override
+  String ioWait(String value) {
+    return 'IO wait $value';
+  }
+
+  @override
+  String get ipAddressCidr => 'Alamat/prefiks';
+
+  @override
+  String ipNone(String family) {
+    return 'tanpa $family';
+  }
+
+  @override
+  String get ipOff => 'Nonaktif';
+
+  @override
+  String get ipStatic => 'Statis';
+
+  @override
+  String get isoImage => 'Image ISO';
+
+  @override
+  String get jobRunNotFound => 'Eksekusi tidak ditemukan';
+
+  @override
+  String get jobRunUnknown => 'Tidak dapat dipastikan';
+
+  @override
+  String get jobRunUnknownHint =>
+      'Eksekusi terakhir hanya ditampilkan jika dapat dikaitkan dengan job ini tanpa keraguan (jadwal harian atau mingguan).';
+
+  @override
+  String get keepDaily => 'Harian';
+
+  @override
+  String get keepHourly => 'Per jam';
+
+  @override
+  String get keepLast => 'Terakhir';
+
+  @override
+  String get keepMonthly => 'Bulanan';
+
+  @override
+  String get keepSecretHint => 'Biarkan kosong untuk mempertahankan nilai yang tersimpan';
+
+  @override
+  String get keepWeekly => 'Mingguan';
+
+  @override
+  String get keepYearly => 'Tahunan';
+
+  @override
+  String get languageSystem => 'Bahasa sistem';
+
+  @override
+  String get languageTitle => 'Bahasa';
+
+  @override
+  String lastBackupAt(String time) {
+    return 'Backup terakhir: $time';
+  }
+
+  @override
+  String get legalese => '© Kontributor GATGET · Apache License 2.0';
+
+  @override
+  String get licenses => 'Lisensi open source';
+
+  @override
+  String get linkedClone => 'Tertaut';
+
+  @override
+  String get linkedCloneHint => 'Berbagi disk dengan template; cepat dan kecil, tetapi template-nya harus tetap ada.';
+
+  @override
+  String get linkedCloneOnlyTemplates => 'Kloning tertaut hanya bisa dibuat dari template.';
+
+  @override
+  String get load => 'Beban';
+
+  @override
+  String loadAverage(String values) {
+    return 'Beban $values';
+  }
+
+  @override
+  String get loadFailed => 'Tidak dapat memuat data dari server.';
+
+  @override
+  String get lockAfterTitle => 'Kunci setelah';
+
+  @override
+  String get lockFailed => 'Kunci belum terbuka. Coba lagi.';
+
+  @override
+  String get lockImmediately => 'Segera';
+
+  @override
+  String get lockReason => 'Buka kunci GATGET Node';
+
+  @override
+  String get lockReasonDisable => 'Konfirmasi untuk menonaktifkan kunci aplikasi';
+
+  @override
+  String get lockReasonEnable => 'Konfirmasi untuk mengaktifkan kunci aplikasi';
+
+  @override
+  String get lockSubtitle => 'Buka kunci dengan sidik jari, wajah, atau PIN perangkat.';
+
+  @override
+  String get lockTitle => 'GATGET Node terkunci';
+
+  @override
+  String get lockUnlock => 'Buka kunci';
+
+  @override
+  String locked(String lock) {
+    return 'Terkunci: $lock';
+  }
+
+  @override
+  String lockedAs(String lock) {
+    return 'terkunci: $lock';
+  }
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String loginTitle(String name) {
+    return 'Login ke $name';
+  }
+
+  @override
+  String get lxcNetLiveHint => 'Perubahan jaringan pada container yang sedang berjalan langsung berlaku.';
+
+  @override
+  String get lxcSnapshotHint =>
+      'Snapshot container membutuhkan storage yang mendukung snapshot (mis. ZFS, LVM-thin, Ceph). Snapshot tidak menggantikan backup.';
+
+  @override
+  String get machine => 'Jenis mesin';
+
+  @override
+  String get manageServers => 'Kelola server';
+
+  @override
+  String get memory => 'Memori';
+
+  @override
+  String minutesLong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count menit');
+    return '$_temp0';
+  }
+
+  @override
+  String missingPrivilege(String privilege) {
+    return 'Akun Anda tidak memiliki izin $privilege.';
+  }
+
+  @override
+  String get mntAvailable => 'Pembaruan tersedia';
+
+  @override
+  String get mntBackupChecking => 'Mencari backup terakhir …';
+
+  @override
+  String get mntBackupFirst => 'Backup dahulu';
+
+  @override
+  String get mntBackupLastFailed => 'Backup terakhir gagal.';
+
+  @override
+  String get mntBackupNone => 'Backup tidak ditemukan.';
+
+  @override
+  String mntBackupOld(String when) {
+    return 'Backup terakhir: $when – sudah agak lama';
+  }
+
+  @override
+  String mntBackupRecent(String when) {
+    return 'Backup terakhir: $when';
+  }
+
+  @override
+  String get mntBackupSpace => 'Storage backup mulai penuh. Backup berikutnya mungkin tidak muat.';
+
+  @override
+  String get mntBackupUnknown => 'Status backup tidak dapat dibaca.';
+
+  @override
+  String get mntBrokenBlock => 'Instalasi sebelumnya belum selesai. Selesaikan dahulu.';
+
+  @override
+  String get mntBrokenPackages => 'Paket belum terinstal sepenuhnya';
+
+  @override
+  String get mntBrokenPackagesHint =>
+      'Beberapa paket baru terinstal sebagian atau belum dikonfigurasi. Ini harus diperbaiki sebelum pembaruan berikutnya.';
+
+  @override
+  String mntBusy(String program) {
+    return 'Manajer paket sedang digunakan ($program). Aplikasi menunggu sampai selesai dan tidak pernah menghapus lock-nya.';
+  }
+
+  @override
+  String get mntCertAutoHint =>
+      'Proxmox biasanya memperpanjang sertifikat ini sendiri. Jika itu tidak terjadi, periksa daftar tugas node.';
+
+  @override
+  String get mntCertCustomHint =>
+      'Ini sertifikat Anda sendiri. Perpanjang dengan cara yang sama seperti saat memasangnya (misalnya ACME); setelah itu aplikasi ini akan meminta Anda mengonfirmasi sertifikat yang baru.';
+
+  @override
+  String mntCertExpired(String date) {
+    return 'Kedaluwarsa pada $date';
+  }
+
+  @override
+  String mntCertValid(String date) {
+    return 'Berlaku hingga $date';
+  }
+
+  @override
+  String get mntCertificate => 'Sertifikat antarmuka web';
+
+  @override
+  String get mntChangelog => 'Lihat changelog';
+
+  @override
+  String get mntChangelogUnavailable => 'Changelog tidak tersedia untuk paket ini.';
+
+  @override
+  String get mntCheck => 'Periksa pembaruan';
+
+  @override
+  String get mntCheckAgain => 'Periksa lagi';
+
+  @override
+  String mntCheckAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Periksa $count sistem');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCheckFailed => 'Pemeriksaan terakhir gagal';
+
+  @override
+  String get mntCheckFailedHint => 'Periksa lagi untuk melihat penyebabnya.';
+
+  @override
+  String mntCheckedAt(String when) {
+    return 'Diperiksa: $when';
+  }
+
+  @override
+  String get mntChecking => 'Memeriksa pembaruan …';
+
+  @override
+  String mntCheckingAll(int done, int total) {
+    return '$done dari $total sudah diperiksa';
+  }
+
+  @override
+  String mntChecksBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hal menghalangi upgrade');
+    return '$_temp0';
+  }
+
+  @override
+  String mntChecksOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pemeriksaan lolos');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntChecksPassed => 'Semua pemeriksaan lolos';
+
+  @override
+  String mntChecksWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hal perlu diperhatikan');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkBackports => 'Backports aktif';
+
+  @override
+  String get mntCkBackportsHint => 'Paket dari backports dapat mengganggu. Nonaktifkan sumber ini untuk upgrade.';
+
+  @override
+  String get mntCkBackup => 'Backup dalam 24 jam terakhir';
+
+  @override
+  String get mntCkBackupHint => 'Tanpa backup terbaru yang berhasil, tidak ada jalan untuk kembali.';
+
+  @override
+  String get mntCkBootSpace => 'Ruang kosong di /boot';
+
+  @override
+  String get mntCkBusy => 'Manajer paket sedang digunakan';
+
+  @override
+  String get mntCkContainer => 'Proxmox dapat menjalankan rilis baru ini sebagai container';
+
+  @override
+  String mntCkContainerBad(String version) {
+    return 'pve-container $version di node Anda belum mengenal rilis ini. Container mungkin tidak bisa berjalan setelahnya. Perbarui node terlebih dahulu.';
+  }
+
+  @override
+  String get mntCkContainerUnknown =>
+      'Versi pve-container tidak dapat dibaca. Pastikan node sudah menggunakan versi terbaru.';
+
+  @override
+  String get mntCkExcluded => 'Data di luar backup';
+
+  @override
+  String get mntCkExcludedHint =>
+      'Volume ini tidak termasuk dalam backup mana pun. Simpan data penting di dalamnya secara terpisah.';
+
+  @override
+  String mntCkFailedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count layanan gagal');
+    return '$_temp0';
+  }
+
+  @override
+  String mntCkForeign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count paket tanpa sumber');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkForeignHint => 'Diinstal secara manual atau sisa dari sebelumnya. Paket ini tidak ikut di-upgrade.';
+
+  @override
+  String mntCkHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count paket ditahan');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkHeldHint => 'Paket yang ditahan tetap di versi lama dan dapat menghambat upgrade.';
+
+  @override
+  String get mntCkNesting => 'Opsi container “Nesting”';
+
+  @override
+  String get mntCkNestingHint =>
+      'Rilis yang lebih baru membutuhkan “Nesting” di container unprivileged; tanpa itu, beberapa layanan tidak berjalan. Aktifkan di opsi container.';
+
+  @override
+  String get mntCkNoBroken => 'Tidak ada paket yang belum lengkap';
+
+  @override
+  String get mntCkNoHeld => 'Tidak ada paket yang ditahan';
+
+  @override
+  String get mntCkNoThirdParty => 'Tidak ada sumber pihak ketiga';
+
+  @override
+  String get mntCkNotVerified => 'Backup belum diverifikasi';
+
+  @override
+  String get mntCkNotVerifiedHint =>
+      'Hanya Proxmox Backup Server yang dapat memverifikasi arsip. Uji coba pemulihan memberi kepastian.';
+
+  @override
+  String mntCkPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan biasa belum diinstal');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkPendingHint => 'Instal pembaruan biasa terlebih dahulu.';
+
+  @override
+  String get mntCkRebootHint => 'Mulai ulang sistem sebelum upgrade.';
+
+  @override
+  String get mntCkRoot => 'Hak akses root';
+
+  @override
+  String get mntCkServices => 'Program dengan langkah upgrade tersendiri';
+
+  @override
+  String get mntCkServicesHint => 'Database dan runtime sering berganti versi mayor. Baca dahulu catatan upgrade-nya.';
+
+  @override
+  String get mntCkSources => 'Sumber paket distribusi';
+
+  @override
+  String mntCkSourcesMixed(String names) {
+    return 'Sumber dari rilis lain masih aktif: $names';
+  }
+
+  @override
+  String get mntCkSourcesNone => 'Tidak ada sumber paket distribusi yang aktif.';
+
+  @override
+  String get mntCkSpace => 'Ruang disk kosong';
+
+  @override
+  String get mntCkSpaceUnknown => 'Tidak dapat ditentukan.';
+
+  @override
+  String mntCkSpaceValue(String free, String needed) {
+    return '$free kosong, disarankan $needed';
+  }
+
+  @override
+  String get mntCkSystem => 'Versi awal yang didukung';
+
+  @override
+  String get mntCkSystemBad => 'Sistem ini tidak lagi menjalankan rilis yang menjadi titik awal upgrade ini.';
+
+  @override
+  String mntCkThirdParty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sumber pihak ketiga');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkThirdPartyHint =>
+      'Cari tahu apakah sumber tersebut sudah menyediakan paket untuk rilis baru. Jika belum, nonaktifkan sebelum upgrade.';
+
+  @override
+  String get mntCkUpToDate => 'Semua pembaruan biasa sudah terinstal';
+
+  @override
+  String get mntCkVerified => 'Backup terverifikasi';
+
+  @override
+  String get mntCkVerifyFailed => 'Verifikasi backup gagal';
+
+  @override
+  String mntConsoleTab(String name) {
+    return 'Upgrade $name';
+  }
+
+  @override
+  String get mntDetails => 'Detail';
+
+  @override
+  String mntDownloadSize(String size) {
+    return 'Unduhan $size';
+  }
+
+  @override
+  String mntDuration(String duration) {
+    return 'Durasi: $duration';
+  }
+
+  @override
+  String get mntFailInterruptedBefore => 'Instalasi sebelumnya terputus dan harus diselesaikan terlebih dahulu.';
+
+  @override
+  String get mntFailLocked =>
+      'Manajer paket sedang dipakai program lain saat itu. Coba lagi setelah program itu selesai.';
+
+  @override
+  String get mntFailNetwork => 'Paket tidak dapat diunduh. Periksa jaringan dan sumber paket sistem.';
+
+  @override
+  String get mntFailNoSpace => 'Disk penuh. Kosongkan sebagian ruang, lalu periksa lagi.';
+
+  @override
+  String get mntFailPackage => 'Ada paket yang tidak dapat diinstal. Output menunjukkan paket yang mana.';
+
+  @override
+  String get mntFilterAll => 'Semua';
+
+  @override
+  String get mntFilterEmpty => 'Tidak ada sistem yang cocok.';
+
+  @override
+  String get mntFilterKind => 'Filter menurut jenis';
+
+  @override
+  String get mntFilterOutdated => 'Rilis lama';
+
+  @override
+  String get mntFilterProblems => 'Masalah';
+
+  @override
+  String get mntFilterRestart => 'Mulai ulang';
+
+  @override
+  String get mntFilterUpdates => 'Pembaruan';
+
+  @override
+  String mntFreeSpaceOn(String mount) {
+    return 'Ruang kosong di $mount';
+  }
+
+  @override
+  String get mntGuided => 'Perbarui beberapa secara berurutan';
+
+  @override
+  String get mntGuidedContinue => 'Tetap lanjutkan';
+
+  @override
+  String get mntGuidedDone => 'Semua sistem selesai';
+
+  @override
+  String get mntGuidedDoneHint =>
+      'Mulai ulang tidak pernah dilakukan secara otomatis. Ringkasan menunjukkan sistem mana yang memerlukannya.';
+
+  @override
+  String get mntGuidedFinish => 'Selesai';
+
+  @override
+  String get mntGuidedHint =>
+      'Aplikasi menangani sistem satu per satu. Anda mengonfirmasi setiap instalasi; jika ada yang gagal, aplikasi berhenti di situ.';
+
+  @override
+  String mntGuidedInstall(String name) {
+    return 'Periksa dan perbarui $name';
+  }
+
+  @override
+  String mntGuidedNext(String name) {
+    return 'Lanjut ke $name';
+  }
+
+  @override
+  String get mntGuidedSkip => 'Lewati';
+
+  @override
+  String get mntGuidedSkipped => 'Dilewati';
+
+  @override
+  String mntGuidedStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Mulai dengan $count sistem');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntGuidedStopped =>
+      'Pembaruan ini tidak berhasil. Cari tahu penyebabnya sebelum Anda melanjutkan ke sistem berikutnya.';
+
+  @override
+  String get mntGuidedTitle => 'Pemeliharaan terpandu';
+
+  @override
+  String get mntGuidedWaiting => 'Menunggu hasil …';
+
+  @override
+  String get mntHeld => 'Ditahan oleh Anda';
+
+  @override
+  String get mntHistory => 'Riwayat pembaruan';
+
+  @override
+  String get mntHistoryEmpty => 'Belum ada pembaruan yang diinstal dengan aplikasi ini.';
+
+  @override
+  String get mntHistoryNote => 'Menampilkan pembaruan yang dimulai dengan aplikasi ini di perangkat ini.';
+
+  @override
+  String get mntImpact => 'Apa yang akan terjadi';
+
+  @override
+  String get mntImpactDuration => 'Biasanya 15 hingga 60 menit, lebih lama pada disk yang lambat.';
+
+  @override
+  String get mntImpactLxc => 'Container berbagi kernel dengan node; tidak ada kernel yang diganti.';
+
+  @override
+  String get mntImpactNoWayBack => 'Kembali ke kondisi semula hanya bisa dengan memulihkan backup.';
+
+  @override
+  String get mntImpactQuestions =>
+      'Manajer paket akan mengajukan pertanyaan, misalnya tentang file konfigurasi yang berubah. Anda yang memutuskan di konsol.';
+
+  @override
+  String get mntImpactServices => 'Layanan berhenti dan dimulai ulang selama upgrade.';
+
+  @override
+  String get mntImpactVm => 'Kernel baru akan diinstal dan sistem perlu dimulai ulang di akhir.';
+
+  @override
+  String get mntIncomplete => 'Jawaban tidak lengkap';
+
+  @override
+  String get mntIncompleteHint =>
+      'Jawaban dari sistem terpotong. Karena itu, tidak ada yang ditampilkan sebagai sudah terbaru. Coba lagi.';
+
+  @override
+  String get mntIndexAge => 'Daftar paket per';
+
+  @override
+  String get mntInstall => 'Instal pembaruan …';
+
+  @override
+  String get mntInstallConfigNote => 'File konfigurasi yang Anda ubah tetap seperti semula.';
+
+  @override
+  String get mntInstallNodeNote => 'Instans Anda tetap berjalan. Node tidak dimulai ulang secara otomatis.';
+
+  @override
+  String get mntInstallNow => 'Instal sekarang';
+
+  @override
+  String get mntInstallServicesNote => 'Layanan mungkin dimulai ulang sebentar. Sistemnya sendiri tidak dimulai ulang.';
+
+  @override
+  String mntInstallTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Instal $count pembaruan?');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntInstalledVersion => 'Versi terinstal';
+
+  @override
+  String get mntJobFailed => 'Instalasi gagal';
+
+  @override
+  String get mntJobInterrupted => 'Instalasi terputus';
+
+  @override
+  String get mntJobInterruptedHint =>
+      'Sistem dimulai ulang atau instalasi dihentikan sebelum selesai. Periksa sistemnya.';
+
+  @override
+  String get mntJobNotStarted => 'Instalasi tidak dimulai';
+
+  @override
+  String get mntJobNotStartedHint => 'Permintaan tidak pernah sampai ke sistem. Tidak ada yang diinstal.';
+
+  @override
+  String get mntJobOtherServer => 'Ini milik server lain, bukan server yang sedang aktif.';
+
+  @override
+  String get mntJobPlanChanged => 'Pembaruan telah berubah';
+
+  @override
+  String get mntJobPlanChangedHint =>
+      'Ada versi paket baru yang muncul setelah Anda mengonfirmasi. Tidak ada yang diinstal. Periksa lagi.';
+
+  @override
+  String get mntJobRunning => 'Pembaruan sedang diinstal';
+
+  @override
+  String get mntJobRunningHint =>
+      'Instalasi berjalan di sistem itu sendiri. Instalasi tetap berlanjut jika Anda menutup aplikasi atau koneksi terputus.';
+
+  @override
+  String get mntJobSucceeded => 'Pembaruan terinstal';
+
+  @override
+  String get mntJobSucceededHint => 'Manajer paket selesai tanpa error.';
+
+  @override
+  String get mntJobUnknown => 'Hasil belum diketahui';
+
+  @override
+  String get mntJobUnknownHint =>
+      'Tidak jelas apakah instalasi sudah dimulai. Aplikasi akan memeriksanya begitu sistem menjawab dan tidak akan memulainya lagi.';
+
+  @override
+  String get mntJobWrongSystem => 'Sistem yang salah';
+
+  @override
+  String get mntJobWrongSystemHint => 'Sistem ini bukan yang Anda periksa. Tidak ada yang diinstal.';
+
+  @override
+  String get mntKeptBack => 'Tidak diinstal untuk saat ini';
+
+  @override
+  String mntKeptConfigs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count file konfigurasi dipertahankan');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntKeptConfigsHint =>
+      'Paket membawa versi baru, tetapi file Anda sudah diubah sehingga tetap aktif. Versi barunya ada di sebelahnya:';
+
+  @override
+  String get mntKindNode => 'Node Proxmox';
+
+  @override
+  String get mntKindSsh => 'Host SSH';
+
+  @override
+  String mntLastContact(String time) {
+    return 'kontak terakhir $time';
+  }
+
+  @override
+  String get mntLinkFailed => 'Tidak ditautkan';
+
+  @override
+  String get mntLinkHost => 'Tautkan host SSH';
+
+  @override
+  String get mntLinkNodeHint =>
+      'Pilih host yang merupakan node ini. Aplikasi membandingkan sertifikatnya dengan sertifikat API Proxmox sebelum menggunakan host tersebut.';
+
+  @override
+  String mntLinkTitle(String name) {
+    return 'Host SSH untuk $name';
+  }
+
+  @override
+  String get mntLinkVerifying => 'Memeriksa apakah ini mesin yang benar …';
+
+  @override
+  String get mntLinkVmHint =>
+      'Pilih host yang merupakan VM ini. Aplikasi membandingkan alamat jaringannya (MAC) dengan konfigurasi VM sebelum menggunakan host tersebut.';
+
+  @override
+  String mntLinked(String host, String name) {
+    return '$host ditautkan ke $name';
+  }
+
+  @override
+  String get mntLinkedHost => 'Host SSH tertaut';
+
+  @override
+  String mntMinutes(int count) {
+    return '$count mnt';
+  }
+
+  @override
+  String get mntNewVersion => 'Versi baru';
+
+  @override
+  String get mntNoConsole =>
+      'Aplikasi tidak memiliki konsol untuk sistem ini. Jalankan langkah-langkahnya di terminal lain.';
+
+  @override
+  String get mntNoContact => 'Tidak ada koneksi ke sistem';
+
+  @override
+  String get mntNoContactHint =>
+      'Ini tidak menunjukkan apa pun tentang pembaruannya: prosesnya tetap berjalan di sistem. Tampilan dilanjutkan begitu koneksi kembali.';
+
+  @override
+  String get mntNoSpaceBlock => 'Ruang disk kosong tidak cukup untuk pembaruan ini.';
+
+  @override
+  String get mntNotStarted => 'Tidak ada yang diinstal';
+
+  @override
+  String get mntNotStartedCheckAgain => 'Daftar pembaruan sudah usang. Periksa lagi terlebih dahulu.';
+
+  @override
+  String get mntNotStartedInProgress => 'Pembaruan atau pemeriksaan lain pada sistem ini masih berjalan.';
+
+  @override
+  String get mntNotStartedRefused =>
+      'Sistem tidak dapat memulai instalasi, misalnya karena disk-nya penuh atau hanya-baca.';
+
+  @override
+  String get mntNotStartedWrongSystem =>
+      'Sistem yang menjawab bukan yang Anda periksa. Periksa lagi sebelum menginstal.';
+
+  @override
+  String get mntNothingToInstall => 'Semuanya sudah terbaru.';
+
+  @override
+  String get mntOpenConsole => 'Buka konsol';
+
+  @override
+  String get mntOpenNode => 'Ke node';
+
+  @override
+  String get mntOrigin => 'Sumber';
+
+  @override
+  String get mntOutput => 'Output';
+
+  @override
+  String get mntPackageManager => 'Manajer paket';
+
+  @override
+  String mntPackageNew(String version) {
+    return 'Baru: $version';
+  }
+
+  @override
+  String get mntPackageRemoved => 'Akan dihapus';
+
+  @override
+  String mntPackages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count paket');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPhaseChecking => 'Memeriksa hasil';
+
+  @override
+  String get mntPhaseDownloading => 'Mengunduh';
+
+  @override
+  String get mntPhaseInstalling => 'Menginstal';
+
+  @override
+  String get mntPhaseStarting => 'Memulai';
+
+  @override
+  String get mntPhaseVerifying => 'Memverifikasi sistem dan pembaruan';
+
+  @override
+  String get mntPlanFailed =>
+      'Manajer paket tidak dapat menghitung pembaruan, jadi tidak ada yang bisa diinstal di sini.';
+
+  @override
+  String get mntProblemAgentDisabled => 'Guest agent dinonaktifkan';
+
+  @override
+  String get mntProblemAgentDisabledHint =>
+      'Aplikasi menjangkau VM melalui QEMU guest agent. Instal di VM, aktifkan di opsi VM, lalu mulai ulang VM – atau tautkan host SSH.';
+
+  @override
+  String get mntProblemAgentExec => 'Guest agent tidak mengizinkan perintah';
+
+  @override
+  String get mntProblemAgentExecHint =>
+      'Guest agent di VM dikonfigurasi untuk menolak perintah. Ubah di VM tersebut, atau tautkan host SSH.';
+
+  @override
+  String get mntProblemAgentForbidden => 'Tidak ada izin untuk guest agent';
+
+  @override
+  String get mntProblemAgentForbiddenHint =>
+      'Akun login Anda tidak diizinkan menjalankan perintah melalui guest agent. Proxmox VE 9 memerlukan VM.GuestAgent.Unrestricted, versi 8 VM.Monitor. Sebagai alternatif, tautkan host SSH.';
+
+  @override
+  String get mntProblemAgentNotRunning => 'Guest agent tidak menjawab';
+
+  @override
+  String get mntProblemAgentNotRunningHint =>
+      'Guest agent sudah diaktifkan, tetapi tidak berjalan di VM. Instal atau jalankan di sana (paket qemu-guest-agent) – atau tautkan host SSH.';
+
+  @override
+  String get mntProblemMissing => 'Instans tidak ditemukan';
+
+  @override
+  String get mntProblemMissingHint => 'Node tidak mengenal instans ini. Mungkin sudah dipindahkan atau dihapus.';
+
+  @override
+  String get mntProblemNoShell => 'Tidak ada shell yang bisa digunakan';
+
+  @override
+  String get mntProblemNoShellHint =>
+      'Sistem ini tidak memiliki shell Linux yang bisa digunakan aplikasi. Ini wajar untuk Windows dan appliance tertutup.';
+
+  @override
+  String get mntProblemNotLinked => 'Akses SSH ke node belum ada';
+
+  @override
+  String get mntProblemNotLinkedHint =>
+      'Aplikasi memperbarui container melalui node Proxmox-nya, jadi container tidak perlu punya akses sendiri. Cukup sekali tautkan host SSH dengan hak akses root ke node.';
+
+  @override
+  String get mntProblemNotRoot => 'Tidak ada hak akses root';
+
+  @override
+  String get mntProblemNotRootHint =>
+      'Pembaruan memerlukan hak akses root. Login sebagai root, atau izinkan pengguna menjalankan sudo tanpa kata sandi di sistem tersebut.';
+
+  @override
+  String get mntProblemSignIn => 'Perlu login';
+
+  @override
+  String get mntProblemSignInHint =>
+      'Kata sandi atau passphrase untuk host SSH tidak disimpan. Login untuk melanjutkan.';
+
+  @override
+  String get mntProblemStopped => 'Tidak berjalan';
+
+  @override
+  String get mntProblemStoppedHint =>
+      'Pembaruan hanya dapat diperiksa saat instans berjalan. Aplikasi tidak menjalankannya dengan sendirinya.';
+
+  @override
+  String get mntProblemWindows => 'Windows tidak didukung';
+
+  @override
+  String get mntProblemWindowsHint =>
+      'Windows tidak memiliki cara resmi yang andal untuk menginstal pembaruan melalui guest agent. Gunakan Windows Update di VM.';
+
+  @override
+  String get mntProblemWrongMachine => 'Ini mesin yang berbeda';
+
+  @override
+  String get mntProblemWrongMachineHint =>
+      'Host SSH tidak terbukti sebagai sistem ini, jadi tidak ada yang dilakukan di sana. Pilih host yang benar.';
+
+  @override
+  String get mntPveAllBackedUp => 'Setiap instans memiliki backup';
+
+  @override
+  String get mntPveChecking => 'Node menjalankan checklist resmi …';
+
+  @override
+  String get mntPveGuide => 'Panduan resmi';
+
+  @override
+  String get mntPveIncomplete =>
+      'Checklist tidak berjalan sampai selesai. Tidak adanya masalah yang ditampilkan tidak membuktikan apa pun.';
+
+  @override
+  String mntPveNoBackup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count instans tanpa backup');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPveNoTool =>
+      'Versi Proxmox Anda tidak menyertakan checklist untuk versi mayor berikutnya. Jadi, saat ini tidak ada yang perlu disiapkan.';
+
+  @override
+  String get mntPveNotAutomated =>
+      'Aplikasi sengaja tidak menjalankan upgrade ini: jika gagal, semua instans akan offline. Ikuti panduan resmi, sebaiknya dengan akses langsung ke mesinnya.';
+
+  @override
+  String get mntPveReadiness => 'Versi Proxmox berikutnya';
+
+  @override
+  String get mntPveReadinessHint => 'Menjalankan checklist resmi, tidak mengubah apa pun';
+
+  @override
+  String mntPveResult(String tool) {
+    return 'Hasil $tool';
+  }
+
+  @override
+  String get mntRecovery => 'Jika terjadi masalah';
+
+  @override
+  String get mntRecoveryGuest =>
+      'Jika upgrade terhenti, login kembali ke konsol dan ulangi langkah terakhir. Jika sistem tidak berfungsi lagi, pulihkan backup dari halaman backup instans tersebut.';
+
+  @override
+  String get mntRecoverySsh =>
+      'Jika upgrade terhenti, hubungkan ulang dan ulangi langkah terakhir. Sistem ini tidak di-backup oleh Proxmox: gunakan backup Anda sendiri jika sistem tidak berfungsi lagi.';
+
+  @override
+  String get mntRefreshFailed =>
+      'Daftar paket tidak dapat diperbarui sepenuhnya. Pembaruan yang ditampilkan mungkin sudah usang.';
+
+  @override
+  String mntRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan belum diinstal');
+    return '$_temp0';
+  }
+
+  @override
+  String mntRemovals(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count paket akan dihapus: $names');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntRepairConfigure => 'Konfigurasikan paket yang tertunda';
+
+  @override
+  String get mntRepairFix => 'Instal dependensi yang kurang';
+
+  @override
+  String get mntRepairOpen => 'Perbaiki di konsol';
+
+  @override
+  String get mntRepairTitle => 'Selesaikan instalasi';
+
+  @override
+  String get mntRestartBecause => 'Mulai ulang karena';
+
+  @override
+  String get mntRestartFlagged => 'Beberapa pembaruan baru berlaku setelah sistem dimulai ulang.';
+
+  @override
+  String get mntRestartKernel => 'Kernel baru hanya aktif setelah sistem dimulai ulang.';
+
+  @override
+  String get mntRestartNeeded => 'Perlu dimulai ulang';
+
+  @override
+  String get mntSafety => 'Pengaman';
+
+  @override
+  String mntSeconds(int count) {
+    return '$count dtk';
+  }
+
+  @override
+  String get mntSecurity => 'Keamanan';
+
+  @override
+  String mntSecurityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan keamanan');
+    return '$_temp0';
+  }
+
+  @override
+  String mntShowAllPackages(int count) {
+    return 'Tampilkan semua ($count)';
+  }
+
+  @override
+  String get mntSignIn => 'Login';
+
+  @override
+  String get mntSnapshotNote =>
+      'Snapshot adalah jalan kembali tambahan yang cepat, tetapi bukan pengganti backup: snapshot berada di storage yang sama dan ikut hilang bersamanya.';
+
+  @override
+  String get mntSources => 'Sumber paket';
+
+  @override
+  String get mntSourcesEnterprise => 'Sumber enterprise aktif tanpa langganan. Pembaruannya tidak dapat dimuat.';
+
+  @override
+  String get mntSourcesNoProxmox =>
+      'Tidak ada sumber Proxmox yang aktif: node ini tidak mendapatkan pembaruan Proxmox.';
+
+  @override
+  String mntSourcesOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sumber aktif');
+    return '$_temp0';
+  }
+
+  @override
+  String mntSpaceFreed(String size) {
+    return 'Membebaskan $size';
+  }
+
+  @override
+  String mntSpaceUsed(String size) {
+    return 'Perlu $size ruang disk lagi';
+  }
+
+  @override
+  String get mntStale => 'Diperiksa >1 minggu lalu';
+
+  @override
+  String get mntStaleServices => 'Layanan dengan file lama';
+
+  @override
+  String mntStaleServicesHint(String names) {
+    return 'Program ini masih memakai file yang sudah diganti sampai dimulai ulang: $names';
+  }
+
+  @override
+  String mntStartedAt(String when) {
+    return 'Dimulai: $when';
+  }
+
+  @override
+  String get mntStarting => 'Memulai …';
+
+  @override
+  String get mntStatusFailed => 'Pembaruan gagal';
+
+  @override
+  String get mntStatusNotChecked => 'Belum diperiksa';
+
+  @override
+  String get mntStatusProblem => 'Pemeriksaan gagal';
+
+  @override
+  String get mntStatusRestart => 'Perlu dimulai ulang';
+
+  @override
+  String get mntStatusRunning => 'Menginstal';
+
+  @override
+  String get mntStatusUnknownJob => 'Hasil belum diketahui';
+
+  @override
+  String get mntStatusUnsupported => 'Tidak didukung';
+
+  @override
+  String get mntStatusUpToDate => 'Sudah terbaru';
+
+  @override
+  String get mntStepFull => 'Upgrade penuh';
+
+  @override
+  String get mntStepHold => 'Amankan sesi';
+
+  @override
+  String get mntStepHoldHint => 'Jalankan lagi perintah ini setelah koneksi terputus untuk kembali ke sesi yang sama.';
+
+  @override
+  String get mntStepInstallUpgrader => 'Instal alat upgrade Ubuntu';
+
+  @override
+  String get mntStepMinimal => 'Upgrade minimal dahulu';
+
+  @override
+  String get mntStepRefresh => 'Perbarui daftar paket';
+
+  @override
+  String get mntStepRelease => 'Mulai upgrade rilis';
+
+  @override
+  String get mntStepSaveSources => 'Simpan salinan sumber paket';
+
+  @override
+  String get mntStepSwitchSources => 'Alihkan sumber ke rilis baru';
+
+  @override
+  String get mntSteps => 'Langkah upgrade';
+
+  @override
+  String get mntStepsConsoleHint =>
+      'Login sebagai root di konsol container. Konsol tetap berjalan di node saat ponsel Anda kehilangan koneksi.';
+
+  @override
+  String get mntStepsSshHint =>
+      'Tanpa langkah pertama, sesi SSH berakhir bersama koneksi Anda – di tengah proses upgrade.';
+
+  @override
+  String mntSumChecked(int checked, int total) {
+    return '$checked dari $total sistem diperiksa';
+  }
+
+  @override
+  String mntSumFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan gagal');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntSumNone => 'Belum ada sistem yang diperiksa';
+
+  @override
+  String get mntSumOk => 'Semua sistem yang diperiksa sudah terbaru';
+
+  @override
+  String mntSumRestart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count perlu dimulai ulang');
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan sedang berjalan');
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumSecurity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dengan pembaruan keamanan');
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sistem dengan pembaruan');
+    return '$_temp0';
+  }
+
+  @override
+  String mntSupportEnded(String date) {
+    return 'Tidak ada pembaruan keamanan sejak $date';
+  }
+
+  @override
+  String get mntSupportEndedShort => 'Rilis tidak lagi didukung';
+
+  @override
+  String mntSupportEnding(String date) {
+    return 'Dukungan berakhir $date';
+  }
+
+  @override
+  String get mntSupportEndingShort => 'Dukungan segera berakhir';
+
+  @override
+  String mntSupportLts(String date) {
+    return 'Dukungan jangka panjang hingga $date';
+  }
+
+  @override
+  String get mntSupportUnknown => 'Masa dukungan tidak diketahui';
+
+  @override
+  String mntSupportedUntil(String date) {
+    return 'Didukung hingga $date';
+  }
+
+  @override
+  String get mntSystemGone => 'Sistem ini tidak ada lagi di server yang aktif.';
+
+  @override
+  String get mntTechnicalDetails => 'Detail teknis';
+
+  @override
+  String get mntTemplateDownload => 'Unduh versi baru';
+
+  @override
+  String mntTemplateNewer(String version) {
+    return 'Versi $version tersedia';
+  }
+
+  @override
+  String get mntTemplates => 'Template container';
+
+  @override
+  String get mntTemplatesCheck => 'Cari template yang lebih baru';
+
+  @override
+  String get mntTemplatesCurrent => 'Template Anda sudah terbaru';
+
+  @override
+  String get mntTemplatesHint => 'Membandingkan template yang sudah Anda unduh dengan katalog Proxmox.';
+
+  @override
+  String get mntTitle => 'Pembaruan & pemeliharaan';
+
+  @override
+  String get mntUnlink => 'Lepas tautan';
+
+  @override
+  String get mntUnmanagedConsoleHint =>
+      'Aplikasi tidak dapat menampilkan atau menginstal paket ini sendiri. Anda dapat memperbaruinya di konsol dengan perintah yang biasa:';
+
+  @override
+  String get mntUnmanagedHint =>
+      'Sistem ini memperbarui dirinya sendiri atau tidak memiliki manajer paket yang dikenal aplikasi.';
+
+  @override
+  String mntUnmanagedTitle(String os) {
+    return '$os: tanpa pembaruan langsung';
+  }
+
+  @override
+  String get mntUpdates => 'Pembaruan';
+
+  @override
+  String mntUpdatesOf(String name) {
+    return 'Pembaruan · $name';
+  }
+
+  @override
+  String get mntUpgradeBlocked => 'Perbaiki dahulu hal-hal yang ditandai merah.';
+
+  @override
+  String get mntUpgradeChecking => 'Memeriksa sistem …';
+
+  @override
+  String get mntUpgradeConfirmBody =>
+      'Tidak ada jalan kembali selain memulihkan backup. Layanan di sistem ini akan terganggu.';
+
+  @override
+  String mntUpgradeConfirmTitle(String name, String os, String version) {
+    return 'Upgrade $name ke $os $version?';
+  }
+
+  @override
+  String get mntUpgradeConsole => 'Konsol upgrade Proxmox';
+
+  @override
+  String mntUpgradeDone(String os) {
+    return 'Sekarang menjalankan $os';
+  }
+
+  @override
+  String get mntUpgradeDoneHint =>
+      'Semua paket sudah terinstal. Mulai ulang sistem dan periksa layanan Anda. Simpan backup sampai semuanya berfungsi.';
+
+  @override
+  String get mntUpgradeIntro =>
+      'Ini bukan pembaruan biasa: seluruh sistem berpindah ke rilis baru. Aplikasi memeriksa dan menyiapkannya; upgrade-nya sendiri Anda jalankan di konsol.';
+
+  @override
+  String get mntUpgradeNone => 'Aplikasi tidak mengetahui jalur aman ke rilis yang lebih baru.';
+
+  @override
+  String get mntUpgradeStart => 'Mulai upgrade terpandu';
+
+  @override
+  String get mntUpgradeSubtitle => 'Rilis baru dengan pemeriksaan dan panduan langkah demi langkah';
+
+  @override
+  String mntUpgradeTo(String os, String version) {
+    return 'Upgrade ke $os $version';
+  }
+
+  @override
+  String get mntUpgradeUnfinished =>
+      'Upgrade sudah dimulai tetapi belum selesai. Lanjutkan langkah-langkahnya di konsol; mengulangi langkah tidak menimbulkan masalah.';
+
+  @override
+  String get mntUpgradeVerify => 'Periksa hasilnya';
+
+  @override
+  String get mntViaApiHint =>
+      'Melalui API-nya, Proxmox hanya menyediakan daftar pembaruan. Untuk menginstalnya di sini – serta melihat pembaruan keamanan dan ukurannya – tautkan host SSH dengan hak akses root ke node ini.';
+
+  @override
+  String get mntViaApiTitle => 'Instal langsung di aplikasi';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get more => 'Lainnya';
+
+  @override
+  String get moveUp => 'Pindahkan ke atas';
+
+  @override
+  String get name => 'Nama';
+
+  @override
+  String get navInstances => 'Instans';
+
+  @override
+  String get navOverview => 'Ringkasan';
+
+  @override
+  String get navSettings => 'Setelan';
+
+  @override
+  String get navStorage => 'Storage';
+
+  @override
+  String get navTerminal => 'Terminal';
+
+  @override
+  String get nesting => 'Nesting';
+
+  @override
+  String get nestingHint => 'Diperlukan oleh distribusi dengan systemd terkini dan untuk Docker di dalam container';
+
+  @override
+  String get netChangeRunningHint =>
+      'Guest sedang berjalan. Mengubah jaringan dapat memutus koneksi Anda ke guest tersebut.';
+
+  @override
+  String get network => 'Jaringan';
+
+  @override
+  String get networkDevices => 'Perangkat jaringan';
+
+  @override
+  String networkSemantics(String down, String up) {
+    return 'Jaringan: unduh $down, unggah $up';
+  }
+
+  @override
+  String get newContainer => 'Container baru';
+
+  @override
+  String get newContainerHint => 'Container Linux yang ringan (LXC)';
+
+  @override
+  String newSize(String size) {
+    return 'Ukuran baru: $size';
+  }
+
+  @override
+  String get newVm => 'Mesin virtual baru';
+
+  @override
+  String get newVmHint => 'VM penuh (QEMU/KVM) dari image ISO';
+
+  @override
+  String get newVmid => 'ID baru (VMID)';
+
+  @override
+  String get next => 'Lanjut';
+
+  @override
+  String get no => 'Tidak';
+
+  @override
+  String get noAlerts => 'Tidak ada masalah terdeteksi';
+
+  @override
+  String get noBackups => 'Belum ada backup untuk instans ini';
+
+  @override
+  String get noBackupsYet => 'Backup tidak ditemukan';
+
+  @override
+  String get noBridges => 'Bridge jaringan tidak ditemukan di node ini.';
+
+  @override
+  String get noDisks => 'Tidak ada disk yang bisa diperbesar';
+
+  @override
+  String get noInstances => 'Belum ada instans di server ini';
+
+  @override
+  String get noMatches => 'Tidak ada instans yang cocok dengan filter';
+
+  @override
+  String get noMedium => 'Tanpa media';
+
+  @override
+  String get noMediumHint => 'Pasang ISO nanti atau boot dari jaringan';
+
+  @override
+  String get noNetworkDevices => 'Tidak ada perangkat jaringan';
+
+  @override
+  String get noOnlineNode => 'Tidak ada node yang online.';
+
+  @override
+  String get noOnlineNodes => 'Tidak ada node yang online';
+
+  @override
+  String get noServer => 'Tidak ada server';
+
+  @override
+  String get noServerHint => 'Tambahkan server Proxmox VE Anda atau coba demonya.';
+
+  @override
+  String get noSnapshots => 'Belum ada snapshot.';
+
+  @override
+  String noStorageFor(String content) {
+    return 'Tidak ada storage aktif di node ini yang menerima “$content”.';
+  }
+
+  @override
+  String get noStorages => 'Storage tidak ditemukan';
+
+  @override
+  String get noTasks => 'Tidak ada tugas terbaru';
+
+  @override
+  String get noTemplates => 'Belum ada template container di node ini.';
+
+  @override
+  String get node => 'Node';
+
+  @override
+  String get nodeActions => 'Tindakan';
+
+  @override
+  String get nodeConnectionLost => 'Aplikasi ini kehilangan koneksi sampai node kembali aktif.';
+
+  @override
+  String get nodeCpuModel => 'Prosesor';
+
+  @override
+  String get nodeDisks => 'Disk dan ZFS';
+
+  @override
+  String nodeFailedTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tugas gagal dalam 7 hari');
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeKernel => 'Kernel';
+
+  @override
+  String get nodeNeedsPowerOn =>
+      'Node tidak akan menyala kembali dengan sendirinya (hanya lewat tombol daya, Wake-on-LAN, atau IPMI).';
+
+  @override
+  String get nodeNetwork => 'Interface jaringan';
+
+  @override
+  String get nodeNetworkReadOnly =>
+      'Hanya tampilan. Perubahan jaringan – terutama pada interface yang dipakai aplikasi ini untuk terhubung – dapat memutus koneksi ke server; lakukan di antarmuka web Proxmox dengan akses konsol yang siap dipakai.';
+
+  @override
+  String get nodeNoDiskData => 'Tidak ada data disk yang dilaporkan.';
+
+  @override
+  String get nodeNoInterfaces => 'Tidak ada interface yang dilaporkan.';
+
+  @override
+  String get nodeOffline => 'Offline';
+
+  @override
+  String get nodePveVersion => 'Proxmox VE';
+
+  @override
+  String get nodeReboot => 'Mulai ulang node';
+
+  @override
+  String get nodeRebootBody =>
+      'Proxmox mematikan instans yang berjalan (sesuai konfigurasi), memulai ulang host, lalu menjalankan instans yang ditandai “Jalankan saat boot”. Ketik nama node untuk mengonfirmasi.';
+
+  @override
+  String get nodeRebootHint => 'Memulai ulang host dan semua instans yang berjalan di dalamnya.';
+
+  @override
+  String nodeRebootRequested(String node) {
+    return 'Permintaan mulai ulang $node dikirim';
+  }
+
+  @override
+  String nodeRebootTitle(String node) {
+    return 'Mulai ulang $node?';
+  }
+
+  @override
+  String get nodeRootFs => 'Disk root';
+
+  @override
+  String nodeRunningGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instans yang berjalan akan dimatikan',
+      zero: 'Tidak ada instans yang berjalan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeSectionUnavailable => 'Saat ini tidak tersedia.';
+
+  @override
+  String get nodeShell => 'Shell node';
+
+  @override
+  String get nodeShutdown => 'Matikan node';
+
+  @override
+  String get nodeShutdownBody =>
+      'Proxmox mematikan instans yang berjalan, lalu mematikan host. Ketik nama node untuk mengonfirmasi.';
+
+  @override
+  String get nodeShutdownHint => 'Mematikan host. Seseorang harus menyalakannya kembali.';
+
+  @override
+  String nodeShutdownRequested(String node) {
+    return 'Permintaan mematikan $node dikirim';
+  }
+
+  @override
+  String nodeShutdownTitle(String node) {
+    return 'Matikan $node?';
+  }
+
+  @override
+  String nodeSockets(int count) {
+    return '$count socket';
+  }
+
+  @override
+  String get nodeSystem => 'Sistem';
+
+  @override
+  String get nodeTasks => 'Tugas di node ini';
+
+  @override
+  String get nodeUpdates => 'Pembaruan sistem';
+
+  @override
+  String nodeUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan tersedia');
+    return '$_temp0';
+  }
+
+  @override
+  String get nodes => 'Node';
+
+  @override
+  String get notes => 'Catatan';
+
+  @override
+  String get notesEdit => 'Edit catatan';
+
+  @override
+  String get notesEmpty => 'Belum ada catatan.';
+
+  @override
+  String get notesHint => 'Apa yang berjalan di sini, cara mengaksesnya, apa yang perlu diperhatikan …';
+
+  @override
+  String get notesSaved => 'Catatan disimpan';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get openInBrowser => 'Buka di browser';
+
+  @override
+  String get openInBrowserHint => 'Antarmuka web Proxmox';
+
+  @override
+  String get openInBrowserVmHint => 'Konsol grafis (noVNC) di antarmuka web Proxmox';
+
+  @override
+  String get operatingSystem => 'Sistem operasi';
+
+  @override
+  String get optional => 'Opsional';
+
+  @override
+  String get os => 'Sistem operasi';
+
+  @override
+  String get osOther => 'Lainnya';
+
+  @override
+  String get osUnmanaged => 'Tidak dikelola';
+
+  @override
+  String get outcomeFailed => 'Gagal';
+
+  @override
+  String get outcomeOk => 'Berhasil';
+
+  @override
+  String get outcomeRunning => 'Berjalan';
+
+  @override
+  String get outcomeUnknown => 'Tidak diketahui';
+
+  @override
+  String get outcomeWarning => 'Dengan peringatan';
+
+  @override
+  String get password => 'Kata sandi';
+
+  @override
+  String get passwordOrKeyRequired => 'Tetapkan kata sandi atau minimal satu kunci SSH.';
+
+  @override
+  String get passwordRequired => 'Masukkan kata sandi';
+
+  @override
+  String get paste => 'Tempel';
+
+  @override
+  String get pasteMultilineBody =>
+      'Setiap pergantian baris dapat langsung menjalankan perintah. Periksa teksnya sebelum Anda menempelkannya.';
+
+  @override
+  String pasteMultilineTitle(int count) {
+    return 'Tempel $count baris?';
+  }
+
+  @override
+  String get pendingBackup => 'Membuat backup …';
+
+  @override
+  String get pendingClone => 'Mengkloning…';
+
+  @override
+  String get pendingDelete => 'Menghapus…';
+
+  @override
+  String get pendingGeneric => 'Memproses …';
+
+  @override
+  String get pendingReboot => 'Memulai ulang …';
+
+  @override
+  String pendingRestart(String keys) {
+    return 'Baru berlaku setelah dimulai ulang: $keys';
+  }
+
+  @override
+  String get pendingRestore => 'Memulihkan…';
+
+  @override
+  String get pendingResume => 'Melanjutkan …';
+
+  @override
+  String get pendingShutdown => 'Mematikan …';
+
+  @override
+  String get pendingStart => 'Menjalankan …';
+
+  @override
+  String get pendingStop => 'Menghentikan …';
+
+  @override
+  String get pendingSuspend => 'Menjeda …';
+
+  @override
+  String get period24Hours => '24 jam';
+
+  @override
+  String get period30Days => '30 hari';
+
+  @override
+  String get period7Days => '7 hari';
+
+  @override
+  String get permissionUnknownNote =>
+      'Izin Anda tidak dapat diperiksa. Proxmox yang menentukan saat tindakan dijalankan.';
+
+  @override
+  String get physicalDisks => 'Disk fisik';
+
+  @override
+  String get pressBackAgainToExit => 'Tekan kembali sekali lagi untuk keluar';
+
+  @override
+  String get privacyPoint1 => 'Tanpa telemetri, tanpa analitik, tanpa iklan, tanpa pelacak.';
+
+  @override
+  String get privacyPoint2 =>
+      'Aplikasi hanya berkomunikasi dengan server Proxmox yang Anda tambahkan. Tidak ada cloud GATGET dan tidak ada akun.';
+
+  @override
+  String get privacyPoint3 =>
+      'Secret token dan kata sandi disimpan terenkripsi di Android Keystore atau Keychain iOS dan tidak disertakan dalam backup.';
+
+  @override
+  String get privacyPoint4 => 'Seluruh kode sumber bersifat publik dan dapat diaudit oleh siapa saja.';
+
+  @override
+  String get privacyPoint5 =>
+      'Hanya jika Anda mengaktifkannya, pemeriksaan pembaruan menanyakan rilis terbaru ke GitHub, tanpa akun. Log diagnostik tetap berada di perangkat sampai Anda membagikannya.';
+
+  @override
+  String get privacySubtitle => 'Tanpa telemetri, tanpa cloud';
+
+  @override
+  String get privacyTitle => 'Privasi';
+
+  @override
+  String get privileged => 'Privileged';
+
+  @override
+  String get privilegedNeedsSysModify => 'Container privileged memerlukan izin Sys.Modify pada /.';
+
+  @override
+  String get privilegedWarning =>
+      'Container privileged dapat membahayakan host jika disusupi. Gunakan hanya jika memang perlu.';
+
+  @override
+  String get pruneChanged =>
+      'Daftar arsip berubah sejak pratinjau dibuat. Tidak ada yang dihapus – periksa pratinjau sekali lagi.';
+
+  @override
+  String get pruneConfirmBody =>
+      'Yang dihapus secara permanen adalah persis arsip yang ada di pratinjau. Jika daftarnya sudah berubah sejak itu, tidak ada yang dihapus. Ketik jumlah arsip untuk mengonfirmasi.';
+
+  @override
+  String pruneConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Hapus $count arsip?');
+    return '$_temp0';
+  }
+
+  @override
+  String pruneDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arsip dihapus');
+    return '$_temp0';
+  }
+
+  @override
+  String get pruneExplained =>
+      'Hanya pratinjau: tidak ada yang dihapus sebelum Anda mengonfirmasi. Arsip yang dilindungi tidak pernah dihapus.';
+
+  @override
+  String get pruneKeep => 'Dipertahankan';
+
+  @override
+  String get prunePickStorage => 'Pilih storage untuk melihat pratinjau pembersihan.';
+
+  @override
+  String get prunePreview => 'Bersihkan';
+
+  @override
+  String get pruneRemove => 'Akan dihapus';
+
+  @override
+  String pruneRun(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count arsip',
+      zero: 'Tidak ada yang perlu dihapus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pruneSummary(int remove, int keep) {
+    return '$remove akan dihapus · $keep dipertahankan';
+  }
+
+  @override
+  String get pruneUntouched => 'Tidak disentuh (nama bukan format vzdump)';
+
+  @override
+  String get quietCauseConsoleGetty =>
+      'Jika Enter tidak membantu: mode konsol “console” memerlukan layanan login (getty) pada /dev/console di dalam container.';
+
+  @override
+  String get quietCauseConsoleOff => 'Perangkat konsol container ini dinonaktifkan (console: 0).';
+
+  @override
+  String get quietCauseLoginPrompt =>
+      'Prompt login yang muncul sebelum Anda terhubung tidak ditampilkan lagi. Tekan Enter untuk menampilkannya.';
+
+  @override
+  String get quietCauseNoTty =>
+      'Container ini tidak memiliki terminal (tty: 0). Atur tty minimal ke 1 atau gunakan mode konsol “shell”.';
+
+  @override
+  String get quietCauseNotConfirmed =>
+      'Server belum mengonfirmasi login konsol. Ini mengarah ke masalah koneksi, bukan container. Coba hubungkan ulang.';
+
+  @override
+  String get quietCauseShell =>
+      'Mode konsol “shell” biasanya langsung menampilkan prompt. Shell mungkin sedang sibuk atau menunggu input.';
+
+  @override
+  String get quietCauseTtyGetty =>
+      'Jika Enter tidak membantu: mode konsol “tty” memerlukan layanan login (getty) pada tty1 di dalam container. Beberapa template minimal tidak memilikinya.';
+
+  @override
+  String quietConsoleSettings(String mode, int tty, int console) {
+    return 'Mode konsol: $mode · tty: $tty · console: $console';
+  }
+
+  @override
+  String get ram => 'RAM';
+
+  @override
+  String get ramLastHour => 'RAM · 1 jam terakhir';
+
+  @override
+  String get recentActivity => 'Aktivitas terbaru';
+
+  @override
+  String get refresh => 'Muat ulang';
+
+  @override
+  String get refreshHint => 'Seberapa sering tampilan yang terbuka diperbarui';
+
+  @override
+  String get refreshOff => 'Nonaktif';
+
+  @override
+  String get refreshTitle => 'Muat ulang otomatis';
+
+  @override
+  String get rememberPassword => 'Ingat kata sandi';
+
+  @override
+  String get rememberPasswordHint =>
+      'Disimpan terenkripsi di perangkat ini. Tips: token API adalah pilihan yang lebih aman.';
+
+  @override
+  String get remove => 'Hapus';
+
+  @override
+  String get removeFavorite => 'Hapus dari favorit';
+
+  @override
+  String get removeInterfaceBody =>
+      'Guest akan kehilangan koneksi jaringan ini seketika atau setelah mulai ulang berikutnya.';
+
+  @override
+  String removeInterfaceTitle(String key) {
+    return 'Hapus $key?';
+  }
+
+  @override
+  String get repeatPassword => 'Ulangi kata sandi';
+
+  @override
+  String get required => 'Wajib diisi';
+
+  @override
+  String resizeDiskTitle(String disk, String name) {
+    return 'Perbesar $disk milik $name';
+  }
+
+  @override
+  String get resizeLxcHint =>
+      'Disk hanya bisa diperbesar, tidak bisa diperkecil. Proxmox memperbesar sistem file container secara otomatis.';
+
+  @override
+  String get resizeVmHint =>
+      'Disk hanya bisa diperbesar, tidak bisa diperkecil. Setelah itu, perbesar partisi dan sistem file di dalam VM.';
+
+  @override
+  String get resources => 'Sumber daya';
+
+  @override
+  String get restore => 'Pulihkan';
+
+  @override
+  String get restoreAsNew => 'Instans baru';
+
+  @override
+  String get restoreBackup => 'Pulihkan backup';
+
+  @override
+  String restoreDone(int vmid) {
+    return 'Backup dipulihkan ke $vmid';
+  }
+
+  @override
+  String get restoreFromArchiveHint => 'Pilih tujuan dan opsi di halaman berikutnya.';
+
+  @override
+  String get restoreNeedsGuest => 'Instans ini sudah tidak ada. Pulihkan melalui antarmuka web Proxmox.';
+
+  @override
+  String get restoreNeedsStop => 'Instans harus dihentikan sebelum dapat diganti.';
+
+  @override
+  String get restoreOverwriteAction => 'Ganti dengan backup';
+
+  @override
+  String restoreOverwriteBody(String date) {
+    return 'Kondisi saat ini diganti dengan backup dari $date. Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String restoreOverwriteTitle(String name) {
+    return 'Ganti $name?';
+  }
+
+  @override
+  String get restoreReplace => 'Ganti';
+
+  @override
+  String restoreReplaceHint(String code) {
+    return '$code ditimpa dengan backup. Disk yang ada saat ini dihapus.';
+  }
+
+  @override
+  String get restoreTarget => 'Pulihkan sebagai';
+
+  @override
+  String restoreTitle(int vmid) {
+    return 'Pulihkan backup ke $vmid';
+  }
+
+  @override
+  String get retention => 'Retensi';
+
+  @override
+  String get retentionEmpty => 'Isi minimal satu nilai atau pilih “Simpan semua”.';
+
+  @override
+  String get retentionFromStorage => 'Setelan storage';
+
+  @override
+  String get retentionHint => 'Aturan retensi menentukan arsip lama mana yang dihapus Proxmox setelah setiap eksekusi.';
+
+  @override
+  String get retentionKeepAll => 'Simpan semua';
+
+  @override
+  String get retentionOwn => 'Retensi khusus untuk job ini';
+
+  @override
+  String get retry => 'Coba lagi';
+
+  @override
+  String get rollback => 'Rollback';
+
+  @override
+  String get rollbackBody =>
+      'Semua perubahan sejak snapshot ini akan hilang. Guest yang sedang berjalan dihentikan untuk rollback.';
+
+  @override
+  String rollbackDone(String snapshot) {
+    return 'Rollback ke $snapshot selesai';
+  }
+
+  @override
+  String get rollbackHint => 'Kembali ke kondisi ini';
+
+  @override
+  String rollbackTitle(String name, String snapshot) {
+    return 'Rollback $name ke $snapshot?';
+  }
+
+  @override
+  String get rootDisk => 'Storage untuk disk root';
+
+  @override
+  String get rootPassword => 'Kata sandi root';
+
+  @override
+  String runningCount(int count) {
+    return '$count berjalan';
+  }
+
+  @override
+  String get sameStorage => 'Storage yang sama dengan sumbernya';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get saveAndTest => 'Uji & simpan';
+
+  @override
+  String get saveChanges => 'Simpan perubahan';
+
+  @override
+  String saveConfigTitle(String name) {
+    return 'Simpan konfigurasi $name';
+  }
+
+  @override
+  String saveInterfaceTitle(String key, String name) {
+    return 'Simpan $key milik $name';
+  }
+
+  @override
+  String get savedCommands => 'Perintah tersimpan';
+
+  @override
+  String get savedCommandsEmpty => 'Belum ada perintah tersimpan.';
+
+  @override
+  String get savedCommandsHint =>
+      'Perintah hanya diketikkan, tidak pernah dijalankan. Periksa, lalu tekan Enter sendiri.';
+
+  @override
+  String get schedulePresetDaily => 'Setiap hari 03:00';
+
+  @override
+  String get schedulePresetSixHours => 'Setiap 6 jam';
+
+  @override
+  String get schedulePresetWeekdays => 'Sen–Jum 03:00';
+
+  @override
+  String get schedulePresetWeekly => 'Hari Minggu 03:00';
+
+  @override
+  String get seabiosHint => 'BIOS klasik; bekerja dengan hampir semua OS';
+
+  @override
+  String get searchInstances => 'Cari nama, ID, atau tag';
+
+  @override
+  String get searchTemplates => 'Cari template';
+
+  @override
+  String secondsShort(int seconds) {
+    return '$seconds dtk';
+  }
+
+  @override
+  String get secretRequired => 'Masukkan secret token';
+
+  @override
+  String get secretsStoredLocally =>
+      'Kredensial hanya disimpan terenkripsi di perangkat ini dan hanya dikirim ke server ini.';
+
+  @override
+  String serverAdded(String name) {
+    return '$name ditambahkan';
+  }
+
+  @override
+  String get serverChangedAbort => 'Server yang aktif telah berubah. Tidak ada tindakan yang dilakukan.';
+
+  @override
+  String get serverNameHelper => 'Opsional – secara default memakai nama cluster atau node';
+
+  @override
+  String get serverNameLabel => 'Nama tampilan';
+
+  @override
+  String get serverSaved => 'Server disimpan';
+
+  @override
+  String get serversTitle => 'Server';
+
+  @override
+  String get sessionConnecting => 'Menghubungkan …';
+
+  @override
+  String sessionConnectingTo(String name) {
+    return 'Menghubungkan ke $name …';
+  }
+
+  @override
+  String get sessionLoginRequired => 'Perlu login';
+
+  @override
+  String get sessionOffline => 'Tidak terhubung';
+
+  @override
+  String get settingsAbout => 'Tentang';
+
+  @override
+  String get settingsAppearance => 'Tampilan';
+
+  @override
+  String get settingsData => 'Data';
+
+  @override
+  String get settingsSecurity => 'Keamanan';
+
+  @override
+  String get settingsServers => 'Server';
+
+  @override
+  String get sharedStorage => 'Storage bersama';
+
+  @override
+  String get showAll => 'Tampilkan semua';
+
+  @override
+  String get showInstances => 'Tampilkan instans';
+
+  @override
+  String get showMore => 'Tampilkan lainnya';
+
+  @override
+  String get showPassword => 'Tampilkan';
+
+  @override
+  String get size => 'Ukuran';
+
+  @override
+  String get snapshotBase => 'basis saat ini';
+
+  @override
+  String snapshotCreateTitle(String snapshot, String name) {
+    return 'Snapshot $snapshot dari $name';
+  }
+
+  @override
+  String snapshotCreated(String snapshot) {
+    return 'Snapshot $snapshot dibuat';
+  }
+
+  @override
+  String snapshotDeleted(String snapshot) {
+    return 'Snapshot $snapshot dihapus';
+  }
+
+  @override
+  String get snapshots => 'Snapshot';
+
+  @override
+  String get sockets => 'Socket CPU';
+
+  @override
+  String get socketsHint => 'Biasanya 1';
+
+  @override
+  String get sortBy => 'Urutkan';
+
+  @override
+  String get sortCpu => 'Penggunaan CPU';
+
+  @override
+  String get sortFavorites => 'Urutkan favorit';
+
+  @override
+  String get sortFavoritesHint => 'Seret gagangnya atau gunakan panah untuk memindahkan entri.';
+
+  @override
+  String get sortId => 'ID';
+
+  @override
+  String get sortMemory => 'Penggunaan memori';
+
+  @override
+  String get sortName => 'Nama';
+
+  @override
+  String get sourceCode => 'Kode sumber';
+
+  @override
+  String get sourceCodeHint => 'GitHub · Apache-2.0';
+
+  @override
+  String get spaceFull => 'Hampir penuh';
+
+  @override
+  String get spaceMayNotFit => 'Berikutnya mungkin tak muat';
+
+  @override
+  String get spaceNearlyFull => 'Mulai penuh';
+
+  @override
+  String get sshAddHost => 'Tambah host SSH';
+
+  @override
+  String get sshAddHostHint => 'SSH langsung dengan kata sandi atau kunci';
+
+  @override
+  String get sshAuthFailedHint => 'Server menolak nama pengguna, kata sandi, atau kunci.';
+
+  @override
+  String get sshAuthentication => 'Login';
+
+  @override
+  String get sshConnect => 'Hubungkan';
+
+  @override
+  String get sshConnection => 'Koneksi';
+
+  @override
+  String get sshConnectionHint =>
+      'Periksa nama host, port, dan jaringan. SSH harus dapat dijangkau dari ponsel ini (mis. lewat VPN).';
+
+  @override
+  String get sshDeleteHostBody =>
+      'Kata sandi dan kunci yang tersimpan serta kunci host yang disematkan akan dihapus dari perangkat ini.';
+
+  @override
+  String sshDeleteHostTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get sshDemoOnlyHint => 'Host SSH Anda sendiri tersedia setelah Anda beralih ke server sungguhan.';
+
+  @override
+  String get sshDemoOnlyTitle => 'Mode demo: hanya host simulasi';
+
+  @override
+  String get sshDisplayName => 'Nama tampilan';
+
+  @override
+  String get sshEditHost => 'Edit host SSH';
+
+  @override
+  String get sshForgetHostKey => 'Lupakan kunci host';
+
+  @override
+  String get sshForgetHostKeyBody =>
+      'Lakukan ini hanya jika Anda tahu mengapa kuncinya berubah, mis. setelah server diinstal ulang. Anda akan mengonfirmasi kunci yang baru pada koneksi berikutnya.';
+
+  @override
+  String get sshForgetHostKeyTitle => 'Lupakan kunci host?';
+
+  @override
+  String get sshHostAddress => 'Nama host atau alamat IP';
+
+  @override
+  String get sshHostKey => 'Kunci host';
+
+  @override
+  String sshHostKeyMismatchHint(String fingerprint) {
+    return 'Server menunjukkan kunci yang berbeda ($fingerprint) dari yang Anda konfirmasi. Ini bisa berarti serangan. Koneksi diblokir. Jika Anda menginstal ulang server, lupakan kunci lama di setelan host.';
+  }
+
+  @override
+  String get sshHostKeyMismatchTitle => 'Kunci host telah berubah';
+
+  @override
+  String get sshHostKeyNotPinned => 'Belum dikenal. Anda mengonfirmasinya pada koneksi pertama.';
+
+  @override
+  String get sshHostKeyRejectedHint => 'Koneksi tidak dibuka.';
+
+  @override
+  String get sshHostKeyRejectedTitle => 'Kunci host tidak dikonfirmasi';
+
+  @override
+  String get sshHostKeyUnknown => 'kunci host belum dikonfirmasi';
+
+  @override
+  String get sshHostSaved => 'Host SSH disimpan';
+
+  @override
+  String get sshKeyInvalid => 'Kunci tidak dapat dibaca';
+
+  @override
+  String get sshKeyInvalidHint => 'Periksa kunci privat dan passphrase-nya di setelan host.';
+
+  @override
+  String sshNewHostKeyBody(String address) {
+    return 'Ini koneksi pertama ke $address. Server menunjukkan kunci berikut:';
+  }
+
+  @override
+  String get sshNewHostKeyHint =>
+      'Bandingkan dengan output “ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub” di server. Kunci ini diingat dan diperiksa pada setiap koneksi.';
+
+  @override
+  String get sshNewHostKeyTitle => 'Kunci host tidak dikenal';
+
+  @override
+  String get sshPassphrase => 'Passphrase';
+
+  @override
+  String sshPassphraseFor(String name) {
+    return 'Passphrase untuk kunci $name';
+  }
+
+  @override
+  String get sshPassphraseHint => 'Hanya untuk kunci terenkripsi. Biarkan kosong agar ditanyakan saat menghubungkan.';
+
+  @override
+  String get sshPassphraseNeeded => 'Kunci ini memerlukan passphrase';
+
+  @override
+  String sshPasswordFor(String address) {
+    return 'Kata sandi untuk $address';
+  }
+
+  @override
+  String get sshPort => 'Port';
+
+  @override
+  String get sshPrivateKey => 'Kunci privat';
+
+  @override
+  String get sshPrivateKeyHint => 'Tempel kunci dalam format OpenSSH atau PEM (Ed25519, ECDSA, atau RSA).';
+
+  @override
+  String get sshPublicKeys => 'Kunci publik SSH (opsional)';
+
+  @override
+  String get sshPublicKeysHint => 'Satu kunci per baris, mis. ssh-ed25519 AAAA…';
+
+  @override
+  String get sshRememberPassword => 'Ingat kata sandi';
+
+  @override
+  String get sshRememberPasswordHint => 'Jika tidak, Anda akan ditanya pada setiap koneksi.';
+
+  @override
+  String get sshSecretKeep => 'Tersimpan. Biarkan kosong untuk mempertahankannya.';
+
+  @override
+  String get sshSecretsStored => 'Kata sandi dan kunci hanya disimpan di keystore perangkat yang terenkripsi.';
+
+  @override
+  String get sshTrustAndConnect => 'Percayai dan hubungkan';
+
+  @override
+  String get stageCertificate => 'Memeriksa sertifikat …';
+
+  @override
+  String get stageFinishing => 'Menyelesaikan …';
+
+  @override
+  String get stageLogin => 'Sedang login …';
+
+  @override
+  String get staleData => 'Menampilkan data terakhir yang diketahui; mungkin sudah usang.';
+
+  @override
+  String staleDataSince(String time) {
+    return 'Data terakhir yang diketahui dari $time; mungkin sudah usang.';
+  }
+
+  @override
+  String get startAfterCreate => 'Jalankan setelah dibuat';
+
+  @override
+  String get startAfterRestore => 'Jalankan setelah dipulihkan';
+
+  @override
+  String get startBackup => 'Mulai backup';
+
+  @override
+  String get startDownload => 'Mulai unduhan';
+
+  @override
+  String get startOnBoot => 'Jalankan saat boot';
+
+  @override
+  String get startOnBootHint => 'Dijalankan otomatis saat node boot';
+
+  @override
+  String get statePaused => 'Dijeda';
+
+  @override
+  String get stateRunning => 'Berjalan';
+
+  @override
+  String get stateStopped => 'Berhenti';
+
+  @override
+  String get stateUnknown => 'Tidak diketahui';
+
+  @override
+  String get stepAccess => 'Akses';
+
+  @override
+  String get stepConfirm => 'Konfirmasi';
+
+  @override
+  String get stepGeneral => 'Umum';
+
+  @override
+  String get stepMedium => 'Media instalasi';
+
+  @override
+  String get stepNetwork => 'Jaringan';
+
+  @override
+  String stepOf(int current, int total) {
+    return 'Langkah $current dari $total';
+  }
+
+  @override
+  String get stepResources => 'Sumber daya';
+
+  @override
+  String get stepSystem => 'Sistem';
+
+  @override
+  String get stepTemplate => 'Template';
+
+  @override
+  String stoppedCount(int count) {
+    return '$count berhenti';
+  }
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String storageFree(String free, String total) {
+    return '$free kosong dari $total';
+  }
+
+  @override
+  String get storageFromBackup => 'Storage seperti di backup';
+
+  @override
+  String storageLocalKind(String type) {
+    return 'Storage ($type)';
+  }
+
+  @override
+  String get storageLocations => 'Lokasi storage';
+
+  @override
+  String get storagePbs => 'Proxmox Backup Server';
+
+  @override
+  String get storageShared => 'bersama';
+
+  @override
+  String get storageTypeDir => 'Direktori';
+
+  @override
+  String get swap => 'Swap';
+
+  @override
+  String get switchServer => 'Ganti server';
+
+  @override
+  String get takeSnapshot => 'Buat snapshot';
+
+  @override
+  String takeSnapshotOf(String name) {
+    return 'Snapshot $name';
+  }
+
+  @override
+  String get tapBackupToRestore => 'Ketuk backup untuk memulihkannya.';
+
+  @override
+  String get targetStorage => 'Storage tujuan';
+
+  @override
+  String get taskAptUpdate => 'Perbarui daftar paket';
+
+  @override
+  String get taskBackup => 'Backup';
+
+  @override
+  String get taskClone => 'Kloning';
+
+  @override
+  String get taskConsole => 'Konsol';
+
+  @override
+  String get taskContinuesInBackground => 'Tugas tetap berjalan di server jika Anda menutup ini.';
+
+  @override
+  String get taskCreate => 'Buat';
+
+  @override
+  String get taskDestroy => 'Hapus';
+
+  @override
+  String get taskEndedUnknown => 'Berakhir tanpa hasil – periksa log';
+
+  @override
+  String taskFailed(String title, String exit) {
+    return '“$title” gagal: $exit';
+  }
+
+  @override
+  String taskFailedStatus(String status) {
+    return 'Gagal: $status';
+  }
+
+  @override
+  String taskFailedTitle(String title) {
+    return '“$title” gagal';
+  }
+
+  @override
+  String get taskLog => 'Log tugas';
+
+  @override
+  String get taskLogEmpty => 'Belum ada output log.';
+
+  @override
+  String get taskMigrate => 'Migrasi';
+
+  @override
+  String get taskOk => 'Berhasil diselesaikan';
+
+  @override
+  String get taskReboot => 'Mulai ulang';
+
+  @override
+  String get taskRestore => 'Pulihkan';
+
+  @override
+  String get taskResult => 'Hasil';
+
+  @override
+  String get taskResume => 'Lanjutkan';
+
+  @override
+  String get taskRollback => 'Rollback snapshot';
+
+  @override
+  String get taskRunning => 'Berjalan…';
+
+  @override
+  String get taskShutdown => 'Matikan';
+
+  @override
+  String get taskSnapshot => 'Snapshot';
+
+  @override
+  String get taskStart => 'Jalankan';
+
+  @override
+  String get taskStartAll => 'Jalankan semua';
+
+  @override
+  String taskStillRunning(String title) {
+    return '“$title” masih berjalan di server';
+  }
+
+  @override
+  String get taskStop => 'Hentikan';
+
+  @override
+  String get taskStopAll => 'Hentikan semua';
+
+  @override
+  String taskSucceeded(String title) {
+    return '“$title”: selesai';
+  }
+
+  @override
+  String taskSucceededWithWarnings(String title) {
+    return '“$title”: selesai dengan peringatan – periksa log tugas';
+  }
+
+  @override
+  String get taskSuspend => 'Jeda';
+
+  @override
+  String get taskType => 'Jenis';
+
+  @override
+  String taskUnknown(String title) {
+    return '“$title”: hasil tidak diketahui, periksa log tugas';
+  }
+
+  @override
+  String taskWarnings(String status) {
+    return 'Selesai dengan peringatan: $status';
+  }
+
+  @override
+  String get tasksHistoryNote =>
+      'Menampilkan tugas yang disimpan Proxmox dalam daftar tugas terbarunya (dan, dengan filter node, riwayat tugas node tersebut).';
+
+  @override
+  String get tasksTitle => 'Tugas';
+
+  @override
+  String get template => 'Template';
+
+  @override
+  String get templatesTab => 'Template container';
+
+  @override
+  String get terminalCloseSession => 'Tutup sesi';
+
+  @override
+  String get terminalClosed => 'Sesi berakhir';
+
+  @override
+  String terminalConnecting(String name) {
+    return 'Menghubungkan ke $name …';
+  }
+
+  @override
+  String get terminalCtrlHint => 'Ctrl berlaku untuk tombol berikutnya';
+
+  @override
+  String get terminalDuplicate => 'Buka sesi kedua';
+
+  @override
+  String get terminalExitFullscreen => 'Keluar dari layar penuh';
+
+  @override
+  String get terminalFontBigger => 'Perbesar teks';
+
+  @override
+  String get terminalFontSize => 'Ukuran font';
+
+  @override
+  String get terminalFontSmaller => 'Perkecil teks';
+
+  @override
+  String get terminalFullscreen => 'Layar penuh';
+
+  @override
+  String get terminalGaveUp => 'Koneksi terputus. Akan dihubungkan ulang saat jaringan kembali.';
+
+  @override
+  String get terminalHideHint => 'Sembunyikan';
+
+  @override
+  String get terminalInterrupt => 'Interupsi (Ctrl+C)';
+
+  @override
+  String get terminalIntro =>
+      'Buka shell di node atau konsol container yang sedang berjalan. VM menggunakan konsol grafis di browser.';
+
+  @override
+  String get terminalKeyDown => 'Panah bawah';
+
+  @override
+  String get terminalKeyLeft => 'Panah kiri';
+
+  @override
+  String get terminalKeyRight => 'Panah kanan';
+
+  @override
+  String get terminalKeyUp => 'Panah atas';
+
+  @override
+  String get terminalKeyboard => 'Tampilkan atau sembunyikan keyboard';
+
+  @override
+  String get terminalNewSession => 'Sesi baru';
+
+  @override
+  String get terminalNewSessionNotice =>
+      'Terhubung kembali. Ini sesi baru; program dari sesi sebelumnya tidak dilanjutkan.';
+
+  @override
+  String get terminalNoTargets => 'Tidak ada node atau container berjalan yang tersedia';
+
+  @override
+  String terminalNodeShell(String node) {
+    return 'Shell di $node';
+  }
+
+  @override
+  String get terminalNodeShellHint => 'Shell node';
+
+  @override
+  String get terminalQuietConfirmed => 'Koneksi berfungsi. Hanya saja, konsol belum mengirim apa pun.';
+
+  @override
+  String get terminalQuietGeneric => 'Beberapa sistem baru menampilkan prompt setelah Anda menekan Enter.';
+
+  @override
+  String get terminalQuietTitle => 'Terhubung – belum ada output';
+
+  @override
+  String get terminalReconnect => 'Hubungkan ulang';
+
+  @override
+  String terminalReconnecting(int attempt) {
+    return 'Koneksi terputus. Menghubungkan ulang (percobaan $attempt, sesi baru)…';
+  }
+
+  @override
+  String get terminalRetryNow => 'Coba sekarang';
+
+  @override
+  String get terminalSendEnter => 'Kirim Enter';
+
+  @override
+  String terminalSessionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sesi');
+    return '$_temp0';
+  }
+
+  @override
+  String get terminalTitle => 'Terminal';
+
+  @override
+  String get terminalVmHint => 'VM · konsol grafis di browser';
+
+  @override
+  String get terminalWaitingForNetwork => 'Koneksi terganggu, menghubungkan ulang…';
+
+  @override
+  String get tfaInvalid => 'Kode tidak diterima';
+
+  @override
+  String get tfaRecoveryHint => 'Masukkan salah satu kunci pemulihan Anda.';
+
+  @override
+  String get tfaTitle => 'Autentikasi dua faktor';
+
+  @override
+  String get tfaTotpHint => 'Masukkan kode dari aplikasi autentikator Anda.';
+
+  @override
+  String get tfaUseRecovery => 'Gunakan kunci pemulihan';
+
+  @override
+  String get tfaUseTotp => 'Gunakan kode autentikator';
+
+  @override
+  String get tfaWebauthnUnsupported =>
+      'Akun ini hanya menggunakan WebAuthn/passkey sebagai faktor kedua, yang belum didukung aplikasi ini. Siapkan TOTP di antarmuka web Proxmox atau gunakan token API.';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String todayAt(String time) {
+    return 'Hari ini, $time';
+  }
+
+  @override
+  String get tokenHelpBody =>
+      '1. Di antarmuka web Proxmox, buka Datacenter → Permissions → API Tokens → Add.\n2. Pilih pengguna (mis. root@pam) dan ID token (mis. gatget).\n3. Salin secret-nya – hanya ditampilkan satu kali.\n4. Jika privilege separation aktif, beri token sebuah role di Datacenter → Permissions, mis. PVEAuditor (hanya-baca) atau PVEVMUser (tindakan daya dan konsol).\n\nID token berbentuk user@realm!tokenid.';
+
+  @override
+  String get tokenHelpTitle => 'Bagaimana cara membuat token API?';
+
+  @override
+  String get tokenIdInvalid => 'Format: user@realm!tokenid';
+
+  @override
+  String get tokenIdLabel => 'ID token';
+
+  @override
+  String get tokenSecretLabel => 'Secret';
+
+  @override
+  String get trademarkNote =>
+      'Proxmox® adalah merek dagang terdaftar milik Proxmox Server Solutions GmbH. GATGET Node adalah proyek open source independen dan tidak berafiliasi dengannya.';
+
+  @override
+  String get tryDemo => 'Coba demo';
+
+  @override
+  String get type => 'Jenis';
+
+  @override
+  String get typeContainer => 'Container (LXC)';
+
+  @override
+  String typeToConfirm(String value) {
+    return 'Ketik $value untuk mengonfirmasi';
+  }
+
+  @override
+  String get typeVm => 'Mesin virtual (QEMU)';
+
+  @override
+  String get uefiHint => 'Firmware modern; menambahkan disk EFI';
+
+  @override
+  String get uniqueMac => 'Alamat MAC baru';
+
+  @override
+  String get uniqueMacHint => 'Mencegah konflik jika instans aslinya tetap berjalan';
+
+  @override
+  String get unprivileged => 'Unprivileged';
+
+  @override
+  String get unprivilegedContainer => 'Container unprivileged';
+
+  @override
+  String get unprivilegedHint => 'Disarankan: root di container bukan root di host';
+
+  @override
+  String updatedMinutesAgo(int minutes) {
+    return 'Diperbarui $minutes mnt lalu';
+  }
+
+  @override
+  String updatedSecondsAgo(int seconds) {
+    return 'Diperbarui $seconds dtk lalu';
+  }
+
+  @override
+  String get updatesAndroidOnly => 'Pembaruan hanya dapat diinstal di aplikasi Android.';
+
+  @override
+  String get updatesAutoHint => 'Paling banyak sekali sehari saat aplikasi dibuka. Nonaktif secara default.';
+
+  @override
+  String get updatesAutoTitle => 'Periksa otomatis';
+
+  @override
+  String updatesAvailable(String version) {
+    return 'Versi $version tersedia';
+  }
+
+  @override
+  String updatesAvailableShort(String version) {
+    return '$version tersedia';
+  }
+
+  @override
+  String updatesBuild(String code) {
+    return 'Build $code';
+  }
+
+  @override
+  String get updatesCertificate => 'Sertifikat penandatanganan';
+
+  @override
+  String get updatesCheckNow => 'Periksa sekarang';
+
+  @override
+  String get updatesCheckPackage => 'ID aplikasi sama';
+
+  @override
+  String get updatesCheckSha => 'SHA-256 cocok dengan checksum yang dipublikasikan';
+
+  @override
+  String get updatesCheckSignature => 'Ditandatangani dengan sertifikat yang terinstal';
+
+  @override
+  String get updatesCheckVersion => 'Build lebih baru (versionCode)';
+
+  @override
+  String get updatesChecking => 'Memeriksa…';
+
+  @override
+  String get updatesChecksTitle => 'Pemeriksaan sebelum menginstal';
+
+  @override
+  String updatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan');
+    return '$_temp0';
+  }
+
+  @override
+  String updatesDownload(String size) {
+    return 'Unduh dan verifikasi ($size)';
+  }
+
+  @override
+  String get updatesDownloadFailed => 'Unduhan gagal. Coba lagi.';
+
+  @override
+  String get updatesDownloading => 'Mengunduh…';
+
+  @override
+  String get updatesFailed => 'Pemeriksaan pembaruan gagal. Periksa koneksi dan coba lagi.';
+
+  @override
+  String get updatesInstall => 'Instal';
+
+  @override
+  String get updatesInstallFailed => 'Penginstal sistem tidak dapat dibuka.';
+
+  @override
+  String get updatesInstallHint => 'Android akan meminta konfirmasi. Server dan setelan tetap tersimpan.';
+
+  @override
+  String get updatesInstalled => 'Terinstal';
+
+  @override
+  String get updatesIntro =>
+      'Pemeriksaan pembaruan menanyakan rilis terbaru ke GitHub, tanpa akun atau token. GitHub melihat alamat IP Anda, seperti halnya situs web mana pun; tidak ada hal lain yang dikirim.';
+
+  @override
+  String updatesLastChecked(String time) {
+    return 'Terakhir diperiksa: $time';
+  }
+
+  @override
+  String get updatesNeedsPermission =>
+      'Izinkan GATGET Node menginstal aplikasi di setelan Android, lalu ketuk Instal lagi.';
+
+  @override
+  String get updatesNoApk => 'Rilis ini tidak berisi APK.';
+
+  @override
+  String get updatesNoPublicRelease =>
+      'Tidak ditemukan rilis publik. Selama repositori bersifat privat, aplikasi tidak dapat melihat rilis tanpa kredensial, dan aplikasi tidak pernah menyimpannya. Untuk saat ini, instal build uji secara manual.';
+
+  @override
+  String get updatesOpenRelease => 'Buka halaman rilis';
+
+  @override
+  String get updatesRateLimited => 'Batas GitHub untuk permintaan anonim telah tercapai. Coba lagi satu jam lagi.';
+
+  @override
+  String get updatesRejected => 'APK ini tidak ditawarkan untuk diinstal.';
+
+  @override
+  String get updatesSignatureMismatch =>
+      'APK ini ditandatangani dengan sertifikat yang berbeda dari aplikasi yang terinstal. Android hanya mau menginstalnya setelah aplikasi dihapus instalannya, dan itu menghapus server dan setelan Anda.';
+
+  @override
+  String get updatesSubtitle => 'Cari versi baru di GitHub';
+
+  @override
+  String get updatesTitle => 'Pembaruan';
+
+  @override
+  String get updatesUnreadable => 'Android tidak dapat membaca APK atau tanda tangannya.';
+
+  @override
+  String get updatesUpToDate => 'GATGET Node sudah versi terbaru.';
+
+  @override
+  String get updatesVerified => 'Semua pemeriksaan lolos.';
+
+  @override
+  String get updatesVerifying => 'Memverifikasi…';
+
+  @override
+  String get uptime => 'Uptime';
+
+  @override
+  String uptimeLabel(String uptime) {
+    return 'Uptime $uptime';
+  }
+
+  @override
+  String usedOf(String used, String total) {
+    return '$used dari $total terpakai';
+  }
+
+  @override
+  String get usernameHelper => 'Beserta realm, mis. root@pam atau admin@pve';
+
+  @override
+  String get usernameLabel => 'Nama pengguna';
+
+  @override
+  String get usernameRequired => 'Masukkan nama pengguna';
+
+  @override
+  String get vChecksum => 'Checksum tidak cocok dengan algoritme yang dipilih';
+
+  @override
+  String get vCidr => 'Gunakan alamat/prefiks, mis. 192.168.1.20/24';
+
+  @override
+  String get vFileName => 'Nama atau ekstensi file tidak valid';
+
+  @override
+  String get vHostname => 'Hanya huruf, angka, dan tanda hubung; tidak boleh ada tanda hubung di awal atau akhir';
+
+  @override
+  String get vHttpsOnly => 'Hanya URL HTTPS yang diizinkan';
+
+  @override
+  String get vIp => 'Bukan alamat IP yang valid';
+
+  @override
+  String get vNewline => 'Pergantian baris tidak diizinkan';
+
+  @override
+  String get vOutOfRange => 'Nilai di luar rentang';
+
+  @override
+  String get vPasswordMismatch => 'Kata sandi tidak sama';
+
+  @override
+  String vPasswordShort(int min) {
+    return 'Minimal $min karakter';
+  }
+
+  @override
+  String vRange(int min, int max) {
+    return 'Diizinkan: $min – $max';
+  }
+
+  @override
+  String get vRequired => 'Wajib diisi';
+
+  @override
+  String get vSnapshotName => 'Awali dengan huruf; hanya huruf, angka, - dan _';
+
+  @override
+  String get vSshKey => 'Bukan kunci publik SSH yang valid (satu per baris)';
+
+  @override
+  String get vTooLong => 'Terlalu panjang';
+
+  @override
+  String get vUrl => 'Bukan URL yang valid';
+
+  @override
+  String get vUserName => 'Tanpa spasi, karakter kontrol, atau @';
+
+  @override
+  String get vVmidTaken => 'ID ini sudah digunakan';
+
+  @override
+  String get verified => 'Terverifikasi';
+
+  @override
+  String get verifyFailed => 'Verifikasi gagal';
+
+  @override
+  String get verifyNone => 'Belum diverifikasi';
+
+  @override
+  String get verifyNotSupported => 'Arsip ada';
+
+  @override
+  String get vlanAware => 'VLAN-aware';
+
+  @override
+  String get vlanTag => 'Tag VLAN (opsional)';
+
+  @override
+  String get vlanTagHint => 'Biarkan kosong untuk lalu lintas tanpa tag';
+
+  @override
+  String get vmConsoleDemo => 'Konsol VM grafis terbuka di antarmuka web Proxmox – tidak tersedia dalam demo.';
+
+  @override
+  String vmCreated(String name) {
+    return 'VM $name dibuat';
+  }
+
+  @override
+  String get vmDefaultsHint =>
+      'Menggunakan tipe CPU x86-64-v2-AES dan VirtIO SCSI single, seperti di antarmuka web Proxmox.';
+
+  @override
+  String vmDiskHint(String bus) {
+    return 'Bus: $bus';
+  }
+
+  @override
+  String get vmHotplugHint =>
+      'Untuk VM yang berjalan, perubahan CPU dan memori memerlukan dukungan hotplug; jika tidak ada, perubahan berlaku setelah mulai ulang berikutnya.';
+
+  @override
+  String get vmNameHint => 'mis. win11-test';
+
+  @override
+  String get vmNetworkHint => 'VM mengatur alamat IP-nya sendiri (DHCP atau di dalam guest).';
+
+  @override
+  String get vmSnapshotHint =>
+      'Snapshot membutuhkan disk qcow2 atau storage yang mendukung snapshot. Snapshot tidak menggantikan backup.';
+
+  @override
+  String get vmid => 'ID (VMID)';
+
+  @override
+  String get vmidHint => 'Disarankan oleh server; harus unik di dalam cluster';
+
+  @override
+  String wearout(String value) {
+    return 'Keausan $value';
+  }
+
+  @override
+  String get welcomeDemoHint => 'Demo menggunakan data contoh yang realistis dan tidak memerlukan server.';
+
+  @override
+  String get welcomeFeature1 =>
+      'Beban, instans, dan backup dalam sekali lihat – jalankan, hentikan, atau buka konsol dengan satu ketukan.';
+
+  @override
+  String get welcomeFeature1Title => 'Homelab di saku Anda';
+
+  @override
+  String get welcomeFeature2 =>
+      'Koneksi HTTPS langsung dengan certificate pinning. Data rahasia tetap berada di penyimpanan aman perangkat Anda.';
+
+  @override
+  String get welcomeFeature2Title => 'Aman sejak awal';
+
+  @override
+  String get welcomeFeature3 => 'Gratis dan open source. Tanpa akun, tanpa cloud, tanpa telemetri, tanpa iklan.';
+
+  @override
+  String get welcomeFeature3Title => 'Gratis & privat';
+
+  @override
+  String get welcomeSubtitle => 'Pendamping modern dan open source untuk Proxmox VE.';
+
+  @override
+  String get welcomeTitle => 'Selamat datang di GATGET Node';
+
+  @override
+  String get win11NeedsUefi => 'Windows 11 memerlukan UEFI dan TPM; keduanya ditambahkan secara otomatis.';
+
+  @override
+  String get windowsHint =>
+      'Windows memerlukan driver VirtIO untuk perangkat disk dan jaringan default. Setelan default Proxmox untuk Windows memakai perangkat emulasi.';
+
+  @override
+  String get withRam => 'dengan RAM';
+
+  @override
+  String get yes => 'Ya';
+
+  @override
+  String yesterdayAt(String time) {
+    return 'Kemarin, $time';
+  }
+
+  @override
+  String get zfsPool => 'Pool ZFS';
+}

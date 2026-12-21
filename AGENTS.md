@@ -16,20 +16,21 @@ wins.
 1. **Security and stability.** Never weaken TLS, never leak secrets.
 2. **First-class usability.** Every flow works one-handed on a phone.
 3. **Privacy.** No cloud, accounts, telemetry, analytics, ads or trackers. Never add an SDK that phones home.
-4. **German and English** at the same quality.
+4. **German and English** at the same quality; six more languages kept complete (ADR 0017).
 
 ## Repository map
 
 ```
 lib/
   core/proxmox/   Pure Dart Proxmox API client, models, TLS pinning (NO Flutter imports)
+  core/maintenance/  Pure Dart update engine: shell scripts, parsers, upgrade rules (NO Flutter imports)
   data/           Repository seam: live (API) + demo implementations, stores, profiles, settings
   app/            Riverpod providers, session state machine, router, app shell
   features/       Screens, one folder per feature (dashboard, instances, terminal, storage, settings, servers, …)
   ui/             Design system: theme, formatting, labels, shared widgets
   l10n/           ARB files (app_en.arb is the template) + generated code
 test/             Unit + widget tests (demo data and mocked HTTP only)
-tool/             Screenshot renderer, icon generator
+tool/             Screenshot renderer, icon generator, maintenance script tests in containers
 docs/             Architecture, ADRs, research, design notes, living status
 ```
 
@@ -63,9 +64,10 @@ analyze, test, and a release APK artifact.
 - **Tests and CI** use only the demo repository and mocked HTTP clients.
   - Never use real homelab hosts, tokens or passwords in tests, CI, fixtures or docs.
   - Use `*.invalid` / `example` hosts.
-- **Strings:** every user-facing string goes in `app_en.arb` **and** `app_de.arb`.
+- **Strings:** every user-facing string goes in **all** `app_*.arb` files (checked by a test).
   - German uses the informal "du".
   - Sizes use IEC units (GiB), as in the Proxmox UI.
+- **Maintenance scripts** (ADR 0015): no free text into a shell, no lock removal, no automatic restart, repair, source change or release upgrade, no retry of a write. A lost answer is *unknown*.
 - Do not copy code from AGPL/GPL projects (including the official Proxmox app).
   - Protocol knowledge is fine.
   - Code is not. See ADR 0001/0002.

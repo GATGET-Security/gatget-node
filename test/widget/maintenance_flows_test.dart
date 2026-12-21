@@ -35,6 +35,7 @@ final class FaultyBackend implements MaintenanceBackend {
   bool loseStartAnswer = false;
   Object? checkError;
   SystemReport Function(SystemReport)? editReport;
+  ProxmoxChecklist? proxmoxChecklist;
 
   @override
   Future<SystemReport> check(MaintenanceTarget target, {required bool refresh, SshPrompter? prompter}) async {
@@ -76,8 +77,8 @@ final class FaultyBackend implements MaintenanceBackend {
   Future<List<String>> changelog(MaintenanceTarget target, PackageUpdate update) => inner.changelog(target, update);
 
   @override
-  Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) =>
-      inner.checklist(target, prompter: prompter);
+  Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) async =>
+      proxmoxChecklist ?? await inner.checklist(target, prompter: prompter);
 
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) =>
@@ -525,6 +526,55 @@ void main() {
       await settle(tester);
       await tapText(tester, 'Check the result');
       expect(find.textContaining('Now running Debian GNU/Linux 13'), findsOneWidget);
+      await unmountApp(tester);
+    });
+  });
+
+  group('node', () {
+    testWidgets('package sources and a certificate nobody renews are pointed out', (tester) async {
+      await open(tester, Routes.nodeUpdates('pve'));
+      await scrollTo(tester, find.text('Package sources'));
+      expect(find.text('3 active sources'), findsOneWidget);
+      await scrollTo(tester, find.text('Web interface certificate'));
+      expect(find.textContaining('This is your own certificate'), findsOneWidget);
+      await unmountApp(tester);
+    });
+
+    testWidgets('the official checklist is shown by severity and nothing is started', (tester) async {
+      final t = await open(tester, Routes.nodeUpdates('pve'));
+      t.backend.proxmoxChecklist = const ProxmoxChecklist(
+        ident: 'x',
+        tool: 'pve8to9',
+        pveVersion: 'pve-manager/8.4.14/abc (running kernel: 6.8.12-9-pve)',
+        finished: true,
+        lines: [
+          ChecklistLine(ChecklistLevel.pass, 'proxmox-ve package has version >= 8.4-0'),
+          ChecklistLine(ChecklistLevel.warn, 'systemd-boot meta-package installed'),
+          ChecklistLine(ChecklistLevel.fail, 'Resolved node IP is not configured'),
+        ],
+      );
+      await tapText(tester, 'Next Proxmox version');
+      expect(find.text('Proxmox VE 8.4.14'), findsOneWidget);
+      expect(find.text('Result of pve8to9'), findsOneWidget);
+      final fail = tester.getTopLeft(find.text('Resolved node IP is not configured')).dy;
+      expect(fail, lessThan(tester.getTopLeft(find.text('systemd-boot meta-package installed')).dy));
+      await scrollTo(tester, find.text('Official guide'));
+      expect(find.textContaining('deliberately does not run this upgrade'), findsOneWidget);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(t.backend.starts, 0);
+      await unmountApp(tester);
+    });
+
+    testWidgets('a checklist that broke off proves nothing', (tester) async {
+      final t = await open(tester, Routes.nodeUpdates('pve'));
+      t.backend.proxmoxChecklist = const ProxmoxChecklist(
+        ident: 'x',
+        tool: 'pve8to9',
+        pveVersion: 'pve-manager/8.4.14/abc',
+        finished: false,
+      );
+      await tapText(tester, 'Next Proxmox version');
+      expect(find.textContaining('did not run to its end'), findsOneWidget);
       await unmountApp(tester);
     });
   });

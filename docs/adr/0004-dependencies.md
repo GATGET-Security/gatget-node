@@ -14,7 +14,7 @@
 | Package | Why | License |
 |---|---|---|
 | material_ui | Material widgets (replacement for the deprecated `package:flutter/material.dart` since Flutter 3.47) | BSD-3 |
-| flutter_localizations, intl | DE/EN localization, number and date formatting | BSD-3 |
+| flutter_localizations, intl | Localization (ADR 0017), number and date formatting | BSD-3 |
 | flutter_riverpod | State management (ADR 0003) | MIT |
 | go_router | Navigation (ADR 0003) | BSD-3 |
 | http | REST client on top of a pinned `dart:io` HttpClient | BSD-3 |

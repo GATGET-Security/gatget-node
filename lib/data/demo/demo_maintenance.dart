@@ -61,6 +61,7 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
       final end = job.startedAt.add(jobDuration);
       if (_now.isBefore(end)) continue;
       job.finishedAt = end;
+      if (job.planChanged) continue;
       if (job.fails) {
         s
           ..broken =
@@ -94,7 +95,13 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
     if (s.jobs.containsKey(jobId)) return const StartResult(StartOutcome.duplicate);
     final active = s.jobs.values.where((j) => j.finishedAt == null).firstOrNull;
     if (active != null) return StartResult(StartOutcome.active, activeJobId: active.id);
-    s.jobs[jobId] = DemoJob(id: jobId, startedAt: _now, packages: s.updates, fails: s.installFails);
+    s.jobs[jobId] = DemoJob(
+      id: jobId,
+      startedAt: _now,
+      packages: s.updates,
+      fails: s.installFails,
+      planChanged: planDigest != s.planDigest,
+    );
     return const StartResult(StartOutcome.started);
   }
 
@@ -109,6 +116,9 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
         : (elapsed.inMilliseconds / jobDuration.inMilliseconds).clamp(0.0, 1.0);
     final log = _log(s, job, progress);
     if (job.finishedAt case final end?) {
+      if (job.planChanged) {
+        return JobStatus(result: JobResult.planChanged, startedAt: job.startedAt, endedAt: end);
+      }
       return JobStatus(
         result: job.fails ? JobResult.failed : JobResult.succeeded,
         phase: JobPhase.checking,

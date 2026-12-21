@@ -4,20 +4,21 @@
 
 ```
 ┌──────────────────────────── features/ (screens) ────────────────────────────┐
-│ dashboard · instances · manage · provisioning · tasks · terminal · storage … │
+│ dashboard · instances · maintenance · backups · tasks · terminal · storage … │
 └───────────────▲──────────────────────────────────────────▲──────────────────┘
                 │ watch providers                          │ shared widgets
 ┌───────────────┴───────────── app/ ──────────────┐  ┌──────┴───── ui/ ──────────┐
 │ providers.dart: settings, servers, session      │  │ theme · format · labels   │
 │ data_providers.dart: overview, guests, tasks …  │  │ cards · metrics · status  │
-│ alerts · network_watch · ssh_providers          │  │ validation · haptics      │
+│ maintenance · alerts · network_watch · ssh      │  │ validation · haptics      │
 │ router.dart (go_router) · shell.dart (tabs)     │  └───────────────────────────┘
 └───────────────▲─────────────────────────────────┘
                 │ ProxmoxRepository (interface)
 ┌───────────────┴───────────── data/ ─────────────────────────────────────────┐
 │ live/LiveProxmoxRepository ── ProxmoxClient     demo/DemoProxmoxRepository  │
 │ live/TermProxySession (WebSocket)               demo/DemoShellSession       │
-│ ssh/SshTerminalSession (dartssh2) · ssh/SshHost (no secrets)                │
+│ ssh/SshTerminalSession, SshExec (dartssh2) · ssh/SshHost (no secrets)       │
+│ maintenance/MaintenanceBackend: live (SSH, pct exec, guest agent) + demo    │
 │ storage/ (KeyValueStore, SecretStore) · servers/ServerProfile · settings/   │
 │ connection/ServerConnector (creates clients/repositories; fake in tests)    │
 └───────────────▲─────────────────────────────────────────────────────────────┘
@@ -26,6 +27,9 @@
 │ ProxmoxClient · endpoint · credentials · errors · tls (pinning) · termproxy │
 │ transport (ResettableHttpClient)                                            │
 │ models: resources, node, guest, tasks, storage, provisioning, specs         │
+├──────────────────────── core/maintenance/ (pure Dart) ──────────────────────┤
+│ scripts · marker protocol · plan parsers · job state · OS support data ·    │
+│ upgrade readiness rules (knows neither SSH nor the API nor the UI)          │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -99,13 +103,35 @@ storage (shared storages once, unreadable ones flagged).
 - **Space:** a target ≥ 85 % (warning) or ≥ 95 % (critical) is flagged; for non-PBS targets also when the newest archives of the job's guests would not fit again.
 - **Writes:** job create/update/enable (Sys.Modify), run now (`POST /nodes/{node}/vzdump` with the job's parameters, on the job's node or every online node), delete/protect an archive, prune. Prune always shows Proxmox's own simulation first (`GET …/prunebackups`) and deletes only after a typed confirmation and a fresh simulation that still matches. Nothing is deleted or restored automatically.
 
+## Maintenance
+
+`features/maintenance/`, route `/dashboard/maintenance`. Reasons:
+[ADR 0015](adr/0015-maintenance-engine.md) and
+[0016](adr/0016-guided-release-upgrades.md); what needs which rights:
+[research/update-management.md](research/update-management.md).
+
+```
+ screens ── maintenance_providers ── MaintenanceBackend ─┬─ SSH ───────────── node, SSH host, VM
+            (stored reports, jobs)   (live | demo)       ├─ SSH + pct exec ── container
+                                                         ├─ guest agent ───── VM without SSH host
+                                                         └─ API (read-only) ─ node without SSH host
+```
+
+- **Target** (`data/maintenance/target.dart`): node, container, VM or SSH host. Its key is stored per server profile, so a result or job never shows up under another server.
+- **Check:** script → `SystemReport` (OS, package manager, plan with digest, held and broken packages, restart need, stale services, free space, identity digest). Reports are stored with their time; the overview only reads the store.
+- **Install:** plan shown → confirmation → job id stored → start script with identity and plan digest → detached job → `JobStatus` by polling (2.5 s, only while the page is watched and the app is visible). Open jobs are looked up whenever a maintenance page is shown.
+- **Results** (`JobResult`): succeeded, failed (with a known cause where the output gives one), plan changed, wrong system, interrupted, not started and unknown. Only an end marker written by the job itself counts as success.
+- **Several systems:** a guided run goes through the selected systems one after the other, asks for each plan and stops at the first problem.
+- **Release upgrades:** `upgrade_providers.dart` collects facts from the system, the node and the backup overview; `assessUpgrade` (pure) turns them into checks with the levels ok, info, warning and blocker. The console guide bar (`features/terminal/console_guide.dart`) types one step at a time.
+- **Extras on the overview:** outdated templates and node certificates that expire soon.
+
 ## Node page
 
 `features/nodes/node_page.dart`, reached from the dashboard's system section.
 It shows only what the API reports: status (CPU, RAM, swap, load, uptime,
 kernel, PVE version, CPU model), node RRD, interfaces with bridges, VLANs and
 addresses (read-only; the interface the app is connected through is marked),
-disks with SMART and ZFS, pending package updates (`apt/update`, read-only),
+disks with SMART and ZFS, the update state (opens Maintenance), package sources,
 recent tasks, and reboot/shutdown. Power actions need Sys.PowerMgmt, show the
 node and the running guests, and require typing the node name.
 
@@ -189,8 +215,10 @@ the pool.
 
 ## Localization
 
-- ARB files live in `lib/l10n/`. `app_en.arb` is the template; `app_de.arb` is the German translation.
+- ARB files live in `lib/l10n/`, one per language (ADR 0017): English (template), German, Spanish, French, Indonesian, Brazilian Portuguese, Russian and simplified Chinese.
+- `AppSettings.supportedLanguages` lists the choices; without a choice the app follows the system and falls back to English.
 - `flutter gen-l10n` writes `lib/l10n/generated/`. The generated files are committed, and CI checks them for drift.
+- `test/l10n/translations_test.dart` checks keys, placeholders and plural categories of every language.
 - Labels for Proxmox concepts (task types, OS types, storage types) live in `ui/labels.dart`.
 
 ## Testing strategy
@@ -198,9 +226,11 @@ the pool.
 | Level | What | Where |
 |---|---|---|
 | Unit | API client with `MockClient` (auth, TFA, renewal, errors, cert mismatch), models, endpoint parsing, TLS helpers | `test/core/` |
+| Unit | Maintenance engine: script rules, plan parsers, job states, support data, readiness; live backend with a fake SSH connection | `test/core/maintenance/`, `test/data/` |
 | Unit | Demo repository behavior, management operations, alerts, SSH host keys, terminal reconnect and quiet consoles, network detection, diagnostics sanitizer and log, release parsing and APK verification, history series | `test/data/`, `test/app/`, `test/features/` |
 | Widget | Full app in demo mode: onboarding, all tabs, German/dark, app lock, back navigation, wizards, management flows, terminal/SSH, dashboard history, diagnostics, updates (fake GitHub and fake Android) | `test/widget/` |
-| Layout | Every main view and wizard at 320/360/393 dp, text ×1.0–1.5, English and German; collects overflows | `test/widget/responsive_test.dart` |
+| Layout | Every main view, wizard and maintenance page at 320/360/393 dp, text ×1.0–1.5, in all languages; collects overflows | `test/widget/*responsive*`, `*layout*` |
+| Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 
 No test touches the network or uses real credentials.

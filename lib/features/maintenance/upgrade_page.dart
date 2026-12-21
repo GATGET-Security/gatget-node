@@ -693,7 +693,7 @@ class NodeReadinessPage extends ConsumerWidget {
                   NavRow(
                     icon: LucideIcons.server,
                     title: 'Proxmox VE ${version ?? ''}',
-                    subtitle: support?.text ?? l.mntSupportUnknown,
+                    subtitle: support?.text,
                     showChevron: false,
                   ),
                   if (unsafe != null)

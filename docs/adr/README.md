@@ -19,5 +19,8 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
 | [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
 | [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted |
+| [0015](0015-maintenance-engine.md) | Update management without an agent on the managed systems | Accepted |
+| [0016](0016-guided-release-upgrades.md) | Release upgrades are prepared and guided, not executed | Accepted |
+| [0017](0017-languages.md) | Eight languages, translated at build time | Accepted |
 
 Template: Context → Decision → Consequences.

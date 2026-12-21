@@ -18,10 +18,11 @@ GitHub for the latest release without any account or token.
   <img src="docs/images/light_06_storage.png" width="200" alt="Storage (light)">
 </p>
 
-> **Status: test version 0.3.0.** Monitoring, the terminal and the LXC console
-> have been used on a real Proxmox server. The management features added in
-> 0.2 and the backup management and node page added in 0.3 are complete in
-> demo mode and still being validated against real servers. See
+> **Status: test version 0.4.0.** Monitoring, the terminal and the LXC console
+> have been used on a real Proxmox server. Instance and backup management
+> (0.2, 0.3) and update management (0.4) are complete in demo mode and tested
+> in isolated environments, but not yet validated on real Proxmox servers.
+> Try updates on a system you can restore first. See
 > [docs/context/STATUS.md](docs/context/STATUS.md).
 
 ## Features
@@ -46,7 +47,14 @@ GitHub for the latest release without any account or token.
   - saved commands that are only typed in, never run automatically
   - several sessions; automatic reconnect after network changes
   - VMs open their noVNC console in the browser
-- **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, available updates (read-only), recent tasks, and confirmed reboot/shutdown.
+- **Updates and maintenance** for Proxmox nodes, running containers, VMs and other SSH hosts:
+  - one overview: updates, security updates, needed restarts, outdated systems, time of the last check
+  - package list with installed and new version, changelog, download size and security marking where the system provides it
+  - install with live progress; the update keeps running on the server when your phone loses the connection, and the app finds it again
+  - several systems one after the other, each with its own confirmation
+  - release upgrades (Debian, Ubuntu): checks, backup first, then a guided console. Proxmox VE: readiness check with the official checklist
+  - nothing is restarted, repaired or upgraded to a new release automatically
+- **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
 - **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages.
 - **Backup management:** jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
 - **Robust on the go:** network changes (Wi-Fi, mobile data, VPN) are detected; last known data stays visible and is marked as outdated.
@@ -59,7 +67,7 @@ GitHub for the latest release without any account or token.
   - no backups of app data
 - **Diagnostics:** a local, sanitized error log (no credentials, addresses, names or terminal content) that you can share or copy for bug reports. Nothing is sent automatically.
 - **Demo mode** with a realistic simulated homelab. Try everything without a server.
-- **German and English**, light and dark theme.
+- **Eight languages:** English, German, Spanish, French, Indonesian, Portuguese (Brazil), Russian and simplified Chinese. Light and dark theme.
 
 ## Install
 
@@ -86,6 +94,18 @@ versionCode and signing certificate pass verification.
 2. In the app, tap **Add server** and enter the address (e.g. `192.168.1.10`), the token ID and the secret.
 3. Review the certificate fingerprint. Proxmox uses a self-signed certificate by default. Compare it under **Node → System → Certificates**, then trust it.
 
+### Installing updates
+
+Proxmox has no API for installing packages, so the app uses SSH for this:
+
+- **Node and its containers:** save an SSH host for the node (root, or a user whose `sudo` works without a password) and assign it on the node's update page. Containers need no access of their own; the app uses `pct exec` on the node.
+- **VMs:** assign an SSH host to the VM, or use the QEMU guest agent (needs `VM.GuestAgent.Unrestricted` on Proxmox VE 9, `VM.Monitor` on 8).
+- **With an API token only,** you still see the pending updates of your nodes.
+
+Before anything runs, the app checks that the SSH host really is the node or
+VM it is assigned to. The full list of functions and permissions is in
+[docs/research/update-management.md](docs/research/update-management.md).
+
 ## Build from source
 
 Requirements: Flutter 3.50.x (stable), plus the Android SDK for APK builds.
@@ -103,6 +123,7 @@ See [AGENTS.md](AGENTS.md) for all commands and project rules.
 
 - [Architecture](docs/architecture.md)
 - [Architecture decision records](docs/adr/)
+- [Update management: possibilities and permissions](docs/research/update-management.md)
 - [Evaluation of existing clients](docs/research/client-evaluation.md)
 - [Design notes and deviations from the mockups](docs/design/mockup-deviations.md)
 - [Project status and validation debt](docs/context/STATUS.md)

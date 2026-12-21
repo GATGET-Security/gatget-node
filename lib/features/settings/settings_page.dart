@@ -20,6 +20,18 @@ import '../terminal/terminal_page.dart' show showFontSizeSheet;
 
 const projectUrl = 'https://github.com/GATGET-Security/gatget-node';
 
+/// Each language in its own words, so everyone finds theirs.
+const _languageNames = {
+  'en': 'English',
+  'de': 'Deutsch',
+  'es': 'Español',
+  'fr': 'Français',
+  'id': 'Bahasa Indonesia',
+  'pt': 'Português (Brasil)',
+  'ru': 'Русский',
+  'zh': '简体中文',
+};
+
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -31,11 +43,6 @@ class SettingsPage extends ConsumerWidget {
     final active = servers.active;
     final ctrl = ref.read(settingsProvider.notifier);
 
-    String languageLabel(String? code) => switch (code) {
-      'de' => 'Deutsch',
-      'en' => 'English',
-      _ => l.languageSystem,
-    };
     String refreshLabel(int s) => s <= 0 ? l.refreshOff : l.secondsShort(s);
     String lockLabel(int s) => switch (s) {
       0 => l.lockImmediately,
@@ -108,13 +115,16 @@ class SettingsPage extends ConsumerWidget {
               NavRow(
                 icon: LucideIcons.languages,
                 title: l.languageTitle,
-                value: languageLabel(settings.languageCode),
+                value: _languageNames[settings.languageCode] ?? l.languageSystem,
                 onTap: () async {
                   final picked = await showChoiceSheet<String>(
                     context,
                     title: l.languageTitle,
                     selected: settings.languageCode ?? '',
-                    options: [('', l.languageSystem), ('de', 'Deutsch'), ('en', 'English')],
+                    options: [
+                      ('', l.languageSystem),
+                      for (final code in AppSettings.supportedLanguages) (code, _languageNames[code]!),
+                    ],
                   );
                   if (picked == null) return;
                   await ctrl.update(

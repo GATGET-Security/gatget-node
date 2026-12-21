@@ -18,7 +18,7 @@ final class AppSettings {
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
     themeMode: AppThemeMode.values.asNameMap()[j['theme']] ?? AppThemeMode.system,
-    languageCode: j['lang'] as String?,
+    languageCode: supportedLanguages.contains(j['lang']) ? j['lang'] as String : null,
     refreshSeconds: j['refresh'] as int? ?? 10,
     appLock: j['appLock'] as bool? ?? false,
     lockAfterSeconds: j['lockAfter'] as int? ?? 0,
@@ -44,14 +44,17 @@ final class AppSettings {
 
   static const refreshChoices = [0, 5, 10, 30, 60];
   static const lockChoices = [0, 60, 300];
-  static const supportedLanguages = ['de', 'en'];
+
+  /// Every language has an ARB file; `pt` is Brazilian Portuguese and `zh`
+  /// simplified Chinese.
+  static const supportedLanguages = ['en', 'de', 'es', 'fr', 'id', 'pt', 'ru', 'zh'];
   static const defaultTerminalFontSize = 13.0;
   static const minTerminalFontSize = 8.0;
   static const maxTerminalFontSize = 24.0;
 
   final AppThemeMode themeMode;
 
-  /// `de`, `en` or null to follow the system language.
+  /// One of [supportedLanguages], or null to follow the system language.
   final String? languageCode;
 
   /// Auto refresh interval; 0 disables auto refresh.

@@ -13,6 +13,8 @@ Future<T?> showChoiceSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   showDragHandle: true,
+  useSafeArea: true,
+  isScrollControlled: true,
   builder: (context) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -22,14 +24,21 @@ Future<T?> showChoiceSheet<T>(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           child: Text(title, style: context.text.titleLarge),
         ),
-        for (final (value, label) in options)
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-            title: Text(label),
-            selected: value == selected,
-            trailing: value == selected ? const Icon(Icons.check_rounded) : null,
-            onTap: () => Navigator.of(context).pop(value),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final (value, label) in options)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  title: Text(label),
+                  selected: value == selected,
+                  trailing: value == selected ? const Icon(Icons.check_rounded) : null,
+                  onTap: () => Navigator.of(context).pop(value),
+                ),
+            ],
           ),
+        ),
         if (footer != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),

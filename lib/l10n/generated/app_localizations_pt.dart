@@ -1,0 +1,4696 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get aboutTagline => 'Cliente livre e de código aberto para Proxmox VE';
+
+  @override
+  String get accessHint => 'Defina uma senha de root, uma chave SSH ou ambas.';
+
+  @override
+  String actionDone(String action, String name) {
+    return '$name: ação “$action” concluída';
+  }
+
+  @override
+  String actionFailed(String action) {
+    return 'A ação “$action” falhou';
+  }
+
+  @override
+  String get actionReboot => 'Reiniciar';
+
+  @override
+  String get actionResume => 'Retomar';
+
+  @override
+  String get actionShutdown => 'Desligar';
+
+  @override
+  String get actionStart => 'Iniciar';
+
+  @override
+  String get actionStop => 'Parar à força';
+
+  @override
+  String get actionStopHint => 'É como tirar da tomada – dados não salvos podem ser perdidos.';
+
+  @override
+  String get actionSuspend => 'Pausar';
+
+  @override
+  String get actions => 'Ações';
+
+  @override
+  String activeServer(String name) {
+    return 'Ativo: $name';
+  }
+
+  @override
+  String get add => 'Adicionar';
+
+  @override
+  String get addCommandTitle => 'Salvar comando';
+
+  @override
+  String get addDemoServer => 'Adicionar servidor demo';
+
+  @override
+  String get addDemoServerHint => 'Homelab simulado com dados de exemplo';
+
+  @override
+  String get addFavorite => 'Adicionar aos favoritos';
+
+  @override
+  String get addGib => 'Adicionar';
+
+  @override
+  String get addInterface => 'Adicionar interface';
+
+  @override
+  String get addServer => 'Adicionar servidor';
+
+  @override
+  String get addServerIntro =>
+      'Conecte-se diretamente ao seu servidor Proxmox VE. Sem nuvem, sem conta – seus dados ficam entre este dispositivo e o seu servidor.';
+
+  @override
+  String get addressHelper => 'Endereço IP ou nome do host, com porta opcional (padrão: 8006)';
+
+  @override
+  String get addressInsecure => 'HTTP sem criptografia não é aceito. O Proxmox sempre usa HTTPS.';
+
+  @override
+  String get addressInvalid => 'Endereço inválido';
+
+  @override
+  String get addressLabel => 'Endereço do servidor';
+
+  @override
+  String get addressRequired => 'Informe o endereço do servidor';
+
+  @override
+  String get addresses => 'Endereços IP';
+
+  @override
+  String get addressesNoAgent =>
+      'Nenhum endereço informado. Instale e ative o QEMU Guest Agent para ver os endereços da VM.';
+
+  @override
+  String get addressesNone => 'Nenhum endereço IP informado';
+
+  @override
+  String get addressesStopped => 'Inicie a instância para ver os endereços dela';
+
+  @override
+  String alertBackupFailed(String name) {
+    return 'O backup de $name falhou';
+  }
+
+  @override
+  String alertBackupJobFailed(String node) {
+    return 'O job de backup em $node falhou';
+  }
+
+  @override
+  String alertBackupOverdue(String name) {
+    return 'O backup de $name está atrasado';
+  }
+
+  @override
+  String get alertConnection => 'Servidor inacessível';
+
+  @override
+  String alertDiskFailed(String disk) {
+    return '$disk: falha na verificação SMART';
+  }
+
+  @override
+  String alertDiskTemperature(String disk) {
+    return '$disk está muito quente';
+  }
+
+  @override
+  String alertDiskWear(String disk, int used) {
+    return '$disk: $used% da vida útil consumida';
+  }
+
+  @override
+  String alertNodeOffline(String node) {
+    return 'O nó $node está offline';
+  }
+
+  @override
+  String get alertNodeOfflineHint => 'As instâncias dele não estão acessíveis por este cluster';
+
+  @override
+  String alertStorageFull(String storage, String percent) {
+    return '$storage está com $percent de uso';
+  }
+
+  @override
+  String alertZfs(String pool, String health) {
+    return 'O pool ZFS $pool está $health';
+  }
+
+  @override
+  String get alertsCollapse => 'Ocultar alertas';
+
+  @override
+  String alertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count avisos', one: '1 aviso');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsCritical(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count alertas', one: '1 alerta');
+    return '$_temp0';
+  }
+
+  @override
+  String get alertsExpand => 'Mostrar alertas';
+
+  @override
+  String alertsSummaryCritical(int count) {
+    return '$count em estado crítico';
+  }
+
+  @override
+  String alertsSummaryInfo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count avisos', one: '1 aviso');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsSummaryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count alertas', one: '1 alerta');
+    return '$_temp0';
+  }
+
+  @override
+  String allocated(String size) {
+    return '$size alocados';
+  }
+
+  @override
+  String get alreadyDownloaded => 'Já está neste armazenamento';
+
+  @override
+  String andMore(int count) {
+    return '… e mais $count';
+  }
+
+  @override
+  String get appLockHint => 'Impressão digital, rosto ou PIN do dispositivo ao abrir o app';
+
+  @override
+  String get appLockTitle => 'Bloqueio do app';
+
+  @override
+  String get appLockUnsupported => 'Nenhum bloqueio de tela está configurado neste dispositivo.';
+
+  @override
+  String get appTitle => 'GATGET Node';
+
+  @override
+  String get architecture => 'Arquitetura';
+
+  @override
+  String archiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos',
+      one: '1 arquivo',
+      zero: 'nenhum arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archiveDelete => 'Excluir arquivo';
+
+  @override
+  String get archiveDeleteBody =>
+      'O arquivo de backup será excluído definitivamente. Depois disso, não será possível restaurá-lo.';
+
+  @override
+  String get archiveDeleteHint => 'Remove este arquivo de backup definitivamente.';
+
+  @override
+  String get archiveDeleteProtected => 'Arquivos protegidos não podem ser excluídos. Remova a proteção primeiro.';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return 'Excluir o backup de $name?';
+  }
+
+  @override
+  String get archiveDeleted => 'Arquivo excluído';
+
+  @override
+  String get archiveEncrypted => 'criptografado';
+
+  @override
+  String get archiveProtect => 'Proteger';
+
+  @override
+  String get archiveProtectHint => 'Nunca é removido por regras de retenção ou limpezas.';
+
+  @override
+  String get archiveProtected => 'Protegido';
+
+  @override
+  String get archiveProtectedDone => 'Arquivo protegido';
+
+  @override
+  String get archiveUnprotect => 'Remover proteção';
+
+  @override
+  String get archiveUnprotectBody =>
+      'Sem a proteção, a próxima execução de backup ou uma limpeza pode excluir este arquivo de acordo com as regras de retenção.';
+
+  @override
+  String get archiveUnprotectHint => 'Depois disso, as regras de retenção podem removê-lo.';
+
+  @override
+  String get archiveUnprotectedDone => 'Proteção removida';
+
+  @override
+  String archivesSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arquivos', one: '1 arquivo');
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get authApiToken => 'Token de API';
+
+  @override
+  String get authMethodLabel => 'Entrar com';
+
+  @override
+  String get authPassword => 'Senha';
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String backupAllExcept(String ids) {
+    return 'Todas, exceto $ids';
+  }
+
+  @override
+  String get backupAllGuests => 'Todas as instâncias';
+
+  @override
+  String get backupAllNodes => 'Todos os nós';
+
+  @override
+  String get backupComment => 'Comentário';
+
+  @override
+  String get backupCoverageUnknown => 'job correspondente desconhecido';
+
+  @override
+  String backupDone(String name) {
+    return 'Backup de $name concluído';
+  }
+
+  @override
+  String get backupExcludeHint => 'Excluir do backup (opcional):';
+
+  @override
+  String get backupHealthFailed => 'Falha';
+
+  @override
+  String get backupHealthNoArchive => 'Sem arquivo';
+
+  @override
+  String get backupHealthNotCovered => 'Sem job';
+
+  @override
+  String get backupHealthOk => 'Em dia';
+
+  @override
+  String get backupHealthOverdue => 'Atrasado';
+
+  @override
+  String get backupHint => 'Modo snapshot com compressão zstd. A instância continua em execução.';
+
+  @override
+  String get backupIncludeHint => 'Fazer backup destas instâncias:';
+
+  @override
+  String get backupIncompleteNote =>
+      'Não foi possível ler alguns dados de backup (faltam permissões ou um armazenamento está indisponível). Essas partes aparecem como desconhecidas – não como ausentes.';
+
+  @override
+  String backupJobDisable(String id) {
+    return 'Desativar $id';
+  }
+
+  @override
+  String get backupJobDisabled => 'desativado';
+
+  @override
+  String backupJobDisabledDone(String id) {
+    return '$id desativado';
+  }
+
+  @override
+  String get backupJobEdit => 'Editar job';
+
+  @override
+  String backupJobEnable(String id) {
+    return 'Ativar $id';
+  }
+
+  @override
+  String backupJobEnabled(String id) {
+    return '$id ativado';
+  }
+
+  @override
+  String get backupJobNew => 'Novo job';
+
+  @override
+  String get backupJobOptions => 'Opções';
+
+  @override
+  String get backupJobSaved => 'Job de backup salvo';
+
+  @override
+  String backupJobStartedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup iniciado em $count nós',
+      one: 'Backup iniciado em 1 nó',
+    );
+    return '$_temp0 – acompanhe na lista de tarefas.';
+  }
+
+  @override
+  String get backupJobs => 'Jobs de backup';
+
+  @override
+  String get backupJobsUnreadable =>
+      'Não foi possível ler os jobs de backup. Para isso, é necessária a permissão Sys.Audit em /.';
+
+  @override
+  String get backupLastRun => 'Última execução';
+
+  @override
+  String backupLastTaskFailed(String when) {
+    return 'falha no backup: $when';
+  }
+
+  @override
+  String backupLatestArchive(String when, String storage) {
+    return 'Último: $when em $storage';
+  }
+
+  @override
+  String get backupManagement => 'Gerenciar backups';
+
+  @override
+  String get backupManagementHint => 'Jobs, agendamentos, retenção, arquivos';
+
+  @override
+  String get backupModeSnapshot => 'Snapshot';
+
+  @override
+  String get backupModeStop => 'Parar';
+
+  @override
+  String get backupModeSuspend => 'Suspender';
+
+  @override
+  String get backupNextRun => 'Próxima execução';
+
+  @override
+  String backupNextRuns(String times) {
+    return 'Próximas: $times';
+  }
+
+  @override
+  String get backupNoArchiveFound => 'Nenhum arquivo encontrado';
+
+  @override
+  String get backupNoJobs =>
+      'Ainda não há jobs de backup. Sem um job, o Proxmox não faz nenhum backup automaticamente.';
+
+  @override
+  String get backupNoProblems => 'Nenhum problema de backup encontrado.';
+
+  @override
+  String get backupNoStorage => 'Não há armazenamento para backups disponível neste nó.';
+
+  @override
+  String get backupNoTargets => 'Nenhum armazenamento para backups encontrado.';
+
+  @override
+  String backupOnNode(String node) {
+    return 'somente em $node';
+  }
+
+  @override
+  String get backupPickAtLeastOne => 'Escolha pelo menos uma instância.';
+
+  @override
+  String get backupPickGuest => 'Fazer backup de qual instância?';
+
+  @override
+  String backupPool(String pool) {
+    return 'Pool $pool';
+  }
+
+  @override
+  String get backupPoolName => 'Nome do pool';
+
+  @override
+  String get backupProblemsOnly => 'Problemas';
+
+  @override
+  String get backupRecentRuns => 'Tarefas de backup recentes';
+
+  @override
+  String backupRunNodes(String nodes) {
+    return 'Nós: $nodes';
+  }
+
+  @override
+  String get backupRunNow => 'Executar agora';
+
+  @override
+  String get backupRunNowBody => 'Inicia o job uma única vez com as configurações salvas. O agendamento não muda.';
+
+  @override
+  String backupRunNowTitle(String name) {
+    return 'Executar “$name” agora?';
+  }
+
+  @override
+  String backupSchedule(String schedule, String storage) {
+    return 'Agendamento $schedule · para $storage';
+  }
+
+  @override
+  String get backupScheduleCustom => 'Agendamento (formato do Proxmox)';
+
+  @override
+  String get backupScheduleHelp => 'ex.: 03:00 · mon..fri 22:30 · sat,sun 04:00';
+
+  @override
+  String get backupScheduleLabel => 'Agendamento';
+
+  @override
+  String get backupSchedulePreviewUnavailable => 'Sem prévia para este agendamento – o Proxmox o valida ao salvar.';
+
+  @override
+  String backupScheduleZone(String zone) {
+    return 'O Proxmox o executa no fuso horário do servidor ($zone); os horários acima estão no horário do seu dispositivo.';
+  }
+
+  @override
+  String get backupSelectAll => 'Todas';
+
+  @override
+  String get backupSelectInclude => 'Selecionadas';
+
+  @override
+  String get backupSelectPool => 'Pool';
+
+  @override
+  String get backupSelection => 'Instâncias';
+
+  @override
+  String get backupStatusExplained =>
+      '“Em dia” significa que existe um arquivo de backup recente. Só há confirmação de que ele pode ser restaurado quando o arquivo foi verificado pelo Proxmox Backup Server. Uma falha só é atribuída a uma instância quando a tarefa pertence apenas a ela.';
+
+  @override
+  String get backupTabArchives => 'Arquivos';
+
+  @override
+  String get backupTabGuests => 'Instâncias';
+
+  @override
+  String get backupTabJobs => 'Jobs';
+
+  @override
+  String get backupTarget => 'Armazenamento de destino';
+
+  @override
+  String get backupTargets => 'Destinos de backup';
+
+  @override
+  String get backupTimezone => 'Fuso horário';
+
+  @override
+  String backupTitle(String name) {
+    return 'Fazer backup de $name';
+  }
+
+  @override
+  String get backups => 'Backups';
+
+  @override
+  String balloonAboveMemory(int balloon) {
+    return 'A memória mínima (ballooning, $balloon MiB) é maior que o novo tamanho da memória. Reduza-a primeiro na interface web.';
+  }
+
+  @override
+  String get bootCdFirst => 'CD/ISO primeiro';
+
+  @override
+  String get bootCdFirstHint => 'Sempre inicia pela ISO; altere após a instalação';
+
+  @override
+  String get bootDiskFirst => 'Disco primeiro';
+
+  @override
+  String get bootDiskFirstHint => 'Só inicia o instalador enquanto o disco estiver vazio';
+
+  @override
+  String get bootOrder => 'Ordem de boot';
+
+  @override
+  String bridge(String bridge) {
+    return 'Bridge $bridge';
+  }
+
+  @override
+  String get bridgeLabel => 'Bridge';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String certChangedBody(String host) {
+    return 'O certificado de $host é diferente daquele em que você confiou antes. Isso acontece após a renovação do certificado – ou durante um ataque. Só continue se foi você quem trocou o certificado.';
+  }
+
+  @override
+  String get certChangedTitle => 'Certificado alterado';
+
+  @override
+  String get certCompareHint =>
+      'Compare a impressão digital com a da interface web do Proxmox: Nó → Sistema → Certificados.';
+
+  @override
+  String get certExpired => 'Expirado';
+
+  @override
+  String get certFingerprint => 'Impressão digital SHA-256';
+
+  @override
+  String get certIssuer => 'Emissor';
+
+  @override
+  String get certReviewAction => 'Conferir certificado';
+
+  @override
+  String certReviewBody(String host) {
+    return '$host usa um certificado que não foi assinado por uma autoridade conhecida. Isso é normal no Proxmox, que cria um certificado autoassinado durante a instalação.';
+  }
+
+  @override
+  String get certReviewTitle => 'Confiar neste certificado?';
+
+  @override
+  String get certSelfSigned => 'Autoassinado';
+
+  @override
+  String get certSubject => 'Emitido para';
+
+  @override
+  String get certTrust => 'Confiar e conectar';
+
+  @override
+  String get certTrustNew => 'Confiar no novo certificado';
+
+  @override
+  String get certType => 'Tipo';
+
+  @override
+  String get certValidUntil => 'Válido até';
+
+  @override
+  String get certificatePinned => 'Fixado – somente este certificado exato é aceito:';
+
+  @override
+  String get certificateSystemTrusted =>
+      'Usa um certificado em que o sistema confia (ex.: Let’s Encrypt). Nada foi fixado.';
+
+  @override
+  String get certificatesEmpty => 'Nenhum servidor adicionado ainda';
+
+  @override
+  String get certificatesIntro =>
+      'Certificados autoassinados são aceitos como confiáveis no primeiro uso e, depois, ficam fixados. Se mais tarde um servidor apresentar outro certificado, o GATGET Node recusa a conexão e pergunta a você.';
+
+  @override
+  String get certificatesSubtitle => 'Certificados de servidor confiáveis';
+
+  @override
+  String get certificatesTitle => 'Certificados';
+
+  @override
+  String get checksum => 'Checksum';
+
+  @override
+  String get checksumHint => 'O Proxmox verifica o arquivo após o download e o exclui se o checksum não corresponder.';
+
+  @override
+  String get checksumOptional => 'Checksum (recomendado)';
+
+  @override
+  String get chooseTemplate => 'Escolha um template';
+
+  @override
+  String get clear => 'Limpar';
+
+  @override
+  String get clearFilters => 'Limpar filtros';
+
+  @override
+  String get clone => 'Clonar';
+
+  @override
+  String cloneDone(String name, int vmid) {
+    return 'Clone $name ($vmid) criado';
+  }
+
+  @override
+  String get cloneHint => 'Criar uma cópia completa';
+
+  @override
+  String get cloneMode => 'Tipo de clone';
+
+  @override
+  String cloneOf(String name) {
+    return 'Clonar $name';
+  }
+
+  @override
+  String get cloneRunningHint =>
+      'A instância está em execução. Contêineres só podem ser clonados em execução se o armazenamento deles for compatível com snapshots.';
+
+  @override
+  String get cloneTemplateHint => 'Criar uma instância a partir deste template';
+
+  @override
+  String cloneTitle(String name, int vmid) {
+    return 'Clonar $name para $vmid';
+  }
+
+  @override
+  String get close => 'Fechar';
+
+  @override
+  String get commandInserted => 'Inserido. Pressione Enter para executá-lo.';
+
+  @override
+  String get commandLabel => 'Nome';
+
+  @override
+  String get commandNoSecrets =>
+      'Uma linha. Não guarde senhas nem tokens aqui; os comandos salvos não são criptografados.';
+
+  @override
+  String get commandText => 'Comando';
+
+  @override
+  String get configSaved => 'Configuração salva';
+
+  @override
+  String get configSavedRunning => 'Salvo. Algumas alterações podem só valer após um reinício.';
+
+  @override
+  String get configuration => 'Configuração';
+
+  @override
+  String get configurationHint => 'CPU, memória, discos, rede';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String confirmActionTitle(String action, String name) {
+    return '$action $name?';
+  }
+
+  @override
+  String get confirmRebootBody => 'Os serviços em execução nela ficarão indisponíveis por um curto período.';
+
+  @override
+  String get confirmShutdownBody =>
+      'O sistema convidado recebe o pedido para desligar corretamente. Os serviços dele ficarão indisponíveis.';
+
+  @override
+  String get confirmStopBody =>
+      'A instância é desligada imediatamente, como se fosse tirada da tomada. Dados não salvos podem ser perdidos.';
+
+  @override
+  String get confirmSuspendBody =>
+      'A VM é pausada e mantém a memória. Os serviços ficam indisponíveis até que ela seja retomada.';
+
+  @override
+  String confirmTarget(String server, String node) {
+    return 'Servidor: $server · Nó: $node';
+  }
+
+  @override
+  String get connect => 'Conectar';
+
+  @override
+  String get console => 'Console';
+
+  @override
+  String containerCreated(String name) {
+    return 'Contêiner $name criado';
+  }
+
+  @override
+  String get containerTemplate => 'Template de CT';
+
+  @override
+  String get copied => 'Copiado';
+
+  @override
+  String copiedValue(String value) {
+    return '$value copiado';
+  }
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get cores => 'Núcleos de CPU';
+
+  @override
+  String coresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count núcleos', one: '1 núcleo');
+    return '$_temp0';
+  }
+
+  @override
+  String get cpu => 'CPU';
+
+  @override
+  String get cpuAndMemory => 'CPU e memória';
+
+  @override
+  String get cpuLastHour => 'CPU · última hora';
+
+  @override
+  String get create => 'Criar';
+
+  @override
+  String get createBackup => 'Fazer backup agora';
+
+  @override
+  String createContainerTitle(int vmid, String name) {
+    return 'Criar CT $vmid ($name)';
+  }
+
+  @override
+  String get createInstance => 'Criar';
+
+  @override
+  String get createTaskHint =>
+      'O Proxmox executa a criação como uma tarefa. Você pode acompanhar o progresso e o log; nada é dado como concluído antes da confirmação do Proxmox.';
+
+  @override
+  String createVmTitle(int vmid, String name) {
+    return 'Criar VM $vmid ($name)';
+  }
+
+  @override
+  String get created => 'Criado';
+
+  @override
+  String get credentialsIdentityChanged =>
+      'O endereço, a porta, o usuário ou o método de login mudou: informe as credenciais novamente. As credenciais salvas só são usadas para o destino para o qual foram informadas.';
+
+  @override
+  String dataAsOf(String time) {
+    return 'dados de $time';
+  }
+
+  @override
+  String dateAt(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get decrease => 'Diminuir';
+
+  @override
+  String get delete => 'Excluir';
+
+  @override
+  String get deleteCommandTitle => 'Excluir este comando?';
+
+  @override
+  String get deleteGuest => 'Excluir';
+
+  @override
+  String get deleteGuestBackupsKept => 'Os backups existentes são mantidos.';
+
+  @override
+  String get deleteGuestBody => 'Esta ação não pode ser desfeita.';
+
+  @override
+  String get deleteGuestDisks => 'Todos os discos desta instância são excluídos, inclusive os não referenciados.';
+
+  @override
+  String get deleteGuestHint => 'Remove a instância e os discos dela';
+
+  @override
+  String get deleteGuestJobs => 'Ela é removida dos jobs de backup, da replicação e do HA.';
+
+  @override
+  String deleteGuestTitle(String name) {
+    return 'Excluir $name?';
+  }
+
+  @override
+  String get deleteNeedsStop => 'Só é possível excluir instâncias paradas. Desligue-a primeiro.';
+
+  @override
+  String get deleteNeedsStopShort => 'Pare a instância primeiro';
+
+  @override
+  String get deletePermanently => 'Excluir definitivamente';
+
+  @override
+  String get deleteServerBody =>
+      'A conexão e as credenciais salvas são removidas deste dispositivo. Nada muda no servidor.';
+
+  @override
+  String deleteServerTitle(String name) {
+    return 'Remover $name?';
+  }
+
+  @override
+  String get deleteSnapshot => 'Excluir snapshot';
+
+  @override
+  String get deleteSnapshotBody => 'Você não poderá mais voltar a este estado.';
+
+  @override
+  String get deleteSnapshotHint => 'O estado atual não é afetado';
+
+  @override
+  String deleteSnapshotTitle(String snapshot) {
+    return 'Excluir o snapshot $snapshot?';
+  }
+
+  @override
+  String get demoBadge => 'Demo';
+
+  @override
+  String get demoServerSubtitle => 'Demo · homelab simulado';
+
+  @override
+  String get descriptionOptional => 'Descrição (opcional)';
+
+  @override
+  String get diagnosticsClear => 'Limpar log';
+
+  @override
+  String get diagnosticsClearConfirm => 'Excluir todos os registros de diagnóstico deste dispositivo?';
+
+  @override
+  String get diagnosticsCleared => 'Log limpo';
+
+  @override
+  String get diagnosticsCopied => 'Relatório copiado para a área de transferência';
+
+  @override
+  String get diagnosticsCopy => 'Copiar relatório';
+
+  @override
+  String get diagnosticsEmpty => 'Nenhum registro ainda.';
+
+  @override
+  String diagnosticsErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erros',
+      one: '1 erro',
+      zero: 'nenhum erro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count registros', one: '1 registro');
+    return '$_temp0';
+  }
+
+  @override
+  String get diagnosticsIntro =>
+      'O app mantém um pequeno log de eventos de conexão, rede e terminal e de erros, somente neste dispositivo. Nada é enviado automaticamente: você decide se quer compartilhar o relatório.';
+
+  @override
+  String get diagnosticsPreview => 'Registros mais recentes';
+
+  @override
+  String get diagnosticsPrivacy =>
+      'Filtrado antes de salvar: sem senhas, tokens, endereços, nomes de servidores, nós ou instâncias e sem nada do que é digitado ou exibido no terminal.';
+
+  @override
+  String get diagnosticsReportSubject => 'Diagnóstico do GATGET Node';
+
+  @override
+  String get diagnosticsShare => 'Compartilhar relatório';
+
+  @override
+  String get diagnosticsSubtitle => 'Log de erros local para relatar problemas';
+
+  @override
+  String get diagnosticsTitle => 'Diagnóstico';
+
+  @override
+  String get disabled => 'Desativado';
+
+  @override
+  String get disk => 'Disco';
+
+  @override
+  String diskResized(String disk) {
+    return '$disk ampliado';
+  }
+
+  @override
+  String get diskSize => 'Tamanho do disco (GiB)';
+
+  @override
+  String get diskUnknown => 'Desconhecido';
+
+  @override
+  String get disks => 'Discos';
+
+  @override
+  String get download => 'Baixar';
+
+  @override
+  String downloadDone(String file) {
+    return '$file baixado';
+  }
+
+  @override
+  String get downloadHint => 'O nó baixa o arquivo diretamente para um armazenamento';
+
+  @override
+  String get downloadIso => 'Baixar ISO';
+
+  @override
+  String get downloadSecurityHint =>
+      'Só é usado HTTPS com verificação de certificado. Obtenha URLs e checksums no site oficial do fornecedor.';
+
+  @override
+  String get downloadTemplates => 'Baixar templates';
+
+  @override
+  String get downloadTitle => 'Baixar ISO / template';
+
+  @override
+  String get downloadUrl => 'URL HTTPS';
+
+  @override
+  String downloadingFile(String file) {
+    return 'Baixar $file';
+  }
+
+  @override
+  String durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days dias', one: '1 dia');
+    return '$_temp0';
+  }
+
+  @override
+  String durationDaysHours(int days, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias $hours h',
+      one: '1 dia $hours h',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get editCommandTitle => 'Editar comando';
+
+  @override
+  String get editConfiguration => 'Editar configuração';
+
+  @override
+  String get editServer => 'Editar servidor';
+
+  @override
+  String get enabled => 'Ativado';
+
+  @override
+  String get errorApiTitle => 'O Proxmox informou um erro';
+
+  @override
+  String get errorAuthHint => 'Verifique o nome de usuário, o token ou a senha e as permissões do usuário.';
+
+  @override
+  String get errorAuthTitle => 'Falha no login';
+
+  @override
+  String get errorCertificateChangedHint =>
+      'O servidor apresentou um certificado diferente do que está fixado. Se você o renovou, confira o novo certificado e confie nele.';
+
+  @override
+  String get errorCertificateChangedTitle => 'O certificado mudou';
+
+  @override
+  String get errorCertificateHint =>
+      'O certificado do servidor ainda não é confiável. Confira a impressão digital dele para continuar.';
+
+  @override
+  String get errorCertificateTitle => 'Certificado não confiável';
+
+  @override
+  String get errorConnectionHint =>
+      'Verifique o endereço e se este dispositivo está na mesma rede ou VPN que o servidor.';
+
+  @override
+  String get errorConnectionTitle => 'Servidor inacessível';
+
+  @override
+  String get errorMissingSecretHint =>
+      'As credenciais salvas não estão mais neste dispositivo. Edite o servidor e informe-as novamente.';
+
+  @override
+  String get errorMissingSecretTitle => 'Credenciais ausentes';
+
+  @override
+  String get errorPermissionHint => 'O usuário ou token não tem as permissões do Proxmox necessárias para esta ação.';
+
+  @override
+  String get errorPermissionTitle => 'Permissão negada';
+
+  @override
+  String get errorProtocolHint => 'O servidor enviou uma resposta inesperada. Este é um servidor Proxmox VE?';
+
+  @override
+  String get errorProtocolTitle => 'Resposta inesperada';
+
+  @override
+  String get errorTimeoutTitle => 'O tempo de conexão se esgotou';
+
+  @override
+  String get errorUnknownTitle => 'Algo deu errado';
+
+  @override
+  String get favoriteMissing => 'Não encontrada neste servidor';
+
+  @override
+  String get favorites => 'Favoritos';
+
+  @override
+  String get favoritesEmpty => 'Marque instâncias com a estrela para vê-las aqui.';
+
+  @override
+  String get fileName => 'Nome do arquivo';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterRunning => 'Ativas';
+
+  @override
+  String get filterStopped => 'Paradas';
+
+  @override
+  String get firewall => 'Firewall';
+
+  @override
+  String get firewallHint => 'Aplicar as regras de firewall do Proxmox a esta interface';
+
+  @override
+  String get firmware => 'Firmware';
+
+  @override
+  String get forget => 'Esquecer';
+
+  @override
+  String get forgetCertificateBody => 'Na próxima conexão, você terá de conferir o certificado novamente.';
+
+  @override
+  String get forgetCertificateTitle => 'Esquecer o certificado?';
+
+  @override
+  String fragmentation(String value) {
+    return 'Fragmentação $value';
+  }
+
+  @override
+  String freeOf(String free, String total) {
+    return '$free livres de $total';
+  }
+
+  @override
+  String freeRam(String free) {
+    return '$free de RAM livre';
+  }
+
+  @override
+  String get fromUrlTab => 'Por URL';
+
+  @override
+  String get fullClone => 'Completo';
+
+  @override
+  String get fullCloneHint => 'Cópia independente de todos os discos; ocupa o espaço total em disco.';
+
+  @override
+  String get gatewayOptional => 'Gateway (opcional)';
+
+  @override
+  String get general => 'Geral';
+
+  @override
+  String growDisk(String disk) {
+    return 'Ampliar $disk';
+  }
+
+  @override
+  String get growDiskAction => 'Ampliar disco';
+
+  @override
+  String get guestAgent => 'QEMU Guest Agent';
+
+  @override
+  String get guestAgentHint => 'Ative se você instalar o qemu-guest-agent na VM';
+
+  @override
+  String guestDeleted(String name) {
+    return 'Instância $name excluída';
+  }
+
+  @override
+  String get guideHint => 'O app apenas digita o comando. É você quem o envia com Enter e responde às perguntas.';
+
+  @override
+  String get guideInsert => 'Inserir';
+
+  @override
+  String get guideNext => 'Próxima etapa';
+
+  @override
+  String get guidePrevious => 'Etapa anterior';
+
+  @override
+  String get hapticsHint => 'Vibrações curtas em ações e confirmações';
+
+  @override
+  String get hapticsTitle => 'Resposta tátil';
+
+  @override
+  String get hardware => 'Hardware';
+
+  @override
+  String get healthCritical => 'Crítico';
+
+  @override
+  String get healthGood => 'Bom';
+
+  @override
+  String get healthUnknown => 'Desconhecido';
+
+  @override
+  String get healthWarning => 'Alerta';
+
+  @override
+  String get healthy => 'Íntegro';
+
+  @override
+  String get hidePassword => 'Ocultar';
+
+  @override
+  String get historyAverage => 'Média';
+
+  @override
+  String historyClusterSource(String step) {
+    return 'Dados RRD do Proxmox de todos os nós online, com média a cada $step.';
+  }
+
+  @override
+  String get historyCpu => 'Uso de CPU';
+
+  @override
+  String get historyDay => 'Dia';
+
+  @override
+  String get historyHour => 'Hora';
+
+  @override
+  String get historyIn => 'Entrada';
+
+  @override
+  String get historyLatest => 'Atual';
+
+  @override
+  String get historyMemory => 'Uso de memória';
+
+  @override
+  String historyMemoryOf(String used, String total) {
+    return '$used de $total';
+  }
+
+  @override
+  String get historyMonth => 'Mês';
+
+  @override
+  String get historyNetwork => 'Tráfego de rede';
+
+  @override
+  String get historyNoData => 'O Proxmox ainda não tem dados para este período.';
+
+  @override
+  String get historyOpen => 'Abrir histórico';
+
+  @override
+  String get historyOut => 'Saída';
+
+  @override
+  String get historyPeak => 'Pico';
+
+  @override
+  String historySource(String node, String step) {
+    return 'Dados RRD do Proxmox de $node, com média a cada $step.';
+  }
+
+  @override
+  String get historyTitle => 'Histórico';
+
+  @override
+  String get historyWeek => 'Semana';
+
+  @override
+  String get historyYear => 'Ano';
+
+  @override
+  String get hostname => 'Nome do host';
+
+  @override
+  String get hostnameHint => 'ex.: web-01';
+
+  @override
+  String get ifaceBond => 'Bond';
+
+  @override
+  String get ifaceBridge => 'Bridge';
+
+  @override
+  String get ifaceBridgeVlanAware => 'Bridge com suporte a VLAN';
+
+  @override
+  String ifaceGateway(String address) {
+    return 'gateway $address';
+  }
+
+  @override
+  String get ifaceInactive => 'Inativa';
+
+  @override
+  String ifaceOn(String device) {
+    return 'em $device';
+  }
+
+  @override
+  String get ifacePending => 'Pendente';
+
+  @override
+  String get ifacePort => 'Porta de rede';
+
+  @override
+  String ifacePorts(String ports) {
+    return 'portas $ports';
+  }
+
+  @override
+  String get ifaceThisApp => 'Este app';
+
+  @override
+  String ifaceVlan(String id) {
+    return 'VLAN $id';
+  }
+
+  @override
+  String get inactive => 'Inativo';
+
+  @override
+  String get includeRam => 'Incluir RAM';
+
+  @override
+  String get includeRamHint => 'Salva o estado em execução; demora mais e precisa de espaço para a RAM';
+
+  @override
+  String get increase => 'Aumentar';
+
+  @override
+  String get instance => 'Instância';
+
+  @override
+  String instanceNotFound(int vmid) {
+    return 'Instância $vmid não encontrada';
+  }
+
+  @override
+  String get instances => 'Instâncias';
+
+  @override
+  String interfaceRemoved(String key) {
+    return 'Interface $key removida';
+  }
+
+  @override
+  String interfaceSaved(String key) {
+    return 'Interface $key salva';
+  }
+
+  @override
+  String get invalidNumber => 'Número inválido';
+
+  @override
+  String ioWait(String value) {
+    return 'Espera de E/S $value';
+  }
+
+  @override
+  String get ipAddressCidr => 'Endereço/prefixo';
+
+  @override
+  String ipNone(String family) {
+    return 'sem $family';
+  }
+
+  @override
+  String get ipOff => 'Nenhum';
+
+  @override
+  String get ipStatic => 'Estático';
+
+  @override
+  String get isoImage => 'Imagem ISO';
+
+  @override
+  String get jobRunNotFound => 'Nenhuma encontrada';
+
+  @override
+  String get jobRunUnknown => 'Indeterminada';
+
+  @override
+  String get jobRunUnknownHint =>
+      'A última execução só é exibida quando pode ser atribuída a este job sem dúvida (agendamentos diários ou semanais).';
+
+  @override
+  String get keepDaily => 'Diários';
+
+  @override
+  String get keepHourly => 'Horários';
+
+  @override
+  String get keepLast => 'Últimos';
+
+  @override
+  String get keepMonthly => 'Mensais';
+
+  @override
+  String get keepSecretHint => 'Deixe em branco para manter o valor salvo';
+
+  @override
+  String get keepWeekly => 'Semanais';
+
+  @override
+  String get keepYearly => 'Anuais';
+
+  @override
+  String get languageSystem => 'Idioma do sistema';
+
+  @override
+  String get languageTitle => 'Idioma';
+
+  @override
+  String lastBackupAt(String time) {
+    return 'Último backup: $time';
+  }
+
+  @override
+  String get legalese => '© Colaboradores do GATGET · Apache License 2.0';
+
+  @override
+  String get licenses => 'Licenças de código aberto';
+
+  @override
+  String get linkedClone => 'Vinculado';
+
+  @override
+  String get linkedCloneHint =>
+      'Compartilha os discos do template; rápido e pequeno, mas o template precisa continuar existindo.';
+
+  @override
+  String get linkedCloneOnlyTemplates => 'Clones vinculados só são possíveis a partir de templates.';
+
+  @override
+  String get load => 'Utilização';
+
+  @override
+  String loadAverage(String values) {
+    return 'Carga $values';
+  }
+
+  @override
+  String get loadFailed => 'Não foi possível carregar os dados do servidor.';
+
+  @override
+  String get lockAfterTitle => 'Bloquear após';
+
+  @override
+  String get lockFailed => 'Não foi desbloqueado. Tente novamente.';
+
+  @override
+  String get lockImmediately => 'Imediatamente';
+
+  @override
+  String get lockReason => 'Desbloquear o GATGET Node';
+
+  @override
+  String get lockReasonDisable => 'Confirme para desativar o bloqueio do app';
+
+  @override
+  String get lockReasonEnable => 'Confirme para ativar o bloqueio do app';
+
+  @override
+  String get lockSubtitle => 'Desbloqueie com impressão digital, rosto ou PIN do dispositivo.';
+
+  @override
+  String get lockTitle => 'O GATGET Node está bloqueado';
+
+  @override
+  String get lockUnlock => 'Desbloquear';
+
+  @override
+  String locked(String lock) {
+    return 'Bloqueada: $lock';
+  }
+
+  @override
+  String lockedAs(String lock) {
+    return 'bloqueada: $lock';
+  }
+
+  @override
+  String get login => 'Entrar';
+
+  @override
+  String loginTitle(String name) {
+    return 'Entrar em $name';
+  }
+
+  @override
+  String get lxcNetLiveHint => 'Alterações de rede em contêineres em execução valem imediatamente.';
+
+  @override
+  String get lxcSnapshotHint =>
+      'Snapshots de contêineres exigem um armazenamento compatível com snapshots (ex.: ZFS, LVM-thin, Ceph). Snapshots não substituem backups.';
+
+  @override
+  String get machine => 'Tipo de máquina';
+
+  @override
+  String get manageServers => 'Gerenciar servidores';
+
+  @override
+  String get memory => 'Memória';
+
+  @override
+  String minutesLong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutos', one: '1 minuto');
+    return '$_temp0';
+  }
+
+  @override
+  String missingPrivilege(String privilege) {
+    return 'Sua conta não tem a permissão $privilege.';
+  }
+
+  @override
+  String get mntAvailable => 'Atualizações disponíveis';
+
+  @override
+  String get mntBackupChecking => 'Procurando o último backup…';
+
+  @override
+  String get mntBackupFirst => 'Fazer backup antes';
+
+  @override
+  String get mntBackupLastFailed => 'O último backup falhou.';
+
+  @override
+  String get mntBackupNone => 'Nenhum backup encontrado.';
+
+  @override
+  String mntBackupOld(String when) {
+    return 'Último backup: $when – não é muito recente';
+  }
+
+  @override
+  String mntBackupRecent(String when) {
+    return 'Último backup: $when';
+  }
+
+  @override
+  String get mntBackupSpace => 'O armazenamento de backups está ficando cheio. Talvez não caiba mais um backup.';
+
+  @override
+  String get mntBackupUnknown => 'Não foi possível ler o status do backup.';
+
+  @override
+  String get mntBrokenBlock => 'Uma instalação anterior não foi concluída. Conclua-a primeiro.';
+
+  @override
+  String get mntBrokenPackages => 'Pacotes com instalação incompleta';
+
+  @override
+  String get mntBrokenPackagesHint =>
+      'Alguns pacotes estão instalados só pela metade ou não foram configurados. Isso precisa ser corrigido antes de novas atualizações.';
+
+  @override
+  String mntBusy(String program) {
+    return 'O gerenciador de pacotes está em uso ($program). O app espera por ele e nunca remove o bloqueio.';
+  }
+
+  @override
+  String get mntCertAutoHint =>
+      'Normalmente, o próprio Proxmox renova este certificado. Se isso não acontecer, confira a lista de tarefas do nó.';
+
+  @override
+  String get mntCertCustomHint =>
+      'Este é o seu próprio certificado. Renove-o da mesma forma que o instalou (por exemplo, via ACME); depois, este app pede que você confirme o novo.';
+
+  @override
+  String mntCertExpired(String date) {
+    return 'Expirou em $date';
+  }
+
+  @override
+  String mntCertValid(String date) {
+    return 'Válido até $date';
+  }
+
+  @override
+  String get mntCertificate => 'Certificado da interface web';
+
+  @override
+  String get mntChangelog => 'Mostrar changelog';
+
+  @override
+  String get mntChangelogUnavailable => 'Não há changelog disponível para este pacote.';
+
+  @override
+  String get mntCheck => 'Buscar atualizações';
+
+  @override
+  String get mntCheckAgain => 'Verificar novamente';
+
+  @override
+  String mntCheckAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Verificar $count sistemas',
+      one: 'Verificar 1 sistema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCheckFailed => 'A última verificação falhou';
+
+  @override
+  String get mntCheckFailedHint => 'Verifique novamente para ver o motivo.';
+
+  @override
+  String mntCheckedAt(String when) {
+    return 'Verificado: $when';
+  }
+
+  @override
+  String get mntChecking => 'Buscando atualizações…';
+
+  @override
+  String mntCheckingAll(int done, int total) {
+    return '$done de $total verificados';
+  }
+
+  @override
+  String mntChecksBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos impedem o upgrade',
+      one: '1 ponto impede o upgrade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntChecksOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verificações aprovadas',
+      one: '1 verificação aprovada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntChecksPassed => 'Todas as verificações aprovadas';
+
+  @override
+  String mntChecksWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos de atenção',
+      one: '1 ponto de atenção',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkBackports => 'Os backports estão ativos';
+
+  @override
+  String get mntCkBackportsHint => 'Pacotes dos backports podem atrapalhar. Desative esse repositório para o upgrade.';
+
+  @override
+  String get mntCkBackup => 'Backup das últimas 24 horas';
+
+  @override
+  String get mntCkBackupHint => 'Sem um backup recente e bem-sucedido, não há como voltar atrás.';
+
+  @override
+  String get mntCkBootSpace => 'Espaço livre em /boot';
+
+  @override
+  String get mntCkBusy => 'Gerenciador de pacotes em uso';
+
+  @override
+  String get mntCkContainer => 'O Proxmox consegue executar a nova versão como contêiner';
+
+  @override
+  String mntCkContainerBad(String version) {
+    return 'O pve-container $version do seu nó ainda não conhece esta versão. Depois do upgrade, o contêiner pode não iniciar. Atualize o nó primeiro.';
+  }
+
+  @override
+  String get mntCkContainerUnknown =>
+      'Não foi possível ler a versão do pve-container. Confira se o nó está atualizado.';
+
+  @override
+  String get mntCkExcluded => 'Dados fora do backup';
+
+  @override
+  String get mntCkExcludedHint =>
+      'Estes volumes não estão em nenhum backup. Salve os dados importantes deles separadamente.';
+
+  @override
+  String mntCkFailedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serviços com falha',
+      one: '1 serviço com falha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntCkForeign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes sem repositório',
+      one: '1 pacote sem repositório',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkForeignHint => 'Instalados manualmente ou remanescentes. Eles não são atualizados no upgrade.';
+
+  @override
+  String mntCkHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes retidos',
+      one: '1 pacote retido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkHeldHint => 'Pacotes retidos continuam na versão antiga e podem bloquear o upgrade.';
+
+  @override
+  String get mntCkNesting => 'Opção “Nesting” do contêiner';
+
+  @override
+  String get mntCkNestingHint =>
+      'Versões mais novas precisam de “Nesting” em contêineres não privilegiados; sem isso, alguns serviços não iniciam. Ative-o nas opções do contêiner.';
+
+  @override
+  String get mntCkNoBroken => 'Nenhum pacote incompleto';
+
+  @override
+  String get mntCkNoHeld => 'Nenhum pacote retido';
+
+  @override
+  String get mntCkNoThirdParty => 'Nenhum repositório de terceiros';
+
+  @override
+  String get mntCkNotVerified => 'Backup não verificado';
+
+  @override
+  String get mntCkNotVerifiedHint =>
+      'Só o Proxmox Backup Server consegue verificar arquivos de backup. Uma restauração de teste dá certeza.';
+
+  @override
+  String mntCkPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações normais pendentes',
+      one: '1 atualização normal pendente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkPendingHint => 'Instale primeiro as atualizações normais.';
+
+  @override
+  String get mntCkRebootHint => 'Reinicie o sistema antes do upgrade.';
+
+  @override
+  String get mntCkRoot => 'Privilégios de root';
+
+  @override
+  String get mntCkServices => 'Programas com etapas próprias de upgrade';
+
+  @override
+  String get mntCkServicesHint =>
+      'Bancos de dados e ambientes de execução costumam mudar de versão principal. Leia antes as notas de upgrade deles.';
+
+  @override
+  String get mntCkSources => 'Repositórios da distribuição';
+
+  @override
+  String mntCkSourcesMixed(String names) {
+    return 'Há repositórios de outra versão ativos: $names';
+  }
+
+  @override
+  String get mntCkSourcesNone => 'Nenhum repositório da distribuição está ativo.';
+
+  @override
+  String get mntCkSpace => 'Espaço livre em disco';
+
+  @override
+  String get mntCkSpaceUnknown => 'Não foi possível determinar.';
+
+  @override
+  String mntCkSpaceValue(String free, String needed) {
+    return '$free livres, $needed recomendados';
+  }
+
+  @override
+  String get mntCkSystem => 'Versão de partida compatível';
+
+  @override
+  String get mntCkSystemBad => 'O sistema não está mais na versão da qual este upgrade parte.';
+
+  @override
+  String mntCkThirdParty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repositórios de terceiros',
+      one: '1 repositório de terceiros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntCkThirdPartyHint =>
+      'Descubra se eles já oferecem pacotes para a nova versão. Se não, desative-os antes do upgrade.';
+
+  @override
+  String get mntCkUpToDate => 'Todas as atualizações normais instaladas';
+
+  @override
+  String get mntCkVerified => 'Backup verificado';
+
+  @override
+  String get mntCkVerifyFailed => 'O backup não passou na verificação';
+
+  @override
+  String mntConsoleTab(String name) {
+    return 'Upgrade de $name';
+  }
+
+  @override
+  String get mntDetails => 'Detalhes';
+
+  @override
+  String mntDownloadSize(String size) {
+    return '$size para baixar';
+  }
+
+  @override
+  String mntDuration(String duration) {
+    return 'Duração: $duration';
+  }
+
+  @override
+  String get mntFailInterruptedBefore => 'Uma instalação anterior foi interrompida e precisa ser concluída primeiro.';
+
+  @override
+  String get mntFailLocked =>
+      'Outro programa estava usando o gerenciador de pacotes. Tente novamente quando ele terminar.';
+
+  @override
+  String get mntFailNetwork => 'Não foi possível baixar os pacotes. Verifique a rede e os repositórios do sistema.';
+
+  @override
+  String get mntFailNoSpace => 'O disco está cheio. Libere espaço e verifique novamente.';
+
+  @override
+  String get mntFailPackage => 'Não foi possível instalar um pacote. A saída mostra qual.';
+
+  @override
+  String get mntFilterAll => 'Todos';
+
+  @override
+  String get mntFilterEmpty => 'Nenhum sistema correspondente.';
+
+  @override
+  String get mntFilterKind => 'Filtrar por tipo';
+
+  @override
+  String get mntFilterOutdated => 'Versão antiga';
+
+  @override
+  String get mntFilterProblems => 'Problemas';
+
+  @override
+  String get mntFilterRestart => 'Reinício';
+
+  @override
+  String get mntFilterUpdates => 'Atualizações';
+
+  @override
+  String mntFreeSpaceOn(String mount) {
+    return 'Livre em $mount';
+  }
+
+  @override
+  String get mntGuided => 'Atualizar vários em sequência';
+
+  @override
+  String get mntGuidedContinue => 'Continuar assim mesmo';
+
+  @override
+  String get mntGuidedDone => 'Todos os sistemas concluídos';
+
+  @override
+  String get mntGuidedDoneHint =>
+      'Nenhum reinício é feito automaticamente. A visão geral mostra quais sistemas precisam reiniciar.';
+
+  @override
+  String get mntGuidedFinish => 'Concluir';
+
+  @override
+  String get mntGuidedHint =>
+      'O app passa pelos sistemas um a um. Você confirma cada instalação; se uma falhar, o app para ali.';
+
+  @override
+  String mntGuidedInstall(String name) {
+    return 'Verificar e atualizar $name';
+  }
+
+  @override
+  String mntGuidedNext(String name) {
+    return 'Continuar com $name';
+  }
+
+  @override
+  String get mntGuidedSkip => 'Pular';
+
+  @override
+  String get mntGuidedSkipped => 'Pulado';
+
+  @override
+  String mntGuidedStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Começar com $count sistemas',
+      one: 'Começar com 1 sistema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntGuidedStopped =>
+      'Esta atualização não foi bem-sucedida. Veja o que aconteceu antes de seguir para o próximo sistema.';
+
+  @override
+  String get mntGuidedTitle => 'Manutenção guiada';
+
+  @override
+  String get mntGuidedWaiting => 'Aguardando o resultado…';
+
+  @override
+  String get mntHeld => 'Retidos por você';
+
+  @override
+  String get mntHistory => 'Histórico de atualizações';
+
+  @override
+  String get mntHistoryEmpty => 'Nenhuma atualização instalada pelo app ainda.';
+
+  @override
+  String get mntHistoryNote => 'Mostra as atualizações iniciadas com este app neste dispositivo.';
+
+  @override
+  String get mntImpact => 'O que esperar';
+
+  @override
+  String get mntImpactDuration => 'Geralmente de 15 a 60 minutos; mais em discos lentos.';
+
+  @override
+  String get mntImpactLxc => 'O contêiner compartilha o kernel do nó; nenhum kernel é substituído.';
+
+  @override
+  String get mntImpactNoWayBack => 'Só é possível voltar atrás restaurando o backup.';
+
+  @override
+  String get mntImpactQuestions =>
+      'O gerenciador de pacotes faz perguntas, por exemplo sobre arquivos de configuração alterados. Você decide no console.';
+
+  @override
+  String get mntImpactServices => 'Os serviços param e reiniciam durante o upgrade.';
+
+  @override
+  String get mntImpactVm => 'Um novo kernel é instalado e exige um reinício no final.';
+
+  @override
+  String get mntIncomplete => 'Resposta incompleta';
+
+  @override
+  String get mntIncompleteHint =>
+      'A resposta do sistema foi cortada. Por isso, nada é mostrado como atualizado. Tente novamente.';
+
+  @override
+  String get mntIndexAge => 'Listas de pacotes de';
+
+  @override
+  String get mntInstall => 'Instalar atualizações…';
+
+  @override
+  String get mntInstallConfigNote => 'Os arquivos de configuração que você alterou permanecem como estão.';
+
+  @override
+  String get mntInstallNodeNote => 'Suas instâncias continuam em execução. O nó não é reiniciado automaticamente.';
+
+  @override
+  String get mntInstallNow => 'Instalar agora';
+
+  @override
+  String get mntInstallServicesNote => 'Os serviços podem reiniciar brevemente. O sistema em si não é reiniciado.';
+
+  @override
+  String mntInstallTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Instalar $count atualizações?',
+      one: 'Instalar 1 atualização?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntInstalledVersion => 'Versão instalada';
+
+  @override
+  String get mntJobFailed => 'A instalação falhou';
+
+  @override
+  String get mntJobInterrupted => 'Instalação interrompida';
+
+  @override
+  String get mntJobInterruptedHint =>
+      'O sistema reiniciou ou a instalação foi encerrada antes de terminar. Verifique o sistema.';
+
+  @override
+  String get mntJobNotStarted => 'A instalação não começou';
+
+  @override
+  String get mntJobNotStartedHint => 'A solicitação nunca chegou ao sistema. Nada foi instalado.';
+
+  @override
+  String get mntJobOtherServer => 'Isto pertence a um servidor diferente do que está ativo.';
+
+  @override
+  String get mntJobPlanChanged => 'As atualizações mudaram';
+
+  @override
+  String get mntJobPlanChangedHint =>
+      'Surgiram novas versões de pacotes depois da sua confirmação. Nada foi instalado. Verifique novamente.';
+
+  @override
+  String get mntJobRunning => 'Instalando atualizações';
+
+  @override
+  String get mntJobRunningHint =>
+      'A instalação roda no próprio sistema. Ela continua se você fechar o app ou perder a conexão.';
+
+  @override
+  String get mntJobSucceeded => 'Atualizações instaladas';
+
+  @override
+  String get mntJobSucceededHint => 'O gerenciador de pacotes terminou sem erros.';
+
+  @override
+  String get mntJobUnknown => 'Resultado ainda desconhecido';
+
+  @override
+  String get mntJobUnknownHint =>
+      'Não está claro se a instalação começou. O app consulta isso assim que o sistema responder e não a inicia de novo.';
+
+  @override
+  String get mntJobWrongSystem => 'Sistema errado';
+
+  @override
+  String get mntJobWrongSystemHint => 'O sistema não é o que você verificou. Nada foi instalado.';
+
+  @override
+  String get mntKeptBack => 'Não instalados por enquanto';
+
+  @override
+  String mntKeptConfigs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos de configuração mantidos',
+      one: '1 arquivo de configuração mantido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntKeptConfigsHint =>
+      'Os pacotes trouxeram versões novas, mas os seus arquivos tinham sido alterados e continuam ativos. Os novos estão ao lado deles:';
+
+  @override
+  String get mntKindNode => 'Nó Proxmox';
+
+  @override
+  String get mntKindSsh => 'Host SSH';
+
+  @override
+  String mntLastContact(String time) {
+    return 'último contato $time';
+  }
+
+  @override
+  String get mntLinkFailed => 'Não associado';
+
+  @override
+  String get mntLinkHost => 'Associar host SSH';
+
+  @override
+  String get mntLinkNodeHint =>
+      'Escolha o host que corresponde a este nó. Antes de usar o host, o app compara o certificado dele com o da API do Proxmox.';
+
+  @override
+  String mntLinkTitle(String name) {
+    return 'Host SSH para $name';
+  }
+
+  @override
+  String get mntLinkVerifying => 'Verificando se é a máquina certa…';
+
+  @override
+  String get mntLinkVmHint =>
+      'Escolha o host que corresponde a esta VM. Antes de usar o host, o app compara os endereços de rede dele (MAC) com a configuração da VM.';
+
+  @override
+  String mntLinked(String host, String name) {
+    return '$host associado a $name';
+  }
+
+  @override
+  String get mntLinkedHost => 'Host SSH associado';
+
+  @override
+  String mntMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get mntNewVersion => 'Nova versão';
+
+  @override
+  String get mntNoConsole => 'O app não tem console para este sistema. Execute as etapas em outro terminal.';
+
+  @override
+  String get mntNoContact => 'Sem conexão com o sistema';
+
+  @override
+  String get mntNoContactHint =>
+      'Isso não diz nada sobre a atualização: ela continua rodando no sistema. O acompanhamento é retomado assim que a conexão voltar.';
+
+  @override
+  String get mntNoSpaceBlock => 'Não há espaço livre em disco suficiente para estas atualizações.';
+
+  @override
+  String get mntNotStarted => 'Nada foi instalado';
+
+  @override
+  String get mntNotStartedCheckAgain => 'A lista de atualizações está desatualizada. Primeiro, verifique novamente.';
+
+  @override
+  String get mntNotStartedInProgress => 'Outra atualização ou verificação deste sistema ainda está em andamento.';
+
+  @override
+  String get mntNotStartedRefused =>
+      'O sistema não conseguiu iniciar a instalação, por exemplo porque o disco está cheio ou é somente leitura.';
+
+  @override
+  String get mntNotStartedWrongSystem =>
+      'O sistema que respondeu não é o que você verificou. Verifique novamente antes de instalar.';
+
+  @override
+  String get mntNothingToInstall => 'Está tudo atualizado.';
+
+  @override
+  String get mntOpenConsole => 'Abrir console';
+
+  @override
+  String get mntOpenNode => 'Ir para o nó';
+
+  @override
+  String get mntOrigin => 'Origem';
+
+  @override
+  String get mntOutput => 'Saída';
+
+  @override
+  String get mntPackageManager => 'Gerenciador de pacotes';
+
+  @override
+  String mntPackageNew(String version) {
+    return 'Novo: $version';
+  }
+
+  @override
+  String get mntPackageRemoved => 'Será removido';
+
+  @override
+  String mntPackages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pacotes', one: '1 pacote');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPhaseChecking => 'Verificando o resultado';
+
+  @override
+  String get mntPhaseDownloading => 'Baixando';
+
+  @override
+  String get mntPhaseInstalling => 'Instalando';
+
+  @override
+  String get mntPhaseStarting => 'Iniciando';
+
+  @override
+  String get mntPhaseVerifying => 'Verificando o sistema e as atualizações';
+
+  @override
+  String get mntPlanFailed =>
+      'O gerenciador de pacotes não conseguiu calcular as atualizações, por isso nada pode ser instalado aqui.';
+
+  @override
+  String get mntProblemAgentDisabled => 'Guest agent desativado';
+
+  @override
+  String get mntProblemAgentDisabledHint =>
+      'O app acessa uma VM pelo QEMU Guest Agent. Instale-o na VM, ative-o nas opções da VM e reinicie a VM – ou associe um host SSH.';
+
+  @override
+  String get mntProblemAgentExec => 'O guest agent não permite comandos';
+
+  @override
+  String get mntProblemAgentExecHint =>
+      'O guest agent da VM está configurado para recusar comandos. Altere isso na VM ou associe um host SSH.';
+
+  @override
+  String get mntProblemAgentForbidden => 'Falta permissão para o guest agent';
+
+  @override
+  String get mntProblemAgentForbiddenHint =>
+      'Seu login não tem permissão para executar comandos pelo guest agent. O Proxmox VE 9 exige VM.GuestAgent.Unrestricted; a versão 8, VM.Monitor. Como alternativa, associe um host SSH.';
+
+  @override
+  String get mntProblemAgentNotRunning => 'O guest agent não responde';
+
+  @override
+  String get mntProblemAgentNotRunningHint =>
+      'O guest agent está ativado, mas não está em execução na VM. Instale-o ou inicie-o nela (pacote qemu-guest-agent) – ou associe um host SSH.';
+
+  @override
+  String get mntProblemMissing => 'Instância não encontrada';
+
+  @override
+  String get mntProblemMissingHint => 'O nó não conhece esta instância. Talvez ela tenha sido movida ou excluída.';
+
+  @override
+  String get mntProblemNoShell => 'Nenhum shell utilizável';
+
+  @override
+  String get mntProblemNoShellHint =>
+      'O sistema não tem um shell Linux que o app possa usar. Isso é normal no Windows e em appliances fechados.';
+
+  @override
+  String get mntProblemNotLinked => 'Falta acesso SSH ao nó';
+
+  @override
+  String get mntProblemNotLinkedHint =>
+      'O app atualiza os contêineres pelo nó Proxmox deles; assim, nenhum contêiner precisa de acesso próprio. Associe uma única vez ao nó um host SSH com privilégios de root.';
+
+  @override
+  String get mntProblemNotRoot => 'Faltam privilégios de root';
+
+  @override
+  String get mntProblemNotRootHint =>
+      'As atualizações exigem privilégios de root. Entre como root ou permita que o usuário use sudo sem senha no sistema.';
+
+  @override
+  String get mntProblemSignIn => 'Login necessário';
+
+  @override
+  String get mntProblemSignInHint =>
+      'A senha ou a frase secreta do host SSH não está salva. Faça login para continuar.';
+
+  @override
+  String get mntProblemStopped => 'Não está em execução';
+
+  @override
+  String get mntProblemStoppedHint =>
+      'Só é possível verificar atualizações com a instância em execução. O app não a inicia por conta própria.';
+
+  @override
+  String get mntProblemWindows => 'O Windows não é compatível';
+
+  @override
+  String get mntProblemWindowsHint =>
+      'O Windows não tem um meio oficial confiável de instalar atualizações pelo guest agent. Use o Windows Update na VM.';
+
+  @override
+  String get mntProblemWrongMachine => 'Esta é outra máquina';
+
+  @override
+  String get mntProblemWrongMachineHint =>
+      'O host SSH não comprova ser este sistema, por isso nada é feito nele. Escolha o host certo.';
+
+  @override
+  String get mntPveAllBackedUp => 'Todas as instâncias têm backup';
+
+  @override
+  String get mntPveChecking => 'O nó está executando o checklist oficial…';
+
+  @override
+  String get mntPveGuide => 'Guia oficial';
+
+  @override
+  String get mntPveIncomplete => 'O checklist não foi executado até o fim. A ausência de problemas não prova nada.';
+
+  @override
+  String mntPveNoBackup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instâncias sem backup',
+      one: '1 instância sem backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntPveNoTool =>
+      'Sua versão do Proxmox não traz um checklist para uma próxima versão principal. Portanto, não há nada a preparar agora.';
+
+  @override
+  String get mntPveNotAutomated =>
+      'De propósito, o app não executa este upgrade: se algo der errado, todas as instâncias ficam offline. Siga o guia oficial, de preferência com acesso direto à máquina.';
+
+  @override
+  String get mntPveReadiness => 'Próxima versão do Proxmox';
+
+  @override
+  String get mntPveReadinessHint => 'Executa o checklist oficial, não altera nada';
+
+  @override
+  String mntPveResult(String tool) {
+    return 'Resultado de $tool';
+  }
+
+  @override
+  String get mntRecovery => 'Se algo der errado';
+
+  @override
+  String get mntRecoveryGuest =>
+      'Se o upgrade parar, entre novamente no console e repita a última etapa. Se o sistema não funcionar mais, restaure o backup na página de backups da instância.';
+
+  @override
+  String get mntRecoverySsh =>
+      'Se o upgrade parar, conecte-se novamente e repita a última etapa. O Proxmox não faz backup deste sistema: use o seu próprio backup se ele não funcionar mais.';
+
+  @override
+  String get mntRefreshFailed =>
+      'Não foi possível atualizar as listas de pacotes por completo. As atualizações exibidas podem estar desatualizadas.';
+
+  @override
+  String mntRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações ainda estão pendentes',
+      one: '1 atualização ainda está pendente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntRemovals(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes serão removidos: $names',
+      one: '1 pacote será removido: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntRepairConfigure => 'Configurar pacotes pendentes';
+
+  @override
+  String get mntRepairFix => 'Instalar dependências ausentes';
+
+  @override
+  String get mntRepairOpen => 'Corrigir no console';
+
+  @override
+  String get mntRepairTitle => 'Concluir a instalação';
+
+  @override
+  String get mntRestartBecause => 'Reinício por causa de';
+
+  @override
+  String get mntRestartFlagged => 'Algumas atualizações só têm efeito após um reinício.';
+
+  @override
+  String get mntRestartKernel => 'Um novo kernel só fica ativo após um reinício.';
+
+  @override
+  String get mntRestartNeeded => 'Reinício necessário';
+
+  @override
+  String get mntSafety => 'Precauções';
+
+  @override
+  String mntSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get mntSecurity => 'Segurança';
+
+  @override
+  String mntSecurityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações de segurança',
+      one: '1 atualização de segurança',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntShowAllPackages(int count) {
+    return 'Mostrar todos ($count)';
+  }
+
+  @override
+  String get mntSignIn => 'Entrar';
+
+  @override
+  String get mntSnapshotNote =>
+      'Um snapshot é uma forma extra e rápida de voltar atrás, mas não substitui um backup: ele fica no mesmo armazenamento e se perde junto com ele.';
+
+  @override
+  String get mntSources => 'Repositórios de pacotes';
+
+  @override
+  String get mntSourcesEnterprise =>
+      'O repositório enterprise está ativo sem uma assinatura. As atualizações dele não podem ser carregadas.';
+
+  @override
+  String get mntSourcesNoProxmox =>
+      'Nenhum repositório do Proxmox está ativo: este nó não recebe atualizações do Proxmox.';
+
+  @override
+  String mntSourcesOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repositórios ativos',
+      one: '1 repositório ativo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSpaceFreed(String size) {
+    return 'libera $size em disco';
+  }
+
+  @override
+  String mntSpaceUsed(String size) {
+    return '$size a mais em disco';
+  }
+
+  @override
+  String get mntStale => 'Verificado há mais de uma semana';
+
+  @override
+  String get mntStaleServices => 'Serviços com arquivos antigos';
+
+  @override
+  String mntStaleServicesHint(String names) {
+    return 'Até serem reiniciados, estes programas continuam usando arquivos já substituídos: $names';
+  }
+
+  @override
+  String mntStartedAt(String when) {
+    return 'Início: $when';
+  }
+
+  @override
+  String get mntStarting => 'Iniciando…';
+
+  @override
+  String get mntStatusFailed => 'A atualização falhou';
+
+  @override
+  String get mntStatusNotChecked => 'Não verificado';
+
+  @override
+  String get mntStatusProblem => 'Falha na verificação';
+
+  @override
+  String get mntStatusRestart => 'Reinício necessário';
+
+  @override
+  String get mntStatusRunning => 'Instalando';
+
+  @override
+  String get mntStatusUnknownJob => 'Resultado em aberto';
+
+  @override
+  String get mntStatusUnsupported => 'Não compatível';
+
+  @override
+  String get mntStatusUpToDate => 'Atualizado';
+
+  @override
+  String get mntStepFull => 'Upgrade completo';
+
+  @override
+  String get mntStepHold => 'Proteger a sessão';
+
+  @override
+  String get mntStepHoldHint => 'Se a conexão cair, execute este comando novamente para voltar à mesma sessão.';
+
+  @override
+  String get mntStepInstallUpgrader => 'Instalar a ferramenta de upgrade do Ubuntu';
+
+  @override
+  String get mntStepMinimal => 'Primeiro, o upgrade mínimo';
+
+  @override
+  String get mntStepRefresh => 'Atualizar as listas de pacotes';
+
+  @override
+  String get mntStepRelease => 'Iniciar o upgrade de versão';
+
+  @override
+  String get mntStepSaveSources => 'Salvar cópia da lista de repositórios';
+
+  @override
+  String get mntStepSwitchSources => 'Mudar os repositórios para a nova versão';
+
+  @override
+  String get mntSteps => 'Etapas do upgrade';
+
+  @override
+  String get mntStepsConsoleHint =>
+      'Entre como root no console do contêiner. O console continua rodando no nó quando o celular perde a conexão.';
+
+  @override
+  String get mntStepsSshHint =>
+      'Sem a primeira etapa, uma sessão SSH termina junto com a sua conexão – no meio do upgrade.';
+
+  @override
+  String mntSumChecked(int checked, int total) {
+    return '$checked de $total sistemas verificados';
+  }
+
+  @override
+  String mntSumFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações com falha',
+      one: '1 atualização com falha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntSumNone => 'Nenhum sistema verificado ainda';
+
+  @override
+  String get mntSumOk => 'Todos os sistemas verificados estão atualizados';
+
+  @override
+  String mntSumRestart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reinícios necessários',
+      one: '1 reinício necessário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações em andamento',
+      one: '1 atualização em andamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumSecurity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count com atualizações de segurança',
+      one: '1 com atualizações de segurança',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSumUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sistemas com atualizações',
+      one: '1 sistema com atualizações',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mntSupportEnded(String date) {
+    return 'Sem atualizações de segurança desde $date';
+  }
+
+  @override
+  String get mntSupportEndedShort => 'Versão já sem suporte';
+
+  @override
+  String mntSupportEnding(String date) {
+    return 'O suporte termina em $date';
+  }
+
+  @override
+  String get mntSupportEndingShort => 'O suporte termina em breve';
+
+  @override
+  String mntSupportLts(String date) {
+    return 'Suporte de longo prazo até $date';
+  }
+
+  @override
+  String get mntSupportUnknown => 'Datas de suporte desconhecidas';
+
+  @override
+  String mntSupportedUntil(String date) {
+    return 'Com suporte até $date';
+  }
+
+  @override
+  String get mntSystemGone => 'Este sistema não existe mais no servidor ativo.';
+
+  @override
+  String get mntTechnicalDetails => 'Detalhes técnicos';
+
+  @override
+  String get mntTemplateDownload => 'Baixar a nova versão';
+
+  @override
+  String mntTemplateNewer(String version) {
+    return 'Versão $version disponível';
+  }
+
+  @override
+  String get mntTemplates => 'Templates de contêiner';
+
+  @override
+  String get mntTemplatesCheck => 'Buscar templates mais novos';
+
+  @override
+  String get mntTemplatesCurrent => 'Seus templates estão atualizados';
+
+  @override
+  String get mntTemplatesHint => 'Compara os templates que você baixou com o catálogo do Proxmox.';
+
+  @override
+  String get mntTitle => 'Atualizações e manutenção';
+
+  @override
+  String get mntUnlink => 'Remover associação';
+
+  @override
+  String get mntUnmanagedConsoleHint =>
+      'O próprio app não consegue mostrar nem instalar esses pacotes. Você pode atualizar pelo console com o comando habitual:';
+
+  @override
+  String get mntUnmanagedHint =>
+      'Este sistema se atualiza sozinho ou não tem um gerenciador de pacotes que o app conheça.';
+
+  @override
+  String mntUnmanagedTitle(String os) {
+    return '$os: sem atualizações diretas';
+  }
+
+  @override
+  String get mntUpdates => 'Atualizações';
+
+  @override
+  String mntUpdatesOf(String name) {
+    return 'Atualizações · $name';
+  }
+
+  @override
+  String get mntUpgradeBlocked => 'Corrija primeiro os pontos marcados em vermelho.';
+
+  @override
+  String get mntUpgradeChecking => 'Verificando o sistema…';
+
+  @override
+  String get mntUpgradeConfirmBody =>
+      'Não há como voltar atrás, a não ser restaurando o backup. Os serviços deste sistema serão interrompidos.';
+
+  @override
+  String mntUpgradeConfirmTitle(String name, String os, String version) {
+    return 'Fazer upgrade de $name para $os $version?';
+  }
+
+  @override
+  String get mntUpgradeConsole => 'Console de upgrade do Proxmox';
+
+  @override
+  String mntUpgradeDone(String os) {
+    return 'O sistema agora roda $os';
+  }
+
+  @override
+  String get mntUpgradeDoneHint =>
+      'Todos os pacotes estão instalados. Reinicie o sistema e verifique seus serviços. Guarde o backup até que tudo esteja funcionando.';
+
+  @override
+  String get mntUpgradeIntro =>
+      'Esta não é uma atualização normal: o sistema inteiro passa para uma nova versão. O app verifica e prepara; o upgrade em si é você quem executa no console.';
+
+  @override
+  String get mntUpgradeNone => 'Nenhuma versão mais nova para a qual o app conheça um caminho seguro.';
+
+  @override
+  String get mntUpgradeStart => 'Iniciar upgrade guiado';
+
+  @override
+  String get mntUpgradeSubtitle => 'Nova versão com verificações e guia passo a passo';
+
+  @override
+  String mntUpgradeTo(String os, String version) {
+    return 'Upgrade para $os $version';
+  }
+
+  @override
+  String get mntUpgradeUnfinished =>
+      'O upgrade começou, mas não terminou. Continue com as etapas no console; repetir uma etapa não causa problemas.';
+
+  @override
+  String get mntUpgradeVerify => 'Verificar o resultado';
+
+  @override
+  String get mntViaApiHint =>
+      'Pela API, o Proxmox só fornece a lista de atualizações. Para instalá-las aqui – e ver tamanhos e atualizações de segurança –, associe a este nó um host SSH com privilégios de root.';
+
+  @override
+  String get mntViaApiTitle => 'Instalar direto no app';
+
+  @override
+  String get mode => 'Modo';
+
+  @override
+  String get more => 'Mais';
+
+  @override
+  String get moveUp => 'Mover para cima';
+
+  @override
+  String get name => 'Nome';
+
+  @override
+  String get navInstances => 'Instâncias';
+
+  @override
+  String get navOverview => 'Resumo';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get navStorage => 'Storage';
+
+  @override
+  String get navTerminal => 'Terminal';
+
+  @override
+  String get nesting => 'Nesting';
+
+  @override
+  String get nestingHint => 'Necessário para distribuições atuais com systemd e para usar Docker dentro do contêiner';
+
+  @override
+  String get netChangeRunningHint =>
+      'O sistema convidado está em execução. Alterar a rede pode interromper a sua conexão com ele.';
+
+  @override
+  String get network => 'Rede';
+
+  @override
+  String get networkDevices => 'Dispositivos de rede';
+
+  @override
+  String networkSemantics(String down, String up) {
+    return 'Rede: download $down, upload $up';
+  }
+
+  @override
+  String get newContainer => 'Novo contêiner';
+
+  @override
+  String get newContainerHint => 'Contêiner Linux leve (LXC)';
+
+  @override
+  String newSize(String size) {
+    return 'Novo tamanho: $size';
+  }
+
+  @override
+  String get newVm => 'Nova máquina virtual';
+
+  @override
+  String get newVmHint => 'VM completa (QEMU/KVM) a partir de uma imagem ISO';
+
+  @override
+  String get newVmid => 'Novo ID (VMID)';
+
+  @override
+  String get next => 'Avançar';
+
+  @override
+  String get no => 'Não';
+
+  @override
+  String get noAlerts => 'Nenhum problema detectado';
+
+  @override
+  String get noBackups => 'Ainda não há backups desta instância';
+
+  @override
+  String get noBackupsYet => 'Nenhum backup encontrado';
+
+  @override
+  String get noBridges => 'Nenhuma bridge de rede encontrada neste nó.';
+
+  @override
+  String get noDisks => 'Nenhum disco redimensionável';
+
+  @override
+  String get noInstances => 'Ainda não há instâncias neste servidor';
+
+  @override
+  String get noMatches => 'Nenhuma instância corresponde ao filtro';
+
+  @override
+  String get noMedium => 'Sem mídia';
+
+  @override
+  String get noMediumHint => 'Anexe uma ISO depois ou inicie pela rede';
+
+  @override
+  String get noNetworkDevices => 'Nenhum dispositivo de rede';
+
+  @override
+  String get noOnlineNode => 'Nenhum nó está online.';
+
+  @override
+  String get noOnlineNodes => 'Nenhum nó está online';
+
+  @override
+  String get noServer => 'Nenhum servidor';
+
+  @override
+  String get noServerHint => 'Adicione seu servidor Proxmox VE ou experimente a demo.';
+
+  @override
+  String get noSnapshots => 'Nenhum snapshot ainda.';
+
+  @override
+  String noStorageFor(String content) {
+    return 'Nenhum armazenamento ativo neste nó aceita “$content”.';
+  }
+
+  @override
+  String get noStorages => 'Nenhum armazenamento encontrado';
+
+  @override
+  String get noTasks => 'Nenhuma tarefa recente';
+
+  @override
+  String get noTemplates => 'Ainda não há templates de contêiner neste nó.';
+
+  @override
+  String get node => 'Nó';
+
+  @override
+  String get nodeActions => 'Ações';
+
+  @override
+  String get nodeConnectionLost => 'Este app perde a conexão até o nó voltar.';
+
+  @override
+  String get nodeCpuModel => 'Processador';
+
+  @override
+  String get nodeDisks => 'Discos e ZFS';
+
+  @override
+  String nodeFailedTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas com falha em 7 dias',
+      one: '1 tarefa com falha em 7 dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeKernel => 'Kernel';
+
+  @override
+  String get nodeNeedsPowerOn =>
+      'O nó não volta a ligar sozinho (somente pelo botão liga/desliga, Wake-on-LAN ou IPMI).';
+
+  @override
+  String get nodeNetwork => 'Interfaces de rede';
+
+  @override
+  String get nodeNetworkReadOnly =>
+      'Somente leitura. Alterações na rede – principalmente na interface pela qual este app se conecta – podem cortar a conexão com o servidor; faça-as na interface web do Proxmox, com acesso ao console à mão.';
+
+  @override
+  String get nodeNoDiskData => 'Nenhum dado de disco informado.';
+
+  @override
+  String get nodeNoInterfaces => 'Nenhuma interface informada.';
+
+  @override
+  String get nodeOffline => 'Offline';
+
+  @override
+  String get nodePveVersion => 'Proxmox VE';
+
+  @override
+  String get nodeReboot => 'Reiniciar nó';
+
+  @override
+  String get nodeRebootBody =>
+      'O Proxmox desliga as instâncias em execução (conforme configurado), reinicia o host e inicia as instâncias marcadas com “Iniciar no boot”. Digite o nome do nó para confirmar.';
+
+  @override
+  String get nodeRebootHint => 'Reinicia o host e todas as instâncias em execução nele.';
+
+  @override
+  String nodeRebootRequested(String node) {
+    return 'Reinício de $node solicitado';
+  }
+
+  @override
+  String nodeRebootTitle(String node) {
+    return 'Reiniciar $node?';
+  }
+
+  @override
+  String get nodeRootFs => 'Disco do sistema';
+
+  @override
+  String nodeRunningGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instâncias em execução serão desligadas',
+      one: '1 instância em execução será desligada',
+      zero: 'Nenhuma instância em execução',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodeSectionUnavailable => 'Indisponível no momento.';
+
+  @override
+  String get nodeShell => 'Shell do nó';
+
+  @override
+  String get nodeShutdown => 'Desligar nó';
+
+  @override
+  String get nodeShutdownBody =>
+      'O Proxmox desliga as instâncias em execução e, em seguida, o host. Digite o nome do nó para confirmar.';
+
+  @override
+  String get nodeShutdownHint => 'Desliga o host. Alguém precisará ligá-lo novamente.';
+
+  @override
+  String nodeShutdownRequested(String node) {
+    return 'Desligamento de $node solicitado';
+  }
+
+  @override
+  String nodeShutdownTitle(String node) {
+    return 'Desligar $node?';
+  }
+
+  @override
+  String nodeSockets(int count) {
+    return '$count sockets';
+  }
+
+  @override
+  String get nodeSystem => 'Sistema';
+
+  @override
+  String get nodeTasks => 'Tarefas neste nó';
+
+  @override
+  String get nodeUpdates => 'Atualizações do sistema';
+
+  @override
+  String nodeUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações disponíveis',
+      one: '1 atualização disponível',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nodes => 'Nós';
+
+  @override
+  String get notes => 'Notas';
+
+  @override
+  String get notesEdit => 'Editar notas';
+
+  @override
+  String get notesEmpty => 'Nenhuma nota ainda.';
+
+  @override
+  String get notesHint => 'O que roda aqui, como acessar, a que prestar atenção…';
+
+  @override
+  String get notesSaved => 'Notas salvas';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get openInBrowser => 'Abrir no navegador';
+
+  @override
+  String get openInBrowserHint => 'Interface web do Proxmox';
+
+  @override
+  String get openInBrowserVmHint => 'Console gráfico (noVNC) na interface web do Proxmox';
+
+  @override
+  String get operatingSystem => 'Sistema operacional';
+
+  @override
+  String get optional => 'Opcional';
+
+  @override
+  String get os => 'Sistema operacional';
+
+  @override
+  String get osOther => 'Outro';
+
+  @override
+  String get osUnmanaged => 'Não gerenciado';
+
+  @override
+  String get outcomeFailed => 'Falha';
+
+  @override
+  String get outcomeOk => 'Sucesso';
+
+  @override
+  String get outcomeRunning => 'Em execução';
+
+  @override
+  String get outcomeUnknown => 'Desconhecido';
+
+  @override
+  String get outcomeWarning => 'Com avisos';
+
+  @override
+  String get password => 'Senha';
+
+  @override
+  String get passwordOrKeyRequired => 'Defina uma senha ou pelo menos uma chave SSH.';
+
+  @override
+  String get passwordRequired => 'Informe a senha';
+
+  @override
+  String get paste => 'Colar';
+
+  @override
+  String get pasteMultilineBody =>
+      'Cada quebra de linha pode executar um comando imediatamente. Confira o texto antes de colar.';
+
+  @override
+  String pasteMultilineTitle(int count) {
+    return 'Colar $count linhas?';
+  }
+
+  @override
+  String get pendingBackup => 'Fazendo backup…';
+
+  @override
+  String get pendingClone => 'Clonando…';
+
+  @override
+  String get pendingDelete => 'Excluindo…';
+
+  @override
+  String get pendingGeneric => 'Processando…';
+
+  @override
+  String get pendingReboot => 'Reiniciando…';
+
+  @override
+  String pendingRestart(String keys) {
+    return 'Aguardando um reinício para valer: $keys';
+  }
+
+  @override
+  String get pendingRestore => 'Restaurando…';
+
+  @override
+  String get pendingResume => 'Retomando…';
+
+  @override
+  String get pendingShutdown => 'Desligando…';
+
+  @override
+  String get pendingStart => 'Iniciando…';
+
+  @override
+  String get pendingStop => 'Parando…';
+
+  @override
+  String get pendingSuspend => 'Pausando…';
+
+  @override
+  String get period24Hours => '24 horas';
+
+  @override
+  String get period30Days => '30 dias';
+
+  @override
+  String get period7Days => '7 dias';
+
+  @override
+  String get permissionUnknownNote =>
+      'Não foi possível verificar suas permissões. Quem decide é o Proxmox, no momento em que a ação é executada.';
+
+  @override
+  String get physicalDisks => 'Discos físicos';
+
+  @override
+  String get pressBackAgainToExit => 'Pressione voltar novamente para sair';
+
+  @override
+  String get privacyPoint1 => 'Sem telemetria, sem análise de uso, sem anúncios, sem rastreadores.';
+
+  @override
+  String get privacyPoint2 =>
+      'O app só se comunica com os servidores Proxmox que você adiciona. Não existe nuvem do GATGET nem conta.';
+
+  @override
+  String get privacyPoint3 =>
+      'Os segredos dos tokens e as senhas são armazenados com criptografia no Android Keystore ou no Keychain do iOS e não são incluídos em backups.';
+
+  @override
+  String get privacyPoint4 => 'O código-fonte completo é público e pode ser auditado por qualquer pessoa.';
+
+  @override
+  String get privacyPoint5 =>
+      'Somente se você a ativar, a verificação de atualizações consulta a versão mais recente no GitHub, sem conta. O log de diagnóstico fica no dispositivo até você compartilhá-lo.';
+
+  @override
+  String get privacySubtitle => 'Sem telemetria, sem nuvem';
+
+  @override
+  String get privacyTitle => 'Privacidade';
+
+  @override
+  String get privileged => 'Privilegiado';
+
+  @override
+  String get privilegedNeedsSysModify => 'Contêineres privilegiados exigem a permissão Sys.Modify em /.';
+
+  @override
+  String get privilegedWarning =>
+      'Contêineres privilegiados podem colocar o host em risco se forem comprometidos. Use-os somente quando necessário.';
+
+  @override
+  String get pruneChanged =>
+      'A lista de arquivos mudou desde a prévia. Nada foi excluído – confira a prévia novamente.';
+
+  @override
+  String get pruneConfirmBody =>
+      'Exatamente os arquivos da prévia serão excluídos definitivamente. Se a lista tiver mudado nesse meio-tempo, nada será excluído. Digite a quantidade de arquivos para confirmar.';
+
+  @override
+  String pruneConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover $count arquivos?',
+      one: 'Remover 1 arquivo?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pruneDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos removidos',
+      one: '1 arquivo removido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pruneExplained =>
+      'Apenas prévia: nada é excluído até você confirmar. Arquivos protegidos nunca são removidos.';
+
+  @override
+  String get pruneKeep => 'Mantido';
+
+  @override
+  String get prunePickStorage => 'Escolha um armazenamento para ver a prévia de uma limpeza.';
+
+  @override
+  String get prunePreview => 'Fazer limpeza';
+
+  @override
+  String get pruneRemove => 'Seria removido';
+
+  @override
+  String pruneRun(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover $count arquivos',
+      one: 'Remover 1 arquivo',
+      zero: 'Nada para remover',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pruneSummary(int remove, int keep) {
+    return 'Seriam removidos: $remove · mantidos: $keep';
+  }
+
+  @override
+  String get pruneUntouched => 'Não é alterado (nome fora do formato vzdump)';
+
+  @override
+  String get quietCauseConsoleGetty =>
+      'Se o Enter não ajudar: o modo de console “console” precisa de um serviço de login (getty) em /dev/console dentro do contêiner.';
+
+  @override
+  String get quietCauseConsoleOff => 'O dispositivo de console do contêiner está desativado (console: 0).';
+
+  @override
+  String get quietCauseLoginPrompt =>
+      'Um prompt de login emitido antes da sua conexão não é mostrado de novo. Pressione Enter para exibi-lo.';
+
+  @override
+  String get quietCauseNoTty =>
+      'O contêiner não tem terminais (tty: 0). Defina tty como pelo menos 1 ou use o modo de console “shell”.';
+
+  @override
+  String get quietCauseNotConfirmed =>
+      'O servidor ainda não confirmou o login no console. Isso aponta para a conexão, não para o contêiner. Tente reconectar.';
+
+  @override
+  String get quietCauseShell =>
+      'O modo de console “shell” normalmente mostra um prompt na hora. O shell pode estar ocupado ou aguardando uma entrada.';
+
+  @override
+  String get quietCauseTtyGetty =>
+      'Se o Enter não ajudar: o modo de console “tty” precisa de um serviço de login (getty) em tty1 dentro do contêiner. Alguns templates mínimos não têm esse serviço.';
+
+  @override
+  String quietConsoleSettings(String mode, int tty, int console) {
+    return 'Modo de console: $mode · tty: $tty · console: $console';
+  }
+
+  @override
+  String get ram => 'RAM';
+
+  @override
+  String get ramLastHour => 'RAM · última hora';
+
+  @override
+  String get recentActivity => 'Atividade recente';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get refreshHint => 'Com que frequência as telas abertas são atualizadas';
+
+  @override
+  String get refreshOff => 'Desativada';
+
+  @override
+  String get refreshTitle => 'Atualização das telas';
+
+  @override
+  String get rememberPassword => 'Lembrar senha';
+
+  @override
+  String get rememberPasswordHint =>
+      'Armazenada com criptografia neste dispositivo. Dica: tokens de API são a opção mais segura.';
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String get removeFavorite => 'Remover dos favoritos';
+
+  @override
+  String get removeInterfaceBody =>
+      'O sistema convidado perde esta conexão de rede imediatamente ou após o próximo reinício.';
+
+  @override
+  String removeInterfaceTitle(String key) {
+    return 'Remover $key?';
+  }
+
+  @override
+  String get repeatPassword => 'Repetir a senha';
+
+  @override
+  String get required => 'Obrigatório';
+
+  @override
+  String resizeDiskTitle(String disk, String name) {
+    return 'Ampliar $disk de $name';
+  }
+
+  @override
+  String get resizeLxcHint =>
+      'Os discos só podem crescer, nunca diminuir. O Proxmox amplia o sistema de arquivos do contêiner automaticamente.';
+
+  @override
+  String get resizeVmHint =>
+      'Os discos só podem crescer, nunca diminuir. Depois, amplie a partição e o sistema de arquivos dentro da VM.';
+
+  @override
+  String get resources => 'Recursos';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get restoreAsNew => 'Nova instância';
+
+  @override
+  String get restoreBackup => 'Restaurar backup';
+
+  @override
+  String restoreDone(int vmid) {
+    return 'Backup restaurado em $vmid';
+  }
+
+  @override
+  String get restoreFromArchiveHint => 'Escolha o destino e as opções na próxima página.';
+
+  @override
+  String get restoreNeedsGuest => 'A instância não existe mais. Restaure-a pela interface web do Proxmox.';
+
+  @override
+  String get restoreNeedsStop => 'A instância precisa estar parada para ser substituída.';
+
+  @override
+  String get restoreOverwriteAction => 'Substituir pelo backup';
+
+  @override
+  String restoreOverwriteBody(String date) {
+    return 'O estado atual é substituído pelo backup de $date. Esta ação não pode ser desfeita.';
+  }
+
+  @override
+  String restoreOverwriteTitle(String name) {
+    return 'Substituir $name?';
+  }
+
+  @override
+  String get restoreReplace => 'Substituir';
+
+  @override
+  String restoreReplaceHint(String code) {
+    return 'O backup sobrescreve $code. Os discos atuais dessa instância são excluídos.';
+  }
+
+  @override
+  String get restoreTarget => 'Restaurar como';
+
+  @override
+  String restoreTitle(int vmid) {
+    return 'Restaurar backup em $vmid';
+  }
+
+  @override
+  String get retention => 'Retenção';
+
+  @override
+  String get retentionEmpty => 'Defina pelo menos um valor ou escolha “Manter todos”.';
+
+  @override
+  String get retentionFromStorage => 'Configuração do armazenamento';
+
+  @override
+  String get retentionHint =>
+      'As regras de retenção definem quais arquivos mais antigos o Proxmox remove após cada execução.';
+
+  @override
+  String get retentionKeepAll => 'Manter todos';
+
+  @override
+  String get retentionOwn => 'Retenção própria para este job';
+
+  @override
+  String get retry => 'Tentar novamente';
+
+  @override
+  String get rollback => 'Reverter';
+
+  @override
+  String get rollbackBody =>
+      'Todas as alterações feitas desde este snapshot serão perdidas. Uma instância em execução é parada para a reversão.';
+
+  @override
+  String rollbackDone(String snapshot) {
+    return 'Revertido para $snapshot';
+  }
+
+  @override
+  String get rollbackHint => 'Voltar a este estado';
+
+  @override
+  String rollbackTitle(String name, String snapshot) {
+    return 'Reverter $name para $snapshot?';
+  }
+
+  @override
+  String get rootDisk => 'Armazenamento do disco root';
+
+  @override
+  String get rootPassword => 'Senha de root';
+
+  @override
+  String runningCount(int count) {
+    return 'Ativas: $count';
+  }
+
+  @override
+  String get sameStorage => 'Mesmo armazenamento da origem';
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get saveAndTest => 'Testar e salvar';
+
+  @override
+  String get saveChanges => 'Salvar alterações';
+
+  @override
+  String saveConfigTitle(String name) {
+    return 'Salvar a configuração de $name';
+  }
+
+  @override
+  String saveInterfaceTitle(String key, String name) {
+    return 'Salvar $key de $name';
+  }
+
+  @override
+  String get savedCommands => 'Comandos salvos';
+
+  @override
+  String get savedCommandsEmpty => 'Nenhum comando salvo ainda.';
+
+  @override
+  String get savedCommandsHint =>
+      'Um comando é apenas digitado, nunca executado. É você quem o confere e pressiona Enter.';
+
+  @override
+  String get schedulePresetDaily => 'Todo dia às 03:00';
+
+  @override
+  String get schedulePresetSixHours => 'A cada 6 h';
+
+  @override
+  String get schedulePresetWeekdays => 'Seg–Sex às 03:00';
+
+  @override
+  String get schedulePresetWeekly => 'Domingos às 03:00';
+
+  @override
+  String get seabiosHint => 'BIOS clássica; funciona com quase todos os sistemas operacionais';
+
+  @override
+  String get searchInstances => 'Buscar por nome, ID ou tag';
+
+  @override
+  String get searchTemplates => 'Buscar templates';
+
+  @override
+  String secondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get secretRequired => 'Informe o segredo do token';
+
+  @override
+  String get secretsStoredLocally =>
+      'As credenciais são armazenadas com criptografia somente neste dispositivo e enviadas exclusivamente a este servidor.';
+
+  @override
+  String serverAdded(String name) {
+    return '$name adicionado';
+  }
+
+  @override
+  String get serverChangedAbort => 'O servidor ativo mudou. Nada foi feito.';
+
+  @override
+  String get serverNameHelper => 'Opcional – o padrão é o nome do cluster ou do nó';
+
+  @override
+  String get serverNameLabel => 'Nome de exibição';
+
+  @override
+  String get serverSaved => 'Servidor salvo';
+
+  @override
+  String get serversTitle => 'Servidores';
+
+  @override
+  String get sessionConnecting => 'Conectando…';
+
+  @override
+  String sessionConnectingTo(String name) {
+    return 'Conectando a $name…';
+  }
+
+  @override
+  String get sessionLoginRequired => 'Login necessário';
+
+  @override
+  String get sessionOffline => 'Sem conexão';
+
+  @override
+  String get settingsAbout => 'Sobre';
+
+  @override
+  String get settingsAppearance => 'Aparência';
+
+  @override
+  String get settingsData => 'Dados';
+
+  @override
+  String get settingsSecurity => 'Segurança';
+
+  @override
+  String get settingsServers => 'Servidores';
+
+  @override
+  String get sharedStorage => 'Armazenamento compartilhado';
+
+  @override
+  String get showAll => 'Mostrar tudo';
+
+  @override
+  String get showInstances => 'Mostrar instâncias';
+
+  @override
+  String get showMore => 'Mostrar mais';
+
+  @override
+  String get showPassword => 'Mostrar';
+
+  @override
+  String get size => 'Tamanho';
+
+  @override
+  String get snapshotBase => 'base atual';
+
+  @override
+  String snapshotCreateTitle(String snapshot, String name) {
+    return 'Snapshot $snapshot de $name';
+  }
+
+  @override
+  String snapshotCreated(String snapshot) {
+    return 'Snapshot $snapshot criado';
+  }
+
+  @override
+  String snapshotDeleted(String snapshot) {
+    return 'Snapshot $snapshot excluído';
+  }
+
+  @override
+  String get snapshots => 'Snapshots';
+
+  @override
+  String get sockets => 'Sockets de CPU';
+
+  @override
+  String get socketsHint => 'Normalmente 1';
+
+  @override
+  String get sortBy => 'Ordenar';
+
+  @override
+  String get sortCpu => 'Uso de CPU';
+
+  @override
+  String get sortFavorites => 'Ordenar favoritos';
+
+  @override
+  String get sortFavoritesHint => 'Arraste pela alça ou use a seta para mover um item.';
+
+  @override
+  String get sortId => 'ID';
+
+  @override
+  String get sortMemory => 'Uso de memória';
+
+  @override
+  String get sortName => 'Nome';
+
+  @override
+  String get sourceCode => 'Código-fonte';
+
+  @override
+  String get sourceCodeHint => 'GitHub · Apache-2.0';
+
+  @override
+  String get spaceFull => 'Quase cheio';
+
+  @override
+  String get spaceMayNotFit => 'O próximo pode não caber';
+
+  @override
+  String get spaceNearlyFull => 'Ficando cheio';
+
+  @override
+  String get sshAddHost => 'Adicionar host SSH';
+
+  @override
+  String get sshAddHostHint => 'SSH direto com senha ou chave';
+
+  @override
+  String get sshAuthFailedHint => 'O servidor recusou o nome de usuário, a senha ou a chave.';
+
+  @override
+  String get sshAuthentication => 'Login';
+
+  @override
+  String get sshConnect => 'Conectar';
+
+  @override
+  String get sshConnection => 'Conexão';
+
+  @override
+  String get sshConnectionHint =>
+      'Verifique o nome do host, a porta e a rede. O SSH precisa estar acessível a partir deste celular (ex.: via VPN).';
+
+  @override
+  String get sshDeleteHostBody =>
+      'A senha armazenada, a chave e a chave do host fixada são removidas deste dispositivo.';
+
+  @override
+  String sshDeleteHostTitle(String name) {
+    return 'Excluir $name?';
+  }
+
+  @override
+  String get sshDemoOnlyHint => 'Seus próprios hosts SSH ficam disponíveis quando você muda para um servidor real.';
+
+  @override
+  String get sshDemoOnlyTitle => 'Modo demo: somente host simulado';
+
+  @override
+  String get sshDisplayName => 'Nome de exibição';
+
+  @override
+  String get sshEditHost => 'Editar host SSH';
+
+  @override
+  String get sshForgetHostKey => 'Esquecer chave do host';
+
+  @override
+  String get sshForgetHostKeyBody =>
+      'Só faça isso se você souber por que a chave mudou, por exemplo, após reinstalar o servidor. Você confirmará a nova chave na próxima conexão.';
+
+  @override
+  String get sshForgetHostKeyTitle => 'Esquecer a chave do host?';
+
+  @override
+  String get sshHostAddress => 'Nome do host ou endereço IP';
+
+  @override
+  String get sshHostKey => 'Chave do host';
+
+  @override
+  String sshHostKeyMismatchHint(String fingerprint) {
+    return 'O servidor apresentou uma chave ($fingerprint) diferente da que você confirmou. Isso pode indicar um ataque. A conexão foi bloqueada. Se você reinstalou o servidor, esqueça a chave antiga nas configurações do host.';
+  }
+
+  @override
+  String get sshHostKeyMismatchTitle => 'A chave do host mudou';
+
+  @override
+  String get sshHostKeyNotPinned => 'Ainda desconhecida. Você a confirma na primeira conexão.';
+
+  @override
+  String get sshHostKeyRejectedHint => 'A conexão não foi aberta.';
+
+  @override
+  String get sshHostKeyRejectedTitle => 'Chave do host não confirmada';
+
+  @override
+  String get sshHostKeyUnknown => 'chave do host ainda não confirmada';
+
+  @override
+  String get sshHostSaved => 'Host SSH salvo';
+
+  @override
+  String get sshKeyInvalid => 'Não foi possível ler a chave';
+
+  @override
+  String get sshKeyInvalidHint => 'Verifique a chave privada e a frase secreta dela nas configurações do host.';
+
+  @override
+  String sshNewHostKeyBody(String address) {
+    return 'Esta é a primeira conexão com $address. O servidor apresenta esta chave:';
+  }
+
+  @override
+  String get sshNewHostKeyHint =>
+      'Compare-a com a saída de “ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub” no servidor. Ela fica salva e é verificada a cada conexão.';
+
+  @override
+  String get sshNewHostKeyTitle => 'Chave do host desconhecida';
+
+  @override
+  String get sshPassphrase => 'Frase secreta';
+
+  @override
+  String sshPassphraseFor(String name) {
+    return 'Frase secreta da chave de $name';
+  }
+
+  @override
+  String get sshPassphraseHint =>
+      'Somente para chaves criptografadas. Deixe em branco para que ela seja solicitada ao conectar.';
+
+  @override
+  String get sshPassphraseNeeded => 'Esta chave precisa da frase secreta';
+
+  @override
+  String sshPasswordFor(String address) {
+    return 'Senha para $address';
+  }
+
+  @override
+  String get sshPort => 'Porta';
+
+  @override
+  String get sshPrivateKey => 'Chave privada';
+
+  @override
+  String get sshPrivateKeyHint => 'Cole a chave no formato OpenSSH ou PEM (Ed25519, ECDSA ou RSA).';
+
+  @override
+  String get sshPublicKeys => 'Chaves públicas SSH (opcional)';
+
+  @override
+  String get sshPublicKeysHint => 'Uma chave por linha, ex.: ssh-ed25519 AAAA…';
+
+  @override
+  String get sshRememberPassword => 'Lembrar senha';
+
+  @override
+  String get sshRememberPasswordHint => 'Caso contrário, ela será solicitada a cada conexão.';
+
+  @override
+  String get sshSecretKeep => 'Já armazenada. Deixe em branco para mantê-la.';
+
+  @override
+  String get sshSecretsStored =>
+      'Senhas e chaves ficam somente no armazenamento de chaves criptografado do dispositivo.';
+
+  @override
+  String get sshTrustAndConnect => 'Confiar e conectar';
+
+  @override
+  String get stageCertificate => 'Verificando o certificado…';
+
+  @override
+  String get stageFinishing => 'Finalizando…';
+
+  @override
+  String get stageLogin => 'Entrando…';
+
+  @override
+  String get staleData => 'Exibindo os últimos dados conhecidos; eles podem estar desatualizados.';
+
+  @override
+  String staleDataSince(String time) {
+    return 'Últimos dados conhecidos de $time; eles podem estar desatualizados.';
+  }
+
+  @override
+  String get startAfterCreate => 'Iniciar após a criação';
+
+  @override
+  String get startAfterRestore => 'Iniciar após a restauração';
+
+  @override
+  String get startBackup => 'Iniciar backup';
+
+  @override
+  String get startDownload => 'Iniciar download';
+
+  @override
+  String get startOnBoot => 'Iniciar no boot';
+
+  @override
+  String get startOnBootHint => 'Iniciar automaticamente quando o nó for ligado';
+
+  @override
+  String get statePaused => 'Pausada';
+
+  @override
+  String get stateRunning => 'Em execução';
+
+  @override
+  String get stateStopped => 'Parada';
+
+  @override
+  String get stateUnknown => 'Desconhecido';
+
+  @override
+  String get stepAccess => 'Acesso';
+
+  @override
+  String get stepConfirm => 'Confirmar';
+
+  @override
+  String get stepGeneral => 'Geral';
+
+  @override
+  String get stepMedium => 'Mídia de instalação';
+
+  @override
+  String get stepNetwork => 'Rede';
+
+  @override
+  String stepOf(int current, int total) {
+    return 'Etapa $current de $total';
+  }
+
+  @override
+  String get stepResources => 'Recursos';
+
+  @override
+  String get stepSystem => 'Sistema';
+
+  @override
+  String get stepTemplate => 'Template';
+
+  @override
+  String stoppedCount(int count) {
+    return 'Paradas: $count';
+  }
+
+  @override
+  String get storage => 'Armazenamento';
+
+  @override
+  String storageFree(String free, String total) {
+    return '$free livres de $total';
+  }
+
+  @override
+  String get storageFromBackup => 'Armazenamento conforme o backup';
+
+  @override
+  String storageLocalKind(String type) {
+    return 'Armazenamento ($type)';
+  }
+
+  @override
+  String get storageLocations => 'Locais de armazenamento';
+
+  @override
+  String get storagePbs => 'Proxmox Backup Server';
+
+  @override
+  String get storageShared => 'compartilhado';
+
+  @override
+  String get storageTypeDir => 'Diretório';
+
+  @override
+  String get swap => 'Swap';
+
+  @override
+  String get switchServer => 'Trocar de servidor';
+
+  @override
+  String get takeSnapshot => 'Criar snapshot';
+
+  @override
+  String takeSnapshotOf(String name) {
+    return 'Snapshot de $name';
+  }
+
+  @override
+  String get tapBackupToRestore => 'Toque em um backup para restaurá-lo.';
+
+  @override
+  String get targetStorage => 'Armazenamento de destino';
+
+  @override
+  String get taskAptUpdate => 'Atualizar listas de pacotes';
+
+  @override
+  String get taskBackup => 'Backup';
+
+  @override
+  String get taskClone => 'Clonar';
+
+  @override
+  String get taskConsole => 'Console';
+
+  @override
+  String get taskContinuesInBackground => 'A tarefa continua em execução no servidor se você fechar esta tela.';
+
+  @override
+  String get taskCreate => 'Criar';
+
+  @override
+  String get taskDestroy => 'Excluir';
+
+  @override
+  String get taskEndedUnknown => 'Encerrada sem resultado – confira o log';
+
+  @override
+  String taskFailed(String title, String exit) {
+    return 'Falha em “$title”: $exit';
+  }
+
+  @override
+  String taskFailedStatus(String status) {
+    return 'Falhou: $status';
+  }
+
+  @override
+  String taskFailedTitle(String title) {
+    return 'Falha em “$title”';
+  }
+
+  @override
+  String get taskLog => 'Log da tarefa';
+
+  @override
+  String get taskLogEmpty => 'Nenhuma saída no log ainda.';
+
+  @override
+  String get taskMigrate => 'Migrar';
+
+  @override
+  String get taskOk => 'Concluída com sucesso';
+
+  @override
+  String get taskReboot => 'Reiniciar';
+
+  @override
+  String get taskRestore => 'Restaurar';
+
+  @override
+  String get taskResult => 'Resultado';
+
+  @override
+  String get taskResume => 'Retomar';
+
+  @override
+  String get taskRollback => 'Reverter para snapshot';
+
+  @override
+  String get taskRunning => 'Em execução…';
+
+  @override
+  String get taskShutdown => 'Desligar';
+
+  @override
+  String get taskSnapshot => 'Snapshot';
+
+  @override
+  String get taskStart => 'Iniciar';
+
+  @override
+  String get taskStartAll => 'Iniciar todas';
+
+  @override
+  String taskStillRunning(String title) {
+    return '$title: ainda em execução no servidor';
+  }
+
+  @override
+  String get taskStop => 'Parar';
+
+  @override
+  String get taskStopAll => 'Parar todas';
+
+  @override
+  String taskSucceeded(String title) {
+    return '$title: concluído';
+  }
+
+  @override
+  String taskSucceededWithWarnings(String title) {
+    return '$title: concluído, com avisos – confira o log da tarefa';
+  }
+
+  @override
+  String get taskSuspend => 'Pausar';
+
+  @override
+  String get taskType => 'Tipo';
+
+  @override
+  String taskUnknown(String title) {
+    return '$title: resultado desconhecido, confira o log da tarefa';
+  }
+
+  @override
+  String taskWarnings(String status) {
+    return 'Concluída com avisos: $status';
+  }
+
+  @override
+  String get tasksHistoryNote =>
+      'Mostra as tarefas que o Proxmox mantém na lista de tarefas recentes (e, com um filtro de nó, o histórico de tarefas desse nó).';
+
+  @override
+  String get tasksTitle => 'Tarefas';
+
+  @override
+  String get template => 'Template';
+
+  @override
+  String get templatesTab => 'Templates de contêiner';
+
+  @override
+  String get terminalCloseSession => 'Fechar sessão';
+
+  @override
+  String get terminalClosed => 'Sessão encerrada';
+
+  @override
+  String terminalConnecting(String name) {
+    return 'Conectando a $name…';
+  }
+
+  @override
+  String get terminalCtrlHint => 'Ctrl vale para a próxima tecla';
+
+  @override
+  String get terminalDuplicate => 'Abrir segunda sessão';
+
+  @override
+  String get terminalExitFullscreen => 'Sair da tela cheia';
+
+  @override
+  String get terminalFontBigger => 'Texto maior';
+
+  @override
+  String get terminalFontSize => 'Tamanho da fonte';
+
+  @override
+  String get terminalFontSmaller => 'Texto menor';
+
+  @override
+  String get terminalFullscreen => 'Tela cheia';
+
+  @override
+  String get terminalGaveUp => 'Conexão perdida. Reconecta quando a rede voltar.';
+
+  @override
+  String get terminalHideHint => 'Ocultar';
+
+  @override
+  String get terminalInterrupt => 'Interromper (Ctrl+C)';
+
+  @override
+  String get terminalIntro =>
+      'Abra um shell em um nó ou o console de um contêiner em execução. As VMs usam o console gráfico no navegador.';
+
+  @override
+  String get terminalKeyDown => 'Seta para baixo';
+
+  @override
+  String get terminalKeyLeft => 'Seta para a esquerda';
+
+  @override
+  String get terminalKeyRight => 'Seta para a direita';
+
+  @override
+  String get terminalKeyUp => 'Seta para cima';
+
+  @override
+  String get terminalKeyboard => 'Mostrar ou ocultar o teclado';
+
+  @override
+  String get terminalNewSession => 'Nova sessão';
+
+  @override
+  String get terminalNewSessionNotice =>
+      'Reconectado. Esta é uma nova sessão; os programas de antes não foram retomados.';
+
+  @override
+  String get terminalNoTargets => 'Nenhum nó ou contêiner em execução disponível';
+
+  @override
+  String terminalNodeShell(String node) {
+    return 'Shell em $node';
+  }
+
+  @override
+  String get terminalNodeShellHint => 'Shell do nó';
+
+  @override
+  String get terminalQuietConfirmed => 'A conexão funciona. O console só não enviou nada ainda.';
+
+  @override
+  String get terminalQuietGeneric => 'Alguns sistemas só exibem o prompt depois que você pressiona Enter.';
+
+  @override
+  String get terminalQuietTitle => 'Conectado – nenhuma saída ainda';
+
+  @override
+  String get terminalReconnect => 'Reconectar';
+
+  @override
+  String terminalReconnecting(int attempt) {
+    return 'Conexão perdida. Reconectando (tentativa $attempt, nova sessão)…';
+  }
+
+  @override
+  String get terminalRetryNow => 'Tentar agora';
+
+  @override
+  String get terminalSendEnter => 'Enviar Enter';
+
+  @override
+  String terminalSessionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sessões', one: '1 sessão');
+    return '$_temp0';
+  }
+
+  @override
+  String get terminalTitle => 'Terminal';
+
+  @override
+  String get terminalVmHint => 'VM · console gráfico no navegador';
+
+  @override
+  String get terminalWaitingForNetwork => 'Conexão interrompida, reconectando…';
+
+  @override
+  String get tfaInvalid => 'Código não aceito';
+
+  @override
+  String get tfaRecoveryHint => 'Digite uma das suas chaves de recuperação.';
+
+  @override
+  String get tfaTitle => 'Autenticação em dois fatores';
+
+  @override
+  String get tfaTotpHint => 'Digite o código do seu app autenticador.';
+
+  @override
+  String get tfaUseRecovery => 'Usar uma chave de recuperação';
+
+  @override
+  String get tfaUseTotp => 'Usar código do autenticador';
+
+  @override
+  String get tfaWebauthnUnsupported =>
+      'Esta conta só usa WebAuthn/passkeys como segundo fator, o que o app ainda não aceita. Configure o TOTP na interface web do Proxmox ou use um token de API.';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String todayAt(String time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String get tokenHelpBody =>
+      '1. Na interface web do Proxmox, abra Datacenter → Permissões → Tokens de API → Adicionar.\n2. Escolha um usuário (ex.: root@pam) e um ID do token (ex.: gatget).\n3. Copie o segredo – ele é exibido apenas uma vez.\n4. Com a separação de privilégios ativada, atribua ao token um papel (role) em Datacenter → Permissões, por exemplo PVEAuditor (somente leitura) ou PVEVMUser (ligar/desligar e console).\n\nO ID do token tem o formato usuario@realm!tokenid.';
+
+  @override
+  String get tokenHelpTitle => 'Como criar um token de API?';
+
+  @override
+  String get tokenIdInvalid => 'Formato: usuario@realm!tokenid';
+
+  @override
+  String get tokenIdLabel => 'ID do token';
+
+  @override
+  String get tokenSecretLabel => 'Segredo';
+
+  @override
+  String get trademarkNote =>
+      'Proxmox® é uma marca registrada da Proxmox Server Solutions GmbH. O GATGET Node é um projeto independente de código aberto, sem vínculo com ela.';
+
+  @override
+  String get tryDemo => 'Experimentar a demo';
+
+  @override
+  String get type => 'Tipo';
+
+  @override
+  String get typeContainer => 'Contêiner (LXC)';
+
+  @override
+  String typeToConfirm(String value) {
+    return 'Digite $value para confirmar';
+  }
+
+  @override
+  String get typeVm => 'Máquina virtual (QEMU)';
+
+  @override
+  String get uefiHint => 'Firmware moderno; adiciona um disco EFI';
+
+  @override
+  String get uniqueMac => 'Novos endereços MAC';
+
+  @override
+  String get uniqueMacHint => 'Evita conflitos se a instância original continuar em execução';
+
+  @override
+  String get unprivileged => 'Não privilegiado';
+
+  @override
+  String get unprivilegedContainer => 'Contêiner não privilegiado';
+
+  @override
+  String get unprivilegedHint => 'Recomendado: o root do contêiner não é root no host';
+
+  @override
+  String updatedMinutesAgo(int minutes) {
+    return 'Atualizado há $minutes min';
+  }
+
+  @override
+  String updatedSecondsAgo(int seconds) {
+    return 'Atualizado há $seconds s';
+  }
+
+  @override
+  String get updatesAndroidOnly => 'As atualizações só podem ser instaladas no app para Android.';
+
+  @override
+  String get updatesAutoHint => 'No máximo uma vez por dia, ao abrir o app. Desativado por padrão.';
+
+  @override
+  String get updatesAutoTitle => 'Verificar automaticamente';
+
+  @override
+  String updatesAvailable(String version) {
+    return 'A versão $version está disponível';
+  }
+
+  @override
+  String updatesAvailableShort(String version) {
+    return '$version disponível';
+  }
+
+  @override
+  String updatesBuild(String code) {
+    return 'Build $code';
+  }
+
+  @override
+  String get updatesCertificate => 'Certificado de assinatura';
+
+  @override
+  String get updatesCheckNow => 'Verificar agora';
+
+  @override
+  String get updatesCheckPackage => 'Mesmo ID do app';
+
+  @override
+  String get updatesCheckSha => 'O SHA-256 corresponde ao checksum publicado';
+
+  @override
+  String get updatesCheckSignature => 'Assinado com o certificado instalado';
+
+  @override
+  String get updatesCheckVersion => 'Build mais novo (versionCode)';
+
+  @override
+  String get updatesChecking => 'Verificando…';
+
+  @override
+  String get updatesChecksTitle => 'Verificações antes da instalação';
+
+  @override
+  String updatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações',
+      one: '1 atualização',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updatesDownload(String size) {
+    return 'Baixar e verificar ($size)';
+  }
+
+  @override
+  String get updatesDownloadFailed => 'O download falhou. Tente novamente.';
+
+  @override
+  String get updatesDownloading => 'Baixando…';
+
+  @override
+  String get updatesFailed => 'A verificação de atualizações falhou. Confira a conexão e tente novamente.';
+
+  @override
+  String get updatesInstall => 'Instalar';
+
+  @override
+  String get updatesInstallFailed => 'Não foi possível abrir o instalador do sistema.';
+
+  @override
+  String get updatesInstallHint => 'O Android pede uma confirmação. Os servidores e os ajustes são mantidos.';
+
+  @override
+  String get updatesInstalled => 'Instalada';
+
+  @override
+  String get updatesIntro =>
+      'A verificação de atualizações consulta a versão mais recente no GitHub, sem conta nem token. O GitHub vê o seu endereço IP, como qualquer site; nada mais é enviado.';
+
+  @override
+  String updatesLastChecked(String time) {
+    return 'Última verificação: $time';
+  }
+
+  @override
+  String get updatesNeedsPermission =>
+      'Permita que o GATGET Node instale apps nas configurações do Android e depois toque em Instalar novamente.';
+
+  @override
+  String get updatesNoApk => 'Esta versão não contém um APK.';
+
+  @override
+  String get updatesNoPublicRelease =>
+      'Nenhuma versão pública encontrada. Enquanto o repositório for privado, o app não consegue ver as versões sem credenciais, e ele nunca armazena nenhuma. Por enquanto, instale as versões de teste manualmente.';
+
+  @override
+  String get updatesOpenRelease => 'Abrir página da versão';
+
+  @override
+  String get updatesRateLimited =>
+      'O limite do GitHub para consultas anônimas foi atingido. Tente novamente em uma hora.';
+
+  @override
+  String get updatesRejected => 'Este APK não é oferecido para instalação.';
+
+  @override
+  String get updatesSignatureMismatch =>
+      'O APK está assinado com um certificado diferente do usado no app instalado. O Android só o instalaria depois de desinstalar o app, o que apaga seus servidores e ajustes.';
+
+  @override
+  String get updatesSubtitle => 'Buscar uma nova versão no GitHub';
+
+  @override
+  String get updatesTitle => 'Atualizações';
+
+  @override
+  String get updatesUnreadable => 'O Android não consegue ler o APK ou a assinatura dele.';
+
+  @override
+  String get updatesUpToDate => 'O GATGET Node está atualizado.';
+
+  @override
+  String get updatesVerified => 'Todas as verificações aprovadas.';
+
+  @override
+  String get updatesVerifying => 'Verificando…';
+
+  @override
+  String get uptime => 'Tempo de atividade';
+
+  @override
+  String uptimeLabel(String uptime) {
+    return 'Ativo há $uptime';
+  }
+
+  @override
+  String usedOf(String used, String total) {
+    return '$used de $total em uso';
+  }
+
+  @override
+  String get usernameHelper => 'Com o realm (domínio), ex.: root@pam ou admin@pve';
+
+  @override
+  String get usernameLabel => 'Nome de usuário';
+
+  @override
+  String get usernameRequired => 'Informe o nome de usuário';
+
+  @override
+  String get vChecksum => 'O checksum não corresponde ao algoritmo selecionado';
+
+  @override
+  String get vCidr => 'Use endereço/prefixo, ex.: 192.168.1.20/24';
+
+  @override
+  String get vFileName => 'Nome ou extensão de arquivo inválidos';
+
+  @override
+  String get vHostname => 'Somente letras, dígitos e hifens; sem hífen no início ou no fim';
+
+  @override
+  String get vHttpsOnly => 'Somente URLs HTTPS são permitidas';
+
+  @override
+  String get vIp => 'Endereço IP inválido';
+
+  @override
+  String get vNewline => 'Quebras de linha não são permitidas';
+
+  @override
+  String get vOutOfRange => 'Valor fora do intervalo permitido';
+
+  @override
+  String get vPasswordMismatch => 'As senhas não coincidem';
+
+  @override
+  String vPasswordShort(int min) {
+    return 'Pelo menos $min caracteres';
+  }
+
+  @override
+  String vRange(int min, int max) {
+    return 'Permitido: $min – $max';
+  }
+
+  @override
+  String get vRequired => 'Obrigatório';
+
+  @override
+  String get vSnapshotName => 'Comece com uma letra; use só letras, dígitos, - e _';
+
+  @override
+  String get vSshKey => 'Chave pública SSH inválida (uma por linha)';
+
+  @override
+  String get vTooLong => 'Longo demais';
+
+  @override
+  String get vUrl => 'URL inválida';
+
+  @override
+  String get vUserName => 'Sem espaços, caracteres de controle ou @';
+
+  @override
+  String get vVmidTaken => 'Este ID já está em uso';
+
+  @override
+  String get verified => 'Verificado';
+
+  @override
+  String get verifyFailed => 'A verificação falhou';
+
+  @override
+  String get verifyNone => 'Não verificado';
+
+  @override
+  String get verifyNotSupported => 'Arquivo presente';
+
+  @override
+  String get vlanAware => 'Com suporte a VLAN';
+
+  @override
+  String get vlanTag => 'Tag de VLAN (opcional)';
+
+  @override
+  String get vlanTagHint => 'Deixe em branco para tráfego sem tag';
+
+  @override
+  String get vmConsoleDemo => 'O console gráfico da VM abre na interface web do Proxmox – não disponível na demo.';
+
+  @override
+  String vmCreated(String name) {
+    return 'VM $name criada';
+  }
+
+  @override
+  String get vmDefaultsHint =>
+      'São usados o tipo de CPU x86-64-v2-AES e o VirtIO SCSI single, como na interface web do Proxmox.';
+
+  @override
+  String vmDiskHint(String bus) {
+    return 'Barramento: $bus';
+  }
+
+  @override
+  String get vmHotplugHint =>
+      'Em VMs em execução, alterações de CPU e memória exigem suporte a hotplug; caso contrário, só valem após o próximo reinício.';
+
+  @override
+  String get vmNameHint => 'ex.: win11-test';
+
+  @override
+  String get vmNetworkHint => 'A própria VM configura o endereço IP dela (por DHCP ou dentro do sistema convidado).';
+
+  @override
+  String get vmSnapshotHint =>
+      'Snapshots exigem discos qcow2 ou um armazenamento compatível com snapshots. Snapshots não substituem backups.';
+
+  @override
+  String get vmid => 'ID (VMID)';
+
+  @override
+  String get vmidHint => 'Sugerido pelo servidor; precisa ser único no cluster';
+
+  @override
+  String wearout(String value) {
+    return 'Desgaste $value';
+  }
+
+  @override
+  String get welcomeDemoHint => 'A demo usa dados de exemplo realistas e não precisa de servidor.';
+
+  @override
+  String get welcomeFeature1 =>
+      'Veja a carga, as instâncias e os backups de relance – inicie, pare ou abra um console com um toque.';
+
+  @override
+  String get welcomeFeature1Title => 'Seu homelab no bolso';
+
+  @override
+  String get welcomeFeature2 =>
+      'Conexão HTTPS direta com fixação de certificado. Os segredos ficam no armazenamento seguro do seu dispositivo.';
+
+  @override
+  String get welcomeFeature2Title => 'Seguro desde a base';
+
+  @override
+  String get welcomeFeature3 => 'Gratuito e de código aberto. Sem conta, sem nuvem, sem telemetria, sem anúncios.';
+
+  @override
+  String get welcomeFeature3Title => 'Gratuito e privado';
+
+  @override
+  String get welcomeSubtitle => 'O companheiro moderno e de código aberto para o Proxmox VE.';
+
+  @override
+  String get welcomeTitle => 'Boas-vindas ao GATGET Node';
+
+  @override
+  String get win11NeedsUefi => 'O Windows 11 precisa de UEFI e de um TPM; ambos são adicionados automaticamente.';
+
+  @override
+  String get windowsHint =>
+      'O Windows precisa de drivers VirtIO para os dispositivos de disco e de rede usados por padrão. Já os padrões do Proxmox para Windows usam dispositivos emulados.';
+
+  @override
+  String get withRam => 'com RAM';
+
+  @override
+  String get yes => 'Sim';
+
+  @override
+  String yesterdayAt(String time) {
+    return 'Ontem, $time';
+  }
+
+  @override
+  String get zfsPool => 'Pool ZFS';
+}

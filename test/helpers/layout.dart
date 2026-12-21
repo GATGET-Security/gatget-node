@@ -11,6 +11,10 @@ import 'test_app.dart';
 
 typedef LayoutConfig = ({Size size, double scale, String lang});
 
+extension LayoutConfigLabel on LayoutConfig {
+  String get label => '${size.width.toInt()} dp, text ×$scale, $lang';
+}
+
 /// Walks through the demo app and collects layout overflows instead of
 /// failing at the first one.
 final class LayoutWalk {

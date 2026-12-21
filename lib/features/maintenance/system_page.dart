@@ -540,7 +540,7 @@ class _SystemCard extends ConsumerWidget {
         NavRow(
           icon: LucideIcons.disc3,
           title: r.os.displayName,
-          subtitle: support?.text ?? l.mntSupportUnknown,
+          subtitle: support?.text ?? (isNode ? null : l.mntSupportUnknown),
           trailing: support == null || support.tone == PillTone.success
               ? null
               : StatusDot(color: support.tone == PillTone.danger ? context.colors.danger : context.colors.warning),
