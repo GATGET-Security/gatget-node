@@ -211,10 +211,119 @@ abstract final class DemoData {
       size: 4000787030016,
       kind: DiskKind.nvme,
       health: 'PASSED',
-      wearout: 3,
+      lifeRemaining: 97,
       usedBy: 'ZFS',
       temperature: 36,
     ),
+    // Brand-new drive: Proxmox reports wearout 100 (= 100 % life left).
+    PhysicalDisk(
+      devPath: '/dev/nvme1n1',
+      model: 'Samsung SSD 990 PRO 2TB',
+      serial: 'S7DNNJ0X000000B',
+      size: 2000398934016,
+      kind: DiskKind.nvme,
+      health: 'PASSED',
+      lifeRemaining: 100,
+      usedBy: 'ZFS',
+      temperature: 34,
+    ),
+    // Spinning disk: no wear indicator ("N/A"), must not raise a warning.
+    PhysicalDisk(
+      devPath: '/dev/sda',
+      model: 'WDC WD40EFPX-68C6CN0',
+      serial: 'WD-WX00000000',
+      size: 4000787030016,
+      kind: DiskKind.hdd,
+      health: 'PASSED',
+      temperature: 38,
+    ),
+  ];
+
+  static const isoImages = <String>[
+    'debian-13.2.0-amd64-netinst.iso',
+    'ubuntu-24.04.3-live-server-amd64.iso',
+    'Win11_24H2_German_x64.iso',
+    'virtio-win-0.1.271.iso',
+  ];
+
+  static const containerTemplates = <String>[
+    'debian-13-standard_13.1-2_amd64.tar.zst',
+    'ubuntu-24.04-standard_24.04-2_amd64.tar.zst',
+    'alpine-3.22-default_20250617_amd64.tar.xz',
+  ];
+
+  static const appliances = <ApplianceTemplate>[
+    ApplianceTemplate(
+      template: 'debian-13-standard_13.1-2_amd64.tar.zst',
+      headline: 'Debian 13 (standard)',
+      os: 'debian-13',
+      version: '13.1-2',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'debian-12-standard_12.12-1_amd64.tar.zst',
+      headline: 'Debian 12 (standard)',
+      os: 'debian-12',
+      version: '12.12-1',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'ubuntu-24.04-standard_24.04-2_amd64.tar.zst',
+      headline: 'Ubuntu 24.04 (standard)',
+      os: 'ubuntu-24.04',
+      version: '24.04-2',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'alpine-3.22-default_20250617_amd64.tar.xz',
+      headline: 'Alpine Linux 3.22',
+      os: 'alpine-3.22',
+      version: '20250617',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'rockylinux-9-default_20240912_amd64.tar.xz',
+      headline: 'Rocky Linux 9',
+      os: 'rockylinux-9',
+      version: '20240912',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'archlinux-base_20240911-1_amd64.tar.zst',
+      headline: 'Arch Linux (base)',
+      os: 'archlinux',
+      version: '20240911-1',
+      section: 'system',
+      type: 'lxc',
+    ),
+    ApplianceTemplate(
+      template: 'debian-12-turnkey-nextcloud_18.1-1_amd64.tar.gz',
+      headline: 'TurnKey Nextcloud',
+      os: 'debian-12',
+      version: '18.1-1',
+      section: 'turnkeylinux',
+      type: 'lxc',
+      description: 'File sharing and collaboration platform.',
+    ),
+    ApplianceTemplate(
+      template: 'debian-12-turnkey-wordpress_18.2-1_amd64.tar.gz',
+      headline: 'TurnKey WordPress',
+      os: 'debian-12',
+      version: '18.2-1',
+      section: 'turnkeylinux',
+      type: 'lxc',
+      description: 'Blog and website publishing.',
+    ),
+  ];
+
+  static const bridges = <NetworkBridge>[
+    NetworkBridge(iface: 'vmbr0', cidr: '192.168.178.2/24', comments: 'LAN'),
+    NetworkBridge(iface: 'vmbr1', comments: 'Lab', vlanAware: true),
   ];
 
   static const backupJob = BackupJob(

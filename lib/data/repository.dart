@@ -80,6 +80,44 @@ abstract interface class ProxmoxRepository {
 
   Future<TerminalSession> openTerminal(TerminalTarget target);
 
+  // ---------------------------------------------------------------------------
+  // Provisioning and management. Every call that changes something returns
+  // the Proxmox task id; success is only known once that task finished OK.
+  // ---------------------------------------------------------------------------
+
+  Future<int> nextVmid();
+  Future<bool> isVmidFree(int vmid);
+
+  /// Active, enabled storages of [node] that accept [content].
+  Future<List<NodeStorage>> storagesFor(String node, String content);
+  Future<List<StorageContent>> storageContent(String node, String storage, String content);
+  Future<List<NetworkBridge>> bridges(String node);
+  Future<List<ApplianceTemplate>> applianceTemplates(String node);
+  Future<String> downloadAppliance(String node, String storage, String template);
+  Future<String> downloadUrl(DownloadSpec spec);
+
+  Future<String> createContainer(LxcCreateSpec spec);
+  Future<String> createVm(VmCreateSpec spec);
+  Future<String> cloneGuest(GuestRef ref, CloneSpec spec);
+  Future<String> deleteGuest(GuestRef ref);
+
+  Future<EditableConfig> editableConfig(GuestRef ref);
+
+  /// Applies changes synchronously; completes once Proxmox accepted them.
+  Future<void> updateConfig(GuestRef ref, Map<String, String> changes, {List<String> delete, String? digest});
+
+  /// Grows a disk by `+NG`. Returns a task id if Proxmox runs it as a task.
+  Future<String?> resizeDisk(GuestRef ref, String disk, String size, {String? digest});
+
+  Future<List<GuestSnapshot>> snapshots(GuestRef ref);
+  Future<String> createSnapshot(GuestRef ref, String name, {String? description, bool includeRam});
+  Future<String> deleteSnapshot(GuestRef ref, String name);
+  Future<String> rollbackSnapshot(GuestRef ref, String name);
+  Future<String> restoreBackup(RestoreSpec spec);
+
+  /// Effective privileges on an ACL path such as `/vms/100`.
+  Future<PermissionSet> permissions(String path);
+
   /// Web UI URL (e.g. for the noVNC console of a VM), if available.
   Uri? webUiUri({GuestRef? guest});
 
@@ -87,18 +125,28 @@ abstract interface class ProxmoxRepository {
 }
 
 /// Polls a task until it finished (or [timeout] passes).
+///
+/// Transient connection errors while polling (network switch, VPN
+/// reconnect) are retried: the task keeps running on the server either way.
 Future<TaskStatus> waitForTask(
   ProxmoxRepository repo,
   String node,
   String upid, {
   Duration interval = const Duration(seconds: 1),
   Duration timeout = const Duration(minutes: 5),
+  int maxConnectionErrors = 20,
 }) async {
   final deadline = DateTime.now().add(timeout);
+  var errors = 0;
   while (true) {
-    final status = await repo.taskStatus(node, upid);
-    if (!status.running) return status;
-    if (DateTime.now().isAfter(deadline)) return status;
+    try {
+      final status = await repo.taskStatus(node, upid);
+      errors = 0;
+      if (!status.running) return status;
+      if (DateTime.now().isAfter(deadline)) return status;
+    } on ProxmoxConnectionException {
+      if (++errors >= maxConnectionErrors || DateTime.now().isAfter(deadline)) rethrow;
+    }
     await Future<void>.delayed(interval);
   }
 }

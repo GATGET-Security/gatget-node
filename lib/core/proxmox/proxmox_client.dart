@@ -10,7 +10,9 @@ import 'errors.dart';
 import 'json.dart';
 import 'models/guest.dart';
 import 'models/node.dart';
+import 'models/provisioning.dart';
 import 'models/resources.dart';
+import 'models/specs.dart';
 import 'models/storage.dart';
 import 'models/tasks.dart';
 import 'termproxy.dart';
@@ -220,6 +222,10 @@ final class ProxmoxClient {
 
   Future<Object?> post(String path, {Map<String, String>? body}) => _send('POST', path, body: body ?? const {});
 
+  Future<Object?> put(String path, {Map<String, String>? body}) => _send('PUT', path, body: body ?? const {});
+
+  Future<Object?> delete(String path, {Map<String, String>? query}) => _send('DELETE', path, query: query);
+
   Future<Object?> _send(
     String method,
     String path, {
@@ -341,10 +347,8 @@ final class ProxmoxClient {
   }
 
   /// Triggers a power action and returns the task id (UPID).
-  Future<String> powerAction(GuestRef ref, PowerAction action) async {
-    final data = await post('${ref.path}/status/${action.apiName}');
-    return asString(data) ?? '';
-  }
+  Future<String> powerAction(GuestRef ref, PowerAction action) async =>
+      _upid(await post('${ref.path}/status/${action.apiName}'));
 
   Future<TaskStatus> taskStatus(String node, String upid) async =>
       TaskStatus.fromJson(asMap(await get('${_node(node)}/tasks/${Uri.encodeComponent(upid)}/status')));
@@ -424,6 +428,151 @@ final class ProxmoxClient {
       body: {'vmid': '$vmid', 'storage': storage, 'mode': mode, 'compress': compress},
     );
     return asString(data) ?? '';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Provisioning and management
+  // ---------------------------------------------------------------------------
+
+  /// Next free VMID suggested by the cluster.
+  Future<int> nextVmid() async {
+    final id = asInt(await get('/cluster/nextid'));
+    if (id == null) throw const ProxmoxProtocolException('No VMID in response');
+    return id;
+  }
+
+  /// Whether [vmid] is still free. PVE answers 400 when it is taken.
+  Future<bool> isVmidFree(int vmid) async {
+    try {
+      await get('/cluster/nextid', query: {'vmid': '$vmid'});
+      return true;
+    } on ProxmoxApiException catch (e) {
+      if (e.statusCode == 400) return false;
+      rethrow;
+    }
+  }
+
+  /// Storages of a node that are enabled and accept [content]
+  /// (`images`, `rootdir`, `iso`, `vztmpl`, `backup`).
+  Future<List<NodeStorage>> storagesFor(String node, String content) async {
+    final data = await get('${_node(node)}/storage', query: {'content': content, 'enabled': '1'});
+    return [for (final j in asMapList(data)) NodeStorage.fromJson(j)]
+        .where((s) => s.active && s.content.contains(content))
+        .toList()
+      ..sort((a, b) => a.storage.compareTo(b.storage));
+  }
+
+  Future<List<StorageContent>> storageContent(String node, String storage, String content) async {
+    final data = await get(
+      '${_node(node)}/storage/${Uri.encodeComponent(storage)}/content',
+      query: {'content': content},
+    );
+    return [for (final j in asMapList(data)) StorageContent.fromJson(j)]
+      ..sort((a, b) => a.fileName.toLowerCase().compareTo(b.fileName.toLowerCase()));
+  }
+
+  Future<List<NetworkBridge>> bridges(String node) async {
+    final data = await get('${_node(node)}/network', query: {'type': 'any_bridge'});
+    return [for (final j in asMapList(data)) NetworkBridge.fromJson(j)]..sort((a, b) => a.iface.compareTo(b.iface));
+  }
+
+  Future<List<ApplianceTemplate>> applianceTemplates(String node) async {
+    final data = await get('${_node(node)}/aplinfo');
+    return [for (final j in asMapList(data)) ApplianceTemplate.fromJson(j)]
+        .where((t) => t.type == null || t.type == 'lxc')
+        .toList()
+      ..sort((a, b) {
+        if (a.isSystem != b.isSystem) return a.isSystem ? -1 : 1;
+        return a.headline.toLowerCase().compareTo(b.headline.toLowerCase());
+      });
+  }
+
+  /// Downloads an appliance template into [storage]. Returns the task id.
+  Future<String> downloadAppliance(String node, String storage, String template) async =>
+      _upid(await post('${_node(node)}/aplinfo', body: {'storage': storage, 'template': template}));
+
+  /// Lets the node download an ISO image or template. Returns the task id.
+  Future<String> downloadUrl(DownloadSpec spec) async => _upid(
+    await post('${_node(spec.node)}/storage/${Uri.encodeComponent(spec.storage)}/download-url', body: spec.toParams()),
+  );
+
+  Future<String> createContainer(LxcCreateSpec spec) async =>
+      _upid(await post('${_node(spec.node)}/lxc', body: spec.toParams()));
+
+  Future<String> createVm(VmCreateSpec spec) async =>
+      _upid(await post('${_node(spec.node)}/qemu', body: spec.toParams()));
+
+  Future<String> cloneGuest(GuestRef ref, CloneSpec spec) async =>
+      _upid(await post('${ref.path}/clone', body: spec.toParams(ref.type)));
+
+  /// Deletes a guest including its disks, backup job entries, replication
+  /// jobs and HA configuration. The guest must be stopped.
+  Future<String> deleteGuest(GuestRef ref) async =>
+      _upid(await delete(ref.path, query: {'purge': '1', 'destroy-unreferenced-disks': '1'}));
+
+  Future<EditableConfig> editableConfig(GuestRef ref) async {
+    final config = guestConfigRaw(ref);
+    final pending = get('${ref.path}/pending');
+    return EditableConfig(type: ref.type, raw: await config, pending: parsePendingKeys(asMapList(await pending)));
+  }
+
+  /// Applies configuration changes synchronously. [digest] makes the call
+  /// fail when someone else changed the configuration in the meantime.
+  Future<void> updateConfig(
+    GuestRef ref,
+    Map<String, String> changes, {
+    List<String> delete = const [],
+    String? digest,
+  }) async {
+    await put(
+      '${ref.path}/config',
+      body: {...changes, if (delete.isNotEmpty) 'delete': delete.join(','), 'digest': ?digest},
+    );
+  }
+
+  /// Grows a disk, e.g. `size: '+8G'`. Returns the task id (PVE 8+).
+  Future<String?> resizeDisk(GuestRef ref, String disk, String size, {String? digest}) async {
+    final data = await put('${ref.path}/resize', body: {'disk': disk, 'size': size, 'digest': ?digest});
+    final upid = asString(data);
+    return upid != null && upid.startsWith('UPID:') ? upid : null;
+  }
+
+  Future<List<GuestSnapshot>> snapshots(GuestRef ref) async {
+    final data = await get('${ref.path}/snapshot');
+    return [for (final j in asMapList(data)) GuestSnapshot.fromJson(j)];
+  }
+
+  Future<String> createSnapshot(GuestRef ref, String name, {String? description, bool includeRam = false}) async =>
+      _upid(
+        await post(
+          '${ref.path}/snapshot',
+          body: {
+            'snapname': name,
+            if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+            if (ref.type == GuestType.qemu && includeRam) 'vmstate': '1',
+          },
+        ),
+      );
+
+  Future<String> deleteSnapshot(GuestRef ref, String name) async =>
+      _upid(await delete('${ref.path}/snapshot/${Uri.encodeComponent(name)}'));
+
+  Future<String> rollbackSnapshot(GuestRef ref, String name) async =>
+      _upid(await post('${ref.path}/snapshot/${Uri.encodeComponent(name)}/rollback'));
+
+  Future<String> restoreBackup(RestoreSpec spec) async =>
+      _upid(await post('${_node(spec.node)}/${spec.type.apiName}', body: spec.toParams()));
+
+  /// Effective privileges of the current user or token on [path].
+  Future<PermissionSet> permissions(String path) async =>
+      PermissionSet.fromJson(path, asMap(await get('/access/permissions', query: {'path': path})));
+
+  static String _upid(Object? data) {
+    final upid = asString(data);
+    if (upid == null || !upid.startsWith('UPID:')) {
+      throw const ProxmoxProtocolException('No task id in response');
+    }
+    return upid;
   }
 
   /// Opens a terminal proxy for a node shell (`guest == null`) or a guest.

@@ -192,7 +192,7 @@ class _DiskRow extends StatelessWidget {
       subtitle: [
         context.diskKindLabel(disk.kind),
         f.bytes(disk.size),
-        if (disk.wearout != null) l.wearout(f.percent(disk.wearout! / 100)),
+        if (disk.lifeUsed != null) l.wearout(f.percent(disk.lifeUsed! / 100)),
       ].join(' · '),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

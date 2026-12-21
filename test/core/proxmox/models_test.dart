@@ -255,18 +255,54 @@ void main() {
         'size': 4000787030016,
         'type': 'nvme',
         'health': 'PASSED',
-        'wearout': 2,
+        'wearout': 98,
       });
       expect(nvme.kind, DiskKind.nvme);
+      expect(nvme.lifeRemaining, 98);
+      expect(nvme.lifeUsed, 2);
       expect(nvme.healthLevel, HealthLevel.good);
       expect(
-        PhysicalDisk.fromJson({'devpath': '/dev/sda', 'type': 'ssd', 'health': 'PASSED', 'wearout': 75}).healthLevel,
+        PhysicalDisk.fromJson({'devpath': '/dev/sda', 'type': 'ssd', 'health': 'PASSED', 'wearout': 15}).healthLevel,
         HealthLevel.warning,
       );
       expect(
         PhysicalDisk.fromJson({'devpath': '/dev/sdb', 'type': 'hdd', 'health': 'FAILED'}).healthLevel,
         HealthLevel.critical,
       );
+    });
+
+    test('wearout is remaining life, as Proxmox reports it (regression: new 990 Pro shown critical)', () {
+      // A brand-new NVMe drive: smartctl "Percentage Used: 0%" -> PVE wearout 100.
+      final fresh = PhysicalDisk.fromJson({
+        'devpath': '/dev/nvme0n1',
+        'type': 'nvme',
+        'health': 'PASSED',
+        'wearout': 100,
+      });
+      expect(fresh.lifeUsed, 0);
+      expect(fresh.healthLevel, HealthLevel.good);
+
+      // Decimal values are allowed by PVE (100 - 1.5).
+      expect(PhysicalDisk.fromJson({'devpath': '/dev/nvme1n1', 'wearout': 98.5}).lifeUsed, anyOf(1, 2));
+
+      // Nearly worn out: 5 % remaining -> 95 % used -> critical.
+      expect(
+        PhysicalDisk.fromJson({'devpath': '/dev/sdc', 'type': 'ssd', 'health': 'PASSED', 'wearout': 5}).healthLevel,
+        HealthLevel.critical,
+      );
+
+      // Past rated endurance (Percentage Used 110 %) stays critical.
+      expect(PhysicalDisk.fromJson({'devpath': '/dev/nvme2n1', 'wearout': -10}).lifeUsed, 110);
+    });
+
+    test('unknown wearout never raises a warning', () {
+      for (final raw in <Object?>['N/A', 'n/a', null, '', 'garbage', 140, 255]) {
+        final d = PhysicalDisk.fromJson({'devpath': '/dev/sdd', 'type': 'ssd', 'health': 'PASSED', 'wearout': raw});
+        expect(d.lifeRemaining, isNull, reason: 'raw=$raw');
+        expect(d.healthLevel, HealthLevel.good, reason: 'raw=$raw');
+      }
+      final hdd = PhysicalDisk.fromJson({'devpath': '/dev/sde', 'type': 'hdd', 'health': 'UNKNOWN', 'wearout': 'N/A'});
+      expect(hdd.healthLevel, HealthLevel.unknown);
     });
 
     test('SMART temperature from NVMe text and ATA attributes', () {

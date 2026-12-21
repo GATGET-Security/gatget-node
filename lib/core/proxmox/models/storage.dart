@@ -55,7 +55,7 @@ final class PhysicalDisk {
     this.size = 0,
     this.kind = DiskKind.unknown,
     this.health,
-    this.wearout,
+    this.lifeRemaining,
     this.usedBy,
     this.temperature,
   });
@@ -77,7 +77,7 @@ final class PhysicalDisk {
       size: asInt(j['size']) ?? 0,
       kind: kind,
       health: asString(j['health']),
-      wearout: asInt(j['wearout']),
+      lifeRemaining: parseLifeRemaining(j['wearout']),
       usedBy: asString(j['used']),
     );
   }
@@ -91,8 +91,14 @@ final class PhysicalDisk {
   /// SMART health as reported: `PASSED`, `OK`, `FAILED`, `UNKNOWN`.
   final String? health;
 
-  /// Percentage of rated life *used* (0 = new) – Proxmox semantics.
-  final int? wearout;
+  /// Percentage of rated life *remaining* (100 = new), as Proxmox reports it
+  /// in the `wearout` field. `null` when unknown (HDDs, `N/A`, odd values).
+  /// Negative values mean the drive is past its rated endurance.
+  final int? lifeRemaining;
+
+  /// Percentage of rated life used (0 = new), as the Proxmox web UI shows it
+  /// in the "Wearout" column (`100 - wearout`).
+  int? get lifeUsed => lifeRemaining == null ? null : 100 - lifeRemaining!;
   final String? usedBy;
 
   /// °C from SMART data, if it could be read.
@@ -105,7 +111,7 @@ final class PhysicalDisk {
     size: size,
     kind: kind,
     health: health,
-    wearout: wearout,
+    lifeRemaining: lifeRemaining,
     usedBy: usedBy,
     temperature: t,
   );
@@ -113,13 +119,33 @@ final class PhysicalDisk {
   HealthLevel get healthLevel {
     final h = health?.toUpperCase();
     if (h == 'FAILED') return HealthLevel.critical;
-    final w = wearout;
-    if (w != null && w >= 90) return HealthLevel.critical;
-    if (w != null && w >= 70) return HealthLevel.warning;
+    final used = lifeUsed;
+    if (used != null && used >= wearCriticalPercent) return HealthLevel.critical;
+    if (used != null && used >= wearWarningPercent) return HealthLevel.warning;
     if (temperature != null && temperature! >= 70) return HealthLevel.warning;
     if (h == 'PASSED' || h == 'OK') return HealthLevel.good;
     return HealthLevel.unknown;
   }
+}
+
+/// Life used (percent) from which a drive is shown as a warning or critical.
+const wearWarningPercent = 80;
+const wearCriticalPercent = 90;
+
+/// Normalizes the `wearout` field of `/nodes/{node}/disks/list`.
+///
+/// Proxmox fills it with the *remaining* life: for NVMe `100 - Percentage
+/// Used`, for SATA the normalized value of attributes such as
+/// `Wear_Leveling_Count` or `Media_Wearout_Indicator` (100 = new). The web UI
+/// renders `100 - wearout`. Disks without data report the string `N/A`.
+/// Values above 100 are vendor quirks and treated as unknown, so they never
+/// raise a false alarm. Values below 0 (NVMe drives beyond their rated
+/// endurance) are kept.
+int? parseLifeRemaining(Object? raw) {
+  if (raw is String && raw.trim().toUpperCase() == 'N/A') return null;
+  final v = asDouble(raw);
+  if (v == null || v.isNaN || v > 100) return null;
+  return v.round();
 }
 
 /// Extracts the drive temperature from `/nodes/{node}/disks/smart` output.

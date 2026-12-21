@@ -136,6 +136,85 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   );
 
   @override
+  Future<int> nextVmid() => client.nextVmid();
+
+  @override
+  Future<bool> isVmidFree(int vmid) => client.isVmidFree(vmid);
+
+  @override
+  Future<List<NodeStorage>> storagesFor(String node, String content) => client.storagesFor(node, content);
+
+  @override
+  Future<List<StorageContent>> storageContent(String node, String storage, String content) =>
+      client.storageContent(node, storage, content);
+
+  @override
+  Future<List<NetworkBridge>> bridges(String node) => client.bridges(node);
+
+  @override
+  Future<List<ApplianceTemplate>> applianceTemplates(String node) => client.applianceTemplates(node);
+
+  @override
+  Future<String> downloadAppliance(String node, String storage, String template) =>
+      client.downloadAppliance(node, storage, template);
+
+  @override
+  Future<String> downloadUrl(DownloadSpec spec) => client.downloadUrl(spec);
+
+  @override
+  Future<String> createContainer(LxcCreateSpec spec) => client.createContainer(spec);
+
+  @override
+  Future<String> createVm(VmCreateSpec spec) => client.createVm(spec);
+
+  @override
+  Future<String> cloneGuest(GuestRef ref, CloneSpec spec) => client.cloneGuest(ref, spec);
+
+  @override
+  Future<String> deleteGuest(GuestRef ref) => client.deleteGuest(ref);
+
+  @override
+  Future<EditableConfig> editableConfig(GuestRef ref) => client.editableConfig(ref);
+
+  @override
+  Future<void> updateConfig(
+    GuestRef ref,
+    Map<String, String> changes, {
+    List<String> delete = const [],
+    String? digest,
+  }) => client.updateConfig(ref, changes, delete: delete, digest: digest);
+
+  @override
+  Future<String?> resizeDisk(GuestRef ref, String disk, String size, {String? digest}) =>
+      client.resizeDisk(ref, disk, size, digest: digest);
+
+  @override
+  Future<List<GuestSnapshot>> snapshots(GuestRef ref) => client.snapshots(ref);
+
+  @override
+  Future<String> createSnapshot(GuestRef ref, String name, {String? description, bool includeRam = false}) =>
+      client.createSnapshot(ref, name, description: description, includeRam: includeRam);
+
+  @override
+  Future<String> deleteSnapshot(GuestRef ref, String name) => client.deleteSnapshot(ref, name);
+
+  @override
+  Future<String> rollbackSnapshot(GuestRef ref, String name) => client.rollbackSnapshot(ref, name);
+
+  @override
+  Future<String> restoreBackup(RestoreSpec spec) => client.restoreBackup(spec);
+
+  @override
+  Future<PermissionSet> permissions(String path) async {
+    try {
+      return await client.permissions(path);
+    } on ProxmoxApiException {
+      // Very old servers: let the server decide on each call instead.
+      return PermissionSet.all;
+    }
+  }
+
+  @override
   Uri? webUiUri({GuestRef? guest}) {
     final base = client.endpoint.webUri;
     if (guest == null) return base;
