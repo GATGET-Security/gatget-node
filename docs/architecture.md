@@ -58,30 +58,69 @@ profile.
 ## Data flow and refresh
 
 - Screens watch `FutureProvider.autoDispose` providers, e.g. `overviewProvider` and `guestDetailsProvider(vmid)`.
-- `autoRefresh(ref)` re-invalidates providers every *n* seconds (a user setting), only while they are being watched.
+- `autoRefresh(ref, factor:)` re-invalidates providers every *n* × factor seconds (*n* is a user setting), only while they are being watched. While the app is in the background (`appForegroundProvider`, kept by `NetworkWatcher`), a due refresh waits and runs once on return.
+
+  | Data | Factor | Provider |
+  |---|---|---|
+  | Overview, guest status, live RRD | 1 | `overviewProvider`, `guestDetailsProvider` |
+  | Task lists | 3 | `recentTasksProvider`, `nodeTasksProvider` |
+  | Node RRD | 6 | `nodeRrdProvider` |
+  | Backup overview, storage, SMART | 12 | `backupOverviewProvider`, `storageOverviewProvider` (temperatures cached 10 min in the live repository) |
+  | Network interfaces | 60 | `nodeNetworkProvider` |
+  | Package updates | 120 | `aptUpdatesProvider` |
+
+- Cluster-wide data is fetched once: `backupOverviewProvider` serves the backup screen, the storage card, the instance list and the dashboard alerts. After an action, `invalidateBackups` and the task runner refresh only the affected providers.
 - `AsyncView` keeps showing the last data during reloads and errors, and adds a `StaleBanner` instead of blanking the screen.
 - `ProviderScope(retry: null)`: errors are shown with an explicit *Try again*. The app never hammers an unreachable server with automatic retries.
 - **Every write is a tracked Proxmox task** (`features/tasks/task_runner.dart`, `runTask`):
   - The repository call returns a UPID (or `null` for synchronous config changes).
   - `runTask` polls the task until Proxmox reports its exit status, shows progress with the live task log, and only then reports success. A failed task shows the Proxmox error with the log.
   - It keeps a "pending" marker on the guest, gives haptic feedback, and invalidates the affected providers.
-  - Before an action, screens check the effective privileges (`permissionsProvider`, `GET /access/permissions`) and explain a missing privilege instead of offering a button that would fail.
-  - Destructive actions (delete, rollback, replace on restore) use `showConfirmSheet`; deleting a guest requires typing its VMID.
+  - Before an action, screens check the effective privileges (`permissionsProvider`, `GET /access/permissions`). `Access` is `granted`, `denied` or `unknown`: an unknown privilege (permissions not loaded) never shows as granted; the user is told the server will decide.
+  - Destructive actions (delete, rollback, restore, prune, node power) use `showConfirmSheet` with the **target** (server, node, guest) shown and, for the worst ones, a typed confirmation (VMID, node name, archive count).
+  - **Frozen parameters:** what the user confirmed is copied before any `await`. `runTask(serverId:, actionKey:)` refuses to run when the active server changed since the confirmation, and drops a second start of the same action while the first is in flight.
+  - Writes re-check the current server state first: delete refuses a protected archive, prune re-simulates and aborts if the set to delete changed, notes reload the config digest.
+- **Task outcomes** (`TaskOutcome`): `ok`, `warnings` (`WARNINGS: n`), `failed` and `unknown` (no exit status yet or an unreadable one). Only `ok` and `warnings` count as succeeded.
 - **Wizards** (`features/provisioning/`) load nodes, storages (filtered by content type), bridges, templates and ISOs from the server, propose the next free VMID and safe defaults (unprivileged containers, VirtIO, `qemu-guest-agent`), and validate every field with the pure functions in `core/proxmox/models/specs.dart`.
 - **Config edits** send only the changed keys together with the config `digest`, so a concurrent change on the server is rejected instead of overwritten.
+
+## Backup management
+
+`features/backups/`, route `/storage/backups`. `backupOverview()` collects in
+one pass: backup jobs (`/cluster/backup`, flagged unreadable on 403),
+`/cluster/backup-info/not-backed-up`, recent `vzdump` tasks, every node's
+time zone (`/nodes/{node}/time`) and the backup content of every backup
+storage (shared storages once, unreadable ones flagged).
+
+- **Schedules** (`core/proxmox/models/schedule.dart`): a subset of systemd calendar events (weekdays, lists, ranges, `/` repetition, `daily`/`hourly`/`minutely`). Next and previous runs are computed in the job node's time zone offset. Anything outside the subset is shown verbatim, and its last run stays unknown.
+- **Last run of a job:** a `vzdump` task within ±10 min of a scheduled time on a node the job runs on. If another enabled job could have produced the same task, the result is *unknown* rather than guessed.
+- **Guest status** (`guestBackupStatuses`, also the source of the dashboard's overdue alert): failed (newest task failed after the newest archive) → not covered → no archive (only if every storage was readable) → overdue (older than `max(1.5 × usual gap, gap + 6 h)`, usual gap = median of up to six gaps) → unknown (coverage unclear, e.g. pool jobs) → ok.
+- **Archives** distinguish *present*, *verified* (PBS `verification.state = ok`), *verification failed*, *not verified* and *not supported* (local storages). Protected archives cannot be deleted from the app.
+- **Space:** a target ≥ 85 % (warning) or ≥ 95 % (critical) is flagged; for non-PBS targets also when the newest archives of the job's guests would not fit again.
+- **Writes:** job create/update/enable (Sys.Modify), run now (`POST /nodes/{node}/vzdump` with the job's parameters, on the job's node or every online node), delete/protect an archive, prune. Prune always shows Proxmox's own simulation first (`GET …/prunebackups`) and deletes only after a typed confirmation and a fresh simulation that still matches. Nothing is deleted or restored automatically.
+
+## Node page
+
+`features/nodes/node_page.dart`, reached from the dashboard's system section.
+It shows only what the API reports: status (CPU, RAM, swap, load, uptime,
+kernel, PVE version, CPU model), node RRD, interfaces with bridges, VLANs and
+addresses (read-only; the interface the app is connected through is marked),
+disks with SMART and ZFS, pending package updates (`apt/update`, read-only),
+recent tasks, and reboot/shutdown. Power actions need Sys.PowerMgmt, show the
+node and the running guests, and require typing the node name.
 
 ## Dashboard alerts
 
 `computeAlerts` (`app/alerts.dart`) is a pure function over the overview,
-recent tasks and storage data. Rules:
+recent tasks, storage data and the backup overview. Rules:
 
 | Alert | Rule |
 |---|---|
 | Connection | the last refresh failed; shows the time of the last good data |
 | Node offline | a cluster node reports `offline` |
 | Storage full | ≥ 85 % warning, ≥ 95 % critical; shared storages counted once |
-| Backup failed | a `vzdump` task failed in the last 7 days and no later backup of the same guest succeeded |
-| Backup overdue | the guest is covered by an enabled backup job and its last backup is older than `max(1.5 × usual gap, usual gap + 6 h)`; the usual gap is the median of up to 6 recent gaps; guests without history are not flagged |
+| Backup failed | a `vzdump` task failed in the last 7 days and no later successful backup of the same guest on the same node exists; multi-guest failures stay listed until they leave the window |
+| Backup overdue | `guestBackupStatuses` reports *overdue* (see Backup management); guests without history are not flagged |
 | Disk | SMART failed or ≥ 90 % rated life used (critical); ≥ 80 % used or ≥ 70 °C (warning) |
 | ZFS | `DEGRADED` (warning); `FAULTED`, `UNAVAIL`, `REMOVED`, `OFFLINE` (critical) |
 
@@ -94,11 +133,13 @@ not show one; network throughput comes from the node RRD (`netin`/`netout`).
 ## Security
 
 - **TLS (`core/proxmox/tls.dart`):**
-  - `PinnedHttpClientFactory` creates `dart:io` HttpClients.
-  - Their `badCertificateCallback` accepts a certificate *only* if its SHA-256 matches the profile's pin and the host matches.
-  - System-trusted certificates pass through the normal validation.
+  - `PinnedHttpClientFactory` creates `dart:io` HttpClients for REST and the terminal WebSocket.
+  - A profile **with a pin** uses a `SecurityContext` without trusted roots, so every handshake reaches `badCertificateCallback`, which accepts the certificate *only* if its SHA-256 matches the pin and the host matches. A session-resumed or CA-valid certificate can no longer skip the pin check.
+  - A profile **without a pin** uses the system trust store and normal validation.
   - `SocketCertificateProbe` fetches the certificate for review without sending any data.
-- **Secrets:** `SecretStore` (Keystore/Keychain). `ServerProfile` contains no secrets.
+- **Secrets:** `SecretStore` (Keystore/Keychain). `ServerProfile` contains no secrets. `BoundSecrets` stores each secret as `gnb1:<binding>:<secret>`, where the binding is derived from host, port, user/token and auth method (SSH: host, port, user, auth method). A secret whose binding no longer matches the profile is never sent and is purged on connect. Editing a profile carries the secret over only when the identity is unchanged.
+- **Demo isolation:** demo mode uses its own SSH host list and never reads real profiles, pins or secrets.
+- **Recents:** Android 13+ shows no app screenshot in the task switcher (`setRecentsScreenshotEnabled(false)`); older versions use `FLAG_SECURE` while the app lock is on. With the app lock on, the UI is also covered while inactive.
 - **Tickets:** renewed after 60 minutes, before the 2-hour expiry. The CSRF token is sent on writes only.
 - **App lock:** `AppLockGate` sits above the navigator and listens to lifecycle events. It re-locks after the configured grace period.
 
@@ -107,10 +148,11 @@ Details and threat model: [ADR 0005](adr/0005-tls-pinning-and-secrets.md).
 ## Terminal
 
 - `TerminalSessionsController` keeps xterm `Terminal` buffers and sessions alive across tab switches. It closes them all when the server changes. Several tabs can point at the same target.
+- **Output buffering:** session output goes through `TerminalOutput`, a single-subscription stream that buffers everything received before the terminal view listens. Broadcast streams dropped early output (the login prompt) before.
 - **Live sessions (termproxy):**
   1. `POST …/termproxy` returns a port and ticket.
   2. The app opens a WebSocket `…/vncwebsocket` (subprotocol `binary`).
-  3. It sends `user:ticket\n` and waits for `OK`.
+  3. It sends `user:ticket\n`. The session counts as connected only when the first frame starts with `OK`; anything else closes it as an authentication failure.
   4. Frames: `0:len:data` for input, `1:cols:rows:` for resize, `2` as keep-alive every 30 s.
 - **SSH sessions** (`data/ssh/`, ADR 0008): dartssh2, host keys trusted on first use and pinned, a changed key blocks the connection.
 - **Reconnect:** a session that ends with a lost connection (not a normal `exit`) is reopened with back-off (1, 3, 8, 15, 30, 60 s) and immediately when the network returns. It is a new shell, and the terminal says so.
@@ -133,7 +175,8 @@ the pool.
   - `DiagnosticsLog` keeps the newest 300 events in the key-value store.
   - `diagnosticsRecorderProvider` records state changes of the session, the network and the terminal tabs. Tabs get anonymous labels such as "lxc console #2".
   - `installErrorHooks` adds uncaught Flutter and platform errors, with up to five app stack frames.
-  - Every message goes through `sanitize()`, which removes secrets, URLs, addresses, user IDs, UUIDs, random strings and host names, then every server, node, guest and SSH host name the app knows.
+  - Errors are recorded with `describeError()`: the error type plus explicitly allowed technical fields (HTTP status, OS error number, timeout, pinned/self-signed, SSH failure kind). Free-form messages, which can carry server replies, names or shell output, are never stored.
+  - Every remaining message also goes through `sanitize()`, which removes secrets, URLs, addresses, user IDs, UUIDs, random strings and host names, then every server, node, guest and SSH host name the app knows.
   - Terminal content never reaches the log.
 - **Update check** (`data/updates/`, `app/updates.dart`, ADR 0011):
   - `UpdateService` makes anonymous GitHub requests with a host allow-list checked on every redirect, a size limit and streaming SHA-256.

@@ -18,10 +18,11 @@ GitHub for the latest release without any account or token.
   <img src="docs/images/light_06_storage.png" width="200" alt="Storage (light)">
 </p>
 
-> **Status: test version 0.2.1.** Monitoring, the terminal and the LXC console
+> **Status: test version 0.3.0.** Monitoring, the terminal and the LXC console
 > have been used on a real Proxmox server. The management features added in
-> 0.2 are complete in demo mode and still being validated against real
-> servers. See [docs/context/STATUS.md](docs/context/STATUS.md).
+> 0.2 and the backup management and node page added in 0.3 are complete in
+> demo mode and still being validated against real servers. See
+> [docs/context/STATUS.md](docs/context/STATUS.md).
 
 ## Features
 
@@ -29,14 +30,15 @@ GitHub for the latest release without any account or token.
   - alerts for full storage, failed or overdue backups, disk/SMART and ZFS problems, offline nodes and connection errors
   - CPU, RAM, storage and network load with history sparklines
   - running and stopped instances (tap to filter), sortable favorites
-  - recent tasks with full task log
+  - a compact system summary per node; tap a node for its page
+  - task center with filters (node, instance, period, type, result) and full task logs
 - **Instances:**
   - search, filter (LXC/VM, running/stopped) and sorting
   - details with resources, IP addresses, hardware, network, backups and task history
   - create containers and VMs with step-by-step wizards; download templates and ISO images
-  - edit CPU, RAM, disks and network; snapshots; clone; delete; backup and restore
+  - edit CPU, RAM, disks and network; notes; snapshots; clone; delete; backup and restore
 - **Power actions:** start, shutdown, reboot, force stop, pause/resume.
-- **Safe actions:** privileges are checked first, destructive actions ask for confirmation, and every action is followed as a Proxmox task. Success is shown only after Proxmox confirms it.
+- **Safe actions:** privileges are checked first (unknown stays unknown), destructive actions name their target and ask for confirmation, a double tap or a server switch cannot run them twice or elsewhere, and every action is followed as a Proxmox task. Success is shown only after Proxmox confirms it.
 - **Terminal:**
   - node shells and LXC consoles (termproxy), and direct **SSH** with password or key
   - SSH host keys are confirmed on first use and pinned; a changed key blocks the connection
@@ -44,13 +46,15 @@ GitHub for the latest release without any account or token.
   - saved commands that are only typed in, never run automatically
   - several sessions; automatic reconnect after network changes
   - VMs open their noVNC console in the browser
-- **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages, backup jobs, latest backup per guest, backups on demand.
+- **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, available updates (read-only), recent tasks, and confirmed reboot/shutdown.
+- **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages.
+- **Backup management:** jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
 - **Robust on the go:** network changes (Wi-Fi, mobile data, VPN) are detected; last known data stays visible and is marked as outdated.
 - **Multiple servers and clusters**, with a quick server switcher.
 - **Security:**
   - API token (recommended) or password login with TOTP / recovery-key 2FA
-  - TOFU certificate pinning for self-signed certificates
-  - secrets in Android Keystore / iOS Keychain
+  - TOFU certificate pinning for self-signed certificates, enforced on every connection
+  - secrets in Android Keystore / iOS Keychain, bound to the server identity they were entered for
   - optional biometric app lock
   - no backups of app data
 - **Diagnostics:** a local, sanitized error log (no credentials, addresses, names or terminal content) that you can share or copy for bug reports. Nothing is sent automatically.

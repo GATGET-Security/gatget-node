@@ -6,10 +6,48 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-21
+
+Security fixes from an independent review of 0.2.1, backup management, a
+node page and a task center. Test version; validated with tests and demo
+mode, not yet on a real server (see docs/context/STATUS.md).
+
+### Security
+
+- **Saved credentials stay with their server.** Proxmox and SSH passwords and token secrets are bound to the host, port, user and sign-in method they were entered for. After changing any of these, the app asks for the secret again instead of sending the old one to a new target.
+- **Certificate pins are enforced on every connection.** A pinned server is accepted only with exactly the pinned certificate, also for terminal connections. Before, a different certificate signed by a trusted CA could pass.
+- **Diagnostics log:** errors are stored as type and technical codes only, never as free text that could contain server replies or names.
+- **Demo mode** no longer shows or opens real SSH hosts.
+- **Permissions:** when the app could not read your permissions, it now says "unknown" instead of treating everything as allowed.
+- **Destructive actions** (delete, restore, rollback, prune, reboot, shutdown) name the server and node, cannot run twice from a double tap, are refused if you switched servers in between, and use exactly the values you confirmed. Deleting re-checks the current state first.
+- **Recent apps:** on Android 13 and later the app switcher shows no screenshot of the app. On older versions this applies while the app lock is on; with the app lock on, the content is also covered as soon as the app leaves the foreground.
+
+### Added
+
+- **Backup management** (Storage → Backup management):
+  - Jobs with schedule, server time zone, last and next run, target, selection, exclusions and retention. Create, edit, enable/disable and run now.
+  - Per-instance status: failed, overdue, not covered, no archive, unknown or OK. Unknown is shown when Proxmox did not let the app see everything (missing permissions, pool jobs).
+  - Archives filterable by instance, storage and period, marked as verified (PBS), verification failed, not verified, or not supported (local storage).
+  - Protect, unprotect and delete single archives; protected archives cannot be deleted.
+  - Cleanup by retention rules shows Proxmox's preview first and deletes only after typing the number of archives. Nothing is deleted or restored automatically.
+  - Warnings for nearly full (85 %) and full (95 %) backup targets, and for local targets where the next backup may not fit.
+- **Node page** (Dashboard → node): CPU, RAM, swap, load average, IO wait, uptime, PVE and kernel version, history charts, network throughput, interfaces with bridges, VLANs and addresses (read-only), disks with SMART and ZFS, available package updates (read-only) and recent tasks. Reboot and shutdown check the permission, list the running instances and require typing the node name.
+- **System summary** on the dashboard: one row per node with a health dot and the number of updates, also for single-node setups.
+- **Task center:** filters for node, instance, period, type and result; tasks open with their log.
+- **Guest notes** can be edited. A concurrent change on the server is refused instead of overwritten.
+
 ### Changed
 
-- **Terminal session bar:** the "New" chip is gone; the + in the app bar opens new sessions, and the whole bar is used for the open sessions.
-- **Signing:** every APK, from CI and from releases, is signed with one permanent release key as soon as it is set up (docs/release.md). Afterwards every build installs as an update. Test builds signed with the old key have to be uninstalled once.
+- **Task results** distinguish success, success with warnings, failure and unknown.
+- **Backup alerts:** a failed backup is only cleared by a later successful backup of the same instance; "overdue" uses the same rule as the backup screen.
+- **Backup list** shows the real verification state instead of a fixed "OK".
+- **Terminal:**
+  - Early output such as the login prompt is no longer lost when the server answers quickly.
+  - A console counts as connected only after the server confirms the login; a refused console is not retried automatically.
+  - Input typed while disconnected is discarded, never replayed into the new session.
+  - The "New" chip is gone from the session bar; the + in the app bar opens new sessions.
+- **Fewer requests:** backup data is loaded once for the whole cluster, SMART temperatures are cached for 10 minutes, slow-changing data (network config, updates) refreshes less often, and nothing refreshes while the app is in the background.
+- **Signing:** development and CI builds keep the existing test key, so installed test versions keep updating. Public releases will be signed only by a separate, manually started and protected workflow (ADR 0013); the permanent release key is not set up yet.
 
 
 ## [0.2.1] – 2026-12-21

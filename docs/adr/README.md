@@ -9,7 +9,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0002](0002-license.md) | Apache-2.0 for code, trademarks reserved | Accepted (pending owner confirmation) |
 | [0003](0003-state-and-navigation.md) | Riverpod 3 without codegen, go_router with five tabs | Accepted |
 | [0004](0004-dependencies.md) | Dependency policy and current dependencies | Accepted |
-| [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted |
+| [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted, refined by 0014 |
 | [0006](0006-demo-mode.md) | Demo mode as a first-class repository implementation | Accepted |
 | [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted |
 | [0008](0008-direct-ssh.md) | Direct SSH in the terminal, trust on first use for host keys | Accepted |
@@ -18,5 +18,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0011](0011-update-check-and-key-continuity.md) | Optional update check and test-key continuity | Accepted, signing parts superseded by 0012 |
 | [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
 | [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
+| [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted |
 
 Template: Context → Decision → Consequences.

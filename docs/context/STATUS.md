@@ -3,36 +3,35 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-21 · **Version:** 0.2.1 (test version) + session bar fix, release signing prepared
+**Last updated:** 2026-12-21 · **Version:** 0.3.0 (test version)
 
 ## State
 
-0.2.1 polishes 0.2.0 after a field test on a Samsung phone with a real
-Proxmox server, without redesigning it:
+0.3.0 fixes the confirmed findings of an independent review of 0.2.1
+(`41f8bb2`) and adds backup management, a node page, a task center and guest
+notes. See CHANGELOG.md and ADR 0014.
 
-- small-screen layout and keyboard fixes
-- a terminal session bar that keeps the active session visible
-- a hint for silent LXC consoles
-- collapsible, sorted alerts and larger history charts
-- a local, sanitized diagnostics log
-- an optional update check with APK verification
-- CI safeguards for the test signing key
+Every finding was first verified against the code, then fixed and covered by
+a regression test:
 
-See CHANGELOG.md.
-
-**Field test of 0.2.0** (Samsung phone, production PVE, read-only use). The
-app was well received. One finding was analysed:
-
-- The "Fileserver" LXC console showed only a cursor while others worked.
-- **Cause (server side):** termproxy attaches to the container's existing console (`lxc-console` via `dtach`) and does not replay output printed before the attach. A getty login prompt does not redraw on a resize, while a bash prompt does. The connection itself was fine.
-- 0.2.1 shows a hint after 4 s and offers *Send Enter*. Empty output alone is not treated as an error.
+- credentials bound to the server or SSH identity
+- TLS pins enforced for CA-valid certificates (REST and WebSocket)
+- structured diagnostics errors only
+- demo mode isolated from real SSH hosts
+- three-valued permissions
+- task outcomes including warnings and unknown
+- backup failure correlation per guest
+- double execution and server-switch guards, frozen parameters
+- recents preview
+- early terminal output lost by broadcast streams
+- termproxy sessions confirmed only by `OK`
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | clean |
-| `flutter test` | all tests pass, including the responsive audit (8 size/scale/language configs) and diagnostics/update flows with fake GitHub and fake Android |
-| CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK artifact signed with the pinned test key |
-| Release APK | built in CI only; the local environment has no Android SDK. `MainActivity.kt` is compiled only in CI |
+| `flutter test` | all tests pass, incl. local TLS servers with throwaway certificates, backup schedule/attribution/prune edge cases, destructive-action races, terminal buffering, background polling, demo flows for backups, node page, task center and notes |
+| CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
+| Release APK | built in CI only; the local environment has no Android SDK |
 
 ## Validation debt (must be paid before a public release)
 
@@ -40,70 +39,56 @@ Implemented, but **not yet verified on real hardware or real servers**
 (BUILD-HEAVY / DEFERRED VALIDATION). Writes only against a **disposable test
 PVE** (VM or spare box), never against the production homelab, never in CI.
 
-1. **Management on a real PVE 8.x / 9.x (test server only):**
-   - wizards
-   - clone, delete, restore
-   - config edits, disk resize, network edits
-   - snapshots
-   - downloads by URL
-   - task failures and 403 handling with scoped tokens
-
-   Details are in the 0.2.0 section of CHANGELOG.md.
-2. **Alerts:** overdue-backup heuristic with real job schedules; SMART/wear on SATA, NVMe and HDD; ZFS degraded.
-3. **Terminal:**
-   - silent-console hint on the real "Fileserver" container: the hint appears, and *Send Enter* shows the login prompt (read-only check, no writes)
-   - `cmode=shell` containers
-   - termproxy close codes on `exit` vs. network loss; whether pveproxy answers WebSocket pings (a ping interval was deliberately not added)
-   - reconnect and give-up recovery when switching Wi-Fi ↔ mobile data ↔ VPN and after long background pauses
+1. **0.3 security fixes on a device:**
+   - pinned self-signed server: connect, then swap in a different (also a CA-signed) certificate; must be refused for REST and console
+   - edit a profile's host/user/port: the app must ask for the secret again
+   - recents preview on the Samsung phone (Android 13+) and on Android ≤ 12 with app lock
+2. **Backups on a test PVE (8.x and 9.x):**
+   - job create/edit/enable/disable/run now; the job must look identical in the web UI
+   - `prune-backups` and `performance` round-trip (objects vs. strings)
+   - schedules with a non-UTC node time zone; last-run attribution with two overlapping jobs
+   - archive delete/protect, prune preview vs. web UI "Prune", protected archives
+   - PBS: verification states, encrypted archives, a datastore without `Datastore.Audit`
+   - tokens with only `Sys.Audit` (jobs readable, not editable) and without (jobs unknown)
+3. **Node page:** `apt/update` without a refreshed cache; `network` with bonds and pending changes; reboot/shutdown on a test node only (connection loss handling).
+4. **Notes:** Markdown notes written in the web UI survive an edit from the app.
+5. **Earlier management features** (0.2.0 CHANGELOG): wizards, clone, delete, restore, config edits, disk resize, snapshots, downloads, 403 handling with scoped tokens.
+6. **Alerts:** SMART/wear on SATA, NVMe and HDD; ZFS degraded.
+7. **Terminal:**
+   - silent-console hint on the real "Fileserver" container (read-only)
+   - `cmode=shell` containers; a refused termproxy ticket shows an error and is not retried
+   - termproxy close codes on `exit` vs. network loss; reconnect after Wi-Fi ↔ mobile ↔ VPN and long background pauses
    - SSH key formats, keyboard-interactive, host key change
-   - session bar with many sessions and copy/paste on Samsung keyboards
-4. **Small screens:** numeric keyboards on the Samsung keyboard (no decimal or minus keys expected), the chip fallback on a real 360 dp phone with large system font.
-5. **Diagnostics:** the share sheet (`ACTION_SEND`) on Samsung; review a real exported report for leftovers (no names, IPs or hosts).
-6. **Release signing:** the first CI run with the real secrets (`build_signed_apk.sh` was tested locally with a throwaway key and stubbed Flutter/apksigner only); installing a later CI build over the first release-signed one on the Samsung phone.
-7. **Update check (Android):**
-   - signature readout on API 28+ and on 24–27 (`GET_SIGNATURES` fallback)
-   - the "install unknown apps" permission flow
-   - `FileProvider` handover and installing over the running app
-   - first real release with `.apk.sha256`
-8. **Network detection:** `NetworkInterface.list` on Android 10/14+.
-9. **0.1 items still open:**
-   - password login with TOTP/recovery keys
-   - ticket renewal after 60 min
-   - 2+ node cluster (history requires samples from every node)
-   - ACME certificate
-   - IPv6 literal host
-   - biometric fallback
-   - Android ≤ 8
-10. **iOS** has not been built yet (no macOS runner).
+8. **Background:** no requests while the app is in the background (check the pveproxy access log of a test server).
+9. **Small screens:** Samsung keyboard number fields; 360 dp with large system font on the new screens.
+10. **Diagnostics:** the share sheet on Samsung; review a real exported report for leftovers.
+11. **Update check (Android):** signature readout on API 28+ and 24–27, install permission flow, `FileProvider` handover.
+12. **Release path** (ADR 0013): the first manual run of `release.yml` in the protected environment, once the owner sets up the key.
+13. **0.1 items still open:** password login with TOTP/recovery keys, ticket renewal after 60 min, 2+ node cluster, ACME certificate, IPv6 literal host, biometric fallback, Android ≤ 8.
+14. **iOS** has not been built yet (no macOS runner).
 
 ## Honest limitations
 
 - **CPU temperature:** the Proxmox API has no endpoint for it, so the app shows none.
+- **Backup last run** is "not assignable" for schedules outside the supported calendar subset (date parts), for unknown node time zones and when two enabled jobs could have produced the same task. `/cluster/tasks` holds only recent history.
+- **Multi-guest backup failures** cannot be attributed to a single guest from the task list; they stay listed for 7 days unless the same guest later succeeds.
+- **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
-- **Silent consoles:** the app cannot tell a waiting getty from a hung container; it explains both and lets the user decide.
-- **Update check:** finds nothing while the repository is private (anonymous API returns 404) and ignores pre-releases (`releases/latest`).
 - **SSH:** no port forwarding, agent forwarding or SFTP.
 - **VM consoles** still open noVNC in the browser.
+- **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall.
+- **Update check:** finds nothing while the repository is private.
 
 ## Next steps
 
-- **Owner, now: set up the permanent release key** (docs/release.md, "Setting up the release key", steps 1–7):
-  1. create the key on your own computer
-  2. back it up
-  3. `tool/release/set_github_secrets.sh`
-  4. send the public fingerprint to the maintainer
-
-  The maintainer then commits `android/release-cert.sha256`. CI signs every APK with the release key from then on.
-- **Maintainer, after the pin:**
-  - verify the first release-signed CI build (job summary certificate = pin)
-  - once it is installed on the phone, remove the test-key mode from `ci.yml` and delete `android/test-cert.sha256`
-- Pay validation debt 1–7 on a disposable test PVE and the Samsung phone.
-- Planned: guest notes editing, task filters, node detail page, backup job editing, widgets / quick tiles.
-- F-Droid metadata.
+- Pay validation debt 1–4 on a disposable test PVE and the Samsung phone.
+- **Release key** (postponed by the owner): when wanted, follow docs/release.md; release signing runs only in `release.yml` with the protected `release` environment.
+- Optional: SFTP file browser on top of existing SSH sessions (dartssh2 supports SFTP; not started).
+- Widgets / quick tiles, F-Droid metadata.
 
 ## Open decisions for the project owner
 
-- **Release signing** (ADR 0012): decided. There is one permanent release key for every APK and one reinstall on the test phone. The key is created by the owner, never by CI, and never committed.
+- **Release key setup and timing** (ADR 0013). Until then CI keeps the test key so installed versions update.
 - **Repository visibility:** the in-app update check only sees public releases.
 - **License:** Apache-2.0 (ADR 0002). Confirm, or switch before external contributions.
 - **Application ID:** `dev.gatget.node`. It cannot be changed after the first store release.
