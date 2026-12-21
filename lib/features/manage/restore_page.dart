@@ -12,6 +12,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../provisioning/common_fields.dart';
 import '../provisioning/form_widgets.dart';
 import '../tasks/task_runner.dart';
@@ -161,18 +162,13 @@ class _RestorePageState extends ConsumerState<RestorePage> {
             FormSection(
               title: l.restoreTarget,
               children: [
-                SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: false, label: Text(l.restoreAsNew), icon: const Icon(LucideIcons.copyPlus)),
-                    ButtonSegment(
-                      value: true,
-                      label: Text(l.restoreReplace),
-                      icon: const Icon(LucideIcons.replace),
-                      enabled: !g.template,
-                    ),
+                ChoiceSegments<bool>(
+                  choices: [
+                    Choice(false, l.restoreAsNew, icon: LucideIcons.copyPlus),
+                    Choice(true, l.restoreReplace, icon: LucideIcons.replace, enabled: !g.template),
                   ],
-                  selected: {_overwrite},
-                  onSelectionChanged: (s) => setState(() => _overwrite = s.first),
+                  selected: _overwrite,
+                  onChanged: (v) => setState(() => _overwrite = v),
                 ),
                 const SizedBox(height: 12),
                 if (_overwrite) ...[

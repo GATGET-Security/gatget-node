@@ -7,7 +7,9 @@ A modern, intuitive and open-source mobile client for **Proxmox VE**. It runs
 on Android, with iOS planned.
 
 **No cloud, no account, no telemetry, no ads.** The app talks directly to your
-Proxmox server over HTTPS. Credentials stay encrypted on your device.
+Proxmox server over HTTPS. Credentials stay encrypted on your device. The only
+other connection is the optional update check, which is off by default and asks
+GitHub for the latest release without any account or token.
 
 <p>
   <img src="docs/images/dark_02_dashboard.png" width="200" alt="Dashboard (dark)">
@@ -16,7 +18,7 @@ Proxmox server over HTTPS. Credentials stay encrypted on your device.
   <img src="docs/images/light_06_storage.png" width="200" alt="Storage (light)">
 </p>
 
-> **Status: test version 0.2.** Monitoring, the terminal and the LXC console
+> **Status: test version 0.2.1.** Monitoring, the terminal and the LXC console
 > have been used on a real Proxmox server. The management features added in
 > 0.2 are complete in demo mode and still being validated against real
 > servers. See [docs/context/STATUS.md](docs/context/STATUS.md).
@@ -51,6 +53,7 @@ Proxmox server over HTTPS. Credentials stay encrypted on your device.
   - secrets in Android Keystore / iOS Keychain
   - optional biometric app lock
   - no backups of app data
+- **Diagnostics:** a local, sanitized error log (no credentials, addresses, names or terminal content) that you can share or copy for bug reports. Nothing is sent automatically.
 - **Demo mode** with a realistic simulated homelab. Try everything without a server.
 - **German and English**, light and dark theme.
 
@@ -63,9 +66,12 @@ Proxmox server over HTTPS. Credentials stay encrypted on your device.
   [CI run](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml)
   and download the `gatget-node-*` artifact.
 
-Android 7.0 or newer is required. Test builds and releases are signed with
-different keys; switching from one to the other requires uninstalling once
-(see [docs/release.md](docs/release.md)).
+Android 7.0 or newer is required. All test builds are signed with the same
+pinned test key and install over each other. A release signed with another
+key needs an explicit decision first (key rotation or uninstalling once, see
+[docs/release.md](docs/release.md)). The optional in-app update check
+(Settings → Updates) only offers an APK whose checksum, app ID, versionCode
+and signing certificate pass verification.
 
 ## Connect your server
 

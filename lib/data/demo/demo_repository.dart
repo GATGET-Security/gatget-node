@@ -741,6 +741,9 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
         isNode: false,
         guests: _snapshot,
         clock: _clock,
+        // The demo file server shows only a cursor until Enter, like a real
+        // container whose getty printed its prompt at boot.
+        silentUntilEnter: guest.vmid == 100,
       ),
       SshTarget() => throw UnsupportedError('SSH sessions are opened by the SSH connector'),
     };

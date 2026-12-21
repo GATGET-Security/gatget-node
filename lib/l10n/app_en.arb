@@ -138,6 +138,7 @@
       }
     }
   },
+  "alertsCollapse": "Hide alerts",
   "alertsCount": "{count, plural, =1{1 notice} other{{count} notices}}",
   "@alertsCount": {
     "placeholders": {
@@ -148,6 +149,31 @@
   },
   "alertsCritical": "{count, plural, =1{1 alert} other{{count} alerts}}",
   "@alertsCritical": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsExpand": "Show alerts",
+  "alertsSummaryCritical": "{count} critical",
+  "@alertsSummaryCritical": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsSummaryInfo": "{count, plural, =1{1 notice} other{{count} notices}}",
+  "@alertsSummaryInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsSummaryWarning": "{count, plural, =1{1 warning} other{{count} warnings}}",
+  "@alertsSummaryWarning": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -458,6 +484,35 @@
   "demoBadge": "Demo",
   "demoServerSubtitle": "Demo · simulated homelab",
   "descriptionOptional": "Description (optional)",
+  "diagnosticsClear": "Clear log",
+  "diagnosticsClearConfirm": "Delete all diagnostic entries on this device?",
+  "diagnosticsCleared": "Log cleared",
+  "diagnosticsCopied": "Report copied to the clipboard",
+  "diagnosticsCopy": "Copy report",
+  "diagnosticsEmpty": "No entries yet.",
+  "diagnosticsErrors": "{count, plural, =0{no errors} =1{1 error} other{{count} errors}}",
+  "@diagnosticsErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsEvents": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@diagnosticsEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsIntro": "The app keeps a small log of connection, network and terminal events and of errors, on this device only. Nothing is sent automatically: you decide whether to share the report.",
+  "diagnosticsPreview": "Newest entries",
+  "diagnosticsPrivacy": "Sanitized before saving: no passwords, tokens, addresses, server, node or guest names, and no terminal input or output.",
+  "diagnosticsReportSubject": "GATGET Node diagnostics",
+  "diagnosticsShare": "Share report",
+  "diagnosticsSubtitle": "Local error log for bug reports",
+  "diagnosticsTitle": "Diagnostics",
   "disabled": "Disabled",
   "disk": "Disk",
   "diskResized": "{disk} enlarged",
@@ -494,12 +549,28 @@
       }
     }
   },
+  "durationDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "durationDaysHours": "{days, plural, =1{1 day {hours} h} other{{days} days {hours} h}}",
   "@durationDaysHours": {
     "placeholders": {
       "days": {
         "type": "int"
       },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
       "hours": {
         "type": "int"
       }
@@ -619,6 +690,52 @@
   "healthWarning": "Warning",
   "healthy": "Healthy",
   "hidePassword": "Hide",
+  "historyAverage": "Average",
+  "historyClusterSource": "Proxmox RRD data of all online nodes, averaged per {step}.",
+  "@historyClusterSource": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCpu": "CPU usage",
+  "historyDay": "Day",
+  "historyHour": "Hour",
+  "historyIn": "In",
+  "historyLatest": "Latest",
+  "historyMemory": "Memory usage",
+  "historyMemoryOf": "{used} of {total}",
+  "@historyMemoryOf": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMonth": "Month",
+  "historyNetwork": "Network traffic",
+  "historyNoData": "Proxmox has no data for this period yet.",
+  "historyOpen": "Open history",
+  "historyOut": "Out",
+  "historyPeak": "Peak",
+  "historySource": "Proxmox RRD data of {node}, averaged per {step}.",
+  "@historySource": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "History",
+  "historyWeek": "Week",
+  "historyYear": "Year",
   "hostname": "Hostname",
   "hostnameHint": "e.g. web-01",
   "inactive": "Inactive",
@@ -855,11 +972,33 @@
   "privacyPoint2": "The app only talks to the Proxmox servers you add. There is no GATGET cloud and no account.",
   "privacyPoint3": "Token secrets and passwords are stored encrypted in the Android Keystore or iOS Keychain and are excluded from backups.",
   "privacyPoint4": "The complete source code is public and can be audited by anyone.",
+  "privacyPoint5": "Only if you turn it on, the update check asks GitHub for the latest release, without an account. The diagnostics log stays on the device until you share it.",
   "privacySubtitle": "No telemetry, no cloud",
   "privacyTitle": "Privacy",
   "privileged": "Privileged",
   "privilegedNeedsSysModify": "Privileged containers need the permission Sys.Modify on /.",
   "privilegedWarning": "Privileged containers can endanger the host if compromised. Only use them when you need to.",
+  "quietCauseConsoleGetty": "If Enter does not help: console mode “console” needs a login service (getty) on /dev/console inside the container.",
+  "quietCauseConsoleOff": "The console device of the container is disabled (console: 0).",
+  "quietCauseLoginPrompt": "A login prompt printed before you connected is not shown again. Press Enter to display it.",
+  "quietCauseNoTty": "The container has no terminals (tty: 0). Set tty to at least 1 or use console mode “shell”.",
+  "quietCauseNotConfirmed": "The server has not confirmed the console login yet. This points to the connection, not the container. Try reconnecting.",
+  "quietCauseShell": "Console mode “shell” normally shows a prompt right away. The shell may be busy or waiting for input.",
+  "quietCauseTtyGetty": "If Enter does not help: console mode “tty” needs a login service (getty) on tty1 inside the container. Some minimal templates have none.",
+  "quietConsoleSettings": "Console mode: {mode} · tty: {tty} · console: {console}",
+  "@quietConsoleSettings": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tty": {
+        "type": "int"
+      },
+      "console": {
+        "type": "int"
+      }
+    }
+  },
   "ram": "RAM",
   "ramLastHour": "RAM · last hour",
   "recentActivity": "Recent activity",
@@ -1333,6 +1472,8 @@
   "terminalFontSize": "Font size",
   "terminalFontSmaller": "Smaller text",
   "terminalFullscreen": "Full screen",
+  "terminalGaveUp": "Connection lost. Reconnects when the network is back.",
+  "terminalHideHint": "Hide",
   "terminalInterrupt": "Interrupt (Ctrl+C)",
   "terminalIntro": "Open a shell on a node or the console of a running container. VMs use the graphical console in the browser.",
   "terminalKeyDown": "Arrow down",
@@ -1353,6 +1494,9 @@
     }
   },
   "terminalNodeShellHint": "Node shell",
+  "terminalQuietConfirmed": "The connection works. The console just has not sent anything yet.",
+  "terminalQuietGeneric": "Some systems only print their prompt after you press Enter.",
+  "terminalQuietTitle": "Connected – no output yet",
   "terminalReconnect": "Reconnect",
   "terminalReconnecting": "Connection lost. Reconnecting (attempt {attempt}, new session)…",
   "@terminalReconnecting": {
@@ -1363,6 +1507,15 @@
     }
   },
   "terminalRetryNow": "Retry now",
+  "terminalSendEnter": "Send Enter",
+  "terminalSessionCount": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "@terminalSessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "terminalTitle": "Terminal",
   "terminalVmHint": "VM · graphical console in the browser",
   "terminalWaitingForNetwork": "Connection interrupted, reconnecting…",
@@ -1425,6 +1578,78 @@
       }
     }
   },
+  "updatesAndroidOnly": "Updates can only be installed in the Android app.",
+  "updatesAutoHint": "At most once a day when the app starts. Off by default.",
+  "updatesAutoTitle": "Check automatically",
+  "updatesAvailable": "Version {version} is available",
+  "@updatesAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesAvailableShort": "{version} available",
+  "@updatesAvailableShort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesBuild": "Build {code}",
+  "@updatesBuild": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesCertificate": "Signing certificate",
+  "updatesCheckNow": "Check now",
+  "updatesCheckPackage": "Same app ID",
+  "updatesCheckSha": "SHA-256 matches the published checksum",
+  "updatesCheckSignature": "Signed with the installed certificate",
+  "updatesCheckVersion": "Newer build (versionCode)",
+  "updatesChecking": "Checking…",
+  "updatesChecksTitle": "Checks before installing",
+  "updatesDownload": "Download and verify ({size})",
+  "@updatesDownload": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesDownloadFailed": "The download failed. Try again.",
+  "updatesDownloading": "Downloading…",
+  "updatesFailed": "The update check failed. Check the connection and try again.",
+  "updatesInstall": "Install",
+  "updatesInstallFailed": "The system installer could not be opened.",
+  "updatesInstallHint": "Android asks for confirmation. Servers and settings stay.",
+  "updatesInstalled": "Installed",
+  "updatesIntro": "The update check asks GitHub for the latest release, without an account or token. GitHub sees your IP address, as with any website; nothing else is sent.",
+  "updatesLastChecked": "Last checked: {time}",
+  "@updatesLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesNeedsPermission": "Allow GATGET Node to install apps in the Android settings, then tap Install again.",
+  "updatesNoApk": "This release contains no APK.",
+  "updatesNoPublicRelease": "No public release found. While the repository is private, the app cannot see releases without credentials, and it never stores any. Install test builds manually for now.",
+  "updatesOpenRelease": "Open release page",
+  "updatesRateLimited": "GitHub's limit for anonymous requests is reached. Try again in an hour.",
+  "updatesRejected": "This APK is not offered for installation.",
+  "updatesSignatureMismatch": "The APK is signed with a different certificate than the installed app. Android would only install it after uninstalling the app, which deletes your servers and settings.",
+  "updatesSubtitle": "Look for a new version on GitHub",
+  "updatesTitle": "Updates",
+  "updatesUnreadable": "Android cannot read the APK or its signature.",
+  "updatesUpToDate": "GATGET Node is up to date.",
+  "updatesVerified": "All checks passed.",
+  "updatesVerifying": "Verifying…",
   "uptimeLabel": "Uptime {uptime}",
   "@uptimeLabel": {
     "placeholders": {

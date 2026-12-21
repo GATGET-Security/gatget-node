@@ -195,6 +195,10 @@ final class SshTerminalSession implements TerminalSession {
   @override
   Future<void> get done => _done.future;
 
+  /// The shell channel is open once the session exists.
+  @override
+  bool get confirmed => true;
+
   @override
   bool get lostConnection => _lost;
 

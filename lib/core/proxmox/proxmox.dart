@@ -2,6 +2,7 @@
 /// directory (enforced by review, see AGENTS.md) so it can become a package.
 library;
 
+export 'console_diagnosis.dart';
 export 'credentials.dart';
 export 'endpoint.dart';
 export 'errors.dart';

@@ -15,9 +15,34 @@ application ID `dev.gatget.node` never changes.
 armeabi-v7a) and uploads it as the artifact `gatget-node-<version>-<sha>`,
 together with a `.sha256` file.
 
-- Without signing secrets, the APK is signed with a **debug key** that CI caches (`android-debug-keystore-v1`), so test builds install over each other.
-- GitHub evicts caches that are unused for 7 days. A new debug key then means the next test build has to be installed after uninstalling the old one.
-- The job summary shows the signing certificate's SHA-256. Builds install over each other only when it stays the same.
+All test builds are signed with the same **test key**. Every new test build
+therefore installs over the previous one. See
+[ADR 0011](adr/0011-update-check-and-key-continuity.md).
+
+- The certificate SHA-256 is pinned in `android/test-cert.sha256`.
+- The key comes from the secret `ANDROID_TEST_KEYSTORE_BASE64`. Without the secret it comes from the Actions cache of this branch (`android-debug-keystore-v1`, restore only).
+- CI never generates a key. If none is available, the build fails.
+- If the APK certificate differs from the pin, the build fails and no artifact is uploaded.
+- `ci.yml` never uses release keys.
+
+### Making the test key permanent (recommended, once)
+
+GitHub evicts caches after 7 days without a CI run, and caches of this
+branch are not visible to other branches. Store the key as a secret:
+
+1. Run CI by hand with the export flag. Optionally run `gh workflow run` with `--ref` set to the branch that holds the cached key, for example the current development branch:
+
+   ```bash
+   gh workflow run ci.yml --ref claude/beautiful-noether-ljaybm -f export_test_key=EXPORT
+   ```
+
+2. Download the artifact `test-signing-key-delete-after-use`. It contains the key as base64 text, after its certificate was checked against the pin.
+3. Store its content as the repository secret `ANDROID_TEST_KEYSTORE_BASE64`, for example with `gh secret set ANDROID_TEST_KEYSTORE_BASE64 < test-signing-key.base64.txt`.
+4. Delete the artifact and the local file. The artifact expires after one day anyway.
+
+The test key is an Android debug-format key (store password `android`). Treat
+the secret as private all the same: anyone who has it can sign APKs that
+install over test builds.
 
 ## One-time setup of the release key
 
@@ -58,18 +83,58 @@ keystore, a password or `key.properties`.
    - the tag matches the `pubspec.yaml` version,
    - format, analysis and tests pass,
    - all four signing secrets are set,
-   - `apksigner` verifies the APK, the APK is not debug-signed, and its certificate matches `android/release-cert.sha256`.
+   - `apksigner` verifies the APK, the APK is not debug-signed, and its certificate matches `android/release-cert.sha256`,
+   - a key other than the test key is approved with the repository variable `SIGNING_CHANGE_APPROVED` (see below).
 4. The release contains `gatget-node-<version>.apk` and `gatget-node-<version>.apk.sha256`. The release notes list the APK checksum, the certificate fingerprint and the versionCode. Tags containing `-` (e.g. `v0.2.0-beta.1`) become pre-releases.
+
+## In-app update check
+
+Settings → Updates. Off by default.
+
+- It sends one anonymous request to `api.github.com/repos/GATGET-Security/gatget-node/releases/latest`. Pre-releases and drafts are not considered.
+- While the repository is private, GitHub answers with 404 and the app says that no public release is visible. No credentials are ever stored in the app.
+- Before offering an installation, the app checks:
+  - the SHA-256 against `<apk>.sha256`,
+  - the app ID,
+  - the higher versionCode,
+  - the signing certificate.
+- Android's installer then asks for confirmation.
 
 Users can verify a download with `sha256sum -c gatget-node-<version>.apk.sha256`.
 
 ## Moving from test builds to release builds
 
-Test builds are signed with the CI debug key, releases with the release key.
-Android does not allow changing the signer of an installed app. Switching
-from a test build to the first release therefore requires **uninstalling
-once**. Server profiles and secrets have to be entered again. From then on,
-every release installs over the previous one.
+Android does not allow changing the signer of an installed app in place.
+Test builds are signed with the test key, so a release signed with another
+key cannot update them.
+
+- `release.yml` refuses such a release until the repository variable `SIGNING_CHANGE_APPROVED` is `true`.
+- The in-app update check refuses such an APK (signature mismatch) and never offers it.
+
+Decide first, then set the variable. **Nothing changes until then.**
+
+### Option A, key rotation (recommended)
+
+Test installs keep updating. Sign releases with an APK Signature Scheme v3
+lineage from the test key to the release key:
+
+```bash
+apksigner rotate --out lineage.bin \
+  --old-signer --ks test.keystore --ks-key-alias androiddebugkey \
+  --new-signer --ks gatget-release.jks --ks-key-alias gatget
+apksigner sign --ks test.keystore --ks-key-alias androiddebugkey \
+  --next-signer --ks gatget-release.jks --ks-key-alias gatget \
+  --lineage lineage.bin --rotation-min-sdk-version 28 app-release.apk
+```
+
+- Android 9 and newer accept the new key through the lineage. Android 7 and 8 keep verifying the old key.
+- The in-app check accepts a lineage that contains the installed certificate.
+- This needs both keys in `release.yml` and changes to its certificate checks. Only implement it after an explicit decision.
+
+### Option B, uninstall once
+
+Switch to the release key and uninstall test builds once before installing
+the first release. Server profiles and secrets have to be entered again.
 
 ## Store readiness checklist (future)
 

@@ -1,6 +1,6 @@
 # 0010 – Release signing, version codes and the release workflow
 
-**Status:** Accepted · **Date:** 2026-12
+**Status:** Accepted, partly superseded by [0011](0011-update-check-and-key-continuity.md) (test key, move to release builds) · **Date:** 2026-12
 
 ## Context
 

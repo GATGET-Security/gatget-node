@@ -10,6 +10,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/validation.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../tasks/task_runner.dart';
 import 'common_fields.dart';
 import 'form_widgets.dart';
@@ -271,18 +272,14 @@ class _UrlTabState extends ConsumerState<_UrlTab> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          SegmentedButton<DownloadContent>(
-            segments: [
-              ButtonSegment(value: DownloadContent.iso, label: Text(l.isoImage), icon: const Icon(LucideIcons.disc3)),
-              ButtonSegment(
-                value: DownloadContent.vztmpl,
-                label: Text(l.containerTemplate),
-                icon: const Icon(LucideIcons.box),
-              ),
+          ChoiceSegments<DownloadContent>(
+            choices: [
+              Choice(DownloadContent.iso, l.isoImage, icon: LucideIcons.disc3),
+              Choice(DownloadContent.vztmpl, l.containerTemplate, icon: LucideIcons.box),
             ],
-            selected: {_content},
-            onSelectionChanged: (s) => setState(() {
-              _content = s.first;
+            selected: _content,
+            onChanged: (v) => setState(() {
+              _content = v;
               _storage = null;
             }),
           ),
@@ -325,13 +322,11 @@ class _UrlTabState extends ConsumerState<_UrlTab> {
             title: l.checksumOptional,
             hint: l.checksumHint,
             children: [
-              SegmentedButton<ChecksumAlgorithm>(
+              ChoiceSegments<ChecksumAlgorithm>(
                 showSelectedIcon: false,
-                segments: [
-                  for (final a in ChecksumAlgorithm.values) ButtonSegment(value: a, label: Text(a.name.toUpperCase())),
-                ],
-                selected: {_algorithm},
-                onSelectionChanged: (s) => setState(() => _algorithm = s.first),
+                choices: [for (final a in ChecksumAlgorithm.values) Choice(a, a.name.toUpperCase())],
+                selected: _algorithm,
+                onChanged: (v) => setState(() => _algorithm = v),
               ),
               const SizedBox(height: 12),
               TextFormField(

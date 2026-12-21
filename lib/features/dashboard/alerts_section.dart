@@ -7,28 +7,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/alerts.dart';
 import '../../app/data_providers.dart';
+import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
-import '../../ui/widgets/cards.dart';
 import 'dashboard_page.dart';
 
 /// Central place for problems that need attention: full storage, failed or
 /// overdue backups, disk and pool health, offline nodes, connection errors.
-class AlertsSection extends ConsumerStatefulWidget {
+///
+/// Sorted by urgency and foldable. Folded, the summary line still shows how
+/// many alerts there are and how urgent the worst one is. The choice is
+/// remembered.
+class AlertsSection extends ConsumerWidget {
   const AlertsSection({super.key});
 
   @override
-  ConsumerState<AlertsSection> createState() => _AlertsSectionState();
-}
-
-class _AlertsSectionState extends ConsumerState<AlertsSection> {
-  static const _collapsedCount = 3;
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final alerts = ref.watch(alertsProvider);
     final c = context.colors;
@@ -46,30 +43,137 @@ class _AlertsSectionState extends ConsumerState<AlertsSection> {
         ),
       );
     }
-    final visible = _expanded ? alerts : alerts.take(_collapsedCount).toList();
-    final critical = alerts.where((a) => a.severity == AlertSeverity.critical).length;
+    final collapsed = ref.watch(settingsProvider.select((s) => s.alertsCollapsed));
+    void toggle() {
+      Haptics.selection(ref);
+      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(alertsCollapsed: !collapsed)));
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeading(
-            critical > 0 ? l.alertsCritical(alerts.length) : l.alertsCount(alerts.length),
-            trailing: alerts.length > _collapsedCount
-                ? TextButton(
-                    onPressed: () => setState(() => _expanded = !_expanded),
-                    child: Text(_expanded ? l.showLess : l.showAll),
-                  )
-                : null,
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            alignment: Alignment.topCenter,
-            child: ListCard(
-              children: [for (final a in visible) _AlertRow(key: ValueKey(a.id), alert: a)],
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _AlertsSummary(alerts: alerts, collapsed: collapsed, onToggle: toggle),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              alignment: Alignment.topCenter,
+              child: collapsed
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Divider(height: 1, color: c.cardBorder),
+                        for (final a in alerts) _AlertRow(key: ValueKey(a.id), alert: a),
+                      ],
+                    ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "3 alerts · 1 critical · 2 warnings" with the colour and icon of the most
+/// urgent alert; tapping folds or unfolds the list.
+class _AlertsSummary extends StatelessWidget {
+  const _AlertsSummary({required this.alerts, required this.collapsed, required this.onToggle});
+
+  final List<HealthAlert> alerts;
+  final bool collapsed;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final highest = highestSeverity(alerts)!;
+    int count(AlertSeverity s) => alerts.where((a) => a.severity == s).length;
+    Color tone(AlertSeverity s) => switch (s) {
+      AlertSeverity.critical => c.danger,
+      AlertSeverity.warning => c.warning,
+      AlertSeverity.info => context.theme.colorScheme.primary,
+    };
+    final color = tone(highest);
+    final parts = [
+      for (final s in AlertSeverity.values)
+        if (count(s) > 0)
+          (
+            s,
+            switch (s) {
+              AlertSeverity.critical => l.alertsSummaryCritical(count(s)),
+              AlertSeverity.warning => l.alertsSummaryWarning(count(s)),
+              AlertSeverity.info => l.alertsSummaryInfo(count(s)),
+            },
           ),
-        ],
+    ];
+    final title = highest == AlertSeverity.info ? l.alertsCount(alerts.length) : l.alertsCritical(alerts.length);
+    return Semantics(
+      button: true,
+      expanded: !collapsed,
+      hint: collapsed ? l.alertsExpand : l.alertsCollapse,
+      child: InkWell(
+        onTap: onToggle,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  switch (highest) {
+                    AlertSeverity.critical => LucideIcons.octagonAlert,
+                    AlertSeverity.warning => LucideIcons.triangleAlert,
+                    AlertSeverity.info => LucideIcons.info,
+                  },
+                  size: 19,
+                  color: color,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.text.titleMedium),
+                    const SizedBox(height: 2),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          for (var i = 0; i < parts.length; i++) ...[
+                            if (i > 0)
+                              TextSpan(
+                                text: ' · ',
+                                style: TextStyle(color: c.textMuted),
+                              ),
+                            TextSpan(
+                              text: parts[i].$2,
+                              style: TextStyle(color: tone(parts[i].$1), fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ],
+                      ),
+                      style: context.text.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedRotation(
+                turns: collapsed ? 0 : 0.5,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(Icons.expand_more_rounded, color: c.textMuted),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

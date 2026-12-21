@@ -14,6 +14,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../provisioning/common_fields.dart';
 import '../provisioning/form_widgets.dart';
 import '../provisioning/provisioning_providers.dart';
@@ -149,18 +150,13 @@ class _ClonePageState extends ConsumerState<ClonePage> {
             FormSection(
               title: l.cloneMode,
               children: [
-                SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: true, label: Text(l.fullClone), icon: const Icon(LucideIcons.copy)),
-                    ButtonSegment(
-                      value: false,
-                      label: Text(l.linkedClone),
-                      icon: const Icon(LucideIcons.link),
-                      enabled: g.template,
-                    ),
+                ChoiceSegments<bool>(
+                  choices: [
+                    Choice(true, l.fullClone, icon: LucideIcons.copy),
+                    Choice(false, l.linkedClone, icon: LucideIcons.link, enabled: g.template),
                   ],
-                  selected: {_full},
-                  onSelectionChanged: (s) => setState(() => _full = s.first),
+                  selected: _full,
+                  onChanged: (v) => setState(() => _full = v),
                 ),
                 const SizedBox(height: 8),
                 Text(

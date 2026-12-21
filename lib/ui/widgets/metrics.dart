@@ -52,6 +52,8 @@ class MetricRow extends StatelessWidget {
     required this.fraction,
     this.history,
     this.semanticValue,
+    this.onTap,
+    this.tapHint,
   });
 
   final IconData icon;
@@ -63,12 +65,17 @@ class MetricRow extends StatelessWidget {
   final List<double>? history;
   final String? semanticValue;
 
+  /// Opens a larger view (e.g. the history); adds a chevron.
+  final VoidCallback? onTap;
+  final String? tapHint;
+
   @override
   Widget build(BuildContext context) {
     final showSpark = history != null;
-    return Semantics(
+    return TappableRow(
+      onTap: onTap,
       label: '$label ${semanticValue ?? value}',
-      excludeSemantics: true,
+      hint: tapHint,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -102,10 +109,29 @@ class MetricRow extends StatelessWidget {
                     : Sparkline(values: history!, color: context.theme.colorScheme.primary),
               ),
             ],
+            if (onTap != null) Icon(Icons.chevron_right_rounded, size: 20, color: context.colors.textMuted),
           ],
         ),
       ),
     );
+  }
+}
+
+/// A row that reads as one element to screen readers and, with [onTap],
+/// as a button with a ripple across the card's width.
+class TappableRow extends StatelessWidget {
+  const TappableRow({super.key, required this.child, required this.label, this.onTap, this.hint});
+
+  final Widget child;
+  final String label;
+  final String? hint;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantics = Semantics(label: label, hint: hint, button: onTap != null, excludeSemantics: true, child: child);
+    if (onTap == null) return semantics;
+    return InkWell(borderRadius: BorderRadius.circular(10), onTap: onTap, child: semantics);
   }
 }
 
@@ -211,11 +237,15 @@ class ResourceBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                // Label left, value right; on narrow screens or with a large
+                // system font the value drops to its own line instead of
+                // overflowing.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
                   children: [
-                    Expanded(
-                      child: Text(label, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    ),
+                    Text(label, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                     Text(value, style: context.text.bodyMedium),
                   ],
                 ),

@@ -4,22 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/updates.dart';
 import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_sheet.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../lock/app_lock.dart';
 import '../terminal/terminal_page.dart' show showFontSizeSheet;
 
 const projectUrl = 'https://github.com/GATGET-Security/gatget-node';
-
-final packageInfoProvider = FutureProvider<PackageInfo>((_) => PackageInfo.fromPlatform());
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -93,18 +92,15 @@ class SettingsPage extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<AppThemeMode>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(value: AppThemeMode.system, label: Text(l.themeSystem)),
-                          ButtonSegment(value: AppThemeMode.light, label: Text(l.themeLight)),
-                          ButtonSegment(value: AppThemeMode.dark, label: Text(l.themeDark)),
-                        ],
-                        selected: {settings.themeMode},
-                        onSelectionChanged: (s) => ctrl.update((x) => x.copyWith(themeMode: s.first)),
-                      ),
+                    ChoiceSegments<AppThemeMode>(
+                      showSelectedIcon: false,
+                      choices: [
+                        Choice(AppThemeMode.system, l.themeSystem),
+                        Choice(AppThemeMode.light, l.themeLight),
+                        Choice(AppThemeMode.dark, l.themeDark),
+                      ],
+                      selected: settings.themeMode,
+                      onChanged: (v) => ctrl.update((x) => x.copyWith(themeMode: v)),
                     ),
                   ],
                 ),
@@ -204,6 +200,22 @@ class SettingsPage extends ConsumerWidget {
                 showChevron: false,
               ),
               NavRow(
+                icon: LucideIcons.download,
+                title: l.updatesTitle,
+                subtitle: l.updatesSubtitle,
+                value: switch (ref.watch(updateControllerProvider).available) {
+                  final release? => l.updatesAvailableShort(release.version.toString()),
+                  null => null,
+                },
+                onTap: () => unawaited(context.push(Routes.updates)),
+              ),
+              NavRow(
+                icon: LucideIcons.stethoscope,
+                title: l.diagnosticsTitle,
+                subtitle: l.diagnosticsSubtitle,
+                onTap: () => unawaited(context.push(Routes.diagnostics)),
+              ),
+              NavRow(
                 icon: LucideIcons.eyeOff,
                 title: l.privacyTitle,
                 subtitle: l.privacySubtitle,
@@ -275,7 +287,13 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 Text(l.privacyTitle, style: context.text.titleLarge),
                 const SizedBox(height: 12),
-                for (final point in [l.privacyPoint1, l.privacyPoint2, l.privacyPoint3, l.privacyPoint4])
+                for (final point in [
+                  l.privacyPoint1,
+                  l.privacyPoint2,
+                  l.privacyPoint3,
+                  l.privacyPoint4,
+                  l.privacyPoint5,
+                ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(

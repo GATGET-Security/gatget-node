@@ -6,6 +6,48 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.2.1] – 2026-12-21
+
+Polish after the field test of 0.2.0 on a Samsung phone with a real Proxmox server.
+
+### Added
+
+- **Dashboard history:** tap the CPU, RAM or network chart for a larger history.
+  - Timeframes are Proxmox's own: hour, day, week, month and year.
+  - Touch a point to read its value. Latest, average and peak are shown, plus in/out for the network.
+  - Only data Proxmox reports is shown. Gaps stay gaps.
+- **Silent container consoles:** an LXC console that connects but shows nothing now gets a short hint instead of a bare cursor. This typically happens when the login prompt was printed before the app attached.
+  - The hint lists likely causes from the container's console settings.
+  - A *Send Enter* button redraws the prompt. Nothing is sent automatically.
+  - If the server never confirmed the session, the hint points to the connection instead.
+- **Diagnostics** (Settings → Diagnostics): a local error log you can share, copy or clear. It holds only connection, network, terminal and update events and errors.
+  - It is sanitized: no passwords, tokens, addresses, server, node or guest names, and no terminal input or output.
+  - Nothing is sent automatically.
+- **Optional update check** (Settings → Updates). It is off by default and asks GitHub for the latest release without any account or token.
+  - A downloaded APK is offered only if its SHA-256, app ID, versionCode and signing certificate pass verification.
+  - Android's installer always asks for confirmation.
+  - While the repository is private, the app explains that no public release is visible.
+
+### Changed
+
+- **Dashboard alerts** are sorted by urgency and can be collapsed. The collapsed summary keeps the count and the highest urgency. The choice is remembered.
+- **Terminal session bar:**
+  - the active session always scrolls into view
+  - long names are shortened, with the full name as a tooltip
+  - *New* stays pinned at the end
+  - screen readers announce the number of sessions
+- **Small screens and large text** (checked at 320, 360 and 393 dp, text up to 150 %, English and German):
+  - choice fields switch to chips instead of breaking words such as "SLAAC" (IPv4/IPv6, BIOS, SSH login method, theme, restore, clone, downloads)
+  - list rows, resource headers, state labels, long IPv6 addresses, disk temperatures and the create sheet no longer overflow
+- **Keyboards:** CPU, RAM, swap and disk size open a numeric keyboard. Address fields keep "/" and turn off autocorrect.
+- **Test builds:** all are signed with the same pinned test key and keep installing over each other. CI never generates a new key, verifies the certificate of every APK, and never switches test builds to another key.
+
+### Fixed
+
+- Terminal tabs that had given up reconnecting now recover when the network changes or the app returns to the foreground.
+- A slow, outdated connection attempt can no longer replace a newer terminal session.
+- The cluster history no longer shows partial sums while a node is missing samples.
+
 ## [0.2.0] – 2026-12-21
 
 ### Added

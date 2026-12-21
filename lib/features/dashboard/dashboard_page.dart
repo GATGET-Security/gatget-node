@@ -21,6 +21,8 @@ import '../../ui/widgets/status.dart';
 import '../servers/server_switcher.dart';
 import 'alerts_section.dart';
 import 'favorites_order.dart';
+import 'history_data.dart';
+import 'history_page.dart';
 import 'network_row.dart';
 import '../session/session_gate.dart';
 
@@ -151,6 +153,8 @@ class _LoadCard extends ConsumerWidget {
             value: f.percent(overview.cpuFraction),
             fraction: overview.cpuFraction,
             history: cpuHistory,
+            tapHint: l.historyOpen,
+            onTap: () => openHistoryPage(context, HistoryMetric.cpu),
           ),
           MetricRow(
             icon: LucideIcons.memoryStick,
@@ -159,6 +163,8 @@ class _LoadCard extends ConsumerWidget {
             semanticValue: f.bytesOf(overview.memUsed, overview.memTotal),
             fraction: overview.memFraction,
             history: memHistory,
+            tapHint: l.historyOpen,
+            onTap: () => openHistoryPage(context, HistoryMetric.memory),
           ),
           MetricRow(
             icon: LucideIcons.database,
@@ -168,7 +174,8 @@ class _LoadCard extends ConsumerWidget {
             fraction: overview.storageFraction,
             history: const [],
           ),
-          if (NetworkRow.hasData(rrd)) NetworkRow(rrd: rrd),
+          if (NetworkRow.hasData(rrd))
+            NetworkRow(rrd: rrd, onTap: () => openHistoryPage(context, HistoryMetric.network)),
           const SizedBox(height: 6),
           Text(
             [

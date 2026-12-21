@@ -70,7 +70,12 @@ class NumberField extends StatelessWidget {
     final l = context.l10n;
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.number,
+      // Plain digit keypad (no sign, no decimal separator): CPU cores, RAM,
+      // swap and disk sizes are whole numbers.
+      keyboardType: const TextInputType.numberWithOptions(),
+      textInputAction: TextInputAction.done,
+      autocorrect: false,
+      enableSuggestions: false,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
       validator: rangeValidator(context, min, max),
       autovalidateMode: AutovalidateMode.onUserInteraction,

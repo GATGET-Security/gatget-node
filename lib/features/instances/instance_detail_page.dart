@@ -140,6 +140,7 @@ class _Header extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 '${context.guestCode(g)} · ${g.node}',
+                textAlign: TextAlign.end,
                 style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
               ),
             ),
@@ -161,7 +162,8 @@ class _Header extends ConsumerWidget {
                     const Icon(LucideIcons.monitor, size: 20),
                     const SizedBox(width: 10),
                     Text('IP ', style: context.text.titleMedium),
-                    Text(ip, style: context.text.titleMedium),
+                    // Long IPv6 addresses wrap instead of running off-screen.
+                    Flexible(child: Text(ip, style: context.text.titleMedium)),
                     const SizedBox(width: 8),
                     Icon(LucideIcons.copy, size: 18, color: context.colors.textMuted),
                   ],

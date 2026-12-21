@@ -12,6 +12,8 @@ final class AppSettings {
     this.lockAfterSeconds = 0,
     this.haptics = true,
     this.terminalFontSize = defaultTerminalFontSize,
+    this.alertsCollapsed = false,
+    this.updateCheck = false,
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -25,6 +27,8 @@ final class AppSettings {
       minTerminalFontSize,
       maxTerminalFontSize,
     ),
+    alertsCollapsed: j['alertsCollapsed'] as bool? ?? false,
+    updateCheck: j['updateCheck'] as bool? ?? false,
   );
 
   static AppSettings decode(String? raw) {
@@ -61,6 +65,13 @@ final class AppSettings {
   final bool haptics;
   final double terminalFontSize;
 
+  /// Dashboard alerts folded into their summary line.
+  final bool alertsCollapsed;
+
+  /// Opt-in: look for a new release on GitHub when the settings page opens
+  /// the update section. Off by default; nothing is contacted while off.
+  final bool updateCheck;
+
   Duration? get refreshInterval => refreshSeconds <= 0 ? null : Duration(seconds: refreshSeconds);
 
   String encode() => jsonEncode({
@@ -71,6 +82,8 @@ final class AppSettings {
     'lockAfter': lockAfterSeconds,
     'haptics': haptics,
     'termFont': terminalFontSize,
+    'alertsCollapsed': alertsCollapsed,
+    'updateCheck': updateCheck,
   });
 
   AppSettings copyWith({
@@ -82,6 +95,8 @@ final class AppSettings {
     int? lockAfterSeconds,
     bool? haptics,
     double? terminalFontSize,
+    bool? alertsCollapsed,
+    bool? updateCheck,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
@@ -90,5 +105,7 @@ final class AppSettings {
     lockAfterSeconds: lockAfterSeconds ?? this.lockAfterSeconds,
     haptics: haptics ?? this.haptics,
     terminalFontSize: terminalFontSize ?? this.terminalFontSize,
+    alertsCollapsed: alertsCollapsed ?? this.alertsCollapsed,
+    updateCheck: updateCheck ?? this.updateCheck,
   );
 }

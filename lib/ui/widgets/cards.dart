@@ -177,11 +177,27 @@ class NavRow extends StatelessWidget {
                 ),
               ),
               if (value != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Text(value!, style: context.text.bodyMedium?.copyWith(color: c.textMuted)),
+                // The value never pushes the title off-screen: it gets at most
+                // ~40 % of the row and wraps/ellipsizes on small phones or with
+                // a large system font.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      value!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: context.text.bodyMedium?.copyWith(color: c.textMuted),
+                    ),
+                  ),
                 ),
-              if (trailing != null) Padding(padding: const EdgeInsets.only(left: 8), child: trailing),
+              if (trailing != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
+                  child: Padding(padding: const EdgeInsets.only(left: 8), child: trailing),
+                ),
               if (showChevron && onTap != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 6),

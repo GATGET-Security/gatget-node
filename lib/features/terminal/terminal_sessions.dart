@@ -36,6 +36,22 @@ final class TerminalTab {
   int _attempt = 0;
   Timer? _retry;
 
+  /// Automatic reconnects ran out while the network was gone. The next
+  /// network change or app resume tries again; nothing runs until then.
+  bool gaveUp = false;
+
+  /// Increases with every connect attempt; a slower, older attempt that
+  /// finishes late closes its session instead of replacing a newer one.
+  int _generation = 0;
+
+  /// Connected, but nothing visible arrived within [quietConsoleDelay]. Not an
+  /// error: many consoles only show their login prompt after Enter.
+  bool quiet = false;
+
+  /// Whether the current session printed anything visible yet.
+  bool _seenOutput = false;
+  Timer? _quietTimer;
+
   /// Sticky modifiers from the extra-keys row; applied to the next key.
   bool ctrl = false;
   bool alt = false;
@@ -45,6 +61,9 @@ final class TerminalTab {
   void _detach() {
     _retry?.cancel();
     _retry = null;
+    _quietTimer?.cancel();
+    _quietTimer = null;
+    quiet = false;
     unawaited(_subscription?.cancel());
     _subscription = null;
     final s = session;
@@ -70,6 +89,10 @@ final class TerminalSessionsState {
 final terminalSessionsProvider = NotifierProvider<TerminalSessionsController, TerminalSessionsState>(
   TerminalSessionsController.new,
 );
+
+/// How long a freshly connected session may stay silent before the terminal
+/// explains why (see [TerminalTab.quiet]).
+const quietConsoleDelay = Duration(seconds: 4);
 
 /// Delays between automatic reconnect attempts after a broken connection.
 const reconnectBackoff = [
@@ -158,14 +181,16 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
   }
 
   Future<void> _connect(TerminalTab tab) async {
+    final generation = ++tab._generation;
     tab
       ..connecting = true
       ..error = null
-      ..closed = false;
+      ..closed = false
+      ..gaveUp = false;
     _emit();
     try {
       final session = await _openSession(tab);
-      if (!ref.mounted || !state.tabs.contains(tab)) {
+      if (!ref.mounted || !state.tabs.contains(tab) || generation != tab._generation) {
         unawaited(session.close());
         return;
       }
@@ -174,7 +199,15 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
         ..session = session
         ..interrupted = false
         .._attempt = 0
-        .._subscription = session.output.listen(tab.terminal.write);
+        ..quiet = false
+        .._seenOutput = false
+        .._subscription = session.output.listen((data) => _onOutput(tab, data));
+      tab._quietTimer?.cancel();
+      tab._quietTimer = Timer(quietConsoleDelay, () {
+        if (!ref.mounted || tab.session != session || tab._seenOutput) return;
+        tab.quiet = true;
+        _emit();
+      });
       tab.terminal.onOutput = (data) => _send(tab, data);
       tab.terminal.onResize = (w, h, _, _) => session.resize(w, h);
       session.resize(tab.terminal.viewWidth, tab.terminal.viewHeight);
@@ -182,7 +215,7 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
       tab.connecting = false;
       _emit();
     } on Object catch (e) {
-      if (!ref.mounted || !state.tabs.contains(tab)) return;
+      if (!ref.mounted || !state.tabs.contains(tab) || generation != tab._generation) return;
       tab.connecting = false;
       if (tab.interrupted && isTransientTerminalError(e)) {
         _scheduleRetry(tab);
@@ -195,12 +228,44 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     }
   }
 
+  void _onOutput(TerminalTab tab, String data) {
+    tab.terminal.write(data);
+    if (tab._seenOutput || !hasVisibleText(data)) return;
+    tab
+      .._seenOutput = true
+      .._quietTimer?.cancel()
+      .._quietTimer = null;
+    if (tab.quiet) {
+      tab.quiet = false;
+      if (ref.mounted) _emit();
+    }
+  }
+
+  /// Sends Enter to a silent console, which makes a waiting login prompt
+  /// (getty) print itself again. Only on the user's request: an Enter could
+  /// also confirm a question that is still open in the console.
+  void sendEnter(TerminalTab tab) {
+    if (tab.session == null) return;
+    tab.session!.write('\r');
+    tab.quiet = false;
+    _emit();
+  }
+
+  /// Hides the silent-console hint without sending anything.
+  void dismissQuiet(TerminalTab tab) {
+    tab.quiet = false;
+    _emit();
+  }
+
   void _onEnded(TerminalTab tab, TerminalSession session) {
     if (!ref.mounted || tab.session != session) return;
     unawaited(tab._subscription?.cancel());
+    tab._quietTimer?.cancel();
     tab
       ..session = null
-      .._subscription = null;
+      .._subscription = null
+      .._quietTimer = null
+      ..quiet = false;
     if (session.lostConnection) {
       tab.interrupted = true;
       _scheduleRetry(tab);
@@ -215,7 +280,8 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     if (tab._attempt >= reconnectBackoff.length) {
       tab
         ..interrupted = false
-        ..closed = true;
+        ..closed = true
+        ..gaveUp = true;
       return;
     }
     final delay = reconnectBackoff[tab._attempt++];
@@ -225,12 +291,20 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     });
   }
 
-  /// Network changed: probe live sessions, retry waiting ones right away.
+  /// Network changed or the app came back: probe live sessions, retry
+  /// waiting ones right away, and give tabs that ran out of automatic
+  /// reconnects a fresh start.
   void onNetworkChanged({required bool online}) {
     for (final tab in state.tabs) {
       tab.session?.checkAlive();
-      if (online && tab.interrupted && !tab.connecting && tab.session == null) {
+      if (!online || tab.connecting || tab.session != null) continue;
+      if (tab.interrupted) {
         tab._retry?.cancel();
+        unawaited(_connect(tab));
+      } else if (tab.gaveUp) {
+        tab
+          .._attempt = 0
+          ..interrupted = true;
         unawaited(_connect(tab));
       }
     }
@@ -289,7 +363,8 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     tab
       .._detach()
       .._attempt = 0
-      ..interrupted = false;
+      ..interrupted = false
+      ..gaveUp = false;
     tab.terminal.write('\r\n');
     await _connect(tab);
   }

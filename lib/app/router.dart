@@ -13,7 +13,9 @@ import '../features/onboarding/welcome_page.dart';
 import '../features/servers/add_server_page.dart';
 import '../features/servers/certificates_page.dart';
 import '../features/servers/servers_page.dart';
+import '../features/settings/diagnostics_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/settings/updates_page.dart';
 import '../features/storage/storage_page.dart';
 import '../features/terminal/terminal_page.dart';
 import 'providers.dart';
@@ -31,6 +33,8 @@ abstract final class Routes {
   static const settings = '/settings';
   static const servers = '/settings/servers';
   static const certificates = '/settings/certificates';
+  static const diagnostics = '/settings/diagnostics';
+  static const updates = '/settings/updates';
   static String editServer(String id) => '/settings/servers/$id';
 }
 
@@ -143,6 +147,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                   GoRoute(path: 'certificates', builder: (_, _) => const CertificatesPage()),
+                  GoRoute(path: 'diagnostics', builder: (_, _) => const DiagnosticsPage()),
+                  GoRoute(path: 'updates', builder: (_, _) => const UpdatesPage()),
                 ],
               ),
             ],

@@ -315,13 +315,15 @@ class _InstanceRow extends ConsumerWidget {
                       Row(
                         children: [
                           if (!g.template) ...[
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 200),
-                              child: GuestStateLabel(
-                                g.state,
-                                key: ValueKey('${g.state}-$pending'),
-                                busyLabel: pending == null ? null : context.pendingLabel(pending),
-                                compact: true,
+                            Flexible(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child: GuestStateLabel(
+                                  g.state,
+                                  key: ValueKey('${g.state}-$pending'),
+                                  busyLabel: pending == null ? null : context.pendingLabel(pending),
+                                  compact: true,
+                                ),
                               ),
                             ),
                             Text('  ·  ', style: muted),

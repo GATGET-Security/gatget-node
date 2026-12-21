@@ -50,7 +50,14 @@ class GuestStateLabel extends StatelessWidget {
         children: [
           const SizedBox.square(dimension: 10, child: CircularProgressIndicator(strokeWidth: 1.8)),
           const SizedBox(width: 6),
-          Text(busyLabel!, style: context.text.bodySmall?.copyWith(fontSize: compact ? 13 : 13.5)),
+          Flexible(
+            child: Text(
+              busyLabel!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.bodySmall?.copyWith(fontSize: compact ? 13 : 13.5),
+            ),
+          ),
         ],
       );
     }
@@ -60,11 +67,15 @@ class GuestStateLabel extends StatelessWidget {
       children: [
         StatusDot(color: color, size: compact ? 8 : 9),
         SizedBox(width: compact ? 5 : 6),
-        Text(
-          guestStateLabel(context, state),
-          style: context.text.bodySmall?.copyWith(
-            fontSize: compact ? 13 : 13.5,
-            color: context.theme.colorScheme.onSurface,
+        Flexible(
+          child: Text(
+            guestStateLabel(context, state),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.bodySmall?.copyWith(
+              fontSize: compact ? 13 : 13.5,
+              color: context.theme.colorScheme.onSurface,
+            ),
           ),
         ),
       ],

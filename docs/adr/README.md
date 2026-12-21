@@ -14,6 +14,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted |
 | [0008](0008-direct-ssh.md) | Direct SSH in the terminal, trust on first use for host keys | Accepted |
 | [0009](0009-network-recovery.md) | Network change detection without a connectivity plugin | Accepted |
-| [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted |
+| [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted, partly superseded by 0011 |
+| [0011](0011-update-check-and-key-continuity.md) | Optional update check and test-key continuity | Accepted |
 
 Template: Context → Decision → Consequences.

@@ -161,6 +161,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get alertsCollapse => 'Hide alerts';
+
+  @override
   String alertsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count notices', one: '1 notice');
     return '$_temp0';
@@ -169,6 +172,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String alertsCritical(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count alerts', one: '1 alert');
+    return '$_temp0';
+  }
+
+  @override
+  String get alertsExpand => 'Show alerts';
+
+  @override
+  String alertsSummaryCritical(int count) {
+    return '$count critical';
+  }
+
+  @override
+  String alertsSummaryInfo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count notices', one: '1 notice');
+    return '$_temp0';
+  }
+
+  @override
+  String alertsSummaryWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count warnings', one: '1 warning');
     return '$_temp0';
   }
 
@@ -594,6 +617,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descriptionOptional => 'Description (optional)';
 
   @override
+  String get diagnosticsClear => 'Clear log';
+
+  @override
+  String get diagnosticsClearConfirm => 'Delete all diagnostic entries on this device?';
+
+  @override
+  String get diagnosticsCleared => 'Log cleared';
+
+  @override
+  String get diagnosticsCopied => 'Report copied to the clipboard';
+
+  @override
+  String get diagnosticsCopy => 'Copy report';
+
+  @override
+  String get diagnosticsEmpty => 'No entries yet.';
+
+  @override
+  String diagnosticsErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+      zero: 'no errors',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entries', one: '1 entry');
+    return '$_temp0';
+  }
+
+  @override
+  String get diagnosticsIntro =>
+      'The app keeps a small log of connection, network and terminal events and of errors, on this device only. Nothing is sent automatically: you decide whether to share the report.';
+
+  @override
+  String get diagnosticsPreview => 'Newest entries';
+
+  @override
+  String get diagnosticsPrivacy =>
+      'Sanitized before saving: no passwords, tokens, addresses, server, node or guest names, and no terminal input or output.';
+
+  @override
+  String get diagnosticsReportSubject => 'GATGET Node diagnostics';
+
+  @override
+  String get diagnosticsShare => 'Share report';
+
+  @override
+  String get diagnosticsSubtitle => 'Local error log for bug reports';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostics';
+
+  @override
   String get disabled => 'Disabled';
 
   @override
@@ -646,6 +728,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
   String durationDaysHours(int days, int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -654,6 +742,11 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 day $hours h',
     );
     return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours h';
   }
 
   @override
@@ -849,6 +942,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide';
+
+  @override
+  String get historyAverage => 'Average';
+
+  @override
+  String historyClusterSource(String step) {
+    return 'Proxmox RRD data of all online nodes, averaged per $step.';
+  }
+
+  @override
+  String get historyCpu => 'CPU usage';
+
+  @override
+  String get historyDay => 'Day';
+
+  @override
+  String get historyHour => 'Hour';
+
+  @override
+  String get historyIn => 'In';
+
+  @override
+  String get historyLatest => 'Latest';
+
+  @override
+  String get historyMemory => 'Memory usage';
+
+  @override
+  String historyMemoryOf(String used, String total) {
+    return '$used of $total';
+  }
+
+  @override
+  String get historyMonth => 'Month';
+
+  @override
+  String get historyNetwork => 'Network traffic';
+
+  @override
+  String get historyNoData => 'Proxmox has no data for this period yet.';
+
+  @override
+  String get historyOpen => 'Open history';
+
+  @override
+  String get historyOut => 'Out';
+
+  @override
+  String get historyPeak => 'Peak';
+
+  @override
+  String historySource(String node, String step) {
+    return 'Proxmox RRD data of $node, averaged per $step.';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyWeek => 'Week';
+
+  @override
+  String get historyYear => 'Year';
 
   @override
   String get hostname => 'Hostname';
@@ -1269,6 +1425,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPoint4 => 'The complete source code is public and can be audited by anyone.';
 
   @override
+  String get privacyPoint5 =>
+      'Only if you turn it on, the update check asks GitHub for the latest release, without an account. The diagnostics log stays on the device until you share it.';
+
+  @override
   String get privacySubtitle => 'No telemetry, no cloud';
 
   @override
@@ -1283,6 +1443,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privilegedWarning =>
       'Privileged containers can endanger the host if compromised. Only use them when you need to.';
+
+  @override
+  String get quietCauseConsoleGetty =>
+      'If Enter does not help: console mode “console” needs a login service (getty) on /dev/console inside the container.';
+
+  @override
+  String get quietCauseConsoleOff => 'The console device of the container is disabled (console: 0).';
+
+  @override
+  String get quietCauseLoginPrompt =>
+      'A login prompt printed before you connected is not shown again. Press Enter to display it.';
+
+  @override
+  String get quietCauseNoTty =>
+      'The container has no terminals (tty: 0). Set tty to at least 1 or use console mode “shell”.';
+
+  @override
+  String get quietCauseNotConfirmed =>
+      'The server has not confirmed the console login yet. This points to the connection, not the container. Try reconnecting.';
+
+  @override
+  String get quietCauseShell =>
+      'Console mode “shell” normally shows a prompt right away. The shell may be busy or waiting for input.';
+
+  @override
+  String get quietCauseTtyGetty =>
+      'If Enter does not help: console mode “tty” needs a login service (getty) on tty1 inside the container. Some minimal templates have none.';
+
+  @override
+  String quietConsoleSettings(String mode, int tty, int console) {
+    return 'Console mode: $mode · tty: $tty · console: $console';
+  }
 
   @override
   String get ram => 'RAM';
@@ -1992,6 +2184,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalFullscreen => 'Full screen';
 
   @override
+  String get terminalGaveUp => 'Connection lost. Reconnects when the network is back.';
+
+  @override
+  String get terminalHideHint => 'Hide';
+
+  @override
   String get terminalInterrupt => 'Interrupt (Ctrl+C)';
 
   @override
@@ -2034,6 +2232,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalNodeShellHint => 'Node shell';
 
   @override
+  String get terminalQuietConfirmed => 'The connection works. The console just has not sent anything yet.';
+
+  @override
+  String get terminalQuietGeneric => 'Some systems only print their prompt after you press Enter.';
+
+  @override
+  String get terminalQuietTitle => 'Connected – no output yet';
+
+  @override
   String get terminalReconnect => 'Reconnect';
 
   @override
@@ -2043,6 +2250,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get terminalRetryNow => 'Retry now';
+
+  @override
+  String get terminalSendEnter => 'Send Enter';
+
+  @override
+  String terminalSessionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sessions', one: '1 session');
+    return '$_temp0';
+  }
 
   @override
   String get terminalTitle => 'Terminal';
@@ -2156,6 +2372,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String updatedSecondsAgo(int seconds) {
     return 'Updated $seconds s ago';
   }
+
+  @override
+  String get updatesAndroidOnly => 'Updates can only be installed in the Android app.';
+
+  @override
+  String get updatesAutoHint => 'At most once a day when the app starts. Off by default.';
+
+  @override
+  String get updatesAutoTitle => 'Check automatically';
+
+  @override
+  String updatesAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String updatesAvailableShort(String version) {
+    return '$version available';
+  }
+
+  @override
+  String updatesBuild(String code) {
+    return 'Build $code';
+  }
+
+  @override
+  String get updatesCertificate => 'Signing certificate';
+
+  @override
+  String get updatesCheckNow => 'Check now';
+
+  @override
+  String get updatesCheckPackage => 'Same app ID';
+
+  @override
+  String get updatesCheckSha => 'SHA-256 matches the published checksum';
+
+  @override
+  String get updatesCheckSignature => 'Signed with the installed certificate';
+
+  @override
+  String get updatesCheckVersion => 'Newer build (versionCode)';
+
+  @override
+  String get updatesChecking => 'Checking…';
+
+  @override
+  String get updatesChecksTitle => 'Checks before installing';
+
+  @override
+  String updatesDownload(String size) {
+    return 'Download and verify ($size)';
+  }
+
+  @override
+  String get updatesDownloadFailed => 'The download failed. Try again.';
+
+  @override
+  String get updatesDownloading => 'Downloading…';
+
+  @override
+  String get updatesFailed => 'The update check failed. Check the connection and try again.';
+
+  @override
+  String get updatesInstall => 'Install';
+
+  @override
+  String get updatesInstallFailed => 'The system installer could not be opened.';
+
+  @override
+  String get updatesInstallHint => 'Android asks for confirmation. Servers and settings stay.';
+
+  @override
+  String get updatesInstalled => 'Installed';
+
+  @override
+  String get updatesIntro =>
+      'The update check asks GitHub for the latest release, without an account or token. GitHub sees your IP address, as with any website; nothing else is sent.';
+
+  @override
+  String updatesLastChecked(String time) {
+    return 'Last checked: $time';
+  }
+
+  @override
+  String get updatesNeedsPermission =>
+      'Allow GATGET Node to install apps in the Android settings, then tap Install again.';
+
+  @override
+  String get updatesNoApk => 'This release contains no APK.';
+
+  @override
+  String get updatesNoPublicRelease =>
+      'No public release found. While the repository is private, the app cannot see releases without credentials, and it never stores any. Install test builds manually for now.';
+
+  @override
+  String get updatesOpenRelease => 'Open release page';
+
+  @override
+  String get updatesRateLimited => 'GitHub\'s limit for anonymous requests is reached. Try again in an hour.';
+
+  @override
+  String get updatesRejected => 'This APK is not offered for installation.';
+
+  @override
+  String get updatesSignatureMismatch =>
+      'The APK is signed with a different certificate than the installed app. Android would only install it after uninstalling the app, which deletes your servers and settings.';
+
+  @override
+  String get updatesSubtitle => 'Look for a new version on GitHub';
+
+  @override
+  String get updatesTitle => 'Updates';
+
+  @override
+  String get updatesUnreadable => 'Android cannot read the APK or its signature.';
+
+  @override
+  String get updatesUpToDate => 'GATGET Node is up to date.';
+
+  @override
+  String get updatesVerified => 'All checks passed.';
+
+  @override
+  String get updatesVerifying => 'Verifying…';
 
   @override
   String uptimeLabel(String uptime) {

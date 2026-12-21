@@ -194,17 +194,11 @@ class _DiskRow extends StatelessWidget {
         context.diskKindLabel(disk.kind),
         f.bytes(disk.size),
         if (disk.lifeUsed != null) l.wearout(f.percent(disk.lifeUsed! / 100)),
+        // In the subtitle rather than next to the pill, so narrow phones keep
+        // room for the model name.
+        if (disk.temperature != null) '${f.number(disk.temperature!)} °C',
       ].join(' · '),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (disk.temperature != null) ...[
-            Text('${f.number(disk.temperature!)} °C', style: context.text.bodyMedium),
-            const SizedBox(width: 10),
-          ],
-          Pill(label: context.healthLabel(level), tone: healthTone(level)),
-        ],
-      ),
+      trailing: Pill(label: context.healthLabel(level), tone: healthTone(level)),
       showChevron: false,
     );
   }
@@ -245,9 +239,13 @@ class _BackupsCard extends ConsumerWidget {
                 children: [
                   Icon(Icons.check_circle_rounded, color: context.colors.success, size: 20),
                   const SizedBox(width: 6),
-                  Text(
-                    l.outcomeOk,
-                    style: TextStyle(color: context.colors.success, fontWeight: FontWeight.w500),
+                  Flexible(
+                    child: Text(
+                      l.outcomeOk,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: context.colors.success, fontWeight: FontWeight.w500),
+                    ),
                   ),
                 ],
               ),

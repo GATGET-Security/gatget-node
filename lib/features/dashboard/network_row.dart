@@ -8,8 +8,11 @@ import '../../ui/widgets/metrics.dart';
 /// Network throughput of the nodes (sum of all interfaces), from the
 /// per-minute averages of the node RRD data.
 class NetworkRow extends StatelessWidget {
-  const NetworkRow({super.key, required this.rrd});
+  const NetworkRow({super.key, required this.rrd, this.onTap});
   final List<RrdPoint> rrd;
+
+  /// Opens the network history.
+  final VoidCallback? onTap;
 
   static bool hasData(List<RrdPoint> rrd) => rrd.any((p) => p.netIn != null && p.netOut != null);
 
@@ -27,9 +30,10 @@ class NetworkRow extends StatelessWidget {
     final history = [for (final v in totals) peak > 0 ? v / peak : 0.0];
     final down = '${f.bytes(last.netIn!.round())}/s';
     final up = '${f.bytes(last.netOut!.round())}/s';
-    return Semantics(
+    return TappableRow(
       label: l.networkSemantics(down, up),
-      excludeSemantics: true,
+      hint: onTap == null ? null : l.historyOpen,
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -58,6 +62,7 @@ class NetworkRow extends StatelessWidget {
               height: 34,
               child: history.length < 2 ? null : Sparkline(values: history, color: context.theme.colorScheme.primary),
             ),
+            if (onTap != null) Icon(Icons.chevron_right_rounded, size: 20, color: context.colors.textMuted),
           ],
         ),
       ),
@@ -76,7 +81,14 @@ class _Rate extends StatelessWidget {
     children: [
       Icon(icon, size: 14, color: context.colors.textMuted),
       const SizedBox(width: 3),
-      Text(text, style: context.text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+      Flexible(
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+      ),
     ],
   );
 }

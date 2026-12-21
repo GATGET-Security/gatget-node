@@ -7,6 +7,8 @@ name: Release
 #   * all checks and tests pass,
 #   * the APK is signed with the release key whose certificate fingerprint
 #     is committed in android/release-cert.sha256 (never the debug key),
+#   * a key other than the test key (android/test-cert.sha256) is explicitly
+#     approved, because installed test builds cannot update across keys,
 # so a release can always be installed over the previous one.
 # See docs/release.md.
 
@@ -85,6 +87,8 @@ jobs:
           flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
 
       - name: Verify signature and certificate continuity
+        env:
+          SIGNING_CHANGE_APPROVED: ${{ vars.SIGNING_CHANGE_APPROVED }}
         run: |
           apk=build/app/outputs/flutter-apk/app-release.apk
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
@@ -93,13 +97,22 @@ jobs:
           if grep -q 'CN=Android Debug' certs.txt; then
             echo "::error::APK is signed with a debug key. Nothing is published."; exit 1
           fi
-          actual=$(grep -m1 'certificate SHA-256 digest' certs.txt | sed 's/.*: *//' | tr 'A-F' 'a-f' | tr -d ': ')
+          actual=$(grep 'certificate SHA-256 digest' certs.txt | sed 's/.*: *//' | tr 'A-F' 'a-f' | tr -d ': ' | sort -u)
           expected=$(tr 'A-F' 'a-f' < android/release-cert.sha256 | tr -d ': \n')
           if [ -z "$actual" ] || [ "$actual" != "$expected" ]; then
             echo "::error::Signing certificate $actual does not match android/release-cert.sha256 ($expected)."
             echo "::error::Installed apps could not be updated with this APK. Nothing is published."; exit 1
           fi
           echo "Certificate matches the committed release fingerprint."
+          # Test builds are signed with the test key (android/test-cert.sha256).
+          # A release with another key cannot update them, so it needs an
+          # explicit decision (docs/release.md, ADR 0011).
+          test_cert=$(tr 'A-F' 'a-f' < android/test-cert.sha256 | tr -d ': \n')
+          if [ "$expected" != "$test_cert" ] && [ "$SIGNING_CHANGE_APPROVED" != "true" ]; then
+            echo "::error::The release key differs from the test key. Installed test builds could not update to this APK."
+            echo "::error::Set the repository variable SIGNING_CHANGE_APPROVED=true only after deciding so (docs/release.md)."
+            exit 1
+          fi
 
       - name: Remove signing material
         if: always()

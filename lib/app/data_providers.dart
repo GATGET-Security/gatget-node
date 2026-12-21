@@ -21,46 +21,58 @@ final overviewProvider = FutureProvider.autoDispose<Timestamped<ClusterOverview>
 
 /// Combined CPU/RAM history of all online nodes (for dashboard sparklines).
 final clusterRrdProvider = FutureProvider.autoDispose<List<RrdPoint>>((ref) async {
+  autoRefresh(ref, factor: 6);
+  return _clusterRrd(ref, RrdTimeframe.hour);
+});
+
+/// Combined history of all online nodes for the larger history view. Longer
+/// timeframes change slowly, so they refresh less often.
+final clusterHistoryProvider = FutureProvider.autoDispose.family<List<RrdPoint>, RrdTimeframe>((ref, timeframe) async {
+  autoRefresh(ref, factor: timeframe == RrdTimeframe.hour ? 6 : 30);
+  return _clusterRrd(ref, timeframe);
+});
+
+Future<List<RrdPoint>> _clusterRrd(Ref ref, RrdTimeframe timeframe) async {
   final repo = ref.watch(repositoryProvider);
   final nodes = await ref.watch(overviewProvider.selectAsync((o) => o.value.onlineNodes.map((n) => n.name).toList()));
-  autoRefresh(ref, factor: 6);
   if (nodes.isEmpty) return const [];
   final series = await Future.wait([
-    for (final n in nodes) repo.nodeRrd(n, RrdTimeframe.hour).catchError((Object _) => <RrdPoint>[]),
+    for (final n in nodes) repo.nodeRrd(n, timeframe).catchError((Object _) => <RrdPoint>[]),
   ]);
   if (series.length == 1) return series.first;
   return mergeRrd(series);
-});
+}
 
 /// Merges per-node series by index (same timeframe ⇒ same sample times).
+///
+/// Only real data: a merged value exists only where every node reported one.
+/// A node without a sample (offline, freshly added) leaves a gap instead of
+/// pulling the cluster value down to a made-up number.
 List<RrdPoint> mergeRrd(List<List<RrdPoint>> series) {
   final valid = series.where((s) => s.isNotEmpty).toList();
   if (valid.isEmpty) return const [];
   final len = valid.map((s) => s.length).reduce((a, b) => a < b ? a : b);
+  double? sum(Iterable<double?> values) {
+    var total = 0.0;
+    for (final v in values) {
+      if (v == null) return null;
+      total += v;
+    }
+    return total;
+  }
+
   return [
     for (var i = 0; i < len; i++)
       () {
-        var cpu = 0.0;
-        var memUsed = 0.0;
-        var memTotal = 0.0;
-        double? netIn;
-        double? netOut;
-        for (final s in valid) {
-          final p = s[s.length - len + i];
-          cpu += p.cpu ?? 0;
-          memUsed += p.memUsed ?? 0;
-          memTotal += p.memTotal ?? 0;
-          // Unknown stays unknown: a missing sample must not read as 0 B/s.
-          if (p.netIn != null) netIn = (netIn ?? 0) + p.netIn!;
-          if (p.netOut != null) netOut = (netOut ?? 0) + p.netOut!;
-        }
+        final points = [for (final s in valid) s[s.length - len + i]];
+        final cpu = sum(points.map((p) => p.cpu));
         return RrdPoint(
-          time: valid.first[valid.first.length - len + i].time,
-          cpu: cpu / valid.length,
-          memUsed: memUsed,
-          memTotal: memTotal,
-          netIn: netIn,
-          netOut: netOut,
+          time: points.first.time,
+          cpu: cpu == null ? null : cpu / points.length,
+          memUsed: sum(points.map((p) => p.memUsed)),
+          memTotal: sum(points.map((p) => p.memTotal)),
+          netIn: sum(points.map((p) => p.netIn)),
+          netOut: sum(points.map((p) => p.netOut)),
         );
       }(),
   ];

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/choice_segments.dart';
 import 'form_widgets.dart';
 import 'provisioning_providers.dart';
 
@@ -223,20 +224,24 @@ class NetworkStep extends ConsumerWidget {
               FormSection(
                 title: 'IPv4',
                 children: [
-                  SegmentedButton<Ipv4Mode>(
-                    segments: [
-                      const ButtonSegment(value: Ipv4Mode.dhcp, label: Text('DHCP')),
-                      ButtonSegment(value: Ipv4Mode.static, label: Text(l.ipStatic)),
-                      ButtonSegment(value: Ipv4Mode.none, label: Text(l.ipOff)),
+                  ChoiceSegments<Ipv4Mode>(
+                    choices: [
+                      const Choice(Ipv4Mode.dhcp, 'DHCP'),
+                      Choice(Ipv4Mode.static, l.ipStatic),
+                      Choice(Ipv4Mode.none, l.ipOff),
                     ],
-                    selected: {draft.ipv4},
-                    onSelectionChanged: (s) => draft.update((d) => d.ipv4 = s.first),
+                    selected: draft.ipv4,
+                    onChanged: (v) => draft.update((d) => d.ipv4 = v),
                   ),
                   if (draft.ipv4 == Ipv4Mode.static) ...[
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: draft.ipv4Cidr,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      // Numeric keypads lack "/" on many Android keyboards (e.g.
+                      // Samsung); the URL layout offers digits, "." and "/".
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: validatorFor(context, validateCidr),
                       decoration: InputDecoration(labelText: l.ipAddressCidr, hintText: '192.168.1.50/24'),
@@ -255,20 +260,23 @@ class NetworkStep extends ConsumerWidget {
               FormSection(
                 title: 'IPv6',
                 children: [
-                  SegmentedButton<Ipv6Mode>(
-                    segments: [
-                      const ButtonSegment(value: Ipv6Mode.auto, label: Text('SLAAC')),
-                      const ButtonSegment(value: Ipv6Mode.dhcp, label: Text('DHCP')),
-                      ButtonSegment(value: Ipv6Mode.static, label: Text(l.ipStatic)),
-                      ButtonSegment(value: Ipv6Mode.none, label: Text(l.ipOff)),
+                  ChoiceSegments<Ipv6Mode>(
+                    choices: [
+                      const Choice(Ipv6Mode.auto, 'SLAAC'),
+                      const Choice(Ipv6Mode.dhcp, 'DHCP'),
+                      Choice(Ipv6Mode.static, l.ipStatic),
+                      Choice(Ipv6Mode.none, l.ipOff),
                     ],
-                    selected: {draft.ipv6},
-                    onSelectionChanged: (s) => draft.update((d) => d.ipv6 = s.first),
+                    selected: draft.ipv6,
+                    onChanged: (v) => draft.update((d) => d.ipv6 = v),
                   ),
                   if (draft.ipv6 == Ipv6Mode.static) ...[
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: draft.ipv6Cidr,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: validatorFor(context, (v) => validateCidr(v, v6: true)),
                       decoration: InputDecoration(labelText: l.ipAddressCidr, hintText: 'fd00::50/64'),
@@ -276,6 +284,9 @@ class NetworkStep extends ConsumerWidget {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: draft.gateway6,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: validatorFor(context, (v) => validateIp(v, v6: true)),
                       decoration: InputDecoration(labelText: l.gatewayOptional, hintText: 'fd00::1'),

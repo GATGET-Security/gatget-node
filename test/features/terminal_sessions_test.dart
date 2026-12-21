@@ -16,6 +16,11 @@ final class FakeSession implements TerminalSession {
   bool lost = false;
   int probes = 0;
 
+  @override
+  bool confirmed = true;
+
+  void emit(String data) => _out.add(data);
+
   void end({required bool lost}) {
     this.lost = lost;
     _done.complete();
@@ -40,8 +45,11 @@ final class FakeSession implements TerminalSession {
   @override
   void resize(int cols, int rows) {}
 
+  bool closedByApp = false;
+
   @override
   Future<void> close() async {
+    closedByApp = true;
     if (!_done.isCompleted) _done.complete();
     await _out.close();
   }
@@ -54,8 +62,12 @@ final class FakeRepo implements ProxmoxRepository {
   /// Errors thrown by the next [openTerminal] calls, in order.
   final failures = <Object>[];
 
+  /// When set, [openTerminal] waits for it (a slow connection).
+  Completer<void>? gate;
+
   @override
   Future<TerminalSession> openTerminal(TerminalTarget target) async {
+    await gate?.future;
     if (failures.isNotEmpty) throw failures.removeAt(0);
     final s = FakeSession();
     sessions.add(s);
@@ -88,11 +100,16 @@ void main() {
       ..newSessionNotice = 'NEW SESSION';
   });
 
-  tearDown(() => container.dispose());
+  // Disposed inside each test, before flutter_test checks for pending timers
+  // (closing the sessions cancels their quiet and retry timers).
+  void term(String description, Future<void> Function(WidgetTester tester) body) => testWidgets(description, (t) async {
+    addTearDown(container.dispose);
+    await body(t);
+  });
 
   TerminalTab active() => container.read(terminalSessionsProvider).active!;
 
-  testWidgets('a lost connection reconnects with a new session and says so', (tester) async {
+  term('a lost connection reconnects with a new session and says so', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     expect(repo.sessions, hasLength(1));
     expect(active().connecting, isFalse);
@@ -110,7 +127,7 @@ void main() {
     expect(screen(active()), contains('NEW SESSION'));
   });
 
-  testWidgets('a shell that exits normally is not reopened', (tester) async {
+  term('a shell that exits normally is not reopened', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     repo.sessions.first.end(lost: false);
     await tester.pump(const Duration(minutes: 5));
@@ -119,7 +136,7 @@ void main() {
     expect(repo.sessions, hasLength(1));
   });
 
-  testWidgets('transient failures back off; network return retries at once', (tester) async {
+  term('transient failures back off; network return retries at once', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     repo.failures.addAll([const ProxmoxConnectionException('down'), const ProxmoxConnectionException('down')]);
     repo.sessions.first.end(lost: true);
@@ -142,7 +159,7 @@ void main() {
     expect(repo.sessions, hasLength(2), reason: 'no extra timer left running');
   });
 
-  testWidgets('permanent errors stop retrying and show the error', (tester) async {
+  term('permanent errors stop retrying and show the error', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     repo.failures.add(const ProxmoxAuthException('expired'));
     repo.sessions.first.end(lost: true);
@@ -153,13 +170,13 @@ void main() {
     expect(active().interrupted, isFalse);
   });
 
-  testWidgets('network changes probe live sessions', (tester) async {
+  term('network changes probe live sessions', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     ctrl.onNetworkChanged(online: true);
     expect(repo.sessions.single.probes, 1);
   });
 
-  testWidgets('inserted commands are never sent with Enter', (tester) async {
+  term('inserted commands are never sent with Enter', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     ctrl.insert(active(), 'apt update\n');
     final sent = repo.sessions.single.written.toString();
@@ -168,7 +185,7 @@ void main() {
     expect(sent, isNot(contains('\n')));
   });
 
-  testWidgets('several sessions to the same target', (tester) async {
+  term('several sessions to the same target', (tester) async {
     await ctrl.open(const NodeShellTarget('pve'), 'pve');
     final first = active().key;
     // Opening the same target again switches to it…
@@ -182,5 +199,110 @@ void main() {
     expect(tabs.map((t) => t.key).toSet(), hasLength(2));
     ctrl.close(tabs.last.key);
     expect(container.read(terminalSessionsProvider).active!.key, first);
+  });
+
+  term('after the automatic reconnects run out, the network coming back tries again', (tester) async {
+    await ctrl.open(const NodeShellTarget('pve'), 'pve');
+    repo.failures.addAll(List.filled(reconnectBackoff.length, const ProxmoxConnectionException('down')));
+    repo.sessions.first.end(lost: true);
+    await tester.pump();
+    for (final delay in reconnectBackoff) {
+      await tester.pump(delay);
+      await tester.pump();
+    }
+    expect(active().gaveUp, isTrue);
+    expect(active().closed, isTrue);
+    expect(active().interrupted, isFalse);
+    expect(repo.sessions, hasLength(1));
+    await tester.pump(const Duration(minutes: 10));
+    expect(repo.sessions, hasLength(1), reason: 'nothing runs in the background after giving up');
+
+    // Network back (or app resumed): one fresh attempt.
+    ctrl.onNetworkChanged(online: true);
+    await tester.pump();
+    expect(repo.sessions, hasLength(2));
+    expect(active().gaveUp, isFalse);
+    expect(active().closed, isFalse);
+    expect(active().session, same(repo.sessions.last));
+  });
+
+  term('a slow, older connect attempt never replaces a newer session', (tester) async {
+    await ctrl.open(const NodeShellTarget('pve'), 'pve');
+    repo.gate = Completer<void>();
+    repo.sessions.first.end(lost: true);
+    await tester.pump();
+    await tester.pump(reconnectBackoff.first); // automatic retry, now hanging
+    expect(active().connecting, isTrue);
+    unawaited(ctrl.reconnect(active().key)); // user taps reconnect meanwhile
+    await tester.pump();
+    repo.gate!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(repo.sessions, hasLength(3));
+    // The first session ended on its own; of the two late ones only one lives.
+    final live = repo.sessions.skip(1).where((s) => !s.closedByApp).toList();
+    expect(live, hasLength(1), reason: 'the stale session is closed, not leaked');
+    expect(active().session, same(live.single));
+    expect(active().connecting, isFalse);
+  });
+
+  term('a regular exit is not revived by a network change', (tester) async {
+    await ctrl.open(const NodeShellTarget('pve'), 'pve');
+    repo.sessions.first.end(lost: false);
+    await tester.pump();
+    ctrl.onNetworkChanged(online: true);
+    await tester.pump();
+    expect(repo.sessions, hasLength(1));
+    expect(active().closed, isTrue);
+  });
+
+  group('silent console', () {
+    term('a confirmed session without output gets a hint, not an error', (tester) async {
+      await ctrl.open(const NodeShellTarget('pve'), 'pve');
+      // Only cursor/mode escape sequences and a line break: nothing visible.
+      repo.sessions.single.emit('\x1b[?1h\x1b=\r\n');
+      await tester.pump(quietConsoleDelay - const Duration(milliseconds: 100));
+      expect(active().quiet, isFalse);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(active().quiet, isTrue);
+      expect(active().error, isNull);
+      expect(active().closed, isFalse);
+      expect(active().interrupted, isFalse);
+
+      // Enter only on request; the hint goes away.
+      ctrl.sendEnter(active());
+      expect(repo.sessions.single.written.toString(), '\r');
+      expect(active().quiet, isFalse);
+    });
+
+    term('visible output clears the hint and stops the timer', (tester) async {
+      await ctrl.open(const NodeShellTarget('pve'), 'pve');
+      await tester.pump(quietConsoleDelay);
+      expect(active().quiet, isTrue);
+      repo.sessions.single.emit('fileserver login: ');
+      await tester.pump();
+      expect(active().quiet, isFalse);
+      expect(repo.sessions.single.written.toString(), isEmpty, reason: 'nothing sent automatically');
+    });
+
+    term('no hint when the console talks right away', (tester) async {
+      await ctrl.open(const NodeShellTarget('pve'), 'pve');
+      repo.sessions.single.emit('root@pve:~# ');
+      await tester.pump(quietConsoleDelay * 2);
+      expect(active().quiet, isFalse);
+    });
+
+    term('a reconnect starts the quiet timer again; close cancels it', (tester) async {
+      await ctrl.open(const NodeShellTarget('pve'), 'pve');
+      await tester.pump(quietConsoleDelay);
+      expect(active().quiet, isTrue);
+      await ctrl.reconnect(active().key);
+      expect(active().quiet, isFalse);
+      await tester.pump(quietConsoleDelay);
+      expect(active().quiet, isTrue);
+      ctrl.close(active().key);
+      await tester.pump(quietConsoleDelay);
+      expect(container.read(terminalSessionsProvider).tabs, isEmpty);
+    });
   });
 }

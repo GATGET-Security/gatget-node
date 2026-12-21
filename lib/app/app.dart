@@ -6,10 +6,12 @@ import '../data/settings/app_settings.dart';
 import '../features/lock/app_lock.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../ui/theme.dart';
+import 'diagnostics.dart';
 import 'network_watch.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'ui_state.dart';
+import 'updates.dart';
 
 class GatgetApp extends ConsumerWidget {
   const GatgetApp({super.key});
@@ -18,6 +20,10 @@ class GatgetApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
+    // Records connection, network and terminal state changes locally.
+    ref.watch(diagnosticsRecorderProvider);
+    // The optional update check, only when the user turned it on.
+    ref.watch(autoUpdateCheckProvider);
     ref.listen(terminalFullscreenProvider, (_, fullscreen) {
       // Immersive: system bars slide in on a swipe from the edge and hide again.
       SystemChrome.setEnabledSystemUIMode(fullscreen ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);

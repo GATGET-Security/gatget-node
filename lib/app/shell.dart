@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/context_ext.dart';
 import '../ui/haptics.dart';
 import 'ui_state.dart';
+import 'updates.dart';
 
 /// How long a second press of the back button exits the app.
 const exitConfirmWindow = Duration(seconds: 2);
@@ -67,6 +68,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final updateAvailable = ref.watch(updateControllerProvider.select((s) => s.available != null));
     final fullscreen = ref.watch(terminalFullscreenProvider);
     final shell = widget.shell;
     return PopScope(
@@ -98,8 +100,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                     NavigationDestination(icon: const Icon(LucideIcons.squareTerminal), label: l.navTerminal),
                     NavigationDestination(icon: const Icon(LucideIcons.database), label: l.navStorage),
                     NavigationDestination(
-                      icon: const Icon(LucideIcons.settings),
-                      selectedIcon: const Icon(Icons.settings_rounded),
+                      icon: Badge(isLabelVisible: updateAvailable, child: const Icon(LucideIcons.settings)),
+                      selectedIcon: Badge(isLabelVisible: updateAvailable, child: const Icon(Icons.settings_rounded)),
                       label: l.navSettings,
                     ),
                   ],

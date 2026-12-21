@@ -13,6 +13,7 @@ import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 
@@ -231,21 +232,13 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
             FormSection(
               title: l.sshAuthentication,
               children: [
-                SegmentedButton<SshAuthMethod>(
-                  segments: [
-                    ButtonSegment(
-                      value: SshAuthMethod.password,
-                      icon: const Icon(LucideIcons.rectangleEllipsis, size: 18),
-                      label: Text(l.password),
-                    ),
-                    ButtonSegment(
-                      value: SshAuthMethod.key,
-                      icon: const Icon(LucideIcons.keyRound, size: 18),
-                      label: Text(l.sshPrivateKey),
-                    ),
+                ChoiceSegments<SshAuthMethod>(
+                  choices: [
+                    Choice(SshAuthMethod.password, l.password, icon: LucideIcons.rectangleEllipsis),
+                    Choice(SshAuthMethod.key, l.sshPrivateKey, icon: LucideIcons.keyRound),
                   ],
-                  selected: {_auth},
-                  onSelectionChanged: (s) => setState(() => _auth = s.first),
+                  selected: _auth,
+                  onChanged: (v) => setState(() => _auth = v),
                 ),
                 const SizedBox(height: 12),
                 if (_auth == SshAuthMethod.password) ...[

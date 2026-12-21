@@ -61,7 +61,8 @@ void main() {
       now: now,
     );
     final storageAlerts = alerts.whereType<StorageFullAlert>().toList();
-    expect(storageAlerts.map((a) => a.storage), ['full', 'busy', 'nfs']);
+    // Critical first, then the fuller of the warnings.
+    expect(storageAlerts.map((a) => a.storage), ['full', 'nfs', 'busy']);
     expect(storageAlerts.first.severity, AlertSeverity.critical);
     expect(storageAlerts[1].severity, AlertSeverity.warning);
   });
@@ -172,5 +173,51 @@ void main() {
     expect(merged.first.netIn, 150);
     expect(merged.first.netOut, 15);
     expect(merged.last.netIn, isNull);
+  });
+
+  test('merged RRD only has a value where every node reported one', () {
+    final t = DateTime(2026);
+    final merged = mergeRrd([
+      [RrdPoint(time: t, cpu: 0.2, memUsed: 1, memTotal: 4), RrdPoint(time: t, cpu: 0.4, memUsed: 2, memTotal: 4)],
+      [RrdPoint(time: t, cpu: 0.6, memUsed: 3, memTotal: 4), RrdPoint(time: t, memUsed: 1, memTotal: 4)],
+    ]);
+    expect(merged.first.cpu, closeTo(0.4, 1e-9));
+    expect(merged.first.memFraction, 0.5);
+    expect(merged.last.cpu, isNull, reason: 'one node has no CPU sample: gap, not a lower average');
+    expect(merged.last.memUsed, 3);
+  });
+
+  group('alert order', () {
+    test('most urgent first, then by kind, fuller storage first, stable otherwise', () {
+      final failed = BackupFailedAlert(backupTask(now, 'error', vmid: '100'));
+      final alerts = [
+        BackupOverdueAlert(guest: guest(101), lastBackup: now, expectedInterval: const Duration(days: 1)),
+        failed,
+        const StorageFullAlert(storage: 'a', node: 'pve', fraction: 0.86, shared: false),
+        const StorageFullAlert(storage: 'b', node: 'pve', fraction: 0.91, shared: false),
+        const StorageFullAlert(storage: 'c', node: 'pve', fraction: 0.99, shared: false),
+        const NodeOfflineAlert('pve2'),
+        ConnectionAlert(lastUpdate: now, error: Exception('x')),
+      ]..sort(compareAlerts);
+      expect(alerts.map((a) => a.id), [
+        'connection',
+        'node:pve2',
+        'storage:pve:c',
+        'storage:pve:b',
+        'storage:pve:a',
+        failed.id,
+        'backup-overdue:101',
+      ]);
+      expect(alerts.take(3).every((a) => a.severity == AlertSeverity.critical), isTrue);
+    });
+
+    test('highest severity', () {
+      expect(highestSeverity(const []), isNull);
+      expect(highestSeverity([BackupFailedAlert(backupTask(now, 'error'))]), AlertSeverity.warning);
+      expect(
+        highestSeverity([BackupFailedAlert(backupTask(now, 'error')), const NodeOfflineAlert('pve')]),
+        AlertSeverity.critical,
+      );
+    });
   });
 }

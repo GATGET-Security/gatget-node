@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloaded updates live in the app's private cache; only this directory is
+     exposed, read-only and per request, to the system package installer. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

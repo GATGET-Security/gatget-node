@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/proxmox/proxmox.dart';
 import '../features/terminal/terminal_sessions.dart';
 import 'data_providers.dart';
+import 'diagnostics.dart';
 import 'providers.dart';
 
 /// Describes the device's current network as a set of route identities;
@@ -131,6 +132,8 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
         final pausedAt = _pausedAt;
         _pausedAt = null;
         if (pausedAt != null && DateTime.now().difference(pausedAt) >= NetworkWatcher.resumeThreshold) {
+          final seconds = DateTime.now().difference(pausedAt).inSeconds;
+          ref.read(diagnosticsLogProvider).info('app', 'resumed after $seconds s, refreshing connections');
           _recover(online: true);
         }
         _start();

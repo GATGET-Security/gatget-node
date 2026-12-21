@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/diagnostics.dart';
 import 'app/providers.dart';
 import 'data/storage/stores.dart';
 
@@ -12,13 +13,13 @@ Future<void> main() async {
   // Draw behind transparent status and navigation bars (Android 15 default).
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
-  runApp(
-    ProviderScope(
-      // Errors are surfaced to the user with an explicit retry instead of
-      // silent background retries hammering an unreachable server.
-      retry: (_, _) => null,
-      overrides: [keyValueStoreProvider.overrideWithValue(PrefsKeyValueStore(prefs))],
-      child: const GatgetApp(),
-    ),
+  final container = ProviderContainer(
+    // Errors are surfaced to the user with an explicit retry instead of
+    // silent background retries hammering an unreachable server.
+    retry: (_, _) => null,
+    overrides: [keyValueStoreProvider.overrideWithValue(PrefsKeyValueStore(prefs))],
   );
+  // Uncaught errors also go to the local, sanitized diagnostics log.
+  installErrorHooks(container.read(diagnosticsLogProvider));
+  runApp(UncontrolledProviderScope(container: container, child: const GatgetApp()));
 }

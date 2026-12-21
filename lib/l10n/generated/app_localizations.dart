@@ -341,6 +341,12 @@ abstract class AppLocalizations {
   /// **'ZFS pool {pool} is {health}'**
   String alertZfs(String pool, String health);
 
+  /// No description provided for @alertsCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide alerts'**
+  String get alertsCollapse;
+
   /// No description provided for @alertsCount.
   ///
   /// In en, this message translates to:
@@ -352,6 +358,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 alert} other{{count} alerts}}'**
   String alertsCritical(int count);
+
+  /// No description provided for @alertsExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show alerts'**
+  String get alertsExpand;
+
+  /// No description provided for @alertsSummaryCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} critical'**
+  String alertsSummaryCritical(int count);
+
+  /// No description provided for @alertsSummaryInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 notice} other{{count} notices}}'**
+  String alertsSummaryInfo(int count);
+
+  /// No description provided for @alertsSummaryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 warning} other{{count} warnings}}'**
+  String alertsSummaryWarning(int count);
 
   /// No description provided for @allocated.
   ///
@@ -1085,6 +1115,96 @@ abstract class AppLocalizations {
   /// **'Description (optional)'**
   String get descriptionOptional;
 
+  /// No description provided for @diagnosticsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get diagnosticsClear;
+
+  /// No description provided for @diagnosticsClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all diagnostic entries on this device?'**
+  String get diagnosticsClearConfirm;
+
+  /// No description provided for @diagnosticsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cleared'**
+  String get diagnosticsCleared;
+
+  /// No description provided for @diagnosticsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied to the clipboard'**
+  String get diagnosticsCopied;
+
+  /// No description provided for @diagnosticsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get diagnosticsCopy;
+
+  /// No description provided for @diagnosticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get diagnosticsEmpty;
+
+  /// No description provided for @diagnosticsErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no errors} =1{1 error} other{{count} errors}}'**
+  String diagnosticsErrors(int count);
+
+  /// No description provided for @diagnosticsEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String diagnosticsEvents(int count);
+
+  /// No description provided for @diagnosticsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The app keeps a small log of connection, network and terminal events and of errors, on this device only. Nothing is sent automatically: you decide whether to share the report.'**
+  String get diagnosticsIntro;
+
+  /// No description provided for @diagnosticsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest entries'**
+  String get diagnosticsPreview;
+
+  /// No description provided for @diagnosticsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitized before saving: no passwords, tokens, addresses, server, node or guest names, and no terminal input or output.'**
+  String get diagnosticsPrivacy;
+
+  /// No description provided for @diagnosticsReportSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'GATGET Node diagnostics'**
+  String get diagnosticsReportSubject;
+
+  /// No description provided for @diagnosticsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share report'**
+  String get diagnosticsShare;
+
+  /// No description provided for @diagnosticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local error log for bug reports'**
+  String get diagnosticsSubtitle;
+
+  /// No description provided for @diagnosticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagnosticsTitle;
+
   /// No description provided for @disabled.
   ///
   /// In en, this message translates to:
@@ -1175,11 +1295,23 @@ abstract class AppLocalizations {
   /// **'Download {file}'**
   String downloadingFile(String file);
 
+  /// No description provided for @durationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String durationDays(int days);
+
   /// No description provided for @durationDaysHours.
   ///
   /// In en, this message translates to:
   /// **'{days, plural, =1{1 day {hours} h} other{{days} days {hours} h}}'**
   String durationDaysHours(int days, int hours);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durationHours(int hours);
 
   /// No description provided for @durationHoursMinutes.
   ///
@@ -1534,6 +1666,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide'**
   String get hidePassword;
+
+  /// No description provided for @historyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get historyAverage;
+
+  /// No description provided for @historyClusterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox RRD data of all online nodes, averaged per {step}.'**
+  String historyClusterSource(String step);
+
+  /// No description provided for @historyCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU usage'**
+  String get historyCpu;
+
+  /// No description provided for @historyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get historyDay;
+
+  /// No description provided for @historyHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get historyHour;
+
+  /// No description provided for @historyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get historyIn;
+
+  /// No description provided for @historyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get historyLatest;
+
+  /// No description provided for @historyMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory usage'**
+  String get historyMemory;
+
+  /// No description provided for @historyMemoryOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total}'**
+  String historyMemoryOf(String used, String total);
+
+  /// No description provided for @historyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get historyMonth;
+
+  /// No description provided for @historyNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network traffic'**
+  String get historyNetwork;
+
+  /// No description provided for @historyNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox has no data for this period yet.'**
+  String get historyNoData;
+
+  /// No description provided for @historyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open history'**
+  String get historyOpen;
+
+  /// No description provided for @historyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get historyOut;
+
+  /// No description provided for @historyPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get historyPeak;
+
+  /// No description provided for @historySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox RRD data of {node}, averaged per {step}.'**
+  String historySource(String node, String step);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get historyWeek;
+
+  /// No description provided for @historyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get historyYear;
 
   /// No description provided for @hostname.
   ///
@@ -2303,6 +2549,12 @@ abstract class AppLocalizations {
   /// **'The complete source code is public and can be audited by anyone.'**
   String get privacyPoint4;
 
+  /// No description provided for @privacyPoint5.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if you turn it on, the update check asks GitHub for the latest release, without an account. The diagnostics log stays on the device until you share it.'**
+  String get privacyPoint5;
+
   /// No description provided for @privacySubtitle.
   ///
   /// In en, this message translates to:
@@ -2332,6 +2584,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privileged containers can endanger the host if compromised. Only use them when you need to.'**
   String get privilegedWarning;
+
+  /// No description provided for @quietCauseConsoleGetty.
+  ///
+  /// In en, this message translates to:
+  /// **'If Enter does not help: console mode “console” needs a login service (getty) on /dev/console inside the container.'**
+  String get quietCauseConsoleGetty;
+
+  /// No description provided for @quietCauseConsoleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The console device of the container is disabled (console: 0).'**
+  String get quietCauseConsoleOff;
+
+  /// No description provided for @quietCauseLoginPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'A login prompt printed before you connected is not shown again. Press Enter to display it.'**
+  String get quietCauseLoginPrompt;
+
+  /// No description provided for @quietCauseNoTty.
+  ///
+  /// In en, this message translates to:
+  /// **'The container has no terminals (tty: 0). Set tty to at least 1 or use console mode “shell”.'**
+  String get quietCauseNoTty;
+
+  /// No description provided for @quietCauseNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has not confirmed the console login yet. This points to the connection, not the container. Try reconnecting.'**
+  String get quietCauseNotConfirmed;
+
+  /// No description provided for @quietCauseShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Console mode “shell” normally shows a prompt right away. The shell may be busy or waiting for input.'**
+  String get quietCauseShell;
+
+  /// No description provided for @quietCauseTtyGetty.
+  ///
+  /// In en, this message translates to:
+  /// **'If Enter does not help: console mode “tty” needs a login service (getty) on tty1 inside the container. Some minimal templates have none.'**
+  String get quietCauseTtyGetty;
+
+  /// No description provided for @quietConsoleSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Console mode: {mode} · tty: {tty} · console: {console}'**
+  String quietConsoleSettings(String mode, int tty, int console);
 
   /// No description provided for @ram.
   ///
@@ -3593,6 +3893,18 @@ abstract class AppLocalizations {
   /// **'Full screen'**
   String get terminalFullscreen;
 
+  /// No description provided for @terminalGaveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Reconnects when the network is back.'**
+  String get terminalGaveUp;
+
+  /// No description provided for @terminalHideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get terminalHideHint;
+
   /// No description provided for @terminalInterrupt.
   ///
   /// In en, this message translates to:
@@ -3671,6 +3983,24 @@ abstract class AppLocalizations {
   /// **'Node shell'**
   String get terminalNodeShellHint;
 
+  /// No description provided for @terminalQuietConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection works. The console just has not sent anything yet.'**
+  String get terminalQuietConfirmed;
+
+  /// No description provided for @terminalQuietGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Some systems only print their prompt after you press Enter.'**
+  String get terminalQuietGeneric;
+
+  /// No description provided for @terminalQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected – no output yet'**
+  String get terminalQuietTitle;
+
   /// No description provided for @terminalReconnect.
   ///
   /// In en, this message translates to:
@@ -3688,6 +4018,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry now'**
   String get terminalRetryNow;
+
+  /// No description provided for @terminalSendEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Enter'**
+  String get terminalSendEnter;
+
+  /// No description provided for @terminalSessionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String terminalSessionCount(int count);
 
   /// No description provided for @terminalTitle.
   ///
@@ -3892,6 +4234,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated {seconds} s ago'**
   String updatedSecondsAgo(int seconds);
+
+  /// No description provided for @updatesAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates can only be installed in the Android app.'**
+  String get updatesAndroidOnly;
+
+  /// No description provided for @updatesAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At most once a day when the app starts. Off by default.'**
+  String get updatesAutoHint;
+
+  /// No description provided for @updatesAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check automatically'**
+  String get updatesAutoTitle;
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updatesAvailable(String version);
+
+  /// No description provided for @updatesAvailableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} available'**
+  String updatesAvailableShort(String version);
+
+  /// No description provided for @updatesBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {code}'**
+  String updatesBuild(String code);
+
+  /// No description provided for @updatesCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing certificate'**
+  String get updatesCertificate;
+
+  /// No description provided for @updatesCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updatesCheckNow;
+
+  /// No description provided for @updatesCheckPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Same app ID'**
+  String get updatesCheckPackage;
+
+  /// No description provided for @updatesCheckSha.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 matches the published checksum'**
+  String get updatesCheckSha;
+
+  /// No description provided for @updatesCheckSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed with the installed certificate'**
+  String get updatesCheckSignature;
+
+  /// No description provided for @updatesCheckVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer build (versionCode)'**
+  String get updatesCheckVersion;
+
+  /// No description provided for @updatesChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updatesChecking;
+
+  /// No description provided for @updatesChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks before installing'**
+  String get updatesChecksTitle;
+
+  /// No description provided for @updatesDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and verify ({size})'**
+  String updatesDownload(String size);
+
+  /// No description provided for @updatesDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Try again.'**
+  String get updatesDownloadFailed;
+
+  /// No description provided for @updatesDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get updatesDownloading;
+
+  /// No description provided for @updatesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update check failed. Check the connection and try again.'**
+  String get updatesFailed;
+
+  /// No description provided for @updatesInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updatesInstall;
+
+  /// No description provided for @updatesInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The system installer could not be opened.'**
+  String get updatesInstallFailed;
+
+  /// No description provided for @updatesInstallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks for confirmation. Servers and settings stay.'**
+  String get updatesInstallHint;
+
+  /// No description provided for @updatesInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get updatesInstalled;
+
+  /// No description provided for @updatesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The update check asks GitHub for the latest release, without an account or token. GitHub sees your IP address, as with any website; nothing else is sent.'**
+  String get updatesIntro;
+
+  /// No description provided for @updatesLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {time}'**
+  String updatesLastChecked(String time);
+
+  /// No description provided for @updatesNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow GATGET Node to install apps in the Android settings, then tap Install again.'**
+  String get updatesNeedsPermission;
+
+  /// No description provided for @updatesNoApk.
+  ///
+  /// In en, this message translates to:
+  /// **'This release contains no APK.'**
+  String get updatesNoApk;
+
+  /// No description provided for @updatesNoPublicRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'No public release found. While the repository is private, the app cannot see releases without credentials, and it never stores any. Install test builds manually for now.'**
+  String get updatesNoPublicRelease;
+
+  /// No description provided for @updatesOpenRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Open release page'**
+  String get updatesOpenRelease;
+
+  /// No description provided for @updatesRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub\'s limit for anonymous requests is reached. Try again in an hour.'**
+  String get updatesRateLimited;
+
+  /// No description provided for @updatesRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK is not offered for installation.'**
+  String get updatesRejected;
+
+  /// No description provided for @updatesSignatureMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The APK is signed with a different certificate than the installed app. Android would only install it after uninstalling the app, which deletes your servers and settings.'**
+  String get updatesSignatureMismatch;
+
+  /// No description provided for @updatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a new version on GitHub'**
+  String get updatesSubtitle;
+
+  /// No description provided for @updatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updatesTitle;
+
+  /// No description provided for @updatesUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Android cannot read the APK or its signature.'**
+  String get updatesUnreadable;
+
+  /// No description provided for @updatesUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'GATGET Node is up to date.'**
+  String get updatesUpToDate;
+
+  /// No description provided for @updatesVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'All checks passed.'**
+  String get updatesVerified;
+
+  /// No description provided for @updatesVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get updatesVerifying;
 
   /// No description provided for @uptimeLabel.
   ///

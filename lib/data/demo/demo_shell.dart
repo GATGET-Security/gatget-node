@@ -10,15 +10,28 @@ import 'demo_data.dart';
 /// ignored escape sequences) and a handful of read-only commands. It never
 /// touches the device.
 final class DemoShellSession implements TerminalSession {
-  DemoShellSession({required this.hostname, required this.isNode, required this._guests, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now {
-    scheduleMicrotask(() {
-      _emit(
-        'GATGET Node demo shell – simulated, nothing is executed.\r\n'
-        "Type 'help' to see available commands.\r\n\r\n",
-      );
-      _prompt();
-    });
+  DemoShellSession({
+    required this.hostname,
+    required this.isNode,
+    required this._guests,
+    DateTime Function()? clock,
+    this.silentUntilEnter = false,
+  }) : _clock = clock ?? DateTime.now {
+    if (!silentUntilEnter) scheduleMicrotask(_greet);
+  }
+
+  /// Behaves like a container whose getty printed its login prompt before
+  /// the console was attached: nothing shows until the first Enter.
+  final bool silentUntilEnter;
+  bool _awake = false;
+
+  void _greet() {
+    _awake = true;
+    _emit(
+      'GATGET Node demo shell – simulated, nothing is executed.\r\n'
+      "Type 'help' to see available commands.\r\n\r\n",
+    );
+    _prompt();
   }
 
   final String hostname;
@@ -37,6 +50,9 @@ final class DemoShellSession implements TerminalSession {
   Future<void> get done => _done.future;
 
   @override
+  bool get confirmed => true;
+
+  @override
   bool get lostConnection => false;
 
   @override
@@ -50,6 +66,15 @@ final class DemoShellSession implements TerminalSession {
 
   @override
   void write(String data) {
+    if (!_awake) {
+      // A sleeping getty answers Enter with a fresh login prompt; the demo
+      // then logs in on its own.
+      if (data.contains('\r') || data.contains('\n')) {
+        _emit('\r\nDebian GNU/Linux 12 $hostname tty1\r\n\r\n$hostname login: root (demo: automatic)\r\n\r\n');
+        _greet();
+      }
+      return;
+    }
     for (final rune in data.runes) {
       final ch = String.fromCharCode(rune);
       if (_escape.isNotEmpty) {

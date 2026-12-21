@@ -68,7 +68,8 @@ final class TermProxySession implements TerminalSession {
       _ => const <int>[],
     };
     if (!_accepted) {
-      // The first frame starts with "OK" once the ticket was accepted.
+      // The first frame starts with "OK" once the ticket was accepted. Any
+      // other first frame is passed through as output (still a sign of life).
       if (bytes.length >= 2 && bytes[0] == 0x4F && bytes[1] == 0x4B) {
         bytes = bytes.sublist(2);
       }
@@ -101,6 +102,9 @@ final class TermProxySession implements TerminalSession {
 
   @override
   Future<void> get done => _done.future;
+
+  @override
+  bool get confirmed => _accepted;
 
   @override
   bool get lostConnection => _lost;

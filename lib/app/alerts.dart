@@ -143,7 +143,41 @@ List<HealthAlert> computeAlerts({
   }
 
   final unique = <String, HealthAlert>{for (final a in alerts) a.id: a};
-  return unique.values.toList()..sort((a, b) => a.severity.index.compareTo(b.severity.index));
+  return unique.values.toList()..sort(compareAlerts);
+}
+
+/// Most urgent first: severity, then the kind of problem (reachability before
+/// hardware before backups), then the fuller storage, then a stable id order,
+/// so the list does not reshuffle between refreshes.
+int compareAlerts(HealthAlert a, HealthAlert b) {
+  final bySeverity = a.severity.index.compareTo(b.severity.index);
+  if (bySeverity != 0) return bySeverity;
+  final byKind = _kindRank(a).compareTo(_kindRank(b));
+  if (byKind != 0) return byKind;
+  if (a is StorageFullAlert && b is StorageFullAlert) {
+    final byFill = b.fraction.compareTo(a.fraction);
+    if (byFill != 0) return byFill;
+  }
+  return a.id.compareTo(b.id);
+}
+
+int _kindRank(HealthAlert a) => switch (a) {
+  ConnectionAlert() => 0,
+  NodeOfflineAlert() => 1,
+  ZfsAlert() => 2,
+  DiskAlert() => 3,
+  StorageFullAlert() => 4,
+  BackupFailedAlert() => 5,
+  BackupOverdueAlert() => 6,
+};
+
+/// The most urgent severity among [alerts], or `null` without alerts.
+AlertSeverity? highestSeverity(Iterable<HealthAlert> alerts) {
+  AlertSeverity? best;
+  for (final a in alerts) {
+    if (best == null || a.severity.index < best.index) best = a.severity;
+  }
+  return best;
 }
 
 Iterable<HealthAlert> _failedBackups(List<ClusterTask> tasks, DateTime now) sync* {

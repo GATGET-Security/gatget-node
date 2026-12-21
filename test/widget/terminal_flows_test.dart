@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/app/ui_state.dart';
+import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:xterm/xterm.dart';
 
 import '../helpers/test_app.dart';
 import 'management_flows_test.dart' show settle;
@@ -146,6 +149,66 @@ void main() {
     // Deleting the host removes its secrets as well.
     await container.read(sshHostsProvider.notifier).remove(host.id);
     expect(await container.read(secretStoreProvider).read(host.secretKey('password')), isNull);
+    await unmountApp(tester);
+  });
+
+  testWidgets('a silent container console gets an explanation instead of an error', (tester) async {
+    final container = await pumpApp(tester, prefs: {}, size: const Size(360, 640));
+    await container.read(serversProvider.notifier).addDemo();
+    await settle(tester);
+    container.read(routerProvider).go('${Routes.terminal}?target=guest:100');
+    await settle(tester);
+    final tab = container.read(terminalSessionsProvider).active!;
+    expect(tab.session, isNotNull);
+    expect(screenText(tab).trim(), isEmpty, reason: 'only a cursor, like the real file server');
+
+    await tester.pump(quietConsoleDelay);
+    await settle(tester, steps: 4);
+    expect(find.text('Connected – no output yet'), findsOneWidget);
+    expect(find.textContaining('Press Enter to display it'), findsOneWidget);
+    // Read from the container configuration (Proxmox defaults in the demo).
+    expect(find.text('Console mode: tty · tty: 2 · console: 1'), findsOneWidget);
+    expect(find.textContaining('Something went wrong'), findsNothing);
+
+    // The action stays on screen even on a small phone.
+    final view = tester.getRect(find.byType(TerminalView));
+    expect(view.contains(tester.getCenter(find.text('Send Enter'))), isTrue);
+    await tester.tap(find.text('Send Enter'));
+    await settle(tester, steps: 4);
+    expect(find.text('Connected – no output yet'), findsNothing);
+    expect(screenText(tab), contains('fileserver login:'));
+    expect(tab.quiet, isFalse);
+    await unmountApp(tester);
+  });
+
+  testWidgets('many sessions with long names: the active one stays visible, "New" stays reachable', (tester) async {
+    final container = await pumpApp(tester, prefs: {}, size: const Size(320, 568));
+    await container.read(serversProvider.notifier).addDemo();
+    await settle(tester);
+    container.read(routerProvider).go(Routes.terminal);
+    await settle(tester);
+    final ctrl = container.read(terminalSessionsProvider.notifier);
+    for (var i = 0; i < 8; i++) {
+      await ctrl.open(const NodeShellTarget('pve'), 'pve-node-with-a-really-long-name-$i', newSession: true);
+      await settle(tester, steps: 2);
+    }
+    await settle(tester, steps: 4);
+    final tabs = container.read(terminalSessionsProvider).tabs;
+    expect(tabs, hasLength(8));
+    final screen = tester.getRect(find.byType(Scaffold).first);
+
+    Rect chipOf(TerminalTab t) => tester.getRect(find.widgetWithText(InputChip, t.title));
+    // The newest session is active and scrolled into view.
+    expect(screen.contains(chipOf(tabs.last).center), isTrue);
+    // Long names are shortened, so a chip never takes the whole width.
+    expect(chipOf(tabs.last).width, lessThan(260));
+    expect(screen.contains(tester.getCenter(find.text('New'))), isTrue);
+
+    // Switching to the first session scrolls back to it.
+    ctrl.activate(tabs.first.key);
+    await settle(tester, steps: 4);
+    expect(screen.contains(chipOf(tabs.first).center), isTrue);
+    expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });
 }

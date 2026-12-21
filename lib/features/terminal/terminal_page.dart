@@ -27,6 +27,7 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
 import 'commands_sheet.dart';
+import 'quiet_console.dart';
 import 'ssh_host_page.dart';
 import 'terminal_sessions.dart';
 
@@ -280,49 +281,124 @@ class _TerminalPageState extends ConsumerState<TerminalPage> implements SshPromp
   }
 }
 
-class _SessionChips extends ConsumerWidget {
+/// Horizontal session bar: one tap switches sessions. The active chip is
+/// scrolled into view whenever it changes, long names are shortened (the full
+/// name shows on long press), and "New" stays pinned on the right so it is
+/// reachable with many sessions.
+class _SessionChips extends ConsumerStatefulWidget {
   const _SessionChips({required this.state, required this.onAdd});
 
   final TerminalSessionsState state;
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SessionChips> createState() => _SessionChipsState();
+}
+
+class _SessionChipsState extends ConsumerState<_SessionChips> {
+  final _scroll = ScrollController();
+  final _keys = <String, GlobalKey>{};
+  String? _shown;
+
+  /// Longest chip label; beyond it the name is ellipsized.
+  static const double _maxLabelWidth = 150;
+
+  @override
+  void initState() {
+    super.initState();
+    _revealActive();
+  }
+
+  @override
+  void didUpdateWidget(_SessionChips old) {
+    super.didUpdateWidget(old);
+    _revealActive();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _revealActive() {
+    final key = widget.state.active?.key;
+    if (key == null || key == _shown) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _keys[key]?.currentContext;
+      if (!mounted || chip == null) return;
+      _shown = key;
+      unawaited(
+        Scrollable.ensureVisible(
+          chip,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ctrl = ref.read(terminalSessionsProvider.notifier);
+    final state = widget.state;
     final active = state.active;
     final l = context.l10n;
     final c = context.colors;
+    _keys.removeWhere((k, _) => !state.tabs.any((t) => t.key == k));
     return SizedBox(
       height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      child: Row(
         children: [
-          for (final tab in state.tabs)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: InputChip(
-                selected: tab == active,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                avatar: tab.target is SshTarget
-                    ? Icon(LucideIcons.keyRound, size: 15, color: _statusColor(c, tab))
-                    : StatusDot(color: _statusColor(c, tab)),
-                label: Text(tab.title),
-                tooltip: tab.interrupted ? l.terminalWaitingForNetwork : null,
-                onPressed: () {
-                  Haptics.selection(ref);
-                  ctrl.activate(tab.key);
-                },
-                onDeleted: () => ctrl.close(tab.key),
-                deleteButtonTooltipMessage: l.terminalCloseSession,
+          Expanded(
+            child: Semantics(
+              label: l.terminalSessionCount(state.tabs.length),
+              container: true,
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(12, 2, 4, 6),
+                child: Row(
+                  children: [
+                    for (final tab in state.tabs)
+                      Padding(
+                        key: _keys.putIfAbsent(tab.key, GlobalKey.new),
+                        padding: const EdgeInsets.only(right: 8),
+                        child: InputChip(
+                          selected: tab == active,
+                          showCheckmark: false,
+                          visualDensity: VisualDensity.compact,
+                          avatar: tab.target is SshTarget
+                              ? Icon(LucideIcons.keyRound, size: 15, color: _statusColor(c, tab))
+                              : StatusDot(color: _statusColor(c, tab)),
+                          label: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: _maxLabelWidth),
+                            child: Text(tab.title, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
+                          ),
+                          tooltip: tab.interrupted ? l.terminalWaitingForNetwork : tab.title,
+                          onPressed: () {
+                            Haptics.selection(ref);
+                            ctrl.activate(tab.key);
+                          },
+                          onDeleted: () => ctrl.close(tab.key),
+                          deleteButtonTooltipMessage: l.terminalCloseSession,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ActionChip(
-            visualDensity: VisualDensity.compact,
-            avatar: const Icon(LucideIcons.plus, size: 16),
-            label: Text(l.terminalNewSessionShort),
-            onPressed: onAdd,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 2, 12, 6),
+            child: ActionChip(
+              visualDensity: VisualDensity.compact,
+              avatar: const Icon(LucideIcons.plus, size: 16),
+              label: Text(l.terminalNewSessionShort),
+              tooltip: l.terminalNewSession,
+              onPressed: widget.onAdd,
+            ),
           ),
         ],
       ),
@@ -423,6 +499,18 @@ class _TerminalSurface extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (tab.quiet && error == null && !tab.connecting && !tab.closed && !tab.interrupted)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: 12,
+                  bottom: 12,
+                  // Align passes taps above the hint through to the terminal.
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: QuietConsoleHint(tab: tab),
+                  ),
+                ),
               if ((tab.closed || tab.interrupted) && error == null && !tab.connecting)
                 Positioned(
                   left: 12,
@@ -439,7 +527,15 @@ class _TerminalSurface extends ConsumerWidget {
                             const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                             const SizedBox(width: 12),
                           ],
-                          Expanded(child: Text(tab.interrupted ? l.terminalWaitingForNetwork : l.terminalClosed)),
+                          Expanded(
+                            child: Text(
+                              tab.interrupted
+                                  ? l.terminalWaitingForNetwork
+                                  : tab.gaveUp
+                                  ? l.terminalGaveUp
+                                  : l.terminalClosed,
+                            ),
+                          ),
                           TextButton(
                             onPressed: () => ctrl.reconnect(tab.key),
                             child: Text(tab.interrupted ? l.terminalRetryNow : l.terminalReconnect),

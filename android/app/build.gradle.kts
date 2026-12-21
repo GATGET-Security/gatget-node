@@ -6,9 +6,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing is optional: CI provides a keystore via secrets
-// (see docs/release.md). Without it, release builds are signed with the
-// debug key so test APKs can always be produced.
+// Signing (docs/release.md): release.yml writes key.properties for the
+// release key. Without it, release builds use the debug signing config:
+// in CI that is the pinned test key (android/test-cert.sha256), restored
+// from a secret or cache and never generated anew.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }

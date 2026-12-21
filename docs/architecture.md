@@ -127,6 +127,23 @@ reconnects a session that failed offline) and probes the terminal sessions.
 Independently, every request that fails with a socket error or timeout drops
 the pool.
 
+## Diagnostics and updates
+
+- **Diagnostics log** (`data/diagnostics/`, `app/diagnostics.dart`):
+  - `DiagnosticsLog` keeps the newest 300 events in the key-value store.
+  - `diagnosticsRecorderProvider` records state changes of the session, the network and the terminal tabs. Tabs get anonymous labels such as "lxc console #2".
+  - `installErrorHooks` adds uncaught Flutter and platform errors, with up to five app stack frames.
+  - Every message goes through `sanitize()`, which removes secrets, URLs, addresses, user IDs, UUIDs, random strings and host names, then every server, node, guest and SSH host name the app knows.
+  - Terminal content never reaches the log.
+- **Update check** (`data/updates/`, `app/updates.dart`, ADR 0011):
+  - `UpdateService` makes anonymous GitHub requests with a host allow-list checked on every redirect, a size limit and streaming SHA-256.
+  - `verifyApk()` is pure logic. It checks the checksum, app ID, versionCode and signer, or a v3 lineage.
+  - `PlatformBridge` (method channel `dev.gatget.node/platform`, `MainActivity.kt`) reads package facts, hands the APK to the system installer through a `FileProvider`, and opens the share sheet.
+- **Silent LXC consoles** (`core/proxmox/console_diagnosis.dart`, `features/terminal/quiet_console.dart`):
+  - A confirmed session without visible output for 4 s gets a hint that is not an error.
+  - The hint lists causes derived from the container's console settings and offers to send Enter. Nothing is sent automatically.
+  - termproxy attaches to an existing console and does not replay a login prompt printed before the attach.
+
 ## Localization
 
 - ARB files live in `lib/l10n/`. `app_en.arb` is the template; `app_de.arb` is the German translation.
@@ -138,8 +155,9 @@ the pool.
 | Level | What | Where |
 |---|---|---|
 | Unit | API client with `MockClient` (auth, TFA, renewal, errors, cert mismatch), models, endpoint parsing, TLS helpers | `test/core/` |
-| Unit | Demo repository behavior, management operations, alerts, SSH host keys, terminal reconnect, network detection | `test/data/`, `test/app/`, `test/features/` |
-| Widget | Full app in demo mode: onboarding, all tabs, German/dark, app lock, back navigation, wizards, management flows, terminal/SSH | `test/widget/` |
+| Unit | Demo repository behavior, management operations, alerts, SSH host keys, terminal reconnect and quiet consoles, network detection, diagnostics sanitizer and log, release parsing and APK verification, history series | `test/data/`, `test/app/`, `test/features/` |
+| Widget | Full app in demo mode: onboarding, all tabs, German/dark, app lock, back navigation, wizards, management flows, terminal/SSH, dashboard history, diagnostics, updates (fake GitHub and fake Android) | `test/widget/` |
+| Layout | Every main view and wizard at 320/360/393 dp, text ×1.0–1.5, English and German; collects overflows | `test/widget/responsive_test.dart` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 
 No test touches the network or uses real credentials.

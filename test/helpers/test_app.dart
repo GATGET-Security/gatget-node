@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/app.dart';
 import 'package:gatget_node/app/providers.dart';
@@ -60,6 +61,7 @@ Future<ProviderContainer> pumpApp(
   ServerConnector? connector,
   DeviceAuthenticator? authenticator,
   Size size = const Size(412, 915),
+  List<Override> overrides = const [],
 }) async {
   tester.view
     ..physicalSize = size * 2
@@ -72,6 +74,7 @@ Future<ProviderContainer> pumpApp(
       secretStoreProvider.overrideWithValue(MemorySecretStore()),
       serverConnectorProvider.overrideWithValue(connector ?? FakeConnector()),
       deviceAuthenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

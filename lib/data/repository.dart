@@ -56,6 +56,11 @@ abstract interface class TerminalSession {
   /// Completes when the remote side closed the session.
   Future<void> get done;
 
+  /// Whether the server confirmed the session (termproxy: the "OK" frame
+  /// after the ticket was accepted). A confirmed session that stays silent
+  /// is a property of the target, not a connection problem.
+  bool get confirmed;
+
   /// Whether the session ended because the connection broke (network
   /// change, timeout) rather than a regular close, e.g. `exit`.
   bool get lostConnection;

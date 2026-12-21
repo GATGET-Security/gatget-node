@@ -9,6 +9,7 @@ import '../../app/providers.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/choice_segments.dart';
 import '../tasks/task_runner.dart';
 import 'common_fields.dart';
 import 'download_page.dart';
@@ -323,15 +324,12 @@ class _SystemStep extends StatelessWidget {
             title: l.firmware,
             hint: d.bios == VmBios.ovmf ? l.uefiHint : l.seabiosHint,
             children: [
-              SegmentedButton<VmBios>(
-                segments: const [
-                  ButtonSegment(value: VmBios.seabios, label: Text('SeaBIOS')),
-                  ButtonSegment(value: VmBios.ovmf, label: Text('UEFI (OVMF)')),
-                ],
-                selected: {d.bios},
-                onSelectionChanged: (s) => d.update((d) {
+              ChoiceSegments<VmBios>(
+                choices: const [Choice(VmBios.seabios, 'SeaBIOS'), Choice(VmBios.ovmf, 'UEFI (OVMF)')],
+                selected: d.bios,
+                onChanged: (v) => d.update((d) {
                   d
-                    ..bios = s.first
+                    ..bios = v
                     ..biosTouched = true;
                 }),
               ),
