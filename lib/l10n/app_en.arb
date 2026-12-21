@@ -37,6 +37,8 @@
       }
     }
   },
+  "add": "Add",
+  "addCommandTitle": "Save command",
   "addDemoServer": "Add demo server",
   "addDemoServerHint": "Simulated homelab with sample data",
   "addFavorite": "Add to favorites",
@@ -310,6 +312,10 @@
     }
   },
   "close": "Close",
+  "commandInserted": "Inserted. Press Enter to run it.",
+  "commandLabel": "Label",
+  "commandNoSecrets": "One line. Do not store passwords or tokens here; saved commands are not encrypted.",
+  "commandText": "Command",
   "configSaved": "Configuration saved",
   "configSavedRunning": "Saved. Some changes may only apply after a restart.",
   "configuration": "Configuration",
@@ -411,6 +417,7 @@
   },
   "decrease": "Decrease",
   "delete": "Delete",
+  "deleteCommandTitle": "Delete this command?",
   "deleteGuest": "Delete",
   "deleteGuestBackupsKept": "Existing backups are kept.",
   "deleteGuestBody": "This cannot be undone.",
@@ -518,6 +525,7 @@
     }
   },
   "edit": "Edit",
+  "editCommandTitle": "Edit command",
   "editConfiguration": "Edit configuration",
   "editServer": "Edit server",
   "enabled": "Enabled",
@@ -799,6 +807,7 @@
   "openInBrowserHint": "Proxmox web interface",
   "openInBrowserVmHint": "Graphical console (noVNC) in the Proxmox web interface",
   "operatingSystem": "Operating system",
+  "optional": "Optional",
   "os": "Operating system",
   "osOther": "Other",
   "osUnmanaged": "Unmanaged",
@@ -809,6 +818,16 @@
   "password": "Password",
   "passwordOrKeyRequired": "Set a password or at least one SSH key.",
   "passwordRequired": "Please enter the password",
+  "paste": "Paste",
+  "pasteMultilineBody": "Each line break can run a command right away. Check the text before you paste it.",
+  "pasteMultilineTitle": "Paste {count} lines?",
+  "@pasteMultilineTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pendingBackup": "Backing up …",
   "pendingClone": "Cloning…",
   "pendingDelete": "Deleting…",
@@ -954,6 +973,7 @@
     }
   },
   "sameStorage": "Same storage as the source",
+  "save": "Save",
   "saveAndTest": "Test & save",
   "saveChanges": "Save changes",
   "saveConfigTitle": "Save configuration of {name}",
@@ -975,6 +995,9 @@
       }
     }
   },
+  "savedCommands": "Saved commands",
+  "savedCommandsEmpty": "No saved commands yet.",
+  "savedCommandsHint": "A command is only typed in, never run. Check it and press Enter yourself.",
   "seabiosHint": "Classic BIOS; works with almost every OS",
   "searchInstances": "Search name, ID or tag",
   "searchTemplates": "Search templates",
@@ -1062,8 +1085,84 @@
   "sortName": "Name",
   "sourceCode": "Source code",
   "sourceCodeHint": "GitHub · Apache-2.0",
+  "sshAddHost": "Add SSH host",
+  "sshAddHostHint": "Direct SSH with password or key",
+  "sshAuthFailedHint": "The server rejected the user name, password or key.",
+  "sshAuthentication": "Sign-in",
+  "sshConnect": "Connect",
+  "sshConnection": "Connection",
+  "sshConnectionHint": "Check host name, port and network. SSH must be reachable from this phone (e.g. via VPN).",
+  "sshDeleteHostBody": "The stored password, key and pinned host key are removed from this device.",
+  "sshDeleteHostTitle": "Delete {name}?",
+  "@sshDeleteHostTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sshDisplayName": "Display name",
+  "sshEditHost": "Edit SSH host",
+  "sshForgetHostKey": "Forget host key",
+  "sshForgetHostKeyBody": "Only do this if you know why the key changed, e.g. after reinstalling the server. You will confirm the new key on the next connection.",
+  "sshForgetHostKeyTitle": "Forget the host key?",
+  "sshHostAddress": "Host name or IP address",
+  "sshHostKey": "Host key",
+  "sshHostKeyMismatchHint": "The server presented a different key ({fingerprint}) than the one you confirmed. This can mean an attack. The connection was blocked. If you reinstalled the server, forget the old key in the host settings.",
+  "@sshHostKeyMismatchHint": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "sshHostKeyMismatchTitle": "Host key has changed",
+  "sshHostKeyNotPinned": "Not known yet. You confirm it on the first connection.",
+  "sshHostKeyRejectedHint": "The connection was not opened.",
+  "sshHostKeyRejectedTitle": "Host key not confirmed",
+  "sshHostKeyUnknown": "host key not confirmed yet",
+  "sshHostSaved": "SSH host saved",
+  "sshKeyInvalid": "Key cannot be read",
+  "sshKeyInvalidHint": "Check the private key and its passphrase in the host settings.",
+  "sshNewHostKeyBody": "This is the first connection to {address}. The server presents this key:",
+  "@sshNewHostKeyBody": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "sshNewHostKeyHint": "Compare it with the output of \"ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\" on the server. It is remembered and checked on every connection.",
+  "sshNewHostKeyTitle": "Unknown host key",
+  "sshPassphrase": "Passphrase",
+  "sshPassphraseFor": "Passphrase for the key of {name}",
+  "@sshPassphraseFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sshPassphraseHint": "Only for encrypted keys. Leave empty to be asked when connecting.",
+  "sshPassphraseNeeded": "This key needs its passphrase",
+  "sshPasswordFor": "Password for {address}",
+  "@sshPasswordFor": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "sshPort": "Port",
+  "sshPrivateKey": "Private key",
+  "sshPrivateKeyHint": "Paste the key in OpenSSH or PEM format (Ed25519, ECDSA or RSA).",
   "sshPublicKeys": "SSH public keys (optional)",
   "sshPublicKeysHint": "One key per line, e.g. ssh-ed25519 AAAA…",
+  "sshRememberPassword": "Remember password",
+  "sshRememberPasswordHint": "Otherwise you are asked on every connection.",
+  "sshSecretKeep": "Stored. Leave empty to keep it.",
+  "sshSecretsStored": "Passwords and keys are kept only in the encrypted device keystore.",
+  "sshTrustAndConnect": "Trust and connect",
   "stageCertificate": "Checking certificate …",
   "stageFinishing": "Finishing …",
   "stageLogin": "Signing in …",
@@ -1217,8 +1316,12 @@
     }
   },
   "terminalCtrlHint": "Ctrl applies to the next key",
+  "terminalDuplicate": "Open second session",
+  "terminalExitFullscreen": "Exit full screen",
   "terminalFontBigger": "Larger text",
+  "terminalFontSize": "Font size",
   "terminalFontSmaller": "Smaller text",
+  "terminalFullscreen": "Full screen",
   "terminalInterrupt": "Interrupt (Ctrl+C)",
   "terminalIntro": "Open a shell on a node or the console of a running container. VMs use the graphical console in the browser.",
   "terminalKeyDown": "Arrow down",
@@ -1227,6 +1330,8 @@
   "terminalKeyUp": "Arrow up",
   "terminalKeyboard": "Show or hide keyboard",
   "terminalNewSession": "New session",
+  "terminalNewSessionNotice": "Reconnected. This is a new session; programs from before were not resumed.",
+  "terminalNewSessionShort": "New",
   "terminalNoTargets": "No node or running container available",
   "terminalNodeShell": "Shell on {node}",
   "@terminalNodeShell": {
@@ -1238,8 +1343,18 @@
   },
   "terminalNodeShellHint": "Node shell",
   "terminalReconnect": "Reconnect",
+  "terminalReconnecting": "Connection lost. Reconnecting (attempt {attempt}, new session)…",
+  "@terminalReconnecting": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalRetryNow": "Retry now",
   "terminalTitle": "Terminal",
   "terminalVmHint": "VM · graphical console in the browser",
+  "terminalWaitingForNetwork": "Connection interrupted, reconnecting…",
   "tfaInvalid": "Code not accepted",
   "tfaRecoveryHint": "Enter one of your recovery keys.",
   "tfaTitle": "Two-factor authentication",
@@ -1354,6 +1469,7 @@
   "vSshKey": "Not a valid SSH public key (one per line)",
   "vTooLong": "Too long",
   "vUrl": "Not a valid URL",
+  "vUserName": "No spaces, control characters or @",
   "vVmidTaken": "This ID is already in use",
   "verified": "Verified",
   "vlanAware": "VLAN aware",

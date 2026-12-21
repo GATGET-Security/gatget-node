@@ -132,6 +132,7 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
     guest: switch (target) {
       GuestConsoleTarget(:final guest) => guest.ref,
       NodeShellTarget() => null,
+      SshTarget() => throw UnsupportedError('SSH sessions are opened by the SSH connector'),
     },
   );
 

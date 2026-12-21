@@ -55,6 +55,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get add => 'Add';
+
+  @override
+  String get addCommandTitle => 'Save command';
+
+  @override
   String get addDemoServer => 'Add demo server';
 
   @override
@@ -390,6 +396,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
+  String get commandInserted => 'Inserted. Press Enter to run it.';
+
+  @override
+  String get commandLabel => 'Label';
+
+  @override
+  String get commandNoSecrets => 'One line. Do not store passwords or tokens here; saved commands are not encrypted.';
+
+  @override
+  String get commandText => 'Command';
+
+  @override
   String get configSaved => 'Configuration saved';
 
   @override
@@ -507,6 +525,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get deleteCommandTitle => 'Delete this command?';
 
   @override
   String get deleteGuest => 'Delete';
@@ -647,6 +668,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edit => 'Edit';
+
+  @override
+  String get editCommandTitle => 'Edit command';
 
   @override
   String get editConfiguration => 'Edit configuration';
@@ -1137,6 +1161,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operatingSystem => 'Operating system';
 
   @override
+  String get optional => 'Optional';
+
+  @override
   String get os => 'Operating system';
 
   @override
@@ -1165,6 +1192,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRequired => 'Please enter the password';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get pasteMultilineBody => 'Each line break can run a command right away. Check the text before you paste it.';
+
+  @override
+  String pasteMultilineTitle(int count) {
+    return 'Paste $count lines?';
+  }
 
   @override
   String get pendingBackup => 'Backing up …';
@@ -1381,6 +1419,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sameStorage => 'Same storage as the source';
 
   @override
+  String get save => 'Save';
+
+  @override
   String get saveAndTest => 'Test & save';
 
   @override
@@ -1395,6 +1436,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String saveInterfaceTitle(String key, String name) {
     return 'Save $key of $name';
   }
+
+  @override
+  String get savedCommands => 'Saved commands';
+
+  @override
+  String get savedCommandsEmpty => 'No saved commands yet.';
+
+  @override
+  String get savedCommandsHint => 'A command is only typed in, never run. Check it and press Enter yourself.';
 
   @override
   String get seabiosHint => 'Classic BIOS; works with almost every OS';
@@ -1536,10 +1586,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceCodeHint => 'GitHub · Apache-2.0';
 
   @override
+  String get sshAddHost => 'Add SSH host';
+
+  @override
+  String get sshAddHostHint => 'Direct SSH with password or key';
+
+  @override
+  String get sshAuthFailedHint => 'The server rejected the user name, password or key.';
+
+  @override
+  String get sshAuthentication => 'Sign-in';
+
+  @override
+  String get sshConnect => 'Connect';
+
+  @override
+  String get sshConnection => 'Connection';
+
+  @override
+  String get sshConnectionHint =>
+      'Check host name, port and network. SSH must be reachable from this phone (e.g. via VPN).';
+
+  @override
+  String get sshDeleteHostBody => 'The stored password, key and pinned host key are removed from this device.';
+
+  @override
+  String sshDeleteHostTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get sshDisplayName => 'Display name';
+
+  @override
+  String get sshEditHost => 'Edit SSH host';
+
+  @override
+  String get sshForgetHostKey => 'Forget host key';
+
+  @override
+  String get sshForgetHostKeyBody =>
+      'Only do this if you know why the key changed, e.g. after reinstalling the server. You will confirm the new key on the next connection.';
+
+  @override
+  String get sshForgetHostKeyTitle => 'Forget the host key?';
+
+  @override
+  String get sshHostAddress => 'Host name or IP address';
+
+  @override
+  String get sshHostKey => 'Host key';
+
+  @override
+  String sshHostKeyMismatchHint(String fingerprint) {
+    return 'The server presented a different key ($fingerprint) than the one you confirmed. This can mean an attack. The connection was blocked. If you reinstalled the server, forget the old key in the host settings.';
+  }
+
+  @override
+  String get sshHostKeyMismatchTitle => 'Host key has changed';
+
+  @override
+  String get sshHostKeyNotPinned => 'Not known yet. You confirm it on the first connection.';
+
+  @override
+  String get sshHostKeyRejectedHint => 'The connection was not opened.';
+
+  @override
+  String get sshHostKeyRejectedTitle => 'Host key not confirmed';
+
+  @override
+  String get sshHostKeyUnknown => 'host key not confirmed yet';
+
+  @override
+  String get sshHostSaved => 'SSH host saved';
+
+  @override
+  String get sshKeyInvalid => 'Key cannot be read';
+
+  @override
+  String get sshKeyInvalidHint => 'Check the private key and its passphrase in the host settings.';
+
+  @override
+  String sshNewHostKeyBody(String address) {
+    return 'This is the first connection to $address. The server presents this key:';
+  }
+
+  @override
+  String get sshNewHostKeyHint =>
+      'Compare it with the output of \"ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\" on the server. It is remembered and checked on every connection.';
+
+  @override
+  String get sshNewHostKeyTitle => 'Unknown host key';
+
+  @override
+  String get sshPassphrase => 'Passphrase';
+
+  @override
+  String sshPassphraseFor(String name) {
+    return 'Passphrase for the key of $name';
+  }
+
+  @override
+  String get sshPassphraseHint => 'Only for encrypted keys. Leave empty to be asked when connecting.';
+
+  @override
+  String get sshPassphraseNeeded => 'This key needs its passphrase';
+
+  @override
+  String sshPasswordFor(String address) {
+    return 'Password for $address';
+  }
+
+  @override
+  String get sshPort => 'Port';
+
+  @override
+  String get sshPrivateKey => 'Private key';
+
+  @override
+  String get sshPrivateKeyHint => 'Paste the key in OpenSSH or PEM format (Ed25519, ECDSA or RSA).';
+
+  @override
   String get sshPublicKeys => 'SSH public keys (optional)';
 
   @override
   String get sshPublicKeysHint => 'One key per line, e.g. ssh-ed25519 AAAA…';
+
+  @override
+  String get sshRememberPassword => 'Remember password';
+
+  @override
+  String get sshRememberPasswordHint => 'Otherwise you are asked on every connection.';
+
+  @override
+  String get sshSecretKeep => 'Stored. Leave empty to keep it.';
+
+  @override
+  String get sshSecretsStored => 'Passwords and keys are kept only in the encrypted device keystore.';
+
+  @override
+  String get sshTrustAndConnect => 'Trust and connect';
 
   @override
   String get stageCertificate => 'Checking certificate …';
@@ -1774,10 +1960,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalCtrlHint => 'Ctrl applies to the next key';
 
   @override
+  String get terminalDuplicate => 'Open second session';
+
+  @override
+  String get terminalExitFullscreen => 'Exit full screen';
+
+  @override
   String get terminalFontBigger => 'Larger text';
 
   @override
+  String get terminalFontSize => 'Font size';
+
+  @override
   String get terminalFontSmaller => 'Smaller text';
+
+  @override
+  String get terminalFullscreen => 'Full screen';
 
   @override
   String get terminalInterrupt => 'Interrupt (Ctrl+C)';
@@ -1805,6 +2003,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalNewSession => 'New session';
 
   @override
+  String get terminalNewSessionNotice => 'Reconnected. This is a new session; programs from before were not resumed.';
+
+  @override
+  String get terminalNewSessionShort => 'New';
+
+  @override
   String get terminalNoTargets => 'No node or running container available';
 
   @override
@@ -1819,10 +2023,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalReconnect => 'Reconnect';
 
   @override
+  String terminalReconnecting(int attempt) {
+    return 'Connection lost. Reconnecting (attempt $attempt, new session)…';
+  }
+
+  @override
+  String get terminalRetryNow => 'Retry now';
+
+  @override
   String get terminalTitle => 'Terminal';
 
   @override
   String get terminalVmHint => 'VM · graphical console in the browser';
+
+  @override
+  String get terminalWaitingForNetwork => 'Connection interrupted, reconnecting…';
 
   @override
   String get tfaInvalid => 'Code not accepted';
@@ -1998,6 +2213,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vUrl => 'Not a valid URL';
+
+  @override
+  String get vUserName => 'No spaces, control characters or @';
 
   @override
   String get vVmidTaken => 'This ID is already in use';

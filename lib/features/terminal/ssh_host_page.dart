@@ -1,0 +1,345 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/ssh_providers.dart';
+import '../../core/proxmox/proxmox.dart';
+import '../../data/ssh/ssh_host.dart';
+import '../../data/ssh/ssh_session.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/validation.dart';
+import '../manage/confirm_sheet.dart';
+import '../provisioning/form_widgets.dart';
+
+/// Opens the editor for a saved SSH host, or for a new one.
+Future<void> openSshHostPage(BuildContext context, {SshHost? host}) =>
+    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => SshHostPage(host: host)));
+
+String _newId() {
+  final r = Random.secure();
+  return List.generate(12, (_) => r.nextInt(36).toRadixString(36)).join();
+}
+
+class SshHostPage extends ConsumerStatefulWidget {
+  const SshHostPage({super.key, this.host});
+
+  final SshHost? host;
+
+  @override
+  ConsumerState<SshHostPage> createState() => _SshHostPageState();
+}
+
+class _SshHostPageState extends ConsumerState<SshHostPage> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.host?.name ?? '');
+  late final _address = TextEditingController(text: widget.host?.host ?? '');
+  late final _port = TextEditingController(text: '${widget.host?.port ?? 22}');
+  late final _user = TextEditingController(text: widget.host?.username ?? 'root');
+  final _password = TextEditingController();
+  final _key = TextEditingController();
+  final _passphrase = TextEditingController();
+  late SshAuthMethod _auth = widget.host?.auth ?? SshAuthMethod.password;
+  late bool _remember = widget.host?.rememberPassword ?? false;
+  bool _hasStoredKey = false;
+  bool _hasStoredPassword = false;
+  bool _saving = false;
+  String? _keyError;
+
+  bool get _editing => widget.host != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final host = widget.host;
+    if (host != null) unawaited(_loadSecretState(host));
+  }
+
+  /// Only whether secrets exist is read; their values never reach the UI.
+  Future<void> _loadSecretState(SshHost host) async {
+    final secrets = ref.read(secretStoreProvider);
+    final key = await secrets.read(host.secretKey('key'));
+    final password = await secrets.read(host.secretKey('password'));
+    if (!mounted) return;
+    setState(() {
+      _hasStoredKey = key != null && key.isNotEmpty;
+      _hasStoredPassword = password != null && password.isNotEmpty;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _address, _port, _user, _password, _key, _passphrase]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _keyError = null);
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l = context.l10n;
+    final pem = _key.text.trim();
+    final passphrase = _passphrase.text;
+    if (_auth == SshAuthMethod.key && pem.isNotEmpty) {
+      setState(() => _saving = true);
+      // Parsing an encrypted key runs a deliberately slow KDF.
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+      final problem = checkPrivateKey(pem, passphrase.isEmpty ? null : passphrase);
+      if (!mounted) return;
+      if (problem != null) {
+        setState(() {
+          _saving = false;
+          _keyError = problem == SshFailure.passphraseRequired ? l.sshPassphraseNeeded : l.sshKeyInvalid;
+        });
+        return;
+      }
+    }
+    setState(() => _saving = true);
+    final old = widget.host;
+    final address = _address.text.trim();
+    final port = int.parse(_port.text.trim());
+    final user = _user.text.trim();
+    final moved = old != null && (old.host != address || old.port != port);
+    final base = old ?? SshHost(id: _newId(), name: '', host: address, username: user);
+    final host = base.copyWith(
+      name: _name.text.trim(),
+      host: address,
+      port: port,
+      username: user,
+      auth: _auth,
+      rememberPassword: _remember,
+      // A different server has a different key: ask again.
+      clearHostKey: moved,
+    );
+    final password = _password.text;
+    await ref
+        .read(sshHostsProvider.notifier)
+        .save(
+          host,
+          password: _auth == SshAuthMethod.password && _remember ? (password.isEmpty ? null : password) : '',
+          privateKey: _auth == SshAuthMethod.key ? (pem.isEmpty ? null : pem) : '',
+          passphrase: _auth == SshAuthMethod.key ? (pem.isEmpty && passphrase.isEmpty ? null : passphrase) : '',
+        );
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    context.showSnack(l.sshHostSaved);
+  }
+
+  Future<void> _delete() async {
+    final host = widget.host;
+    if (host == null) return;
+    final l = context.l10n;
+    final ok = await showConfirmSheet(
+      context,
+      icon: LucideIcons.trash2,
+      title: l.sshDeleteHostTitle(host.displayName),
+      body: l.sshDeleteHostBody,
+      confirmLabel: l.delete,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await ref.read(sshHostsProvider.notifier).remove(host.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _forgetKey(SshHost host) async {
+    final l = context.l10n;
+    final ok = await showConfirmSheet(
+      context,
+      icon: LucideIcons.keyRound,
+      title: l.sshForgetHostKeyTitle,
+      body: l.sshForgetHostKeyBody,
+      confirmLabel: l.sshForgetHostKey,
+      destructive: true,
+    );
+    if (ok) await ref.read(sshHostsProvider.notifier).forgetHostKey(host.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final id = widget.host?.id;
+    final current = id == null ? null : ref.watch(sshHostsProvider).where((h) => h.id == id).firstOrNull;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_editing ? l.sshEditHost : l.sshAddHost),
+        actions: [
+          if (_editing)
+            IconButton(tooltip: l.delete, icon: const Icon(LucideIcons.trash2), onPressed: _saving ? null : _delete),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            FormSection(
+              title: l.sshConnection,
+              children: [
+                TextFormField(
+                  controller: _address,
+                  decoration: InputDecoration(labelText: l.sshHostAddress, hintText: 'pve.example.invalid'),
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.next,
+                  validator: validatorFor(context, validateSshAddress),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextFormField(
+                        controller: _user,
+                        decoration: InputDecoration(labelText: l.usernameLabel),
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.next,
+                        validator: validatorFor(context, validateSshUser),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: TextFormField(
+                        controller: _port,
+                        decoration: InputDecoration(labelText: l.sshPort),
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        validator: rangeValidator(context, 1, 65535),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: l.sshDisplayName, helperText: l.optional),
+                  textInputAction: TextInputAction.next,
+                  maxLength: 60,
+                ),
+              ],
+            ),
+            FormSection(
+              title: l.sshAuthentication,
+              children: [
+                SegmentedButton<SshAuthMethod>(
+                  segments: [
+                    ButtonSegment(
+                      value: SshAuthMethod.password,
+                      icon: const Icon(LucideIcons.rectangleEllipsis, size: 18),
+                      label: Text(l.password),
+                    ),
+                    ButtonSegment(
+                      value: SshAuthMethod.key,
+                      icon: const Icon(LucideIcons.keyRound, size: 18),
+                      label: Text(l.sshPrivateKey),
+                    ),
+                  ],
+                  selected: {_auth},
+                  onSelectionChanged: (s) => setState(() => _auth = s.first),
+                ),
+                const SizedBox(height: 12),
+                if (_auth == SshAuthMethod.password) ...[
+                  SwitchRow(
+                    title: l.sshRememberPassword,
+                    subtitle: l.sshRememberPasswordHint,
+                    value: _remember,
+                    onChanged: (v) => setState(() => _remember = v),
+                  ),
+                  if (_remember) ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _password,
+                      obscureText: true,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: InputDecoration(
+                        labelText: l.password,
+                        helperText: _hasStoredPassword ? l.sshSecretKeep : null,
+                      ),
+                      validator: (v) =>
+                          (v ?? '').isEmpty && !_hasStoredPassword ? problemText(context, InputProblem.required) : null,
+                    ),
+                  ],
+                ] else ...[
+                  TextFormField(
+                    controller: _key,
+                    minLines: 3,
+                    maxLines: 6,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    keyboardType: TextInputType.multiline,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    decoration: InputDecoration(
+                      labelText: l.sshPrivateKey,
+                      hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
+                      helperText: _hasStoredKey ? l.sshSecretKeep : l.sshPrivateKeyHint,
+                      helperMaxLines: 3,
+                      errorText: _keyError,
+                      errorMaxLines: 3,
+                    ),
+                    validator: (v) {
+                      final value = (v ?? '').trim();
+                      if (value.isEmpty) return _hasStoredKey ? null : problemText(context, InputProblem.required);
+                      return looksLikePrivateKey(value) ? null : l.sshKeyInvalid;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _passphrase,
+                    obscureText: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: InputDecoration(labelText: l.sshPassphrase, helperText: l.sshPassphraseHint),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                FormNotice(icon: LucideIcons.lock, text: l.sshSecretsStored),
+              ],
+            ),
+            if (current != null)
+              FormSection(
+                title: l.sshHostKey,
+                children: [
+                  if (current.hostKeyFingerprint == null)
+                    Text(l.sshHostKeyNotPinned, style: context.text.bodyMedium?.copyWith(color: c.textMuted))
+                  else ...[
+                    Text(current.hostKeyType ?? '', style: context.text.labelLarge),
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      current.hostKeyFingerprint!,
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _forgetKey(current),
+                        icon: const Icon(LucideIcons.rotateCcw, size: 18),
+                        label: Text(l.sshForgetHostKey),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(LucideIcons.check),
+              label: Text(l.save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

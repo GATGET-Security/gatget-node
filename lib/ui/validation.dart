@@ -24,6 +24,7 @@ String? problemText(BuildContext context, InputProblem? problem) {
     InputProblem.invalidSnapshotName => l.vSnapshotName,
     InputProblem.newlineNotAllowed => l.vNewline,
     InputProblem.vmidTaken => l.vVmidTaken,
+    InputProblem.invalidUserName => l.vUserName,
   };
 }
 

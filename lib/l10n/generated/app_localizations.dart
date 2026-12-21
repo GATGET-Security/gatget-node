@@ -167,6 +167,18 @@ abstract class AppLocalizations {
   /// **'Active: {name}'**
   String activeServer(String name);
 
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @addCommandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save command'**
+  String get addCommandTitle;
+
   /// No description provided for @addDemoServer.
   ///
   /// In en, this message translates to:
@@ -731,6 +743,30 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @commandInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted. Press Enter to run it.'**
+  String get commandInserted;
+
+  /// No description provided for @commandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get commandLabel;
+
+  /// No description provided for @commandNoSecrets.
+  ///
+  /// In en, this message translates to:
+  /// **'One line. Do not store passwords or tokens here; saved commands are not encrypted.'**
+  String get commandNoSecrets;
+
+  /// No description provided for @commandText.
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get commandText;
+
   /// No description provided for @configSaved.
   ///
   /// In en, this message translates to:
@@ -928,6 +964,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @deleteCommandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this command?'**
+  String get deleteCommandTitle;
 
   /// No description provided for @deleteGuest.
   ///
@@ -1156,6 +1198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get edit;
+
+  /// No description provided for @editCommandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit command'**
+  String get editCommandTitle;
 
   /// No description provided for @editConfiguration.
   ///
@@ -2051,6 +2099,12 @@ abstract class AppLocalizations {
   /// **'Operating system'**
   String get operatingSystem;
 
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
   /// No description provided for @os.
   ///
   /// In en, this message translates to:
@@ -2110,6 +2164,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter the password'**
   String get passwordRequired;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @pasteMultilineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each line break can run a command right away. Check the text before you paste it.'**
+  String get pasteMultilineBody;
+
+  /// No description provided for @pasteMultilineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {count} lines?'**
+  String pasteMultilineTitle(int count);
 
   /// No description provided for @pendingBackup.
   ///
@@ -2483,6 +2555,12 @@ abstract class AppLocalizations {
   /// **'Same storage as the source'**
   String get sameStorage;
 
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
   /// No description provided for @saveAndTest.
   ///
   /// In en, this message translates to:
@@ -2506,6 +2584,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save {key} of {name}'**
   String saveInterfaceTitle(String key, String name);
+
+  /// No description provided for @savedCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved commands'**
+  String get savedCommands;
+
+  /// No description provided for @savedCommandsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved commands yet.'**
+  String get savedCommandsEmpty;
+
+  /// No description provided for @savedCommandsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A command is only typed in, never run. Check it and press Enter yourself.'**
+  String get savedCommandsHint;
 
   /// No description provided for @seabiosHint.
   ///
@@ -2759,6 +2855,222 @@ abstract class AppLocalizations {
   /// **'GitHub · Apache-2.0'**
   String get sourceCodeHint;
 
+  /// No description provided for @sshAddHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add SSH host'**
+  String get sshAddHost;
+
+  /// No description provided for @sshAddHostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct SSH with password or key'**
+  String get sshAddHostHint;
+
+  /// No description provided for @sshAuthFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected the user name, password or key.'**
+  String get sshAuthFailedHint;
+
+  /// No description provided for @sshAuthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in'**
+  String get sshAuthentication;
+
+  /// No description provided for @sshConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get sshConnect;
+
+  /// No description provided for @sshConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get sshConnection;
+
+  /// No description provided for @sshConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check host name, port and network. SSH must be reachable from this phone (e.g. via VPN).'**
+  String get sshConnectionHint;
+
+  /// No description provided for @sshDeleteHostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored password, key and pinned host key are removed from this device.'**
+  String get sshDeleteHostBody;
+
+  /// No description provided for @sshDeleteHostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String sshDeleteHostTitle(String name);
+
+  /// No description provided for @sshDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get sshDisplayName;
+
+  /// No description provided for @sshEditHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit SSH host'**
+  String get sshEditHost;
+
+  /// No description provided for @sshForgetHostKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget host key'**
+  String get sshForgetHostKey;
+
+  /// No description provided for @sshForgetHostKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only do this if you know why the key changed, e.g. after reinstalling the server. You will confirm the new key on the next connection.'**
+  String get sshForgetHostKeyBody;
+
+  /// No description provided for @sshForgetHostKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget the host key?'**
+  String get sshForgetHostKeyTitle;
+
+  /// No description provided for @sshHostAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Host name or IP address'**
+  String get sshHostAddress;
+
+  /// No description provided for @sshHostKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Host key'**
+  String get sshHostKey;
+
+  /// No description provided for @sshHostKeyMismatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server presented a different key ({fingerprint}) than the one you confirmed. This can mean an attack. The connection was blocked. If you reinstalled the server, forget the old key in the host settings.'**
+  String sshHostKeyMismatchHint(String fingerprint);
+
+  /// No description provided for @sshHostKeyMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Host key has changed'**
+  String get sshHostKeyMismatchTitle;
+
+  /// No description provided for @sshHostKeyNotPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known yet. You confirm it on the first connection.'**
+  String get sshHostKeyNotPinned;
+
+  /// No description provided for @sshHostKeyRejectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was not opened.'**
+  String get sshHostKeyRejectedHint;
+
+  /// No description provided for @sshHostKeyRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Host key not confirmed'**
+  String get sshHostKeyRejectedTitle;
+
+  /// No description provided for @sshHostKeyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'host key not confirmed yet'**
+  String get sshHostKeyUnknown;
+
+  /// No description provided for @sshHostSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH host saved'**
+  String get sshHostSaved;
+
+  /// No description provided for @sshKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Key cannot be read'**
+  String get sshKeyInvalid;
+
+  /// No description provided for @sshKeyInvalidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the private key and its passphrase in the host settings.'**
+  String get sshKeyInvalidHint;
+
+  /// No description provided for @sshNewHostKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the first connection to {address}. The server presents this key:'**
+  String sshNewHostKeyBody(String address);
+
+  /// No description provided for @sshNewHostKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare it with the output of \"ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\" on the server. It is remembered and checked on every connection.'**
+  String get sshNewHostKeyHint;
+
+  /// No description provided for @sshNewHostKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown host key'**
+  String get sshNewHostKeyTitle;
+
+  /// No description provided for @sshPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get sshPassphrase;
+
+  /// No description provided for @sshPassphraseFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase for the key of {name}'**
+  String sshPassphraseFor(String name);
+
+  /// No description provided for @sshPassphraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for encrypted keys. Leave empty to be asked when connecting.'**
+  String get sshPassphraseHint;
+
+  /// No description provided for @sshPassphraseNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This key needs its passphrase'**
+  String get sshPassphraseNeeded;
+
+  /// No description provided for @sshPasswordFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for {address}'**
+  String sshPasswordFor(String address);
+
+  /// No description provided for @sshPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get sshPort;
+
+  /// No description provided for @sshPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key'**
+  String get sshPrivateKey;
+
+  /// No description provided for @sshPrivateKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the key in OpenSSH or PEM format (Ed25519, ECDSA or RSA).'**
+  String get sshPrivateKeyHint;
+
   /// No description provided for @sshPublicKeys.
   ///
   /// In en, this message translates to:
@@ -2770,6 +3082,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One key per line, e.g. ssh-ed25519 AAAA…'**
   String get sshPublicKeysHint;
+
+  /// No description provided for @sshRememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember password'**
+  String get sshRememberPassword;
+
+  /// No description provided for @sshRememberPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise you are asked on every connection.'**
+  String get sshRememberPasswordHint;
+
+  /// No description provided for @sshSecretKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored. Leave empty to keep it.'**
+  String get sshSecretKeep;
+
+  /// No description provided for @sshSecretsStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords and keys are kept only in the encrypted device keystore.'**
+  String get sshSecretsStored;
+
+  /// No description provided for @sshTrustAndConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust and connect'**
+  String get sshTrustAndConnect;
 
   /// No description provided for @stageCertificate.
   ///
@@ -3191,17 +3533,41 @@ abstract class AppLocalizations {
   /// **'Ctrl applies to the next key'**
   String get terminalCtrlHint;
 
+  /// No description provided for @terminalDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Open second session'**
+  String get terminalDuplicate;
+
+  /// No description provided for @terminalExitFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get terminalExitFullscreen;
+
   /// No description provided for @terminalFontBigger.
   ///
   /// In en, this message translates to:
   /// **'Larger text'**
   String get terminalFontBigger;
 
+  /// No description provided for @terminalFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get terminalFontSize;
+
   /// No description provided for @terminalFontSmaller.
   ///
   /// In en, this message translates to:
   /// **'Smaller text'**
   String get terminalFontSmaller;
+
+  /// No description provided for @terminalFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get terminalFullscreen;
 
   /// No description provided for @terminalInterrupt.
   ///
@@ -3251,6 +3617,18 @@ abstract class AppLocalizations {
   /// **'New session'**
   String get terminalNewSession;
 
+  /// No description provided for @terminalNewSessionNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected. This is a new session; programs from before were not resumed.'**
+  String get terminalNewSessionNotice;
+
+  /// No description provided for @terminalNewSessionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get terminalNewSessionShort;
+
   /// No description provided for @terminalNoTargets.
   ///
   /// In en, this message translates to:
@@ -3275,6 +3653,18 @@ abstract class AppLocalizations {
   /// **'Reconnect'**
   String get terminalReconnect;
 
+  /// No description provided for @terminalReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Reconnecting (attempt {attempt}, new session)…'**
+  String terminalReconnecting(int attempt);
+
+  /// No description provided for @terminalRetryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry now'**
+  String get terminalRetryNow;
+
   /// No description provided for @terminalTitle.
   ///
   /// In en, this message translates to:
@@ -3286,6 +3676,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VM · graphical console in the browser'**
   String get terminalVmHint;
+
+  /// No description provided for @terminalWaitingForNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection interrupted, reconnecting…'**
+  String get terminalWaitingForNetwork;
 
   /// No description provided for @tfaInvalid.
   ///
@@ -3598,6 +3994,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a valid URL'**
   String get vUrl;
+
+  /// No description provided for @vUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'No spaces, control characters or @'**
+  String get vUserName;
 
   /// No description provided for @vVmidTaken.
   ///

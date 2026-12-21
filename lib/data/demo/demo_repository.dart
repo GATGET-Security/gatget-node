@@ -742,6 +742,7 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
         guests: _snapshot,
         clock: _clock,
       ),
+      SshTarget() => throw UnsupportedError('SSH sessions are opened by the SSH connector'),
     };
     _sessions.add(session);
     return session;

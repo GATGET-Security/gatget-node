@@ -19,6 +19,7 @@ enum InputProblem {
   invalidSnapshotName,
   newlineNotAllowed,
   vmidTaken,
+  invalidUserName,
 }
 
 /// Smallest and largest VMID Proxmox accepts.

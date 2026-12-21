@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../core/proxmox/proxmox.dart';
+import 'ssh/ssh_host.dart';
 
 /// What a terminal session is attached to.
 sealed class TerminalTarget {
@@ -34,6 +35,19 @@ final class GuestConsoleTarget extends TerminalTarget {
   String get key => 'guest:${guest.vmid}';
 }
 
+/// Direct SSH connection; opened by the SSH connector, not the repository.
+final class SshTarget extends TerminalTarget {
+  const SshTarget(this.host);
+
+  final SshHost host;
+
+  @override
+  String get node => host.host;
+
+  @override
+  String get key => 'ssh:${host.id}';
+}
+
 /// A live text terminal (Proxmox `termproxy` or the demo shell).
 abstract interface class TerminalSession {
   /// Terminal output, already UTF-8 decoded.
@@ -41,6 +55,14 @@ abstract interface class TerminalSession {
 
   /// Completes when the remote side closed the session.
   Future<void> get done;
+
+  /// Whether the session ended because the connection broke (network
+  /// change, timeout) rather than a regular close, e.g. `exit`.
+  bool get lostConnection;
+
+  /// Sends a keep-alive now, so a connection broken by a network change is
+  /// detected quickly.
+  void checkAlive();
 
   void write(String data);
   void resize(int cols, int rows);

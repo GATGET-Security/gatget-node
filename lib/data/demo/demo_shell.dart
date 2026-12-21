@@ -36,6 +36,12 @@ final class DemoShellSession implements TerminalSession {
   @override
   Future<void> get done => _done.future;
 
+  @override
+  bool get lostConnection => false;
+
+  @override
+  void checkAlive() {}
+
   void _emit(String s) {
     if (!_out.isClosed) _out.add(s);
   }

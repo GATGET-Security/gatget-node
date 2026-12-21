@@ -1,0 +1,160 @@
+import 'dart:convert';
+
+import '../../core/proxmox/proxmox.dart';
+
+enum SshAuthMethod { password, key }
+
+/// A saved direct SSH connection. Holds no secrets: the password, private
+/// key and passphrase live in the SecretStore under [secretKey].
+final class SshHost {
+  const SshHost({
+    required this.id,
+    required this.name,
+    required this.host,
+    required this.username,
+    this.port = 22,
+    this.auth = SshAuthMethod.password,
+    this.rememberPassword = false,
+    this.hostKeyType,
+    this.hostKeyFingerprint,
+    this.demo = false,
+  });
+
+  factory SshHost.fromJson(Map<String, dynamic> j) => SshHost(
+    id: j['id'] as String,
+    name: j['name'] as String? ?? '',
+    host: j['host'] as String,
+    port: j['port'] as int? ?? 22,
+    username: j['user'] as String? ?? 'root',
+    auth: j['auth'] == 'key' ? SshAuthMethod.key : SshAuthMethod.password,
+    rememberPassword: j['remember'] as bool? ?? false,
+    hostKeyType: j['hkType'] as String?,
+    hostKeyFingerprint: j['hkFp'] as String?,
+  );
+
+  /// Built-in host of the demo mode; connects to the simulated shell.
+  static const demoHost = SshHost(
+    id: 'demo',
+    name: 'Demo SSH',
+    host: 'pve.example',
+    username: 'root',
+    auth: SshAuthMethod.password,
+    rememberPassword: true,
+    demo: true,
+  );
+
+  final String id;
+  final String name;
+  final String host;
+  final int port;
+  final String username;
+  final SshAuthMethod auth;
+
+  /// Store the password in the SecretStore; otherwise ask on every connect.
+  final bool rememberPassword;
+
+  /// Pinned host key (trust on first use), e.g. `ssh-ed25519` and
+  /// `SHA256:…` as OpenSSH prints it.
+  final String? hostKeyType;
+  final String? hostKeyFingerprint;
+  final bool demo;
+
+  String get displayName => name.isNotEmpty ? name : '$username@$host';
+  String get address => port == 22 ? '$username@$host' : '$username@$host:$port';
+
+  String secretKey(String kind) => 'ssh.$id.$kind';
+
+  SshHost copyWith({
+    String? name,
+    String? host,
+    int? port,
+    String? username,
+    SshAuthMethod? auth,
+    bool? rememberPassword,
+    String? hostKeyType,
+    String? hostKeyFingerprint,
+    bool clearHostKey = false,
+  }) => SshHost(
+    id: id,
+    name: name ?? this.name,
+    host: host ?? this.host,
+    port: port ?? this.port,
+    username: username ?? this.username,
+    auth: auth ?? this.auth,
+    rememberPassword: rememberPassword ?? this.rememberPassword,
+    hostKeyType: clearHostKey ? null : (hostKeyType ?? this.hostKeyType),
+    hostKeyFingerprint: clearHostKey ? null : (hostKeyFingerprint ?? this.hostKeyFingerprint),
+    demo: demo,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'host': host,
+    'port': port,
+    'user': username,
+    'auth': auth.name,
+    'remember': rememberPassword,
+    'hkType': ?hostKeyType,
+    'hkFp': ?hostKeyFingerprint,
+  };
+
+  static List<SshHost> decodeList(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      return [for (final e in jsonDecode(raw) as List<dynamic>) SshHost.fromJson((e as Map).cast<String, dynamic>())];
+    } on Object {
+      return const [];
+    }
+  }
+
+  static String encodeList(List<SshHost> hosts) => jsonEncode([for (final h in hosts) h.toJson()]);
+}
+
+/// Host key presented by a server, formatted like OpenSSH.
+final class SshHostKey {
+  const SshHostKey({required this.type, required this.fingerprint});
+
+  final String type;
+
+  /// `SHA256:` + unpadded base64 of the SHA-256 of the key blob.
+  final String fingerprint;
+}
+
+enum SshFailure { hostKeyMismatch, hostKeyRejected, authFailed, keyInvalid, passphraseRequired, connection, timeout }
+
+/// SSH errors with a stable kind for the UI. Messages never contain secrets.
+final class SshException implements Exception {
+  const SshException(this.kind, [this.detail, this.presented]);
+
+  final SshFailure kind;
+  final String? detail;
+
+  /// For [SshFailure.hostKeyMismatch]: the key the server presented.
+  final SshHostKey? presented;
+
+  @override
+  String toString() => 'SshException(${kind.name}${detail == null ? '' : ': $detail'})';
+}
+
+/// Host name, IPv4 or IPv6 address of an SSH server.
+InputProblem? validateSshAddress(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return InputProblem.required;
+  if (validateIp(v, optional: false) == null || validateIp(v, v6: true, optional: false) == null) return null;
+  return validateHostname(v);
+}
+
+/// Login name: no blanks, control characters or `@` (which would be
+/// mistaken for the host part).
+InputProblem? validateSshUser(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return InputProblem.required;
+  if (v.length > 64) return InputProblem.tooLong;
+  if (v.runes.any((r) => r <= 0x20 || r == 0x7f || r == 0x40)) return InputProblem.invalidUserName;
+  return null;
+}
+
+/// Whether [pem] looks like a private key (the full check happens when the
+/// key is parsed).
+bool looksLikePrivateKey(String pem) => RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----').hasMatch(pem);

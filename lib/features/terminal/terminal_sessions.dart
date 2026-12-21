@@ -4,29 +4,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../app/providers.dart';
+import '../../app/ssh_providers.dart';
+import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
+import '../../data/ssh/ssh_host.dart';
+import '../../data/ssh/ssh_session.dart';
 
 /// One open terminal tab. Mutable on purpose: the [Terminal] buffer lives as
 /// long as the tab, independent of widget rebuilds.
 final class TerminalTab {
-  TerminalTab({required this.target, required this.title}) : terminal = Terminal(maxLines: 5000);
+  TerminalTab({required this.id, required this.target, required this.title})
+    : terminal = Terminal(maxLines: 5000),
+      selection = TerminalController();
 
+  /// Unique per tab; several tabs may share a [target].
+  final String id;
   final TerminalTarget target;
   final String title;
   final Terminal terminal;
+
+  /// Selection state of the view (long press selects, then copy).
+  final TerminalController selection;
   TerminalSession? session;
   StreamSubscription<String>? _subscription;
   Object? error;
   bool connecting = true;
   bool closed = false;
 
+  /// Waiting to reconnect after the connection broke.
+  bool interrupted = false;
+  int _attempt = 0;
+  Timer? _retry;
+
   /// Sticky modifiers from the extra-keys row; applied to the next key.
   bool ctrl = false;
   bool alt = false;
 
-  String get key => target.key;
+  String get key => id;
 
   void _detach() {
+    _retry?.cancel();
+    _retry = null;
     unawaited(_subscription?.cancel());
     _subscription = null;
     final s = session;
@@ -53,11 +71,35 @@ final terminalSessionsProvider = NotifierProvider<TerminalSessionsController, Te
   TerminalSessionsController.new,
 );
 
+/// Delays between automatic reconnect attempts after a broken connection.
+const reconnectBackoff = [
+  Duration(seconds: 1),
+  Duration(seconds: 3),
+  Duration(seconds: 8),
+  Duration(seconds: 15),
+  Duration(seconds: 30),
+  Duration(seconds: 60),
+];
+
 /// Keeps terminal sessions alive while the user switches tabs. All sessions
 /// are closed when the active server changes.
+///
+/// When a connection breaks (network change, VPN reconnect), the tab
+/// reconnects on its own with a back-off, and right away once the network is
+/// back. Each reconnect is a *new* shell session: the old shell's state is
+/// gone, and the terminal says so instead of pretending otherwise.
 class TerminalSessionsController extends Notifier<TerminalSessionsState> {
   /// Mirror of all open tabs; `state` must not be read during disposal.
   final _open = <TerminalTab>{};
+  int _counter = 0;
+
+  /// Set by the visible terminal page; `null` while it is not shown. SSH
+  /// connects that need the user (new host key, password) fail without it.
+  SshPrompter? prompter;
+
+  /// Notices written into the terminal; set by the UI so they are localized.
+  String Function(int attempt) reconnectNotice = (_) => 'Connection lost. Reconnecting (new session)…';
+  String newSessionNotice = 'New session.';
 
   @override
   TerminalSessionsState build() {
@@ -76,17 +118,43 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
   void _emit({String? activeKey}) =>
       state = TerminalSessionsState(tabs: [...state.tabs], activeKey: activeKey ?? state.activeKey);
 
-  Future<void> open(TerminalTarget target, String title) async {
-    final existing = state.tabs.where((t) => t.key == target.key).firstOrNull;
-    if (existing != null) {
-      _emit(activeKey: existing.key);
-      if (existing.closed || existing.error != null) await reconnect(existing.key);
-      return;
+  /// Opens [target], or switches to its existing tab unless [newSession].
+  Future<void> open(TerminalTarget target, String title, {bool newSession = false}) async {
+    if (!newSession) {
+      final existing = state.tabs.where((t) => t.target.key == target.key).firstOrNull;
+      if (existing != null) {
+        _emit(activeKey: existing.key);
+        if (existing.closed || existing.error != null) await reconnect(existing.key);
+        return;
+      }
     }
-    final tab = TerminalTab(target: target, title: title);
+    final same = state.tabs.where((t) => t.target.key == target.key).length;
+    final tab = TerminalTab(
+      id: '${target.key}#${_counter++}',
+      target: target,
+      title: same == 0 ? title : '$title (${same + 1})',
+    );
     _open.add(tab);
     state = TerminalSessionsState(tabs: [...state.tabs, tab], activeKey: tab.key);
     await _connect(tab);
+  }
+
+  /// Opens a second, independent session to the same target.
+  Future<void> duplicate(String key) async {
+    final tab = state.tabs.where((t) => t.key == key).firstOrNull;
+    if (tab == null) return;
+    final base = tab.title.replaceFirst(RegExp(r' \(\d+\)$'), '');
+    await open(tab.target, base, newSession: true);
+  }
+
+  Future<TerminalSession> _openSession(TerminalTab tab) {
+    final target = tab.target;
+    if (target is SshTarget) {
+      return ref
+          .read(sshConnectorProvider)
+          .open(target.host, prompter: prompter, cols: tab.terminal.viewWidth, rows: tab.terminal.viewHeight);
+    }
+    return ref.read(repositoryProvider).openTerminal(target);
   }
 
   Future<void> _connect(TerminalTab tab) async {
@@ -96,34 +164,75 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
       ..closed = false;
     _emit();
     try {
-      final repo = ref.read(repositoryProvider);
-      final session = await repo.openTerminal(tab.target);
+      final session = await _openSession(tab);
       if (!ref.mounted || !state.tabs.contains(tab)) {
         unawaited(session.close());
         return;
       }
-      tab.session = session;
-      tab._subscription = session.output.listen(tab.terminal.write);
+      if (tab.interrupted) tab.terminal.write('\r\n\x1b[2m$newSessionNotice\x1b[0m\r\n');
+      tab
+        ..session = session
+        ..interrupted = false
+        .._attempt = 0
+        .._subscription = session.output.listen(tab.terminal.write);
       tab.terminal.onOutput = (data) => _send(tab, data);
       tab.terminal.onResize = (w, h, _, _) => session.resize(w, h);
       session.resize(tab.terminal.viewWidth, tab.terminal.viewHeight);
-      unawaited(
-        session.done.then((_) {
-          if (!ref.mounted) return;
-          tab
-            ..closed = true
-            ..session = null;
-          _emit();
-        }),
-      );
+      unawaited(session.done.then((_) => _onEnded(tab, session)));
       tab.connecting = false;
       _emit();
     } on Object catch (e) {
-      if (!ref.mounted) return;
-      tab
-        ..connecting = false
-        ..error = e;
+      if (!ref.mounted || !state.tabs.contains(tab)) return;
+      tab.connecting = false;
+      if (tab.interrupted && isTransientTerminalError(e)) {
+        _scheduleRetry(tab);
+      } else {
+        tab
+          ..interrupted = false
+          ..error = e;
+      }
       _emit();
+    }
+  }
+
+  void _onEnded(TerminalTab tab, TerminalSession session) {
+    if (!ref.mounted || tab.session != session) return;
+    unawaited(tab._subscription?.cancel());
+    tab
+      ..session = null
+      .._subscription = null;
+    if (session.lostConnection) {
+      tab.interrupted = true;
+      _scheduleRetry(tab);
+    } else {
+      tab.closed = true;
+    }
+    _emit();
+  }
+
+  void _scheduleRetry(TerminalTab tab) {
+    tab._retry?.cancel();
+    if (tab._attempt >= reconnectBackoff.length) {
+      tab
+        ..interrupted = false
+        ..closed = true;
+      return;
+    }
+    final delay = reconnectBackoff[tab._attempt++];
+    tab.terminal.write('\r\n\x1b[33m${reconnectNotice(tab._attempt)}\x1b[0m\r\n');
+    tab._retry = Timer(delay, () {
+      if (ref.mounted && state.tabs.contains(tab) && tab.session == null) unawaited(_connect(tab));
+    });
+  }
+
+  /// Network changed: probe live sessions, retry waiting ones right away.
+  void onNetworkChanged({required bool online}) {
+    for (final tab in state.tabs) {
+      tab.session?.checkAlive();
+      if (online && tab.interrupted && !tab.connecting && tab.session == null) {
+        tab._retry?.cancel();
+        unawaited(_connect(tab));
+      }
     }
   }
 
@@ -160,12 +269,27 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     }
   }
 
+  /// Types [text] at the prompt. Never adds Enter: the user runs it.
+  void insert(TerminalTab tab, String text) {
+    if (tab.session == null) return;
+    tab.terminal.textInput(text.replaceAll(RegExp(r'[\r\n]'), ' '));
+  }
+
+  /// Pastes [text] (bracketed paste when the shell supports it).
+  void paste(TerminalTab tab, String text) {
+    if (tab.session == null || text.isEmpty) return;
+    tab.terminal.paste(text);
+  }
+
   void activate(String key) => _emit(activeKey: key);
 
   Future<void> reconnect(String key) async {
     final tab = state.tabs.where((t) => t.key == key).firstOrNull;
     if (tab == null) return;
-    tab._detach();
+    tab
+      .._detach()
+      .._attempt = 0
+      ..interrupted = false;
     tab.terminal.write('\r\n');
     await _connect(tab);
   }
@@ -182,3 +306,13 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     );
   }
 }
+
+/// Connection problems worth retrying; authentication and host key
+/// problems are not.
+bool isTransientTerminalError(Object e) => switch (e) {
+  SshException(kind: SshFailure.connection || SshFailure.timeout) => true,
+  SshException() => false,
+  ProxmoxConnectionException() => true,
+  TimeoutException() => true,
+  _ => false,
+};

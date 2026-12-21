@@ -9,7 +9,14 @@ import '../repository.dart';
 final class TermProxySession implements TerminalSession {
   TermProxySession._(this._socket) {
     _decoder = const Utf8Decoder(allowMalformed: true).startChunkedConversion(_StringSink(_output.add));
-    _subscription = _socket.listen(_onData, onDone: _finish, onError: (Object e) => _finish(), cancelOnError: true);
+    _subscription = _socket.listen(
+      _onData,
+      // No close frame (null) or an abnormal close (1006) means the
+      // connection broke; a regular close comes with a status code.
+      onDone: () => _finish(lost: !_closing && (_socket.closeCode == null || _socket.closeCode == 1006)),
+      onError: (Object e) => _finish(lost: !_closing),
+      cancelOnError: true,
+    );
     _keepAlive = Timer.periodic(TermProxyProtocol.keepAliveInterval, (_) => _send(TermProxyProtocol.keepAlive));
   }
 
@@ -20,6 +27,8 @@ final class TermProxySession implements TerminalSession {
   late final StreamSubscription<dynamic> _subscription;
   late final Timer _keepAlive;
   bool _accepted = false;
+  bool _closing = false;
+  bool _lost = false;
 
   static Future<TermProxySession> connect({
     required ProxmoxClient client,
@@ -69,10 +78,16 @@ final class TermProxySession implements TerminalSession {
   }
 
   void _send(Object frame) {
-    if (_socket.readyState == WebSocket.open) _socket.add(frame);
+    if (_socket.readyState != WebSocket.open) return;
+    try {
+      _socket.add(frame);
+    } on Object {
+      _finish(lost: !_closing);
+    }
   }
 
-  void _finish() {
+  void _finish({bool lost = false}) {
+    if (!_done.isCompleted) _lost = lost;
     _keepAlive.cancel();
     if (!_done.isCompleted) _done.complete();
     if (!_output.isClosed) {
@@ -88,6 +103,12 @@ final class TermProxySession implements TerminalSession {
   Future<void> get done => _done.future;
 
   @override
+  bool get lostConnection => _lost;
+
+  @override
+  void checkAlive() => _send(TermProxyProtocol.keepAlive);
+
+  @override
   void write(String data) {
     if (data.isEmpty) return;
     _send(TermProxyProtocol.input(data));
@@ -101,6 +122,7 @@ final class TermProxySession implements TerminalSession {
 
   @override
   Future<void> close() async {
+    _closing = true;
     await _subscription.cancel();
     await _socket.close();
     _finish();

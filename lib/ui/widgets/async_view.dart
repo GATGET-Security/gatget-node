@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
 
 /// User-facing title + hint for any error the app can encounter.
@@ -24,6 +25,19 @@ import '../context_ext.dart';
     ProxmoxProtocolException() => (title: l.errorProtocolTitle, hint: l.errorProtocolHint),
     MissingSecretException() => (title: l.errorMissingSecretTitle, hint: l.errorMissingSecretHint),
     NotConnectedException() => (title: l.errorConnectionTitle, hint: l.errorConnectionHint),
+    SshException(kind: SshFailure.hostKeyMismatch, :final presented) => (
+      title: l.sshHostKeyMismatchTitle,
+      hint: l.sshHostKeyMismatchHint(presented?.fingerprint ?? '?'),
+    ),
+    SshException(kind: SshFailure.hostKeyRejected) => (
+      title: l.sshHostKeyRejectedTitle,
+      hint: l.sshHostKeyRejectedHint,
+    ),
+    SshException(kind: SshFailure.authFailed) => (title: l.errorAuthTitle, hint: l.sshAuthFailedHint),
+    SshException(kind: SshFailure.keyInvalid) => (title: l.sshKeyInvalid, hint: l.sshKeyInvalidHint),
+    SshException(kind: SshFailure.passphraseRequired) => (title: l.sshPassphraseNeeded, hint: l.sshKeyInvalidHint),
+    SshException(kind: SshFailure.timeout) => (title: l.errorTimeoutTitle, hint: l.sshConnectionHint),
+    SshException(kind: SshFailure.connection) => (title: l.errorConnectionTitle, hint: l.sshConnectionHint),
     _ => (title: l.errorUnknownTitle, hint: error.toString()),
   };
 }
@@ -33,6 +47,9 @@ IconData errorIcon(Object error) => switch (error) {
   ProxmoxCertificateException() => LucideIcons.shieldAlert,
   ProxmoxAuthException() || MissingSecretException() => LucideIcons.keyRound,
   ProxmoxPermissionException() => LucideIcons.lock,
+  SshException(kind: SshFailure.hostKeyMismatch || SshFailure.hostKeyRejected) => LucideIcons.shieldAlert,
+  SshException(kind: SshFailure.connection || SshFailure.timeout) => LucideIcons.wifiOff,
+  SshException() => LucideIcons.keyRound,
   _ => LucideIcons.circleAlert,
 };
 
