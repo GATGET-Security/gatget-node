@@ -1,0 +1,102 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/core/maintenance/maintenance.dart';
+
+import 'fixtures.dart';
+
+final job = '0123456789abcdef';
+
+String start({String? jobId, String? ident, String? plan, UpdateMode mode = UpdateMode.regular}) =>
+    buildStartScript(jobId: jobId ?? job, ident: ident ?? digestA, planDigest: plan ?? digestB, mode: mode);
+
+final scripts = <String, String>{
+  'check': buildCheckScript(refresh: false),
+  'check-refresh': buildCheckScript(refresh: true, mode: UpdateMode.system),
+  'start': start(),
+  'status': buildStatusScript(job),
+  'changelog': buildChangelogScript('libssl3'),
+  'identity': buildIdentityScript(),
+  'readiness': buildReadinessScript(),
+  'checklist': buildProxmoxChecklistScript(),
+};
+
+void main() {
+  test('parameters are validated, nothing free-form enters a script', () {
+    for (final bad in ['', "a'b", r'$(id)', '../../etc', '0123456789ABCDEF', '0123456789abcdef0', 'x; reboot']) {
+      expect(() => start(jobId: bad), throwsArgumentError, reason: bad);
+      expect(() => buildStatusScript(bad), throwsArgumentError, reason: bad);
+      expect(() => start(ident: bad), throwsArgumentError, reason: bad);
+      expect(() => start(plan: bad), throwsArgumentError, reason: bad);
+    }
+    for (final bad in ['', '-y', r'a$(id)', 'a b', "a'", 'a;b', 'a/b', 'a\nb']) {
+      expect(() => buildChangelogScript(bad), throwsArgumentError, reason: bad);
+    }
+    expect(isPackageName('libstdc++6'), isTrue);
+    expect(isPackageName('python3.11-minimal'), isTrue);
+  });
+
+  test('job ids are random and well-formed', () {
+    final ids = {for (var i = 0; i < 50; i++) newJobId()};
+    expect(ids, hasLength(50));
+    expect(ids.every(isJobId), isTrue);
+    expect(isJobId(newJobId(Random(1))), isTrue);
+  });
+
+  test('no script reboots, removes locks, forces or edits package sources', () {
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      final code = s.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');
+      for (final forbidden in [
+        RegExp(r'(^|[;&|]\s*)\s*(reboot|shutdown|poweroff|halt|init 6)\b', multiLine: true),
+        RegExp('systemctl +(reboot|restart|stop)'),
+        RegExp('--allow-(unauthenticated|downgrades|remove-essential|change-held)'),
+        RegExp('--force-yes|--nogpgcheck|--allow-untrusted|trusted=yes'),
+        RegExp(r'rm\s+-\w*r'),
+        RegExp(r'rm\b.*lock'),
+        RegExp(r'(>|sed -i|tee).*/etc/apt'),
+        RegExp(r'\beval\b'),
+        RegExp('do-release-upgrade( |\$)(?!>)', multiLine: true),
+      ]) {
+        final hit = forbidden.firstMatch(code)?.group(0);
+        // The readiness script only asks whether the upgrader exists.
+        if (hit != null && code.contains('if has do-release-upgrade; then') && hit.startsWith('do-release')) continue;
+        expect(hit, isNull, reason: '$name: $forbidden');
+      }
+    }
+  });
+
+  test('reading scripts never install', () {
+    for (final name in ['check', 'status', 'identity', 'readiness', 'checklist', 'changelog']) {
+      final code = scripts[name]!;
+      expect(code, isNot(contains('apt-get -y')), reason: name);
+      expect(code, isNot(contains('dnf -y')), reason: name);
+    }
+    expect(buildCheckScript(refresh: false), contains('REFRESH=0'));
+  });
+
+  test('regular updates never remove packages, nodes use dist-upgrade', () {
+    expect(start(), contains("MODE='regular'"));
+    expect(start(mode: UpdateMode.system), contains("MODE='system'"));
+    expect(start(), contains("then echo dist-upgrade; else echo 'upgrade --with-new-pkgs'"));
+  });
+
+  test('the shell accepts every script and rejects a truncated one', () async {
+    Future<int> syntax(String script) async {
+      final p = await Process.start('/bin/sh', ['-n']);
+      p.stdin.add(utf8.encode(script));
+      await p.stdin.close();
+      await p.stderr.drain<void>();
+      return p.exitCode;
+    }
+
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      expect(await syntax(s), 0, reason: name);
+      // Everything is one function: whatever part arrives, nothing runs.
+      expect(s.startsWith('gn_main() {\n'), isTrue);
+      expect(s.endsWith('\n}\ngn_main </dev/null\n'), isTrue);
+      expect(await syntax(s.substring(0, s.length ~/ 2)), isNot(0), reason: '$name truncated');
+    }
+  }, skip: !File('/bin/sh').existsSync());
+}

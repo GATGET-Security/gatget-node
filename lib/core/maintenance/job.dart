@@ -1,0 +1,219 @@
+import 'model.dart';
+import 'os_release.dart';
+import 'report.dart';
+
+/// Answer to a start request.
+enum StartOutcome {
+  started,
+
+  /// This job id already exists: the request arrived earlier after all.
+  duplicate,
+
+  /// Another update job of the app is running on the system.
+  active,
+  wrongSystem,
+  notRoot,
+  unsupported,
+
+  /// The system could not store the job state.
+  refused,
+
+  /// No (complete) answer. The job may or may not run: look it up by id,
+  /// never send it again.
+  unknown;
+
+  static StartOutcome fromOutput(ScriptOutput o) => !o.complete
+      ? unknown
+      : switch (o['start']) {
+          'ok' => started,
+          'duplicate' => duplicate,
+          'active' => active,
+          'wrong-system' => wrongSystem,
+          'not-root' => notRoot,
+          'unsupported' => unsupported,
+          'no-state-dir' => refused,
+          _ => unknown,
+        };
+}
+
+enum JobPhase { starting, verifying, downloading, installing, checking }
+
+/// How an update ended – or why that is not known.
+enum JobResult {
+  running,
+  succeeded,
+  failed,
+
+  /// The updates changed between confirmation and start; nothing installed.
+  planChanged,
+
+  /// The system is not the one the plan was made on; nothing installed.
+  wrongSystem,
+
+  /// The system restarted or the job was killed before it finished.
+  interrupted,
+
+  /// The system has no record of the job: it never started there.
+  notStarted,
+
+  /// Could not be determined (yet), e.g. no connection.
+  unknown;
+
+  bool get isFinal => this != running && this != unknown;
+  bool get nothingInstalled => this == planChanged || this == wrongSystem || this == notStarted;
+}
+
+/// Known causes of a failed run, derived from the package manager's output.
+enum JobFailure { locked, noSpace, network, interruptedBefore, package }
+
+final class JobStatus {
+  const JobStatus({
+    required this.result,
+    this.phase = JobPhase.starting,
+    this.percent,
+    this.currentPackage,
+    this.startedAt,
+    this.endedAt,
+    this.log = const [],
+    this.failure,
+    this.keptConfigs = const [],
+    this.broken,
+    this.remaining,
+    this.reboot = RebootNeed.none,
+    this.staleProcesses = const [],
+  });
+
+  static const unknown = JobStatus(result: JobResult.unknown);
+
+  factory JobStatus.fromOutput(ScriptOutput o) {
+    if (!o.complete) throw const FormatException('incomplete job status');
+    if (o['job'] != 'present') return const JobStatus(result: JobResult.notStarted);
+    final state = <String, String>{
+      for (final l in o.section('state'))
+        if (l.indexOf('=') case final i when i > 0) l.substring(0, i): l.substring(i + 1),
+    };
+    DateTime? time(String key) => switch (int.tryParse(state[key] ?? '')) {
+      final s? => DateTime.fromMillisecondsSinceEpoch(s * 1000),
+      null => null,
+    };
+    final started = time('start');
+    final ended = time('end');
+    final alive = o['alive'] == '1';
+    final sameBoot = state['boot'] == o['boot'];
+    final now = o.time('now');
+    final JobResult result;
+    if (ended != null) {
+      result = switch (state['result']) {
+        'ok' => JobResult.succeeded,
+        'failed' || 'unsupported' => JobResult.failed,
+        'plan-changed' => JobResult.planChanged,
+        'wrong-system' => JobResult.wrongSystem,
+        'interrupted' => JobResult.interrupted,
+        _ => JobResult.unknown,
+      };
+    } else if (alive && sameBoot) {
+      result = JobResult.running;
+    } else if (!sameBoot || state['pid'] != null) {
+      result = JobResult.interrupted;
+    } else {
+      // Launched, but the worker has not reported in yet.
+      final waited = started == null || now == null ? Duration.zero : now.difference(started);
+      result = waited < const Duration(seconds: 60) ? JobResult.running : JobResult.interrupted;
+    }
+    final log = [
+      for (final l in o.section('log'))
+        if (l.trim().isNotEmpty) l,
+    ];
+    final (phase, percent, package) = _progress(state['phase'], o.section('progress').lastOrNull);
+    final audit = o.section('audit').where((l) => l.trim().isNotEmpty).join('\n').trim();
+    final newest = o['kernel_newest'];
+    final kernel = o['kernel'];
+    return JobStatus(
+      result: result,
+      phase: phase,
+      percent: result == JobResult.running ? percent : null,
+      currentPackage: result == JobResult.running ? package : null,
+      startedAt: started,
+      endedAt: ended,
+      log: log,
+      failure: result == JobResult.failed ? classifyFailure(log) : null,
+      keptConfigs: [
+        for (final l in o.section('conffiles'))
+          if (l.startsWith('/')) l,
+      ],
+      broken: audit.isEmpty ? null : audit,
+      remaining: o.integer('remaining'),
+      reboot: o['reboot'] != null
+          ? RebootNeed.flagged
+          : (newest != null && kernel != null && isNewerKernel(newest, kernel))
+          ? RebootNeed.newerKernel
+          : RebootNeed.none,
+      staleProcesses: [
+        for (final l in o.section('stale'))
+          if (l.trim().isNotEmpty) l.trim(),
+      ],
+    );
+  }
+
+  final JobResult result;
+  final JobPhase phase;
+
+  /// 0–100 within the current phase; only when the package manager says so.
+  final double? percent;
+  final String? currentPackage;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+  final List<String> log;
+  final JobFailure? failure;
+
+  /// New versions of configuration files that were not applied because the
+  /// installed ones had been changed.
+  final List<String> keptConfigs;
+  final String? broken;
+  final int? remaining;
+  final RebootNeed reboot;
+  final List<String> staleProcesses;
+
+  static (JobPhase, double?, String?) _progress(String? phase, String? line) {
+    switch (phase) {
+      case 'verify':
+        return (JobPhase.verifying, null, null);
+      case 'check':
+        return (JobPhase.checking, null, null);
+      case 'install':
+        final f = line?.split(':') ?? const [];
+        if (f.length >= 3) {
+          final percent = double.tryParse(f[2])?.clamp(0, 100).toDouble();
+          if (f[0] == 'dlstatus') return (JobPhase.downloading, percent, null);
+          return (JobPhase.installing, percent, f[1]);
+        }
+        return (JobPhase.installing, null, null);
+      default:
+        return (JobPhase.starting, null, null);
+    }
+  }
+}
+
+JobFailure classifyFailure(List<String> log) {
+  final text = log.join('\n');
+  bool has(String pattern) => RegExp(pattern, caseSensitive: false).hasMatch(text);
+  if (has(
+    r'could not get lock|unable to acquire the dpkg|is another process using it|waiting for (process|cache lock)',
+  )) {
+    return JobFailure.locked;
+  }
+  if (has(r"don't have enough free space|no space left on device")) return JobFailure.noSpace;
+  if (has(r'dpkg was interrupted')) return JobFailure.interruptedBefore;
+  if (has(
+    r'failed to fetch|temporary failure resolving|could not resolve|unable to connect|unable to select packages',
+  )) {
+    return JobFailure.network;
+  }
+  return JobFailure.package;
+}
+
+/// Severity of a readiness check.
+enum CheckLevel { ok, info, warning, blocker }
+
+/// OS support as shown to the user.
+SupportPhase osSupportPhase(OsRelease os, DateTime now) => supportPhase(osSupport(os.id, os.version), now);

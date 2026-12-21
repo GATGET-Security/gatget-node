@@ -1,0 +1,460 @@
+/// Shell scripts the app runs on managed systems.
+///
+/// Rules that keep them safe:
+///
+/// * A script is fed to `/bin/sh -s` on **stdin**. The command line only ever
+///   contains constants and a validated VMID, so nothing needs shell quoting.
+/// * The whole body is one function, called on the last line. A connection
+///   that breaks while the script is sent leaves an unfinished function: the
+///   shell reports a syntax error and runs nothing.
+/// * Parameters are assigned at the top from values that passed a strict
+///   character check ([_param]); there is no free text.
+/// * Scripts print a marker protocol ([ScriptOutput]) and end with a marker,
+///   so truncated output is recognised instead of misread.
+/// * Reading scripts change nothing. Only [buildStartScript] and the index
+///   refresh write, and nothing here removes package manager locks, edits
+///   package sources, reboots, or answers questions beyond the documented
+///   defaults.
+/// * Files are only ever deleted by exact name inside [jobDirectory], never
+///   recursively, and every variable in such a path is guarded with `:?`.
+library;
+
+import 'model.dart';
+
+/// Directory for job state on the managed system (root only).
+const jobDirectory = '/var/log/gatget-node';
+
+final _token = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
+
+/// Only lower-case letters, digits and dashes may ever enter a script.
+String _param(String name, String value) {
+  if (!_token.hasMatch(value)) throw ArgumentError.value(value, name, 'not allowed in a script');
+  return "$name='$value'";
+}
+
+String _wrap(String params, String body) => 'gn_main() {\n$params\n$_common\n$body\n}\ngn_main </dev/null\n';
+
+/// Shared helpers. `kv`/`sec`/`out` implement the marker protocol.
+const _common = r'''
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LC_ALL=C; LANG=C; TERM=dumb
+export PATH LC_ALL LANG TERM
+unset LANGUAGE
+D=/var/log/gatget-node
+kv() { printf '@%s=%s\n' "$1" "$(printf '%s' "$2" | tr -d '\r\n' | cut -c1-400)"; }
+sec() { printf '@@%s\n' "$1"; }
+out() { sed 's/^/|/'; }
+has() { command -v "$1" >/dev/null 2>&1; }
+booted() {
+  b=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+  s=$(sed 's/^.*) //' /proc/1/stat 2>/dev/null | cut -d' ' -f20)
+  printf '%s-%s' "$b" "$s"
+}
+ident() {
+  m=$(cat /etc/machine-id 2>/dev/null)
+  h=$(cat /proc/sys/kernel/hostname 2>/dev/null)
+  e=$(cat /sys/class/net/eth0/address 2>/dev/null)
+  u=
+  in_container || u=$(cat /sys/class/dmi/id/product_uuid 2>/dev/null)
+  printf '%s|%s|%s|%s' "$m" "$h" "$e" "$u" | sha256sum | cut -c1-64
+}
+pm() {
+  if has apt-get && has dpkg; then echo apt
+  elif has dnf; then echo dnf
+  elif has apk; then echo apk
+  elif has zypper; then echo zypper
+  elif has pacman; then echo pacman
+  else echo none; fi
+}
+lock_holder() {
+  for f in /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock; do
+    [ -e "$f" ] || continue
+    i=$(stat -c %i "$f" 2>/dev/null) || continue
+    p=$(awk -v i="$i" '$2 != "->" { n = split($6, a, ":"); if (n == 3 && a[3] == i) { print $5; exit } }' /proc/locks 2>/dev/null)
+    [ -n "$p" ] || continue
+    c=$(cat "/proc/$p/comm" 2>/dev/null)
+    printf '%s' "${c:-pid $p}"
+    return 0
+  done
+  return 1
+}
+apt_mode() { if [ "${MODE:-regular}" = system ]; then echo dist-upgrade; else echo 'upgrade --with-new-pkgs'; fi; }
+apt_sim() { apt-get -s -q -o Debug::NoLocking=1 -o APT::Get::Show-User-Simulation-Note=0 $(apt_mode) 2>&1; }
+dnf_list() { dnf -q check-update 2>/dev/null; }
+apk_sim() { apk upgrade --simulate 2>&1; }
+plan_lines() {
+  case "$(pm)" in
+    apt) apt_sim | grep -E '^(Inst|Remv) ' ;;
+    dnf) dnf_list | awk 'NF == 3 && $1 ~ /\./ { print $1, $2, $3 }' ;;
+    apk) apk_sim | sed -n 's/^([0-9]*\/[0-9]*) //p' ;;
+  esac
+}
+digest() { sort | sha256sum | cut -c1-64; }
+in_container() { [ -e /run/systemd/container ] || grep -qa 'container=' /proc/1/environ 2>/dev/null; }
+reboot_info() {
+  if [ -e /run/reboot-required ] || [ -e /var/run/reboot-required ]; then
+    kv reboot flag
+    sec reboot_pkgs
+    cat /run/reboot-required.pkgs /var/run/reboot-required.pkgs 2>/dev/null | sort -u | head -n 20 | out
+  fi
+  kv kernel "$(uname -r)"
+  if ! in_container; then
+    k=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's/^.*vmlinuz-//' | grep -v rescue | sort -V | tail -n 1)
+    [ -n "$k" ] && kv kernel_newest "$k"
+  fi
+}
+stale_services() {
+  sec stale
+  for m in /proc/[0-9]*/maps; do
+    grep -q ' /[^ ]*\.so[^ ]* (deleted)$' "$m" 2>/dev/null || continue
+    cat "${m%maps}comm" 2>/dev/null
+  done | sort -u | head -n 40 | out
+}
+''';
+
+/// Read-only inspection of a system: OS, package manager, pending updates,
+/// broken or held packages, locks, reboot need, free space, earlier jobs.
+///
+/// With [refresh] the package index is updated first (`apt-get update` and
+/// equivalents); this needs root and writes only the index.
+String buildCheckScript({required bool refresh, UpdateMode mode = UpdateMode.regular}) =>
+    _wrap('REFRESH=${refresh ? 1 : 0}\n${_param('MODE', mode.token)}', r'''
+kv proto 1
+kv uid "$(id -u)"
+kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
+kv arch "$(uname -m)"
+kv now "$(date +%s)"
+kv boot "$(booted)"
+kv ident "$(ident)"
+P=$(pm)
+kv pm "$P"
+if [ -d /run/systemd/system ]; then kv init systemd; else kv init other; fi
+if in_container; then kv container 1; else kv container 0; fi
+sec os
+{ cat /etc/os-release 2>/dev/null || cat /usr/lib/os-release 2>/dev/null; } | out
+sec space
+df -Pk / /var /boot 2>/dev/null | awk 'NR > 1 && !seen[$6]++' | out
+sec macs
+cat /sys/class/net/*/address 2>/dev/null | sort -u | head -n 32 | out
+if [ "$(id -u)" = 0 ] && [ -d "$D" ]; then
+  sec jobs
+  for f in "$D"/*.state; do [ -e "$f" ] && basename "$f" .state; done | out
+fi
+if [ "$P" = apt ]; then h=$(lock_holder) && kv busy "$h"; fi
+if [ "$REFRESH" = 1 ] && [ "$(id -u)" = 0 ]; then
+  case "$P" in
+    apt) r=$(apt-get -q -o DPkg::Lock::Timeout=20 -o APT::Update::Error-Mode=any update 2>&1); kv refresh "$?" ;;
+    dnf) r=$(dnf -q --refresh makecache 2>&1); kv refresh "$?" ;;
+    apk) r=$(apk update 2>&1); kv refresh "$?" ;;
+    *) r= ;;
+  esac
+  sec refresh_log
+  printf '%s\n' "$r" | grep -E '^(E|W|N|Err|Error|ERROR|WARNING|Warning)[: ]' | tail -n 20 | out
+fi
+case "$P" in
+  apt)
+    kv lists "$(stat -c %Y /var/lib/apt/lists/partial /var/lib/apt/lists 2>/dev/null | sort -n | tail -n 1)"
+    s=$(apt_sim); kv sim "$?"
+    l=$(printf '%s\n' "$s" | grep -E '^(Inst|Remv) ')
+    sec plan
+    [ -n "$l" ] && printf '%s\n' "$l" | out
+    kv digest "$({ [ -n "$l" ] && printf '%s\n' "$l"; } | digest)"
+    sec kept
+    printf '%s\n' "$s" | awk '/^The following (packages have been kept back|upgrades have been deferred)/ { k = 1; next } /^[^ ]/ { k = 0 } k { print }' | out
+    sec sim_errors
+    printf '%s\n' "$s" | grep -E '^(E:|W:| [^ ]+ : )' | head -n 20 | out
+    sec size
+    apt-get -q --assume-no $(apt_mode) 2>/dev/null | grep -E '^(Need to get|After this operation)' | out
+    sec titles
+    printf '%s\n' "$l" | awk '/^Inst / { print $2 }' | head -n 400 | xargs -r dpkg-query -W -f='${Package}\t${binary:Summary}\n' 2>/dev/null | out
+    sec held
+    apt-mode showhold 2>/dev/null | out
+    sec audit
+    dpkg --audit 2>/dev/null | head -c 4000 | out
+    ;;
+  dnf)
+    l=$(plan_lines)
+    sec plan
+    [ -n "$l" ] && printf '%s\n' "$l" | out
+    kv digest "$({ [ -n "$l" ] && printf '%s\n' "$l"; } | digest)"
+    sec titles
+    printf '%s\n' "$l" | awk 'NF { print $1 }' | head -n 400 | xargs -r rpm -q --qf '%{NAME}.%{ARCH}\t%{EVR}\t%{SUMMARY}\n' 2>/dev/null | out
+    sec security
+    dnf -q updateinfo list --updates --security 2>/dev/null | out
+    if has needs-restarting; then needs-restarting -r >/dev/null 2>&1; [ "$?" = 1 ] && kv reboot flag; fi
+    ;;
+  apk)
+    s=$(apk_sim); kv sim "$?"
+    l=$(printf '%s\n' "$s" | sed -n 's/^([0-9]*\/[0-9]*) //p')
+    kv lists "$(stat -c %Y /var/cache/apk/APKINDEX.*.tar.gz 2>/dev/null | sort -n | tail -n 1)"
+    sec plan
+    [ -n "$l" ] && printf '%s\n' "$l" | out
+    kv digest "$({ [ -n "$l" ] && printf '%s\n' "$l"; } | digest)"
+    sec sim_errors
+    printf '%s\n' "$s" | grep -E '^(ERROR|WARNING)' | head -n 20 | out
+    ;;
+esac
+reboot_info
+stale_services
+sec end
+''');
+
+/// Starts an update job detached from the connection.
+///
+/// The job keeps running when the app, the phone's network or the SSH
+/// session goes away. It is refused – nothing is changed – when the system
+/// is not the one the plan was made on ([ident]), another job is active, or
+/// [jobId] was used before. The job itself computes the plan again and stops
+/// if it no longer matches [planDigest], i.e. what the user confirmed.
+///
+/// Configuration files changed by the administrator are kept
+/// (`--force-confold`) and reported afterwards; packages are never removed
+/// in [UpdateMode.regular].
+String buildStartScript({
+  required String jobId,
+  required String ident,
+  required String planDigest,
+  required UpdateMode mode,
+}) {
+  if (!isJobId(jobId)) throw ArgumentError.value(jobId, 'jobId');
+  if (!isSha256(ident) || !isSha256(planDigest)) throw ArgumentError('invalid digest');
+  final params = [
+    _param('JOB', jobId),
+    _param('IDENT', ident),
+    _param('PLAN', planDigest),
+    _param('MODE', mode.token),
+  ].join('\n');
+  return _wrap(params, '''
+$_startHead
+cat >"\$J.sh" <<'GN_WORKER_EOF'
+#!/bin/sh
+# GATGET Node update job. State: *.state, output: *.log
+$params
+$_common
+$_worker
+GN_WORKER_EOF
+$_startTail
+''');
+}
+
+const _startHead = r'''
+kv proto 1
+umask 077
+if [ "$(id -u)" != 0 ]; then kv start not-root; sec end; return; fi
+if [ "$(ident)" != "$IDENT" ]; then kv start wrong-system; sec end; return; fi
+P=$(pm)
+case "$P" in apt|dnf|apk) ;; *) kv start unsupported; sec end; return ;; esac
+mkdir -p "$D" && chmod 700 "$D" || { kv start no-state-dir; sec end; return; }
+J="$D/$JOB"
+if [ -e "$J.state" ]; then kv start duplicate; sec end; return; fi
+if ! mkdir "$D/active" 2>/dev/null; then
+  o=$(cat "$D/active/job" 2>/dev/null)
+  q=$(sed -n 's/^pid=//p' "$D/$o.state" 2>/dev/null | tail -n 1)
+  t=$(sed -n 's/^boot=//p' "$D/$o.state" 2>/dev/null | tail -n 1)
+  if [ -n "$o" ] && ! grep -q '^end=' "$D/$o.state" 2>/dev/null && [ "$t" = "$(booted)" ] &&
+    { [ -z "$q" ] || grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null; }; then
+    kv start active; kv active "$o"; sec end; return
+  fi
+fi
+printf '%s' "$JOB" >"$D/active/job"
+''';
+
+const _startTail = r'''
+{ printf 'start=%s\n' "$(date +%s)"; printf 'boot=%s\n' "$(booted)"; printf 'pm=%s\n' "$P"; printf 'phase=starting\n'; } >"$J.state"
+: >"$J.log"
+ls -t "$D"/*.state 2>/dev/null | tail -n +11 | while read -r f; do
+  b=$(basename "$f" .state)
+  case "$b" in *[!0-9a-f]*|'') continue ;; esac
+  for x in state log sh progress result; do rm -f "/var/log/gatget-node/${b:?}.${x:?}"; done
+done
+if [ -d /run/systemd/system ] && has systemd-run &&
+  systemd-run --quiet --collect --unit="gatget-node-$JOB" --description="GATGET Node update" /bin/sh "$J.sh" "$JOB" >/dev/null 2>&1; then
+  kv via systemd
+elif has setsid; then
+  setsid /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 &
+  kv via setsid
+else
+  nohup /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 &
+  kv via nohup
+fi
+kv start ok
+sec end
+''';
+
+/// Runs detached on the managed system.
+const _worker = r'''
+umask 077
+J="$D/$JOB"
+st() { printf '%s=%s\n' "$1" "$2" >>"$J.state"; }
+fin() {
+  st result "$1"
+  st end "$(date +%s)"
+  rm -f /var/log/gatget-node/active/job
+  rmdir /var/log/gatget-node/active
+  exit 0
+}
+trap '' HUP
+trap 'fin interrupted' TERM INT
+exec </dev/null >>"$J.log" 2>&1
+st pid "$$"
+st phase verify
+[ "$(ident)" = "$IDENT" ] || fin wrong-system
+[ "$(plan_lines | digest)" = "$PLAN" ] || fin plan-changed
+# New versions of configuration files the administrator changed. Their mtime
+# is that of the package, so the change time tells which ones are new.
+kept_configs() {
+  find /etc \( -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*.ucf-dist' -o -name '*.rpmnew' -o -name '*.apk-new' \) \
+    -exec stat -c '%Z %n' {} \; 2>/dev/null
+}
+nl='
+'
+before=$(kept_configs)
+st phase install
+umask 022
+P=$(pm)
+case "$P" in
+  apt)
+    DEBIAN_FRONTEND=noninteractive; APT_LISTCHANGES_FRONTEND=none; NEEDRESTART_MODE=l; UCF_FORCE_CONFFOLD=1
+    export DEBIAN_FRONTEND APT_LISTCHANGES_FRONTEND NEEDRESTART_MODE UCF_FORCE_CONFFOLD
+    apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+      -o DPkg::Lock::Timeout=60 -o APT::Status-Fd=3 $(apt_mode) 3>"$J.progress"
+    rc=$?
+    ;;
+  dnf) dnf -y upgrade; rc=$? ;;
+  apk) apk upgrade; rc=$? ;;
+  *) fin unsupported ;;
+esac
+umask 077
+st rc "$rc"
+st phase check
+{
+  case "$P" in
+    apt)
+      sec audit; dpkg --audit 2>/dev/null | head -c 4000 | out
+      ;;
+  esac
+  sec conffiles
+  kept_configs | while read -r c f; do
+    case "$nl$before$nl" in *"$nl$c $f$nl"*) ;; *) printf '%s\n' "$f" ;; esac
+  done | head -n 40 | out
+  kv remaining "$(plan_lines | grep -c .)"
+  reboot_info
+  stale_services
+} >"$J.result" 2>/dev/null
+if [ "$rc" = 0 ]; then fin ok; else fin failed; fi
+''';
+
+/// Reads the state of job [jobId]. Changes nothing.
+String buildStatusScript(String jobId, {int logLines = 200}) {
+  if (!isJobId(jobId)) throw ArgumentError.value(jobId, 'jobId');
+  return _wrap('${_param('JOB', jobId)}\nLINES_MAX=${logLines.clamp(10, 5000)}', r'''
+kv proto 1
+kv uid "$(id -u)"
+kv ident "$(ident)"
+J="$D/$JOB"
+if [ ! -r "$J.state" ]; then kv job missing; sec end; return; fi
+kv job present
+kv now "$(date +%s)"
+kv boot "$(booted)"
+q=$(sed -n 's/^pid=//p' "$J.state" | tail -n 1)
+if [ -n "$q" ] && grep -qa "$JOB" "/proc/$q/cmdline" 2>/dev/null; then kv alive 1; else kv alive 0; fi
+sec state
+cat "$J.state" | out
+if [ -r "$J.progress" ]; then
+  sec progress
+  grep -E '^(dlstatus|pmstatus|pmerror|pmconffile):' "$J.progress" | tail -n 1 | out
+fi
+sec log
+tail -n "$LINES_MAX" "$J.log" 2>/dev/null | tail -c 262144 | out
+if [ -r "$J.result" ]; then printf '\n'; cat "$J.result"; fi
+sec end
+''');
+}
+
+/// Changelog of one package, as the distribution publishes it.
+String buildChangelogScript(String package) {
+  if (!isPackageName(package)) throw ArgumentError.value(package, 'package');
+  return _wrap("PKG='$package'", r'''
+kv proto 1
+sec changelog
+case "$(pm)" in
+  apt) apt-get changelog -qq -- "$PKG" 2>&1 | head -n 400 | head -c 65536 | out ;;
+  dnf) dnf -q repoquery --changelog -- "$PKG" 2>&1 | head -n 200 | head -c 65536 | out ;;
+esac
+printf '\n'
+sec end
+''');
+}
+
+/// Proves which machine answers: machine identity, addresses and – on a
+/// Proxmox node – the fingerprints of its API certificates, which the app
+/// compares with what the API reports. Read-only.
+String buildIdentityScript() => _wrap('', r'''
+kv proto 1
+kv uid "$(id -u)"
+kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
+kv ident "$(ident)"
+if has pveversion; then kv pve "$(pveversion 2>/dev/null)"; fi
+sec certs
+for c in /etc/pve/local/pve-ssl.pem /etc/pve/local/pveproxy-ssl.pem; do
+  [ -r "$c" ] && openssl x509 -noout -fingerprint -sha256 -in "$c" 2>/dev/null
+done | sed 's/^.*=//' | out
+sec macs
+cat /sys/class/net/*/address 2>/dev/null | sort -u | head -n 64 | out
+sec end
+''');
+
+/// Facts for a release upgrade of a Debian or Ubuntu system: package
+/// sources, foreign packages, space, services with their own upgrade steps.
+/// Read-only; prints no source URLs with credentials.
+String buildReadinessScript() => _wrap('MODE=system', r'''
+kv proto 1
+kv uid "$(id -u)"
+kv ident "$(ident)"
+if in_container; then kv container 1; else kv container 0; fi
+sec os
+{ cat /etc/os-release 2>/dev/null || cat /usr/lib/os-release 2>/dev/null; } | out
+sec space
+df -Pk / /var /boot 2>/dev/null | awk 'NR > 1 && !seen[$6]++' | out
+h=$(lock_holder) && kv busy "$h"
+s=$(apt_sim); kv sim "$?"
+kv pending "$(printf '%s\n' "$s" | grep -cE '^(Inst|Remv) ')"
+sec held
+apt-mode showhold 2>/dev/null | out
+sec audit
+dpkg --audit 2>/dev/null | head -c 4000 | out
+sec sources
+apt-get indextargets --format '$(ORIGIN)|$(LABEL)|$(CODENAME)|$(SUITE)|$(RELEASE)|$(COMPONENT)|$(SITE)' 'Created-By: Packages' 2>/dev/null |
+  sed 's#//[^/@|]*@#//#' | sort -u | head -n 100 | out
+sec foreign
+LC_ALL=C apt list --installed 2>/dev/null | sed -n 's#^\([^/]*\)/.*,local\]$#\1#p' | head -n 200 | out
+sec services
+dpkg-query -W -f='${db:Status-Status} ${Package} ${Version}\n' 'postgresql-[0-9]*' 'mariadb-server*' 'mysql-server*' 'php[0-9]*-fpm' 'php[0-9]*-common' 2>/dev/null |
+  sed -n 's/^installed //p' | sort -u | head -n 40 | out
+if [ -d /run/systemd/system ]; then
+  sec failed_units
+  systemctl --failed --no-legend --plain --no-pager 2>/dev/null | awk '{ print $1 }' | head -n 40 | out
+fi
+if has do-release-upgrade; then kv release_upgrader 1; else kv release_upgrader 0; fi
+kv release_prompt "$(sed -n 's/^[Pp]rompt=//p' /etc/update-manager/release-upgrades 2>/dev/null | tail -n 1)"
+for t in tmux screen; do has "$t" && kv multiplexer "$t" && break; done
+reboot_info
+sec end
+''');
+
+/// Runs the official Proxmox VE upgrade checklist (`pve8to9 --full`). It
+/// only reads; its name depends on the installed major release.
+String buildProxmoxChecklistScript() => _wrap('', r'''
+kv proto 1
+kv uid "$(id -u)"
+kv ident "$(ident)"
+kv pve "$(pveversion 2>/dev/null)"
+t=
+for c in pve9to10 pve8to9 pve7to8; do has "$c" && t=$c && break; done
+if [ -z "$t" ]; then kv tool none; sec end; return; fi
+kv tool "$t"
+sec checklist
+"$t" --full 2>&1 | head -n 600 | out
+printf '\n'
+sec end
+''');
