@@ -64,6 +64,7 @@ class _SystemBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(openJobsProvider);
     final s = ref.watch(systemStateProvider(target));
     final job = s.openJob;
     final report = s.report;

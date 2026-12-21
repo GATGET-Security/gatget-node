@@ -147,6 +147,39 @@ void main() {
       );
       await tester.tap(find.textContaining('Upgrade auf'));
       await shot('15_upgrade');
+      await systemBack(tester);
+
+      // An installation that failed, and its repair in the console.
+      (container.read(maintenanceBackendProvider) as DemoMaintenanceBackend).jobDuration = Duration.zero;
+      router.go(Routes.instanceUpdates(105));
+      await settle(tester);
+      await tester.tap(find.text('Nach Updates suchen'));
+      await settle(tester);
+      await tester.tap(find.text('Updates installieren …'));
+      await settle(tester);
+      await tester.tap(find.text('Jetzt installieren'));
+      await settle(tester);
+      await shot('16_failed');
+      await tester.tap(find.text('Pakete nicht vollständig installiert'));
+      await settle(tester);
+      await tester.tap(find.text('Einfügen'));
+      await shot('17_guide');
+      router.go(Routes.dashboard);
+      await shot('18_dashboard');
+      router.go(Routes.instance(100));
+      await shot('19_instance');
+      router.go(Routes.maintenance);
+      await settle(tester);
+      await tester.dragUntilVisible(
+        find.text('Mehrere nacheinander aktualisieren'),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      await shot('20_maintenance_end');
+      await tester.tap(find.text('Mehrere nacheinander aktualisieren'));
+      await shot('21_guided');
+      await tester.tap(find.byType(FilledButton).last);
+      await shot('22_guided_run');
 
       await unmountApp(tester);
       debugDisableShadows = true;

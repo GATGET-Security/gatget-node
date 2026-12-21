@@ -261,6 +261,25 @@ void main() {
       await unmountApp(tester);
     });
 
+    testWidgets('the overview notices when an update has ended', (tester) async {
+      final t = await open(tester, Routes.instanceUpdates(100), jobDuration: const Duration(minutes: 5));
+      await tapText(tester, 'Install updates …');
+      await tapText(tester, 'Install now');
+      t.app.read(routerProvider).go(Routes.maintenance);
+      await settle(tester);
+      expect(find.text('Installing'), findsOneWidget);
+      t.backend.inner.jobDuration = Duration.zero;
+      await tester.pump(openJobsInterval);
+      await settle(tester);
+      expect(find.text('Installing'), findsNothing);
+      expect(find.text('Restart needed'), findsOneWidget);
+      // Nothing open any more: no further requests.
+      final calls = t.backend.statusCalls;
+      await tester.pump(const Duration(minutes: 5));
+      expect(t.backend.statusCalls, calls);
+      await unmountApp(tester);
+    });
+
     testWidgets('an unknown outcome is said so and never sent again', (tester) async {
       final t = await open(tester, Routes.instanceUpdates(100));
       t.backend.loseStartAnswer = true;

@@ -2008,6 +2008,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Update war nicht erfolgreich. Sieh es dir an, bevor du mit dem nächsten System weitermachst.';
 
   @override
+  String get mntGuidedTitle => 'Geführte Wartung';
+
+  @override
   String get mntGuidedWaiting => 'Warte auf das Ergebnis …';
 
   @override

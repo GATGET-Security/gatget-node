@@ -61,6 +61,7 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    ref.watch(openJobsProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l.mntTitle),

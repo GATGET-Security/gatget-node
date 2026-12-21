@@ -542,6 +542,7 @@
   "mntGuidedSkipped": "Übersprungen",
   "mntGuidedStart": "{count, plural, =1{Mit 1 System beginnen} other{Mit {count} Systemen beginnen}}",
   "mntGuidedStopped": "Dieses Update war nicht erfolgreich. Sieh es dir an, bevor du mit dem nächsten System weitermachst.",
+  "mntGuidedTitle": "Geführte Wartung",
   "mntGuidedWaiting": "Warte auf das Ergebnis …",
   "mntHeld": "Von dir zurückgehalten",
   "mntHistory": "Update-Verlauf",

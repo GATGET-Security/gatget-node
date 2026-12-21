@@ -15,7 +15,7 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
   DemoMaintenanceBackend(this._repository, {this.jobDuration = const Duration(seconds: 14)});
 
   final DemoProxmoxRepository _repository;
-  final Duration jobDuration;
+  Duration jobDuration;
 
   /// Set by tests: the connection is gone until it is cleared.
   bool offline = false;

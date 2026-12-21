@@ -3341,6 +3341,12 @@ abstract class AppLocalizations {
   /// **'This update did not succeed. Look into it before you go on with the next system.'**
   String get mntGuidedStopped;
 
+  /// No description provided for @mntGuidedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided maintenance'**
+  String get mntGuidedTitle;
+
   /// No description provided for @mntGuidedWaiting.
   ///
   /// In en, this message translates to:

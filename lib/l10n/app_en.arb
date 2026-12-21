@@ -1431,6 +1431,7 @@
     }
   },
   "mntGuidedStopped": "This update did not succeed. Look into it before you go on with the next system.",
+  "mntGuidedTitle": "Guided maintenance",
   "mntGuidedWaiting": "Waiting for the result …",
   "mntHeld": "Held back by you",
   "mntHistory": "Update history",

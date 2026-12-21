@@ -53,7 +53,7 @@ class _GuidedMaintenancePageState extends ConsumerState<GuidedMaintenancePage> {
     final l = context.l10n;
     final same = ref.watch(activeServerProvider.select((s) => s?.id)) == _server;
     return Scaffold(
-      appBar: AppBar(title: Text(l.mntGuided)),
+      appBar: AppBar(title: Text(l.mntGuidedTitle)),
       body: !same
           ? Center(
               child: EmptyHint(icon: LucideIcons.serverOff, text: l.mntJobOtherServer),

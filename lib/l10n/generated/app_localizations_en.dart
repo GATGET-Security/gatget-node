@@ -1997,6 +1997,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mntGuidedStopped => 'This update did not succeed. Look into it before you go on with the next system.';
 
   @override
+  String get mntGuidedTitle => 'Guided maintenance';
+
+  @override
   String get mntGuidedWaiting => 'Waiting for the result …';
 
   @override

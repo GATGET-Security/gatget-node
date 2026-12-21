@@ -48,7 +48,12 @@ void main() {
     test('versions: kernels, running kernel and pve-container', () async {
       final (client, _) = await _client(
         (_) => _json([
-          {'Package': 'proxmox-ve', 'OldVersion': '9.1.0', 'RunningKernel': '6.14.11-4-pve', 'CurrentState': 'Installed'},
+          {
+            'Package': 'proxmox-ve',
+            'OldVersion': '9.1.0',
+            'RunningKernel': '6.14.11-4-pve',
+            'CurrentState': 'Installed',
+          },
           {
             'Package': 'pve-manager',
             'OldVersion': '9.1.2',

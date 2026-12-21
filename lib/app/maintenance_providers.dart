@@ -424,6 +424,58 @@ final class UpdateNotStarted implements Exception {
 // Following a job
 // -----------------------------------------------------------------------------
 
+/// Looks up jobs whose outcome is open while a maintenance page is shown,
+/// so an update that ended in the meantime does not keep being "running".
+/// Does nothing without such jobs, and waits longer after each failure.
+final openJobsProvider = Provider.autoDispose<void>((ref) {
+  ref.watch(maintenanceBackendProvider);
+  Timer? timer;
+  var failures = 0;
+  var running = false;
+
+  Future<void> lookUp() async {
+    timer?.cancel();
+    if (running) return;
+    running = true;
+    var failed = false;
+    try {
+      final targets = ref.read(maintenanceTargetsProvider).value ?? const <MaintenanceTarget>[];
+      final jobs = ref.read(maintenanceViewProvider).jobs.where((j) => j.isOpen).toList();
+      for (final job in jobs) {
+        final target = targets.where((t) => t.key == job.targetKey).firstOrNull;
+        if (target == null || !ref.read(appForegroundProvider).value) continue;
+        try {
+          await ref.read(maintenanceProvider.notifier).refreshJob(target, job.id);
+        } on Object {
+          // The job page shows why; here the outcome simply stays open.
+          failed = true;
+        }
+        if (!ref.mounted) return;
+      }
+    } finally {
+      running = false;
+    }
+    failures = failed ? failures + 1 : 0;
+    if (ref.read(maintenanceViewProvider).jobs.any((j) => j.isOpen)) {
+      timer = Timer(openJobsInterval * (1 << failures.clamp(0, 5)), () => unawaited(lookUp()));
+    }
+  }
+
+  ref
+    ..listen(maintenanceTargetsProvider.select((t) => t.hasValue), (_, ready) {
+      if (ready) unawaited(lookUp());
+    })
+    ..listen(maintenanceViewProvider.select((r) => r.jobs.where((j) => j.isOpen).length), (before, now) {
+      if (now > (before ?? 0)) unawaited(lookUp());
+    })
+    ..onDispose(() => timer?.cancel());
+  scheduleMicrotask(() {
+    if (ref.mounted) unawaited(lookUp());
+  });
+});
+
+const openJobsInterval = Duration(seconds: 10);
+
 final class JobView {
   const JobView({this.status, this.error, this.lastContact});
 
