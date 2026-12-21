@@ -115,4 +115,37 @@ void main() {
     expect(container.read(settingsProvider).terminalFontSize, before + 1);
     await unmountApp(tester);
   });
+
+  testWidgets('adding an SSH host keeps the password out of the preferences', (tester) async {
+    final container = await pumpApp(tester, prefs: {});
+    await container.read(serversProvider.notifier).addDemo();
+    await settle(tester);
+    await tester.tap(find.text('Terminal').last);
+    await settle(tester);
+
+    await tester.scrollUntilVisible(find.text('Add SSH host'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Add SSH host'));
+    await settle(tester, steps: 4);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Host name or IP address'), 'backup.example.invalid');
+    await tester.tap(find.text('Remember password'));
+    await settle(tester, steps: 2);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'not-a-real-password');
+    await tester.scrollUntilVisible(find.text('Save'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Save'));
+    await settle(tester, steps: 4);
+
+    final host = container.read(sshHostsProvider).singleWhere((h) => !h.demo);
+    expect(host.address, 'root@backup.example.invalid');
+    expect(host.hostKeyFingerprint, isNull);
+    final prefs = container.read(keyValueStoreProvider).getString('ssh.hosts')!;
+    expect(prefs, contains('backup.example.invalid'));
+    expect(prefs, isNot(contains('not-a-real-password')));
+    expect(await container.read(secretStoreProvider).read(host.secretKey('password')), 'not-a-real-password');
+
+    // Deleting the host removes its secrets as well.
+    await container.read(sshHostsProvider.notifier).remove(host.id);
+    expect(await container.read(secretStoreProvider).read(host.secretKey('password')), isNull);
+    await unmountApp(tester);
+  });
 }

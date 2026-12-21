@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,9 +87,10 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
     final passphrase = _passphrase.text;
     if (_auth == SshAuthMethod.key && pem.isNotEmpty) {
       setState(() => _saving = true);
-      // Parsing an encrypted key runs a deliberately slow KDF.
-      await Future<void>.delayed(const Duration(milliseconds: 16));
-      final problem = checkPrivateKey(pem, passphrase.isEmpty ? null : passphrase);
+      // Parsing an encrypted key runs a deliberately slow KDF: keep it off
+      // the UI thread.
+      final pp = passphrase.isEmpty ? null : passphrase;
+      final problem = await Isolate.run(() => checkPrivateKey(pem, pp));
       if (!mounted) return;
       if (problem != null) {
         setState(() {
