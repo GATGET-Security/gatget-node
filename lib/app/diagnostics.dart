@@ -26,7 +26,7 @@ final diagnosticsLogProvider = Provider<DiagnosticsLog>((ref) {
       yield p.host;
       if (p.username != null) yield p.username!;
     }
-    for (final h in ref.read(sshHostsProvider)) {
+    for (final h in savedSshHosts(ref.read(keyValueStoreProvider))) {
       yield h.name;
       yield h.host;
       yield h.username;

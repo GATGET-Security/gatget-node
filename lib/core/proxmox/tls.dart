@@ -60,13 +60,22 @@ final class CertificateObserver {
   CertificateInfo? lastRejected;
 }
 
-/// Creates `dart:io` [HttpClient]s that trust the system store **plus** one
-/// pinned certificate (trust on first use).
+/// Creates `dart:io` [HttpClient]s for one server, used for REST calls and
+/// for console WebSockets alike.
 ///
-/// A certificate that fails normal validation is accepted only if its SHA-256
-/// fingerprint equals [pinnedFingerprint] and it is served by the expected
-/// host. Everything else is rejected – there is deliberately no "accept all"
-/// switch anywhere in the app.
+/// * **Without a pin** the platform trust store decides (e.g. Let's Encrypt
+///   or an internal CA the device trusts); any certificate it rejects is
+///   rejected.
+/// * **With a pin** (a self-signed certificate the user approved) the trust
+///   store is *not* consulted at all: the client starts from a
+///   [SecurityContext] without trusted roots, so every certificate fails
+///   normal validation and reaches [acceptCertificate], which accepts only
+///   the pinned SHA-256 fingerprint served for the expected host. A
+///   certificate signed by a trusted CA but differing from the pin is
+///   therefore rejected as well – `badCertificateCallback` alone would never
+///   have seen it.
+///
+/// There is deliberately no "accept all" switch anywhere in the app.
 final class PinnedHttpClientFactory {
   PinnedHttpClientFactory({
     required this.host,
@@ -74,6 +83,7 @@ final class PinnedHttpClientFactory {
     CertificateObserver? observer,
     this.connectionTimeout = const Duration(seconds: 10),
     this.userAgent = 'GATGET-Node',
+    this.trustedContext,
   }) : observer = observer ?? CertificateObserver();
 
   final String host;
@@ -81,6 +91,17 @@ final class PinnedHttpClientFactory {
   final CertificateObserver observer;
   final Duration connectionTimeout;
   final String userAgent;
+
+  /// Trust store for profiles without a pin; `null` means the platform's.
+  /// Tests inject a context with a throwaway CA.
+  final SecurityContext? trustedContext;
+
+  /// Whether certificates are verified against a trust store (no pin) or
+  /// only against the pinned fingerprint.
+  bool get usesTrustStore => pinnedFingerprint == null;
+
+  /// The context new clients start from (see the class documentation).
+  SecurityContext? get securityContext => usesTrustStore ? trustedContext : SecurityContext(withTrustedRoots: false);
 
   bool acceptCertificate(X509Certificate cert, String requestHost) {
     final info = CertificateInfo.fromX509(cert);
@@ -92,7 +113,7 @@ final class PinnedHttpClientFactory {
   }
 
   HttpClient create() {
-    final client = HttpClient()
+    final client = HttpClient(context: securityContext)
       ..connectionTimeout = connectionTimeout
       ..idleTimeout = const Duration(seconds: 15)
       ..userAgent = userAgent

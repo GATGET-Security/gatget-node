@@ -971,6 +971,12 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get created;
 
+  /// No description provided for @credentialsIdentityChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, port, user or sign-in method changed: enter the credentials again. Saved credentials are only ever used for the target they were entered for.'**
+  String get credentialsIdentityChanged;
+
   /// No description provided for @dataAsOf.
   ///
   /// In en, this message translates to:
@@ -3220,6 +3226,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete {name}?'**
   String sshDeleteHostTitle(String name);
+
+  /// No description provided for @sshDemoOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own SSH hosts are available once you switch to a real server.'**
+  String get sshDemoOnlyHint;
+
+  /// No description provided for @sshDemoOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: simulated host only'**
+  String get sshDemoOnlyTitle;
 
   /// No description provided for @sshDisplayName.
   ///

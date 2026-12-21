@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../../core/proxmox/proxmox.dart';
+import '../storage/bound_secrets.dart';
 
 enum AuthMethod { apiToken, password }
 
@@ -59,6 +60,20 @@ final class ServerProfile {
 
   ProxmoxEndpoint get endpoint => ProxmoxEndpoint(host: host, port: port);
   String get secretKey => 'server.$id.secret';
+
+  /// Identity the saved secret is bound to: a token or password is only
+  /// ever sent to the address, port, user and sign-in method it was entered
+  /// for (see [BoundSecrets]).
+  String get credentialBinding => BoundSecrets.binding([
+    'pve',
+    host.toLowerCase(),
+    port,
+    authMethod.name,
+    if (authMethod == AuthMethod.apiToken) tokenId ?? '' else PasswordCredentials.joinUserId(username ?? '', realm),
+  ]);
+
+  /// Whether [other] reaches the same target with the same sign-in.
+  bool sameIdentity(ServerProfile other) => credentialBinding == other.credentialBinding;
 
   String get userLabel => switch (authMethod) {
     AuthMethod.apiToken => tokenId ?? '',

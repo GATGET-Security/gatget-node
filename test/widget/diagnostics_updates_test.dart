@@ -148,7 +148,7 @@ void main() {
     await settle(tester);
     container
         .read(diagnosticsLogProvider)
-        .error('test', const SocketException('Failed host lookup: pve.example.invalid'));
+        .error('test', const SocketException('Failed host lookup: pve.example.invalid', osError: OSError('x', 7)));
 
     await openSettingsRow(tester, 'Diagnostics');
     expect(find.byType(DiagnosticsPage), findsOneWidget);
@@ -161,7 +161,8 @@ void main() {
     expect(report, contains('App: 0.2.1 (build 100)'));
     expect(report, contains('System: Android 15 (SDK 35)'));
     expect(report, contains('Servers: 1 (1 demo)'));
-    expect(report, contains('Failed host lookup: <host>'));
+    expect(report, contains('SocketException(os=7)'));
+    expect(report, isNot(contains('Failed host lookup')));
     expect(report, isNot(contains('pve.example.invalid')));
     expect(report, isNot(contains('demo.gatget.local')));
     expect(report, isNot(contains('Homeserver')));

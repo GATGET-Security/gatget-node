@@ -48,7 +48,7 @@ void main() {
       final c = makeContainer(secrets: secrets, kv: kv);
       await c.read(serversProvider.notifier).save(tokenProfile, secret: 's3cr3t-uuid');
 
-      expect(secrets.data[tokenProfile.secretKey], 's3cr3t-uuid');
+      expect(secrets.data[tokenProfile.secretKey], endsWith(':s3cr3t-uuid'));
       expect(kv.getString('servers'), isNot(contains('s3cr3t')));
       expect(c.read(serversProvider).activeId, 'lab');
     });

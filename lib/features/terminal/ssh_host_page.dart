@@ -53,22 +53,43 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
 
   bool get _editing => widget.host != null;
 
+  /// Whether the form still describes the identity the stored secrets were
+  /// saved for. Otherwise they are not reused (see [SshHost.credentialBinding]).
+  bool get _identityKept {
+    final old = widget.host;
+    if (old == null) return false;
+    return old.host.toLowerCase() == _address.text.trim().toLowerCase() &&
+        '${old.port}' == _port.text.trim() &&
+        old.username == _user.text.trim() &&
+        old.auth == _auth;
+  }
+
+  bool get _keepPassword => _hasStoredPassword && _identityKept;
+  bool get _keepKey => _hasStoredKey && _identityKept;
+
+  void _onIdentityEdited() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     final host = widget.host;
     if (host != null) unawaited(_loadSecretState(host));
+    for (final c in [_address, _port, _user]) {
+      c.addListener(_onIdentityEdited);
+    }
   }
 
   /// Only whether secrets exist is read; their values never reach the UI.
   Future<void> _loadSecretState(SshHost host) async {
-    final secrets = ref.read(secretStoreProvider);
-    final key = await secrets.read(host.secretKey('key'));
-    final password = await secrets.read(host.secretKey('password'));
+    final secrets = ref.read(boundSecretsProvider);
+    final key = await secrets.has(host.secretKey('key'), host.credentialBinding);
+    final password = await secrets.has(host.secretKey('password'), host.credentialBinding);
     if (!mounted) return;
     setState(() {
-      _hasStoredKey = key != null && key.isNotEmpty;
-      _hasStoredPassword = password != null && password.isNotEmpty;
+      _hasStoredKey = key;
+      _hasStoredPassword = password;
     });
   }
 
@@ -257,10 +278,10 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                       enableSuggestions: false,
                       decoration: InputDecoration(
                         labelText: l.password,
-                        helperText: _hasStoredPassword ? l.sshSecretKeep : null,
+                        helperText: _keepPassword ? l.sshSecretKeep : null,
                       ),
                       validator: (v) =>
-                          (v ?? '').isEmpty && !_hasStoredPassword ? problemText(context, InputProblem.required) : null,
+                          (v ?? '').isEmpty && !_keepPassword ? problemText(context, InputProblem.required) : null,
                     ),
                   ],
                 ] else ...[
@@ -275,14 +296,14 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                     decoration: InputDecoration(
                       labelText: l.sshPrivateKey,
                       hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
-                      helperText: _hasStoredKey ? l.sshSecretKeep : l.sshPrivateKeyHint,
+                      helperText: _keepKey ? l.sshSecretKeep : l.sshPrivateKeyHint,
                       helperMaxLines: 3,
                       errorText: _keyError,
                       errorMaxLines: 3,
                     ),
                     validator: (v) {
                       final value = (v ?? '').trim();
-                      if (value.isEmpty) return _hasStoredKey ? null : problemText(context, InputProblem.required);
+                      if (value.isEmpty) return _keepKey ? null : problemText(context, InputProblem.required);
                       return looksLikePrivateKey(value) ? null : l.sshKeyInvalid;
                     },
                   ),
@@ -294,6 +315,10 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                     enableSuggestions: false,
                     decoration: InputDecoration(labelText: l.sshPassphrase, helperText: l.sshPassphraseHint),
                   ),
+                ],
+                if ((_hasStoredKey || _hasStoredPassword) && !_identityKept) ...[
+                  const SizedBox(height: 8),
+                  FormNotice(icon: LucideIcons.shieldAlert, text: l.credentialsIdentityChanged),
                 ],
                 const SizedBox(height: 8),
                 FormNotice(icon: LucideIcons.lock, text: l.sshSecretsStored),

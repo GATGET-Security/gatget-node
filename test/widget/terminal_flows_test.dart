@@ -3,9 +3,13 @@ import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/app/ui_state.dart';
+import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/repository.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 
@@ -13,6 +17,14 @@ import '../helpers/test_app.dart';
 import 'management_flows_test.dart' show settle;
 
 String screenText(TerminalTab tab) => tab.terminal.buffer.getText();
+
+const _lab = ServerProfile(id: 'lab', name: 'Lab', host: 'pve.example.invalid', tokenId: 'root@pam!gatget');
+
+/// Mocked HTTP only: the token sign-in succeeds without any network.
+ProxmoxClient _mockClient() => ProxmoxClient(
+  endpoint: _lab.endpoint,
+  httpClient: MockClient((_) async => http.Response('{"data":{"version":"8.4.1","release":"8.4"}}', 200)),
+);
 
 void main() {
   testWidgets('demo SSH asks for the host key once and pins it', (tester) async {
@@ -119,10 +131,44 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('adding an SSH host keeps the password out of the preferences', (tester) async {
-    final container = await pumpApp(tester, prefs: {});
+  testWidgets('the demo mode lists only the simulated SSH host', (tester) async {
+    const real = SshHost(id: 'r1', name: 'Real box', host: 'box.example.invalid', username: 'root');
+    final container = await pumpApp(
+      tester,
+      prefs: {
+        'ssh.hosts': SshHost.encodeList([real]),
+      },
+    );
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
+    await tester.tap(find.text('Terminal').last);
+    await settle(tester);
+
+    expect(container.read(sshHostsProvider).map((h) => h.id), [SshHost.demoHost.id]);
+    await tester.scrollUntilVisible(
+      find.text('Demo mode: simulated host only'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Real box'), findsNothing);
+    expect(find.text('Add SSH host'), findsNothing);
+    await expectLater(container.read(sshConnectorProvider).open(real, prompter: null), throwsA(isA<SshException>()));
+    await unmountApp(tester);
+  });
+
+  testWidgets('adding an SSH host keeps the password out of the preferences', (tester) async {
+    final container = await pumpApp(
+      tester,
+      prefs: {
+        'servers': ServerProfile.encodeList([_lab]),
+        'servers.active': _lab.id,
+      },
+      connector: FakeConnector(client: _mockClient()),
+    );
+    await container.read(boundSecretsProvider).write(_lab.secretKey, _lab.credentialBinding, 'not-a-real-token');
+    await container.read(sessionProvider.notifier).reconnect();
+    await settle(tester);
+    expect(container.read(sessionProvider), isA<SessionConnected>());
     await tester.tap(find.text('Terminal').last);
     await settle(tester);
 
@@ -144,7 +190,10 @@ void main() {
     final prefs = container.read(keyValueStoreProvider).getString('ssh.hosts')!;
     expect(prefs, contains('backup.example.invalid'));
     expect(prefs, isNot(contains('not-a-real-password')));
-    expect(await container.read(secretStoreProvider).read(host.secretKey('password')), 'not-a-real-password');
+    expect(
+      await container.read(boundSecretsProvider).read(host.secretKey('password'), host.credentialBinding),
+      'not-a-real-password',
+    );
 
     // Deleting the host removes its secrets as well.
     await container.read(sshHostsProvider.notifier).remove(host.id);

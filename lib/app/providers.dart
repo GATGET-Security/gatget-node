@@ -7,6 +7,7 @@ import '../data/connection/server_connector.dart';
 import '../data/repository.dart';
 import '../data/servers/server_profile.dart';
 import '../data/settings/app_settings.dart';
+import '../data/storage/bound_secrets.dart';
 import '../data/storage/stores.dart';
 
 // -----------------------------------------------------------------------------
@@ -18,6 +19,9 @@ final keyValueStoreProvider = Provider<KeyValueStore>(
 );
 
 final secretStoreProvider = Provider<SecretStore>((ref) => const SecureSecretStore());
+
+/// Secrets bound to the server or SSH identity they were entered for.
+final boundSecretsProvider = Provider<BoundSecrets>((ref) => BoundSecrets(ref.watch(secretStoreProvider)));
 
 final serverConnectorProvider = Provider<ServerConnector>((ref) => const LiveServerConnector());
 
@@ -66,7 +70,7 @@ class ServersController extends Notifier<ServersState> {
   static const _activeKey = 'servers.active';
 
   KeyValueStore get _kv => ref.read(keyValueStoreProvider);
-  SecretStore get _secrets => ref.read(secretStoreProvider);
+  BoundSecrets get _secrets => ref.read(boundSecretsProvider);
 
   @override
   ServersState build() =>
@@ -83,14 +87,18 @@ class ServersController extends Notifier<ServersState> {
   }
 
   /// Adds or replaces [profile]. A non-null [secret] is stored in the secure
-  /// store; pass an empty string to delete a saved secret.
+  /// store, bound to the profile's identity; pass an empty string to delete
+  /// a saved secret. When the identity (address, port, user, sign-in
+  /// method) changes without a new secret, the old one is deleted: it was
+  /// entered for another target.
   Future<void> save(ServerProfile profile, {String? secret, bool activate = true}) async {
-    if (secret != null) {
-      if (secret.isEmpty) {
-        await _secrets.delete(profile.secretKey);
-      } else {
-        await _secrets.write(profile.secretKey, secret);
-      }
+    final previous = state.profiles.where((p) => p.id == profile.id).firstOrNull;
+    if (secret != null && secret.isNotEmpty) {
+      await _secrets.write(profile.secretKey, profile.credentialBinding, secret);
+    } else if (secret != null ||
+        (previous != null && !previous.sameIdentity(profile)) ||
+        (profile.authMethod == AuthMethod.password && !profile.savePassword)) {
+      await _secrets.delete(profile.secretKey);
     }
     final list = [...state.profiles];
     final i = list.indexWhere((p) => p.id == profile.id);
@@ -188,7 +196,7 @@ class SessionController extends Notifier<SessionState> {
   (String, ProxmoxClient)? _adoption;
 
   ServerConnector get _connector => ref.read(serverConnectorProvider);
-  SecretStore get _secrets => ref.read(secretStoreProvider);
+  BoundSecrets get _secrets => ref.read(boundSecretsProvider);
 
   @override
   SessionState build() {
@@ -227,14 +235,18 @@ class SessionController extends Notifier<SessionState> {
       final ProxmoxCredentials credentials;
       switch (profile.authMethod) {
         case AuthMethod.apiToken:
-          final secret = await _secrets.read(profile.secretKey);
+          final secret = await _secrets.read(profile.secretKey, profile.credentialBinding, purgeStale: true);
           if (secret == null || secret.isEmpty) {
             if (_isCurrent(gen)) state = SessionFailed(profile, const MissingSecretException());
             return;
           }
           credentials = ApiTokenCredentials(tokenId: profile.tokenId ?? '', secret: secret);
         case AuthMethod.password:
-          final pw = password ?? (profile.savePassword ? await _secrets.read(profile.secretKey) : null);
+          final pw =
+              password ??
+              (profile.savePassword
+                  ? await _secrets.read(profile.secretKey, profile.credentialBinding, purgeStale: true)
+                  : null);
           if (pw == null || pw.isEmpty) {
             if (_isCurrent(gen)) state = SessionNeedsPassword(profile);
             return;
@@ -291,7 +303,7 @@ class SessionController extends Notifier<SessionState> {
     final profile = state.profile;
     if (profile == null) return;
     if (remember) {
-      await _secrets.write(profile.secretKey, password);
+      await _secrets.write(profile.secretKey, profile.credentialBinding, password);
       if (!profile.savePassword) {
         // Updating the profile restarts the session via activeServerProvider.
         await ref.read(serversProvider.notifier).save(profile.copyWith(savePassword: true));

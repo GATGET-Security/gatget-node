@@ -36,7 +36,7 @@ void main() {
     expect(log.events.map((e) => e.message), ['event 2', 'event 3', 'event 4']);
   });
 
-  test('masks known names and logs only app stack frames', () {
+  test('logs the error type and app stack frames, never the message', () {
     final log = newLog()..knownNames = () => ['fileserver'];
     log.error(
       'terminal',
@@ -47,7 +47,8 @@ void main() {
       ),
     );
     final message = log.events.single.message;
-    expect(message, contains('Bad state: <name> closed'));
+    expect(message, startsWith('StateError at '));
+    expect(message, isNot(contains('closed')), reason: 'error messages are never logged');
     expect(message, contains('features/terminal/terminal_sessions.dart:42'));
     expect(message, isNot(contains('zone.dart')));
   });

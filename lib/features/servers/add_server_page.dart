@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/servers/server_profile.dart';
+import '../provisioning/form_widgets.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
 import 'certificate_sheet.dart';
@@ -63,6 +64,43 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     _tokenId.text = p.tokenId ?? '';
     _username.text = p.username == null ? '' : PasswordCredentials.joinUserId(p.username!, p.realm);
     _remember = p.savePassword;
+    for (final c in [_address, _tokenId, _username]) {
+      c.addListener(_onIdentityEdited);
+    }
+  }
+
+  void _onIdentityEdited() {
+    if (mounted) setState(() {});
+  }
+
+  /// The profile the form currently describes (without name and pin), or
+  /// `null` while the address is invalid.
+  ServerProfile? _candidate() {
+    final ProxmoxEndpoint endpoint;
+    try {
+      endpoint = ProxmoxEndpoint.parse(_address.text);
+    } on EndpointFormatException {
+      return null;
+    }
+    final (user, realm) = _splitUser();
+    return ServerProfile(
+      id: _existing?.id ?? '',
+      name: '',
+      host: endpoint.host,
+      port: endpoint.port,
+      authMethod: _auth,
+      tokenId: _auth == AuthMethod.apiToken ? _tokenId.text.trim() : null,
+      username: _auth == AuthMethod.password ? user : null,
+      realm: _auth == AuthMethod.password ? realm : 'pam',
+    );
+  }
+
+  /// Whether the saved secret may be reused: only for the exact identity
+  /// (address, port, user, sign-in method) it was entered for.
+  bool get _identityKept {
+    final existing = _existing;
+    final candidate = _candidate();
+    return existing != null && candidate != null && existing.sameIdentity(candidate);
   }
 
   @override
@@ -101,17 +139,10 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     final endpoint = ProxmoxEndpoint.parse(_address.text);
     final existing = _existing;
     final connector = ref.read(serverConnectorProvider);
-    final secrets = ref.read(secretStoreProvider);
+    final secrets = ref.read(boundSecretsProvider);
     final (user, realm) = _splitUser();
 
-    final sameConnection =
-        existing != null &&
-        existing.host == endpoint.host &&
-        existing.port == endpoint.port &&
-        existing.authMethod == _auth &&
-        (existing.tokenId ?? '') == (_auth == AuthMethod.apiToken ? _tokenId.text.trim() : '') &&
-        (existing.username ?? '') == (_auth == AuthMethod.password ? user : '') &&
-        (_auth == AuthMethod.apiToken || existing.realm == realm);
+    final sameConnection = existing != null && _identityKept;
 
     // Renaming only: no need to reach the server.
     if (sameConnection && _secret.text.isEmpty && _password.text.isEmpty && existing.savePassword == _remember) {
@@ -161,8 +192,11 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         }
       }
 
-      // 2. Credentials (blank secret while editing = keep the saved one).
-      final saved = existing == null ? null : await secrets.read(existing.secretKey);
+      // 2. Credentials. A blank field keeps the saved secret, but only for
+      // the identity it was entered for: never send it to another target.
+      final saved = existing != null && sameConnection
+          ? await secrets.read(existing.secretKey, existing.credentialBinding)
+          : null;
       final ProxmoxCredentials credentials;
       final String secret;
       if (_auth == AuthMethod.apiToken) {
@@ -257,7 +291,8 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     final l = context.l10n;
     final c = context.colors;
     final error = _error;
-    final secretHint = _editing ? l.keepSecretHint : null;
+    final keepSecret = _editing && _identityKept;
+    final secretHint = keepSecret ? l.keepSecretHint : null;
 
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? l.editServer : l.addServer)),
@@ -320,6 +355,10 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
                   ..._tokenFields(context, secretHint)
                 else
                   ..._passwordFields(context, secretHint),
+                if (_editing && !keepSecret) ...[
+                  const SizedBox(height: 12),
+                  FormNotice(icon: LucideIcons.shieldAlert, text: l.credentialsIdentityChanged),
+                ],
                 if (error != null) ...[const SizedBox(height: 16), _ErrorBox(error: error)],
                 const SizedBox(height: 24),
                 FilledButton.icon(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../storage/stores.dart';
+import 'error_summary.dart';
 import 'sanitizer.dart';
 
 enum DiagLevel { info, warning, error }
@@ -55,8 +56,9 @@ final class DiagnosticEvent {
 ///
 /// - Stays on the device. Nothing is sent anywhere; the user can copy or
 ///   share an export explicitly.
-/// - Only events and error descriptions are logged: never terminal input or
-///   output, never credentials. Every message goes through [sanitize].
+/// - Only events and structured error data are logged: never error
+///   messages, terminal input or output, or credentials. Every message
+///   additionally goes through [sanitize].
 /// - Keeps the newest [capacity] entries in the key-value store.
 class DiagnosticsLog {
   DiagnosticsLog(this._store, {this.capacity = 300, DateTime Function()? clock}) : _clock = clock ?? DateTime.now {
@@ -94,12 +96,13 @@ class DiagnosticsLog {
   void info(String category, String message) => add(DiagLevel.info, category, message);
   void warning(String category, String message) => add(DiagLevel.warning, category, message);
 
-  /// Logs [error] by type and sanitized message, plus up to five stack frames
-  /// of the app's own code (file and line only).
+  /// Logs [error] as structured, allowlisted data ([describeError]: type,
+  /// status code, OS error number, failure kind – never its message), plus
+  /// up to five stack frames of the app's own code (file and line only).
   void error(String category, Object error, [StackTrace? stack]) {
     final frames = stack == null ? const <String>[] : appFrames(stack);
     final where = frames.isEmpty ? '' : ' at ${frames.join(' < ')}';
-    add(DiagLevel.error, category, '${error.runtimeType}: $error$where');
+    add(DiagLevel.error, category, '${describeError(error)}$where');
   }
 
   void add(DiagLevel level, String category, String message) {

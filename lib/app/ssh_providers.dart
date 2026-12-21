@@ -5,45 +5,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/demo/demo_shell.dart';
 import '../data/repository.dart';
+import '../data/storage/stores.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import 'providers.dart';
 
 const _hostsKey = 'ssh.hosts';
 
-/// Saved SSH hosts (without secrets). The demo host is added while the demo
-/// server is active and never persisted.
+/// SSH hosts usable right now (without secrets).
+///
+/// The demo mode is isolated from real machines: while the demo server is
+/// active, only the simulated demo host is listed and real hosts can be
+/// neither opened nor added; with a real server, the demo host is gone.
 final sshHostsProvider = NotifierProvider<SshHostsController, List<SshHost>>(SshHostsController.new);
+
+/// Whether the demo server is active (and real SSH hosts are off limits).
+final demoModeProvider = Provider<bool>((ref) => ref.watch(activeServerProvider)?.isDemo ?? false);
+
+/// Every saved SSH host regardless of the mode, e.g. so diagnostics can
+/// mask their names. Not for connecting.
+List<SshHost> savedSshHosts(KeyValueStore kv) => SshHost.decodeList(kv.getString(_hostsKey));
 
 class SshHostsController extends Notifier<List<SshHost>> {
   SshHost _demo = SshHost.demoHost;
 
+  bool get _demoMode => ref.read(demoModeProvider);
+
   @override
   List<SshHost> build() {
-    final demo = ref.watch(activeServerProvider)?.isDemo ?? false;
-    final saved = SshHost.decodeList(ref.read(keyValueStoreProvider).getString(_hostsKey));
-    return [if (demo) _demo, ...saved];
+    final demo = ref.watch(demoModeProvider);
+    return demo ? [_demo] : _saved;
   }
 
   SshHost? byId(String id) => state.where((h) => h.id == id).firstOrNull;
 
-  List<SshHost> get _saved => state.where((h) => !h.demo).toList();
+  /// The persisted list (never contains the demo host).
+  List<SshHost> get _saved => [...savedSshHosts(ref.read(keyValueStoreProvider))];
 
   Future<void> _persist(List<SshHost> saved) async {
     await ref.read(keyValueStoreProvider).setString(_hostsKey, SshHost.encodeList(saved));
-    state = [...state.where((h) => h.demo), ...saved];
+    state = _demoMode ? [_demo] : saved;
   }
 
   /// Adds or updates [host]. Secrets passed as `null` stay unchanged; an
   /// empty string deletes the stored value.
+  ///
+  /// Secrets are bound to the host's identity (address, port, user,
+  /// method). If that identity changes, secrets that are not passed again
+  /// are deleted: they were entered for another target.
   Future<void> save(SshHost host, {String? password, String? privateKey, String? passphrase}) async {
-    final secrets = ref.read(secretStoreProvider);
+    if (host.demo || _demoMode) throw StateError('real SSH hosts cannot be changed in demo mode');
+    final secrets = ref.read(boundSecretsProvider);
+    final previous = _saved.where((h) => h.id == host.id).firstOrNull;
+    final moved = previous != null && !previous.sameIdentity(host);
     Future<void> put(String kind, String? value) async {
-      if (value == null) return;
+      if (value == null) {
+        if (moved) await secrets.delete(host.secretKey(kind));
+        return;
+      }
       if (value.isEmpty) {
         await secrets.delete(host.secretKey(kind));
       } else {
-        await secrets.write(host.secretKey(kind), value);
+        await secrets.write(host.secretKey(kind), host.credentialBinding, value);
       }
     }
 
@@ -66,9 +89,9 @@ class SshHostsController extends Notifier<List<SshHost>> {
   }
 
   Future<void> remove(String id) async {
-    final host = byId(id);
-    if (host == null || host.demo) return;
-    final secrets = ref.read(secretStoreProvider);
+    final host = _saved.where((h) => h.id == id).firstOrNull;
+    if (host == null || _demoMode) return;
+    final secrets = ref.read(boundSecretsProvider);
     for (final kind in ['password', 'key', 'passphrase']) {
       await secrets.delete(host.secretKey(kind));
     }
@@ -118,22 +141,27 @@ final class SshConnector {
 
   Future<TerminalSession> open(SshHost stale, {required SshPrompter? prompter, int cols = 80, int rows = 24}) async {
     final hosts = _ref.read(sshHostsProvider.notifier);
-    // Always use the latest pin state.
-    final host = hosts.byId(stale.id) ?? stale;
+    // Only hosts of the current mode, with their latest pin state: the demo
+    // mode never reaches a real machine, and a real server never the demo.
+    final host = hosts.byId(stale.id);
+    if (host == null || host.demo != stale.demo) throw const SshException(SshFailure.connection, 'host not available');
     if (host.demo) return _openDemo(host, prompter);
 
-    final secrets = _ref.read(secretStoreProvider);
+    final secrets = _ref.read(boundSecretsProvider);
+    final binding = host.credentialBinding;
     String? password;
     String? privateKey;
     String? passphrase;
     if (host.auth == SshAuthMethod.password) {
-      password = host.rememberPassword ? await secrets.read(host.secretKey('password')) : null;
+      password = host.rememberPassword
+          ? await secrets.read(host.secretKey('password'), binding, purgeStale: true)
+          : null;
       password ??= await prompter?.askPassword(host);
       if (password == null) throw const SshException(SshFailure.authFailed, 'password required');
     } else {
-      privateKey = await secrets.read(host.secretKey('key'));
+      privateKey = await secrets.read(host.secretKey('key'), binding, purgeStale: true);
       if (privateKey == null || privateKey.isEmpty) throw const SshException(SshFailure.keyInvalid);
-      passphrase = await secrets.read(host.secretKey('passphrase'));
+      passphrase = await secrets.read(host.secretKey('passphrase'), binding, purgeStale: true);
     }
 
     Future<SshTerminalSession> attempt() => SshTerminalSession.connect(

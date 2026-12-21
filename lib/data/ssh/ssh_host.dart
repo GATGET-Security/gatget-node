@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/proxmox/proxmox.dart';
+import '../storage/bound_secrets.dart';
 
 enum SshAuthMethod { password, key }
 
@@ -63,6 +64,12 @@ final class SshHost {
   String get address => port == 22 ? '$username@$host' : '$username@$host:$port';
 
   String secretKey(String kind) => 'ssh.$id.$kind';
+
+  /// Identity the saved password, key and passphrase are bound to (see
+  /// [BoundSecrets]): changing address, port, user or method drops them.
+  String get credentialBinding => BoundSecrets.binding(['ssh', host.toLowerCase(), port, username, auth.name]);
+
+  bool sameIdentity(SshHost other) => credentialBinding == other.credentialBinding;
 
   SshHost copyWith({
     String? name,

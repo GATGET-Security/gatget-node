@@ -534,6 +534,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get created => 'Created';
 
   @override
+  String get credentialsIdentityChanged =>
+      'Address, port, user or sign-in method changed: enter the credentials again. Saved credentials are only ever used for the target they were entered for.';
+
+  @override
   String dataAsOf(String time) {
     return 'data from $time';
   }
@@ -1812,6 +1816,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String sshDeleteHostTitle(String name) {
     return 'Delete $name?';
   }
+
+  @override
+  String get sshDemoOnlyHint => 'Your own SSH hosts are available once you switch to a real server.';
+
+  @override
+  String get sshDemoOnlyTitle => 'Demo mode: simulated host only';
 
   @override
   String get sshDisplayName => 'Display name';

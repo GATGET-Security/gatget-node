@@ -955,6 +955,7 @@ class _SshList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final hosts = ref.watch(sshHostsProvider);
+    final demo = ref.watch(demoModeProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -974,12 +975,19 @@ class _SshList extends ConsumerWidget {
           ),
           const Divider(indent: 16, endIndent: 16),
         ],
-        ListTile(
-          leading: const Icon(LucideIcons.plus),
-          title: Text(l.sshAddHost),
-          subtitle: Text(l.sshAddHostHint),
-          onTap: () => openSshHostPage(context),
-        ),
+        if (demo)
+          ListTile(
+            leading: const Icon(LucideIcons.flaskConical),
+            title: Text(l.sshDemoOnlyTitle),
+            subtitle: Text(l.sshDemoOnlyHint),
+          )
+        else
+          ListTile(
+            leading: const Icon(LucideIcons.plus),
+            title: Text(l.sshAddHost),
+            subtitle: Text(l.sshAddHostHint),
+            onTap: () => openSshHostPage(context),
+          ),
       ],
     );
   }
