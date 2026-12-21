@@ -10,6 +10,8 @@ final class AppSettings {
     this.refreshSeconds = 10,
     this.appLock = false,
     this.lockAfterSeconds = 0,
+    this.haptics = true,
+    this.terminalFontSize = defaultTerminalFontSize,
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -18,6 +20,11 @@ final class AppSettings {
     refreshSeconds: j['refresh'] as int? ?? 10,
     appLock: j['appLock'] as bool? ?? false,
     lockAfterSeconds: j['lockAfter'] as int? ?? 0,
+    haptics: j['haptics'] as bool? ?? true,
+    terminalFontSize: ((j['termFont'] as num?)?.toDouble() ?? defaultTerminalFontSize).clamp(
+      minTerminalFontSize,
+      maxTerminalFontSize,
+    ),
   );
 
   static AppSettings decode(String? raw) {
@@ -34,6 +41,9 @@ final class AppSettings {
   static const refreshChoices = [0, 5, 10, 30, 60];
   static const lockChoices = [0, 60, 300];
   static const supportedLanguages = ['de', 'en'];
+  static const defaultTerminalFontSize = 13.0;
+  static const minTerminalFontSize = 8.0;
+  static const maxTerminalFontSize = 24.0;
 
   final AppThemeMode themeMode;
 
@@ -47,6 +57,10 @@ final class AppSettings {
   /// Grace period after leaving the app before it locks again.
   final int lockAfterSeconds;
 
+  /// Subtle vibration on taps that change something.
+  final bool haptics;
+  final double terminalFontSize;
+
   Duration? get refreshInterval => refreshSeconds <= 0 ? null : Duration(seconds: refreshSeconds);
 
   String encode() => jsonEncode({
@@ -55,6 +69,8 @@ final class AppSettings {
     'refresh': refreshSeconds,
     'appLock': appLock,
     'lockAfter': lockAfterSeconds,
+    'haptics': haptics,
+    'termFont': terminalFontSize,
   });
 
   AppSettings copyWith({
@@ -64,11 +80,15 @@ final class AppSettings {
     int? refreshSeconds,
     bool? appLock,
     int? lockAfterSeconds,
+    bool? haptics,
+    double? terminalFontSize,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
     refreshSeconds: refreshSeconds ?? this.refreshSeconds,
     appLock: appLock ?? this.appLock,
     lockAfterSeconds: lockAfterSeconds ?? this.lockAfterSeconds,
+    haptics: haptics ?? this.haptics,
+    terminalFontSize: terminalFontSize ?? this.terminalFontSize,
   );
 }

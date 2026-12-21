@@ -95,6 +95,12 @@ abstract class AppLocalizations {
   /// **'Free & open-source Proxmox VE client'**
   String get aboutTagline;
 
+  /// No description provided for @accessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a root password, an SSH key, or both.'**
+  String get accessHint;
+
   /// No description provided for @actionDone.
   ///
   /// In en, this message translates to:
@@ -251,6 +257,12 @@ abstract class AppLocalizations {
   /// **'{size} allocated'**
   String allocated(String size);
 
+  /// No description provided for @alreadyDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on this storage'**
+  String get alreadyDownloaded;
+
   /// No description provided for @appLockHint.
   ///
   /// In en, this message translates to:
@@ -298,6 +310,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password'**
   String get authPassword;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 
   /// No description provided for @backupDone.
   ///
@@ -353,11 +371,47 @@ abstract class AppLocalizations {
   /// **'Backups'**
   String get backups;
 
+  /// No description provided for @bootCdFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'CD/ISO first'**
+  String get bootCdFirst;
+
+  /// No description provided for @bootCdFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always boots the ISO; change it after installing'**
+  String get bootCdFirstHint;
+
+  /// No description provided for @bootDiskFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk first'**
+  String get bootDiskFirst;
+
+  /// No description provided for @bootDiskFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots the installer only while the disk is empty'**
+  String get bootDiskFirstHint;
+
+  /// No description provided for @bootOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Boot order'**
+  String get bootOrder;
+
   /// No description provided for @bridge.
   ///
   /// In en, this message translates to:
   /// **'Bridge {bridge}'**
   String bridge(String bridge);
+
+  /// No description provided for @bridgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge'**
+  String get bridgeLabel;
 
   /// No description provided for @cancel.
   ///
@@ -491,11 +545,47 @@ abstract class AppLocalizations {
   /// **'Certificates'**
   String get certificatesTitle;
 
+  /// No description provided for @checksum.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum'**
+  String get checksum;
+
+  /// No description provided for @checksumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox verifies the file after the download and deletes it if the checksum does not match.'**
+  String get checksumHint;
+
+  /// No description provided for @checksumOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum (recommended)'**
+  String get checksumOptional;
+
+  /// No description provided for @chooseTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a template'**
+  String get chooseTemplate;
+
   /// No description provided for @clear.
   ///
   /// In en, this message translates to:
   /// **'Clear'**
   String get clear;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 
   /// No description provided for @confirm.
   ///
@@ -545,6 +635,18 @@ abstract class AppLocalizations {
   /// **'Console'**
   String get console;
 
+  /// No description provided for @containerCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Container {name} created'**
+  String containerCreated(String name);
+
+  /// No description provided for @containerTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'CT template'**
+  String get containerTemplate;
+
   /// No description provided for @copied.
   ///
   /// In en, this message translates to:
@@ -562,6 +664,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy'**
   String get copy;
+
+  /// No description provided for @cores.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU cores'**
+  String get cores;
 
   /// No description provided for @coresCount.
   ///
@@ -581,17 +689,53 @@ abstract class AppLocalizations {
   /// **'CPU · last hour'**
   String get cpuLastHour;
 
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
   /// No description provided for @createBackup.
   ///
   /// In en, this message translates to:
   /// **'Back up now'**
   String get createBackup;
 
+  /// No description provided for @createContainerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create CT {vmid} ({name})'**
+  String createContainerTitle(int vmid, String name);
+
+  /// No description provided for @createInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createInstance;
+
+  /// No description provided for @createTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox runs the creation as a task. You can follow its progress and log; nothing is reported as done before Proxmox confirms it.'**
+  String get createTaskHint;
+
+  /// No description provided for @createVmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create VM {vmid} ({name})'**
+  String createVmTitle(int vmid, String name);
+
   /// No description provided for @dateAt.
   ///
   /// In en, this message translates to:
   /// **'{date}, {time}'**
   String dateAt(String date, String time);
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get decrease;
 
   /// No description provided for @delete.
   ///
@@ -635,6 +779,12 @@ abstract class AppLocalizations {
   /// **'Disk'**
   String get disk;
 
+  /// No description provided for @diskSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk size (GiB)'**
+  String get diskSize;
+
   /// No description provided for @diskUnknown.
   ///
   /// In en, this message translates to:
@@ -646,6 +796,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disks'**
   String get disks;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @downloadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} downloaded'**
+  String downloadDone(String file);
+
+  /// No description provided for @downloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The node downloads the file directly onto a storage'**
+  String get downloadHint;
+
+  /// No description provided for @downloadIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ISO'**
+  String get downloadIso;
+
+  /// No description provided for @downloadSecurityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only HTTPS with certificate verification is used. Take URLs and checksums from the publisher\'s official site.'**
+  String get downloadSecurityHint;
+
+  /// No description provided for @downloadTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Download templates'**
+  String get downloadTemplates;
+
+  /// No description provided for @downloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ISO / template'**
+  String get downloadTitle;
+
+  /// No description provided for @downloadUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS URL'**
+  String get downloadUrl;
+
+  /// No description provided for @downloadingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {file}'**
+  String downloadingFile(String file);
 
   /// No description provided for @durationDaysHours.
   ///
@@ -797,6 +1001,12 @@ abstract class AppLocalizations {
   /// **'Mark instances with the star to see them here.'**
   String get favoritesEmpty;
 
+  /// No description provided for @fileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get fileName;
+
   /// No description provided for @filterAll.
   ///
   /// In en, this message translates to:
@@ -820,6 +1030,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Firewall'**
   String get firewall;
+
+  /// No description provided for @firewallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the Proxmox firewall rules to this interface'**
+  String get firewallHint;
+
+  /// No description provided for @firmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get firmware;
 
   /// No description provided for @forget.
   ///
@@ -851,6 +1073,24 @@ abstract class AppLocalizations {
   /// **'{free} free of {total}'**
   String freeOf(String free, String total);
 
+  /// No description provided for @freeRam.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} RAM free'**
+  String freeRam(String free);
+
+  /// No description provided for @fromUrlTab.
+  ///
+  /// In en, this message translates to:
+  /// **'From URL'**
+  String get fromUrlTab;
+
+  /// No description provided for @gatewayOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway (optional)'**
+  String get gatewayOptional;
+
   /// No description provided for @general.
   ///
   /// In en, this message translates to:
@@ -862,6 +1102,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QEMU guest agent'**
   String get guestAgent;
+
+  /// No description provided for @guestAgentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable if you install qemu-guest-agent in the VM'**
+  String get guestAgentHint;
 
   /// No description provided for @hardware.
   ///
@@ -911,11 +1157,23 @@ abstract class AppLocalizations {
   /// **'Hostname'**
   String get hostname;
 
+  /// No description provided for @hostnameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. web-01'**
+  String get hostnameHint;
+
   /// No description provided for @inactive.
   ///
   /// In en, this message translates to:
   /// **'Inactive'**
   String get inactive;
+
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get increase;
 
   /// No description provided for @instanceNotFound.
   ///
@@ -928,6 +1186,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instances'**
   String get instances;
+
+  /// No description provided for @ipAddressCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Address/prefix'**
+  String get ipAddressCidr;
+
+  /// No description provided for @ipNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no {family}'**
+  String ipNone(String family);
+
+  /// No description provided for @ipOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get ipOff;
+
+  /// No description provided for @ipStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Static'**
+  String get ipStatic;
+
+  /// No description provided for @isoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO image'**
+  String get isoImage;
 
   /// No description provided for @keepSecretHint.
   ///
@@ -964,6 +1252,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load'**
   String get load;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load data from the server.'**
+  String get loadFailed;
 
   /// No description provided for @lockAfterTitle.
   ///
@@ -1025,6 +1319,12 @@ abstract class AppLocalizations {
   /// **'Locked: {lock}'**
   String locked(String lock);
 
+  /// No description provided for @lockedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'locked: {lock}'**
+  String lockedAs(String lock);
+
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
@@ -1049,17 +1349,41 @@ abstract class AppLocalizations {
   /// **'Manage servers'**
   String get manageServers;
 
+  /// No description provided for @memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memory;
+
   /// No description provided for @minutesLong.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String minutesLong(int count);
 
+  /// No description provided for @missingPrivilege.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account lacks the permission {privilege}.'**
+  String missingPrivilege(String privilege);
+
+  /// No description provided for @mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get mode;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:
   /// **'More'**
   String get more;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
 
   /// No description provided for @navInstances.
   ///
@@ -1091,6 +1415,18 @@ abstract class AppLocalizations {
   /// **'Terminal'**
   String get navTerminal;
 
+  /// No description provided for @nesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nesting'**
+  String get nesting;
+
+  /// No description provided for @nestingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed by current systemd distributions and for Docker inside the container'**
+  String get nestingHint;
+
   /// No description provided for @network.
   ///
   /// In en, this message translates to:
@@ -1102,6 +1438,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Network devices'**
   String get networkDevices;
+
+  /// No description provided for @newContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'New container'**
+  String get newContainer;
+
+  /// No description provided for @newContainerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightweight Linux container (LXC)'**
+  String get newContainerHint;
+
+  /// No description provided for @newVm.
+  ///
+  /// In en, this message translates to:
+  /// **'New virtual machine'**
+  String get newVm;
+
+  /// No description provided for @newVmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full VM (QEMU/KVM) from an ISO image'**
+  String get newVmHint;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
 
   /// No description provided for @no.
   ///
@@ -1121,6 +1487,12 @@ abstract class AppLocalizations {
   /// **'No backups found'**
   String get noBackupsYet;
 
+  /// No description provided for @noBridges.
+  ///
+  /// In en, this message translates to:
+  /// **'No network bridge found on this node.'**
+  String get noBridges;
+
   /// No description provided for @noInstances.
   ///
   /// In en, this message translates to:
@@ -1133,11 +1505,29 @@ abstract class AppLocalizations {
   /// **'No instances match the filter'**
   String get noMatches;
 
+  /// No description provided for @noMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'No medium'**
+  String get noMedium;
+
+  /// No description provided for @noMediumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach an ISO later or boot from the network'**
+  String get noMediumHint;
+
   /// No description provided for @noNetworkDevices.
   ///
   /// In en, this message translates to:
   /// **'No network devices'**
   String get noNetworkDevices;
+
+  /// No description provided for @noOnlineNode.
+  ///
+  /// In en, this message translates to:
+  /// **'No node is online.'**
+  String get noOnlineNode;
 
   /// No description provided for @noOnlineNodes.
   ///
@@ -1157,6 +1547,12 @@ abstract class AppLocalizations {
   /// **'Add your Proxmox VE server or try the demo.'**
   String get noServerHint;
 
+  /// No description provided for @noStorageFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No active storage accepts \"{content}\" on this node.'**
+  String noStorageFor(String content);
+
   /// No description provided for @noStorages.
   ///
   /// In en, this message translates to:
@@ -1168,6 +1564,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recent tasks'**
   String get noTasks;
+
+  /// No description provided for @noTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No container templates on this node yet.'**
+  String get noTemplates;
+
+  /// No description provided for @node.
+  ///
+  /// In en, this message translates to:
+  /// **'Node'**
+  String get node;
 
   /// No description provided for @nodeOffline.
   ///
@@ -1204,6 +1612,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Graphical console (noVNC) in the Proxmox web interface'**
   String get openInBrowserVmHint;
+
+  /// No description provided for @operatingSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating system'**
+  String get operatingSystem;
 
   /// No description provided for @os.
   ///
@@ -1252,6 +1666,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password'**
   String get password;
+
+  /// No description provided for @passwordOrKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password or at least one SSH key.'**
+  String get passwordOrKeyRequired;
 
   /// No description provided for @passwordRequired.
   ///
@@ -1313,6 +1733,12 @@ abstract class AppLocalizations {
   /// **'Physical disks'**
   String get physicalDisks;
 
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
+
   /// No description provided for @privacyPoint1.
   ///
   /// In en, this message translates to:
@@ -1348,6 +1774,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy'**
   String get privacyTitle;
+
+  /// No description provided for @privileged.
+  ///
+  /// In en, this message translates to:
+  /// **'Privileged'**
+  String get privileged;
+
+  /// No description provided for @privilegedNeedsSysModify.
+  ///
+  /// In en, this message translates to:
+  /// **'Privileged containers need the permission Sys.Modify on /.'**
+  String get privilegedNeedsSysModify;
+
+  /// No description provided for @privilegedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Privileged containers can endanger the host if compromised. Only use them when you need to.'**
+  String get privilegedWarning;
 
   /// No description provided for @ram.
   ///
@@ -1409,6 +1853,12 @@ abstract class AppLocalizations {
   /// **'Remove from favorites'**
   String get removeFavorite;
 
+  /// No description provided for @repeatPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get repeatPassword;
+
   /// No description provided for @resources.
   ///
   /// In en, this message translates to:
@@ -1420,6 +1870,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @rootDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Root disk storage'**
+  String get rootDisk;
+
+  /// No description provided for @rootPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Root password'**
+  String get rootPassword;
 
   /// No description provided for @runningCount.
   ///
@@ -1433,11 +1895,23 @@ abstract class AppLocalizations {
   /// **'Test & save'**
   String get saveAndTest;
 
+  /// No description provided for @seabiosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic BIOS; works with almost every OS'**
+  String get seabiosHint;
+
   /// No description provided for @searchInstances.
   ///
   /// In en, this message translates to:
   /// **'Search name, ID or tag'**
   String get searchInstances;
+
+  /// No description provided for @searchTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Search templates'**
+  String get searchTemplates;
 
   /// No description provided for @secondsShort.
   ///
@@ -1559,6 +2033,18 @@ abstract class AppLocalizations {
   /// **'Show'**
   String get showPassword;
 
+  /// No description provided for @sockets.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU sockets'**
+  String get sockets;
+
+  /// No description provided for @socketsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually 1'**
+  String get socketsHint;
+
   /// No description provided for @sortBy.
   ///
   /// In en, this message translates to:
@@ -1601,6 +2087,18 @@ abstract class AppLocalizations {
   /// **'GitHub · Apache-2.0'**
   String get sourceCodeHint;
 
+  /// No description provided for @sshPublicKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH public keys (optional)'**
+  String get sshPublicKeys;
+
+  /// No description provided for @sshPublicKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One key per line, e.g. ssh-ed25519 AAAA…'**
+  String get sshPublicKeysHint;
+
   /// No description provided for @stageCertificate.
   ///
   /// In en, this message translates to:
@@ -1619,17 +2117,35 @@ abstract class AppLocalizations {
   /// **'Signing in …'**
   String get stageLogin;
 
+  /// No description provided for @startAfterCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start after creation'**
+  String get startAfterCreate;
+
   /// No description provided for @startBackup.
   ///
   /// In en, this message translates to:
   /// **'Start backup'**
   String get startBackup;
 
+  /// No description provided for @startDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Start download'**
+  String get startDownload;
+
   /// No description provided for @startOnBoot.
   ///
   /// In en, this message translates to:
   /// **'Start at boot'**
   String get startOnBoot;
+
+  /// No description provided for @startOnBootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start automatically when the node boots'**
+  String get startOnBootHint;
 
   /// No description provided for @statePaused.
   ///
@@ -1654,6 +2170,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get stateUnknown;
+
+  /// No description provided for @stepAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get stepAccess;
+
+  /// No description provided for @stepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get stepConfirm;
+
+  /// No description provided for @stepGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get stepGeneral;
+
+  /// No description provided for @stepMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation medium'**
+  String get stepMedium;
+
+  /// No description provided for @stepNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get stepNetwork;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String stepOf(int current, int total);
+
+  /// No description provided for @stepResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get stepResources;
+
+  /// No description provided for @stepSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get stepSystem;
+
+  /// No description provided for @stepTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get stepTemplate;
 
   /// No description provided for @stoppedCount.
   ///
@@ -1691,6 +2261,12 @@ abstract class AppLocalizations {
   /// **'Switch server'**
   String get switchServer;
 
+  /// No description provided for @targetStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Target storage'**
+  String get targetStorage;
+
   /// No description provided for @taskAptUpdate.
   ///
   /// In en, this message translates to:
@@ -1715,6 +2291,12 @@ abstract class AppLocalizations {
   /// **'Console'**
   String get taskConsole;
 
+  /// No description provided for @taskContinuesInBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'The task keeps running on the server if you close this.'**
+  String get taskContinuesInBackground;
+
   /// No description provided for @taskCreate.
   ///
   /// In en, this message translates to:
@@ -1727,17 +2309,47 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get taskDestroy;
 
+  /// No description provided for @taskFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} failed: {exit}'**
+  String taskFailed(String title, String exit);
+
+  /// No description provided for @taskFailedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {status}'**
+  String taskFailedStatus(String status);
+
+  /// No description provided for @taskFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} failed'**
+  String taskFailedTitle(String title);
+
   /// No description provided for @taskLog.
   ///
   /// In en, this message translates to:
   /// **'Task log'**
   String get taskLog;
 
+  /// No description provided for @taskLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No log output yet.'**
+  String get taskLogEmpty;
+
   /// No description provided for @taskMigrate.
   ///
   /// In en, this message translates to:
   /// **'Migrate'**
   String get taskMigrate;
+
+  /// No description provided for @taskOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed successfully'**
+  String get taskOk;
 
   /// No description provided for @taskReboot.
   ///
@@ -1763,6 +2375,12 @@ abstract class AppLocalizations {
   /// **'Snapshot rollback'**
   String get taskRollback;
 
+  /// No description provided for @taskRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running…'**
+  String get taskRunning;
+
   /// No description provided for @taskShutdown.
   ///
   /// In en, this message translates to:
@@ -1787,6 +2405,12 @@ abstract class AppLocalizations {
   /// **'Start all'**
   String get taskStartAll;
 
+  /// No description provided for @taskStillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is still running on the server'**
+  String taskStillRunning(String title);
+
   /// No description provided for @taskStop.
   ///
   /// In en, this message translates to:
@@ -1799,11 +2423,29 @@ abstract class AppLocalizations {
   /// **'Stop all'**
   String get taskStopAll;
 
+  /// No description provided for @taskSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: done'**
+  String taskSucceeded(String title);
+
   /// No description provided for @taskSuspend.
   ///
   /// In en, this message translates to:
   /// **'Pause'**
   String get taskSuspend;
+
+  /// No description provided for @taskUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: result unknown, check the task log'**
+  String taskUnknown(String title);
+
+  /// No description provided for @taskWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed with warnings: {status}'**
+  String taskWarnings(String status);
 
   /// No description provided for @tasksTitle.
   ///
@@ -1816,6 +2458,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Template'**
   String get template;
+
+  /// No description provided for @templatesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Container templates'**
+  String get templatesTab;
 
   /// No description provided for @terminalCloseSession.
   ///
@@ -2069,11 +2717,29 @@ abstract class AppLocalizations {
   /// **'Virtual machine (QEMU)'**
   String get typeVm;
 
+  /// No description provided for @uefiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern firmware; adds an EFI disk'**
+  String get uefiHint;
+
   /// No description provided for @unprivileged.
   ///
   /// In en, this message translates to:
   /// **'Unprivileged'**
   String get unprivileged;
+
+  /// No description provided for @unprivilegedContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprivileged container'**
+  String get unprivilegedContainer;
+
+  /// No description provided for @unprivilegedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended: root in the container is not root on the host'**
+  String get unprivilegedHint;
 
   /// No description provided for @updatedMinutesAgo.
   ///
@@ -2117,17 +2783,179 @@ abstract class AppLocalizations {
   /// **'Please enter the user name'**
   String get usernameRequired;
 
+  /// No description provided for @vChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum does not match the selected algorithm'**
+  String get vChecksum;
+
+  /// No description provided for @vCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Use address/prefix, e.g. 192.168.1.20/24'**
+  String get vCidr;
+
+  /// No description provided for @vFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file name or extension'**
+  String get vFileName;
+
+  /// No description provided for @vHostname.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits and hyphens only; no hyphen at the start or end'**
+  String get vHostname;
+
+  /// No description provided for @vHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only HTTPS URLs are allowed'**
+  String get vHttpsOnly;
+
+  /// No description provided for @vIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid IP address'**
+  String get vIp;
+
+  /// No description provided for @vNewline.
+  ///
+  /// In en, this message translates to:
+  /// **'Line breaks are not allowed'**
+  String get vNewline;
+
+  /// No description provided for @vOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Value out of range'**
+  String get vOutOfRange;
+
+  /// No description provided for @vPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get vPasswordMismatch;
+
+  /// No description provided for @vPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters'**
+  String vPasswordShort(int min);
+
+  /// No description provided for @vRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed: {min} – {max}'**
+  String vRange(int min, int max);
+
+  /// No description provided for @vRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get vRequired;
+
+  /// No description provided for @vSnapshotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a letter; letters, digits, - and _ only'**
+  String get vSnapshotName;
+
+  /// No description provided for @vSshKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid SSH public key (one per line)'**
+  String get vSshKey;
+
+  /// No description provided for @vTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long'**
+  String get vTooLong;
+
+  /// No description provided for @vUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid URL'**
+  String get vUrl;
+
+  /// No description provided for @vVmidTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This ID is already in use'**
+  String get vVmidTaken;
+
   /// No description provided for @verified.
   ///
   /// In en, this message translates to:
   /// **'Verified'**
   String get verified;
 
+  /// No description provided for @vlanAware.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN aware'**
+  String get vlanAware;
+
+  /// No description provided for @vlanTag.
+  ///
+  /// In en, this message translates to:
+  /// **'VLAN tag (optional)'**
+  String get vlanTag;
+
+  /// No description provided for @vlanTagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for untagged traffic'**
+  String get vlanTagHint;
+
   /// No description provided for @vmConsoleDemo.
   ///
   /// In en, this message translates to:
   /// **'The graphical VM console opens in the Proxmox web interface – not available in the demo.'**
   String get vmConsoleDemo;
+
+  /// No description provided for @vmCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'VM {name} created'**
+  String vmCreated(String name);
+
+  /// No description provided for @vmDefaultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU type x86-64-v2-AES and VirtIO SCSI single are used, as in the Proxmox web interface.'**
+  String get vmDefaultsHint;
+
+  /// No description provided for @vmDiskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus: {bus}'**
+  String vmDiskHint(String bus);
+
+  /// No description provided for @vmNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. win11-test'**
+  String get vmNameHint;
+
+  /// No description provided for @vmNetworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The VM configures its IP address itself (DHCP or inside the guest).'**
+  String get vmNetworkHint;
+
+  /// No description provided for @vmid.
+  ///
+  /// In en, this message translates to:
+  /// **'ID (VMID)'**
+  String get vmid;
+
+  /// No description provided for @vmidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by the server; must be unique in the cluster'**
+  String get vmidHint;
 
   /// No description provided for @wearout.
   ///
@@ -2188,6 +3016,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome to GATGET Node'**
   String get welcomeTitle;
+
+  /// No description provided for @win11NeedsUefi.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows 11 needs UEFI and a TPM; both are added automatically.'**
+  String get win11NeedsUefi;
+
+  /// No description provided for @windowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.'**
+  String get windowsHint;
 
   /// No description provided for @yes.
   ///

@@ -4,21 +4,21 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
+import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
+import '../provisioning/create_sheet.dart';
 import '../session/session_gate.dart';
 import 'power_actions.dart';
 
-enum TypeFilter { all, lxc, vm }
-
-enum StateFilter { any, running, stopped }
-
-enum InstanceSort { id, name, cpu, memory }
+export '../../app/ui_state.dart' show InstanceSort, StateFilter, TypeFilter;
 
 /// Filters and sorts guests. Pure function – unit tested.
 List<Guest> filterGuests(
@@ -55,45 +55,14 @@ List<Guest> filterGuests(
 }
 
 class InstancesPage extends ConsumerStatefulWidget {
-  const InstancesPage({super.key, this.initialFilter});
-
-  /// `running`, `stopped`, `lxc` or `vm` (from dashboard shortcuts).
-  final String? initialFilter;
+  const InstancesPage({super.key});
 
   @override
   ConsumerState<InstancesPage> createState() => _InstancesPageState();
 }
 
 class _InstancesPageState extends ConsumerState<InstancesPage> {
-  final _search = TextEditingController();
-  TypeFilter _type = TypeFilter.all;
-  StateFilter _state = StateFilter.any;
-  InstanceSort _sort = InstanceSort.id;
-
-  @override
-  void initState() {
-    super.initState();
-    _apply(widget.initialFilter);
-  }
-
-  @override
-  void didUpdateWidget(InstancesPage old) {
-    super.didUpdateWidget(old);
-    if (old.initialFilter != widget.initialFilter) setState(() => _apply(widget.initialFilter));
-  }
-
-  void _apply(String? f) {
-    switch (f) {
-      case 'running':
-        _state = StateFilter.running;
-      case 'stopped':
-        _state = StateFilter.stopped;
-      case 'lxc':
-        _type = TypeFilter.lxc;
-      case 'vm':
-        _type = TypeFilter.vm;
-    }
-  }
+  late final TextEditingController _search = TextEditingController(text: ref.read(instanceListProvider).query);
 
   @override
   void dispose() {
@@ -104,15 +73,24 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final list = ref.watch(instanceListProvider);
+    final ctrl = ref.read(instanceListProvider.notifier);
+    // Keep the field in sync when the dashboard resets the filters.
+    ref.listen(instanceListProvider.select((s) => s.query), (_, q) {
+      if (_search.text != q) _search.text = q;
+    });
     return Scaffold(
       appBar: AppBar(
         title: Text(l.instances),
         actions: [
           PopupMenuButton<InstanceSort>(
             tooltip: l.sortBy,
-            icon: const Icon(LucideIcons.arrowDownUp, size: 22),
-            initialValue: _sort,
-            onSelected: (s) => setState(() => _sort = s),
+            icon: const Icon(LucideIcons.arrowDownUp, size: 21),
+            initialValue: list.sort,
+            onSelected: (s) {
+              Haptics.selection(ref);
+              ctrl.setSort(s);
+            },
             itemBuilder: (_) => [
               PopupMenuItem(value: InstanceSort.id, child: Text(l.sortId)),
               PopupMenuItem(value: InstanceSort.name, child: Text(l.sortName)),
@@ -122,64 +100,84 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
           ),
         ],
       ),
+      floatingActionButton: ref.watch(sessionConnectedProvider)
+          ? FloatingActionButton(
+              tooltip: l.createInstance,
+              onPressed: () {
+                Haptics.tap(ref);
+                showCreateInstanceSheet(context, ref);
+              },
+              child: const Icon(LucideIcons.plus),
+            )
+          : null,
       body: SessionGate(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
               child: TextField(
                 controller: _search,
-                onChanged: (_) => setState(() {}),
+                onChanged: ctrl.setQuery,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
+                  isDense: true,
                   hintText: l.searchInstances,
-                  prefixIcon: const Icon(LucideIcons.search, size: 20),
-                  suffixIcon: _search.text.isEmpty
+                  prefixIcon: const Icon(LucideIcons.search, size: 19),
+                  suffixIcon: list.query.isEmpty
                       ? null
                       : IconButton(
                           tooltip: l.clear,
                           icon: const Icon(LucideIcons.x, size: 18),
-                          onPressed: () => setState(_search.clear),
+                          onPressed: () {
+                            _search.clear();
+                            ctrl.setQuery('');
+                          },
                         ),
                 ),
               ),
             ),
             SizedBox(
-              height: 44,
+              height: 40,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   for (final t in TypeFilter.values)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
+                        visualDensity: VisualDensity.compact,
                         label: Text(switch (t) {
                           TypeFilter.all => l.filterAll,
                           TypeFilter.lxc => 'LXC',
                           TypeFilter.vm => 'VM',
                         }),
-                        selected: _type == t,
-                        onSelected: (_) => setState(() => _type = t),
+                        selected: list.type == t,
+                        onSelected: (_) {
+                          Haptics.selection(ref);
+                          ctrl.setType(t);
+                        },
                       ),
                     ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   for (final s in [StateFilter.running, StateFilter.stopped])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: 6),
                       child: FilterChip(
+                        visualDensity: VisualDensity.compact,
                         label: Text(s == StateFilter.running ? l.filterRunning : l.filterStopped),
-                        selected: _state == s,
-                        onSelected: (on) => setState(() => _state = on ? s : StateFilter.any),
+                        selected: list.state == s,
+                        onSelected: (on) {
+                          Haptics.selection(ref);
+                          ctrl.setState(on ? s : StateFilter.any);
+                        },
                       ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _InstanceList(query: _search.text, type: _type, state: _state, sort: _sort),
-            ),
+            const SizedBox(height: 6),
+            Expanded(child: _InstanceList(state: list)),
           ],
         ),
       ),
@@ -188,12 +186,9 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
 }
 
 class _InstanceList extends ConsumerWidget {
-  const _InstanceList({required this.query, required this.type, required this.state, required this.sort});
+  const _InstanceList({required this.state});
 
-  final String query;
-  final TypeFilter type;
-  final StateFilter state;
-  final InstanceSort sort;
+  final InstanceListState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -203,7 +198,13 @@ class _InstanceList extends ConsumerWidget {
       onRetry: () => ref.invalidate(overviewProvider),
       builder: (context, ts, banner) {
         final o = ts.value;
-        final guests = filterGuests(o.guests, query: query, type: type, state: state, sort: sort);
+        final guests = filterGuests(
+          o.guests,
+          query: state.query,
+          type: state.type,
+          state: state.state,
+          sort: state.sort,
+        );
         final showNode = o.isCluster;
         return RefreshIndicator(
           onRefresh: () => refreshProvider(ref, overviewProvider.future),
@@ -215,12 +216,20 @@ class _InstanceList extends ConsumerWidget {
                     EmptyHint(
                       icon: LucideIcons.searchX,
                       text: o.guests.isEmpty ? context.l10n.noInstances : context.l10n.noMatches,
+                      action: state.isFiltered
+                          ? TextButton(
+                              onPressed: () => ref.read(instanceListProvider.notifier).clear(),
+                              child: Text(context.l10n.clearFilters),
+                            )
+                          : null,
                     ),
                   ],
                 )
               : ListView.builder(
+                  key: const PageStorageKey('instances'),
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  // Room for the floating action button.
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                   itemCount: guests.length + (banner == null ? 0 : 1),
                   itemBuilder: (context, i) {
                     if (banner != null && i == 0) return banner;
@@ -255,7 +264,15 @@ class _InstanceRow extends ConsumerWidget {
       top: first ? const Radius.circular(16) : Radius.zero,
       bottom: last ? const Radius.circular(16) : Radius.zero,
     );
-    final metrics = g.isRunning ? '${l.cpu} ${f.percent(g.cpu)} · ${l.ram} ${f.bytes(g.mem)}' : null;
+    final muted = context.text.bodySmall?.copyWith(color: c.textMuted, fontSize: 13);
+    final details = [
+      context.guestCode(g),
+      if (showNode) g.node,
+      if (g.template) l.template,
+      if (g.lock != null) l.lockedAs(g.lock!),
+      if (g.isRunning) '${l.cpu} ${f.percent(g.cpu)}',
+      if (g.isRunning) '${l.ram} ${f.bytes(g.mem)}',
+    ].join(' · ');
     return Container(
       decoration: BoxDecoration(
         color: c.card,
@@ -273,56 +290,53 @@ class _InstanceRow extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => context.go(Routes.instance(g.vmid)),
-          onLongPress: () => showGuestActions(context, ref, g),
+          onLongPress: () {
+            Haptics.tap(ref);
+            showGuestActions(context, ref, g);
+          },
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+            padding: const EdgeInsets.fromLTRB(14, 9, 2, 9),
             child: Row(
               children: [
-                Opacity(opacity: g.template ? 0.6 : 1, child: GuestIcon(g)),
-                const SizedBox(width: 16),
+                Opacity(opacity: g.template ? 0.6 : 1, child: GuestIcon(g, size: 24)),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Full name: wraps instead of being cut off.
                       Text(
                         g.name,
-                        maxLines: 1,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: context.text.titleMedium?.copyWith(fontSize: 17),
+                        style: context.text.titleMedium?.copyWith(fontSize: 16, height: 1.25),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        [context.guestCode(g), if (showNode) g.node, if (g.template) l.template].join(' · '),
-                        style: context.text.bodySmall?.copyWith(color: c.textMuted, fontSize: 13.5),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          if (!g.template) ...[
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              child: GuestStateLabel(
+                                g.state,
+                                key: ValueKey('${g.state}-$pending'),
+                                busyLabel: pending == null ? null : context.pendingLabel(pending),
+                                compact: true,
+                              ),
+                            ),
+                            Text('  ·  ', style: muted),
+                          ],
+                          Expanded(
+                            child: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                if (!g.template) ...[
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    // Fixed width keeps the status dots aligned across rows.
-                    width: 162,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!g.template)
-                          GuestStateLabel(g.state, busyLabel: pending == null ? null : context.pendingLabel(pending)),
-                        if (metrics != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            metrics,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.text.bodySmall?.copyWith(color: c.textMuted, fontSize: 12.5),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
                 IconButton(
                   tooltip: l.actions,
+                  visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.more_vert_rounded, color: c.textMuted),
                   onPressed: () => showGuestActions(context, ref, g),
                 ),

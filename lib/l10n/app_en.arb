@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "aboutTagline": "Free & open-source Proxmox VE client",
+  "accessHint": "Set a root password, an SSH key, or both.",
   "actionDone": "{name}: {action} completed",
   "@actionDone": {
     "placeholders": {
@@ -58,6 +59,7 @@
       }
     }
   },
+  "alreadyDownloaded": "Already on this storage",
   "appLockHint": "Fingerprint, face or device PIN when opening the app",
   "appLockTitle": "App lock",
   "appLockUnsupported": "No screen lock is set up on this device.",
@@ -66,6 +68,7 @@
   "authApiToken": "API token",
   "authMethodLabel": "Sign in with",
   "authPassword": "Password",
+  "back": "Back",
   "backupDone": "Backup of {name} completed",
   "@backupDone": {
     "placeholders": {
@@ -106,6 +109,11 @@
     }
   },
   "backups": "Backups",
+  "bootCdFirst": "CD/ISO first",
+  "bootCdFirstHint": "Always boots the ISO; change it after installing",
+  "bootDiskFirst": "Disk first",
+  "bootDiskFirstHint": "Boots the installer only while the disk is empty",
+  "bootOrder": "Boot order",
   "bridge": "Bridge {bridge}",
   "@bridge": {
     "placeholders": {
@@ -114,6 +122,7 @@
       }
     }
   },
+  "bridgeLabel": "Bridge",
   "cancel": "Cancel",
   "certChangedBody": "The certificate of {host} differs from the one you trusted before. This happens after a certificate renewal – or during an attack. Only continue if you changed the certificate yourself.",
   "@certChangedBody": {
@@ -150,7 +159,13 @@
   "certificatesIntro": "Self-signed certificates are trusted on first use and pinned afterwards. If a server later presents a different certificate, GATGET Node refuses the connection and asks you.",
   "certificatesSubtitle": "Trusted server certificates",
   "certificatesTitle": "Certificates",
+  "checksum": "Checksum",
+  "checksumHint": "Proxmox verifies the file after the download and deletes it if the checksum does not match.",
+  "checksumOptional": "Checksum (recommended)",
+  "chooseTemplate": "Choose a template",
   "clear": "Clear",
+  "clearFilters": "Clear filters",
+  "close": "Close",
   "confirm": "Confirm",
   "confirmActionTitle": "{action} {name}?",
   "@confirmActionTitle": {
@@ -169,6 +184,15 @@
   "confirmSuspendBody": "The VM is paused and keeps its memory. Services are unavailable until it is resumed.",
   "connect": "Connect",
   "console": "Console",
+  "containerCreated": "Container {name} created",
+  "@containerCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "containerTemplate": "CT template",
   "copied": "Copied",
   "copiedValue": "Copied {value}",
   "@copiedValue": {
@@ -179,6 +203,7 @@
     }
   },
   "copy": "Copy",
+  "cores": "CPU cores",
   "coresCount": "{count, plural, =1{1 core} other{{count} cores}}",
   "@coresCount": {
     "placeholders": {
@@ -189,7 +214,32 @@
   },
   "cpu": "CPU",
   "cpuLastHour": "CPU · last hour",
+  "create": "Create",
   "createBackup": "Back up now",
+  "createContainerTitle": "Create CT {vmid} ({name})",
+  "@createContainerTitle": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createInstance": "Create",
+  "createTaskHint": "Proxmox runs the creation as a task. You can follow its progress and log; nothing is reported as done before Proxmox confirms it.",
+  "createVmTitle": "Create VM {vmid} ({name})",
+  "@createVmTitle": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dateAt": "{date}, {time}",
   "@dateAt": {
     "placeholders": {
@@ -201,6 +251,7 @@
       }
     }
   },
+  "decrease": "Decrease",
   "delete": "Delete",
   "deleteServerBody": "The connection and its saved credentials are removed from this device. Nothing changes on the server.",
   "deleteServerTitle": "Remove {name}?",
@@ -215,8 +266,32 @@
   "demoServerSubtitle": "Demo · simulated homelab",
   "disabled": "Disabled",
   "disk": "Disk",
+  "diskSize": "Disk size (GiB)",
   "diskUnknown": "Unknown",
   "disks": "Disks",
+  "download": "Download",
+  "downloadDone": "{file} downloaded",
+  "@downloadDone": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadHint": "The node downloads the file directly onto a storage",
+  "downloadIso": "Download ISO",
+  "downloadSecurityHint": "Only HTTPS with certificate verification is used. Take URLs and checksums from the publisher's official site.",
+  "downloadTemplates": "Download templates",
+  "downloadTitle": "Download ISO / template",
+  "downloadUrl": "HTTPS URL",
+  "downloadingFile": "Download {file}",
+  "@downloadingFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "durationDaysHours": "{days, plural, =1{1 day {hours} h} other{{days} days {hours} h}}",
   "@durationDaysHours": {
     "placeholders": {
@@ -269,10 +344,13 @@
   "errorUnknownTitle": "Something went wrong",
   "favorites": "Favorites",
   "favoritesEmpty": "Mark instances with the star to see them here.",
+  "fileName": "File name",
   "filterAll": "All",
   "filterRunning": "Running",
   "filterStopped": "Stopped",
   "firewall": "Firewall",
+  "firewallHint": "Apply the Proxmox firewall rules to this interface",
+  "firmware": "Firmware",
   "forget": "Forget",
   "forgetCertificateBody": "On the next connection you will be asked to review the certificate again.",
   "forgetCertificateTitle": "Forget certificate?",
@@ -295,8 +373,19 @@
       }
     }
   },
+  "freeRam": "{free} RAM free",
+  "@freeRam": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "fromUrlTab": "From URL",
+  "gatewayOptional": "Gateway (optional)",
   "general": "General",
   "guestAgent": "QEMU guest agent",
+  "guestAgentHint": "Enable if you install qemu-guest-agent in the VM",
   "hardware": "Hardware",
   "healthCritical": "Critical",
   "healthGood": "Good",
@@ -305,7 +394,9 @@
   "healthy": "Healthy",
   "hidePassword": "Hide",
   "hostname": "Hostname",
+  "hostnameHint": "e.g. web-01",
   "inactive": "Inactive",
+  "increase": "Increase",
   "instanceNotFound": "Instance {vmid} not found",
   "@instanceNotFound": {
     "placeholders": {
@@ -315,12 +406,25 @@
     }
   },
   "instances": "Instances",
+  "ipAddressCidr": "Address/prefix",
+  "ipNone": "no {family}",
+  "@ipNone": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "ipOff": "Off",
+  "ipStatic": "Static",
+  "isoImage": "ISO image",
   "keepSecretHint": "Leave empty to keep the saved value",
   "languageSystem": "System language",
   "languageTitle": "Language",
   "legalese": "© GATGET contributors · Apache License 2.0",
   "licenses": "Open-source licenses",
   "load": "Load",
+  "loadFailed": "Could not load data from the server.",
   "lockAfterTitle": "Lock after",
   "lockFailed": "Not unlocked. Please try again.",
   "lockImmediately": "Immediately",
@@ -338,6 +442,14 @@
       }
     }
   },
+  "lockedAs": "locked: {lock}",
+  "@lockedAs": {
+    "placeholders": {
+      "lock": {
+        "type": "String"
+      }
+    }
+  },
   "login": "Sign in",
   "loginTitle": "Sign in to {name}",
   "@loginTitle": {
@@ -349,6 +461,7 @@
   },
   "machine": "Machine type",
   "manageServers": "Manage servers",
+  "memory": "Memory",
   "minutesLong": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@minutesLong": {
     "placeholders": {
@@ -357,31 +470,63 @@
       }
     }
   },
+  "missingPrivilege": "Your account lacks the permission {privilege}.",
+  "@missingPrivilege": {
+    "placeholders": {
+      "privilege": {
+        "type": "String"
+      }
+    }
+  },
+  "mode": "Mode",
   "more": "More",
+  "name": "Name",
   "navInstances": "Instances",
   "navOverview": "Overview",
   "navSettings": "Settings",
   "navStorage": "Storage",
   "navTerminal": "Terminal",
+  "nesting": "Nesting",
+  "nestingHint": "Needed by current systemd distributions and for Docker inside the container",
   "network": "Network",
   "networkDevices": "Network devices",
+  "newContainer": "New container",
+  "newContainerHint": "Lightweight Linux container (LXC)",
+  "newVm": "New virtual machine",
+  "newVmHint": "Full VM (QEMU/KVM) from an ISO image",
+  "next": "Next",
   "no": "No",
   "noBackups": "No backups of this instance yet",
   "noBackupsYet": "No backups found",
+  "noBridges": "No network bridge found on this node.",
   "noInstances": "No instances on this server yet",
   "noMatches": "No instances match the filter",
+  "noMedium": "No medium",
+  "noMediumHint": "Attach an ISO later or boot from the network",
   "noNetworkDevices": "No network devices",
+  "noOnlineNode": "No node is online.",
   "noOnlineNodes": "No node is online",
   "noServer": "No server",
   "noServerHint": "Add your Proxmox VE server or try the demo.",
+  "noStorageFor": "No active storage accepts \"{content}\" on this node.",
+  "@noStorageFor": {
+    "placeholders": {
+      "content": {
+        "type": "String"
+      }
+    }
+  },
   "noStorages": "No storage found",
   "noTasks": "No recent tasks",
+  "noTemplates": "No container templates on this node yet.",
+  "node": "Node",
   "nodeOffline": "Offline",
   "nodes": "Nodes",
   "notes": "Notes",
   "openInBrowser": "Open in browser",
   "openInBrowserHint": "Proxmox web interface",
   "openInBrowserVmHint": "Graphical console (noVNC) in the Proxmox web interface",
+  "operatingSystem": "Operating system",
   "os": "Operating system",
   "osOther": "Other",
   "osUnmanaged": "Unmanaged",
@@ -390,6 +535,7 @@
   "outcomeRunning": "Running",
   "outcomeWarning": "With warnings",
   "password": "Password",
+  "passwordOrKeyRequired": "Set a password or at least one SSH key.",
   "passwordRequired": "Please enter the password",
   "pendingBackup": "Backing up …",
   "pendingGeneric": "Working …",
@@ -400,12 +546,16 @@
   "pendingStop": "Stopping …",
   "pendingSuspend": "Pausing …",
   "physicalDisks": "Physical disks",
+  "pressBackAgainToExit": "Press back again to exit",
   "privacyPoint1": "No telemetry, no analytics, no ads, no trackers.",
   "privacyPoint2": "The app only talks to the Proxmox servers you add. There is no GATGET cloud and no account.",
   "privacyPoint3": "Token secrets and passwords are stored encrypted in the Android Keystore or iOS Keychain and are excluded from backups.",
   "privacyPoint4": "The complete source code is public and can be audited by anyone.",
   "privacySubtitle": "No telemetry, no cloud",
   "privacyTitle": "Privacy",
+  "privileged": "Privileged",
+  "privilegedNeedsSysModify": "Privileged containers need the permission Sys.Modify on /.",
+  "privilegedWarning": "Privileged containers can endanger the host if compromised. Only use them when you need to.",
   "ram": "RAM",
   "ramLastHour": "RAM · last hour",
   "recentActivity": "Recent activity",
@@ -416,8 +566,11 @@
   "rememberPassword": "Remember password",
   "rememberPasswordHint": "Stored encrypted on this device. Tip: API tokens are the safer choice.",
   "removeFavorite": "Remove from favorites",
+  "repeatPassword": "Repeat password",
   "resources": "Resources",
   "retry": "Try again",
+  "rootDisk": "Root disk storage",
+  "rootPassword": "Root password",
   "runningCount": "{count} running",
   "@runningCount": {
     "placeholders": {
@@ -427,7 +580,9 @@
     }
   },
   "saveAndTest": "Test & save",
+  "seabiosHint": "Classic BIOS; works with almost every OS",
   "searchInstances": "Search name, ID or tag",
+  "searchTemplates": "Search templates",
   "secondsShort": "{seconds} s",
   "@secondsShort": {
     "placeholders": {
@@ -469,6 +624,8 @@
   "showAll": "Show all",
   "showInstances": "Show instances",
   "showPassword": "Show",
+  "sockets": "CPU sockets",
+  "socketsHint": "Usually 1",
   "sortBy": "Sort",
   "sortCpu": "CPU usage",
   "sortId": "ID",
@@ -476,15 +633,39 @@
   "sortName": "Name",
   "sourceCode": "Source code",
   "sourceCodeHint": "GitHub · Apache-2.0",
+  "sshPublicKeys": "SSH public keys (optional)",
+  "sshPublicKeysHint": "One key per line, e.g. ssh-ed25519 AAAA…",
   "stageCertificate": "Checking certificate …",
   "stageFinishing": "Finishing …",
   "stageLogin": "Signing in …",
+  "startAfterCreate": "Start after creation",
   "startBackup": "Start backup",
+  "startDownload": "Start download",
   "startOnBoot": "Start at boot",
+  "startOnBootHint": "Start automatically when the node boots",
   "statePaused": "Paused",
   "stateRunning": "Running",
   "stateStopped": "Stopped",
   "stateUnknown": "Unknown",
+  "stepAccess": "Access",
+  "stepConfirm": "Confirm",
+  "stepGeneral": "General",
+  "stepMedium": "Installation medium",
+  "stepNetwork": "Network",
+  "stepOf": "Step {current} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepResources": "Resources",
+  "stepSystem": "System",
+  "stepTemplate": "Template",
   "stoppedCount": "{count} stopped",
   "@stoppedCount": {
     "placeholders": {
@@ -498,27 +679,92 @@
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "targetStorage": "Target storage",
   "taskAptUpdate": "Update package lists",
   "taskBackup": "Backup",
   "taskClone": "Clone",
   "taskConsole": "Console",
+  "taskContinuesInBackground": "The task keeps running on the server if you close this.",
   "taskCreate": "Create",
   "taskDestroy": "Delete",
+  "taskFailed": "{title} failed: {exit}",
+  "@taskFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "exit": {
+        "type": "String"
+      }
+    }
+  },
+  "taskFailedStatus": "Failed: {status}",
+  "@taskFailedStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "taskFailedTitle": "{title} failed",
+  "@taskFailedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "taskLog": "Task log",
+  "taskLogEmpty": "No log output yet.",
   "taskMigrate": "Migrate",
+  "taskOk": "Completed successfully",
   "taskReboot": "Reboot",
   "taskRestore": "Restore",
   "taskResume": "Resume",
   "taskRollback": "Snapshot rollback",
+  "taskRunning": "Running…",
   "taskShutdown": "Shutdown",
   "taskSnapshot": "Snapshot",
   "taskStart": "Start",
   "taskStartAll": "Start all",
+  "taskStillRunning": "{title} is still running on the server",
+  "@taskStillRunning": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "taskStop": "Stop",
   "taskStopAll": "Stop all",
+  "taskSucceeded": "{title}: done",
+  "@taskSucceeded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "taskSuspend": "Pause",
+  "taskUnknown": "{title}: result unknown, check the task log",
+  "@taskUnknown": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "taskWarnings": "Completed with warnings: {status}",
+  "@taskWarnings": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "tasksTitle": "Tasks",
   "template": "Template",
+  "templatesTab": "Container templates",
   "terminalCloseSession": "Close session",
   "terminalClosed": "Session ended",
   "terminalConnecting": "Connecting to {name} …",
@@ -582,7 +828,10 @@
   "type": "Type",
   "typeContainer": "Container (LXC)",
   "typeVm": "Virtual machine (QEMU)",
+  "uefiHint": "Modern firmware; adds an EFI disk",
   "unprivileged": "Unprivileged",
+  "unprivilegedContainer": "Unprivileged container",
+  "unprivilegedHint": "Recommended: root in the container is not root on the host",
   "updatedMinutesAgo": "Updated {minutes} min ago",
   "@updatedMinutesAgo": {
     "placeholders": {
@@ -621,8 +870,66 @@
   "usernameHelper": "Including realm, e.g. root@pam or admin@pve",
   "usernameLabel": "User name",
   "usernameRequired": "Please enter the user name",
+  "vChecksum": "Checksum does not match the selected algorithm",
+  "vCidr": "Use address/prefix, e.g. 192.168.1.20/24",
+  "vFileName": "Invalid file name or extension",
+  "vHostname": "Letters, digits and hyphens only; no hyphen at the start or end",
+  "vHttpsOnly": "Only HTTPS URLs are allowed",
+  "vIp": "Not a valid IP address",
+  "vNewline": "Line breaks are not allowed",
+  "vOutOfRange": "Value out of range",
+  "vPasswordMismatch": "Passwords do not match",
+  "vPasswordShort": "At least {min} characters",
+  "@vPasswordShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "vRange": "Allowed: {min} – {max}",
+  "@vRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "vRequired": "Required",
+  "vSnapshotName": "Start with a letter; letters, digits, - and _ only",
+  "vSshKey": "Not a valid SSH public key (one per line)",
+  "vTooLong": "Too long",
+  "vUrl": "Not a valid URL",
+  "vVmidTaken": "This ID is already in use",
   "verified": "Verified",
+  "vlanAware": "VLAN aware",
+  "vlanTag": "VLAN tag (optional)",
+  "vlanTagHint": "Leave empty for untagged traffic",
   "vmConsoleDemo": "The graphical VM console opens in the Proxmox web interface – not available in the demo.",
+  "vmCreated": "VM {name} created",
+  "@vmCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vmDefaultsHint": "CPU type x86-64-v2-AES and VirtIO SCSI single are used, as in the Proxmox web interface.",
+  "vmDiskHint": "Bus: {bus}",
+  "@vmDiskHint": {
+    "placeholders": {
+      "bus": {
+        "type": "String"
+      }
+    }
+  },
+  "vmNameHint": "e.g. win11-test",
+  "vmNetworkHint": "The VM configures its IP address itself (DHCP or inside the guest).",
+  "vmid": "ID (VMID)",
+  "vmidHint": "Suggested by the server; must be unique in the cluster",
   "wearout": "Wear {value}",
   "@wearout": {
     "placeholders": {
@@ -640,6 +947,8 @@
   "welcomeFeature3Title": "Free & private",
   "welcomeSubtitle": "The modern, open-source companion for Proxmox VE.",
   "welcomeTitle": "Welcome to GATGET Node",
+  "win11NeedsUefi": "Windows 11 needs UEFI and a TPM; both are added automatically.",
+  "windowsHint": "Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.",
   "yes": "Yes",
   "yesterdayAt": "Yesterday, {time}",
   "@yesterdayAt": {

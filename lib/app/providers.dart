@@ -323,6 +323,8 @@ final class NotConnectedException implements Exception {
   const NotConnectedException();
 }
 
+final sessionConnectedProvider = Provider<bool>((ref) => ref.watch(sessionProvider) is SessionConnected);
+
 final repositoryProvider = Provider<ProxmoxRepository>((ref) {
   final s = ref.watch(sessionProvider);
   if (s is SessionConnected) return s.repository;

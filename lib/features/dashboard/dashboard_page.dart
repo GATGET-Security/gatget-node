@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
@@ -175,19 +177,23 @@ class _LoadCard extends ConsumerWidget {
   }
 }
 
-class _InstanceCounters extends StatelessWidget {
+class _InstanceCounters extends ConsumerWidget {
   const _InstanceCounters({required this.overview});
   final ClusterOverview overview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.colors;
-    Widget tile(IconData icon, Color color, String text, String filter) => Expanded(
+    Widget tile(IconData icon, Color color, String text, StateFilter filter) => Expanded(
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.go('${Routes.instances}?filter=$filter'),
+          onTap: () {
+            Haptics.selection(ref);
+            ref.read(instanceListProvider.notifier).showOnly(filter);
+            context.go(Routes.instances);
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
@@ -207,9 +213,9 @@ class _InstanceCounters extends StatelessWidget {
         SectionHeading(l.instances),
         Row(
           children: [
-            tile(Icons.play_arrow_rounded, c.success, l.runningCount(overview.runningCount), 'running'),
+            tile(Icons.play_arrow_rounded, c.success, l.runningCount(overview.runningCount), StateFilter.running),
             const SizedBox(width: 10),
-            tile(Icons.stop_rounded, c.textMuted, l.stoppedCount(overview.stoppedCount), 'stopped'),
+            tile(Icons.stop_rounded, c.textMuted, l.stoppedCount(overview.stoppedCount), StateFilter.stopped),
           ],
         ),
       ],

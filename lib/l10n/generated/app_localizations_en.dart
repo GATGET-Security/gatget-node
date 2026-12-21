@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTagline => 'Free & open-source Proxmox VE client';
 
   @override
+  String get accessHint => 'Set a root password, an SSH key, or both.';
+
+  @override
   String actionDone(String action, String name) {
     return '$name: $action completed';
   }
@@ -100,6 +103,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get alreadyDownloaded => 'Already on this storage';
+
+  @override
   String get appLockHint => 'Fingerprint, face or device PIN when opening the app';
 
   @override
@@ -122,6 +128,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPassword => 'Password';
+
+  @override
+  String get back => 'Back';
 
   @override
   String backupDone(String name) {
@@ -159,9 +168,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backups => 'Backups';
 
   @override
+  String get bootCdFirst => 'CD/ISO first';
+
+  @override
+  String get bootCdFirstHint => 'Always boots the ISO; change it after installing';
+
+  @override
+  String get bootDiskFirst => 'Disk first';
+
+  @override
+  String get bootDiskFirstHint => 'Boots the installer only while the disk is empty';
+
+  @override
+  String get bootOrder => 'Boot order';
+
+  @override
   String bridge(String bridge) {
     return 'Bridge $bridge';
   }
+
+  @override
+  String get bridgeLabel => 'Bridge';
 
   @override
   String get cancel => 'Cancel';
@@ -236,7 +263,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certificatesTitle => 'Certificates';
 
   @override
+  String get checksum => 'Checksum';
+
+  @override
+  String get checksumHint =>
+      'Proxmox verifies the file after the download and deletes it if the checksum does not match.';
+
+  @override
+  String get checksumOptional => 'Checksum (recommended)';
+
+  @override
+  String get chooseTemplate => 'Choose a template';
+
+  @override
   String get clear => 'Clear';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get close => 'Close';
 
   @override
   String get confirm => 'Confirm';
@@ -267,6 +313,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get console => 'Console';
 
   @override
+  String containerCreated(String name) {
+    return 'Container $name created';
+  }
+
+  @override
+  String get containerTemplate => 'CT template';
+
+  @override
   String get copied => 'Copied';
 
   @override
@@ -276,6 +330,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copy => 'Copy';
+
+  @override
+  String get cores => 'CPU cores';
 
   @override
   String coresCount(int count) {
@@ -290,12 +347,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cpuLastHour => 'CPU · last hour';
 
   @override
+  String get create => 'Create';
+
+  @override
   String get createBackup => 'Back up now';
+
+  @override
+  String createContainerTitle(int vmid, String name) {
+    return 'Create CT $vmid ($name)';
+  }
+
+  @override
+  String get createInstance => 'Create';
+
+  @override
+  String get createTaskHint =>
+      'Proxmox runs the creation as a task. You can follow its progress and log; nothing is reported as done before Proxmox confirms it.';
+
+  @override
+  String createVmTitle(int vmid, String name) {
+    return 'Create VM $vmid ($name)';
+  }
 
   @override
   String dateAt(String date, String time) {
     return '$date, $time';
   }
+
+  @override
+  String get decrease => 'Decrease';
 
   @override
   String get delete => 'Delete';
@@ -322,10 +402,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String get diskSize => 'Disk size (GiB)';
+
+  @override
   String get diskUnknown => 'Unknown';
 
   @override
   String get disks => 'Disks';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String downloadDone(String file) {
+    return '$file downloaded';
+  }
+
+  @override
+  String get downloadHint => 'The node downloads the file directly onto a storage';
+
+  @override
+  String get downloadIso => 'Download ISO';
+
+  @override
+  String get downloadSecurityHint =>
+      'Only HTTPS with certificate verification is used. Take URLs and checksums from the publisher\'s official site.';
+
+  @override
+  String get downloadTemplates => 'Download templates';
+
+  @override
+  String get downloadTitle => 'Download ISO / template';
+
+  @override
+  String get downloadUrl => 'HTTPS URL';
+
+  @override
+  String downloadingFile(String file) {
+    return 'Download $file';
+  }
 
   @override
   String durationDaysHours(int days, int hours) {
@@ -418,6 +533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesEmpty => 'Mark instances with the star to see them here.';
 
   @override
+  String get fileName => 'File name';
+
+  @override
   String get filterAll => 'All';
 
   @override
@@ -428,6 +546,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firewall => 'Firewall';
+
+  @override
+  String get firewallHint => 'Apply the Proxmox firewall rules to this interface';
+
+  @override
+  String get firmware => 'Firmware';
 
   @override
   String get forget => 'Forget';
@@ -449,10 +573,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String freeRam(String free) {
+    return '$free RAM free';
+  }
+
+  @override
+  String get fromUrlTab => 'From URL';
+
+  @override
+  String get gatewayOptional => 'Gateway (optional)';
+
+  @override
   String get general => 'General';
 
   @override
   String get guestAgent => 'QEMU guest agent';
+
+  @override
+  String get guestAgentHint => 'Enable if you install qemu-guest-agent in the VM';
 
   @override
   String get hardware => 'Hardware';
@@ -479,7 +617,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostname => 'Hostname';
 
   @override
+  String get hostnameHint => 'e.g. web-01';
+
+  @override
   String get inactive => 'Inactive';
+
+  @override
+  String get increase => 'Increase';
 
   @override
   String instanceNotFound(int vmid) {
@@ -488,6 +632,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instances => 'Instances';
+
+  @override
+  String get ipAddressCidr => 'Address/prefix';
+
+  @override
+  String ipNone(String family) {
+    return 'no $family';
+  }
+
+  @override
+  String get ipOff => 'Off';
+
+  @override
+  String get ipStatic => 'Static';
+
+  @override
+  String get isoImage => 'ISO image';
 
   @override
   String get keepSecretHint => 'Leave empty to keep the saved value';
@@ -506,6 +667,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get load => 'Load';
+
+  @override
+  String get loadFailed => 'Could not load data from the server.';
 
   @override
   String get lockAfterTitle => 'Lock after';
@@ -540,6 +704,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String lockedAs(String lock) {
+    return 'locked: $lock';
+  }
+
+  @override
   String get login => 'Sign in';
 
   @override
@@ -554,13 +723,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageServers => 'Manage servers';
 
   @override
+  String get memory => 'Memory';
+
+  @override
   String minutesLong(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes', one: '1 minute');
     return '$_temp0';
   }
 
   @override
+  String missingPrivilege(String privilege) {
+    return 'Your account lacks the permission $privilege.';
+  }
+
+  @override
+  String get mode => 'Mode';
+
+  @override
   String get more => 'More';
+
+  @override
+  String get name => 'Name';
 
   @override
   String get navInstances => 'Instances';
@@ -578,10 +761,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navTerminal => 'Terminal';
 
   @override
+  String get nesting => 'Nesting';
+
+  @override
+  String get nestingHint => 'Needed by current systemd distributions and for Docker inside the container';
+
+  @override
   String get network => 'Network';
 
   @override
   String get networkDevices => 'Network devices';
+
+  @override
+  String get newContainer => 'New container';
+
+  @override
+  String get newContainerHint => 'Lightweight Linux container (LXC)';
+
+  @override
+  String get newVm => 'New virtual machine';
+
+  @override
+  String get newVmHint => 'Full VM (QEMU/KVM) from an ISO image';
+
+  @override
+  String get next => 'Next';
 
   @override
   String get no => 'No';
@@ -593,13 +797,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBackupsYet => 'No backups found';
 
   @override
+  String get noBridges => 'No network bridge found on this node.';
+
+  @override
   String get noInstances => 'No instances on this server yet';
 
   @override
   String get noMatches => 'No instances match the filter';
 
   @override
+  String get noMedium => 'No medium';
+
+  @override
+  String get noMediumHint => 'Attach an ISO later or boot from the network';
+
+  @override
   String get noNetworkDevices => 'No network devices';
+
+  @override
+  String get noOnlineNode => 'No node is online.';
 
   @override
   String get noOnlineNodes => 'No node is online';
@@ -611,10 +827,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noServerHint => 'Add your Proxmox VE server or try the demo.';
 
   @override
+  String noStorageFor(String content) {
+    return 'No active storage accepts \"$content\" on this node.';
+  }
+
+  @override
   String get noStorages => 'No storage found';
 
   @override
   String get noTasks => 'No recent tasks';
+
+  @override
+  String get noTemplates => 'No container templates on this node yet.';
+
+  @override
+  String get node => 'Node';
 
   @override
   String get nodeOffline => 'Offline';
@@ -633,6 +860,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openInBrowserVmHint => 'Graphical console (noVNC) in the Proxmox web interface';
+
+  @override
+  String get operatingSystem => 'Operating system';
 
   @override
   String get os => 'Operating system';
@@ -657,6 +887,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get password => 'Password';
+
+  @override
+  String get passwordOrKeyRequired => 'Set a password or at least one SSH key.';
 
   @override
   String get passwordRequired => 'Please enter the password';
@@ -689,6 +922,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get physicalDisks => 'Physical disks';
 
   @override
+  String get pressBackAgainToExit => 'Press back again to exit';
+
+  @override
   String get privacyPoint1 => 'No telemetry, no analytics, no ads, no trackers.';
 
   @override
@@ -707,6 +943,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTitle => 'Privacy';
+
+  @override
+  String get privileged => 'Privileged';
+
+  @override
+  String get privilegedNeedsSysModify => 'Privileged containers need the permission Sys.Modify on /.';
+
+  @override
+  String get privilegedWarning =>
+      'Privileged containers can endanger the host if compromised. Only use them when you need to.';
 
   @override
   String get ram => 'RAM';
@@ -739,10 +985,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFavorite => 'Remove from favorites';
 
   @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
   String get resources => 'Resources';
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get rootDisk => 'Root disk storage';
+
+  @override
+  String get rootPassword => 'Root password';
 
   @override
   String runningCount(int count) {
@@ -753,7 +1008,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAndTest => 'Test & save';
 
   @override
+  String get seabiosHint => 'Classic BIOS; works with almost every OS';
+
+  @override
   String get searchInstances => 'Search name, ID or tag';
+
+  @override
+  String get searchTemplates => 'Search templates';
 
   @override
   String secondsShort(int seconds) {
@@ -823,6 +1084,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showPassword => 'Show';
 
   @override
+  String get sockets => 'CPU sockets';
+
+  @override
+  String get socketsHint => 'Usually 1';
+
+  @override
   String get sortBy => 'Sort';
 
   @override
@@ -844,6 +1111,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceCodeHint => 'GitHub · Apache-2.0';
 
   @override
+  String get sshPublicKeys => 'SSH public keys (optional)';
+
+  @override
+  String get sshPublicKeysHint => 'One key per line, e.g. ssh-ed25519 AAAA…';
+
+  @override
   String get stageCertificate => 'Checking certificate …';
 
   @override
@@ -853,10 +1126,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageLogin => 'Signing in …';
 
   @override
+  String get startAfterCreate => 'Start after creation';
+
+  @override
   String get startBackup => 'Start backup';
 
   @override
+  String get startDownload => 'Start download';
+
+  @override
   String get startOnBoot => 'Start at boot';
+
+  @override
+  String get startOnBootHint => 'Start automatically when the node boots';
 
   @override
   String get statePaused => 'Paused';
@@ -869,6 +1151,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stateUnknown => 'Unknown';
+
+  @override
+  String get stepAccess => 'Access';
+
+  @override
+  String get stepConfirm => 'Confirm';
+
+  @override
+  String get stepGeneral => 'General';
+
+  @override
+  String get stepMedium => 'Installation medium';
+
+  @override
+  String get stepNetwork => 'Network';
+
+  @override
+  String stepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get stepResources => 'Resources';
+
+  @override
+  String get stepSystem => 'System';
+
+  @override
+  String get stepTemplate => 'Template';
 
   @override
   String stoppedCount(int count) {
@@ -891,6 +1202,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchServer => 'Switch server';
 
   @override
+  String get targetStorage => 'Target storage';
+
+  @override
   String get taskAptUpdate => 'Update package lists';
 
   @override
@@ -903,16 +1217,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskConsole => 'Console';
 
   @override
+  String get taskContinuesInBackground => 'The task keeps running on the server if you close this.';
+
+  @override
   String get taskCreate => 'Create';
 
   @override
   String get taskDestroy => 'Delete';
 
   @override
+  String taskFailed(String title, String exit) {
+    return '$title failed: $exit';
+  }
+
+  @override
+  String taskFailedStatus(String status) {
+    return 'Failed: $status';
+  }
+
+  @override
+  String taskFailedTitle(String title) {
+    return '$title failed';
+  }
+
+  @override
   String get taskLog => 'Task log';
 
   @override
+  String get taskLogEmpty => 'No log output yet.';
+
+  @override
   String get taskMigrate => 'Migrate';
+
+  @override
+  String get taskOk => 'Completed successfully';
 
   @override
   String get taskReboot => 'Reboot';
@@ -927,6 +1265,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskRollback => 'Snapshot rollback';
 
   @override
+  String get taskRunning => 'Running…';
+
+  @override
   String get taskShutdown => 'Shutdown';
 
   @override
@@ -939,19 +1280,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskStartAll => 'Start all';
 
   @override
+  String taskStillRunning(String title) {
+    return '$title is still running on the server';
+  }
+
+  @override
   String get taskStop => 'Stop';
 
   @override
   String get taskStopAll => 'Stop all';
 
   @override
+  String taskSucceeded(String title) {
+    return '$title: done';
+  }
+
+  @override
   String get taskSuspend => 'Pause';
+
+  @override
+  String taskUnknown(String title) {
+    return '$title: result unknown, check the task log';
+  }
+
+  @override
+  String taskWarnings(String status) {
+    return 'Completed with warnings: $status';
+  }
 
   @override
   String get tasksTitle => 'Tasks';
 
   @override
   String get template => 'Template';
+
+  @override
+  String get templatesTab => 'Container templates';
 
   @override
   String get terminalCloseSession => 'Close session';
@@ -1090,7 +1454,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeVm => 'Virtual machine (QEMU)';
 
   @override
+  String get uefiHint => 'Modern firmware; adds an EFI disk';
+
+  @override
   String get unprivileged => 'Unprivileged';
+
+  @override
+  String get unprivilegedContainer => 'Unprivileged container';
+
+  @override
+  String get unprivilegedHint => 'Recommended: root in the container is not root on the host';
 
   @override
   String updatedMinutesAgo(int minutes) {
@@ -1122,11 +1495,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usernameRequired => 'Please enter the user name';
 
   @override
+  String get vChecksum => 'Checksum does not match the selected algorithm';
+
+  @override
+  String get vCidr => 'Use address/prefix, e.g. 192.168.1.20/24';
+
+  @override
+  String get vFileName => 'Invalid file name or extension';
+
+  @override
+  String get vHostname => 'Letters, digits and hyphens only; no hyphen at the start or end';
+
+  @override
+  String get vHttpsOnly => 'Only HTTPS URLs are allowed';
+
+  @override
+  String get vIp => 'Not a valid IP address';
+
+  @override
+  String get vNewline => 'Line breaks are not allowed';
+
+  @override
+  String get vOutOfRange => 'Value out of range';
+
+  @override
+  String get vPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String vPasswordShort(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String vRange(int min, int max) {
+    return 'Allowed: $min – $max';
+  }
+
+  @override
+  String get vRequired => 'Required';
+
+  @override
+  String get vSnapshotName => 'Start with a letter; letters, digits, - and _ only';
+
+  @override
+  String get vSshKey => 'Not a valid SSH public key (one per line)';
+
+  @override
+  String get vTooLong => 'Too long';
+
+  @override
+  String get vUrl => 'Not a valid URL';
+
+  @override
+  String get vVmidTaken => 'This ID is already in use';
+
+  @override
   String get verified => 'Verified';
+
+  @override
+  String get vlanAware => 'VLAN aware';
+
+  @override
+  String get vlanTag => 'VLAN tag (optional)';
+
+  @override
+  String get vlanTagHint => 'Leave empty for untagged traffic';
 
   @override
   String get vmConsoleDemo =>
       'The graphical VM console opens in the Proxmox web interface – not available in the demo.';
+
+  @override
+  String vmCreated(String name) {
+    return 'VM $name created';
+  }
+
+  @override
+  String get vmDefaultsHint =>
+      'CPU type x86-64-v2-AES and VirtIO SCSI single are used, as in the Proxmox web interface.';
+
+  @override
+  String vmDiskHint(String bus) {
+    return 'Bus: $bus';
+  }
+
+  @override
+  String get vmNameHint => 'e.g. win11-test';
+
+  @override
+  String get vmNetworkHint => 'The VM configures its IP address itself (DHCP or inside the guest).';
+
+  @override
+  String get vmid => 'ID (VMID)';
+
+  @override
+  String get vmidHint => 'Suggested by the server; must be unique in the cluster';
 
   @override
   String wearout(String value) {
@@ -1160,6 +1623,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeTitle => 'Welcome to GATGET Node';
+
+  @override
+  String get win11NeedsUefi => 'Windows 11 needs UEFI and a TPM; both are added automatically.';
+
+  @override
+  String get windowsHint =>
+      'Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.';
 
   @override
   String get yes => 'Yes';

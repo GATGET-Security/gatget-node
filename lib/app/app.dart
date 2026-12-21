@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../ui/theme.dart';
 import 'providers.dart';
 import 'router.dart';
+import 'ui_state.dart';
 
 class GatgetApp extends ConsumerWidget {
   const GatgetApp({super.key});
@@ -15,6 +17,10 @@ class GatgetApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
+    ref.listen(terminalFullscreenProvider, (_, fullscreen) {
+      // Immersive: system bars slide in on a swipe from the edge and hide again.
+      SystemChrome.setEnabledSystemUIMode(fullscreen ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+    });
     final lang = settings.languageCode;
     return MaterialApp.router(
       title: 'GATGET Node',
@@ -30,7 +36,10 @@ class GatgetApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
-      builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.overlayStyle(Theme.of(context).brightness),
+        child: AppLockGate(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

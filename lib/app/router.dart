@@ -76,7 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.instances,
-                builder: (_, state) => InstancesPage(initialFilter: state.uri.queryParameters['filter']),
+                builder: (_, _) => const InstancesPage(),
                 routes: [
                   GoRoute(
                     path: ':vmid',

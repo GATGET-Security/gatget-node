@@ -11,7 +11,7 @@ class SectionCard extends StatelessWidget {
     this.icon,
     this.trailing,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 14),
     this.onTap,
   });
 
@@ -27,11 +27,11 @@ class SectionCard extends StatelessWidget {
     final header = title == null
         ? null
         : Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Row(
               children: [
-                if (icon != null) ...[Icon(icon, size: 22), const SizedBox(width: 10)],
-                Expanded(child: Text(title!, style: context.text.titleLarge?.copyWith(fontSize: 19))),
+                if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 10)],
+                Expanded(child: Text(title!, style: context.text.titleMedium?.copyWith(fontSize: 17))),
                 ?trailing,
               ],
             ),
@@ -66,7 +66,7 @@ class ListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
-      if (i > 0) rows.add(const Divider(indent: 16, endIndent: 16));
+      if (i > 0) rows.add(const Divider(indent: 14, endIndent: 14));
       rows.add(children[i]);
     }
     return Card(
@@ -77,11 +77,11 @@ class ListCard extends StatelessWidget {
         children: [
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 6),
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 4),
               child: Row(
                 children: [
-                  if (icon != null) ...[Icon(icon, size: 22), const SizedBox(width: 10)],
-                  Expanded(child: Text(title!, style: context.text.titleLarge?.copyWith(fontSize: 19))),
+                  if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 10)],
+                  Expanded(child: Text(title!, style: context.text.titleMedium?.copyWith(fontSize: 17))),
                   ?trailing,
                 ],
               ),
@@ -102,10 +102,10 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+    padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
     child: Row(
       children: [
-        Expanded(child: Text(text, style: context.text.titleMedium?.copyWith(fontSize: 18))),
+        Expanded(child: Text(text, style: context.text.titleMedium?.copyWith(fontSize: 16))),
         ?trailing,
       ],
     ),
@@ -144,17 +144,17 @@ class NavRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             children: [
               if (leading != null)
-                Padding(padding: const EdgeInsets.only(right: 14), child: leading)
+                Padding(padding: const EdgeInsets.only(right: 12), child: leading)
               else if (icon != null)
                 Padding(
-                  padding: const EdgeInsets.only(right: 14),
-                  child: Icon(icon, size: 22, color: color),
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Icon(icon, size: 21, color: color),
                 ),
               Expanded(
                 child: Column(
@@ -227,7 +227,7 @@ class ActionTile extends StatelessWidget {
         child: InkWell(
           onTap: enabled ? onTap : null,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -266,15 +266,19 @@ class ActionTile extends StatelessWidget {
 
 /// Spacing helper for page bodies.
 class PageList extends StatelessWidget {
-  const PageList({super.key, required this.children, this.onRefresh, this.padding});
+  const PageList({super.key, required this.children, this.onRefresh, this.padding, this.storageKey});
 
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
   final EdgeInsetsGeometry? padding;
 
+  /// Keeps the scroll position when the page is rebuilt (tab switches).
+  final String? storageKey;
+
   @override
   Widget build(BuildContext context) {
     final list = ListView(
+      key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: padding ?? AppTheme.pagePadding,
       children: children,

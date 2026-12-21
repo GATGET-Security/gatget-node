@@ -33,11 +33,14 @@ String guestStateLabel(BuildContext context, GuestState state) => switch (state)
 
 /// "● Online" – dot + label in state color.
 class GuestStateLabel extends StatelessWidget {
-  const GuestStateLabel(this.state, {super.key, this.busyLabel});
+  const GuestStateLabel(this.state, {super.key, this.busyLabel, this.compact = false});
   final GuestState state;
 
   /// Shown with a spinner while an action runs.
   final String? busyLabel;
+
+  /// Smaller text for dense list rows.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +50,7 @@ class GuestStateLabel extends StatelessWidget {
         children: [
           const SizedBox.square(dimension: 10, child: CircularProgressIndicator(strokeWidth: 1.8)),
           const SizedBox(width: 6),
-          Text(busyLabel!, style: context.text.bodySmall?.copyWith(fontSize: 13.5)),
+          Text(busyLabel!, style: context.text.bodySmall?.copyWith(fontSize: compact ? 13 : 13.5)),
         ],
       );
     }
@@ -55,11 +58,14 @@ class GuestStateLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        StatusDot(color: color),
-        const SizedBox(width: 6),
+        StatusDot(color: color, size: compact ? 8 : 9),
+        SizedBox(width: compact ? 5 : 6),
         Text(
           guestStateLabel(context, state),
-          style: context.text.bodySmall?.copyWith(fontSize: 13.5, color: context.theme.colorScheme.onSurface),
+          style: context.text.bodySmall?.copyWith(
+            fontSize: compact ? 13 : 13.5,
+            color: context.theme.colorScheme.onSurface,
+          ),
         ),
       ],
     );
