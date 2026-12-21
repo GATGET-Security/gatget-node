@@ -38,12 +38,16 @@ void main() {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     server.listen((req) async {
+      // Closed by the server's force close in the tear-down.
+      // ignore: close_sinks
       final ws = await WebSocketTransformer.upgrade(req);
       ws.add('OK');
       ws.add('Linux pve 6.8.12 #1 SMP\r\n');
       ws.add('root@pve:~# ');
     });
 
+    // Owned (and closed) by the session.
+    // ignore: close_sinks
     final socket = await WebSocket.connect('ws://127.0.0.1:${server.port}');
     final session = TermProxySession.attach(socket);
     await _laterSubscribe();
