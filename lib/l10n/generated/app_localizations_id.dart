@@ -2609,7 +2609,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntTemplatesHint => 'Membandingkan template yang sudah Anda unduh dengan katalog Proxmox.';
 
   @override
-  String get mntTitle => 'Pembaruan & pemeliharaan';
+  String get mntTitle => 'Pemeliharaan';
 
   @override
   String get mntUnlink => 'Lepas tautan';

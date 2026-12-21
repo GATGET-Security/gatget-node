@@ -2754,7 +2754,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mntTemplatesHint => 'Compara tus plantillas descargadas con el catálogo de Proxmox.';
 
   @override
-  String get mntTitle => 'Actualizar y mantener';
+  String get mntTitle => 'Mantenimiento';
 
   @override
   String get mntUnlink => 'Quitar asignación';

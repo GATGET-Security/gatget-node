@@ -2858,7 +2858,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntTemplatesHint => 'Сравнивает скачанные вами шаблоны с каталогом Proxmox.';
 
   @override
-  String get mntTitle => 'Обновления и обслуживание';
+  String get mntTitle => 'Обслуживание';
 
   @override
   String get mntUnlink => 'Отменить назначение';

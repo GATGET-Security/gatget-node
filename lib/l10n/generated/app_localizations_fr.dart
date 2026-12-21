@@ -2766,7 +2766,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mntTemplatesHint => 'Compare vos modèles téléchargés avec le catalogue Proxmox.';
 
   @override
-  String get mntTitle => 'Mises à jour et maintenance';
+  String get mntTitle => 'Maintenance';
 
   @override
   String get mntUnlink => 'Supprimer l’association';

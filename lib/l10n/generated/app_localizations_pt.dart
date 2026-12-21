@@ -2742,7 +2742,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mntTemplatesHint => 'Compara os templates que você baixou com o catálogo do Proxmox.';
 
   @override
-  String get mntTitle => 'Atualizações e manutenção';
+  String get mntTitle => 'Manutenção';
 
   @override
   String get mntUnlink => 'Remover associação';

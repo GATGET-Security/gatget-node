@@ -730,7 +730,7 @@
   "mntTemplatesCheck": "Buscar plantillas más nuevas",
   "mntTemplatesCurrent": "Tus plantillas están al día",
   "mntTemplatesHint": "Compara tus plantillas descargadas con el catálogo de Proxmox.",
-  "mntTitle": "Actualizar y mantener",
+  "mntTitle": "Mantenimiento",
   "mntUnlink": "Quitar asignación",
   "mntUnmanagedConsoleHint": "La app no puede mostrar ni instalar estos paquetes por sí misma. Puedes actualizar en la consola con el comando habitual:",
   "mntUnmanagedHint": "Este sistema se actualiza solo o no tiene un gestor de paquetes que la app conozca.",

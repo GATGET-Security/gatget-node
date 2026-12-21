@@ -730,7 +730,7 @@
   "mntTemplatesCheck": "Rechercher des modèles plus récents",
   "mntTemplatesCurrent": "Vos modèles sont à jour",
   "mntTemplatesHint": "Compare vos modèles téléchargés avec le catalogue Proxmox.",
-  "mntTitle": "Mises à jour et maintenance",
+  "mntTitle": "Maintenance",
   "mntUnlink": "Supprimer l’association",
   "mntUnmanagedConsoleHint": "L’application ne peut ni afficher ni installer elle-même ces paquets. Vous pouvez faire la mise à jour dans la console avec la commande habituelle :",
   "mntUnmanagedHint": "Ce système se met à jour lui-même ou n’a pas de gestionnaire de paquets connu de l’application.",

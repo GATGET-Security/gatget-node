@@ -15,7 +15,7 @@ GitHub for the latest release without any account or token.
   <img src="docs/images/dark_02_dashboard.png" width="200" alt="Dashboard (dark)">
   <img src="docs/images/light_03_instances.png" width="200" alt="Instances (light)">
   <img src="docs/images/dark_04_detail.png" width="200" alt="Instance details (dark)">
-  <img src="docs/images/light_06_storage.png" width="200" alt="Storage (light)">
+  <img src="docs/images/light_10_maintenance.png" width="200" alt="Updates and maintenance (light)">
 </p>
 
 > **Status: test version 0.4.0.** Monitoring, the terminal and the LXC console

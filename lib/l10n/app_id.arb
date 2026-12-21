@@ -730,7 +730,7 @@
   "mntTemplatesCheck": "Cari template yang lebih baru",
   "mntTemplatesCurrent": "Template Anda sudah terbaru",
   "mntTemplatesHint": "Membandingkan template yang sudah Anda unduh dengan katalog Proxmox.",
-  "mntTitle": "Pembaruan & pemeliharaan",
+  "mntTitle": "Pemeliharaan",
   "mntUnlink": "Lepas tautan",
   "mntUnmanagedConsoleHint": "Aplikasi tidak dapat menampilkan atau menginstal paket ini sendiri. Anda dapat memperbaruinya di konsol dengan perintah yang biasa:",
   "mntUnmanagedHint": "Sistem ini memperbarui dirinya sendiri atau tidak memiliki manajer paket yang dikenal aplikasi.",
