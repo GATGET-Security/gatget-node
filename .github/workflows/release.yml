@@ -6,9 +6,8 @@ name: Release
 #   * the tag matches the version in pubspec.yaml,
 #   * all checks and tests pass,
 #   * the APK is signed with the release key whose certificate fingerprint
-#     is committed in android/release-cert.sha256 (never the debug key),
-#   * a key other than the test key (android/test-cert.sha256) is explicitly
-#     approved, because installed test builds cannot update across keys,
+#     is committed in android/release-cert.sha256 (never the debug key);
+#     CI test builds use the same key, so releases update them too,
 # so a release can always be installed over the previous one.
 # See docs/release.md.
 
@@ -61,62 +60,16 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
 
-      - name: Release signing (required)
+      # Same script as ci.yml: the key exists only inside this step, is checked
+      # against android/release-cert.sha256 before the build, and the APK's
+      # certificate is verified after it. Nothing secret is printed or uploaded.
+      - name: Build and verify (release key)
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Release signing secrets are not configured. Nothing is published."; exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
-          cat > android/key.properties <<PROPS
-          storeFile=release.jks
-          storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
-          PROPS
-
-      # Same scheme as ci.yml: minutes since 2026-01-01 UTC, always increasing.
-      - name: Build
-        run: |
-          code=$(( ($(date -u +%s) - 1767225600) / 60 ))
-          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
-          flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
-
-      - name: Verify signature and certificate continuity
-        env:
-          SIGNING_CHANGE_APPROVED: ${{ vars.SIGNING_CHANGE_APPROVED }}
-        run: |
-          apk=build/app/outputs/flutter-apk/app-release.apk
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$apksigner" verify --verbose --print-certs "$apk" > certs.txt
-          cat certs.txt
-          if grep -q 'CN=Android Debug' certs.txt; then
-            echo "::error::APK is signed with a debug key. Nothing is published."; exit 1
-          fi
-          actual=$(grep 'certificate SHA-256 digest' certs.txt | sed 's/.*: *//' | tr 'A-F' 'a-f' | tr -d ': ' | sort -u)
-          expected=$(tr 'A-F' 'a-f' < android/release-cert.sha256 | tr -d ': \n')
-          if [ -z "$actual" ] || [ "$actual" != "$expected" ]; then
-            echo "::error::Signing certificate $actual does not match android/release-cert.sha256 ($expected)."
-            echo "::error::Installed apps could not be updated with this APK. Nothing is published."; exit 1
-          fi
-          echo "Certificate matches the committed release fingerprint."
-          # Test builds are signed with the test key (android/test-cert.sha256).
-          # A release with another key cannot update them, so it needs an
-          # explicit decision (docs/release.md, ADR 0011).
-          test_cert=$(tr 'A-F' 'a-f' < android/test-cert.sha256 | tr -d ': \n')
-          if [ "$expected" != "$test_cert" ] && [ "$SIGNING_CHANGE_APPROVED" != "true" ]; then
-            echo "::error::The release key differs from the test key. Installed test builds could not update to this APK."
-            echo "::error::Set the repository variable SIGNING_CHANGE_APPROVED=true only after deciding so (docs/release.md)."
-            exit 1
-          fi
-
-      - name: Remove signing material
-        if: always()
-        run: rm -f android/release.jks android/key.properties
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: tool/release/build_signed_apk.sh android/release-cert.sha256
 
       - name: Publish
         env:

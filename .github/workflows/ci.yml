@@ -5,13 +5,6 @@ on:
     branches: [main, 'claude/**']
   pull_request:
   workflow_dispatch:
-    inputs:
-      export_test_key:
-        description: >-
-          Type EXPORT to attach the test signing key as a 1-day artifact, to store it as the
-          ANDROID_TEST_KEYSTORE_BASE64 secret (docs/release.md). Leave empty for a normal run.
-        required: false
-        default: ''
 
 permissions:
   contents: read
@@ -67,10 +60,10 @@ jobs:
   apk:
     name: Build APK
     needs: check
+    # Fork pull requests get no secrets; they only run the checks above.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      HAS_TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -93,62 +86,55 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      # All test builds are signed with one test key, so every new build installs
-      # over the previous one. Its certificate is pinned in android/test-cert.sha256.
-      # The key comes from the ANDROID_TEST_KEYSTORE_BASE64 secret, else from this
-      # branch's Actions cache. It is never generated here: a new key could not
-      # update installed apps. Release keys are only used by release.yml.
-      - name: Test signing key (secret)
-        if: env.HAS_TEST_KEYSTORE == 'true'
-        env:
-          TEST_KEYSTORE_BASE64: ${{ secrets.ANDROID_TEST_KEYSTORE_BASE64 }}
+      # Every APK is signed with the permanent release key as soon as its
+      # certificate is pinned in android/release-cert.sha256 (ADR 0012), so
+      # every build installs as an update over the previous one. Until then
+      # the old test key is used. There is no fallback between the two.
+      - name: Signing mode
+        id: signing
         run: |
-          mkdir -p ~/.android
-          echo "$TEST_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+          if [ -s android/release-cert.sha256 ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Signing with the release key pinned in android/release-cert.sha256."
+          else
+            echo "mode=test" >> "$GITHUB_OUTPUT"
+            echo "No release key pinned yet: signing with the test key (android/test-cert.sha256)."
+          fi
 
+      # The key exists only inside this step, in a private temporary directory
+      # (tool/release/build_signed_apk.sh). Nothing secret is printed or uploaded.
+      - name: Build (release key)
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter pub get
+          tool/release/build_signed_apk.sh android/release-cert.sha256
+
+      # Transitional: the old test key from this branch's cache, never generated.
       - name: Test signing key (cache)
-        if: env.HAS_TEST_KEYSTORE != 'true'
+        if: steps.signing.outputs.mode == 'test'
         uses: actions/cache/restore@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
-      - name: Test signing key present
+      - name: Build (test key)
+        if: steps.signing.outputs.mode == 'test'
         run: |
           if [ ! -s ~/.android/debug.keystore ]; then
-            echo "::error::Test signing key missing: no ANDROID_TEST_KEYSTORE_BASE64 secret and no cached key for this branch."
-            echo "::error::Not building, because a new key could not update installed test builds. See docs/release.md."
+            echo "::error::Test signing key missing and no release key pinned. See docs/release.md."
             exit 1
           fi
           rm -f android/key.properties
-
-      # versionCode = minutes since 2026-01-01 UTC: increases with every build,
-      # shared with release.yml, so any newer APK installs over an older one.
-      - name: Build
-        run: |
           flutter pub get
           code=$(( ($(date -u +%s) - 1767225600) / 60 ))
           echo "versionCode $code"
           flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
-
-      - name: Signing certificate matches the test key
-        run: |
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
-          actual=$(grep 'certificate SHA-256 digest' certs.txt | sed 's/.*: *//' | tr 'A-F' 'a-f' | tr -d ': ' | sort -u)
-          expected=$(tr 'A-F' 'a-f' < android/test-cert.sha256 | tr -d ': \n')
-          {
-            echo "### APK signing certificate"
-            echo '```'
-            grep -E 'certificate (DN|SHA-256)' certs.txt
-            echo '```'
-            echo "Pinned test certificate (android/test-cert.sha256): \`$expected\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ -z "$actual" ] || [ "$actual" != "$expected" ]; then
-            echo "::error::APK certificate ($actual) is not the pinned test certificate ($expected)."
-            echo "::error::Installed test builds could not be updated with it. No artifact is uploaded."
-            exit 1
-          fi
+          tool/release/verify_apk_cert.sh build/app/outputs/flutter-apk/app-release.apk android/test-cert.sha256 --allow-debug
 
       - name: Name artifact
         id: name
@@ -159,6 +145,7 @@ jobs:
           sha256sum "$name.apk" | tee "$name.apk.sha256"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
+      # Only the APK and its checksum: no key material.
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.name.outputs.name }}
@@ -166,17 +153,3 @@ jobs:
             ${{ steps.name.outputs.name }}.apk
             ${{ steps.name.outputs.name }}.apk.sha256
           retention-days: 30
-
-      # Manual and one-off (workflow_dispatch with export_test_key=EXPORT): the
-      # verified test key as base64 text, kept for one day. Store it as the
-      # ANDROID_TEST_KEYSTORE_BASE64 secret, then delete the artifact.
-      - name: Export test signing key
-        if: github.event_name == 'workflow_dispatch' && inputs.export_test_key == 'EXPORT'
-        run: base64 -w0 ~/.android/debug.keystore > test-signing-key.base64.txt
-
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.export_test_key == 'EXPORT'
-        with:
-          name: test-signing-key-delete-after-use
-          path: test-signing-key.base64.txt
-          retention-days: 1

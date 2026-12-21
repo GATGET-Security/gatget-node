@@ -6,6 +6,12 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+### Changed
+
+- **Terminal session bar:** the "New" chip is gone; the + in the app bar opens new sessions, and the whole bar is used for the open sessions.
+- **Signing:** every APK, from CI and from releases, is signed with one permanent release key as soon as it is set up (docs/release.md). Afterwards every build installs as an update. Test builds signed with the old key have to be uninstalled once.
+
+
 ## [0.2.1] – 2026-12-21
 
 Polish after the field test of 0.2.0 on a Samsung phone with a real Proxmox server.

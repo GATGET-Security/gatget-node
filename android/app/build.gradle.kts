@@ -6,15 +6,25 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Signing (docs/release.md): release.yml writes key.properties for the
-// release key. Without it, release builds use the debug signing config:
-// in CI that is the pinned test key (android/test-cert.sha256), restored
-// from a secret or cache and never generated anew.
+// Signing (docs/release.md, ADR 0012). The release key comes from
+// - environment variables, set by tool/release/build_signed_apk.sh from the
+//   GitHub secrets (CI and release builds), or
+// - android/key.properties for local release builds (git-ignored).
+// Without either, release builds use the debug key (local development only);
+// GATGET_REQUIRE_RELEASE_KEY=true turns that fallback into an error.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
+
+fun signingSetting(env: String, property: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProperties.getProperty(property)
+
+val releaseStoreFile = signingSetting("GATGET_KEYSTORE_FILE", "storeFile")
+val hasReleaseKey = releaseStoreFile != null
+if (!hasReleaseKey && System.getenv("GATGET_REQUIRE_RELEASE_KEY") == "true") {
+    throw GradleException("Release signing is required, but no release key is configured.")
+}
 
 android {
     namespace = "dev.gatget.node"
@@ -38,10 +48,10 @@ android {
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = signingSetting("GATGET_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingSetting("GATGET_KEY_ALIAS", "keyAlias")
+                keyPassword = signingSetting("GATGET_KEY_PASSWORD", "keyPassword")
             }
         }
     }

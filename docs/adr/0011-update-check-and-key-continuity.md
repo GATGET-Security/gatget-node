@@ -1,6 +1,6 @@
 # 0011 – Optional update check and test-key continuity
 
-**Status:** Accepted · **Date:** 2026-12 · Partly supersedes [0010](0010-release-signing.md) (test builds and the move to release builds)
+**Status:** Accepted; test-key and signer-change parts superseded by [0012](0012-permanent-release-key.md) · **Date:** 2026-12 · Partly supersedes [0010](0010-release-signing.md) (test builds and the move to release builds)
 
 ## Context
 

@@ -1,65 +1,69 @@
 #!/usr/bin/env bash
-# Creates the permanent release signing key for GATGET Node, outside the
-# repository, and prints what to configure. Run it once, on a trusted
-# machine. Nothing secret is written into the repository: only the public
-# certificate fingerprint goes to android/release-cert.sha256.
+# Step 1 of the release signing setup (docs/release.md): creates the permanent
+# release key of GATGET Node. Run it once, on your own trusted computer
+# (macOS, Linux, or Windows with Git Bash / WSL). Requires a JDK (keytool).
 #
-#   tool/release/create_keystore.sh [output-dir]
+#   tool/release/create_keystore.sh [output-dir]     # default: ~/gatget-release
 #
-# Requires: keytool (JDK 17+). Optional: gh (GitHub CLI) to set the secrets.
+# - The keystore is never written into a git repository.
+# - The password is entered hidden and reaches keytool through the
+#   environment: never on a command line, in shell history or in a file.
+# - Only public data is printed: the certificate fingerprint.
 set -euo pipefail
 
-repo_root=$(cd "$(dirname "$0")/../.." && pwd)
+alias=gatget
+case "${1:-}" in -h|--help) sed -n '2,12p' "$0"; exit 0 ;; esac
 out_dir=${1:-"$HOME/gatget-release"}
 keystore="$out_dir/gatget-release.jks"
-alias=gatget
 
-case "$(cd "$(dirname "$out_dir")" 2>/dev/null && pwd)/$(basename "$out_dir")" in
-  "$repo_root"*) echo "Refusing to create the keystore inside the repository." >&2; exit 1 ;;
-esac
-if [ -e "$keystore" ]; then
-  echo "$keystore already exists. A second key would break updates; keep using the existing one." >&2
+command -v keytool >/dev/null || { echo "keytool not found. Install a JDK (17 or newer)." >&2; exit 1; }
+mkdir -p "$out_dir"
+chmod 700 "$out_dir" 2>/dev/null || true
+if git -C "$out_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Refusing: $out_dir is inside a git repository. Choose a directory outside of any repository." >&2
   exit 1
 fi
-command -v keytool >/dev/null || { echo "keytool not found (install a JDK)." >&2; exit 1; }
+if [ -e "$keystore" ]; then
+  echo "$keystore already exists. Keep using it: a second key would break updates." >&2
+  exit 1
+fi
 
-mkdir -p "$out_dir"
-chmod 700 "$out_dir"
-read -r -s -p "Keystore password (min. 12 characters): " pass; echo
-read -r -s -p "Repeat password: " pass2; echo
-[ "$pass" = "$pass2" ] || { echo "Passwords differ." >&2; exit 1; }
-[ ${#pass} -ge 12 ] || { echo "Password too short." >&2; exit 1; }
+echo "Choose a strong password (at least 16 characters), ideally generated and"
+echo "saved by your password manager. Input is hidden."
+read -r -s -p "Keystore password: " pass; echo
+read -r -s -p "Repeat password:   " pass2; echo
+[ "$pass" = "$pass2" ] || { echo "The passwords differ. Nothing was created." >&2; exit 1; }
+unset pass2
+[ ${#pass} -ge 16 ] || { echo "The password is shorter than 16 characters. Nothing was created." >&2; exit 1; }
 
-# PKCS12 uses the store password for the key as well. Passed via the
-# environment so it does not show up in the process list.
+# PKCS12 protects key and store with the same password.
 export GATGET_KS_PASS="$pass"
+unset pass
+umask 077
 keytool -genkeypair -keystore "$keystore" -storetype PKCS12 -alias "$alias" \
-  -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=GATGET Node Release" -storepass:env GATGET_KS_PASS -keypass:env GATGET_KS_PASS >/dev/null
-chmod 600 "$keystore"
+  -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10000 \
+  -dname "CN=GATGET Node Release" \
+  -storepass:env GATGET_KS_PASS -keypass:env GATGET_KS_PASS >/dev/null 2>&1
+chmod 600 "$keystore" 2>/dev/null || true
 
-fingerprint=$(keytool -list -v -keystore "$keystore" -alias "$alias" -storepass:env GATGET_KS_PASS \
-  | sed -n 's/^.*SHA256: *//p' | head -1)
+# Reading the certificate back proves that keystore, alias and password fit.
+fingerprint=$(keytool -list -v -keystore "$keystore" -alias "$alias" -storepass:env GATGET_KS_PASS 2>/dev/null \
+  | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
 unset GATGET_KS_PASS
-echo "$fingerprint" > "$repo_root/android/release-cert.sha256"
+[ -n "$fingerprint" ] || { echo "Could not read the new certificate back." >&2; exit 1; }
+hex=$(printf '%s' "$fingerprint" | tr -d ':' | tr 'A-F' 'a-f')
+printf '%s\n' "$hex" > "$out_dir/release-cert.sha256"
 
 cat <<INFO
 
 Keystore created: $keystore
-Back it up now (offline, e.g. an encrypted USB stick and a password manager).
-If it is lost, existing installations can never be updated again.
 
-Certificate SHA-256 (public, written to android/release-cert.sha256):
-  $fingerprint
+Certificate SHA-256 (public, also saved in $out_dir/release-cert.sha256):
 
-Next steps:
-  1. Commit android/release-cert.sha256.
-  2. Set the repository secrets (values are read from your shell, not echoed):
+  $hex
 
-     base64 -w0 "$keystore" | gh secret set ANDROID_KEYSTORE_BASE64
-     gh secret set ANDROID_KEY_ALIAS --body "$alias"
-     gh secret set ANDROID_KEYSTORE_PASSWORD   # paste the password when asked
-     gh secret set ANDROID_KEY_PASSWORD        # same password (PKCS12)
-
-  3. Tag a release: git tag v0.2.0 && git push origin v0.2.0
+Next:
+  1. Back up the keystore now (encrypted medium) and keep the password in your
+     password manager. If either is lost, installed apps can never be updated.
+  2. Store the GitHub secrets: tool/release/set_github_secrets.sh "$keystore"
 INFO
