@@ -112,6 +112,7 @@ class _NodeStorage extends ConsumerWidget {
       value: data,
       onRetry: () => ref.invalidate(storageOverviewProvider(node)),
       builder: (context, s, banner) => PageList(
+        storageKey: 'storage-$node',
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         onRefresh: () => refreshProvider(ref, storageOverviewProvider(node).future),
         children: [

@@ -1,5 +1,3 @@
-import 'package:http/io_client.dart';
-
 import '../../core/proxmox/proxmox.dart';
 import '../demo/demo_repository.dart';
 import '../live/live_repository.dart';
@@ -19,7 +17,7 @@ final class LiveServerConnector implements ServerConnector {
 
   final CertificateProbe probe;
 
-  static const userAgent = 'GATGET-Node/0.1';
+  static const userAgent = 'GATGET-Node/0.2';
 
   PinnedHttpClientFactory _factory(ServerProfile profile, [CertificateObserver? observer]) => PinnedHttpClientFactory(
     host: profile.host,
@@ -37,7 +35,7 @@ final class LiveServerConnector implements ServerConnector {
     final factory = _factory(profile, observer);
     return ProxmoxClient(
       endpoint: profile.endpoint,
-      httpClient: IOClient(factory.create()),
+      httpClient: ResettableHttpClient(factory.create),
       pinnedFingerprint: profile.pinnedFingerprint,
       certificateObserver: observer,
     );

@@ -1481,6 +1481,18 @@ abstract class AppLocalizations {
   /// **'{name} deleted'**
   String guestDeleted(String name);
 
+  /// No description provided for @hapticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibrations on actions and confirmations'**
+  String get hapticsHint;
+
+  /// No description provided for @hapticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get hapticsTitle;
+
   /// No description provided for @hardware.
   ///
   /// In en, this message translates to:
@@ -3130,6 +3142,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signing in …'**
   String get stageLogin;
+
+  /// No description provided for @staleData.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the last known data; it may be outdated.'**
+  String get staleData;
+
+  /// No description provided for @staleDataSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Last known data from {time}; it may be outdated.'**
+  String staleDataSince(String time);
 
   /// No description provided for @startAfterCreate.
   ///

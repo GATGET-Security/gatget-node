@@ -16,27 +16,34 @@ Proxmox server over HTTPS. Credentials stay encrypted on your device.
   <img src="docs/images/light_06_storage.png" width="200" alt="Storage (light)">
 </p>
 
-> **Status: early test version (0.1).** All features are complete in demo mode.
-> Real-server support is implemented but still being validated on real
-> hardware. See [docs/context/STATUS.md](docs/context/STATUS.md).
+> **Status: test version 0.2.** Monitoring, the terminal and the LXC console
+> have been used on a real Proxmox server. The management features added in
+> 0.2 are complete in demo mode and still being validated against real
+> servers. See [docs/context/STATUS.md](docs/context/STATUS.md).
 
 ## Features
 
 - **Overview:**
-  - CPU, RAM and storage load with history sparklines
-  - running and stopped instances
-  - favorites
+  - alerts for full storage, failed or overdue backups, disk/SMART and ZFS problems, offline nodes and connection errors
+  - CPU, RAM, storage and network load with history sparklines
+  - running and stopped instances (tap to filter), sortable favorites
   - recent tasks with full task log
 - **Instances:**
   - search, filter (LXC/VM, running/stopped) and sorting
   - details with resources, IP addresses, hardware, network, backups and task history
-- **Power actions:** start, shutdown, reboot, force stop, pause/resume. Disruptive actions ask for confirmation and are tracked as Proxmox tasks.
+  - create containers and VMs with step-by-step wizards; download templates and ISO images
+  - edit CPU, RAM, disks and network; snapshots; clone; delete; backup and restore
+- **Power actions:** start, shutdown, reboot, force stop, pause/resume.
+- **Safe actions:** privileges are checked first, destructive actions ask for confirmation, and every action is followed as a Proxmox task. Success is shown only after Proxmox confirms it.
 - **Terminal:**
-  - native terminal for node shells and LXC consoles (termproxy)
-  - an extra-keys row (Esc, Tab, sticky Ctrl/Alt, arrows)
-  - multiple sessions
+  - node shells and LXC consoles (termproxy), and direct **SSH** with password or key
+  - SSH host keys are confirmed on first use and pinned; a changed key blocks the connection
+  - extra keys (Esc, Tab, sticky Ctrl/Alt, arrows, Home/End, PgUp/PgDn), copy and paste, full screen, adjustable font size
+  - saved commands that are only typed in, never run automatically
+  - several sessions; automatic reconnect after network changes
   - VMs open their noVNC console in the browser
 - **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages, backup jobs, latest backup per guest, backups on demand.
+- **Robust on the go:** network changes (Wi-Fi, mobile data, VPN) are detected; last known data stays visible and is marked as outdated.
 - **Multiple servers and clusters**, with a quick server switcher.
 - **Security:**
   - API token (recommended) or password login with TOTP / recovery-key 2FA
@@ -47,18 +54,24 @@ Proxmox server over HTTPS. Credentials stay encrypted on your device.
 - **Demo mode** with a realistic simulated homelab. Try everything without a server.
 - **German and English**, light and dark theme.
 
-## Install a test build
+## Install
 
-Every push builds a release APK in GitHub Actions. Open the latest
-[CI run](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml),
-download the `gatget-node-*` artifact and install the APK. Android 7.0 or newer
-is required.
+- **Releases:** download `gatget-node-<version>.apk` from the
+  [releases page](https://github.com/GATGET-Security/gatget-node/releases) and check it with
+  `sha256sum -c gatget-node-<version>.apk.sha256`.
+- **Test builds:** every push builds an APK in GitHub Actions. Open the latest
+  [CI run](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml)
+  and download the `gatget-node-*` artifact.
+
+Android 7.0 or newer is required. Test builds and releases are signed with
+different keys; switching from one to the other requires uninstalling once
+(see [docs/release.md](docs/release.md)).
 
 ## Connect your server
 
 1. In the Proxmox web UI, open **Datacenter → Permissions → API Tokens → Add**.
    - Create a token, e.g. `root@pam!gatget`.
-   - With privilege separation, grant it a role: `PVEAuditor` for read-only access, `PVEVMUser` for power actions and consoles.
+   - With privilege separation, grant it a role: `PVEAuditor` for read-only access, `PVEVMUser` for power actions and consoles, `PVEVMAdmin` plus `PVEDatastoreUser` for creating and changing instances. The app checks privileges and explains what is missing.
 2. In the app, tap **Add server** and enter the address (e.g. `192.168.1.10`), the token ID and the secret.
 3. Review the certificate fingerprint. Proxmox uses a self-signed certificate by default. Compare it under **Node → System → Certificates**, then trust it.
 

@@ -12,5 +12,8 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted |
 | [0006](0006-demo-mode.md) | Demo mode as a first-class repository implementation | Accepted |
 | [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted |
+| [0008](0008-direct-ssh.md) | Direct SSH in the terminal, trust on first use for host keys | Accepted |
+| [0009](0009-network-recovery.md) | Network change detection without a connectivity plugin | Accepted |
+| [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted |
 
 Template: Context → Decision → Consequences.

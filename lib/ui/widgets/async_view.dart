@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
+import '../labels.dart';
 
 /// User-facing title + hint for any error the app can encounter.
 ({String title, String hint}) describeError(BuildContext context, Object error) {
@@ -100,31 +101,57 @@ class ErrorPanel extends StatelessWidget {
 }
 
 /// Inline banner shown above stale data when a background refresh failed.
+/// Says clearly that what follows is the last known state, and from when.
 class StaleBanner extends StatelessWidget {
-  const StaleBanner({super.key, required this.error, this.onRetry});
+  const StaleBanner({super.key, required this.error, this.onRetry, this.asOf});
   final Object error;
   final VoidCallback? onRetry;
+
+  /// When the data below was fetched, if known.
+  final DateTime? asOf;
 
   @override
   Widget build(BuildContext context) {
     final d = describeError(context, error);
+    final l = context.l10n;
+    final at = asOf;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: context.colors.warning.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
+      child: Semantics(
+        liveRegion: true,
+        child: Material(
+          color: context.colors.warning.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(12),
-          onTap: onRetry,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Icon(errorIcon(error), size: 18, color: context.colors.warning),
-                const SizedBox(width: 10),
-                Expanded(child: Text(d.title, style: context.text.bodyMedium)),
-                if (onRetry != null) Icon(LucideIcons.refreshCw, size: 16, color: context.colors.textMuted),
-              ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onRetry,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(errorIcon(error), size: 18, color: context.colors.warning),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(d.title, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                        Text(
+                          at == null ? l.staleData : l.staleDataSince(context.when(at)),
+                          style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (onRetry != null) ...[
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: l.retry,
+                      child: Icon(LucideIcons.refreshCw, size: 16, color: context.colors.textMuted),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -168,7 +195,9 @@ class AsyncView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = value.value;
     if (data != null || (value.hasValue && null is T)) {
-      final banner = value.hasError ? StaleBanner(error: value.error!, onRetry: onRetry) : null;
+      final banner = value.hasError
+          ? StaleBanner(error: value.error!, onRetry: onRetry, asOf: data is Timestamped ? data.at : null)
+          : null;
       return builder(context, data as T, banner);
     }
     if (value.hasError) {

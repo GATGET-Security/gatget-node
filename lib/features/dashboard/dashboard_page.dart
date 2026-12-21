@@ -97,16 +97,18 @@ class _DashboardContent extends ConsumerWidget {
     return AsyncView(
       value: overview,
       onRetry: () => DashboardPage.refresh(ref),
-      builder: (context, ts, banner) {
+      // No stale banner here: the alerts section shows the connection
+      // problem with the time of the last data and a retry.
+      builder: (context, ts, _) {
         final o = ts.value;
         return PageList(
+          storageKey: 'dashboard',
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           onRefresh: () async {
             DashboardPage.refresh(ref);
             await refreshProvider(ref, overviewProvider.future);
           },
           children: [
-            ?banner,
             const AlertsSection(),
             _LoadCard(overview: o),
             _InstanceCounters(overview: o),

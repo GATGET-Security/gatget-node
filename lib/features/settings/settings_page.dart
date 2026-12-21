@@ -15,6 +15,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_sheet.dart';
 import '../lock/app_lock.dart';
+import '../terminal/terminal_page.dart' show showFontSizeSheet;
 
 const projectUrl = 'https://github.com/GATGET-Security/gatget-node';
 
@@ -46,6 +47,7 @@ class SettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.navSettings)),
       body: PageList(
+        storageKey: 'settings',
         children: [
           SectionHeading(l.settingsServers),
           ListCard(
@@ -123,6 +125,23 @@ class SettingsPage extends ConsumerWidget {
                     (x) => picked.isEmpty ? x.copyWith(clearLanguage: true) : x.copyWith(languageCode: picked),
                   );
                 },
+              ),
+              NavRow(
+                icon: LucideIcons.vibrate,
+                title: l.hapticsTitle,
+                subtitle: l.hapticsHint,
+                showChevron: false,
+                trailing: Switch(
+                  value: settings.haptics,
+                  onChanged: (on) => ctrl.update((x) => x.copyWith(haptics: on)),
+                ),
+                onTap: () => ctrl.update((x) => x.copyWith(haptics: !settings.haptics)),
+              ),
+              NavRow(
+                icon: LucideIcons.squareTerminal,
+                title: l.terminalFontSize,
+                value: '${settings.terminalFontSize.round()}',
+                onTap: () => showFontSizeSheet(context),
               ),
             ],
           ),

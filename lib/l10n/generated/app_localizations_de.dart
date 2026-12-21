@@ -830,6 +830,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get hapticsHint => 'Kurze Vibration bei Aktionen und Bestätigungen';
+
+  @override
+  String get hapticsTitle => 'Haptisches Feedback';
+
+  @override
   String get hardware => 'Hardware';
 
   @override
@@ -1747,6 +1753,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageLogin => 'Melde an …';
+
+  @override
+  String get staleData => 'Angezeigt werden die zuletzt bekannten Daten; sie sind eventuell veraltet.';
+
+  @override
+  String staleDataSince(String time) {
+    return 'Zuletzt bekannte Daten von $time; sie sind eventuell veraltet.';
+  }
 
   @override
   String get startAfterCreate => 'Nach dem Erstellen starten';

@@ -6,6 +6,7 @@ import '../data/settings/app_settings.dart';
 import '../features/lock/app_lock.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../ui/theme.dart';
+import 'network_watch.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'ui_state.dart';
@@ -38,7 +39,7 @@ class GatgetApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.overlayStyle(Theme.of(context).brightness),
-        child: AppLockGate(child: child ?? const SizedBox.shrink()),
+        child: AppLockGate(child: NetworkWatcher(child: child ?? const SizedBox.shrink())),
       ),
     );
   }

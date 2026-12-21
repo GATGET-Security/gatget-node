@@ -143,6 +143,10 @@ abstract interface class ProxmoxRepository {
   /// Web UI URL (e.g. for the noVNC console of a VM), if available.
   Uri? webUiUri({GuestRef? guest});
 
+  /// Forget pooled connections, e.g. after switching between Wi-Fi, mobile
+  /// data and VPN. Cheap; safe to call at any time.
+  void resetConnections();
+
   void dispose();
 }
 

@@ -18,7 +18,7 @@
 | flutter_riverpod | State management (ADR 0003) | MIT |
 | go_router | Navigation (ADR 0003) | BSD-3 |
 | http | REST client on top of a pinned `dart:io` HttpClient | BSD-3 |
-| crypto | SHA-256 certificate fingerprints | BSD-3 |
+| crypto | SHA-256 certificate and SSH host key fingerprints | BSD-3 |
 | flutter_secure_storage | Keystore/Keychain for secrets (ADR 0005) | BSD-3 |
 | shared_preferences | Non-secret settings and server list | BSD-3 |
 | local_auth | Biometric app lock | BSD-3 |
@@ -26,8 +26,15 @@
 | lucide_icons_flutter | Consistent outline icon set matching the mockups | ISC/MIT |
 | package_info_plus | Version display in Settings | BSD-3 |
 | url_launcher | Open the Proxmox web UI / noVNC and the project page | BSD-3 |
+| dartssh2 | Direct SSH in the terminal (ADR 0008). Pure Dart; pulls in `pointycastle` (MIT) and `pinenacl` (MIT) | MIT |
 
 Dev: flutter_test, flutter_lints.
+
+### Considered and rejected
+
+| Package | Why not |
+|---|---|
+| connectivity_plus | Its Linux implementation depends on `dbus` and `nm` (MPL-2.0). Network changes are detected with `dart:io` instead (ADR 0009). |
 
 The Android app additionally depends on `androidx.appcompat` for the
 AppCompat launch theme that `local_auth` requires.

@@ -1254,6 +1254,9 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
   Uri? webUiUri({GuestRef? guest}) => null;
 
   @override
+  void resetConnections() {}
+
+  @override
   void dispose() {
     for (final t in _timers) {
       t.cancel();

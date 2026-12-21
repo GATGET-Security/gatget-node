@@ -17,6 +17,7 @@ import 'models/storage.dart';
 import 'models/tasks.dart';
 import 'termproxy.dart';
 import 'tls.dart';
+import 'transport.dart';
 
 typedef Clock = DateTime Function();
 
@@ -62,6 +63,13 @@ final class ProxmoxClient {
   Future<void>? _renewal;
 
   bool get isAuthenticated => _token != null || _ticket != null;
+
+  /// Drops pooled connections after a network change (see
+  /// [ResettableHttpClient]); a no-op for other transports.
+  void resetConnections() {
+    if (_http case final ResettableHttpClient transport) transport.reset();
+  }
+
   ProxmoxTicket? get ticket => _ticket;
 
   /// User (or token) id the session acts as.
@@ -248,14 +256,19 @@ final class ProxmoxClient {
       final streamed = await _http.send(request).timeout(timeout);
       response = await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
+      // Pooled sockets may be bound to a network that is gone (Wi-Fi to
+      // mobile data, VPN): start the next request on fresh connections.
+      resetConnections();
       throw const ProxmoxConnectionException('Request timed out', isTimeout: true);
     } on HandshakeException catch (e) {
       throw _certificateError(e);
     } on TlsException catch (e) {
       throw _certificateError(e);
     } on SocketException catch (e) {
+      resetConnections();
       throw ProxmoxConnectionException(e.message.isEmpty ? e.toString() : e.message);
     } on http.ClientException catch (e) {
+      resetConnections();
       throw ProxmoxConnectionException(e.message);
     }
     return _decode(response);

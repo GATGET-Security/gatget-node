@@ -35,13 +35,18 @@ void main() {
     await frames(tester);
 
     await tester.scrollUntilVisible(find.text('App lock'), 200);
-    await tester.tap(find.byType(Switch));
+    // The lock switch sits in the same row as its title.
+    final lockSwitch = find.descendant(
+      of: find.ancestor(of: find.text('App lock'), matching: find.byType(InkWell)).first,
+      matching: find.byType(Switch),
+    );
+    await tester.tap(lockSwitch);
     await tester.pump(const Duration(milliseconds: 100));
     expect(container.read(settingsProvider).appLock, isFalse);
     expect(find.text('No screen lock is set up on this device.'), findsOneWidget);
 
     auth.supported = true;
-    await tester.tap(find.byType(Switch));
+    await tester.tap(lockSwitch);
     await tester.pump(const Duration(milliseconds: 100));
     expect(container.read(settingsProvider).appLock, isTrue);
     await unmountApp(tester);

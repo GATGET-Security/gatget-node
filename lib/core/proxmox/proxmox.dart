@@ -16,3 +16,4 @@ export 'models/tasks.dart';
 export 'proxmox_client.dart';
 export 'termproxy.dart';
 export 'tls.dart';
+export 'transport.dart';

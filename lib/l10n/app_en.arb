@@ -610,6 +610,8 @@
       }
     }
   },
+  "hapticsHint": "Short vibrations on actions and confirmations",
+  "hapticsTitle": "Haptic feedback",
   "hardware": "Hardware",
   "healthCritical": "Critical",
   "healthGood": "Good",
@@ -1166,6 +1168,15 @@
   "stageCertificate": "Checking certificate …",
   "stageFinishing": "Finishing …",
   "stageLogin": "Signing in …",
+  "staleData": "Showing the last known data; it may be outdated.",
+  "staleDataSince": "Last known data from {time}; it may be outdated.",
+  "@staleDataSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "startAfterCreate": "Start after creation",
   "startAfterRestore": "Start after restore",
   "startBackup": "Start backup",

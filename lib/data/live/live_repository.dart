@@ -231,5 +231,8 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   }
 
   @override
+  void resetConnections() => client.resetConnections();
+
+  @override
   void dispose() => _onDispose?.call();
 }

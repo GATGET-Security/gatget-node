@@ -110,10 +110,27 @@ jobs:
           keyPassword=$KEY_PASSWORD
           PROPS
 
+      # versionCode = minutes since 2026-01-01 UTC: increases with every build,
+      # shared with release.yml, so any newer APK installs over an older one.
       - name: Build
         run: |
           flutter pub get
-          flutter build apk --release --build-number=${{ github.run_number }}
+          code=$(( ($(date -u +%s) - 1767225600) / 60 ))
+          echo "versionCode $code"
+          flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
+
+      - name: Signing certificate
+        continue-on-error: true
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
+          {
+            echo "### APK signing certificate"
+            echo '```'
+            grep -E 'certificate (DN|SHA-256)' certs.txt
+            echo '```'
+            echo "Builds install over each other only when this SHA-256 stays the same."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Name artifact
         id: name
