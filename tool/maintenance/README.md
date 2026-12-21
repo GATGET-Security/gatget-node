@@ -22,3 +22,16 @@ Worth repeating after changes to the scripts:
 - another package manager holding the lock (`busy`),
 - `docker restart gn-test` while a job runs (reported as interrupted),
 - half a script piped to `sh` (syntax error, nothing runs).
+
+## The whole way through SSH
+
+`ssh_e2e.sh` starts a disposable container with an SSH server, a node
+certificate and a stand-in for `pct`, and runs the real backend of the app
+against it: rights and identity checks, `pct exec`, an installation whose
+connection is cut right after the start, and finding that job again.
+
+```bash
+tool/maintenance/ssh_e2e.sh
+```
+
+It connects to 127.0.0.1:2222 only and is not part of CI.
