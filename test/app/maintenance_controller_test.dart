@@ -175,6 +175,57 @@ void main() {
     expect((await controller(c).refreshJob(target, '0123456789abcdef')).result, JobResult.notStarted);
   });
 
+  test('a confirmed job that disappears is lost, not "never started"', () async {
+    final c = container();
+    final job = await controller(c).startUpdate(target, report(digest: digestB), serverId: 'one');
+    expect(job.result, JobResult.running);
+    backend.onStatus = (_) async => JobStatus(result: JobResult.notStarted, ident: digestA);
+    expect((await controller(c).refreshJob(target, job.id)).result, JobResult.lost);
+    await pumpEventQueue();
+    expect(records(c).openJobOf(target.key), isNull);
+    expect(records(c).job(job.id)!.result, JobResult.lost);
+
+    // Later it turns up again: what the system says counts.
+    backend.onStatus = (_) async => JobStatus(result: JobResult.failed, ident: digestA);
+    expect((await controller(c).refreshJob(target, job.id)).result, JobResult.failed);
+  });
+
+  test('another machine cannot decide the outcome of a job', () async {
+    final c = container();
+    backend.onStart = () async => const StartResult(StartOutcome.unknown);
+    final job = await controller(c).startUpdate(target, report(digest: digestB), serverId: 'one');
+    for (final result in [JobResult.notStarted, JobResult.succeeded, JobResult.failed]) {
+      backend.onStatus = (_) async => JobStatus(result: result, ident: digestB);
+      expect((await controller(c).refreshJob(target, job.id)).result, JobResult.unknown);
+    }
+    expect(records(c).openJobOf(target.key)!.id, job.id);
+    expect(stored().openJobOf(target.key)!.ident, digestA, reason: 'known after an app restart');
+  });
+
+  test('a job can be given up; that sends nothing', () async {
+    final c = container();
+    backend.onStart = () async => const StartResult(StartOutcome.unknown);
+    final job = await controller(c).startUpdate(target, report(digest: digestB), serverId: 'one');
+    await controller(c).giveUpJob(job);
+    expect(records(c).openJobOf(target.key), isNull);
+    expect(records(c).job(job.id)!.result, JobResult.lost);
+    expect(backend.starts, hasLength(1));
+    expect(backend.checks, isEmpty);
+    // A known result is not thrown away.
+    final done = await controller(c).startUpdate(target, report(digest: digestB), serverId: 'one');
+    backend.onStatus = (_) async => JobStatus(result: JobResult.succeeded, ident: digestA);
+    await controller(c).refreshJob(target, done.id);
+    await controller(c).giveUpJob(done);
+    expect(records(c).job(done.id)!.result, JobResult.succeeded);
+  });
+
+  test('the package lists are not refreshed while an installation is open', () async {
+    final c = container();
+    await controller(c).startUpdate(target, report(digest: digestB), serverId: 'one');
+    await controller(c).check(target);
+    expect(backend.checks, ['node/pve false']);
+  });
+
   test('refusals leave no job behind', () async {
     final c = container();
     for (final (outcome, matcher) in [

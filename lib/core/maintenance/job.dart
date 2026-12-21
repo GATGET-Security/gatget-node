@@ -69,6 +69,10 @@ enum JobResult {
   /// The system has no record of the job: it never started there.
   notStarted,
 
+  /// The system had confirmed the job, but its record is gone, for example
+  /// after going back to a snapshot. Only a new check tells what is left.
+  lost,
+
   /// Could not be determined (yet), e.g. no connection.
   unknown;
 
@@ -82,6 +86,7 @@ enum JobFailure { locked, noSpace, network, interruptedBefore, package }
 final class JobStatus {
   const JobStatus({
     required this.result,
+    this.ident,
     this.phase = JobPhase.starting,
     this.percent,
     this.currentPackage,
@@ -100,7 +105,7 @@ final class JobStatus {
 
   factory JobStatus.fromOutput(ScriptOutput o) {
     if (!o.complete) throw const FormatException('incomplete job status');
-    if (o['job'] != 'present') return const JobStatus(result: JobResult.notStarted);
+    if (o['job'] != 'present') return JobStatus(result: JobResult.notStarted, ident: o['ident']);
     final state = <String, String>{
       for (final l in o.section('state'))
         if (l.indexOf('=') case final i when i > 0) l.substring(0, i): l.substring(i + 1),
@@ -143,6 +148,7 @@ final class JobStatus {
     final kernel = o['kernel'];
     return JobStatus(
       result: result,
+      ident: o['ident'],
       phase: phase,
       percent: result == JobResult.running ? percent : null,
       currentPackage: result == JobResult.running ? package : null,
@@ -169,6 +175,10 @@ final class JobStatus {
   }
 
   final JobResult result;
+
+  /// Digest of the system that answered; compared with the one the job was
+  /// started on.
+  final String? ident;
   final JobPhase phase;
 
   /// 0–100 within the current phase; only when the package manager says so.

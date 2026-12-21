@@ -141,8 +141,9 @@ UpgradeReadiness evaluateUpgrade(UpgradeContext c) {
   return UpgradeReadiness([
     UpgradeCheck(
       UpgradeCheckKind.systemKnown,
-      when(next == null || next.to != path.to, CheckLevel.blocker),
-      items: [f.os.displayName],
+      // Proxmox products have their own upgrade instructions.
+      when(f.product != null || next == null || next.to != path.to, CheckLevel.blocker),
+      items: [f.product?.label ?? f.os.displayName],
     ),
     UpgradeCheck(UpgradeCheckKind.root, when(!f.isRoot, CheckLevel.blocker)),
     if (f.busyWith != null) UpgradeCheck(UpgradeCheckKind.busy, CheckLevel.blocker, items: [f.busyWith!]),

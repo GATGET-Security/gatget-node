@@ -16,9 +16,9 @@ containers, not yet on a real Proxmox server (see docs/context/STATUS.md).
 
 - **Maintenance overview** (Dashboard → Maintenance): nodes, running containers, VMs and SSH hosts with available updates, security updates, needed restarts, outdated systems and the time of the last check. Filters by type and state. Opening it sends no requests to your systems; "Check all" does, two at a time.
 - **Node updates:** refresh package lists, see installed and new versions, changelog, download size and package sources. Install them with live progress. Without SSH, the list stays readable through the API, and the Proxmox upgrade console opens directly for `root@pam`.
-- **Container updates** through the SSH access of the node (`pct exec`); containers need no access of their own. Debian, Ubuntu, Alpine and Fedora/RHEL-like systems. Stopped containers are not started.
+- **Container updates** through the SSH access of the node (`pct exec`); containers need no access of their own. Debian, Ubuntu and Alpine. For Fedora/RHEL-like systems the app lists the updates; you install them in the console, where `dnf` shows every change. Stopped containers are not started.
 - **VM updates** through an assigned SSH host or the QEMU guest agent. If something is missing, the app says what.
-- **Updates survive a lost connection.** They run as a job on the system itself. The app finds the job again after a network change or restart, and says "unknown" when it cannot tell the result. A request is never sent twice.
+- **Updates survive a lost connection.** They run as a job on the system itself. The app finds the job again after a network change or restart, and says "unknown" when it cannot tell the result. A request is never sent twice. If a system was restored or removed, you can stop looking for the outcome.
 - **Result check:** broken packages, kept configuration files, services still using old files, and whether a restart is needed and why. Nothing is restarted automatically.
 - **Several systems in one go:** one after the other, each with its own package list and confirmation. Stops at the first problem.
 - **Release upgrades** (Debian 11 → 12 → 13, Ubuntu LTS 20.04 → 22.04 → 24.04 → 26.04): support periods, checks of space, packages, sources, `pve-container`, backups and mount points without backup; create a backup and wait for it; then a guided console with one step at a time and a final check. The app does not run the upgrade by itself.
@@ -32,8 +32,9 @@ containers, not yet on a real Proxmox server (see docs/context/STATUS.md).
 
 ### Security
 
-- Before a connection is used, the machine must prove that it is the assigned one: a node by its API certificate, a VM by its network address. An installation starts only on the system the package list came from, and only if the list is still the same.
+- Before a connection is used, the machine must prove that it is the assigned one: a node by its own certificate and name, a VM by its network address. An installation starts only on the system the package list came from, and only if the list is still the same.
 - Shell scripts take no free text. Package manager locks are respected and never removed. The app uses the rights you gave it and never extends them.
+- The maintenance functions went through an independent security review before this version; all findings are fixed (ADR 0018).
 
 ## [0.3.0] – 2026-12-21
 

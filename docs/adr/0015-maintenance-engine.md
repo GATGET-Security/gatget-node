@@ -1,6 +1,6 @@
 # 0015 – Update management without an agent on the managed systems
 
-**Status:** Accepted · **Date:** 2026-12
+**Status:** Accepted, amended by [0018](0018-maintenance-engine-hardening.md) · **Date:** 2026-12
 
 ## Context
 

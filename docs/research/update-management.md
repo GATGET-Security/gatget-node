@@ -28,7 +28,7 @@ Proxmox VE 8 and 9. Decisions: [ADR 0015](../adr/0015-maintenance-engine.md),
 | System | Check | Install | Security marking | Size |
 |---|---|---|---|---|
 | Debian, Ubuntu (apt) | yes | yes | yes, by archive | yes |
-| Fedora, RHEL family (dnf) | yes | yes | yes, by advisory, if the repository has them | no |
+| Fedora, RHEL family (dnf) | yes | guided console (ADR 0018) | yes, by advisory, if the repository has them | no |
 | Alpine (apk) | yes | yes | no: Alpine publishes none per package | no |
 | openSUSE (zypper), Arch (pacman) | detected only | guided console | no | no |
 | Windows, appliances without a shell | explained as unsupported | no | – | – |

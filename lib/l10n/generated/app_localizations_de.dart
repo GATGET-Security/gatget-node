@@ -1895,6 +1895,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mntCkVerifyFailed => 'Die Verifikation des Backups ist fehlgeschlagen';
 
   @override
+  String get mntConsoleOnlyHint =>
+      'Auf diesem System zeigt nur der Paketmanager selbst alle Änderungen, auch entfernte Pakete und neue Signaturschlüssel. Du bestätigst sie in der Konsole:';
+
+  @override
+  String get mntConsoleOnlyTitle => 'In der Konsole installieren';
+
+  @override
   String mntConsoleTab(String name) {
     return 'Upgrade $name';
   }
@@ -1955,6 +1962,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return 'Frei auf $mount';
   }
+
+  @override
+  String get mntGiveUp => 'Nicht weiter nachfragen';
+
+  @override
+  String get mntGiveUpHint =>
+      'Am System ändert sich dadurch nichts: Eine noch laufende Installation läuft weiter. Sinnvoll, wenn das System wiederhergestellt, ersetzt oder entfernt wurde.';
+
+  @override
+  String get mntGiveUpTitle => 'Nicht weiter nach dem Ausgang fragen?';
 
   @override
   String get mntGuided => 'Mehrere nacheinander aktualisieren';
@@ -2095,6 +2112,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mntJobInterruptedHint =>
       'Das System wurde neu gestartet oder die Installation beendet, bevor sie fertig war. Prüfe das System.';
+
+  @override
+  String get mntJobLost => 'Ausgang nicht feststellbar';
+
+  @override
+  String get mntJobLostHint =>
+      'Die Installation kann ganz, teilweise oder gar nicht gelaufen sein. Prüfe das System, bevor du erneut installierst.';
 
   @override
   String get mntJobNotStarted => 'Installation nicht gestartet';

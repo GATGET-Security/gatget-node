@@ -8,7 +8,7 @@ name=gn-e2e-$$
 work=$(mktemp -d)
 trap 'docker rm -f "$name" >/dev/null 2>&1; rm -r "${work:?}"' EXIT
 
-docker run -d --name "$name" --network host "${IMAGE:-ubuntu:24.04}" sleep infinity >/dev/null
+docker run -d --name "$name" --hostname pve --network host "${IMAGE:-ubuntu:24.04}" sleep infinity >/dev/null
 docker exec -i "$name" sh -eu >"$work/setup.log" 2>&1 <<'SETUP'
 umask 022
 export DEBIAN_FRONTEND=noninteractive

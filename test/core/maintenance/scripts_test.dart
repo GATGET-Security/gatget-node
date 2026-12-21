@@ -72,9 +72,63 @@ void main() {
       final code = scripts[name]!;
       expect(code, isNot(contains('apt-get -y')), reason: name);
       expect(code, isNot(contains('dnf -y')), reason: name);
+      // With `APT::Get::Assume-Yes` set on the system, even `--assume-no`
+      // installs. So apt-get may only simulate, refresh or query.
+      for (final line in code.split('\n').where((l) => !l.trimLeft().startsWith('#') && l.contains('apt-get '))) {
+        for (final call in RegExp(r'(?<!has )apt-get (.*)').allMatches(line)) {
+          expect(
+            call[1],
+            matches(RegExp(r'^(-s |indextargets |changelog |-q -o \S+ -o \S+ update )')),
+            reason: '$name: $line',
+          );
+        }
+      }
     }
     expect(buildCheckScript(refresh: false), contains('REFRESH=0'));
   });
+
+  test('the job works on its own copy of the package lists, taken after waiting for the lock', () {
+    final worker = start();
+    final wait = worker.indexOf(r'while h=$(lock_holder)');
+    final copy = worker.indexOf('cp -al /var/lib/apt/lists/.');
+    final compare = worker.indexOf(r'= "$PLAN" ] || fin plan-changed');
+    final install = worker.indexOf('apt-get -y -q');
+    expect([wait, copy, compare, install], everyElement(isNonNegative));
+    expect(wait < copy && copy < compare && compare < install, isTrue);
+    // Waiting for the lock here would let others change things in between.
+    expect(worker, contains('DPkg::Lock::Timeout=0'));
+    expect(worker.substring(install, worker.indexOf('rc=\$?', install)), contains(r'$LISTS $(apt_mode)'));
+    expect(worker.substring(worker.indexOf('GN_WORKER_EOF')), contains(r'apt-get -s -q $LISTS '));
+  });
+
+  test('the state directory is not writable for log services and is checked', () {
+    expect(jobDirectory, '/var/lib/gatget-node');
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      expect(s, isNot(contains('/var/log/')), reason: name);
+    }
+    expect(start(), contains(r'[ ! -L "$D" ] && [ "$(stat -c %u "$D")" = 0 ]'));
+  });
+
+  test('markers start on their own line, even after output that was cut off', () async {
+    // The helpers of a script, with a body of our own.
+    final helpers = buildStatusScript(job);
+    final common = helpers.substring(helpers.indexOf('PATH='), helpers.indexOf('kv proto 1'));
+    Future<String> sh(String body) async => (await Process.run('/bin/sh', ['-c', '$common\n$body'])).stdout as String;
+    final o = ScriptOutput.parse(await sh(r'kv proto 1; sec log; printf "one\ntwo" | out; kv sim 0; sec end'));
+    expect(o.complete, isTrue);
+    expect(o['sim'], '0');
+    expect(o.section('log'), ['one', 'two']);
+
+    // dnf breaks long lines and lists replaced packages separately.
+    final list = await sh(r'''printf '%s\n' '' 'short.noarch 1-1 updates' 'a-very-long-package-name.x86_64' \
+      '                       2:3.4-5.el9   baseos' 'long.x86_64   1.2.3-very-long' '     appstream' 'Obsoleting Packages' \
+      'new.x86_64 1-1 updates' '    old.x86_64 0-1 @updates' | dnf_list''');
+    expect(list.trim().split('\n'), [
+      'short.noarch 1-1 updates',
+      'a-very-long-package-name.x86_64 2:3.4-5.el9 baseos',
+      'long.x86_64 1.2.3-very-long appstream',
+    ]);
+  }, skip: !File('/bin/sh').existsSync());
 
   test('regular updates never remove packages, nodes use dist-upgrade', () {
     expect(start(), contains("MODE='regular'"));

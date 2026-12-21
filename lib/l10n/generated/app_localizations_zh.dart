@@ -1793,6 +1793,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntCkVerifyFailed => '备份未通过验证';
 
   @override
+  String get mntConsoleOnlyHint => '在此系统上，只有软件包管理器本身会显示全部更改，包括被移除的软件包和新的签名密钥。请在控制台中确认：';
+
+  @override
+  String get mntConsoleOnlyTitle => '在控制台中安装';
+
+  @override
   String mntConsoleTab(String name) {
     return '升级 $name';
   }
@@ -1850,6 +1856,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return '$mount 可用空间';
   }
+
+  @override
+  String get mntGiveUp => '停止查询';
+
+  @override
+  String get mntGiveUpHint => '这不会更改系统上的任何内容：仍在运行的安装会继续。适用于系统已被恢复、替换或移除的情况。';
+
+  @override
+  String get mntGiveUpTitle => '停止查询结果？';
 
   @override
   String get mntGuided => '依次更新多个系统';
@@ -1974,6 +1989,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mntJobInterruptedHint => '安装完成之前，系统发生了重启或安装被终止。请检查系统。';
+
+  @override
+  String get mntJobLost => '无法确定结果';
+
+  @override
+  String get mntJobLostHint => '安装可能已全部完成、部分完成或根本没有执行。再次安装前，请先检查系统。';
 
   @override
   String get mntJobNotStarted => '安装未启动';

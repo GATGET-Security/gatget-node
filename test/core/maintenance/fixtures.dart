@@ -60,9 +60,8 @@ $plan
 @@kept
 |  phased-one phased-two
 @@sim_errors
-@@size
-|Need to get 22.5 MB of archives.
-|After this operation, 60.4 kB of additional disk space will be used.
+@download=22500000
+@delta=60400
 @@titles
 |base-files\tDebian base system miscellaneous files
 |libc6\tGNU C Library: Shared libraries

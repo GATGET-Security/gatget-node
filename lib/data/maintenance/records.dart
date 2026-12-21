@@ -12,6 +12,7 @@ final class UpdateJob {
     required this.targetKey,
     required this.targetName,
     required this.startedAt,
+    this.ident,
     this.packages = 0,
     this.security = 0,
     this.result = JobResult.unknown,
@@ -36,6 +37,7 @@ final class UpdateJob {
       targetKey: key,
       targetName: '${j['name'] ?? ''}',
       startedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ident: j['ident'] is String ? j['ident'] as String : null,
       packages: number('n'),
       security: number('s'),
       result: JobResult.values.where((r) => r.name == j['result']).firstOrNull ?? JobResult.unknown,
@@ -51,6 +53,9 @@ final class UpdateJob {
   final String targetKey;
   final String targetName;
   final DateTime startedAt;
+
+  /// Digest of the system the job was started on.
+  final String? ident;
   final int packages;
   final int security;
 
@@ -81,6 +86,7 @@ final class UpdateJob {
     targetKey: targetKey,
     targetName: targetName,
     startedAt: startedAt,
+    ident: ident,
     packages: packages,
     security: security,
     result: s.result,
@@ -96,6 +102,7 @@ final class UpdateJob {
     targetKey: targetKey,
     targetName: targetName,
     startedAt: startedAt,
+    ident: ident,
     packages: packages,
     security: security,
     result: result ?? this.result,
@@ -111,6 +118,7 @@ final class UpdateJob {
     'key': targetKey,
     'name': targetName,
     'at': startedAt.millisecondsSinceEpoch,
+    'ident': ?ident,
     'n': packages,
     if (security > 0) 's': security,
     'result': result.name,

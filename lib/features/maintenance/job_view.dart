@@ -20,6 +20,7 @@ import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../instances/power_actions.dart';
+import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
 import '../terminal/ssh_prompts.dart';
@@ -170,6 +171,13 @@ class _JobProgressState extends ConsumerState<JobProgress> {
             ),
           ),
         ],
+        if (running &&
+            !widget.compact &&
+            (waiting || result == JobResult.unknown) &&
+            DateTime.now().difference(job.startedAt) > MaintenanceController.startGrace) ...[
+          const SizedBox(height: 8),
+          TextButton(onPressed: () => unawaited(_giveUp()), child: Text(l.mntGiveUp)),
+        ],
         if (status != null && !running) _ResultDetails(target: widget.target, status: status, compact: widget.compact),
         if (!running && status == null) ...[
           const SizedBox(height: 14),
@@ -181,6 +189,21 @@ class _JobProgressState extends ConsumerState<JobProgress> {
         ],
       ],
     );
+  }
+
+  /// For jobs nobody can tell anything about any more, for example because
+  /// the system was restored or removed.
+  Future<void> _giveUp() async {
+    final l = context.l10n;
+    final yes = await showConfirmSheet(
+      context,
+      icon: LucideIcons.circleQuestionMark,
+      title: l.mntGiveUpTitle,
+      body: l.mntGiveUpHint,
+      confirmLabel: l.mntGiveUp,
+      target: widget.target.name,
+    );
+    if (yes && mounted) await ref.read(maintenanceProvider.notifier).giveUpJob(widget.job);
   }
 
   String? _duration(JobStatus? s, UpdateJob job) {

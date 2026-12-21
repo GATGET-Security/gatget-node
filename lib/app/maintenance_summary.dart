@@ -68,8 +68,9 @@ final class SystemState {
     final job = lastJob;
     final failedAfterCheck =
         job != null &&
-        (job.result == JobResult.failed || job.result == JobResult.interrupted) &&
+        const {JobResult.failed, JobResult.interrupted, JobResult.lost}.contains(job.result) &&
         !(report?.checkedAt.isAfter(job.endedAt ?? job.startedAt) ?? false);
+    if (failedAfterCheck && job.result == JobResult.lost && !broken) return MaintenanceStatus.problem;
     if (broken || failedAfterCheck) return MaintenanceStatus.failed;
     if (failure != null || (known != null && report == null)) return MaintenanceStatus.problem;
     final r = report;

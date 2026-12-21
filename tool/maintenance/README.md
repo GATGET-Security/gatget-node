@@ -19,7 +19,10 @@ Worth repeating after changes to the scripts:
 
 - a plan that changed after the check (`plan-changed`, nothing installed),
 - a second start with the same id (`duplicate`) and another id (`active`),
-- another package manager holding the lock (`busy`),
+- another package manager holding the lock (`busy`), and package lists that
+  change while a job waits for it (`plan-changed`),
+- `APT::Get::Assume-Yes "true"` in `/etc/apt/apt.conf.d`: a check must not
+  install anything,
 - `docker restart gn-test` while a job runs (reported as interrupted),
 - half a script piped to `sh` (syntax error, nothing runs).
 

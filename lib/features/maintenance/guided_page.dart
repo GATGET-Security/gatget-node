@@ -22,7 +22,7 @@ import 'job_view.dart';
 bool canUpdateInOrder(SystemState s) =>
     s.status == MaintenanceStatus.updates &&
     s.known == null &&
-    (s.report?.packageManager.managed ?? false) &&
+    (s.report?.packageManager.installable ?? false) &&
     !(s.report?.viaApi ?? true);
 
 /// Updates several systems one after the other. Each system is shown and

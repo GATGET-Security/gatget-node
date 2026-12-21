@@ -49,6 +49,7 @@ final class ReadinessFacts {
     required this.ident,
     required this.os,
     this.isRoot = true,
+    this.product,
     this.inContainer = false,
     this.space = const [],
     this.busyWith,
@@ -79,6 +80,7 @@ final class ReadinessFacts {
       ident: o['ident']!,
       os: OsRelease.parse(o.section('os')),
       isRoot: o['uid'] == '0',
+      product: ProxmoxProduct.parse(o['product']),
       inContainer: o['container'] == '1',
       space: parseFreeSpace(o.section('space')),
       busyWith: o['busy'],
@@ -108,6 +110,7 @@ final class ReadinessFacts {
   final String ident;
   final OsRelease os;
   final bool isRoot;
+  final ProxmoxProduct? product;
   final bool inContainer;
   final List<FreeSpace> space;
   final String? busyWith;

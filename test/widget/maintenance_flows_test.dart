@@ -8,6 +8,7 @@ import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/maintenance/backend.dart';
+import 'package:gatget_node/data/maintenance/records.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
@@ -292,6 +293,51 @@ void main() {
       await settle(tester);
       expect(find.text('Install updates …'), findsNothing);
       expect(t.backend.starts, 1);
+      await unmountApp(tester);
+    });
+
+    testWidgets('a job nobody can tell anything about can be given up', (tester) async {
+      final t = await open(tester, Routes.instanceUpdates(100));
+      t.backend.inner.offline = true;
+      await t.app
+          .read(maintenanceRecordsProvider(t.app.read(activeServerProvider)!.id).notifier)
+          .change(
+            (r) => r.putJob(
+              UpdateJob(
+                id: '00000000000000aa',
+                targetKey: 'guest/100',
+                targetName: 'pihole',
+                startedAt: DateTime.now().subtract(const Duration(hours: 3)),
+                ident: 'f' * 64,
+                packages: 3,
+              ),
+            ),
+          );
+      await settle(tester);
+      await tapText(tester, 'Outcome not known yet');
+      await scrollTo(tester, find.text('Stop looking'));
+      await tapText(tester, 'Stop looking');
+      expect(find.text('Stop looking for the outcome?'), findsOneWidget);
+      await tester.tap(find.text('Stop looking').last);
+      await settle(tester);
+      expect(find.text('Outcome could not be determined'), findsOneWidget);
+      expect(t.backend.starts, 0);
+      await unmountApp(tester);
+    });
+
+    testWidgets('systems with dnf are updated in the console', (tester) async {
+      final t = await open(tester, Routes.instanceUpdates(100));
+      t.backend.editReport = (r) => SystemReport(
+        checkedAt: r.checkedAt,
+        ident: r.ident,
+        os: const OsRelease(id: 'fedora', version: '45', name: 'Fedora Linux 45'),
+        packageManager: PackageManager.dnf,
+        updates: r.updates,
+      );
+      await tapText(tester, 'Check for updates');
+      expect(find.text('Install updates …'), findsNothing);
+      await scrollTo(tester, find.text('Install in the console'));
+      expect(find.text('dnf upgrade --refresh'), findsOneWidget);
       await unmountApp(tester);
     });
 

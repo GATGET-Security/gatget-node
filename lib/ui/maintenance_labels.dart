@@ -103,6 +103,7 @@ extension MaintenanceLabels on BuildContext {
       JobResult.wrongSystem => (title: l.mntJobWrongSystem, hint: l.mntJobWrongSystemHint),
       JobResult.interrupted => (title: l.mntJobInterrupted, hint: l.mntJobInterruptedHint),
       JobResult.notStarted => (title: l.mntJobNotStarted, hint: l.mntJobNotStartedHint),
+      JobResult.lost => (title: l.mntJobLost, hint: l.mntJobLostHint),
       JobResult.unknown => (title: l.mntJobUnknown, hint: l.mntJobUnknownHint),
     };
   }
@@ -154,7 +155,7 @@ IconData jobIcon(JobResult r) => switch (r) {
   JobResult.succeeded => LucideIcons.circleCheck,
   JobResult.failed || JobResult.interrupted => LucideIcons.circleX,
   JobResult.planChanged || JobResult.wrongSystem || JobResult.notStarted => LucideIcons.ban,
-  JobResult.unknown => LucideIcons.circleQuestionMark,
+  JobResult.lost || JobResult.unknown => LucideIcons.circleQuestionMark,
 };
 
 Color jobColor(BuildContext context, JobResult r) => switch (r) {
@@ -162,5 +163,5 @@ Color jobColor(BuildContext context, JobResult r) => switch (r) {
   JobResult.succeeded => context.colors.success,
   JobResult.failed || JobResult.interrupted => context.colors.danger,
   JobResult.planChanged || JobResult.wrongSystem || JobResult.notStarted => context.colors.textMuted,
-  JobResult.unknown => context.colors.warning,
+  JobResult.lost || JobResult.unknown => context.colors.warning,
 };

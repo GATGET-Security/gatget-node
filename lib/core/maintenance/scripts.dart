@@ -15,14 +15,20 @@
 ///   refresh write, and nothing here removes package manager locks, edits
 ///   package sources, reboots, or answers questions beyond the documented
 ///   defaults.
-/// * Files are only ever deleted by exact name inside [jobDirectory], never
-///   recursively, and every variable in such a path is guarded with `:?`.
+/// * A check never calls the package manager in a way that could install,
+///   whatever the system's configuration says (`APT::Get::Assume-Yes`):
+///   only simulations and pure queries.
+/// * Files are only ever deleted by exact name inside [jobDirectory]; the
+///   one directory (a copy of the package lists) with `-xdev`. Every
+///   variable in such a path is guarded with `:?`.
 library;
 
 import 'model.dart';
 
-/// Directory for job state on the managed system (root only).
-const jobDirectory = '/var/log/gatget-node';
+/// Directory for job state on the managed system (root only). Not below
+/// `/var/log`: log services may write there on some systems and could put a
+/// directory of their own in place.
+const jobDirectory = '/var/lib/gatget-node';
 
 final _token = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
@@ -40,9 +46,11 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 LC_ALL=C; LANG=C; TERM=dumb
 export PATH LC_ALL LANG TERM
 unset LANGUAGE
-D=/var/log/gatget-node
-kv() { printf '@%s=%s\n' "$1" "$(printf '%s' "$2" | tr -d '\r\n' | cut -c1-400)"; }
-sec() { printf '@@%s\n' "$1"; }
+D=/var/lib/gatget-node
+LISTS=
+# A marker always starts on its own line, even after output that was cut off.
+kv() { printf '\n@%s=%s\n' "$1" "$(printf '%s' "$2" | tr -d '\r\n' | cut -c1-400)"; }
+sec() { printf '\n@@%s\n' "$1"; }
 out() { sed 's/^/|/'; }
 has() { command -v "$1" >/dev/null 2>&1; }
 booted() {
@@ -66,6 +74,11 @@ pm() {
   elif has pacman; then echo pacman
   else echo none; fi
 }
+# Removes the copy of the package lists of one job.
+drop_lists() {
+  [ -d "/var/lib/gatget-node/${1:?}.lists" ] || return 0
+  find "/var/lib/gatget-node/${1:?}.lists" -xdev -depth -delete 2>/dev/null
+}
 lock_holder() {
   for f in /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock; do
     [ -e "$f" ] || continue
@@ -78,14 +91,23 @@ lock_holder() {
   done
   return 1
 }
-apt_mode() { if [ "${MODE:-regular}" = system ]; then echo dist-upgrade; else echo 'upgrade --with-new-pkgs'; fi; }
-apt_sim() { apt-get -s -q -o Debug::NoLocking=1 -o APT::Get::Show-User-Simulation-Note=0 $(apt_mode) 2>&1; }
-dnf_list() { dnf -q check-update 2>/dev/null; }
+# Proxmox products are only ever updated with dist-upgrade.
+product() {
+  if has pveversion; then echo pve
+  elif has proxmox-backup-manager; then echo pbs
+  elif has pmgversion; then echo pmg; fi
+}
+apt_mode() { if [ "${MODE:-regular}" = system ] || [ -n "$(product)" ]; then echo dist-upgrade; else echo 'upgrade --with-new-pkgs'; fi; }
+apt_sim() { apt-get -s -q $LISTS -o Debug::NoLocking=1 -o APT::Get::Show-User-Simulation-Note=0 $(apt_mode) 2>&1; }
+# `dnf check-update` breaks long lines; continued ones are indented.
+dnf_list() {
+  awk 'function p(n, f) { n = split(r, f, " "); if (n == 3 && f[1] ~ /[.]/) print f[1], f[2], f[3]; r = "" }
+    /^Obsoleting/ { exit } /^[^ \t]/ { p() } { r = r " " $0 } END { p() }'
+}
 apk_sim() { apk upgrade --simulate 2>&1; }
 plan_lines() {
   case "$(pm)" in
     apt) apt_sim | grep -E '^(Inst|Remv) ' ;;
-    dnf) dnf_list | awk 'NF == 3 && $1 ~ /\./ { print $1, $2, $3 }' ;;
     apk) apk_sim | sed -n 's/^([0-9]*\/[0-9]*) //p' ;;
   esac
 }
@@ -128,6 +150,7 @@ kv boot "$(booted)"
 kv ident "$(ident)"
 P=$(pm)
 kv pm "$P"
+kv product "$(product)"
 if [ -d /run/systemd/system ]; then kv init systemd; else kv init other; fi
 if in_container; then kv container 1; else kv container 0; fi
 sec os
@@ -144,7 +167,7 @@ if [ "$P" = apt ]; then h=$(lock_holder) && kv busy "$h"; fi
 if [ "$REFRESH" = 1 ] && [ "$(id -u)" = 0 ]; then
   case "$P" in
     apt) r=$(apt-get -q -o DPkg::Lock::Timeout=20 -o APT::Update::Error-Mode=any update 2>&1); kv refresh "$?" ;;
-    dnf) r=$(dnf -q --refresh makecache 2>&1); kv refresh "$?" ;;
+    dnf) r=$(dnf -q --refresh --setopt='*.skip_if_unavailable=False' makecache 2>&1); kv refresh "$?" ;;
     apk) r=$(apk update 2>&1); kv refresh "$?" ;;
     *) r= ;;
   esac
@@ -163,8 +186,18 @@ case "$P" in
     printf '%s\n' "$s" | awk '/^The following (packages have been kept back|upgrades have been deferred)/ { k = 1; next } /^[^ ]/ { k = 0 } k { print }' | out
     sec sim_errors
     printf '%s\n' "$s" | grep -E '^(E:|W:| [^ ]+ : )' | head -n 20 | out
-    sec size
-    apt-get -q --assume-no $(apt_mode) 2>/dev/null | grep -E '^(Need to get|After this operation)' | out
+    # Sizes from the package index. apt-get only prints them on the way to
+    # an installation.
+    w=$(printf '%s\n' "$l" | sed -n 's/^Inst \([^ ]*\) \(\[[^]]*\] \)\{0,1\}(\([^ )]*\).*/\1=\3/p')
+    c=$(printf '%s\n' "$w" | grep -c .)
+    z=$(printf '%s\n' "$w" | xargs -r apt-cache show 2>/dev/null |
+      awk '/^Size: / { n++; s += $2 } /^Installed-Size: / { i += $2 } END { printf "%d %.0f %.0f", n, s, i }')
+    if [ "${z%% *}" = "$c" ]; then
+      z=${z#* }
+      kv download "${z% *}"
+      o=$(printf '%s\n' "$l" | awk '/^Inst / { print $2 }' | xargs -r dpkg-query -W -f='${Installed-Size}\n' 2>/dev/null | awk '{ s += $1 } END { printf "%.0f", s }')
+      kv delta "$(((${z#* } - ${o:-0}) * 1024))"
+    fi
     sec titles
     printf '%s\n' "$l" | awk '/^Inst / { print $2 }' | head -n 400 | xargs -r dpkg-query -W -f='${Package}\t${binary:Summary}\n' 2>/dev/null | out
     sec held
@@ -173,10 +206,18 @@ case "$P" in
     dpkg --audit 2>/dev/null | head -c 4000 | out
     ;;
   dnf)
-    l=$(plan_lines)
+    e=$(mktemp) || e=/dev/null
+    s=$(dnf -q check-update 2>"$e"); r=$?
+    l=$(printf '%s\n' "$s" | dnf_list)
+    # 0 = up to date, 100 = updates. Anything else is no answer. The app
+    # does not install with dnf, so there is no digest to confirm.
+    case $r in 0) r=0 ;; 100) if [ -n "$l" ]; then r=0; fi ;; esac
+    kv sim "$r"
+    sec sim_errors
+    if [ "$r" != 0 ]; then tail -n 20 "$e" | out; fi
+    if [ "$e" != /dev/null ]; then rm -f "$e"; fi
     sec plan
     [ -n "$l" ] && printf '%s\n' "$l" | out
-    kv digest "$({ [ -n "$l" ] && printf '%s\n' "$l"; } | digest)"
     sec titles
     printf '%s\n' "$l" | awk 'NF { print $1 }' | head -n 400 | xargs -r rpm -q --qf '%{NAME}.%{ARCH}\t%{EVR}\t%{SUMMARY}\n' 2>/dev/null | out
     sec security
@@ -231,7 +272,7 @@ cat >"\$J.sh" <<'GN_WORKER_EOF'
 # GATGET Node update job. State: *.state, output: *.log
 $params
 $_common
-$_worker
+${_worker.trimRight()}
 GN_WORKER_EOF
 $_startTail
 ''');
@@ -243,38 +284,53 @@ umask 077
 if [ "$(id -u)" != 0 ]; then kv start not-root; sec end; return; fi
 if [ "$(ident)" != "$IDENT" ]; then kv start wrong-system; sec end; return; fi
 P=$(pm)
-case "$P" in apt|dnf|apk) ;; *) kv start unsupported; sec end; return ;; esac
-mkdir -p "$D" && chmod 700 "$D" || { kv start no-state-dir; sec end; return; }
+case "$P" in apt|apk) ;; *) kv start unsupported; sec end; return ;; esac
+has flock && mkdir -p "$D" && [ ! -L "$D" ] && [ "$(stat -c %u "$D")" = 0 ] && chmod 700 "$D" && printf '' >"$D/lock" ||
+  { kv start no-state-dir; sec end; return; }
+# One request at a time, so two of them cannot both find the system idle.
+# The lock belongs to this script only; the package manager has its own.
+exec 9>"$D/lock"
+flock -w 10 9 || { kv start active; sec end; return; }
 J="$D/$JOB"
 if [ -e "$J.state" ]; then kv start duplicate; sec end; return; fi
-if ! mkdir "$D/active" 2>/dev/null; then
-  o=$(cat "$D/active/job" 2>/dev/null)
-  q=$(sed -n 's/^pid=//p' "$D/$o.state" 2>/dev/null | tail -n 1)
-  t=$(sed -n 's/^boot=//p' "$D/$o.state" 2>/dev/null | tail -n 1)
-  if [ -n "$o" ] && ! grep -q '^end=' "$D/$o.state" 2>/dev/null && [ "$t" = "$(booted)" ] &&
-    { [ -z "$q" ] || grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null; }; then
+o=$(cat "$D/current" 2>/dev/null)
+if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then
+  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
+  t=$(sed -n 's/^boot=//p' "$D/$o.state" | tail -n 1)
+  s=$(sed -n 's/^start=//p' "$D/$o.state" | tail -n 1)
+  if [ "$t" = "$(booted)" ] && if [ -n "$q" ]; then
+    grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null
+  else
+    [ "$(($(date +%s) - ${s:-0}))" -lt 60 ]
+  fi; then
     kv start active; kv active "$o"; sec end; return
   fi
 fi
-printf '%s' "$JOB" >"$D/active/job"
 ''';
 
 const _startTail = r'''
 { printf 'start=%s\n' "$(date +%s)"; printf 'boot=%s\n' "$(booted)"; printf 'pm=%s\n' "$P"; printf 'phase=starting\n'; } >"$J.state"
+printf '%s' "$JOB" >"$D/current"
+# On a full disk the files above are cut off: then nothing is started.
+if [ "$(tail -n 1 "$J.sh")" != '# gn-worker-end' ] || ! grep -q '^phase=starting' "$J.state" || [ "$(cat "$D/current")" != "$JOB" ]; then
+  for x in state sh; do rm -f "/var/lib/gatget-node/${JOB:?}.${x:?}"; done
+  kv start no-state-dir; sec end; return
+fi
 : >"$J.log"
 ls -t "$D"/*.state 2>/dev/null | tail -n +11 | while read -r f; do
   b=$(basename "$f" .state)
   case "$b" in *[!0-9a-f]*|'') continue ;; esac
-  for x in state log sh progress result; do rm -f "/var/log/gatget-node/${b:?}.${x:?}"; done
+  for x in state log sh run progress result; do rm -f "/var/lib/gatget-node/${b:?}.${x:?}"; done
+  drop_lists "$b"
 done
 if [ -d /run/systemd/system ] && has systemd-run &&
-  systemd-run --quiet --collect --unit="gatget-node-$JOB" --description="GATGET Node update" /bin/sh "$J.sh" "$JOB" >/dev/null 2>&1; then
+  systemd-run --quiet --collect --unit="gatget-node-$JOB" --description="GATGET Node update" /bin/sh "$J.sh" "$JOB" >/dev/null 2>&1 9>&-; then
   kv via systemd
 elif has setsid; then
-  setsid /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 &
+  setsid /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 9>&- &
   kv via setsid
 else
-  nohup /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 &
+  nohup /bin/sh "$J.sh" "$JOB" </dev/null >/dev/null 2>&1 9>&- &
   kv via nohup
 fi
 kv start ok
@@ -287,18 +343,30 @@ umask 077
 J="$D/$JOB"
 st() { printf '%s=%s\n' "$1" "$2" >>"$J.state"; }
 fin() {
+  drop_lists "$JOB"
   st result "$1"
   st end "$(date +%s)"
-  rm -f /var/log/gatget-node/active/job
-  rmdir /var/log/gatget-node/active
   exit 0
 }
 trap '' HUP
 trap 'fin interrupted' TERM INT
 exec </dev/null >>"$J.log" 2>&1
+# Runs once, even if it was launched twice (systemd reported an error late).
+(set -C; : >"$J.run") 2>/dev/null || exit 0
 st pid "$$"
 st phase verify
 [ "$(ident)" = "$IDENT" ] || fin wrong-system
+if [ "$(pm)" = apt ]; then
+  # First wait for a running package manager, then look: what is compared
+  # here must be what gets installed. From now on a copy of the package
+  # lists is used, so a refresh in between cannot change the plan.
+  n=0
+  while h=$(lock_holder) && [ "$n" -lt 30 ]; do n=$((n + 1)); sleep 2; done
+  if [ -n "$h" ]; then echo "E: Could not get lock: in use by $h"; fin failed; fi
+  mkdir "$J.lists" || fin failed
+  cp -al /var/lib/apt/lists/. "$J.lists/" 2>/dev/null || cp -a /var/lib/apt/lists/. "$J.lists/" || fin failed
+  LISTS="-o Dir::State::Lists=$J.lists/ -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache="
+fi
 [ "$(plan_lines | digest)" = "$PLAN" ] || fin plan-changed
 # New versions of configuration files the administrator changed. Their mtime
 # is that of the package, so the change time tells which ones are new.
@@ -317,10 +385,9 @@ case "$P" in
     DEBIAN_FRONTEND=noninteractive; APT_LISTCHANGES_FRONTEND=none; NEEDRESTART_MODE=l; UCF_FORCE_CONFFOLD=1
     export DEBIAN_FRONTEND APT_LISTCHANGES_FRONTEND NEEDRESTART_MODE UCF_FORCE_CONFFOLD
     apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-      -o DPkg::Lock::Timeout=60 -o APT::Status-Fd=3 $(apt_mode) 3>"$J.progress"
+      -o DPkg::Lock::Timeout=0 -o APT::Status-Fd=3 $LISTS $(apt_mode) 3>"$J.progress"
     rc=$?
     ;;
-  dnf) dnf -y upgrade; rc=$? ;;
   apk) apk upgrade; rc=$? ;;
   *) fin unsupported ;;
 esac
@@ -342,6 +409,7 @@ st phase check
   stale_services
 } >"$J.result" 2>/dev/null
 if [ "$rc" = 0 ]; then fin ok; else fin failed; fi
+# gn-worker-end
 ''';
 
 /// Reads the state of job [jobId]. Changes nothing.
@@ -366,7 +434,7 @@ if [ -r "$J.progress" ]; then
 fi
 sec log
 tail -n "$LINES_MAX" "$J.log" 2>/dev/null | tail -c 262144 | out
-if [ -r "$J.result" ]; then printf '\n'; cat "$J.result"; fi
+if [ -r "$J.result" ]; then cat "$J.result"; fi
 sec end
 ''');
 }
@@ -387,7 +455,7 @@ sec end
 }
 
 /// Proves which machine answers: machine identity, addresses and – on a
-/// Proxmox node – the fingerprints of its API certificates, which the app
+/// Proxmox node – the fingerprint of its own certificate, which the app
 /// compares with what the API reports. Read-only.
 String buildIdentityScript() => _wrap('', r'''
 kv proto 1
@@ -396,9 +464,10 @@ kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
 kv ident "$(ident)"
 if has pveversion; then kv pve "$(pveversion 2>/dev/null)"; fi
 sec certs
-for c in /etc/pve/local/pve-ssl.pem /etc/pve/local/pveproxy-ssl.pem; do
-  [ -r "$c" ] && openssl x509 -noout -fingerprint -sha256 -in "$c" 2>/dev/null
-done | sed 's/^.*=//' | out
+# Only the certificate Proxmox makes for each node. A custom one
+# (pveproxy-ssl.pem) may be shared by several servers and proves nothing.
+c=/etc/pve/local/pve-ssl.pem
+[ -r "$c" ] && openssl x509 -noout -fingerprint -sha256 -in "$c" 2>/dev/null | sed 's/^.*=//' | out
 sec macs
 cat /sys/class/net/*/address 2>/dev/null | sort -u | head -n 64 | out
 sec end
@@ -411,6 +480,7 @@ String buildReadinessScript() => _wrap('MODE=system', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv ident "$(ident)"
+kv product "$(product)"
 if in_container; then kv container 1; else kv container 0; fi
 sec os
 { cat /etc/os-release 2>/dev/null || cat /usr/lib/os-release 2>/dev/null; } | out

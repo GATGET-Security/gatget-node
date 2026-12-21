@@ -224,7 +224,9 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     final backend = ref.read(maintenanceBackendProvider);
     _set(checking: {...state.checking, target.key});
     try {
-      final report = await backend.check(target, refresh: refresh, prompter: prompter);
+      // No refresh next to a running installation.
+      final busy = ref.read(maintenanceRecordsProvider(records.scope)).openJobOf(target.key) != null;
+      final report = await backend.check(target, refresh: refresh && !busy, prompter: prompter);
       await records.change(
         (r) => r.copyWith(reports: {...r.reports, target.key: report}, failures: {...r.failures}..remove(target.key)),
       );
@@ -288,7 +290,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
   }) async {
     final digest = report.planDigest;
     if (serverId != _serverId) throw const UpdateNotStarted(NotStartedReason.serverChanged);
-    if (digest == null) throw const UpdateNotStarted(NotStartedReason.checkAgain);
+    if (digest == null || !report.packageManager.installable) throw const UpdateNotStarted(NotStartedReason.checkAgain);
     final records = _records(serverId, target.key);
     final current = ref.read(maintenanceRecordsProvider(records.scope));
     final open = current.openJobOf(target.key);
@@ -302,6 +304,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
       targetKey: target.key,
       targetName: target.name,
       startedAt: DateTime.now(),
+      ident: report.ident,
       packages: report.updateCount,
       security: report.securityCount,
     );
@@ -338,6 +341,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
             targetKey: target.key,
             targetName: target.name,
             startedAt: DateTime.now(),
+            ident: report.ident,
             result: JobResult.running,
           );
           await records.change((r) => r.job(other.id) == null ? r.putJob(other) : r);
@@ -368,11 +372,22 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     var status = await backend.status(target, jobId, prompter: prompter);
     final job = ref.mounted ? ref.read(maintenanceRecordsProvider(records.scope)).job(jobId) : null;
     if (job == null) return status;
+    // Another machine answers, for example because the address of the SSH
+    // host was changed. It cannot say anything about this job.
+    if (job.ident != null && status.ident != null && status.ident != job.ident) {
+      return job.isOpen ? JobStatus.unknown : job.lastStatus;
+    }
     // The result is known already; its files may have been removed from the
     // system since. That does not turn it into something else.
-    if (!job.isOpen && (!status.result.isFinal || status.result == JobResult.notStarted)) return job.lastStatus;
-    if (status.result == JobResult.notStarted && DateTime.now().difference(job.startedAt) < startGrace) {
-      status = JobStatus.unknown;
+    final known = status.result.isFinal || (status.result == JobResult.running && job.result == JobResult.lost);
+    if (!job.isOpen && (!known || status.result == JobResult.notStarted)) return job.lastStatus;
+    if (status.result == JobResult.notStarted) {
+      if (job.result == JobResult.running) {
+        // It did start: the system had confirmed it.
+        status = JobStatus(result: JobResult.lost, startedAt: job.startedAt);
+      } else if (DateTime.now().difference(job.startedAt) < startGrace) {
+        status = JobStatus.unknown;
+      }
     }
     if (status.result != job.result) await records.change((r) => r.putJob(job.withStatus(status)));
     if (job.isOpen && status.result.isFinal && ref.mounted) unawaited(check(target, refresh: false));
@@ -384,9 +399,16 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     await _records(_serverId, job.targetKey).change((r) => r.putJob((r.job(job.id) ?? job).copyWith(seen: true)));
   }
 
-  /// Removes a job from the list; it changes nothing on the system.
-  Future<void> forgetJob(UpdateJob job) =>
-      _records(_serverId, job.targetKey).change((r) => r.copyWith(jobs: r.jobs.where((j) => j.id != job.id).toList()));
+  /// Stops looking for the outcome of a job, on request of the user. Changes
+  /// nothing on the system; should the job still run there, the system
+  /// itself refuses to start another one.
+  Future<void> giveUpJob(UpdateJob job) => _records(_serverId, job.targetKey).change((r) {
+    final current = r.job(job.id);
+    if (current == null || !current.isOpen) return r;
+    return r.putJob(
+      current.withStatus(JobStatus(result: JobResult.lost, startedAt: job.startedAt)).copyWith(seen: true),
+    );
+  });
 
   /// Assigns [host] to a node or VM after the machine proved to be it.
   Future<void> link(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
@@ -543,8 +565,12 @@ class JobWatcher extends Notifier<JobView> {
       _polling = false;
     }
     if (state.isFinal) return;
-    // Missing sign-ins or rights do not come back on their own.
-    if (state.error is MaintenanceException) return;
+    // Missing sign-ins or rights do not come back on their own. A guest
+    // that restarts, or its agent during its own update, does.
+    if (state.error case MaintenanceException(:final problem)
+        when problem != AccessProblem.agentNotRunning && problem != AccessProblem.guestStopped) {
+      return;
+    }
     _timer = Timer(interval * (_errors == 0 ? 1 : (1 << _errors.clamp(1, 4))), poll);
   }
 }

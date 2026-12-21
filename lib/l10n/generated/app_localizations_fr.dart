@@ -1917,6 +1917,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mntCkVerifyFailed => 'La vérification de la sauvegarde a échoué';
 
   @override
+  String get mntConsoleOnlyHint =>
+      'Sur ce système, seul le gestionnaire de paquets affiche tout ce qui va changer, y compris les paquets supprimés et les nouvelles clés de signature. Vous confirmez dans la console :';
+
+  @override
+  String get mntConsoleOnlyTitle => 'Installer dans la console';
+
+  @override
   String mntConsoleTab(String name) {
     return 'Mise à niveau $name';
   }
@@ -1976,6 +1983,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return 'Libre sur $mount';
   }
+
+  @override
+  String get mntGiveUp => 'Ne plus vérifier';
+
+  @override
+  String get mntGiveUpHint =>
+      'Cela ne change rien sur le système : une installation en cours se poursuit. À utiliser si le système a été restauré, remplacé ou supprimé.';
+
+  @override
+  String get mntGiveUpTitle => 'Ne plus vérifier le résultat ?';
 
   @override
   String get mntGuided => 'Mettre à jour en série';
@@ -2117,6 +2134,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mntJobInterruptedHint =>
       'Le système a redémarré ou l’installation a été arrêtée avant la fin. Vérifiez le système.';
+
+  @override
+  String get mntJobLost => 'Résultat impossible à déterminer';
+
+  @override
+  String get mntJobLostHint =>
+      'L’installation a pu s’exécuter entièrement, partiellement ou pas du tout. Vérifiez le système avant de relancer une installation.';
 
   @override
   String get mntJobNotStarted => 'L’installation n’a pas démarré';

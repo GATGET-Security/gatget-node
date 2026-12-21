@@ -9,14 +9,15 @@ Finished items move to CHANGELOG.md.*
 
 0.4.0 adds update and maintenance management for nodes, containers, VMs and
 SSH hosts, a guided assistant for release upgrades, and six more languages.
-See CHANGELOG.md, ADR 0015–0017 and
+See CHANGELOG.md, ADR 0015–0018 and
 [research/update-management.md](../research/update-management.md).
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | clean |
 | `flutter test` | all tests pass: engine, live backend with a fake SSH connection, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
-| Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04 and dnf 4: check, install, lock, changed plan, reboot during a job, cut connection. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
+| Security review of the maintenance engine | 12 findings, all fixed, each with a regression test or a container check (ADR 0018); the fixes themselves were not reviewed again |
+| Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04: check, install, lock, lists changed meanwhile, forced `Assume-Yes`, two starts at once, full disk, reboot during a job, cut connection, job under systemd. dnf 4 and 5: listing and failure only. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
 | CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
 | Release APK | built in CI only; the local environment has no Android SDK |
 
@@ -27,11 +28,11 @@ Implemented, but **not yet verified on real hardware or real servers**
 PVE** (VM or spare box), never against the production homelab, never in CI.
 
 0. **0.4 maintenance on a test PVE (8.x and 9.x), first:**
-   - link the node (certificate check), `pct exec` on real containers, `sudo` user
+   - link the node (check of `pve-ssl.pem` and host name; also with a wildcard certificate), `pct exec` on real containers, `sudo` user
    - install on a disposable container; switch Wi-Fi off during it; close the app; reopen
    - node updates incl. a kernel; restart hint; `pveupgrade` console with `root@pam`
    - VM through the guest agent (permission names on 8 and 9, long output, agent restarted by its own update) and through SSH
-   - Alpine (`apk`) and Fedora/RHEL guests; Debian 12 → 13 with the assistant, in an LXC and a VM
+   - Alpine (`apk`), Fedora/RHEL guests with their own mirrors; Debian 12 → 13 with the assistant, in an LXC and a VM
    - `pve8to9 --full` on a real PVE 8; certificate expiry card
    - languages: review by native speakers (es, fr, id, pt, ru, zh)
 1. **0.3 security fixes on a device:**
@@ -67,7 +68,7 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 - **Installing updates needs SSH** with root or password-less `sudo`; Proxmox has no API for it. With a token alone, node updates are read-only.
 - **Release upgrades** are guided, not executed by the app (ADR 0016). Proxmox VE major upgrades: readiness check only.
 - **Security marking** depends on the source: Proxmox's own repositories and Alpine publish none per package.
-- **zypper, pacman, Windows:** recognised and explained, not managed.
+- **dnf:** listed, but installed in the console (ADR 0018). **zypper, pacman, Windows:** recognised and explained, not managed.
 - **Support dates** in the app are as of 2026-12-21 and need an update with each release (`core/maintenance/os_release.dart`).
 - **Docker/Compose** updates are evaluated, not implemented (research/update-management.md).
 - **CPU temperature:** the Proxmox API has no endpoint for it, so the app shows none.

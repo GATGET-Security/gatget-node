@@ -78,7 +78,7 @@ class _UpgradePageState extends ConsumerState<UpgradePage> {
   /// Fixed when the page opens: after the upgrade the system itself would
   /// already point to the next release.
   late final UpgradePath? _path = switch (ref.read(maintenanceViewProvider).reports[widget.target.key]) {
-    final r? => nextUpgrade(r.os),
+    final r? => r.upgradePath,
     null => null,
   };
 

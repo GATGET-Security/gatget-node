@@ -76,6 +76,10 @@ void main() {
       backend('root', cert: 'ab' * 32).check(node, refresh: false),
       problem(AccessProblem.wrongMachine),
     );
+    await expectLater(
+      backend('root').check(MaintenanceTarget.node('pve2'), refresh: false),
+      problem(AccessProblem.wrongMachine),
+    );
     final viaSudo = await backend('maint').check(node, refresh: false);
     expect(viaSudo.isRoot, isTrue);
     final asRoot = await backend('root').check(node, refresh: false);

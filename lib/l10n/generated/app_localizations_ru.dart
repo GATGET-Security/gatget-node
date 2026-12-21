@@ -1984,6 +1984,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntCkVerifyFailed => 'Резервная копия не прошла проверку';
 
   @override
+  String get mntConsoleOnlyHint =>
+      'В этой системе только сам менеджер пакетов показывает все изменения, включая удаляемые пакеты и новые ключи подписи. Подтвердите их в консоли:';
+
+  @override
+  String get mntConsoleOnlyTitle => 'Установка в консоли';
+
+  @override
   String mntConsoleTab(String name) {
     return 'Обновление $name';
   }
@@ -2041,6 +2048,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return 'Место на $mount';
   }
+
+  @override
+  String get mntGiveUp => 'Больше не проверять';
+
+  @override
+  String get mntGiveUpHint =>
+      'В системе ничего не изменится: идущая установка продолжится. Используйте это, если система была восстановлена, заменена или удалена.';
+
+  @override
+  String get mntGiveUpTitle => 'Больше не проверять результат?';
 
   @override
   String get mntGuided => 'Обновить несколько по очереди';
@@ -2185,6 +2202,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get mntJobInterruptedHint =>
       'Система перезагрузилась или установка была остановлена до её завершения. Проверьте систему.';
+
+  @override
+  String get mntJobLost => 'Результат установить не удалось';
+
+  @override
+  String get mntJobLostHint =>
+      'Установка могла пройти полностью, частично или не начаться вовсе. Проверьте систему, прежде чем устанавливать снова.';
 
   @override
   String get mntJobNotStarted => 'Установка не началась';

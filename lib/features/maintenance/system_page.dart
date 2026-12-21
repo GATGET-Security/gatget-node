@@ -127,11 +127,15 @@ class _StatusCard extends ConsumerWidget {
     final starting = activity.starting.contains(target.key);
     final report = s.report;
     final now = DateTime.now();
-    final managed = report?.packageManager.managed ?? true;
+    final installable = report?.packageManager.installable ?? true;
     final count = s.updateCount;
     final canCheck = s.known == null && !checking && !starting;
     final canInstall =
-        count > 0 && managed && s.openJob == null && canCheck && !(report?.viaApi ?? target.kind == SystemKind.node);
+        count > 0 &&
+        installable &&
+        s.openJob == null &&
+        canCheck &&
+        !(report?.viaApi ?? target.kind == SystemKind.node);
 
     final (icon, color, title) = switch (s.status) {
       _ when checking => (LucideIcons.refreshCw, context.theme.colorScheme.primary, l.mntChecking),
@@ -336,7 +340,8 @@ class _Hints extends ConsumerWidget {
       if (r.enoughSpace == false) FormNotice(text: l.mntNoSpaceBlock, warning: true, icon: LucideIcons.hardDrive),
       if (!r.isRoot && r.packageManager.managed)
         FormNotice(text: l.mntProblemNotRootHint, warning: true, icon: LucideIcons.lock),
-      if (!r.packageManager.managed) _Unmanaged(target: target, report: r, console: console),
+      if (!r.packageManager.managed || (!r.packageManager.installable && r.updateCount > 0))
+        _ConsoleOnly(target: target, report: r, console: console),
       if (viaApi)
         SectionCard(
           title: l.mntViaApiTitle,
@@ -422,10 +427,10 @@ class _DetailNotice extends StatelessWidget {
   }
 }
 
-/// Recognised systems whose packages the app does not manage: explain, and
-/// offer the usual command in the console.
-class _Unmanaged extends ConsumerWidget {
-  const _Unmanaged({required this.target, required this.report, required this.console});
+/// Recognised systems whose updates the app does not install itself:
+/// explain, and offer the usual command in the console.
+class _ConsoleOnly extends ConsumerWidget {
+  const _ConsoleOnly({required this.target, required this.report, required this.console});
   final MaintenanceTarget target;
   final SystemReport report;
   final String? console;
@@ -434,13 +439,21 @@ class _Unmanaged extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final command = report.packageManager.consoleCommand;
+    final listed = report.packageManager.managed;
     return SectionCard(
-      title: l.mntUnmanagedTitle(report.os.displayName),
+      title: listed ? l.mntConsoleOnlyTitle : l.mntUnmanagedTitle(report.os.displayName),
       icon: LucideIcons.info,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(command == null ? l.mntUnmanagedHint : l.mntUnmanagedConsoleHint, style: context.text.bodyMedium),
+          Text(
+            listed
+                ? l.mntConsoleOnlyHint
+                : command == null
+                ? l.mntUnmanagedHint
+                : l.mntUnmanagedConsoleHint,
+            style: context.text.bodyMedium,
+          ),
           if (command != null) ...[
             const SizedBox(height: 10),
             CommandText(command),
@@ -523,7 +536,7 @@ class _SystemCard extends ConsumerWidget {
     final f = context.fmt;
     final r = report;
     final support = context.supportLabel(r.os, DateTime.now());
-    final path = nextUpgrade(r.os);
+    final path = r.upgradePath;
     final isNode = target.kind == SystemKind.node;
     final details = <(String, String)>[
       (l.mntPackageManager, r.packageManager == PackageManager.none ? '–' : r.packageManager.name),
@@ -539,7 +552,7 @@ class _SystemCard extends ConsumerWidget {
       children: [
         NavRow(
           icon: LucideIcons.disc3,
-          title: r.os.displayName,
+          title: [if (r.os.id != 'proxmox') ?r.product?.label, r.os.displayName].join(' · '),
           subtitle: support?.text ?? (isNode ? null : l.mntSupportUnknown),
           trailing: support == null || support.tone == PillTone.success
               ? null

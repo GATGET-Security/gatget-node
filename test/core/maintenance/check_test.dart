@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 
@@ -112,11 +114,40 @@ void main() {
     expect(aptSourceIsSecurity('localhost'), isFalse);
   });
 
-  test('apt sizes', () {
-    expect(parseAptDownloadSize(['Need to get 3,456 kB/12.3 MB of archives.']), 3456000);
-    expect(parseAptDownloadSize(['Need to get 0 B of archives.']), 0);
-    expect(parseAptDiskDelta(['After this operation, 1,024 B disk space will be freed.']), -1024);
-    expect(parseAptDownloadSize(const []), isNull);
+  test('Proxmox products are recognised and never offered the Debian upgrade', () {
+    final debian = report(aptCheck(os: osDebian12));
+    expect(debian.product, isNull);
+    expect(debian.upgradePath!.to, '13');
+    for (final p in ProxmoxProduct.values) {
+      final r = report(aptCheck(os: osDebian12, extra: '@product=${p.name}'));
+      expect(r.product, p);
+      expect(r.upgradePath, isNull);
+      expect(SystemReport.fromJson(r.toJson()).upgradePath, isNull);
+    }
+  });
+
+  test('a system cannot fill the storage of the phone', () {
+    final long = 'x' * 100000;
+    final many = List.generate(5000, (i) => 'package-$i').join(' ');
+    final r = report(aptCheck(audit: '|$long', extra: '@@held\n|$long\n|$many\n@@kept\n|$many'));
+    expect(r.held.length, lessThanOrEqualTo(400));
+    expect(r.keptBack.length, lessThanOrEqualTo(400));
+    expect(jsonEncode(r.toJson()).length, lessThan(100000));
+    final update = PackageUpdate(name: long, from: long, to: long, title: long, origin: long);
+    expect(jsonEncode(update.toJson()).length, lessThan(1200));
+  });
+
+  test('a failed dnf query is not "up to date"', () {
+    String dnf(int sim, [String plan = '']) =>
+        '@proto=1\n@uid=0\n@ident=$digestA\n@pm=dnf\n@@os\n|ID=fedora\n|VERSION_ID=43\n@sim=$sim\n@@plan\n$plan\n@@end\n';
+    final failed = report(dnf(1));
+    expect(failed.updateCount, 0);
+    expect(failed.problems, contains(CheckProblem.planFailed));
+    expect(report(dnf(0)).problems, isEmpty);
+    final updates = report(dnf(0, '|openssl.x86_64 1:3.2.4-1.fc43 updates'));
+    expect(updates.updateCount, 1);
+    expect(updates.planDigest, isNull, reason: 'installed in the console only');
+    expect(updates.packageManager.installable, isFalse);
   });
 
   test('dnf plan joins installed versions and advisories', () {

@@ -3182,6 +3182,18 @@ abstract class AppLocalizations {
   /// **'The backup failed its verification'**
   String get mntCkVerifyFailed;
 
+  /// No description provided for @mntConsoleOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On this system, only the package manager itself shows everything that will change, including removed packages and new signing keys. You confirm it in the console:'**
+  String get mntConsoleOnlyHint;
+
+  /// No description provided for @mntConsoleOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install in the console'**
+  String get mntConsoleOnlyTitle;
+
   /// No description provided for @mntConsoleTab.
   ///
   /// In en, this message translates to:
@@ -3283,6 +3295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free on {mount}'**
   String mntFreeSpaceOn(String mount);
+
+  /// No description provided for @mntGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop looking'**
+  String get mntGiveUp;
+
+  /// No description provided for @mntGiveUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This changes nothing on the system: an installation that is still running continues. Use it when the system was restored, replaced or removed.'**
+  String get mntGiveUpHint;
+
+  /// No description provided for @mntGiveUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop looking for the outcome?'**
+  String get mntGiveUpTitle;
 
   /// No description provided for @mntGuided.
   ///
@@ -3511,6 +3541,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The system restarted or the installation was stopped before it finished. Check the system.'**
   String get mntJobInterruptedHint;
+
+  /// No description provided for @mntJobLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome could not be determined'**
+  String get mntJobLost;
+
+  /// No description provided for @mntJobLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The installation may have run completely, partly or not at all. Check the system before you install again.'**
+  String get mntJobLostHint;
 
   /// No description provided for @mntJobNotStarted.
   ///

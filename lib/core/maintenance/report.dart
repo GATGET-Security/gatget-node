@@ -53,6 +53,7 @@ final class SystemReport {
     required this.packageManager,
     this.isRoot = true,
     this.viaApi = false,
+    this.product,
     this.kernel,
     this.inContainer = false,
     this.updates = const [],
@@ -98,15 +99,16 @@ final class SystemReport {
       os: OsRelease.parse(o.section('os')),
       packageManager: pm,
       isRoot: o['uid'] == '0',
+      product: ProxmoxProduct.parse(o['product']),
       kernel: kernel,
       inContainer: o['container'] == '1',
       updates: updates..sort(_byImportance),
       planDigest: !simFailed && !unparsed && isSha256(o['digest'] ?? '') ? o['digest'] : null,
       keptBack: _words(o.section('kept')),
       held: _words(o.section('held')),
-      brokenDetails: audit.isEmpty ? null : audit,
-      downloadSize: parseAptDownloadSize(o.section('size')),
-      diskDelta: parseAptDiskDelta(o.section('size')),
+      brokenDetails: audit.isEmpty ? null : _short(audit, 4000),
+      downloadSize: o.integer('download'),
+      diskDelta: o.integer('delta'),
       indexAge: o.time('lists'),
       reboot: o['reboot'] != null
           ? RebootNeed.flagged
@@ -122,7 +124,9 @@ final class SystemReport {
         if (simFailed || unparsed) CheckProblem.planFailed,
         if (audit.isNotEmpty) CheckProblem.brokenPackages,
       },
-      problemDetails: [...o.section('refresh_log'), ...o.section('sim_errors')],
+      problemDetails: [
+        for (final l in [...o.section('refresh_log'), ...o.section('sim_errors')].take(40)) _short(l, 400),
+      ],
       busyWith: o['busy'],
       macs: [for (final m in o.section('macs')) m.trim().toLowerCase()],
       jobs: o.section('jobs').map((j) => j.trim()).where(isJobId).toList(),
@@ -138,6 +142,7 @@ final class SystemReport {
       packageManager: PackageManager.parse(j['pm'] as String?),
       isRoot: j['root'] as bool? ?? true,
       viaApi: j['api'] as bool? ?? false,
+      product: ProxmoxProduct.parse(j['product'] as String?),
       kernel: j['kernel'] as String?,
       inContainer: j['ct'] as bool? ?? false,
       updates: [
@@ -167,6 +172,9 @@ final class SystemReport {
   /// Built from the Proxmox API alone: no security marking, no sizes, no
   /// plan to install.
   final bool viaApi;
+
+  /// Set for Proxmox products, whichever way the system was reached.
+  final ProxmoxProduct? product;
   final String? kernel;
   final bool inContainer;
   final List<PackageUpdate> updates;
@@ -202,6 +210,10 @@ final class SystemReport {
   /// Update jobs of the app known to the system.
   final List<String> jobs;
 
+  /// The next release the app knows a way to. Proxmox products have their
+  /// own upgrade instructions; the Debian steps would break them.
+  UpgradePath? get upgradePath => product == null ? nextUpgrade(os) : null;
+
   int get updateCount => updates.where((u) => !u.removed).length;
   int get securityCount => updates.where((u) => u.security).length;
   List<PackageUpdate> get removals => updates.where((u) => u.removed).toList();
@@ -230,6 +242,7 @@ final class SystemReport {
     'pm': packageManager.name,
     if (!isRoot) 'root': false,
     if (viaApi) 'api': true,
+    'product': ?product?.name,
     'kernel': ?kernel,
     if (inContainer) 'ct': true,
     'updates': [for (final u in updates.take(400)) u.toJson()],
@@ -244,11 +257,15 @@ final class SystemReport {
     if (problems.isNotEmpty) 'problems': [for (final p in problems) p.name],
   };
 
+  /// Package and program names. Limited, because the answer comes from the
+  /// managed system and is stored on the phone.
   static List<String> _words(List<String> lines) => [
-    for (final l in lines)
-      for (final w in l.trim().split(RegExp(r'\s+')))
-        if (w.isNotEmpty) w,
-  ];
+    for (final l in lines.take(400))
+      for (final w in _short(l, 4000).trim().split(RegExp(r'\s+')))
+        if (w.isNotEmpty) _short(w, 128),
+  ].take(400).toList();
+
+  static String _short(String s, int max) => s.length <= max ? s : '${s.substring(0, max)}…';
 
   static int _byImportance(PackageUpdate a, PackageUpdate b) {
     int rank(PackageUpdate u) => u.removed

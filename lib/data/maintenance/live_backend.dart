@@ -71,9 +71,10 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     final run = await _runner(target, prompter);
     try {
       return StartResult.fromOutput(ScriptOutput.parse(await run(script, timeout: const Duration(seconds: 60))));
-    } on MaintenanceException {
-      rethrow;
-    } on ProxmoxPermissionException {
+    } on MaintenanceException catch (e) {
+      // The script certainly did not run – except when the guest agent only
+      // failed to answer in time: the command may have reached the guest.
+      if (_isTimeout(e.detail)) return const StartResult(StartOutcome.unknown);
       rethrow;
     } on Object {
       return const StartResult(StartOutcome.unknown);
@@ -154,7 +155,8 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   ScriptRunner _ssh(_PooledConnection connection, String command, {void Function(SshExecResult)? onFailure}) =>
       (script, {timeout = const Duration(minutes: 2)}) async {
         final result = await connection.use((exec) => exec.run(command, input: script, timeout: timeout));
-        if (!result.stdout.contains('@@end')) onFailure?.call(result);
+        // Without a single marker the script did not run in the guest.
+        if (!result.stdout.contains('@proto=')) onFailure?.call(result);
         return result.stdout;
       };
 
@@ -198,11 +200,13 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     }
   };
 
+  static bool _isTimeout(String? text) => text != null && text.toLowerCase().contains('timeout');
+
   static MaintenanceException? _agentProblem(ProxmoxApiException e) {
     final text = e.message.toLowerCase();
     final problem = text.contains('no qemu guest agent configured')
         ? AccessProblem.agentDisabled
-        : text.contains('guest agent is not running') || text.contains('got timeout')
+        : text.contains('guest agent is not running') || _isTimeout(text)
         ? AccessProblem.agentNotRunning
         : text.contains('has been disabled') || text.contains('not allowed') || text.contains('commandnotfound')
         ? AccessProblem.agentExecDisabled
@@ -249,11 +253,14 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
       case SystemKind.node:
         // Without root the certificate files are not readable.
         if (connection.root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
+        // `pve-ssl.pem` is made for this node alone. A custom certificate may
+        // be shared by several servers, so it proves nothing.
         final expected = {
           for (final c in await repository.nodeCertificates(target.node!))
-            if (!c.isRoot && isSha256(c.fingerprint)) c.fingerprint,
+            if (c.fileName == 'pve-ssl.pem' && isSha256(c.fingerprint)) c.fingerprint,
         };
-        if (!machine.certificates.any(expected.contains)) {
+        final name = machine.hostname?.split('.').first.toLowerCase();
+        if (name != target.node!.toLowerCase() || !machine.certificates.any(expected.contains)) {
           throw MaintenanceException(AccessProblem.wrongMachine, machine.hostname);
         }
       case SystemKind.qemu:

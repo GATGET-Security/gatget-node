@@ -1829,6 +1829,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntCkVerifyFailed => 'Verifikasi backup gagal';
 
   @override
+  String get mntConsoleOnlyHint =>
+      'Di sistem ini, hanya pengelola paket sendiri yang menampilkan semua perubahan, termasuk paket yang dihapus dan kunci tanda tangan baru. Anda mengonfirmasinya di konsol:';
+
+  @override
+  String get mntConsoleOnlyTitle => 'Instal di konsol';
+
+  @override
   String mntConsoleTab(String name) {
     return 'Upgrade $name';
   }
@@ -1887,6 +1894,16 @@ class AppLocalizationsId extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return 'Ruang kosong di $mount';
   }
+
+  @override
+  String get mntGiveUp => 'Berhenti memeriksa';
+
+  @override
+  String get mntGiveUpHint =>
+      'Ini tidak mengubah apa pun di sistem: instalasi yang masih berjalan tetap berlanjut. Gunakan jika sistem telah dipulihkan, diganti, atau dihapus.';
+
+  @override
+  String get mntGiveUpTitle => 'Berhenti memeriksa hasilnya?';
 
   @override
   String get mntGuided => 'Perbarui beberapa secara berurutan';
@@ -2017,6 +2034,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get mntJobInterruptedHint =>
       'Sistem dimulai ulang atau instalasi dihentikan sebelum selesai. Periksa sistemnya.';
+
+  @override
+  String get mntJobLost => 'Hasil tidak dapat dipastikan';
+
+  @override
+  String get mntJobLostHint =>
+      'Instalasi mungkin berjalan sepenuhnya, sebagian, atau tidak sama sekali. Periksa sistem sebelum menginstal lagi.';
 
   @override
   String get mntJobNotStarted => 'Instalasi tidak dimulai';

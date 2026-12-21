@@ -1353,6 +1353,8 @@
   "mntCkUpToDate": "All regular updates installed",
   "mntCkVerified": "Backup verified",
   "mntCkVerifyFailed": "The backup failed its verification",
+  "mntConsoleOnlyHint": "On this system, only the package manager itself shows everything that will change, including removed packages and new signing keys. You confirm it in the console:",
+  "mntConsoleOnlyTitle": "Install in the console",
   "mntConsoleTab": "Upgrade {name}",
   "@mntConsoleTab": {
     "placeholders": {
@@ -1398,6 +1400,9 @@
       }
     }
   },
+  "mntGiveUp": "Stop looking",
+  "mntGiveUpHint": "This changes nothing on the system: an installation that is still running continues. Use it when the system was restored, replaced or removed.",
+  "mntGiveUpTitle": "Stop looking for the outcome?",
   "mntGuided": "Update several in a row",
   "mntGuidedContinue": "Continue anyway",
   "mntGuidedDone": "All systems done",
@@ -1464,6 +1469,8 @@
   "mntJobFailed": "Installation failed",
   "mntJobInterrupted": "Installation interrupted",
   "mntJobInterruptedHint": "The system restarted or the installation was stopped before it finished. Check the system.",
+  "mntJobLost": "Outcome could not be determined",
+  "mntJobLostHint": "The installation may have run completely, partly or not at all. Check the system before you install again.",
   "mntJobNotStarted": "Installation did not start",
   "mntJobNotStartedHint": "The request never reached the system. Nothing was installed.",
   "mntJobOtherServer": "This belongs to a different server than the active one.",

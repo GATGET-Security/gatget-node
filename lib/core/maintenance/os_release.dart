@@ -269,3 +269,16 @@ int compareVersions(String a, String b) {
   }
   return 0;
 }
+
+/// Proxmox products built on Debian. They are updated with `dist-upgrade`
+/// and never upgraded to a new release like a plain Debian.
+enum ProxmoxProduct {
+  pve('Proxmox VE'),
+  pbs('Proxmox Backup Server'),
+  pmg('Proxmox Mail Gateway');
+
+  const ProxmoxProduct(this.label);
+  final String label;
+
+  static ProxmoxProduct? parse(String? v) => values.where((p) => p.name == v).firstOrNull;
+}

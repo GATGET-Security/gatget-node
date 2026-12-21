@@ -44,40 +44,9 @@ bool aptSourceIsSecurity(String sources) => sources
     .map((s) => s.trim())
     .any((s) => s.startsWith('Debian-Security:') || RegExp(r'^[^/]+/\S*-security(\s|$)').hasMatch(s));
 
-/// `Need to get 12.3 MB of archives.` / `Need to get 3,456 kB/12.3 MB of
-/// archives.` (the second number includes files already downloaded).
-int? parseAptDownloadSize(List<String> lines) {
-  for (final line in lines) {
-    final m = RegExp(r'^Need to get ([\d.,]+) ?([kMGT]?)B').firstMatch(line);
-    if (m != null) return _aptSize(m.group(1)!, m.group(2)!);
-  }
-  return null;
-}
-
-/// Disk space used (positive) or freed (negative) after the update.
-int? parseAptDiskDelta(List<String> lines) {
-  for (final line in lines) {
-    final m = RegExp(
-      r'^After this operation, ([\d.,]+) ?([kMGT]?)B (of additional disk space will be used|disk space will be freed)',
-    ).firstMatch(line);
-    if (m != null) {
-      final size = _aptSize(m.group(1)!, m.group(2)!);
-      return size == null ? null : (m.group(3)!.startsWith('of') ? size : -size);
-    }
-  }
-  return null;
-}
-
-/// apt prints decimal units with `,` as thousands separator (LC_ALL=C).
-int? _aptSize(String number, String unit) {
-  final v = double.tryParse(number.replaceAll(',', ''));
-  if (v == null) return null;
-  const factors = {'': 1, 'k': 1000, 'M': 1000000, 'G': 1000000000, 'T': 1000000000000};
-  return (v * factors[unit]!).round();
-}
-
 /// Lines `name.arch version repo` of `dnf check-update`, joined with the
-/// installed versions and the advisories marked as security.
+/// installed versions and the advisories marked as security. A list of
+/// newer packages, not the transaction `dnf upgrade` would make.
 List<PackageUpdate> parseDnfPlan(
   List<String> lines, {
   List<String> titles = const [],

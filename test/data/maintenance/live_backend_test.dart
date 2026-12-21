@@ -23,10 +23,13 @@ final vm = MaintenanceTarget.guest(
   Guest.fromResource(const {'type': 'qemu', 'vmid': 200, 'node': 'pve', 'name': 'vm', 'status': 'running'}),
 );
 final cert = 'ab' * 32;
+
+/// A custom certificate, for example a wildcard used on every node.
+final sharedCert = '12' * 32;
 const jobId = '0123456789abcdef';
 
-String identity({String uid = '0', String? certificate, String mac = 'bc:24:11:00:00:c8'}) =>
-    '@proto=1\n@uid=$uid\n@host=pve\n@ident=$digestA\n@@certs\n|${certificate ?? cert}\n@@macs\n|$mac\n@@end\n';
+String identity({String uid = '0', String? certificate, String mac = 'bc:24:11:00:00:c8', String hostname = 'pve'}) =>
+    '@proto=1\n@uid=$uid\n@host=$hostname\n@ident=$digestA\n@@certs\n|${certificate ?? cert}\n@@macs\n|$mac\n@@end\n';
 
 /// Answers commands like a machine would; records what was run.
 final class FakeExec implements SshExec {
@@ -65,6 +68,7 @@ http.Response defaultApi(http.Request r) {
     return json([
       {'filename': 'pve-root-ca.pem', 'fingerprint': 'cd' * 32},
       {'filename': 'pve-ssl.pem', 'fingerprint': cert},
+      {'filename': 'pveproxy-ssl.pem', 'fingerprint': sharedCert},
     ]);
   }
   if (path.endsWith('/config')) return json({'net0': 'virtio=BC:24:11:00:00:C8,bridge=vmbr0'});
@@ -140,6 +144,23 @@ void main() {
   test('a node that only shares the cluster CA is not accepted', () async {
     final (backend, _, _) = await setup(
       ssh: (_, _) => SshExecResult(stdout: identity(certificate: 'cd' * 32)),
+      links: linked,
+    );
+    await expectLater(backend.check(node, refresh: false), problem(AccessProblem.wrongMachine));
+  });
+
+  test('a certificate shared by several nodes proves nothing', () async {
+    final (backend, _, execs) = await setup(
+      ssh: (_, _) => SshExecResult(stdout: identity(certificate: sharedCert)),
+      links: linked,
+    );
+    await expectLater(backend.check(ct, refresh: false), problem(AccessProblem.wrongMachine));
+    expect(execs.single.commands, ['/bin/sh -s']);
+  });
+
+  test('the machine must also have the name of the node', () async {
+    final (backend, _, _) = await setup(
+      ssh: (_, _) => SshExecResult(stdout: identity(hostname: 'pve2')),
       links: linked,
     );
     await expectLater(backend.check(node, refresh: false), problem(AccessProblem.wrongMachine));
@@ -286,6 +307,7 @@ void main() {
         ('VM 200 not running', 500, AccessProblem.guestStopped),
         ('Permission check failed (/vms/200, VM.GuestAgent.Unrestricted)', 403, AccessProblem.agentForbidden),
         ('Agent error: Failed to execute child process', 500, AccessProblem.noShell),
+        ("VM 200 qga command 'guest-exec' failed - got timeout", 500, AccessProblem.agentNotRunning),
       ]) {
         final (backend, _, _) = await setup(
           ssh: machine,
@@ -293,6 +315,25 @@ void main() {
         );
         await expectLater(backend.check(vm, refresh: false), problem(expected), reason: message);
       }
+    });
+
+    test('a start the agent did not answer in time is "unknown", a refusal is not', () async {
+      Future<StartResult> start(String message, int status) async {
+        final (backend, _, _) = await setup(
+          ssh: machine,
+          api: (r) => agentApi(r, error: message, status: status),
+        );
+        return backend.start(vm, jobId: jobId, ident: digestA, planDigest: digestB);
+      }
+
+      final late = await start("VM 200 qga command 'guest-exec' failed - got timeout", 500);
+      expect(late.outcome, StartOutcome.unknown);
+      expect((await start('Connection timed out', 596)).outcome, StartOutcome.unknown);
+      await expectLater(start('QEMU guest agent is not running', 500), problem(AccessProblem.agentNotRunning));
+      await expectLater(
+        start('Permission check failed (/vms/200, VM.GuestAgent.Unrestricted)', 403),
+        problem(AccessProblem.agentForbidden),
+      );
     });
 
     test('an SSH host must own one of the MAC addresses of the VM', () async {

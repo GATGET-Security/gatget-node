@@ -1898,6 +1898,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mntCkVerifyFailed => 'O backup não passou na verificação';
 
   @override
+  String get mntConsoleOnlyHint =>
+      'Neste sistema, só o próprio gerenciador de pacotes mostra tudo o que vai mudar, incluindo pacotes removidos e novas chaves de assinatura. Você confirma no console:';
+
+  @override
+  String get mntConsoleOnlyTitle => 'Instalar no console';
+
+  @override
   String mntConsoleTab(String name) {
     return 'Upgrade de $name';
   }
@@ -1956,6 +1963,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String mntFreeSpaceOn(String mount) {
     return 'Livre em $mount';
   }
+
+  @override
+  String get mntGiveUp => 'Parar de consultar';
+
+  @override
+  String get mntGiveUpHint =>
+      'Isso não altera nada no sistema: uma instalação em andamento continua. Use quando o sistema tiver sido restaurado, substituído ou removido.';
+
+  @override
+  String get mntGiveUpTitle => 'Parar de consultar o resultado?';
 
   @override
   String get mntGuided => 'Atualizar vários em sequência';
@@ -2096,6 +2113,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mntJobInterruptedHint =>
       'O sistema reiniciou ou a instalação foi encerrada antes de terminar. Verifique o sistema.';
+
+  @override
+  String get mntJobLost => 'Não foi possível determinar o resultado';
+
+  @override
+  String get mntJobLostHint =>
+      'A instalação pode ter sido feita por completo, em parte ou não ter ocorrido. Verifique o sistema antes de instalar de novo.';
 
   @override
   String get mntJobNotStarted => 'A instalação não começou';

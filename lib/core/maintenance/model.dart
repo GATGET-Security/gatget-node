@@ -24,9 +24,14 @@ enum PackageManager {
 
   static PackageManager parse(String? v) => values.where((p) => p.name == v).firstOrNull ?? none;
 
-  /// Whether the app can list and install updates with it. The others are
-  /// recognised, but only offered as a guided console.
+  /// Whether the app can list updates with it. The others are recognised,
+  /// but only offered as a guided console.
   bool get managed => this == apt || this == dnf || this == apk;
+
+  /// Whether the app installs with it. dnf is not among them: what it lists
+  /// is not the whole transaction, and it asks about new signing keys. Both
+  /// belong in front of the user, so updates are installed in the console.
+  bool get installable => this == apt || this == apk;
 
   /// What a user would type; offered in the guided console, never sent.
   String? get consoleCommand => switch (this) {
@@ -96,11 +101,15 @@ final class ScriptOutput {
         final eq = line.indexOf('=');
         if (eq > 1) values[line.substring(1, eq)] = plainText(line.substring(eq + 1)).trim();
       } else if (line.startsWith('|') && current != null) {
-        current.add(plainText(_visible(line.substring(1))));
+        // Longer lines carry nothing the app needs.
+        final text = _visible(line.substring(1));
+        current.add(plainText(text.length > _maxLine ? text.substring(0, _maxLine) : text));
       }
     }
     return ScriptOutput._(values, sections, complete: complete && values['proto'] == '1');
   }
+
+  static const _maxLine = 4096;
 
   final Map<String, String> values;
   final Map<String, List<String>> sections;
@@ -170,12 +179,15 @@ final class PackageUpdate {
     removed: removed,
   );
 
+  static String? _clip(String? s) => s == null || s.length <= 200 ? s : s.substring(0, 200);
+
+  /// Limited in length: the values come from the managed system.
   Map<String, dynamic> toJson() => {
-    'n': name,
-    'f': ?from,
-    't': ?to,
-    'd': ?title,
-    'o': ?origin,
+    'n': _clip(name),
+    'f': ?_clip(from),
+    't': ?_clip(to),
+    'd': ?_clip(title),
+    'o': ?_clip(origin),
     if (security) 's': true,
     if (removed) 'r': true,
   };
