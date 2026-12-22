@@ -249,34 +249,61 @@ void main() {
     test('every read of the app understands the real answers', () async {
       final app = await _withToken('full');
       final r = app.repo;
-      final ct = await app.guest(100), vm = await app.guest(200);
-      await r.nodeStatus(_node);
-      await r.nodeRrd(_node, RrdTimeframe.hour);
-      expect((await r.nodeNetwork(_node)).map((i) => i.iface), contains('vmbr0'));
-      await r.aptUpdates(_node);
-      expect((await r.aptRepositories(_node)).toString(), isNotEmpty);
-      expect((await r.nodePackages(_node)).toString(), isNotEmpty);
-      expect(await r.hasSubscription(_node), isFalse);
-      expect(await r.nodeCertificates(_node), isNotEmpty);
-      for (final g in [ct, vm]) {
-        await r.guestDetails(g);
-        await r.guestRrd(g.ref, RrdTimeframe.hour);
-        await r.guestTasks(g.ref);
-        await r.editableConfig(g.ref);
+      // A nested machine on a busy runner can stall; reading twice is harmless.
+      Future<T> read<T>(String what, Future<T> Function() ask) async {
+        final watch = Stopwatch()..start();
+        try {
+          return await ask();
+        } on ProxmoxConnectionException catch (e) {
+          // ignore: avoid_print
+          print('again after ${watch.elapsed.inSeconds} s: $what ($e)');
+          return ask();
+        } finally {
+          // ignore: avoid_print
+          if (watch.elapsed > const Duration(seconds: 5)) print('$what took ${watch.elapsed.inSeconds} s');
+        }
       }
-      expect((await r.guestInterfaces(ct.ref)).any((i) => i.ipv4.any((a) => a.startsWith('10.0.2.100'))), isTrue);
-      expect((await r.storageOverview(_node)).storages.map((s) => s.storage), containsAll(['local', 'thin']));
-      expect((await r.storagesFor(_node, 'rootdir')).map((s) => s.storage), contains('thin'));
-      expect(await r.storageContent(_node, 'local', 'vztmpl'), isNotEmpty);
-      expect((await r.bridges(_node)).map((b) => b.iface), contains('vmbr0'));
-      expect(await r.applianceTemplates(_node), isNotEmpty);
-      expect(await r.nextVmid(), greaterThan(99));
-      expect(await r.isVmidFree(100), isFalse);
-      expect(await r.isVmidFree(150), isTrue);
-      expect((await r.permissions('/vms/100')).privileges, contains('VM.PowerMgmt'));
-      await r.recentTasks();
-      await r.nodeTasks(_node);
-      await r.backupOverview();
+
+      final ct = await app.guest(100), vm = await app.guest(200);
+      await read('nodeStatus', () => r.nodeStatus(_node));
+      await read('nodeRrd', () => r.nodeRrd(_node, RrdTimeframe.hour));
+      expect((await read('nodeNetwork', () => r.nodeNetwork(_node))).map((i) => i.iface), contains('vmbr0'));
+      await read('aptUpdates', () => r.aptUpdates(_node));
+      expect((await read('aptRepositories', () => r.aptRepositories(_node))).toString(), isNotEmpty);
+      expect((await read('nodePackages', () => r.nodePackages(_node))).toString(), isNotEmpty);
+      expect(await read('hasSubscription', () => r.hasSubscription(_node)), isFalse);
+      expect(await read('nodeCertificates', () => r.nodeCertificates(_node)), isNotEmpty);
+      for (final g in [ct, vm]) {
+        await read('guestDetails', () => r.guestDetails(g));
+        await read('guestRrd', () => r.guestRrd(g.ref, RrdTimeframe.hour));
+        await read('guestTasks', () => r.guestTasks(g.ref));
+        await read('editableConfig', () => r.editableConfig(g.ref));
+      }
+      expect(
+        (await read(
+          'guestInterfaces',
+          () => r.guestInterfaces(ct.ref),
+        )).any((i) => i.ipv4.any((a) => a.startsWith('10.0.2.100'))),
+        isTrue,
+      );
+      expect(
+        (await read('storageOverview', () => r.storageOverview(_node))).storages.map((s) => s.storage),
+        containsAll(['local', 'thin']),
+      );
+      expect(
+        (await read('storagesFor', () => r.storagesFor(_node, 'rootdir'))).map((s) => s.storage),
+        contains('thin'),
+      );
+      expect(await read('storageContent', () => r.storageContent(_node, 'local', 'vztmpl')), isNotEmpty);
+      expect((await read('bridges', () => r.bridges(_node))).map((b) => b.iface), contains('vmbr0'));
+      expect(await read('applianceTemplates', () => r.applianceTemplates(_node)), isNotEmpty);
+      expect(await read('nextVmid', () => r.nextVmid()), greaterThan(99));
+      expect(await read('isVmidFree', () => r.isVmidFree(100)), isFalse);
+      expect(await read('isVmidFree', () => r.isVmidFree(150)), isTrue);
+      expect((await read('permissions', () => r.permissions('/vms/100'))).privileges, contains('VM.PowerMgmt'));
+      await read('recentTasks', () => r.recentTasks());
+      await read('nodeTasks', () => r.nodeTasks(_node));
+      await read('backupOverview', () => r.backupOverview());
     });
   });
 
@@ -288,6 +315,10 @@ void main() {
 
     test('container: create, configure, snapshot, roll back, clone, back up, restore, prune, delete', () async {
       final r = app.repo;
+      // Proxmox lists a new guest as "CT112" until its status service looks again.
+      Future<void> named(int id, String name) => until('$id is called $name', () async {
+        return (await r.overview()).guestById(id)?.name == name;
+      }, seconds: 60);
       await app.ok(
         r.createContainer(
           LxcCreateSpec(
@@ -338,7 +369,7 @@ void main() {
       // Clone of the stopped container.
       await app.ok(r.powerAction(g.ref, PowerAction.stop));
       await app.ok(r.cloneGuest(g.ref, const CloneSpec(newId: 111, name: 'copy')));
-      expect((await app.guest(111)).name, 'copy');
+      await named(111, 'copy');
 
       // Backup, protection, restore next to and over an existing guest.
       await app.ok(r.createBackup(g.ref, storage: 'local'));
@@ -362,7 +393,7 @@ void main() {
           ),
         ),
       );
-      expect((await app.guest(112)).name, 'made-by-app');
+      await named(112, 'made-by-app');
       // An occupied id without the word to replace it.
       await expectLater(
         app.ok(
@@ -372,7 +403,7 @@ void main() {
         ),
         throwsA(anything),
       );
-      expect((await app.guest(111)).name, 'copy');
+      await named(111, 'copy');
       await app.ok(
         r.restoreBackup(
           RestoreSpec(
@@ -385,7 +416,7 @@ void main() {
           ),
         ),
       );
-      expect((await app.guest(111)).name, 'made-by-app');
+      await named(111, 'made-by-app');
 
       // Prune does what the preview said.
       await app.ok(r.createBackup(g.ref, storage: 'local'));
