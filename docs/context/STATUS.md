@@ -21,7 +21,7 @@ recorded.
 |---|---|
 | `flutter analyze`, `flutter test` | clean; all pass |
 | Emulators (Android 7, 14, 16; en, ru, de; up to text ×1.3) | all 8 flows pass on each: 7 in demo mode, 1 against a local TLS server |
-| Release build on Android 15 | running, result not recorded yet |
+| Release build on Android 15 | passes: tabs, terminal, deletion confirmed by typing, rotation, back key, killed process, app lock with the device PIN, no errors in the log |
 | Disposable Proxmox VE 9.3.1 | all 18 live tests pass, among them backup/restore, updates of node and container, second factor, node restart |
 | Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents. All confirmed ones fixed with tests, one is a documented limit (ADR 0022). The last fixes were not reviewed again |
 | Secrets in the history | gitleaks over all 52 commits: none; authors and addresses checked by hand |

@@ -9,8 +9,8 @@ All notable user-visible changes. Format based on
 ## [0.7.0] – 2026-12-22
 
 Prepared as the first public beta: hardening and tests, no new features. For
-the first time every main flow ran on Android emulators and against a real,
-disposable Proxmox VE 9 (docs/testing.md).
+the first time the main flows ran on Android emulators, and the functions that
+need a server against a real, disposable Proxmox VE 9 (docs/testing.md).
 
 ### Changed
 
