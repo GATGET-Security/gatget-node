@@ -129,6 +129,7 @@ def step(text):
 
 
 def enter_pin():
+    wait(r"\[field\]")  # Android's question can take a while.
     time.sleep(2)
     shell(f"input text {PIN}")
     time.sleep(1)
