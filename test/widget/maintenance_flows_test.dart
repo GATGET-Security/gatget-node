@@ -23,7 +23,7 @@ import '../helpers/test_app.dart';
 import 'backup_flows_test.dart' show settle;
 
 /// The demo backend with faults a test can switch on.
-final class FaultyBackend implements MaintenanceBackend {
+base class FaultyBackend implements MaintenanceBackend {
   FaultyBackend(this.inner);
   final DemoMaintenanceBackend inner;
 
@@ -34,6 +34,9 @@ final class FaultyBackend implements MaintenanceBackend {
 
   /// The request may have arrived, its answer got lost.
   bool loseStartAnswer = false;
+
+  /// Whether there is a root shell on the node.
+  bool reachable = true;
   Object? checkError;
   SystemReport Function(SystemReport)? editReport;
   ProxmoxChecklist? proxmoxChecklist;
@@ -84,6 +87,20 @@ final class FaultyBackend implements MaintenanceBackend {
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) =>
       inner.verifyHost(target, host, prompter: prompter);
+
+  @override
+  bool canReachNode(String node) => reachable;
+
+  @override
+  Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) =>
+      inner.bootState(target, prompter: prompter);
+
+  @override
+  Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) =>
+      inner.restart(target, state, prompter: prompter);
+
+  @override
+  void dropConnections(MaintenanceTarget target) {}
 
   @override
   void resetConnections() {}
@@ -274,7 +291,8 @@ void main() {
       await tester.pump(openJobsInterval);
       await settle(tester);
       expect(find.text('Installing'), findsNothing);
-      expect(find.text('Restart needed'), findsOneWidget);
+      expect(find.textContaining('Restart needed'), findsWidgets);
+      expect(find.text('Restart now'), findsOneWidget);
       // Nothing open any more: no further requests.
       final calls = t.backend.statusCalls;
       await tester.pump(const Duration(minutes: 5));
@@ -467,7 +485,7 @@ void main() {
       await tapText(tester, 'Check for updates');
       expect(find.text('Permission for the guest agent missing'), findsOneWidget);
       expect(find.textContaining('VM.GuestAgent.Unrestricted'), findsOneWidget);
-      expect(find.text('Assign SSH host'), findsOneWidget);
+      expect(find.text('Set up access'), findsOneWidget);
       await unmountApp(tester);
     });
   });

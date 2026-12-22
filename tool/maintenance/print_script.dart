@@ -15,6 +15,8 @@ void main(List<String> args) {
     'start' => buildStartScript(jobId: args[1], ident: args[2], planDigest: args[3], mode: mode(4)),
     'status' => buildStatusScript(args[1]),
     'identity' => buildIdentityScript(),
+    'boot' => buildBootScript(),
+    'restart' => buildRestartScript(ident: args[1], boot: args[2]),
     'readiness' => buildReadinessScript(),
     'checklist' => buildProxmoxChecklistScript(),
     'changelog' => buildChangelogScript(args[1]),

@@ -11,10 +11,13 @@
 ///   character check ([_param]); there is no free text.
 /// * Scripts print a marker protocol ([ScriptOutput]) and end with a marker,
 ///   so truncated output is recognised instead of misread.
-/// * Reading scripts change nothing. Only [buildStartScript] and the index
-///   refresh write, and nothing here removes package manager locks, edits
-///   package sources, reboots, or answers questions beyond the documented
-///   defaults.
+/// * Reading scripts change nothing. Only [buildStartScript], the index
+///   refresh and [buildRestartScript] have an effect, and nothing here
+///   removes package manager locks, edits package sources, or answers
+///   questions beyond the documented defaults.
+/// * No script restarts anything as a side effect. [buildRestartScript] does
+///   only that, for systems Proxmox cannot restart, after the user asked for
+///   exactly this restart.
 /// * A check never calls the package manager in a way that could install,
 ///   whatever the system's configuration says (`APT::Get::Assume-Yes`):
 ///   only simulations and pure queries.
@@ -119,11 +122,31 @@ reboot_info() {
     sec reboot_pkgs
     cat /run/reboot-required.pkgs /var/run/reboot-required.pkgs 2>/dev/null | sort -u | head -n 20 | out
   fi
-  kv kernel "$(uname -r)"
-  if ! in_container; then
-    k=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's/^.*vmlinuz-//' | grep -v rescue | sort -V | tail -n 1)
-    [ -n "$k" ] && kv kernel_newest "$k"
+  v=$(uname -r)
+  kv kernel "$v"
+  if in_container; then
+    # No kernel of its own: what counts are programs with replaced
+    # libraries, which only root can see for all processes.
+    [ "$(id -u)" = 0 ] && kv reboot_checked 1
+    return 0
   fi
+  k=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's/^.*vmlinuz-//' | grep -v rescue | sort -V)
+  [ -n "$k" ] && kv kernel_newest "$(printf '%s\n' "$k" | tail -n 1)"
+  if [ -d "/lib/modules/$v" ]; then
+    # Only when the running kernel is one of the listed ones do the
+    # versions say something about the next start.
+    printf '%s\n' "$k" | grep -qxF "$v" && kv reboot_checked 1
+  elif ls -d /lib/modules/[0-9]* >/dev/null 2>&1; then
+    # Its modules are gone: another kernel took its place (Alpine, Arch).
+    kv kernel_replaced 1
+  fi
+  # Proxmox can be told to start a certain kernel, once or always.
+  for f in /etc/kernel/next-boot-pin /etc/kernel/proxmox-boot-pin /etc/default/grub.d/proxmox-kernel-pin.cfg; do
+    [ -s "$f" ] || continue
+    if grep -qF "$v" "$f" 2>/dev/null; then kv kernel_pin running; else kv kernel_pin other; fi
+    break
+  done
+  return 0
 }
 stale_services() {
   sec stale
@@ -405,6 +428,7 @@ st phase check
     case "$nl$before$nl" in *"$nl$c $f$nl"*) ;; *) printf '%s\n' "$f" ;; esac
   done | head -n 40 | out
   kv remaining "$(plan_lines | grep -c .)"
+  if in_container; then kv container 1; else kv container 0; fi
   reboot_info
   stale_services
 } >"$J.result" 2>/dev/null
@@ -509,6 +533,7 @@ if has do-release-upgrade; then kv release_upgrader 1; else kv release_upgrader 
 kv release_prompt "$(sed -n 's/^[Pp]rompt=//p' /etc/update-manager/release-upgrades 2>/dev/null | tail -n 1)"
 for t in tmux screen; do has "$t" && kv multiplexer "$t" && break; done
 reboot_info
+stale_services
 sec end
 ''');
 
@@ -528,3 +553,68 @@ sec checklist
 printf '\n'
 sec end
 ''');
+
+/// Reads which start of the system this is and what speaks against a
+/// restart right now. Read-only.
+String buildBootScript() => _wrap('', '$_restartChecks\nsec end\n');
+
+/// Restarts a system Proxmox cannot restart itself. Orderly, never forced:
+/// services are stopped the normal way.
+///
+/// Refused – nothing happens – when it is not the system the user saw
+/// ([ident]), when it has restarted since ([boot]), while packages are being
+/// installed, or when a program asked not to shut down. The request itself
+/// runs detached a moment later, so the answer still gets through.
+String buildRestartScript({required String ident, required String boot}) {
+  if (!isSha256(ident)) throw ArgumentError.value(ident, 'ident');
+  if (!isBootId(boot)) throw ArgumentError.value(boot, 'boot');
+  return _wrap("${_param('IDENT', ident)}\nBOOT='$boot'", '$_restartChecks\n$_restart');
+}
+
+const _restartChecks = r'''
+kv proto 1
+kv uid "$(id -u)"
+kv ident "$(ident)"
+kv boot "$(booted)"
+h=$(lock_holder)
+if [ -z "$h" ]; then
+  for c in $(cat /proc/[0-9]*/comm 2>/dev/null | sort -u); do
+    case "$c" in dpkg|apt-get|aptitude|dnf|dnf5|yum|rpm|apk|zypper|pacman|do-release-upgr|update-initramf|proxmox-boot-to) h=$c; break ;; esac
+  done
+fi
+if [ -z "$h" ] && [ "$(id -u)" = 0 ]; then
+  o=$(cat "$D/current" 2>/dev/null)
+  if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then
+    q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
+    [ -n "$q" ] && grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null && h=gatget-node
+  fi
+fi
+[ -n "$h" ] && kv busy "$h"
+i=
+if has systemd-inhibit; then
+  i=$(systemd-inhibit --list --no-legend --no-pager 2>/dev/null | awk '$NF == "block" && / ([a-z-]+:)*shutdown(:[a-z-]+)* / { print $1; exit }')
+  [ -n "$i" ] && kv blocked "$i"
+fi
+''';
+
+const _restart = r'''
+if [ "$(id -u)" != 0 ]; then kv restart not-root; sec end; return; fi
+if [ "$(ident)" != "$IDENT" ]; then kv restart wrong-system; sec end; return; fi
+if [ "$(booted)" != "$BOOT" ]; then kv restart other-boot; sec end; return; fi
+if [ -n "$h$i" ]; then kv restart busy; sec end; return; fi
+if [ -d /run/systemd/system ]; then
+  c='sleep 2; systemctl reboot'
+else
+  c='sleep 2; reboot'
+fi
+if [ -d /run/systemd/system ] && has systemd-run &&
+  systemd-run --quiet --collect --description="GATGET Node restart" /bin/sh -c "$c" >/dev/null 2>&1; then
+  kv via systemd
+elif has setsid; then
+  setsid /bin/sh -c "$c" </dev/null >/dev/null 2>&1 &
+else
+  nohup /bin/sh -c "$c" </dev/null >/dev/null 2>&1 &
+fi
+kv restart ok
+sec end
+''';

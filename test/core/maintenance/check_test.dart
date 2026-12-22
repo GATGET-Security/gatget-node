@@ -52,7 +52,9 @@ void main() {
       expect(r.enoughSpace, isTrue);
       expect(r.staleProcesses, ['nginx', 'sshd']);
       expect(r.macs, contains('bc:24:11:00:00:01'));
-      expect(r.reboot, RebootNeed.none);
+      // A container whose programs use replaced libraries.
+      expect(r.reboot, RebootNeed.services);
+      expect(r.reboot.advice, RestartAdvice.recommended);
       expect(r.problems, isEmpty);
     });
 
@@ -88,10 +90,42 @@ void main() {
     });
 
     test('a newer installed kernel means a restart, another flavour does not', () {
-      expect(report(aptCheck(extra: '@kernel_newest=6.8.12-10-pve')).reboot, RebootNeed.newerKernel);
-      expect(report(aptCheck(extra: '@kernel_newest=6.8.12-4-pve')).reboot, RebootNeed.none);
-      expect(report(aptCheck(extra: '@kernel_newest=6.12.0-1-amd64')).reboot, RebootNeed.none);
+      RebootNeed need(String values, {String stale = ''}) =>
+          RebootNeed.fromOutput(ScriptOutput.parse('@proto=1\n@kernel=6.8.12-4-pve\n$values\n@@stale\n$stale\n@@end'));
+      const checked = '@container=0\n@reboot_checked=1\n';
+      expect(need('$checked@kernel_newest=6.8.12-10-pve'), RebootNeed.newerKernel);
+      expect(need('$checked@kernel_newest=6.8.12-4-pve'), RebootNeed.none);
+      expect(need('$checked@kernel_newest=6.12.0-1-amd64'), RebootNeed.none);
+      // Pinned kernels: what counts is what starts next.
+      expect(need('$checked@kernel_newest=6.8.12-10-pve\n@kernel_pin=running'), RebootNeed.none);
+      expect(need('$checked@kernel_newest=6.8.12-4-pve\n@kernel_pin=other'), RebootNeed.newerKernel);
+      expect(need('@container=0\n@kernel_replaced=1'), RebootNeed.newerKernel);
+      // Single services do not call for a restart of a whole machine.
+      expect(need(checked, stale: '|nginx'), RebootNeed.none);
+      expect(need(checked, stale: '|nginx\n|systemd'), RebootNeed.services);
+      expect(need('@container=1\n@reboot_checked=1', stale: '|nginx'), RebootNeed.services);
+      expect(need('@container=1\n@reboot_checked=1'), RebootNeed.none);
       expect(isNewerKernel('6.8.12-3-pve', '6.8.12-10-pve'), isFalse);
+    });
+
+    test('what could not be determined is unknown, not "no restart needed"', () {
+      RebootNeed need(String values) => RebootNeed.fromOutput(ScriptOutput.parse('@proto=1\n$values\n@@end'));
+      expect(need('@container=0\n@kernel=6.12.0-rpi'), RebootNeed.unknown);
+      expect(need('@container=1'), RebootNeed.unknown);
+      expect(RebootNeed.parse('something new'), RebootNeed.unknown);
+      expect(RebootNeed.unknown.advice, RestartAdvice.unknown);
+    });
+
+    test('results stored by 0.4 keep only what was certain', () {
+      Map<String, dynamic> stored(String reboot, {bool api = false}) =>
+          (report(aptCheck()).toJson()..remove('rv'))..addAll({'reboot': reboot, if (api) 'api': true});
+      expect(SystemReport.fromJson(stored('none')).reboot, RebootNeed.unknown);
+      expect(SystemReport.fromJson(stored('flagged')).reboot, RebootNeed.flagged);
+      expect(SystemReport.fromJson(stored('newerKernel')).reboot, RebootNeed.newerKernel);
+      expect(SystemReport.fromJson(stored('newerKernel', api: true)).reboot, RebootNeed.kernelListed);
+      for (final n in RebootNeed.values) {
+        expect(SystemReport.fromJson(stored(n.name)..['rv'] = 1).reboot, n);
+      }
     });
 
     test('storage round trip drops the plan digest, addresses and logs', () {

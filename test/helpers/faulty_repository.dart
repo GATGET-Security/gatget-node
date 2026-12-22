@@ -1,0 +1,100 @@
+import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/connection/server_connector.dart';
+import 'package:gatget_node/data/demo/demo_repository.dart';
+import 'package:gatget_node/data/repository.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
+
+/// The demo homelab with conditions a test can set.
+final class FaultyRepository extends DemoProxmoxRepository {
+  FaultyRepository({super.taskDuration = const Duration(milliseconds: 20)}) : super(latency: Duration.zero);
+
+  PermissionSet granted = PermissionSet.all;
+  final extraTasks = <ClusterTask>[];
+  bool hideTasks = false;
+  bool rootShell = true;
+
+  /// A request sent to the system, whether or not it arrives.
+  int nodeRequests = 0;
+  int guestRequests = 0;
+
+  /// The answer of the next restart request gets lost; it arrives or not.
+  bool loseAnswer = false;
+  bool arrives = true;
+
+  /// Exit status of guest restarts, e.g. a guest that does not shut down.
+  String? rebootFails;
+
+  /// Password the simulated server accepts for `root@pam`.
+  String rootPassword = 'example';
+  bool askSecondFactor = false;
+  final passwords = <String>[];
+
+  @override
+  Future<PermissionSet> permissions(String path) async => granted;
+
+  @override
+  Future<List<ClusterTask>> recentTasks() async {
+    if (hideTasks) throw const ProxmoxPermissionException('no');
+    return [...extraTasks, ...await super.recentTasks()];
+  }
+
+  @override
+  Future<void> nodePower(String node, NodePowerAction action) async {
+    nodeRequests++;
+    if (!loseAnswer || arrives) await super.nodePower(node, action);
+    if (loseAnswer) throw const ProxmoxConnectionException('connection reset');
+  }
+
+  @override
+  Future<String> powerAction(GuestRef ref, PowerAction action) async {
+    guestRequests++;
+    if (rebootFails != null) return 'UPID:pve:00000001:00000001:6765A1F0:vzreboot:${ref.vmid}:root@pam:';
+    if (loseAnswer && !arrives) throw const ProxmoxConnectionException('connection reset');
+    final upid = await super.powerAction(ref, action);
+    if (loseAnswer) throw const ProxmoxConnectionException('connection reset');
+    return upid;
+  }
+
+  @override
+  Future<TaskStatus> taskStatus(String node, String upid) async => rebootFails != null && upid.contains('vzreboot')
+      ? TaskStatus(upid: upid, node: node, type: 'vzreboot', running: false, exitStatus: rebootFails)
+      : await super.taskStatus(node, upid);
+
+  @override
+  bool get hasRootShell => rootShell;
+
+  @override
+  Future<TfaChallenge?> signInRoot(String password) async {
+    passwords.add(password);
+    if (password != rootPassword) throw const ProxmoxAuthException('authentication failure');
+    if (askSecondFactor) return const TfaChallenge(userId: 'root@pam', ticket: 't');
+    rootShell = true;
+    return null;
+  }
+
+  @override
+  Future<void> completeRootTfa(TfaChallenge challenge, String code, {TfaMethod method = TfaMethod.totp}) async {
+    if (code != '123456') throw const ProxmoxAuthException('invalid code');
+    rootShell = true;
+  }
+}
+
+ClusterTask runningTask(String type, {String? id, String node = 'pve'}) =>
+    ClusterTask(upid: 'UPID:$node:$type:$id', node: node, type: type, id: id, startTime: DateTime.now());
+
+/// Hands out one [FaultyRepository] for every server.
+final class FaultyConnector implements ServerConnector {
+  FaultyConnector(this.repository, {this.client});
+  final FaultyRepository repository;
+  final ProxmoxClient? client;
+
+  @override
+  Future<CertificateInfo> probeCertificate(ProxmoxEndpoint endpoint) async =>
+      throw const ProxmoxConnectionException('unreachable');
+
+  @override
+  ProxmoxClient createClient(ServerProfile profile) => client ?? (throw StateError('no fake client configured'));
+
+  @override
+  ProxmoxRepository createRepository(ServerProfile profile, ProxmoxClient? client) => repository;
+}

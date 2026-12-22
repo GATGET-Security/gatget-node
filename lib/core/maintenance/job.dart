@@ -1,6 +1,6 @@
 import 'model.dart';
 import 'os_release.dart';
-import 'report.dart';
+import 'restart.dart';
 
 /// Answer to a start request.
 enum StartOutcome {
@@ -97,7 +97,7 @@ final class JobStatus {
     this.keptConfigs = const [],
     this.broken,
     this.remaining,
-    this.reboot = RebootNeed.none,
+    this.reboot = RebootNeed.unknown,
     this.staleProcesses = const [],
   });
 
@@ -144,8 +144,6 @@ final class JobStatus {
     ];
     final (phase, percent, package) = _progress(state['phase'], o.section('progress').lastOrNull);
     final audit = o.section('audit').where((l) => l.trim().isNotEmpty).join('\n').trim();
-    final newest = o['kernel_newest'];
-    final kernel = o['kernel'];
     return JobStatus(
       result: result,
       ident: o['ident'],
@@ -162,11 +160,7 @@ final class JobStatus {
       ],
       broken: audit.isEmpty ? null : audit,
       remaining: o.integer('remaining'),
-      reboot: o['reboot'] != null
-          ? RebootNeed.flagged
-          : (newest != null && kernel != null && isNewerKernel(newest, kernel))
-          ? RebootNeed.newerKernel
-          : RebootNeed.none,
+      reboot: RebootNeed.fromOutput(o),
       staleProcesses: [
         for (final l in o.section('stale'))
           if (l.trim().isNotEmpty) l.trim(),

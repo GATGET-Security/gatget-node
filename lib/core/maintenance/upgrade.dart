@@ -1,7 +1,7 @@
 import 'job.dart';
 import 'os_release.dart';
 import 'readiness.dart';
-import 'report.dart';
+import 'restart.dart';
 
 /// What the app checks before it guides through a release upgrade.
 enum UpgradeCheckKind {
@@ -158,7 +158,8 @@ UpgradeReadiness evaluateUpgrade(UpgradeContext c) {
       items: [?f.brokenDetails],
     ),
     UpgradeCheck(UpgradeCheckKind.heldPackages, when(f.held.isNotEmpty, CheckLevel.warning), items: f.held),
-    if (f.reboot != RebootNeed.none) const UpgradeCheck(UpgradeCheckKind.rebootPending, CheckLevel.blocker),
+    if (f.reboot.advice == RestartAdvice.required)
+      const UpgradeCheck(UpgradeCheckKind.rebootPending, CheckLevel.blocker),
     UpgradeCheck(
       UpgradeCheckKind.rootSpace,
       root == null ? CheckLevel.warning : when(root.free < path.minRootFree, CheckLevel.blocker),

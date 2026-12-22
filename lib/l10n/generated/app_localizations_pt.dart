@@ -13,6 +13,103 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutTagline => 'Cliente livre e de código aberto para Proxmox VE';
 
   @override
+  String get accChange => 'Alterar';
+
+  @override
+  String get accConsole => 'Fazer você mesmo no console do Proxmox';
+
+  @override
+  String get accConsoleHint =>
+      'Alternativa guiada: a atualização do próprio Proxmox começa ali e você responde às perguntas. O app não acompanha o resultado.';
+
+  @override
+  String accFirstTime(String node) {
+    return 'Na primeira vez, o app pede acesso ao nó $node. Ele vale para todos os contêineres dele.';
+  }
+
+  @override
+  String get accMatches => 'parece ser este sistema';
+
+  @override
+  String get accNewSsh => 'Nova conexão SSH';
+
+  @override
+  String get accNewSshHint => 'Endereço e nome já vêm preenchidos';
+
+  @override
+  String get accNodeHint =>
+      'Para instalar atualizações, o app precisa de direitos de root neste nó uma vez. Isso também cobre todos os contêineres nele.';
+
+  @override
+  String accNodeRow(String node) {
+    return 'Configurar acesso a $node';
+  }
+
+  @override
+  String accNodeRowHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uma vez, para $count contêineres',
+      one: 'Uma vez, para 1 contêiner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOrSsh => 'Ou de forma permanente por SSH';
+
+  @override
+  String accOtherHosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outros hosts SSH',
+      one: '1 outro host SSH',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accRootHint =>
+      'Enviada apenas ao seu servidor Proxmox e não armazenada. Vale até a sessão terminar; SSH não é necessário.';
+
+  @override
+  String get accRootPassword => 'Senha de root@pam';
+
+  @override
+  String get accSetUp => 'Configurar acesso';
+
+  @override
+  String accTitle(String name) {
+    return 'Acesso a $name';
+  }
+
+  @override
+  String get accVia => 'Acesso';
+
+  @override
+  String get accViaAgent => 'Agente convidado QEMU';
+
+  @override
+  String get accViaApi => 'API do Proxmox (apenas a lista de atualizações)';
+
+  @override
+  String accViaHost(String name, String address) {
+    return 'SSH: $name ($address)';
+  }
+
+  @override
+  String get accViaRoot => 'Sessão root do Proxmox, sem SSH';
+
+  @override
+  String get accViaSsh => 'SSH';
+
+  @override
+  String get accVmHint =>
+      'Escolha a conexão SSH para esta VM. Antes de usá-la, o app compara os endereços de rede (MAC) com a configuração da VM.';
+
+  @override
   String get accessHint => 'Defina uma senha de root, uma chave SSH ou ambas.';
 
   @override
@@ -748,9 +845,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String confirmActionTitle(String action, String name) {
     return '$action $name?';
   }
-
-  @override
-  String get confirmRebootBody => 'Os serviços em execução nela ficarão indisponíveis por um curto período.';
 
   @override
   String get confirmShutdownBody =>
@@ -2196,31 +2290,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mntLinkFailed => 'Não associado';
 
   @override
-  String get mntLinkHost => 'Associar host SSH';
-
-  @override
-  String get mntLinkNodeHint =>
-      'Escolha o host que corresponde a este nó. Antes de usar o host, o app compara o certificado dele com o da API do Proxmox.';
-
-  @override
-  String mntLinkTitle(String name) {
-    return 'Host SSH para $name';
-  }
-
-  @override
   String get mntLinkVerifying => 'Verificando se é a máquina certa…';
-
-  @override
-  String get mntLinkVmHint =>
-      'Escolha o host que corresponde a esta VM. Antes de usar o host, o app compara os endereços de rede dele (MAC) com a configuração da VM.';
 
   @override
   String mntLinked(String host, String name) {
     return '$host associado a $name';
   }
-
-  @override
-  String get mntLinkedHost => 'Host SSH associado';
 
   @override
   String mntMinutes(int count) {
@@ -2265,9 +2340,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mntOpenConsole => 'Abrir console';
-
-  @override
-  String get mntOpenNode => 'Ir para o nó';
 
   @override
   String get mntOrigin => 'Origem';
@@ -2353,11 +2425,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'O sistema não tem um shell Linux que o app possa usar. Isso é normal no Windows e em appliances fechados.';
 
   @override
-  String get mntProblemNotLinked => 'Falta acesso SSH ao nó';
+  String get mntProblemNotLinked => 'Falta acesso ao nó';
 
   @override
   String get mntProblemNotLinkedHint =>
-      'O app atualiza os contêineres pelo nó Proxmox deles; assim, nenhum contêiner precisa de acesso próprio. Associe uma única vez ao nó um host SSH com privilégios de root.';
+      'Os contêineres são atualizados pelo nó. Configure o acesso uma vez; ele vale para todos.';
 
   @override
   String get mntProblemNotRoot => 'Faltam privilégios de root';
@@ -2495,7 +2567,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mntRestartKernel => 'Um novo kernel só fica ativo após um reinício.';
 
   @override
+  String get mntRestartKernelListed =>
+      'Há um kernel mais novo instalado. Normalmente ele é usado após a próxima reinicialização.';
+
+  @override
   String get mntRestartNeeded => 'Reinício necessário';
+
+  @override
+  String get mntRestartNotNeeded => 'Não é preciso reiniciar';
+
+  @override
+  String get mntRestartRecommended => 'Reinicialização recomendada';
+
+  @override
+  String get mntRestartServices =>
+      'Alguns programas ainda usam arquivos substituídos. Uma reinicialização renova todos de uma vez.';
+
+  @override
+  String get mntRestartUnknown => 'Não se sabe se é preciso reiniciar';
 
   @override
   String get mntSafety => 'Precauções';
@@ -2518,6 +2607,12 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get mntSecurityNone => 'Sem atualizações de segurança';
+
+  @override
+  String get mntSecurityUnknown => 'Atualizações de segurança: não se sabe';
 
   @override
   String mntShowAllPackages(int count) {
@@ -2845,13 +2940,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mntUpgradeVerify => 'Verificar o resultado';
 
   @override
-  String get mntViaApiHint =>
-      'Pela API, o Proxmox só fornece a lista de atualizações. Para instalá-las aqui – e ver tamanhos e atualizações de segurança –, associe a este nó um host SSH com privilégios de root.';
-
-  @override
-  String get mntViaApiTitle => 'Instalar direto no app';
-
-  @override
   String get mode => 'Modo';
 
   @override
@@ -3040,21 +3128,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nodeReboot => 'Reiniciar nó';
 
   @override
-  String get nodeRebootBody =>
-      'O Proxmox desliga as instâncias em execução (conforme configurado), reinicia o host e inicia as instâncias marcadas com “Iniciar no boot”. Digite o nome do nó para confirmar.';
-
-  @override
   String get nodeRebootHint => 'Reinicia o host e todas as instâncias em execução nele.';
-
-  @override
-  String nodeRebootRequested(String node) {
-    return 'Reinício de $node solicitado';
-  }
-
-  @override
-  String nodeRebootTitle(String node) {
-    return 'Reiniciar $node?';
-  }
 
   @override
   String get nodeRootFs => 'Disco do sistema';
@@ -3558,6 +3632,152 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rootPassword => 'Senha de root';
 
   @override
+  String get rstActive => 'Reiniciando…';
+
+  @override
+  String rstBlockAccess(String privilege, String path) {
+    return 'Este login não pode reiniciar. Um administrador pode conceder o privilégio $privilege para $path no Proxmox em Datacenter → Permissions.';
+  }
+
+  @override
+  String get rstBlockBusy =>
+      'Pacotes estão sendo instalados nele, ou um programa pede para não desligar. Reiniciar agora pode danificar o sistema.';
+
+  @override
+  String rstBlockLock(String lock) {
+    return 'Bloqueado pelo Proxmox ($lock). Aguarde a conclusão da operação.';
+  }
+
+  @override
+  String get rstBlockOther => 'Já há uma reinicialização em andamento aqui.';
+
+  @override
+  String get rstBlockStopped => 'Não está em execução, portanto não há nada para reiniciar.';
+
+  @override
+  String rstBlockUpdate(String names) {
+    return 'Atualizações estão sendo instaladas: $names. Aguarde a conclusão.';
+  }
+
+  @override
+  String get rstBody =>
+      'O sistema é desligado de forma ordenada e inicia novamente. Os serviços nele ficam indisponíveis por um momento. Nada é forçado.';
+
+  @override
+  String get rstCanClose => 'Você pode fechar. O estado continua visível na página do sistema.';
+
+  @override
+  String get rstCheckAgain => 'Verificar novamente';
+
+  @override
+  String get rstChecking => 'Verificando o que está em execução…';
+
+  @override
+  String get rstConsent => 'Reiniciar mesmo assim e interromper isso';
+
+  @override
+  String get rstDone => 'Reiniciado';
+
+  @override
+  String rstDoneHint(String name) {
+    return '$name voltou. A reinicialização foi confirmada.';
+  }
+
+  @override
+  String get rstFailed => 'Não reiniciado';
+
+  @override
+  String get rstFailedHint => 'A reinicialização ordenada não funcionou. Nada foi forçado.';
+
+  @override
+  String rstInhibited(String name) {
+    return '“$name” pede para não desligar agora.';
+  }
+
+  @override
+  String rstManaged(String names) {
+    return 'Em alta disponibilidade. O cluster decide se são movidas ou reiniciadas: $names';
+  }
+
+  @override
+  String get rstNodeBody =>
+      'O Proxmox desliga as instâncias em execução e reinicia o host. Depois inicia as instâncias marcadas para “iniciar no boot”. Até lá, tudo nele fica indisponível.';
+
+  @override
+  String get rstNotRestarted => 'Provavelmente não reiniciado';
+
+  @override
+  String get rstNotRestartedHint =>
+      'Não houve resposta clara e o sistema continuou funcionando. A solicitação não foi reenviada.';
+
+  @override
+  String get rstNow => 'Reiniciar agora';
+
+  @override
+  String get rstOffline => 'Reiniciando…';
+
+  @override
+  String get rstOfflineHint =>
+      'A conexão caiu. Isso é normal durante uma reinicialização. O app continua verificando e avisa quando o sistema voltar.';
+
+  @override
+  String get rstOverdue =>
+      'Está demorando mais que o normal. O app continua verificando. Se nada acontecer, confira a própria máquina: tela, energia, rede.';
+
+  @override
+  String get rstQuorum =>
+      'Sem este nó, o cluster provavelmente perde a maioria. Até ele voltar, os outros nós não podem iniciar nem alterar nada.';
+
+  @override
+  String get rstRequesting => 'Solicitando a reinicialização…';
+
+  @override
+  String get rstSignIn => 'Entre para ver o resultado';
+
+  @override
+  String get rstSignInHint => 'A senha deste host SSH não está salva, por isso o app não pode verificar sozinho.';
+
+  @override
+  String rstStaysOff(String names) {
+    return 'Estas não voltam a iniciar sozinhas: $names';
+  }
+
+  @override
+  String get rstStopping => 'Desligando…';
+
+  @override
+  String get rstStoppingHint => 'Os serviços são encerrados de forma ordenada e depois ele inicia de novo.';
+
+  @override
+  String get rstStoppingNodeHint => 'Primeiro as instâncias são desligadas. Isso pode levar vários minutos.';
+
+  @override
+  String rstTarget(String name) {
+    return 'A reinicialização de $name está sendo solicitada.';
+  }
+
+  @override
+  String rstTasks(String tasks) {
+    return 'Em execução agora: $tasks';
+  }
+
+  @override
+  String get rstTasksPartly =>
+      'Este login pode não ver todas as tarefas em execução. Verifique se não há backup ou migração em andamento.';
+
+  @override
+  String rstTitle(String name) {
+    return 'Reiniciar $name?';
+  }
+
+  @override
+  String get rstUnreachable => 'Ainda não está acessível';
+
+  @override
+  String get rstUnreachableHint =>
+      'O sistema ficou offline e não voltou enquanto o app verificava. Confira a própria máquina: tela, energia, rede.';
+
+  @override
   String runningCount(int count) {
     return 'Ativas: $count';
   }
@@ -3812,6 +4032,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sshHostAddress => 'Nome do host ou endereço IP';
+
+  @override
+  String sshHostExists(String name) {
+    return 'Esta conexão já existe: $name';
+  }
 
   @override
   String get sshHostKey => 'Chave do host';

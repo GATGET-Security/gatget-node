@@ -46,10 +46,15 @@ enum PackageManager {
 
 final _jobId = RegExp(r'^[0-9a-f]{16}$');
 final _sha256 = RegExp(r'^[0-9a-f]{64}$');
+final _bootId = RegExp(r'^[0-9a-f-]{0,36}-[0-9]{1,20}$');
 final _package = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9+._-]{0,127}$');
 
 bool isJobId(String v) => _jobId.hasMatch(v);
 bool isSha256(String v) => _sha256.hasMatch(v);
+
+/// `boot_id` of the kernel plus the start time of the first process, which
+/// also changes when a container restarts.
+bool isBootId(String v) => _bootId.hasMatch(v);
 bool isPackageName(String v) => _package.hasMatch(v);
 
 /// Random id that ties a start request to its job. Because the id is chosen

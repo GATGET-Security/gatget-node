@@ -13,6 +13,89 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutTagline => '免费开源的 Proxmox VE 客户端';
 
   @override
+  String get accChange => '更改';
+
+  @override
+  String get accConsole => '在 Proxmox 控制台中自行操作';
+
+  @override
+  String get accConsoleHint => '引导式替代方案：在那里启动 Proxmox 自带的升级，由你回答其提问。应用不会跟踪结果。';
+
+  @override
+  String accFirstTime(String node) {
+    return '首次使用时，应用会请求访问节点 $node，该访问适用于其所有容器。';
+  }
+
+  @override
+  String get accMatches => '似乎是此系统';
+
+  @override
+  String get accNewSsh => '新建 SSH 连接';
+
+  @override
+  String get accNewSshHint => '地址和名称已预先填写';
+
+  @override
+  String get accNodeHint => '要安装更新，应用需要一次此节点的 root 权限，同时也涵盖其上的所有容器。';
+
+  @override
+  String accNodeRow(String node) {
+    return '设置对 $node 的访问';
+  }
+
+  @override
+  String accNodeRowHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '只需一次，适用于 $count 个容器');
+    return '$_temp0';
+  }
+
+  @override
+  String get accOrSsh => '或通过 SSH 长期使用';
+
+  @override
+  String accOtherHosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '其他 $count 个 SSH 主机');
+    return '$_temp0';
+  }
+
+  @override
+  String get accRootHint => '仅发送到你的 Proxmox 服务器，不会保存。在会话结束前有效，无需 SSH。';
+
+  @override
+  String get accRootPassword => 'root@pam 的密码';
+
+  @override
+  String get accSetUp => '设置访问';
+
+  @override
+  String accTitle(String name) {
+    return '访问 $name';
+  }
+
+  @override
+  String get accVia => '访问方式';
+
+  @override
+  String get accViaAgent => 'QEMU 客户机代理';
+
+  @override
+  String get accViaApi => 'Proxmox API（仅更新列表）';
+
+  @override
+  String accViaHost(String name, String address) {
+    return 'SSH：$name（$address）';
+  }
+
+  @override
+  String get accViaRoot => 'Proxmox 的 root 会话，无需 SSH';
+
+  @override
+  String get accViaSsh => 'SSH';
+
+  @override
+  String get accVmHint => '选择到此虚拟机的 SSH 连接。使用前，应用会将其网络地址 (MAC) 与虚拟机配置进行比对。';
+
+  @override
   String get accessHint => '设置 root 密码、SSH 密钥，或两者都设置。';
 
   @override
@@ -724,9 +807,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String confirmActionTitle(String action, String name) {
     return '对 $name 执行“$action”？';
   }
-
-  @override
-  String get confirmRebootBody => '其上运行的服务将短暂不可用。';
 
   @override
   String get confirmShutdownBody => '将请求客户机系统正常关机。其服务将不可用。';
@@ -2062,29 +2142,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntLinkFailed => '未关联';
 
   @override
-  String get mntLinkHost => '关联 SSH 主机';
-
-  @override
-  String get mntLinkNodeHint => '请选择对应此节点的主机。应用会先将它的证书与 Proxmox API 的证书进行比对，然后才使用该主机。';
-
-  @override
-  String mntLinkTitle(String name) {
-    return '$name 的 SSH 主机';
-  }
-
-  @override
   String get mntLinkVerifying => '正在确认是否为正确的机器…';
-
-  @override
-  String get mntLinkVmHint => '请选择对应此虚拟机的主机。应用会先将它的网络地址（MAC）与虚拟机配置进行比对，然后才使用该主机。';
 
   @override
   String mntLinked(String host, String name) {
     return '已将 $host 关联到 $name';
   }
-
-  @override
-  String get mntLinkedHost => '已关联的 SSH 主机';
 
   @override
   String mntMinutes(int count) {
@@ -2126,9 +2189,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mntOpenConsole => '打开控制台';
-
-  @override
-  String get mntOpenNode => '前往节点';
 
   @override
   String get mntOrigin => '来源';
@@ -2209,10 +2269,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntProblemNoShellHint => '该系统没有可供应用使用的 Linux Shell。这对于 Windows 和封闭式设备系统来说很正常。';
 
   @override
-  String get mntProblemNotLinked => '缺少对节点的 SSH 访问';
+  String get mntProblemNotLinked => '缺少节点访问权限';
 
   @override
-  String get mntProblemNotLinkedHint => '应用通过所在的 Proxmox 节点更新容器，因此容器无需各自的访问方式。只需为该节点关联一次具有 root 权限的 SSH 主机。';
+  String get mntProblemNotLinkedHint => '容器通过其节点更新。只需设置一次访问，即适用于所有容器。';
 
   @override
   String get mntProblemNotRoot => '缺少 root 权限';
@@ -2325,7 +2385,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntRestartKernel => '新内核要重启后才会启用。';
 
   @override
+  String get mntRestartKernelListed => '已安装较新的内核，通常在下次重启后启用。';
+
+  @override
   String get mntRestartNeeded => '需要重启';
+
+  @override
+  String get mntRestartNotNeeded => '无需重启';
+
+  @override
+  String get mntRestartRecommended => '建议重启';
+
+  @override
+  String get mntRestartServices => '部分程序仍在使用已被替换的文件，重启可一次性全部更新。';
+
+  @override
+  String get mntRestartUnknown => '不确定是否需要重启';
 
   @override
   String get mntSafety => '后备措施';
@@ -2343,6 +2418,12 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个安全更新');
     return '$_temp0';
   }
+
+  @override
+  String get mntSecurityNone => '其中没有安全更新';
+
+  @override
+  String get mntSecurityUnknown => '安全更新：无法确定';
 
   @override
   String mntShowAllPackages(int count) {
@@ -2629,12 +2710,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntUpgradeVerify => '检查结果';
 
   @override
-  String get mntViaApiHint => 'Proxmox 通过 API 只提供更新列表。要在此处安装更新 – 并查看安全更新和大小 – 请为该节点关联一台具有 root 权限的 SSH 主机。';
-
-  @override
-  String get mntViaApiTitle => '直接在应用中安装';
-
-  @override
   String get mode => '模式';
 
   @override
@@ -2815,20 +2890,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeReboot => '重启节点';
 
   @override
-  String get nodeRebootBody => 'Proxmox 会（按配置）将运行中的实例关机，重启主机，然后启动标记为“开机自启动”的实例。请输入节点名称以确认。';
-
-  @override
   String get nodeRebootHint => '重启主机及其上所有运行中的实例。';
-
-  @override
-  String nodeRebootRequested(String node) {
-    return '已请求重启 $node';
-  }
-
-  @override
-  String nodeRebootTitle(String node) {
-    return '重启 $node？';
-  }
 
   @override
   String get nodeRootFs => '系统盘';
@@ -3283,6 +3345,143 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rootPassword => 'root 密码';
 
   @override
+  String get rstActive => '正在重启…';
+
+  @override
+  String rstBlockAccess(String privilege, String path) {
+    return '此登录无权重启。管理员可在 Proxmox 的 Datacenter → Permissions 中为 $path 授予权限 $privilege。';
+  }
+
+  @override
+  String get rstBlockBusy => '该系统正在安装软件包，或有程序请求不要关机。现在重启可能会损坏系统。';
+
+  @override
+  String rstBlockLock(String lock) {
+    return '已被 Proxmox 锁定（$lock）。请等待该操作完成。';
+  }
+
+  @override
+  String get rstBlockOther => '此处已有重启正在进行。';
+
+  @override
+  String get rstBlockStopped => '当前未运行，无需重启。';
+
+  @override
+  String rstBlockUpdate(String names) {
+    return '正在安装更新：$names。请等待完成。';
+  }
+
+  @override
+  String get rstBody => '系统将正常关机并重新启动。其上的服务会短暂不可用。不会强制执行。';
+
+  @override
+  String get rstCanClose => '你可以关闭此窗口，状态仍会显示在系统页面上。';
+
+  @override
+  String get rstCheckAgain => '重新检查';
+
+  @override
+  String get rstChecking => '正在检查当前运行的内容…';
+
+  @override
+  String get rstConsent => '仍然重启并中断这些操作';
+
+  @override
+  String get rstDone => '已重启';
+
+  @override
+  String rstDoneHint(String name) {
+    return '$name 已恢复，重启已确认。';
+  }
+
+  @override
+  String get rstFailed => '未重启';
+
+  @override
+  String get rstFailedHint => '正常重启未成功。没有进行任何强制操作。';
+
+  @override
+  String rstInhibited(String name) {
+    return '“$name”请求现在不要关机。';
+  }
+
+  @override
+  String rstManaged(String names) {
+    return '受高可用性管理，由集群决定迁移还是重启：$names';
+  }
+
+  @override
+  String get rstNodeBody => 'Proxmox 会关闭正在运行的实例并重启主机，之后启动标记为“开机启动”的实例。在此之前，其上的所有内容均不可用。';
+
+  @override
+  String get rstNotRestarted => '可能未重启';
+
+  @override
+  String get rstNotRestartedHint => '没有得到明确答复，系统仍在继续运行。请求没有重新发送。';
+
+  @override
+  String get rstNow => '立即重启';
+
+  @override
+  String get rstOffline => '正在重启…';
+
+  @override
+  String get rstOfflineHint => '连接已断开，这在重启期间是正常的。应用会继续检查，并在系统恢复时通知你。';
+
+  @override
+  String get rstOverdue => '耗时比平时更长，应用会继续检查。如果一直没有变化，请检查机器本身：屏幕、电源、网络。';
+
+  @override
+  String get rstQuorum => '没有此节点，集群可能会失去多数。在它恢复之前，其他节点无法启动或更改任何内容。';
+
+  @override
+  String get rstRequesting => '正在请求重启…';
+
+  @override
+  String get rstSignIn => '登录以查看结果';
+
+  @override
+  String get rstSignInHint => '此 SSH 主机的密码未保存，因此应用无法自行检查。';
+
+  @override
+  String rstStaysOff(String names) {
+    return '以下实例不会自动重新启动：$names';
+  }
+
+  @override
+  String get rstStopping => '正在关机…';
+
+  @override
+  String get rstStoppingHint => '服务正在有序停止，随后将重新启动。';
+
+  @override
+  String get rstStoppingNodeHint => '首先关闭实例，可能需要几分钟。';
+
+  @override
+  String rstTarget(String name) {
+    return '正在请求重启 $name。';
+  }
+
+  @override
+  String rstTasks(String tasks) {
+    return '正在运行：$tasks';
+  }
+
+  @override
+  String get rstTasksPartly => '此登录可能看不到所有正在运行的任务。请确认没有备份或迁移正在进行。';
+
+  @override
+  String rstTitle(String name) {
+    return '重启 $name？';
+  }
+
+  @override
+  String get rstUnreachable => '尚未恢复连接';
+
+  @override
+  String get rstUnreachableHint => '系统已离线，在应用检查期间没有恢复。请检查机器本身：屏幕、电源、网络。';
+
+  @override
   String runningCount(int count) {
     return '$count 个运行中';
   }
@@ -3532,6 +3731,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshHostAddress => '主机名或 IP 地址';
+
+  @override
+  String sshHostExists(String name) {
+    return '此连接已存在：$name';
+  }
 
   @override
   String get sshHostKey => '主机密钥';

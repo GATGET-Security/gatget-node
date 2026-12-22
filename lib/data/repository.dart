@@ -119,6 +119,21 @@ abstract interface class ProxmoxRepository {
   /// (`root@pam` with password; never API tokens).
   bool get canUseUpgradeConsole;
 
+  /// Whether Proxmox opens a root shell for this session without further
+  /// sign-in: `root@pam` with password, either as the server's own sign-in
+  /// or through [signInRoot].
+  bool get hasRootShell;
+
+  /// Signs in as `root@pam` next to the server's own sign-in, only to open
+  /// [openRootShell]. Kept in memory until the server is switched, the app
+  /// ends or the ticket runs out; the password itself is not kept at all.
+  /// Returns the second factor Proxmox asks for, if any.
+  Future<TfaChallenge?> signInRoot(String password);
+  Future<void> completeRootTfa(TfaChallenge challenge, String code, {TfaMethod method});
+
+  /// A new root shell on [node]. Only with [hasRootShell].
+  Future<TerminalSession> openRootShell(String node);
+
   /// Starts a command in a VM through the QEMU guest agent; [agentExecStatus]
   /// returns its output. Used by the maintenance channel only.
   Future<int> agentExec(GuestRef ref, List<String> command, {String? input});

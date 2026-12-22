@@ -13,6 +13,93 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutTagline => 'Klien Proxmox VE gratis & open source';
 
   @override
+  String get accChange => 'Ubah';
+
+  @override
+  String get accConsole => 'Lakukan sendiri di konsol Proxmox';
+
+  @override
+  String get accConsoleHint =>
+      'Alternatif terpandu: peningkatan bawaan Proxmox dimulai di sana dan kamu menjawab pertanyaannya. Aplikasi tidak memantau hasilnya.';
+
+  @override
+  String accFirstTime(String node) {
+    return 'Pertama kali, aplikasi meminta akses ke node $node. Itu berlaku untuk semua kontainernya.';
+  }
+
+  @override
+  String get accMatches => 'tampaknya sistem ini';
+
+  @override
+  String get accNewSsh => 'Koneksi SSH baru';
+
+  @override
+  String get accNewSshHint => 'Alamat dan nama sudah diisi';
+
+  @override
+  String get accNodeHint =>
+      'Untuk memasang pembaruan, aplikasi perlu hak root di node ini satu kali. Itu juga mencakup semua kontainer di dalamnya.';
+
+  @override
+  String accNodeRow(String node) {
+    return 'Siapkan akses ke $node';
+  }
+
+  @override
+  String accNodeRowHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Sekali, untuk $count kontainer');
+    return '$_temp0';
+  }
+
+  @override
+  String get accOrSsh => 'Atau secara permanen lewat SSH';
+
+  @override
+  String accOtherHosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count host SSH lain');
+    return '$_temp0';
+  }
+
+  @override
+  String get accRootHint =>
+      'Hanya dikirim ke server Proxmox kamu dan tidak disimpan. Berlaku sampai sesi berakhir; SSH tidak diperlukan.';
+
+  @override
+  String get accRootPassword => 'Kata sandi root@pam';
+
+  @override
+  String get accSetUp => 'Siapkan akses';
+
+  @override
+  String accTitle(String name) {
+    return 'Akses ke $name';
+  }
+
+  @override
+  String get accVia => 'Akses';
+
+  @override
+  String get accViaAgent => 'Agen tamu QEMU';
+
+  @override
+  String get accViaApi => 'API Proxmox (hanya daftar pembaruan)';
+
+  @override
+  String accViaHost(String name, String address) {
+    return 'SSH: $name ($address)';
+  }
+
+  @override
+  String get accViaRoot => 'Sesi root Proxmox, tanpa SSH';
+
+  @override
+  String get accViaSsh => 'SSH';
+
+  @override
+  String get accVmHint =>
+      'Pilih koneksi SSH ke VM ini. Sebelum dipakai, aplikasi membandingkan alamat jaringannya (MAC) dengan konfigurasi VM.';
+
+  @override
   String get accessHint => 'Tetapkan kata sandi root, kunci SSH, atau keduanya.';
 
   @override
@@ -737,9 +824,6 @@ class AppLocalizationsId extends AppLocalizations {
   String confirmActionTitle(String action, String name) {
     return '$action $name?';
   }
-
-  @override
-  String get confirmRebootBody => 'Layanan yang berjalan di dalamnya tidak tersedia untuk sementara.';
 
   @override
   String get confirmShutdownBody => 'Sistem guest diminta untuk mati secara normal. Layanannya tidak akan tersedia.';
@@ -2112,31 +2196,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntLinkFailed => 'Tidak ditautkan';
 
   @override
-  String get mntLinkHost => 'Tautkan host SSH';
-
-  @override
-  String get mntLinkNodeHint =>
-      'Pilih host yang merupakan node ini. Aplikasi membandingkan sertifikatnya dengan sertifikat API Proxmox sebelum menggunakan host tersebut.';
-
-  @override
-  String mntLinkTitle(String name) {
-    return 'Host SSH untuk $name';
-  }
-
-  @override
   String get mntLinkVerifying => 'Memeriksa apakah ini mesin yang benar …';
-
-  @override
-  String get mntLinkVmHint =>
-      'Pilih host yang merupakan VM ini. Aplikasi membandingkan alamat jaringannya (MAC) dengan konfigurasi VM sebelum menggunakan host tersebut.';
 
   @override
   String mntLinked(String host, String name) {
     return '$host ditautkan ke $name';
   }
-
-  @override
-  String get mntLinkedHost => 'Host SSH tertaut';
 
   @override
   String mntMinutes(int count) {
@@ -2182,9 +2247,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mntOpenConsole => 'Buka konsol';
-
-  @override
-  String get mntOpenNode => 'Ke node';
 
   @override
   String get mntOrigin => 'Sumber';
@@ -2270,11 +2332,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Sistem ini tidak memiliki shell Linux yang bisa digunakan aplikasi. Ini wajar untuk Windows dan appliance tertutup.';
 
   @override
-  String get mntProblemNotLinked => 'Akses SSH ke node belum ada';
+  String get mntProblemNotLinked => 'Akses ke node belum ada';
 
   @override
   String get mntProblemNotLinkedHint =>
-      'Aplikasi memperbarui container melalui node Proxmox-nya, jadi container tidak perlu punya akses sendiri. Cukup sekali tautkan host SSH dengan hak akses root ke node.';
+      'Kontainer diperbarui lewat node-nya. Siapkan akses sekali; berlaku untuk semuanya.';
 
   @override
   String get mntProblemNotRoot => 'Tidak ada hak akses root';
@@ -2398,7 +2460,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntRestartKernel => 'Kernel baru hanya aktif setelah sistem dimulai ulang.';
 
   @override
+  String get mntRestartKernelListed =>
+      'Kernel yang lebih baru sudah terpasang. Biasanya dipakai setelah mulai ulang berikutnya.';
+
+  @override
   String get mntRestartNeeded => 'Perlu dimulai ulang';
+
+  @override
+  String get mntRestartNotNeeded => 'Tidak perlu mulai ulang';
+
+  @override
+  String get mntRestartRecommended => 'Mulai ulang disarankan';
+
+  @override
+  String get mntRestartServices =>
+      'Beberapa program masih memakai berkas yang sudah diganti. Mulai ulang memperbarui semuanya sekaligus.';
+
+  @override
+  String get mntRestartUnknown => 'Tidak diketahui apakah perlu mulai ulang';
 
   @override
   String get mntSafety => 'Pengaman';
@@ -2416,6 +2495,12 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan keamanan');
     return '$_temp0';
   }
+
+  @override
+  String get mntSecurityNone => 'Tidak ada pembaruan keamanan di antaranya';
+
+  @override
+  String get mntSecurityUnknown => 'Pembaruan keamanan: tidak diketahui';
 
   @override
   String mntShowAllPackages(int count) {
@@ -2712,13 +2797,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntUpgradeVerify => 'Periksa hasilnya';
 
   @override
-  String get mntViaApiHint =>
-      'Melalui API-nya, Proxmox hanya menyediakan daftar pembaruan. Untuk menginstalnya di sini – serta melihat pembaruan keamanan dan ukurannya – tautkan host SSH dengan hak akses root ke node ini.';
-
-  @override
-  String get mntViaApiTitle => 'Instal langsung di aplikasi';
-
-  @override
   String get mode => 'Mode';
 
   @override
@@ -2902,21 +2980,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get nodeReboot => 'Mulai ulang node';
 
   @override
-  String get nodeRebootBody =>
-      'Proxmox mematikan instans yang berjalan (sesuai konfigurasi), memulai ulang host, lalu menjalankan instans yang ditandai “Jalankan saat boot”. Ketik nama node untuk mengonfirmasi.';
-
-  @override
   String get nodeRebootHint => 'Memulai ulang host dan semua instans yang berjalan di dalamnya.';
-
-  @override
-  String nodeRebootRequested(String node) {
-    return 'Permintaan mulai ulang $node dikirim';
-  }
-
-  @override
-  String nodeRebootTitle(String node) {
-    return 'Mulai ulang $node?';
-  }
 
   @override
   String get nodeRootFs => 'Disk root';
@@ -3402,6 +3466,152 @@ class AppLocalizationsId extends AppLocalizations {
   String get rootPassword => 'Kata sandi root';
 
   @override
+  String get rstActive => 'Memulai ulang …';
+
+  @override
+  String rstBlockAccess(String privilege, String path) {
+    return 'Login ini tidak boleh memulai ulang. Administrator dapat memberi hak $privilege untuk $path di Proxmox pada Datacenter → Permissions.';
+  }
+
+  @override
+  String get rstBlockBusy =>
+      'Paket sedang dipasang di sana, atau sebuah program meminta agar tidak dimatikan. Mulai ulang sekarang dapat merusak sistem.';
+
+  @override
+  String rstBlockLock(String lock) {
+    return 'Dikunci oleh Proxmox ($lock). Tunggu sampai operasi selesai.';
+  }
+
+  @override
+  String get rstBlockOther => 'Mulai ulang sudah berjalan di sini.';
+
+  @override
+  String get rstBlockStopped => 'Tidak sedang berjalan, jadi tidak ada yang perlu dimulai ulang.';
+
+  @override
+  String rstBlockUpdate(String names) {
+    return 'Pembaruan sedang dipasang: $names. Tunggu sampai selesai.';
+  }
+
+  @override
+  String get rstBody =>
+      'Sistem dimatikan secara teratur lalu dinyalakan lagi. Layanan di dalamnya tidak tersedia sesaat. Tidak ada yang dipaksa.';
+
+  @override
+  String get rstCanClose => 'Kamu bisa menutup ini. Statusnya tetap terlihat di halaman sistem.';
+
+  @override
+  String get rstCheckAgain => 'Periksa lagi';
+
+  @override
+  String get rstChecking => 'Memeriksa apa yang sedang berjalan …';
+
+  @override
+  String get rstConsent => 'Tetap mulai ulang dan hentikan ini';
+
+  @override
+  String get rstDone => 'Sudah dimulai ulang';
+
+  @override
+  String rstDoneHint(String name) {
+    return '$name sudah kembali. Mulai ulang terkonfirmasi.';
+  }
+
+  @override
+  String get rstFailed => 'Tidak dimulai ulang';
+
+  @override
+  String get rstFailedHint => 'Mulai ulang secara teratur gagal. Tidak ada yang dipaksa.';
+
+  @override
+  String rstInhibited(String name) {
+    return '“$name” meminta agar tidak dimatikan sekarang.';
+  }
+
+  @override
+  String rstManaged(String names) {
+    return 'Dalam ketersediaan tinggi. Klaster yang memutuskan apakah dipindah atau dimulai ulang: $names';
+  }
+
+  @override
+  String get rstNodeBody =>
+      'Proxmox mematikan instance yang berjalan dan memulai ulang host. Setelah itu instance yang ditandai “mulai saat boot” dinyalakan. Sampai saat itu semua di dalamnya tidak tersedia.';
+
+  @override
+  String get rstNotRestarted => 'Kemungkinan tidak dimulai ulang';
+
+  @override
+  String get rstNotRestartedHint =>
+      'Tidak ada jawaban yang jelas dan sistem tetap berjalan. Permintaan tidak dikirim lagi.';
+
+  @override
+  String get rstNow => 'Mulai ulang sekarang';
+
+  @override
+  String get rstOffline => 'Memulai ulang …';
+
+  @override
+  String get rstOfflineHint =>
+      'Koneksi terputus. Itu normal saat memulai ulang. Aplikasi terus memeriksa dan memberi tahu saat sistem kembali.';
+
+  @override
+  String get rstOverdue =>
+      'Ini lebih lama dari biasanya. Aplikasi terus memeriksa. Jika tidak ada perubahan, periksa mesinnya langsung: layar, daya, jaringan.';
+
+  @override
+  String get rstQuorum =>
+      'Tanpa node ini klaster kemungkinan kehilangan mayoritas. Sampai node kembali, node lain tidak dapat memulai atau mengubah apa pun.';
+
+  @override
+  String get rstRequesting => 'Meminta mulai ulang …';
+
+  @override
+  String get rstSignIn => 'Masuk untuk melihat hasilnya';
+
+  @override
+  String get rstSignInHint => 'Kata sandi host SSH ini tidak disimpan, jadi aplikasi tidak dapat memeriksa sendiri.';
+
+  @override
+  String rstStaysOff(String names) {
+    return 'Ini tidak menyala lagi dengan sendirinya: $names';
+  }
+
+  @override
+  String get rstStopping => 'Mematikan …';
+
+  @override
+  String get rstStoppingHint => 'Layanan dihentikan secara teratur, lalu sistem menyala lagi.';
+
+  @override
+  String get rstStoppingNodeHint => 'Instance dimatikan terlebih dahulu. Ini bisa memakan waktu beberapa menit.';
+
+  @override
+  String rstTarget(String name) {
+    return '$name diminta memulai ulang.';
+  }
+
+  @override
+  String rstTasks(String tasks) {
+    return 'Sedang berjalan: $tasks';
+  }
+
+  @override
+  String get rstTasksPartly =>
+      'Login ini mungkin tidak melihat semua tugas yang berjalan. Pastikan tidak ada pencadangan atau migrasi yang berjalan.';
+
+  @override
+  String rstTitle(String name) {
+    return 'Mulai ulang $name?';
+  }
+
+  @override
+  String get rstUnreachable => 'Belum dapat dijangkau lagi';
+
+  @override
+  String get rstUnreachableHint =>
+      'Sistem terputus dan tidak kembali selama aplikasi memeriksa. Periksa mesinnya langsung: layar, daya, jaringan.';
+
+  @override
   String runningCount(int count) {
     return '$count berjalan';
   }
@@ -3656,6 +3866,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sshHostAddress => 'Nama host atau alamat IP';
+
+  @override
+  String sshHostExists(String name) {
+    return 'Koneksi ini sudah ada: $name';
+  }
 
   @override
   String get sshHostKey => 'Kunci host';

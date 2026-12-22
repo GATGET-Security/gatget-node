@@ -44,6 +44,10 @@ final class LiveServerConnector implements ServerConnector {
   @override
   ProxmoxRepository createRepository(ServerProfile profile, ProxmoxClient? client) {
     if (profile.isDemo || client == null) return DemoProxmoxRepository();
-    return LiveProxmoxRepository(client: client, httpClientFactory: _factory(profile).create);
+    return LiveProxmoxRepository(
+      client: client,
+      httpClientFactory: _factory(profile).create,
+      newClient: () => createClient(profile),
+    );
   }
 }

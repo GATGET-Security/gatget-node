@@ -85,6 +85,22 @@ extension MaintenanceLabels on BuildContext {
     MaintenanceStatus.notChecked || MaintenanceStatus.unsupported || MaintenanceStatus.stopped => PillTone.neutral,
   };
 
+  /// Whether a restart is needed: confirmed, recommended, not, or unknown.
+  String restartText(RebootNeed r) => switch (r.advice) {
+    RestartAdvice.required => l10n.mntRestartNeeded,
+    RestartAdvice.recommended => l10n.mntRestartRecommended,
+    RestartAdvice.none => l10n.mntRestartNotNeeded,
+    RestartAdvice.unknown => l10n.mntRestartUnknown,
+  };
+
+  String? restartReason(RebootNeed r) => switch (r) {
+    RebootNeed.flagged => l10n.mntRestartFlagged,
+    RebootNeed.newerKernel => l10n.mntRestartKernel,
+    RebootNeed.kernelListed => l10n.mntRestartKernelListed,
+    RebootNeed.services => l10n.mntRestartServices,
+    RebootNeed.none || RebootNeed.unknown => null,
+  };
+
   String jobPhaseLabel(JobPhase p) => switch (p) {
     JobPhase.starting => l10n.mntPhaseStarting,
     JobPhase.verifying => l10n.mntPhaseVerifying,

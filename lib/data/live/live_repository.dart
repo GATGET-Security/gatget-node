@@ -9,11 +9,15 @@ import 'termproxy_session.dart';
 
 /// [ProxmoxRepository] backed by the real Proxmox VE API.
 final class LiveProxmoxRepository implements ProxmoxRepository {
-  LiveProxmoxRepository({required this.client, required this._httpClientFactory, this._onDispose});
+  LiveProxmoxRepository({required this.client, required this._httpClientFactory, this._newClient, this._onDispose});
 
   final ProxmoxClient client;
   final HttpClient Function() _httpClientFactory;
   final void Function()? _onDispose;
+
+  /// Another client for the same server, with the same pinned certificate.
+  final ProxmoxClient Function()? _newClient;
+  ProxmoxClient? _root;
   String? _clusterName;
   bool _clusterNameLoaded = false;
 
@@ -67,6 +71,43 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
 
   @override
   bool get canUseUpgradeConsole => client.canUseUpgradeConsole;
+
+  @override
+  bool get hasRootShell => client.canUseUpgradeConsole || (_root?.canUseUpgradeConsole ?? false);
+
+  @override
+  Future<TfaChallenge?> signInRoot(String password) async {
+    final create = _newClient;
+    if (create == null) throw UnsupportedError('no second sign-in');
+    _root?.logout();
+    final root = _root = create();
+    final outcome = await root.login(PasswordCredentials(username: 'root', realm: 'pam', password: password));
+    return outcome is LoginNeedsTfa ? outcome.challenge : null;
+  }
+
+  @override
+  Future<void> completeRootTfa(TfaChallenge challenge, String code, {TfaMethod method = TfaMethod.totp}) async {
+    final root = _root;
+    if (root == null) throw const ProxmoxAuthException('Session expired');
+    await root.completeTfa(challenge, code, method: method);
+  }
+
+  @override
+  Future<TerminalSession> openRootShell(String node) async {
+    final own = client.canUseUpgradeConsole;
+    final root = own ? client : _root;
+    if (root == null) throw const ProxmoxAuthException('Session expired');
+    try {
+      return await TermProxySession.connect(client: root, httpClient: _httpClientFactory(), node: node);
+    } on ProxmoxAuthException {
+      // The extra sign-in ran out; the user is asked again when needed.
+      if (!own) {
+        root.logout();
+        _root = null;
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<int> agentExec(GuestRef ref, List<String> command, {String? input}) =>

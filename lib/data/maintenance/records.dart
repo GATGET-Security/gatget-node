@@ -19,7 +19,7 @@ final class UpdateJob {
     this.endedAt,
     this.remaining,
     this.failure,
-    this.reboot = false,
+    this.reboot = RebootNeed.unknown,
     this.seen = false,
   });
 
@@ -44,7 +44,8 @@ final class UpdateJob {
       endedAt: j['end'] is int ? DateTime.fromMillisecondsSinceEpoch(j['end'] as int) : null,
       remaining: j['left'] is int ? j['left'] as int : null,
       failure: JobFailure.values.where((f) => f.name == j['fail']).firstOrNull,
-      reboot: j['reboot'] == true,
+      // Up to 0.4: `true`, or nothing.
+      reboot: j['reboot'] == true ? RebootNeed.flagged : RebootNeed.parse(j['reboot']),
       seen: j['seen'] == true,
     );
   }
@@ -64,7 +65,7 @@ final class UpdateJob {
   final DateTime? endedAt;
   final int? remaining;
   final JobFailure? failure;
-  final bool reboot;
+  final RebootNeed reboot;
 
   /// The user opened the result.
   final bool seen;
@@ -78,7 +79,7 @@ final class UpdateJob {
     endedAt: endedAt,
     remaining: remaining,
     failure: failure,
-    reboot: reboot ? RebootNeed.flagged : RebootNeed.none,
+    reboot: reboot,
   );
 
   UpdateJob withStatus(JobStatus s) => UpdateJob(
@@ -93,7 +94,7 @@ final class UpdateJob {
     endedAt: s.endedAt ?? (s.result.isFinal ? DateTime.now() : null),
     remaining: s.remaining,
     failure: s.failure,
-    reboot: s.reboot != RebootNeed.none,
+    reboot: s.reboot,
     seen: seen,
   );
 
@@ -125,7 +126,7 @@ final class UpdateJob {
     'end': ?endedAt?.millisecondsSinceEpoch,
     'left': ?remaining,
     'fail': ?failure?.name,
-    if (reboot) 'reboot': true,
+    if (reboot != RebootNeed.unknown) 'reboot': reboot.name,
     if (seen) 'seen': true,
   };
 }

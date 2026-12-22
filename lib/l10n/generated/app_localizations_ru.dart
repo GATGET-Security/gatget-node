@@ -13,6 +13,107 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutTagline => 'Бесплатный клиент Proxmox VE с открытым кодом';
 
   @override
+  String get accChange => 'Изменить';
+
+  @override
+  String get accConsole => 'Сделать самостоятельно в консоли Proxmox';
+
+  @override
+  String get accConsoleHint =>
+      'Пошаговая альтернатива: там запускается собственное обновление Proxmox, а вы отвечаете на его вопросы. Приложение не отслеживает результат.';
+
+  @override
+  String accFirstTime(String node) {
+    return 'В первый раз приложение запросит доступ к узлу $node. Он действует для всех его контейнеров.';
+  }
+
+  @override
+  String get accMatches => 'похоже, это она';
+
+  @override
+  String get accNewSsh => 'Новое SSH-подключение';
+
+  @override
+  String get accNewSshHint => 'Адрес и имя уже заполнены';
+
+  @override
+  String get accNodeHint =>
+      'Для установки обновлений приложению один раз нужны права root на этом узле. Это охватывает и все контейнеры на нём.';
+
+  @override
+  String accNodeRow(String node) {
+    return 'Настроить доступ к $node';
+  }
+
+  @override
+  String accNodeRowHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Один раз, для $count контейнера',
+      many: 'Один раз, для $count контейнеров',
+      few: 'Один раз, для $count контейнеров',
+      one: 'Один раз, для $count контейнера',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOrSsh => 'Или постоянно через SSH';
+
+  @override
+  String accOtherHosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ещё $count SSH-хоста',
+      many: 'Ещё $count SSH-хостов',
+      few: 'Ещё $count SSH-хоста',
+      one: 'Ещё $count SSH-хост',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accRootHint =>
+      'Отправляется только на ваш сервер Proxmox и не сохраняется. Действует до конца сеанса; SSH не нужен.';
+
+  @override
+  String get accRootPassword => 'Пароль root@pam';
+
+  @override
+  String get accSetUp => 'Настроить доступ';
+
+  @override
+  String accTitle(String name) {
+    return 'Доступ к $name';
+  }
+
+  @override
+  String get accVia => 'Доступ';
+
+  @override
+  String get accViaAgent => 'Гостевой агент QEMU';
+
+  @override
+  String get accViaApi => 'API Proxmox (только список обновлений)';
+
+  @override
+  String accViaHost(String name, String address) {
+    return 'SSH: $name ($address)';
+  }
+
+  @override
+  String get accViaRoot => 'Сеанс root в Proxmox, без SSH';
+
+  @override
+  String get accViaSsh => 'SSH';
+
+  @override
+  String get accVmHint =>
+      'Выберите SSH-подключение к этой ВМ. Перед использованием приложение сравнит её сетевые адреса (MAC) с конфигурацией ВМ.';
+
+  @override
   String get accessHint => 'Задайте пароль root, SSH-ключ или и то и другое.';
 
   @override
@@ -785,9 +886,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String confirmActionTitle(String action, String name) {
     return '$action $name?';
   }
-
-  @override
-  String get confirmRebootBody => 'Работающие на нём службы будут ненадолго недоступны.';
 
   @override
   String get confirmShutdownBody =>
@@ -2287,31 +2385,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntLinkFailed => 'Не назначен';
 
   @override
-  String get mntLinkHost => 'Назначить SSH-хост';
-
-  @override
-  String get mntLinkNodeHint =>
-      'Выберите хост, который является этим узлом. Прежде чем использовать хост, приложение сравнит его сертификат с сертификатом API Proxmox.';
-
-  @override
-  String mntLinkTitle(String name) {
-    return 'SSH-хост для $name';
-  }
-
-  @override
   String get mntLinkVerifying => 'Проверка, та ли это машина…';
-
-  @override
-  String get mntLinkVmHint =>
-      'Выберите хост, который является этой VM. Прежде чем использовать хост, приложение сравнит его сетевые адреса (MAC) с конфигурацией VM.';
 
   @override
   String mntLinked(String host, String name) {
     return 'Хост $host назначен для $name';
   }
-
-  @override
-  String get mntLinkedHost => 'Назначенный SSH-хост';
 
   @override
   String mntMinutes(int count) {
@@ -2356,9 +2435,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mntOpenConsole => 'Открыть консоль';
-
-  @override
-  String get mntOpenNode => 'К узлу';
 
   @override
   String get mntOrigin => 'Источник';
@@ -2450,11 +2526,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'В системе нет оболочки Linux, которую могло бы использовать приложение. Для Windows и закрытых готовых систем это нормально.';
 
   @override
-  String get mntProblemNotLinked => 'Нет SSH-доступа к узлу';
+  String get mntProblemNotLinked => 'Нет доступа к узлу';
 
   @override
   String get mntProblemNotLinkedHint =>
-      'Контейнеры приложение обновляет через их узел Proxmox, поэтому отдельный доступ контейнерам не нужен. Один раз назначьте узлу SSH-хост с правами root.';
+      'Контейнеры обновляются через свой узел. Настройте доступ один раз — он действует для всех.';
 
   @override
   String get mntProblemNotRoot => 'Нет прав root';
@@ -2599,7 +2675,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntRestartKernel => 'Новое ядро начнёт работать только после перезагрузки.';
 
   @override
+  String get mntRestartKernelListed =>
+      'Установлено более новое ядро. Обычно оно используется после следующего перезапуска.';
+
+  @override
   String get mntRestartNeeded => 'Нужна перезагрузка';
+
+  @override
+  String get mntRestartNotNeeded => 'Перезапуск не требуется';
+
+  @override
+  String get mntRestartRecommended => 'Рекомендуется перезапуск';
+
+  @override
+  String get mntRestartServices =>
+      'Некоторые программы ещё используют заменённые файлы. Перезапуск обновит их все сразу.';
+
+  @override
+  String get mntRestartUnknown => 'Неизвестно, нужен ли перезапуск';
 
   @override
   String get mntSafety => 'Подстраховка';
@@ -2624,6 +2717,12 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get mntSecurityNone => 'Обновлений безопасности среди них нет';
+
+  @override
+  String get mntSecurityUnknown => 'Обновления безопасности: неизвестно';
 
   @override
   String mntShowAllPackages(int count) {
@@ -2960,13 +3059,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntUpgradeVerify => 'Проверить результат';
 
   @override
-  String get mntViaApiHint =>
-      'Через API Proxmox отдаёт только список обновлений. Чтобы устанавливать их здесь – и видеть обновления безопасности и размеры, – назначьте этому узлу SSH-хост с правами root.';
-
-  @override
-  String get mntViaApiTitle => 'Установка прямо в приложении';
-
-  @override
   String get mode => 'Режим';
 
   @override
@@ -3155,21 +3247,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodeReboot => 'Перезагрузить узел';
 
   @override
-  String get nodeRebootBody =>
-      'Proxmox выключит работающие экземпляры (согласно настройкам), перезагрузит хост и запустит экземпляры с параметром «Запуск при загрузке». Для подтверждения введите имя узла.';
-
-  @override
   String get nodeRebootHint => 'Перезагружает хост и все работающие на нём экземпляры.';
-
-  @override
-  String nodeRebootRequested(String node) {
-    return 'Запрошена перезагрузка $node';
-  }
-
-  @override
-  String nodeRebootTitle(String node) {
-    return 'Перезагрузить $node?';
-  }
 
   @override
   String get nodeRootFs => 'Системный диск';
@@ -3681,6 +3759,152 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rootPassword => 'Пароль root';
 
   @override
+  String get rstActive => 'Перезапуск…';
+
+  @override
+  String rstBlockAccess(String privilege, String path) {
+    return 'Эта учётная запись не может выполнить перезапуск. Администратор может выдать право $privilege для $path в Proxmox: Datacenter → Permissions.';
+  }
+
+  @override
+  String get rstBlockBusy =>
+      'На системе устанавливаются пакеты или программа просит не завершать работу. Перезапуск сейчас может повредить систему.';
+
+  @override
+  String rstBlockLock(String lock) {
+    return 'Заблокировано Proxmox ($lock). Дождитесь завершения операции.';
+  }
+
+  @override
+  String get rstBlockOther => 'Здесь уже выполняется перезапуск.';
+
+  @override
+  String get rstBlockStopped => 'Система не запущена, перезапускать нечего.';
+
+  @override
+  String rstBlockUpdate(String names) {
+    return 'Устанавливаются обновления: $names. Дождитесь завершения.';
+  }
+
+  @override
+  String get rstBody =>
+      'Система штатно завершит работу и запустится снова. Её службы будут ненадолго недоступны. Ничего не прерывается принудительно.';
+
+  @override
+  String get rstCanClose => 'Это окно можно закрыть. Состояние останется видно на странице системы.';
+
+  @override
+  String get rstCheckAgain => 'Проверить снова';
+
+  @override
+  String get rstChecking => 'Проверка того, что сейчас выполняется…';
+
+  @override
+  String get rstConsent => 'Всё равно перезапустить и прервать это';
+
+  @override
+  String get rstDone => 'Перезапущено';
+
+  @override
+  String rstDoneHint(String name) {
+    return '$name снова доступен. Перезапуск подтверждён.';
+  }
+
+  @override
+  String get rstFailed => 'Не перезапущено';
+
+  @override
+  String get rstFailedHint => 'Штатный перезапуск не удался. Ничего не прерывалось принудительно.';
+
+  @override
+  String rstInhibited(String name) {
+    return '«$name» просит не завершать работу сейчас.';
+  }
+
+  @override
+  String rstManaged(String names) {
+    return 'Под управлением высокой доступности. Кластер решает, переместить их или перезапустить: $names';
+  }
+
+  @override
+  String get rstNodeBody =>
+      'Proxmox завершит работу запущенных экземпляров и перезапустит узел. Затем запустятся экземпляры с отметкой «запускать при загрузке». До этого всё на узле будет недоступно.';
+
+  @override
+  String get rstNotRestarted => 'Вероятно, не перезапущено';
+
+  @override
+  String get rstNotRestartedHint =>
+      'Чёткого ответа не было, и система просто продолжала работать. Запрос повторно не отправлялся.';
+
+  @override
+  String get rstNow => 'Перезапустить сейчас';
+
+  @override
+  String get rstOffline => 'Перезапуск…';
+
+  @override
+  String get rstOfflineHint =>
+      'Соединение прервано. При перезапуске это нормально. Приложение продолжает проверять и сообщит, когда система вернётся.';
+
+  @override
+  String get rstOverdue =>
+      'Это длится дольше обычного. Приложение продолжает проверять. Если ничего не меняется, проверьте саму машину: экран, питание, сеть.';
+
+  @override
+  String get rstQuorum =>
+      'Без этого узла кластер, вероятно, потеряет большинство. Пока он не вернётся, остальные узлы не смогут ничего запускать и менять.';
+
+  @override
+  String get rstRequesting => 'Запрос перезапуска…';
+
+  @override
+  String get rstSignIn => 'Войдите, чтобы увидеть результат';
+
+  @override
+  String get rstSignInHint => 'Пароль этого SSH-хоста не сохранён, поэтому приложение не может проверить само.';
+
+  @override
+  String rstStaysOff(String names) {
+    return 'Эти экземпляры сами не запустятся: $names';
+  }
+
+  @override
+  String get rstStopping => 'Завершение работы…';
+
+  @override
+  String get rstStoppingHint => 'Службы штатно останавливаются, затем система запустится снова.';
+
+  @override
+  String get rstStoppingNodeHint => 'Сначала завершают работу экземпляры. Это может занять несколько минут.';
+
+  @override
+  String rstTarget(String name) {
+    return 'Система $name получает запрос на перезапуск.';
+  }
+
+  @override
+  String rstTasks(String tasks) {
+    return 'Сейчас выполняется: $tasks';
+  }
+
+  @override
+  String get rstTasksPartly =>
+      'Эта учётная запись может видеть не все выполняющиеся задачи. Убедитесь, что не идёт резервное копирование или миграция.';
+
+  @override
+  String rstTitle(String name) {
+    return 'Перезапустить $name?';
+  }
+
+  @override
+  String get rstUnreachable => 'Пока недоступно';
+
+  @override
+  String get rstUnreachableHint =>
+      'Система отключилась и не вернулась, пока приложение проверяло. Проверьте саму машину: экран, питание, сеть.';
+
+  @override
   String runningCount(int count) {
     return 'Работает: $count';
   }
@@ -3935,6 +4159,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sshHostAddress => 'Имя хоста или IP-адрес';
+
+  @override
+  String sshHostExists(String name) {
+    return 'Такое подключение уже есть: $name';
+  }
 
   @override
   String get sshHostKey => 'Ключ хоста';

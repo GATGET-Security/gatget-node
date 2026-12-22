@@ -2,16 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/data_providers.dart';
 import '../../app/maintenance_providers.dart';
 import '../../app/maintenance_summary.dart';
-import '../../app/router.dart';
 import '../../core/maintenance/maintenance.dart';
-import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/records.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
@@ -19,12 +15,12 @@ import '../../ui/labels.dart';
 import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
-import '../instances/power_actions.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
 import '../terminal/ssh_prompts.dart';
 import 'console_flow.dart';
+import 'restart_flow.dart';
 
 /// Progress and result of one update.
 Future<void> openJobPage(BuildContext context, MaintenanceTarget target, UpdateJob job) => Navigator.of(context).push(
@@ -261,8 +257,12 @@ class _ResultDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final s = status;
-    final guest = guestOf(target, ref.watch(overviewProvider).value?.value);
-    final restart = s.reboot != RebootNeed.none;
+    // A later check or restart knows better than the result of the job.
+    final now = ref.watch(systemStateProvider(target));
+    final ended = s.endedAt;
+    final newer = now.restartedSince || (ended != null && (now.report?.checkedAt.isAfter(ended) ?? false));
+    final reboot = newer ? now.reboot : s.reboot;
+    final restart = reboot.advice == RestartAdvice.required || reboot.advice == RestartAdvice.recommended;
     final console = consoleOf(ref, target);
     final children = <Widget>[
       if (s.remaining case final n? when n > 0 && !s.result.nothingInstalled)
@@ -270,9 +270,9 @@ class _ResultDetails extends ConsumerWidget {
       if (restart)
         NavRow(
           icon: LucideIcons.rotateCw,
-          title: l.mntRestartNeeded,
-          subtitle: s.reboot == RebootNeed.newerKernel ? l.mntRestartKernel : l.mntRestartFlagged,
-          trailing: compact ? null : _restartButton(context, ref, guest),
+          title: context.restartText(reboot),
+          subtitle: context.restartReason(reboot),
+          trailing: compact ? null : RestartButton(target: target, compact: true),
           showChevron: false,
         ),
       if (s.staleProcesses.isNotEmpty && !restart)
@@ -310,19 +310,6 @@ class _ResultDetails extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: ListCard(children: children),
-    );
-  }
-
-  Widget? _restartButton(BuildContext context, WidgetRef ref, Guest? guest) {
-    final l = context.l10n;
-    if (target.kind == SystemKind.node) {
-      return FilledButton.tonal(onPressed: () => context.push(Routes.node(target.node!)), child: Text(l.mntOpenNode));
-    }
-    if (guest == null) return null;
-    final busy = ref.watch(pendingActionsProvider).containsKey(guest.vmid);
-    return FilledButton.tonal(
-      onPressed: busy ? null : () => unawaited(confirmAndRunPowerAction(context, ref, guest, PowerAction.reboot)),
-      child: Text(l.actionReboot),
     );
   }
 }

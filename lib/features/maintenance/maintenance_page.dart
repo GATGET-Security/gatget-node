@@ -19,7 +19,9 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
+import 'access_setup.dart';
 import 'guided_page.dart';
+import 'restart_flow.dart';
 import 'system_page.dart';
 import 'templates_card.dart';
 
@@ -36,7 +38,7 @@ enum SystemFilter {
     all => true,
     updates => s.updateCount > 0 && s.status != MaintenanceStatus.stopped,
     security => s.securityCount > 0,
-    restart => s.needsRestart,
+    restart => s.needsRestart || s.suggestsRestart,
     problems =>
       s.status == MaintenanceStatus.failed ||
           s.status == MaintenanceStatus.problem ||
@@ -103,6 +105,22 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
       children: [
         ?banner,
         _SummaryCard(summary: summary),
+        for (final node in {
+          for (final s in summary.systems)
+            if (s.needsSetup) s.target.node!,
+        }) ...[
+          const SizedBox(height: 10),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.keyRound,
+                title: l.accNodeRow(node),
+                subtitle: l.accNodeRowHint(summary.systems.where((s) => s.needsSetup && s.target.node == node).length),
+                onTap: () => unawaited(setUpAccess(context, ref, MaintenanceTarget.node(node))),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           children: [
@@ -147,7 +165,9 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
             child: EmptyHint(icon: LucideIcons.circleCheck, text: l.mntFilterEmpty),
           )
         else
-          ListCard(children: [for (final s in shown) SystemRow(state: s)]),
+          ListCard(
+            children: [for (final s in shown) SystemRow(state: s, offerRestart: _filter == SystemFilter.restart)],
+          ),
         if (installable.length > 1) ...[
           const SizedBox(height: 14),
           OutlinedButton.icon(
@@ -247,8 +267,11 @@ class _SummaryCard extends ConsumerWidget {
 
 /// One system in the overview.
 class SystemRow extends ConsumerWidget {
-  const SystemRow({super.key, required this.state});
+  const SystemRow({super.key, required this.state, this.offerRestart = false});
   final SystemState state;
+
+  /// Restart button even next to outstanding updates.
+  final bool offerRestart;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -263,12 +286,13 @@ class SystemRow extends ConsumerWidget {
       context.systemCode(s.target),
       if (failure != null && failure.problem != null && failure.problem != AccessProblem.guestStopped)
         describeAccessProblem(l, failure.problem!).title
-      else if (s.known != null && s.known != AccessProblem.guestStopped)
+      else if (s.known != null && s.known != AccessProblem.guestStopped && !s.needsSetup)
         describeAccessProblem(l, s.known!).title
       else if (s.report != null)
         context.when(s.report!.checkedAt),
       if (s.securityCount > 0) l.mntSecurityCount(s.securityCount),
-      if (s.needsRestart && s.status != MaintenanceStatus.restart) l.mntStatusRestart,
+      if (s.needsRestart) l.mntStatusRestart,
+      if (s.suggestsRestart) l.mntRestartRecommended,
       if (support == SupportPhase.ended) l.mntSupportEndedShort,
       if (support == SupportPhase.endingSoon) l.mntSupportEndingShort,
     ].join(' · ');
@@ -278,6 +302,9 @@ class SystemRow extends ConsumerWidget {
       subtitle: subtitle,
       trailing: checking
           ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.2))
+          : s.openJob == null &&
+                (s.status == MaintenanceStatus.restart || (offerRestart && s.status != MaintenanceStatus.stopped))
+          ? RestartButton(target: s.target, compact: true)
           : Pill(label: context.systemStatusLabel(s), tone: context.systemStatusTone(s)),
       onTap: () => context.go(Routes.maintenanceOf(s.target.key)),
     );
@@ -326,7 +353,7 @@ class MaintenanceRow extends ConsumerWidget {
     final l = context.l10n;
     final s = ref.watch(systemStateProvider(target));
     final report = s.report;
-    return NavRow(
+    final row = NavRow(
       icon: LucideIcons.packagePlus,
       title: l.mntUpdates,
       subtitle: report != null && s.status != MaintenanceStatus.stopped
@@ -338,6 +365,20 @@ class MaintenanceRow extends ConsumerWidget {
           : null,
       trailing: Pill(label: context.systemStatusLabel(s), tone: context.systemStatusTone(s)),
       onTap: onTap,
+    );
+    if (!s.needsRestart || s.openJob != null || s.status == MaintenanceStatus.stopped) return row;
+    return Column(
+      children: [
+        row,
+        const Divider(indent: 14, endIndent: 14),
+        NavRow(
+          icon: LucideIcons.rotateCw,
+          title: l.mntRestartNeeded,
+          subtitle: context.restartReason(s.reboot),
+          trailing: RestartButton(target: target, compact: true),
+          showChevron: false,
+        ),
+      ],
     );
   }
 }

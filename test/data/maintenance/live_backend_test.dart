@@ -7,12 +7,14 @@ import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/live/live_repository.dart';
 import 'package:gatget_node/data/maintenance/live_backend.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
+import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import '../../core/maintenance/fixtures.dart';
+import '../../helpers/fake_terminal.dart';
 
 const host = SshHost(id: 'h1', name: 'Node', host: 'pve.invalid', username: 'root', hostKeyFingerprint: 'SHA256:x');
 final node = MaintenanceTarget.node('pve');
@@ -106,6 +108,70 @@ Future<(LiveMaintenanceBackend, List<http.Request>, List<FakeExec>)> setup({
   return (backend, requests, execs);
 }
 
+/// Repository whose sign-in may open root shells.
+final class RootRepository implements ProxmoxRepository {
+  RootRepository({required this.machine, this.shell = true});
+  final SshExecResult Function(String command, String input) machine;
+  bool shell;
+  bool root = true;
+
+  /// The sign-in ran out since it was last used.
+  bool expired = false;
+  final commands = <String>[];
+  int consoles = 0;
+
+  @override
+  bool get hasRootShell => root;
+
+  @override
+  Future<TerminalSession> openRootShell(String node) async {
+    if (expired) {
+      root = false;
+      throw const ProxmoxAuthException('expired');
+    }
+    consoles++;
+    return FakeTerminal(
+      greeting: shell ? 'root@$node:~# ' : 'login: ',
+      onRequest: (t, command, input) {
+        commands.add(command);
+        final r = machine(command, input);
+        t.answer(r.stdout, code: r.exitCode ?? 0);
+      },
+    );
+  }
+
+  @override
+  Future<List<NodeCertificate>> nodeCertificates(String node) async => [
+    NodeCertificate(fileName: 'pve-ssl.pem', fingerprint: cert),
+  ];
+
+  @override
+  Future<List<AptUpdate>> aptUpdates(String node) async => const [
+    AptUpdate(package: 'pve-manager', oldVersion: '9.1.2', version: '9.1.3'),
+  ];
+
+  @override
+  Future<NodePackages> nodePackages(String node) async => throw const ProxmoxPermissionException('no');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+LiveMaintenanceBackend rootBackend(
+  RootRepository repo, {
+  Map<String, SshHost> links = const {},
+  SshExecOpener? openSsh,
+}) {
+  final backend = LiveMaintenanceBackend(
+    repository: repo,
+    openSsh: openSsh ?? (_, _) => fail('no SSH here'),
+    hostFor: (key) => links[key],
+    agentPollInterval: Duration.zero,
+  );
+  addTearDown(backend.dispose);
+  return backend;
+}
+
 Matcher problem(AccessProblem p) => throwsA(isA<MaintenanceException>().having((e) => e.problem, 'problem', p));
 
 void main() {
@@ -188,7 +254,8 @@ void main() {
     expect(report.viaApi, isTrue);
     expect(report.planDigest, isNull, reason: 'nothing can be installed through the API');
     expect(report.securityKnown, isFalse);
-    expect(report.reboot, RebootNeed.newerKernel);
+    // Whether the node will start that kernel is only visible on the node.
+    expect(report.reboot, RebootNeed.kernelListed);
     expect(report.os.version, '9.1.2');
     expect(requests.every((r) => r.method == 'GET'), isTrue);
     expect(execs, isEmpty);
@@ -365,5 +432,108 @@ void main() {
       throwsA(isA<ProxmoxConnectionException>()),
     );
     expect(execs, isEmpty);
+  });
+
+  group('root session of Proxmox instead of SSH', () {
+    test('checks node and containers through one proven console', () async {
+      final repo = RootRepository(machine: machine);
+      final backend = rootBackend(repo);
+      expect(backend.canReachNode('pve'), isTrue);
+      final reports = await Future.wait([backend.check(node, refresh: false), backend.check(ct, refresh: false)]);
+      expect(reports.map((r) => r.viaApi), [false, false]);
+      expect(reports.map((r) => r.planDigest), everyElement(isNotNull));
+      expect(repo.consoles, 1, reason: 'every console is an entry in the task log');
+      expect(repo.commands, contains('/usr/sbin/pct exec 105 -- /bin/sh -s'));
+    });
+
+    test('an installation is sent once; a lost answer is unknown', () async {
+      final starts = <String>[];
+      final repo = RootRepository(
+        machine: (command, input) {
+          if (isIdentity(input)) return SshExecResult(stdout: identity(), exitCode: 0);
+          starts.add(input);
+          return const SshExecResult(stdout: '@proto=1', exitCode: 0);
+        },
+      );
+      final r = await rootBackend(repo).start(node, jobId: jobId, ident: digestA, planDigest: digestB);
+      expect(r.outcome, StartOutcome.unknown);
+      expect(starts, hasLength(1));
+      expect(starts.single, contains("IDENT='$digestA'"));
+    });
+
+    test('the console of another machine is not used', () async {
+      final repo = RootRepository(
+        machine: (_, input) => SshExecResult(
+          stdout: isIdentity(input) ? identity(certificate: 'ef' * 32) : fail('nothing may run here'),
+          exitCode: 0,
+        ),
+      );
+      await expectLater(rootBackend(repo).check(node, refresh: false), problem(AccessProblem.wrongMachine));
+    });
+
+    test('without a usable shell the node stays readable through the API', () async {
+      final repo = RootRepository(machine: machine, shell: false);
+      final backend = rootBackend(repo);
+      final report = await backend.check(node, refresh: false);
+      expect(report.viaApi, isTrue);
+      expect(report.updateCount, 1);
+      expect(report.reboot, RebootNeed.unknown);
+      expect(repo.commands, isEmpty);
+      expect(backend.canReachNode('pve'), isFalse, reason: 'not tried again and again');
+      await expectLater(backend.check(ct, refresh: false), problem(AccessProblem.nodeNotLinked));
+    });
+
+    test('an extra sign-in that ran out asks for access again', () async {
+      final repo = RootRepository(machine: machine)..expired = true;
+      final backend = rootBackend(repo);
+      await expectLater(backend.check(ct, refresh: false), problem(AccessProblem.nodeNotLinked));
+      expect(backend.canReachNode('pve'), isFalse);
+      expect((await backend.check(node, refresh: false)).viaApi, isTrue);
+    });
+
+    test('an assigned SSH host goes first', () async {
+      final repo = RootRepository(machine: machine);
+      final ssh = FakeExec(machine);
+      final backend = rootBackend(repo, links: linked, openSsh: (_, _) async => ssh);
+      await backend.check(node, refresh: false);
+      expect(repo.consoles, 0);
+      expect(ssh.commands, isNotEmpty);
+    });
+  });
+
+  group('restart', () {
+    const boot = '2b29d4ab-9b54-4df6-9087-b0d96b9a6a86-49288';
+    const nas = SshHost(id: 'nas', name: 'nas', host: 'nas.invalid', username: 'root');
+    final target = MaintenanceTarget.ssh(nas);
+    final state = BootState(ident: digestA, boot: boot);
+
+    test('only SSH hosts are restarted by script, once', () async {
+      final sent = <String>[];
+      final (backend, _, execs) = await setup(
+        links: {target.key: nas},
+        ssh: (_, input) {
+          if (isIdentity(input)) return SshExecResult(stdout: identity(), exitCode: 0);
+          sent.add(input);
+          return const SshExecResult(stdout: '@proto=1\n@restart=ok\n@@end\n', exitCode: 0);
+        },
+      );
+      expect(await backend.restart(target, state), RestartOutcome.accepted);
+      expect(sent.single, contains("BOOT='$boot'"));
+      for (final t in [node, ct, vm]) {
+        await expectLater(backend.restart(t, state), throwsArgumentError);
+      }
+      backend.dropConnections(target);
+      expect(execs.single.closed, isTrue);
+    });
+
+    test('without an answer the outcome is unknown', () async {
+      final (backend, _, _) = await setup(
+        links: {target.key: nas},
+        ssh: (_, input) => isIdentity(input)
+            ? SshExecResult(stdout: identity(), exitCode: 0)
+            : throw const SshException(SshFailure.connection),
+      );
+      expect(await backend.restart(target, state), RestartOutcome.unknown);
+    });
   });
 }

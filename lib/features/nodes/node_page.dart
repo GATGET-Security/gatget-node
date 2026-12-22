@@ -19,6 +19,7 @@ import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart' show TaskRow;
 import '../dashboard/network_row.dart';
 import '../maintenance/maintenance_page.dart';
+import '../maintenance/restart_flow.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../storage/storage_page.dart' show DiskRow, ZfsPoolCard;
@@ -58,6 +59,7 @@ class NodePage extends ConsumerWidget {
                 },
                 children: [
                   ?banner,
+                  RestartCard(target: MaintenanceTarget.node(node)),
                   _SystemCard(status: s),
                   const SizedBox(height: 14),
                   _LoadCard(node: node, status: s),
@@ -416,16 +418,14 @@ class _ActionsSection extends ConsumerWidget {
               danger: power != Access.denied,
               onTap: power == Access.denied
                   ? null
-                  : () => unawaited(confirmNodePower(context, ref, node, NodePowerAction.reboot)),
+                  : () => unawaited(confirmAndRestart(context, ref, MaintenanceTarget.node(node))),
             ),
             NavRow(
               icon: LucideIcons.power,
               title: l.nodeShutdown,
               subtitle: power == Access.denied ? l.missingPrivilege(Privilege.sysPowerMgmt) : l.nodeShutdownHint,
               danger: power != Access.denied,
-              onTap: power == Access.denied
-                  ? null
-                  : () => unawaited(confirmNodePower(context, ref, node, NodePowerAction.shutdown)),
+              onTap: power == Access.denied ? null : () => unawaited(confirmNodeShutdown(context, ref, node)),
             ),
           ],
         ),
@@ -434,9 +434,9 @@ class _ActionsSection extends ConsumerWidget {
   }
 }
 
-/// Reboot or shutdown with the target named, the privilege checked, the
-/// node name typed, and the server pinned.
-Future<void> confirmNodePower(BuildContext context, WidgetRef ref, String node, NodePowerAction action) async {
+/// Shutdown with the target named, the privilege checked, the node name
+/// typed, and the server pinned.
+Future<void> confirmNodeShutdown(BuildContext context, WidgetRef ref, String node) async {
   final l = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
   final serverId = activeServerId(ref);
@@ -447,18 +447,22 @@ Future<void> confirmNodePower(BuildContext context, WidgetRef ref, String node, 
     return;
   }
   final o = container.read(overviewProvider).value?.value;
-  final running = o?.guests.where((g) => g.node == node && g.isRunning).length ?? 0;
+  final running = o?.guests.where((g) => g.node == node && g.isRunning).toList() ?? const <Guest>[];
+  final names = running.map((g) => '${g.name} (${g.vmid})').join(', ');
   final onlyNode = (o?.nodes.length ?? 1) <= 1;
-  final reboot = action == NodePowerAction.reboot;
   final ok = await showConfirmSheet(
     context,
-    icon: reboot ? LucideIcons.rotateCw : LucideIcons.power,
-    title: reboot ? l.nodeRebootTitle(node) : l.nodeShutdownTitle(node),
-    body: reboot ? l.nodeRebootBody : l.nodeShutdownBody,
-    confirmLabel: reboot ? l.nodeReboot : l.nodeShutdown,
+    icon: LucideIcons.power,
+    title: l.nodeShutdownTitle(node),
+    body: l.nodeShutdownBody,
+    confirmLabel: l.nodeShutdown,
     destructive: true,
     typeToConfirm: node,
-    bullets: [l.nodeRunningGuests(running), if (onlyNode) l.nodeConnectionLost, if (!reboot) l.nodeNeedsPowerOn],
+    bullets: [
+      running.isEmpty ? l.nodeRunningGuests(0) : '${l.nodeRunningGuests(running.length)}: $names',
+      if (onlyNode) l.nodeConnectionLost,
+      l.nodeNeedsPowerOn,
+    ],
     target: actionTarget(context, ref, node),
     access: access,
   );
@@ -466,15 +470,15 @@ Future<void> confirmNodePower(BuildContext context, WidgetRef ref, String node, 
   await runTask(
     context,
     ref,
-    title: reboot ? l.nodeRebootTitle(node) : l.nodeShutdownTitle(node),
+    title: l.nodeShutdownTitle(node),
     node: node,
     serverId: serverId,
     actionKey: 'nodepower|$node',
     start: (repo) async {
-      await repo.nodePower(node, action);
+      await repo.nodePower(node, NodePowerAction.shutdown);
       return null;
     },
-    successMessage: reboot ? l.nodeRebootRequested(node) : l.nodeShutdownRequested(node),
+    successMessage: l.nodeShutdownRequested(node),
     onFinished: (c) => c
       ..invalidate(overviewProvider)
       ..invalidate(nodeStatusProvider(node)),

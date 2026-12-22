@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/maintenance_providers.dart';
 import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
+import '../../app/restart_providers.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/records.dart';
 import '../../data/maintenance/target.dart';
@@ -20,11 +21,12 @@ import '../../ui/widgets/status.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
 import '../terminal/console_guide.dart';
+import 'access_setup.dart';
 import 'console_flow.dart';
 import 'install_flow.dart';
 import 'job_view.dart';
-import 'link_host.dart';
 import 'package_sheet.dart';
+import 'restart_flow.dart';
 import 'sources_card.dart';
 import 'upgrade_page.dart';
 
@@ -71,9 +73,13 @@ class _SystemBody extends ConsumerWidget {
     return PageList(
       onRefresh: () => checkSystem(context, ref, target),
       children: [
+        RestartCard(target: target),
         if (job != null) ...[JobCard(target: target, job: job), const SizedBox(height: 14)],
         _StatusCard(state: s),
-        if (s.problem != null || s.failure != null) ...[const SizedBox(height: 14), _ProblemCard(state: s)],
+        if (!s.needsSetup && (s.problem != null || s.failure != null)) ...[
+          const SizedBox(height: 14),
+          _ProblemCard(state: s),
+        ],
         if (report != null) ...[
           _Hints(state: s, report: report),
           if (report.updates.isNotEmpty) ...[const SizedBox(height: 14), _UpdatesCard(target: target, report: report)],
@@ -81,7 +87,6 @@ class _SystemBody extends ConsumerWidget {
           _SystemCard(target: target, report: report),
         ],
         if (target.kind == SystemKind.node) ...[const SizedBox(height: 14), SourcesCard(node: target.node!)],
-        _LinkCard(target: target),
         _HistoryCard(target: target),
       ],
     );
@@ -129,13 +134,14 @@ class _StatusCard extends ConsumerWidget {
     final now = DateTime.now();
     final installable = report?.packageManager.installable ?? true;
     final count = s.updateCount;
-    final canCheck = s.known == null && !checking && !starting;
-    final canInstall =
-        count > 0 &&
-        installable &&
+    final restarting = ref.watch(restartProvider.select((r) => r[target.key]?.phase.isActive ?? false));
+    final canCheck = (s.known == null || s.needsSetup) && !checking && !starting && !restarting;
+    final canInstall = count > 0 && installable && s.openJob == null && canCheck;
+    final restart = s.reboot.advice;
+    final offersRestart =
+        (restart == RestartAdvice.required || restart == RestartAdvice.recommended) &&
         s.openJob == null &&
-        canCheck &&
-        !(report?.viaApi ?? target.kind == SystemKind.node);
+        s.status != MaintenanceStatus.stopped;
 
     final (icon, color, title) = switch (s.status) {
       _ when checking => (LucideIcons.refreshCw, context.theme.colorScheme.primary, l.mntChecking),
@@ -183,24 +189,26 @@ class _StatusCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (report != null && (s.securityCount > 0 || s.needsRestart || s.isStale(now))) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                if (s.securityCount > 0)
-                  Pill(
-                    label: l.mntSecurityCount(s.securityCount),
-                    tone: PillTone.warning,
-                    icon: LucideIcons.shieldAlert,
-                  ),
-                if (s.needsRestart && s.status != MaintenanceStatus.restart)
-                  Pill(label: l.mntStatusRestart, tone: PillTone.warning, icon: LucideIcons.rotateCw),
-                if (s.isStale(now)) Pill(label: l.mntStale, icon: LucideIcons.clock),
-              ],
+          if (count > 0 || report != null) const SizedBox(height: 12),
+          if (count > 0)
+            _Fact(
+              icon: s.securityCount > 0 ? LucideIcons.shieldAlert : LucideIcons.shield,
+              color: s.securityCount > 0 ? c.warning : null,
+              text: s.securityCount > 0
+                  ? l.mntSecurityCount(s.securityCount)
+                  : s.securityKnown
+                  ? l.mntSecurityNone
+                  : l.mntSecurityUnknown,
             ),
-          ],
+          if (report != null && report.packageManager != PackageManager.none)
+            _Fact(
+              icon: LucideIcons.rotateCw,
+              color: restart == RestartAdvice.required ? c.warning : null,
+              text: context.restartText(s.reboot),
+              hint: context.restartReason(s.reboot),
+            ),
+          if (s.isStale(now)) _Fact(icon: LucideIcons.clock, text: l.mntStale),
+          if (report == null && s.needsSetup) _Fact(icon: LucideIcons.info, text: l.accFirstTime(target.node!)),
           const SizedBox(height: 16),
           if (canInstall) ...[
             FilledButton.icon(
@@ -225,6 +233,10 @@ class _StatusCard extends ConsumerWidget {
               icon: const Icon(LucideIcons.refreshCw, size: 18),
               label: Text(l.mntCheck),
             ),
+          if (offersRestart) ...[
+            const SizedBox(height: 8),
+            RestartButton(target: target, urgent: restart == RestartAdvice.required),
+          ],
         ],
       ),
     );
@@ -234,6 +246,42 @@ class _StatusCard extends ConsumerWidget {
     Haptics.tap(ref);
     final job = await confirmAndInstall(context, ref, state.target);
     if (job != null && context.mounted) await openJobPage(context, state.target, job);
+  }
+}
+
+/// One line below the headline of the status card.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text, this.hint, this.color});
+  final IconData icon;
+  final String text;
+  final String? hint;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.colors.textMuted;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 5, top: 1),
+            child: Icon(icon, size: 18, color: color ?? muted),
+          ),
+          const SizedBox(width: 19),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: context.text.bodyMedium?.copyWith(color: color)),
+                if (hint != null) Text(hint!, style: context.text.bodySmall?.copyWith(color: muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -254,7 +302,6 @@ class _ProblemCard extends ConsumerWidget {
         ? describeError(context, failure!.message!)
         : (title: l.mntCheckFailed, hint: l.mntCheckFailedHint);
     final node = target.node;
-    final linkNode = problem == AccessProblem.nodeNotLinked;
     final relink = problem == AccessProblem.wrongMachine;
     final linkVm =
         target.kind == SystemKind.qemu &&
@@ -272,18 +319,18 @@ class _ProblemCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(text.hint, style: context.text.bodyMedium),
-          if (linkNode || relink || linkVm) ...[
+          if (relink || linkVm) ...[
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
               onPressed: () async {
                 // Containers are reached through their node.
                 final to = target.kind == SystemKind.lxc ? MaintenanceTarget.node(node!) : target;
-                if (await linkSshHost(context, ref, to) && context.mounted) {
+                if (await setUpAccess(context, ref, to) && context.mounted) {
                   unawaited(checkSystem(context, ref, target));
                 }
               },
               icon: const Icon(LucideIcons.keyRound, size: 18),
-              label: Text(l.mntLinkHost),
+              label: Text(l.accSetUp),
             ),
           ] else if (problem == AccessProblem.signInNeeded) ...[
             const SizedBox(height: 12),
@@ -311,8 +358,6 @@ class _Hints extends ConsumerWidget {
     final r = report;
     final target = state.target;
     final console = consoleOf(ref, target);
-    final viaApi = r.viaApi;
-    final canUpgradeConsole = viaApi && ref.watch(repositoryProvider).canUseUpgradeConsole;
     final hints = <Widget>[
       if (r.problems.contains(CheckProblem.busy))
         FormNotice(text: l.mntBusy(r.busyWith ?? '?'), warning: true, icon: LucideIcons.lock),
@@ -342,35 +387,6 @@ class _Hints extends ConsumerWidget {
         FormNotice(text: l.mntProblemNotRootHint, warning: true, icon: LucideIcons.lock),
       if (!r.packageManager.managed || (!r.packageManager.installable && r.updateCount > 0))
         _ConsoleOnly(target: target, report: r, console: console),
-      if (viaApi)
-        SectionCard(
-          title: l.mntViaApiTitle,
-          icon: LucideIcons.info,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.mntViaApiHint, style: context.text.bodyMedium),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: () async {
-                  if (await linkSshHost(context, ref, target) && context.mounted) {
-                    unawaited(checkSystem(context, ref, target));
-                  }
-                },
-                icon: const Icon(LucideIcons.keyRound, size: 18),
-                label: Text(l.mntLinkHost),
-              ),
-              if (canUpgradeConsole && r.updateCount > 0) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => openUpgradeConsole(context, target.node!),
-                  icon: const Icon(LucideIcons.squareTerminal, size: 18),
-                  label: Text(l.mntUpgradeConsole),
-                ),
-              ],
-            ],
-          ),
-        ),
     ];
     if (hints.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -582,6 +598,7 @@ class _SystemCard extends ConsumerWidget {
             leading: const Icon(LucideIcons.info, size: 21),
             title: Text(l.mntTechnicalDetails, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
             children: [
+              _AccessDetail(target: target, report: r),
               for (final (label, value) in details)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -601,34 +618,53 @@ class _SystemCard extends ConsumerWidget {
   }
 }
 
-/// Which SSH host is used for a node or VM.
-class _LinkCard extends ConsumerWidget {
-  const _LinkCard({required this.target});
+/// How the app reaches a system. A technical detail: what is missing is
+/// asked for when it is needed.
+class _AccessDetail extends ConsumerWidget {
+  const _AccessDetail({required this.target, required this.report});
   final MaintenanceTarget target;
+  final SystemReport report;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    if (target.kind != SystemKind.node && target.kind != SystemKind.qemu) return const SizedBox.shrink();
-    final host = ref.watch(maintenanceLinkProvider(target.key));
-    if (host == null || host.demo) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: ListCard(
-        children: [
-          NavRow(
-            icon: LucideIcons.keyRound,
-            title: l.mntLinkedHost,
-            subtitle: '${host.displayName} · ${host.address}',
-            trailing: IconButton(
-              tooltip: l.mntUnlink,
-              icon: const Icon(LucideIcons.unlink, size: 18),
-              onPressed: () => unawaited(ref.read(maintenanceProvider.notifier).unlink(target)),
-            ),
-            showChevron: false,
+    final linkable = target.kind == SystemKind.node || target.kind == SystemKind.qemu;
+    final linked = target.kind == SystemKind.lxc ? MaintenanceTarget.nodeKey(target.node!) : target.key;
+    final host = ref.watch(maintenanceLinkProvider(linked));
+    final text = switch (target.kind) {
+      SystemKind.ssh => l.accViaSsh,
+      _ when host != null && !host.demo => l.accViaHost(host.displayName, host.address),
+      SystemKind.qemu => l.accViaAgent,
+      _ when report.viaApi => l.accViaApi,
+      _ => l.accViaRoot,
+    };
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.accVia, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
+              Text(text, style: context.text.bodyMedium),
+            ],
           ),
-        ],
-      ),
+        ),
+        if (linkable && host != null && !host.demo)
+          IconButton(
+            tooltip: l.mntUnlink,
+            icon: const Icon(LucideIcons.unlink, size: 18),
+            onPressed: () => unawaited(ref.read(maintenanceProvider.notifier).unlink(target)),
+          )
+        else if (linkable && host == null)
+          TextButton(
+            onPressed: () async {
+              if (await setUpAccess(context, ref, target) && context.mounted) {
+                unawaited(checkSystem(context, ref, target, refresh: false));
+              }
+            },
+            child: Text(l.accChange),
+          ),
+      ],
     );
   }
 }

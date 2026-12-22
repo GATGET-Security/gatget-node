@@ -19,6 +19,7 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../maintenance/maintenance_page.dart';
+import '../maintenance/restart_flow.dart';
 import '../manage/manage_providers.dart';
 import '../session/session_gate.dart';
 import '../tasks/task_runner.dart';
@@ -83,6 +84,7 @@ class _DetailBody extends ConsumerWidget {
           children: [
             ?banner,
             if (details.hasError && details.value == null) StaleBanner(error: details.error!),
+            RestartCard(target: MaintenanceTarget.guest(g)),
             _Header(guest: g),
             const SizedBox(height: 14),
             _ActionRow(guest: g),

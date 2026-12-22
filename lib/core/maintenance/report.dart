@@ -1,18 +1,7 @@
 import 'model.dart';
 import 'os_release.dart';
 import 'plan_parsers.dart';
-
-/// Why a system should be restarted, as far as it can be known.
-enum RebootNeed {
-  /// The distribution set its "restart required" flag.
-  flagged,
-
-  /// A newer kernel is installed than the running one.
-  newerKernel,
-
-  /// Nothing points to it. Not a guarantee: not every system sets a flag.
-  none,
-}
+import 'restart.dart';
 
 /// What went wrong while the package index was refreshed or the plan made.
 enum CheckProblem {
@@ -64,7 +53,7 @@ final class SystemReport {
     this.downloadSize,
     this.diskDelta,
     this.indexAge,
-    this.reboot = RebootNeed.none,
+    this.reboot = RebootNeed.unknown,
     this.rebootPackages = const [],
     this.staleProcesses = const [],
     this.space = const [],
@@ -87,8 +76,6 @@ final class SystemReport {
       PackageManager.apk => parseApkPlan(plan),
       _ => const <PackageUpdate>[],
     };
-    final kernel = o['kernel'];
-    final newest = o['kernel_newest'];
     final audit = o.section('audit').where((l) => l.trim().isNotEmpty).join('\n').trim();
     final simFailed = (o.integer('sim') ?? 0) != 0;
     // Lines the parser did not understand would hide a change from the user.
@@ -100,7 +87,7 @@ final class SystemReport {
       packageManager: pm,
       isRoot: o['uid'] == '0',
       product: ProxmoxProduct.parse(o['product']),
-      kernel: kernel,
+      kernel: o['kernel'],
       inContainer: o['container'] == '1',
       updates: updates..sort(_byImportance),
       planDigest: !simFailed && !unparsed && isSha256(o['digest'] ?? '') ? o['digest'] : null,
@@ -110,11 +97,7 @@ final class SystemReport {
       downloadSize: o.integer('download'),
       diskDelta: o.integer('delta'),
       indexAge: o.time('lists'),
-      reboot: o['reboot'] != null
-          ? RebootNeed.flagged
-          : (newest != null && kernel != null && isNewerKernel(newest, kernel))
-          ? RebootNeed.newerKernel
-          : RebootNeed.none,
+      reboot: RebootNeed.fromOutput(o),
       rebootPackages: _words(o.section('reboot_pkgs')),
       staleProcesses: _words(o.section('stale')),
       space: parseFreeSpace(o.section('space')),
@@ -155,10 +138,18 @@ final class SystemReport {
       downloadSize: j['size'] as int?,
       diskDelta: j['delta'] as int?,
       indexAge: j['index'] is int ? DateTime.fromMillisecondsSinceEpoch(j['index'] as int) : null,
-      reboot: RebootNeed.values.where((r) => r.name == j['reboot']).firstOrNull ?? RebootNeed.none,
+      reboot: _storedNeed(j),
       staleProcesses: strings('stale'),
       problems: {for (final p in strings('problems')) ...CheckProblem.values.where((v) => v.name == p)},
     );
+  }
+
+  /// Up to 0.4, "none" was also stored when nothing could be determined.
+  static RebootNeed _storedNeed(Map<String, dynamic> j) {
+    final need = RebootNeed.parse(j['reboot']);
+    if (j['rv'] != null) return need;
+    if (need == RebootNeed.newerKernel && j['api'] == true) return RebootNeed.kernelListed;
+    return need == RebootNeed.none ? RebootNeed.unknown : need;
   }
 
   final DateTime checkedAt;
@@ -253,6 +244,7 @@ final class SystemReport {
     'delta': ?diskDelta,
     'index': ?indexAge?.millisecondsSinceEpoch,
     'reboot': reboot.name,
+    'rv': 1,
     if (staleProcesses.isNotEmpty) 'stale': staleProcesses,
     if (problems.isNotEmpty) 'problems': [for (final p in problems) p.name],
   };
@@ -276,19 +268,4 @@ final class SystemReport {
     final c = rank(a).compareTo(rank(b));
     return c != 0 ? c : a.name.compareTo(b.name);
   }
-}
-
-/// Whether kernel release [candidate] is newer than [running]. Releases of
-/// different flavours (e.g. `-pve` vs. `-amd64`) are not compared.
-bool isNewerKernel(String candidate, String running) {
-  if (candidate == running) return false;
-  String flavour(String v) => RegExp(r'[a-z][a-z0-9-]*$').stringMatch(v) ?? '';
-  if (flavour(candidate) != flavour(running)) return false;
-  List<int> numbers(String v) => [for (final m in RegExp(r'\d+').allMatches(v)) int.parse(m[0]!)];
-  final a = numbers(candidate);
-  final b = numbers(running);
-  for (var i = 0; i < a.length && i < b.length; i++) {
-    if (a[i] != b[i]) return a[i] > b[i];
-  }
-  return a.length > b.length;
 }

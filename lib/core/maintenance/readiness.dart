@@ -1,6 +1,7 @@
 import 'model.dart';
 import 'os_release.dart';
 import 'report.dart';
+import 'restart.dart';
 
 /// One configured package source (`apt-get indextargets`).
 final class PackageSource {
@@ -64,13 +65,11 @@ final class ReadinessFacts {
     this.releaseUpgrader = false,
     this.releasePrompt,
     this.multiplexer,
-    this.reboot = RebootNeed.none,
+    this.reboot = RebootNeed.unknown,
   });
 
   factory ReadinessFacts.fromOutput(ScriptOutput o) {
     if (!o.complete || !isSha256(o['ident'] ?? '')) throw const FormatException('incomplete readiness output');
-    final kernel = o['kernel'];
-    final newest = o['kernel_newest'];
     List<String> lines(String section) => [
       for (final l in o.section(section))
         if (l.trim().isNotEmpty) l.trim(),
@@ -99,11 +98,7 @@ final class ReadinessFacts {
         'screen' => 'screen',
         _ => null,
       },
-      reboot: o['reboot'] != null
-          ? RebootNeed.flagged
-          : (newest != null && kernel != null && isNewerKernel(newest, kernel))
-          ? RebootNeed.newerKernel
-          : RebootNeed.none,
+      reboot: RebootNeed.fromOutput(o),
     );
   }
 

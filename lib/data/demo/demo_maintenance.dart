@@ -189,7 +189,25 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
   }
 
   @override
+  Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final s = await _system(target);
+    final busy = s.jobs.values.any((j) => j.finishedAt == null);
+    return BootState(ident: s.ident, boot: s.bootId, busyWith: busy ? 'gatget-node' : null);
+  }
+
+  /// The demo lists no systems outside Proxmox.
+  @override
+  Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) =>
+      throw UnsupportedError('restarted by the simulated Proxmox');
+
+  @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) => Future.value();
+
+  @override
+  bool canReachNode(String node) => true;
+
+  @override
+  void dropConnections(MaintenanceTarget target) {}
 
   @override
   void resetConnections() {}

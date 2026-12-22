@@ -29,6 +29,7 @@ import '../tasks/task_runner.dart';
 import '../terminal/console_guide.dart';
 import 'console_flow.dart';
 import 'install_flow.dart';
+import 'restart_flow.dart';
 import 'system_page.dart' show osName;
 
 /// Guided release upgrade of a guest or SSH host.
@@ -572,7 +573,6 @@ class _FinishedCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final guest = guestOf(target, ref.watch(overviewProvider).value?.value);
     final facts = assessment.facts;
     return SectionCard(
       title: l.mntUpgradeDone(facts.os.displayName),
@@ -588,14 +588,8 @@ class _FinishedCard extends ConsumerWidget {
               style: context.text.bodyMedium?.copyWith(color: context.colors.warning),
             ),
           ],
-          if (guest != null) ...[
-            const SizedBox(height: 14),
-            FilledButton.tonalIcon(
-              onPressed: () => unawaited(confirmAndRunPowerAction(context, ref, guest, PowerAction.reboot)),
-              icon: const Icon(LucideIcons.rotateCw, size: 18),
-              label: Text(l.actionReboot),
-            ),
-          ],
+          const SizedBox(height: 14),
+          RestartButton(target: target),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () {

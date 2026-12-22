@@ -71,6 +71,10 @@ final class SshHost {
 
   bool sameIdentity(SshHost other) => credentialBinding == other.credentialBinding;
 
+  /// Whether this is the same login on the same server, however it signs in.
+  bool sameAccount(String host, int port, String username) =>
+      this.host.toLowerCase() == host.toLowerCase() && this.port == port && this.username == username;
+
   SshHost copyWith({
     String? name,
     String? host,

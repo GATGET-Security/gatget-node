@@ -1,6 +1,74 @@
 {
   "@@locale": "en",
   "aboutTagline": "Free & open-source Proxmox VE client",
+  "accChange": "Change",
+  "accConsole": "Do it yourself in the Proxmox console",
+  "accConsoleHint": "Guided alternative: Proxmox’s own upgrade starts there, and you answer its questions. The app does not follow the result.",
+  "accFirstTime": "The first time, the app asks for access to the node {node}. That covers all of its containers.",
+  "@accFirstTime": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "accMatches": "seems to be this system",
+  "accNewSsh": "New SSH connection",
+  "accNewSshHint": "Address and name are filled in already",
+  "accNodeHint": "To install updates, the app needs root rights on this node once. That also covers all containers on it.",
+  "accNodeRow": "Set up access to {node}",
+  "@accNodeRow": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "accNodeRowHint": "{count, plural, =1{Once, for 1 container} other{Once, for {count} containers}}",
+  "@accNodeRowHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accOrSsh": "Or permanently through SSH",
+  "accOtherHosts": "{count, plural, =1{1 other SSH host} other{{count} other SSH hosts}}",
+  "@accOtherHosts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accRootHint": "Sent only to your Proxmox server and not stored. Applies until the session ends; no SSH needed.",
+  "accRootPassword": "Password of root@pam",
+  "accSetUp": "Set up access",
+  "accTitle": "Access to {name}",
+  "@accTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accVia": "Access",
+  "accViaAgent": "QEMU guest agent",
+  "accViaApi": "Proxmox API (list of updates only)",
+  "accViaHost": "SSH: {name} ({address})",
+  "@accViaHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "accViaRoot": "Root session of Proxmox, without SSH",
+  "accViaSsh": "SSH",
+  "accVmHint": "Choose the SSH connection to this VM. Before using it, the app compares its network addresses (MAC) with the VM configuration.",
   "accessHint": "Set a root password, an SSH key, or both.",
   "actionDone": "{name}: {action} completed",
   "@actionDone": {
@@ -564,7 +632,6 @@
       }
     }
   },
-  "confirmRebootBody": "Services running on it will be briefly unavailable.",
   "confirmShutdownBody": "The guest system is asked to shut down cleanly. Its services will be unavailable.",
   "confirmStopBody": "The instance is switched off immediately, like pulling the plug. Unsaved data may be lost.",
   "confirmSuspendBody": "The VM is paused and keeps its memory. Services are unavailable until it is resumed.",
@@ -1505,18 +1572,7 @@
     }
   },
   "mntLinkFailed": "Not assigned",
-  "mntLinkHost": "Assign SSH host",
-  "mntLinkNodeHint": "Choose the host that is this node. The app compares its certificate with the one of the Proxmox API before it uses the host.",
-  "mntLinkTitle": "SSH host for {name}",
-  "@mntLinkTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "mntLinkVerifying": "Checking whether it is the right machine …",
-  "mntLinkVmHint": "Choose the host that is this VM. The app compares its network addresses (MAC) with the VM configuration before it uses the host.",
   "mntLinked": "{host} assigned to {name}",
   "@mntLinked": {
     "placeholders": {
@@ -1528,7 +1584,6 @@
       }
     }
   },
-  "mntLinkedHost": "Assigned SSH host",
   "mntMinutes": "{count} min",
   "@mntMinutes": {
     "placeholders": {
@@ -1549,7 +1604,6 @@
   "mntNotStartedWrongSystem": "The system that answered is not the one you checked. Check again before installing.",
   "mntNothingToInstall": "Everything is up to date.",
   "mntOpenConsole": "Open console",
-  "mntOpenNode": "To the node",
   "mntOrigin": "Source",
   "mntOutput": "Output",
   "mntPackageManager": "Package manager",
@@ -1588,8 +1642,8 @@
   "mntProblemMissingHint": "The node does not know this instance. It may have been moved or deleted.",
   "mntProblemNoShell": "No usable shell",
   "mntProblemNoShellHint": "The system has no Linux shell the app could use. This is normal for Windows and closed appliances.",
-  "mntProblemNotLinked": "SSH access to the node missing",
-  "mntProblemNotLinkedHint": "The app updates containers through their Proxmox node, so no container needs its own access. Assign an SSH host with root rights to the node once.",
+  "mntProblemNotLinked": "Access to the node is missing",
+  "mntProblemNotLinkedHint": "Containers are updated through their node. Set up the access once; it covers all of them.",
   "mntProblemNotRoot": "Root rights missing",
   "mntProblemNotRootHint": "Updates need root rights. Sign in as root, or allow the user sudo without a password on the system.",
   "mntProblemSignIn": "Sign-in needed",
@@ -1654,7 +1708,12 @@
   "mntRestartBecause": "Restart because of",
   "mntRestartFlagged": "Some updates only take effect after a restart.",
   "mntRestartKernel": "A new kernel only becomes active after a restart.",
+  "mntRestartKernelListed": "A newer kernel is installed. It is normally used after the next restart.",
   "mntRestartNeeded": "Restart needed",
+  "mntRestartNotNeeded": "No restart needed",
+  "mntRestartRecommended": "Restart recommended",
+  "mntRestartServices": "Some programs still use replaced files. A restart renews all of them at once.",
+  "mntRestartUnknown": "Not known whether a restart is needed",
   "mntSafety": "Safety net",
   "mntSeconds": "{count} s",
   "@mntSeconds": {
@@ -1673,6 +1732,8 @@
       }
     }
   },
+  "mntSecurityNone": "No security updates among them",
+  "mntSecurityUnknown": "Security updates: not known",
   "mntShowAllPackages": "Show all {count}",
   "@mntShowAllPackages": {
     "placeholders": {
@@ -1917,8 +1978,6 @@
   },
   "mntUpgradeUnfinished": "The upgrade has begun but is not finished. Continue with the steps in the console; repeating a step does no harm.",
   "mntUpgradeVerify": "Check the result",
-  "mntViaApiHint": "Proxmox only offers the list of updates through its API. To install them here – and to see security updates and sizes – assign an SSH host with root rights to this node.",
-  "mntViaApiTitle": "Install directly in the app",
   "mode": "Mode",
   "more": "More",
   "moveUp": "Move up",
@@ -2007,24 +2066,7 @@
   "nodeOffline": "Offline",
   "nodePveVersion": "Proxmox VE",
   "nodeReboot": "Reboot node",
-  "nodeRebootBody": "Proxmox shuts down the running instances (as configured), restarts the host and starts instances marked “start at boot”. Type the node name to confirm.",
   "nodeRebootHint": "Restarts the host and every running instance on it.",
-  "nodeRebootRequested": "Reboot of {node} requested",
-  "@nodeRebootRequested": {
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "nodeRebootTitle": "Reboot {node}?",
-  "@nodeRebootTitle": {
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
   "nodeRootFs": "Root disk",
   "nodeRunningGuests": "{count, plural, =0{No running instances} =1{1 running instance is shut down} other{{count} running instances are shut down}}",
   "@nodeRunningGuests": {
@@ -2322,6 +2364,118 @@
   },
   "rootDisk": "Root disk storage",
   "rootPassword": "Root password",
+  "rstActive": "Restarting …",
+  "rstBlockAccess": "This sign-in may not restart it. An administrator can grant the privilege {privilege} for {path} in Proxmox under Datacenter → Permissions.",
+  "@rstBlockAccess": {
+    "placeholders": {
+      "privilege": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "rstBlockBusy": "Packages are being installed on it, or a program asks not to shut down. A restart now could damage the system.",
+  "rstBlockLock": "Locked by Proxmox ({lock}). Wait until that operation is finished.",
+  "@rstBlockLock": {
+    "placeholders": {
+      "lock": {
+        "type": "String"
+      }
+    }
+  },
+  "rstBlockOther": "A restart is already under way here.",
+  "rstBlockStopped": "It is not running, so there is nothing to restart.",
+  "rstBlockUpdate": "Updates are being installed: {names}. Wait until that is finished.",
+  "@rstBlockUpdate": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rstBody": "The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.",
+  "rstCanClose": "You can close this. The state stays visible on the page of the system.",
+  "rstCheckAgain": "Check again",
+  "rstChecking": "Checking what is running …",
+  "rstConsent": "Restart anyway and interrupt this",
+  "rstDone": "Restarted",
+  "rstDoneHint": "{name} is back. The restart is confirmed.",
+  "@rstDoneHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rstFailed": "Not restarted",
+  "rstFailedHint": "The orderly restart did not work. Nothing was forced.",
+  "rstInhibited": "“{name}” asks not to shut down right now.",
+  "@rstInhibited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rstManaged": "Under high availability. The cluster decides whether they move or restart: {names}",
+  "@rstManaged": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rstNodeBody": "Proxmox shuts down the running instances and restarts the host. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.",
+  "rstNotRestarted": "Probably not restarted",
+  "rstNotRestartedHint": "There was no clear answer, and the system simply kept running. The request was not sent again.",
+  "rstNow": "Restart now",
+  "rstOffline": "Restarting …",
+  "rstOfflineHint": "The connection is gone. That is normal during a restart. The app keeps looking and tells you when the system is back.",
+  "rstOverdue": "This takes longer than usual. The app keeps looking. If nothing happens, check the machine itself: screen, power, network.",
+  "rstQuorum": "Without this node the cluster probably loses its majority. Until it is back, the other nodes cannot start or change anything.",
+  "rstRequesting": "Requesting the restart …",
+  "rstSignIn": "Sign in to see the result",
+  "rstSignInHint": "The password of this SSH host is not stored, so the app cannot look on its own.",
+  "rstStaysOff": "These do not start again on their own: {names}",
+  "@rstStaysOff": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rstStopping": "Shutting down …",
+  "rstStoppingHint": "Services are stopped in an orderly way, then it starts again.",
+  "rstStoppingNodeHint": "The instances are shut down first. That can take several minutes.",
+  "rstTarget": "{name} is asked to restart.",
+  "@rstTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rstTasks": "Running right now: {tasks}",
+  "@rstTasks": {
+    "placeholders": {
+      "tasks": {
+        "type": "String"
+      }
+    }
+  },
+  "rstTasksPartly": "This sign-in may not see every running task. Make sure no backup or migration is running.",
+  "rstTitle": "Restart {name}?",
+  "@rstTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rstUnreachable": "Not reachable again yet",
+  "rstUnreachableHint": "The system went away and did not come back while the app was looking. Check the machine itself: screen, power, network.",
   "runningCount": "{count} running",
   "@runningCount": {
     "placeholders": {
@@ -2475,6 +2629,14 @@
   "sshForgetHostKeyBody": "Only do this if you know why the key changed, e.g. after reinstalling the server. You will confirm the new key on the next connection.",
   "sshForgetHostKeyTitle": "Forget the host key?",
   "sshHostAddress": "Host name or IP address",
+  "sshHostExists": "This connection already exists: {name}",
+  "@sshHostExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sshHostKey": "Host key",
   "sshHostKeyMismatchHint": "The server presented a different key ({fingerprint}) than the one you confirmed. This can mean an attack. The connection was blocked. If you reinstalled the server, forget the old key in the host settings.",
   "@sshHostKeyMismatchHint": {

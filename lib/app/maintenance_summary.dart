@@ -6,6 +6,7 @@ import '../data/maintenance/records.dart';
 import '../data/maintenance/target.dart';
 import 'data_providers.dart';
 import 'maintenance_providers.dart';
+import 'providers.dart';
 
 /// How a system is doing, most urgent first. Decides order and colour in
 /// the overview.
@@ -35,7 +36,15 @@ const reportStaleAfter = Duration(days: 7);
 
 /// Everything the app knows about one system without asking it.
 final class SystemState {
-  const SystemState({required this.target, this.report, this.failure, this.lastJob, this.known, this.apiUpdates});
+  const SystemState({
+    required this.target,
+    this.report,
+    this.failure,
+    this.lastJob,
+    this.known,
+    this.apiUpdates,
+    this.restartedSince = false,
+  });
 
   final MaintenanceTarget target;
   final SystemReport? report;
@@ -50,12 +59,33 @@ final class SystemState {
   /// Updates Proxmox lists for a node that was never checked here.
   final int? apiUpdates;
 
+  /// Whether the system started after the last check, so what [report] says
+  /// about a restart is outdated.
+  final bool restartedSince;
+
   UpdateJob? get openJob => lastJob?.isOpen ?? false ? lastJob : null;
   int get updateCount => report?.updateCount ?? apiUpdates ?? 0;
   int get securityCount => report?.securityCount ?? 0;
+
+  /// Whether [updateCount] says something: "0" without a check does not.
+  bool get updatesKnown => report != null || apiUpdates != null;
+
+  /// The API of Proxmox does not tell which updates are security updates.
+  bool get securityKnown => report != null && !report!.viaApi && report!.packageManager.managed;
   AccessProblem? get problem => known ?? failure?.problem;
 
-  bool get needsRestart => (report?.reboot ?? RebootNeed.none) != RebootNeed.none;
+  RebootNeed get reboot {
+    final r = report;
+    if (r == null) return RebootNeed.unknown;
+    return restartedSince && r.reboot != RebootNeed.none ? RebootNeed.unknown : r.reboot;
+  }
+
+  /// Confirmed. A recommendation or an unknown state is not one of these.
+  bool get needsRestart => reboot.advice == RestartAdvice.required;
+  bool get suggestsRestart => reboot.advice == RestartAdvice.recommended;
+
+  /// Checking needs a one-time setup, which the app offers when asked to.
+  bool get needsSetup => known == AccessProblem.nodeNotLinked;
   bool get broken => report?.problems.contains(CheckProblem.brokenPackages) ?? false;
 
   bool isStale(DateTime now) => report != null && now.difference(report!.checkedAt) > reportStaleAfter;
@@ -72,7 +102,7 @@ final class SystemState {
         !(report?.checkedAt.isAfter(job.endedAt ?? job.startedAt) ?? false);
     if (failedAfterCheck && job.result == JobResult.lost && !broken) return MaintenanceStatus.problem;
     if (broken || failedAfterCheck) return MaintenanceStatus.failed;
-    if (failure != null || (known != null && report == null)) return MaintenanceStatus.problem;
+    if (failure != null || (known != null && !needsSetup && report == null)) return MaintenanceStatus.problem;
     final r = report;
     if (r == null) return (apiUpdates ?? 0) > 0 ? MaintenanceStatus.updates : MaintenanceStatus.notChecked;
     if (!r.packageManager.managed) return MaintenanceStatus.unsupported;
@@ -82,7 +112,13 @@ final class SystemState {
   }
 }
 
-SystemState systemState(MaintenanceTarget target, MaintenanceRecords records, {AccessProblem? known, int? apiUpdates}) {
+SystemState systemState(
+  MaintenanceTarget target,
+  MaintenanceRecords records, {
+  AccessProblem? known,
+  int? apiUpdates,
+  DateTime? bootedAt,
+}) {
   final report = records.reports[target.key];
   final failure = records.failures[target.key];
   return SystemState(
@@ -92,6 +128,7 @@ SystemState systemState(MaintenanceTarget target, MaintenanceRecords records, {A
     lastJob: records.jobsOf(target.key).firstOrNull,
     known: known,
     apiUpdates: report == null ? apiUpdates : null,
+    restartedSince: report != null && bootedAt != null && bootedAt.isAfter(report.checkedAt),
   );
 }
 
@@ -105,8 +142,29 @@ final systemStateProvider = Provider.autoDispose.family<SystemState, Maintenance
     );
     if (online) api = ref.watch(aptUpdatesProvider(target.node!)).value?.length;
   }
-  return systemState(target, records, known: known, apiUpdates: api);
+  final checkedAt = records.reports[target.key]?.checkedAt;
+  final bootedAt = checkedAt == null
+      ? null
+      : ref.watch(
+          // Only whether it lies after the check matters, so a new overview
+          // does not rebuild everything.
+          overviewProvider.select((o) => _bootedAfter(o.value, target, checkedAt)),
+        );
+  return systemState(target, records, known: known, apiUpdates: api, bootedAt: bootedAt);
 });
+
+/// When [target] started, if that was after [checkedAt]; rounded to minutes.
+DateTime? _bootedAfter(Timestamped<ClusterOverview>? overview, MaintenanceTarget target, DateTime checkedAt) {
+  if (overview == null) return null;
+  final uptime = target.kind == SystemKind.node
+      ? overview.value.onlineNodes.where((n) => n.name == target.node).firstOrNull?.uptime
+      : guestOf(target, overview.value)?.uptime;
+  if (uptime == null || uptime <= Duration.zero) return null;
+  final at = overview.at.subtract(uptime);
+  if (!at.isAfter(checkedAt)) return null;
+  final minute = DateTime(at.year, at.month, at.day, at.hour, at.minute);
+  return minute.isAfter(checkedAt) ? minute : checkedAt.add(const Duration(seconds: 1));
+}
 
 /// Looks a system up by its key; `null` once it is gone.
 final maintenanceTargetProvider = Provider.autoDispose.family<AsyncValue<MaintenanceTarget?>, String>((ref, key) {
@@ -122,6 +180,7 @@ final class MaintenanceSummary {
   int get withUpdates => count(MaintenanceStatus.updates);
   int get withSecurity => systems.where((s) => s.securityCount > 0).length;
   int get restarts => systems.where((s) => s.needsRestart && s.status != MaintenanceStatus.stopped).length;
+  int get suggestedRestarts => systems.where((s) => s.suggestsRestart && s.status != MaintenanceStatus.stopped).length;
   int get checked => systems.where((s) => s.report != null).length;
   int unsupportedReleases(DateTime now) => systems.where((s) => s.support(now) == SupportPhase.ended).length;
 

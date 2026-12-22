@@ -21,9 +21,8 @@ import 'job_view.dart';
 /// Whether the app itself can install this system's updates right now.
 bool canUpdateInOrder(SystemState s) =>
     s.status == MaintenanceStatus.updates &&
-    s.known == null &&
-    (s.report?.packageManager.installable ?? false) &&
-    !(s.report?.viaApi ?? true);
+    (s.known == null || s.needsSetup) &&
+    (s.report?.packageManager.installable ?? false);
 
 /// Updates several systems one after the other. Each system is shown and
 /// confirmed on its own; the next one starts only when the previous one

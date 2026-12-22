@@ -21,6 +21,7 @@ final scripts = <String, String>{
   'identity': buildIdentityScript(),
   'readiness': buildReadinessScript(),
   'checklist': buildProxmoxChecklistScript(),
+  'boot': buildBootScript(),
 };
 
 void main() {
@@ -45,7 +46,29 @@ void main() {
     expect(isJobId(newJobId(Random(1))), isTrue);
   });
 
-  test('no script reboots, removes locks, forces or edits package sources', () {
+  test('only the restart script restarts, orderly and after its checks', () {
+    const boot = '2b29d4ab-9b54-4df6-9087-b0d96b9a6a86-49288';
+    for (final bad in ['', 'x; reboot', "1-2'", '1-2\n']) {
+      expect(
+        () => buildRestartScript(ident: digestA, boot: bad),
+        throwsArgumentError,
+        reason: bad,
+      );
+      expect(
+        () => buildRestartScript(ident: bad, boot: boot),
+        throwsArgumentError,
+        reason: bad,
+      );
+    }
+    final s = buildRestartScript(ident: digestA, boot: boot);
+    final act = s.indexOf('systemctl reboot');
+    for (final check in ['not-root', 'wrong-system', 'other-boot', 'busy']) {
+      expect(s.indexOf('kv restart $check'), inExclusiveRange(0, act), reason: check);
+    }
+    expect(s, isNot(matches(RegExp(r'reboot +-|--force|sysrq|kill -9'))));
+  });
+
+  test('no other script reboots, removes locks, forces or edits package sources', () {
     for (final MapEntry(key: name, value: s) in scripts.entries) {
       final code = s.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');
       for (final forbidden in [
@@ -68,7 +91,7 @@ void main() {
   });
 
   test('reading scripts never install', () {
-    for (final name in ['check', 'status', 'identity', 'readiness', 'checklist', 'changelog']) {
+    for (final name in ['check', 'status', 'identity', 'readiness', 'checklist', 'changelog', 'boot']) {
       final code = scripts[name]!;
       expect(code, isNot(contains('apt-get -y')), reason: name);
       expect(code, isNot(contains('dnf -y')), reason: name);

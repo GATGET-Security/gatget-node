@@ -17,9 +17,18 @@ import '../../ui/widgets/choice_segments.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 
-/// Opens the editor for a saved SSH host, or for a new one.
-Future<void> openSshHostPage(BuildContext context, {SshHost? host}) =>
-    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => SshHostPage(host: host)));
+/// Known values for a new SSH host. A suggestion to look over, not a reason
+/// to trust the machine: its host key is confirmed on the first connection.
+typedef SshHostDraft = ({String address, String name, String user});
+
+/// Opens the editor for a saved SSH host, or for a new one. Returns the
+/// host that was saved – or the existing one with the same address and user.
+Future<SshHost?> openSshHostPage(BuildContext context, {SshHost? host, SshHostDraft? draft}) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<SshHost>(
+        builder: (_) => SshHostPage(host: host, draft: draft),
+      ),
+    );
 
 String _newId() {
   final r = Random.secure();
@@ -27,9 +36,10 @@ String _newId() {
 }
 
 class SshHostPage extends ConsumerStatefulWidget {
-  const SshHostPage({super.key, this.host});
+  const SshHostPage({super.key, this.host, this.draft});
 
   final SshHost? host;
+  final SshHostDraft? draft;
 
   @override
   ConsumerState<SshHostPage> createState() => _SshHostPageState();
@@ -37,10 +47,10 @@ class SshHostPage extends ConsumerStatefulWidget {
 
 class _SshHostPageState extends ConsumerState<SshHostPage> {
   final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.host?.name ?? '');
-  late final _address = TextEditingController(text: widget.host?.host ?? '');
+  late final _name = TextEditingController(text: widget.host?.name ?? widget.draft?.name ?? '');
+  late final _address = TextEditingController(text: widget.host?.host ?? widget.draft?.address ?? '');
   late final _port = TextEditingController(text: '${widget.host?.port ?? 22}');
-  late final _user = TextEditingController(text: widget.host?.username ?? 'root');
+  late final _user = TextEditingController(text: widget.host?.username ?? widget.draft?.user ?? 'root');
   final _password = TextEditingController();
   final _key = TextEditingController();
   final _passphrase = TextEditingController();
@@ -105,6 +115,19 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
     setState(() => _keyError = null);
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
+    if (!_editing) {
+      final same = ref
+          .read(sshHostsProvider)
+          .where((h) => !h.demo && h.sameAccount(_address.text.trim(), int.parse(_port.text.trim()), _user.text.trim()))
+          .firstOrNull;
+      if (same != null) {
+        // One profile per account is enough; its stored secrets stay as
+        // they are.
+        Navigator.of(context).pop(same);
+        context.showSnack(l.sshHostExists(same.displayName));
+        return;
+      }
+    }
     final pem = _key.text.trim();
     final passphrase = _passphrase.text;
     if (_auth == SshAuthMethod.key && pem.isNotEmpty) {
@@ -149,8 +172,8 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
           passphrase: _auth == SshAuthMethod.key ? (pem.isEmpty && passphrase.isEmpty ? null : passphrase) : '',
         );
     if (!mounted) return;
-    Navigator.of(context).pop();
-    context.showSnack(l.sshHostSaved);
+    Navigator.of(context).pop(host);
+    if (widget.draft == null) context.showSnack(l.sshHostSaved);
   }
 
   Future<void> _delete() async {

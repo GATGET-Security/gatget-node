@@ -110,6 +110,144 @@ abstract class AppLocalizations {
   /// **'Free & open-source Proxmox VE client'**
   String get aboutTagline;
 
+  /// No description provided for @accChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get accChange;
+
+  /// No description provided for @accConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it yourself in the Proxmox console'**
+  String get accConsole;
+
+  /// No description provided for @accConsoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided alternative: Proxmox’s own upgrade starts there, and you answer its questions. The app does not follow the result.'**
+  String get accConsoleHint;
+
+  /// No description provided for @accFirstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time, the app asks for access to the node {node}. That covers all of its containers.'**
+  String accFirstTime(String node);
+
+  /// No description provided for @accMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'seems to be this system'**
+  String get accMatches;
+
+  /// No description provided for @accNewSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'New SSH connection'**
+  String get accNewSsh;
+
+  /// No description provided for @accNewSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address and name are filled in already'**
+  String get accNewSshHint;
+
+  /// No description provided for @accNodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To install updates, the app needs root rights on this node once. That also covers all containers on it.'**
+  String get accNodeHint;
+
+  /// No description provided for @accNodeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up access to {node}'**
+  String accNodeRow(String node);
+
+  /// No description provided for @accNodeRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once, for 1 container} other{Once, for {count} containers}}'**
+  String accNodeRowHint(int count);
+
+  /// No description provided for @accOrSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Or permanently through SSH'**
+  String get accOrSsh;
+
+  /// No description provided for @accOtherHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other SSH host} other{{count} other SSH hosts}}'**
+  String accOtherHosts(int count);
+
+  /// No description provided for @accRootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent only to your Proxmox server and not stored. Applies until the session ends; no SSH needed.'**
+  String get accRootHint;
+
+  /// No description provided for @accRootPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password of root@pam'**
+  String get accRootPassword;
+
+  /// No description provided for @accSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up access'**
+  String get accSetUp;
+
+  /// No description provided for @accTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to {name}'**
+  String accTitle(String name);
+
+  /// No description provided for @accVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get accVia;
+
+  /// No description provided for @accViaAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'QEMU guest agent'**
+  String get accViaAgent;
+
+  /// No description provided for @accViaApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox API (list of updates only)'**
+  String get accViaApi;
+
+  /// No description provided for @accViaHost.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH: {name} ({address})'**
+  String accViaHost(String name, String address);
+
+  /// No description provided for @accViaRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root session of Proxmox, without SSH'**
+  String get accViaRoot;
+
+  /// No description provided for @accViaSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH'**
+  String get accViaSsh;
+
+  /// No description provided for @accVmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the SSH connection to this VM. Before using it, the app compares its network addresses (MAC) with the VM configuration.'**
+  String get accVmHint;
+
   /// No description provided for @accessHint.
   ///
   /// In en, this message translates to:
@@ -1333,12 +1471,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{action} {name}?'**
   String confirmActionTitle(String action, String name);
-
-  /// No description provided for @confirmRebootBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Services running on it will be briefly unavailable.'**
-  String get confirmRebootBody;
 
   /// No description provided for @confirmShutdownBody.
   ///
@@ -3674,47 +3806,17 @@ abstract class AppLocalizations {
   /// **'Not assigned'**
   String get mntLinkFailed;
 
-  /// No description provided for @mntLinkHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign SSH host'**
-  String get mntLinkHost;
-
-  /// No description provided for @mntLinkNodeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the host that is this node. The app compares its certificate with the one of the Proxmox API before it uses the host.'**
-  String get mntLinkNodeHint;
-
-  /// No description provided for @mntLinkTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SSH host for {name}'**
-  String mntLinkTitle(String name);
-
   /// No description provided for @mntLinkVerifying.
   ///
   /// In en, this message translates to:
   /// **'Checking whether it is the right machine …'**
   String get mntLinkVerifying;
 
-  /// No description provided for @mntLinkVmHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the host that is this VM. The app compares its network addresses (MAC) with the VM configuration before it uses the host.'**
-  String get mntLinkVmHint;
-
   /// No description provided for @mntLinked.
   ///
   /// In en, this message translates to:
   /// **'{host} assigned to {name}'**
   String mntLinked(String host, String name);
-
-  /// No description provided for @mntLinkedHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned SSH host'**
-  String get mntLinkedHost;
 
   /// No description provided for @mntMinutes.
   ///
@@ -3793,12 +3895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open console'**
   String get mntOpenConsole;
-
-  /// No description provided for @mntOpenNode.
-  ///
-  /// In en, this message translates to:
-  /// **'To the node'**
-  String get mntOpenNode;
 
   /// No description provided for @mntOrigin.
   ///
@@ -3947,13 +4043,13 @@ abstract class AppLocalizations {
   /// No description provided for @mntProblemNotLinked.
   ///
   /// In en, this message translates to:
-  /// **'SSH access to the node missing'**
+  /// **'Access to the node is missing'**
   String get mntProblemNotLinked;
 
   /// No description provided for @mntProblemNotLinkedHint.
   ///
   /// In en, this message translates to:
-  /// **'The app updates containers through their Proxmox node, so no container needs its own access. Assign an SSH host with root rights to the node once.'**
+  /// **'Containers are updated through their node. Set up the access once; it covers all of them.'**
   String get mntProblemNotLinkedHint;
 
   /// No description provided for @mntProblemNotRoot.
@@ -4154,11 +4250,41 @@ abstract class AppLocalizations {
   /// **'A new kernel only becomes active after a restart.'**
   String get mntRestartKernel;
 
+  /// No description provided for @mntRestartKernelListed.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer kernel is installed. It is normally used after the next restart.'**
+  String get mntRestartKernelListed;
+
   /// No description provided for @mntRestartNeeded.
   ///
   /// In en, this message translates to:
   /// **'Restart needed'**
   String get mntRestartNeeded;
+
+  /// No description provided for @mntRestartNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'No restart needed'**
+  String get mntRestartNotNeeded;
+
+  /// No description provided for @mntRestartRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart recommended'**
+  String get mntRestartRecommended;
+
+  /// No description provided for @mntRestartServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Some programs still use replaced files. A restart renews all of them at once.'**
+  String get mntRestartServices;
+
+  /// No description provided for @mntRestartUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known whether a restart is needed'**
+  String get mntRestartUnknown;
 
   /// No description provided for @mntSafety.
   ///
@@ -4183,6 +4309,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 security update} other{{count} security updates}}'**
   String mntSecurityCount(int count);
+
+  /// No description provided for @mntSecurityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No security updates among them'**
+  String get mntSecurityNone;
+
+  /// No description provided for @mntSecurityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Security updates: not known'**
+  String get mntSecurityUnknown;
 
   /// No description provided for @mntShowAllPackages.
   ///
@@ -4652,18 +4790,6 @@ abstract class AppLocalizations {
   /// **'Check the result'**
   String get mntUpgradeVerify;
 
-  /// No description provided for @mntViaApiHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Proxmox only offers the list of updates through its API. To install them here – and to see security updates and sizes – assign an SSH host with root rights to this node.'**
-  String get mntViaApiHint;
-
-  /// No description provided for @mntViaApiTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Install directly in the app'**
-  String get mntViaApiTitle;
-
   /// No description provided for @mode.
   ///
   /// In en, this message translates to:
@@ -5006,29 +5132,11 @@ abstract class AppLocalizations {
   /// **'Reboot node'**
   String get nodeReboot;
 
-  /// No description provided for @nodeRebootBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Proxmox shuts down the running instances (as configured), restarts the host and starts instances marked “start at boot”. Type the node name to confirm.'**
-  String get nodeRebootBody;
-
   /// No description provided for @nodeRebootHint.
   ///
   /// In en, this message translates to:
   /// **'Restarts the host and every running instance on it.'**
   String get nodeRebootHint;
-
-  /// No description provided for @nodeRebootRequested.
-  ///
-  /// In en, this message translates to:
-  /// **'Reboot of {node} requested'**
-  String nodeRebootRequested(String node);
-
-  /// No description provided for @nodeRebootTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reboot {node}?'**
-  String nodeRebootTitle(String node);
 
   /// No description provided for @nodeRootFs.
   ///
@@ -5840,6 +5948,240 @@ abstract class AppLocalizations {
   /// **'Root password'**
   String get rootPassword;
 
+  /// No description provided for @rstActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting …'**
+  String get rstActive;
+
+  /// No description provided for @rstBlockAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in may not restart it. An administrator can grant the privilege {privilege} for {path} in Proxmox under Datacenter → Permissions.'**
+  String rstBlockAccess(String privilege, String path);
+
+  /// No description provided for @rstBlockBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages are being installed on it, or a program asks not to shut down. A restart now could damage the system.'**
+  String get rstBlockBusy;
+
+  /// No description provided for @rstBlockLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked by Proxmox ({lock}). Wait until that operation is finished.'**
+  String rstBlockLock(String lock);
+
+  /// No description provided for @rstBlockOther.
+  ///
+  /// In en, this message translates to:
+  /// **'A restart is already under way here.'**
+  String get rstBlockOther;
+
+  /// No description provided for @rstBlockStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not running, so there is nothing to restart.'**
+  String get rstBlockStopped;
+
+  /// No description provided for @rstBlockUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates are being installed: {names}. Wait until that is finished.'**
+  String rstBlockUpdate(String names);
+
+  /// No description provided for @rstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.'**
+  String get rstBody;
+
+  /// No description provided for @rstCanClose.
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this. The state stays visible on the page of the system.'**
+  String get rstCanClose;
+
+  /// No description provided for @rstCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get rstCheckAgain;
+
+  /// No description provided for @rstChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking what is running …'**
+  String get rstChecking;
+
+  /// No description provided for @rstConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart anyway and interrupt this'**
+  String get rstConsent;
+
+  /// No description provided for @rstDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarted'**
+  String get rstDone;
+
+  /// No description provided for @rstDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is back. The restart is confirmed.'**
+  String rstDoneHint(String name);
+
+  /// No description provided for @rstFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not restarted'**
+  String get rstFailed;
+
+  /// No description provided for @rstFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The orderly restart did not work. Nothing was forced.'**
+  String get rstFailedHint;
+
+  /// No description provided for @rstInhibited.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” asks not to shut down right now.'**
+  String rstInhibited(String name);
+
+  /// No description provided for @rstManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Under high availability. The cluster decides whether they move or restart: {names}'**
+  String rstManaged(String names);
+
+  /// No description provided for @rstNodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox shuts down the running instances and restarts the host. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.'**
+  String get rstNodeBody;
+
+  /// No description provided for @rstNotRestarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably not restarted'**
+  String get rstNotRestarted;
+
+  /// No description provided for @rstNotRestartedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There was no clear answer, and the system simply kept running. The request was not sent again.'**
+  String get rstNotRestartedHint;
+
+  /// No description provided for @rstNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now'**
+  String get rstNow;
+
+  /// No description provided for @rstOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting …'**
+  String get rstOffline;
+
+  /// No description provided for @rstOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is gone. That is normal during a restart. The app keeps looking and tells you when the system is back.'**
+  String get rstOfflineHint;
+
+  /// No description provided for @rstOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes longer than usual. The app keeps looking. If nothing happens, check the machine itself: screen, power, network.'**
+  String get rstOverdue;
+
+  /// No description provided for @rstQuorum.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this node the cluster probably loses its majority. Until it is back, the other nodes cannot start or change anything.'**
+  String get rstQuorum;
+
+  /// No description provided for @rstRequesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting the restart …'**
+  String get rstRequesting;
+
+  /// No description provided for @rstSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see the result'**
+  String get rstSignIn;
+
+  /// No description provided for @rstSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password of this SSH host is not stored, so the app cannot look on its own.'**
+  String get rstSignInHint;
+
+  /// No description provided for @rstStaysOff.
+  ///
+  /// In en, this message translates to:
+  /// **'These do not start again on their own: {names}'**
+  String rstStaysOff(String names);
+
+  /// No description provided for @rstStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shutting down …'**
+  String get rstStopping;
+
+  /// No description provided for @rstStoppingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Services are stopped in an orderly way, then it starts again.'**
+  String get rstStoppingHint;
+
+  /// No description provided for @rstStoppingNodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The instances are shut down first. That can take several minutes.'**
+  String get rstStoppingNodeHint;
+
+  /// No description provided for @rstTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is asked to restart.'**
+  String rstTarget(String name);
+
+  /// No description provided for @rstTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Running right now: {tasks}'**
+  String rstTasks(String tasks);
+
+  /// No description provided for @rstTasksPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in may not see every running task. Make sure no backup or migration is running.'**
+  String get rstTasksPartly;
+
+  /// No description provided for @rstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart {name}?'**
+  String rstTitle(String name);
+
+  /// No description provided for @rstUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable again yet'**
+  String get rstUnreachable;
+
+  /// No description provided for @rstUnreachableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The system went away and did not come back while the app was looking. Check the machine itself: screen, power, network.'**
+  String get rstUnreachableHint;
+
   /// No description provided for @runningCount.
   ///
   /// In en, this message translates to:
@@ -6301,6 +6643,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Host name or IP address'**
   String get sshHostAddress;
+
+  /// No description provided for @sshHostExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection already exists: {name}'**
+  String sshHostExists(String name);
 
   /// No description provided for @sshHostKey.
   ///

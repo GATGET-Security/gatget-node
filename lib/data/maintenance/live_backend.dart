@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../core/maintenance/maintenance.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../live/console_exec.dart';
 import '../repository.dart';
 import '../ssh/ssh_host.dart';
 import '../ssh/ssh_session.dart';
@@ -17,8 +18,8 @@ typedef ScriptRunner = Future<String> Function(String script, {Duration timeout}
 ///
 /// | System | Way |
 /// |---|---|
-/// | Node | SSH to the host assigned to the node; read-only through the API |
-/// | Container | the same SSH connection and `pct exec` |
+/// | Node | the SSH host assigned to it, otherwise a root shell Proxmox opens for `root@pam`; read-only through the API |
+/// | Container | the way to its node and `pct exec` |
 /// | VM | assigned SSH host, otherwise the QEMU guest agent |
 /// | SSH host | SSH |
 ///
@@ -42,14 +43,25 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   final Duration agentPollInterval;
 
   final _pool = <String, _PooledConnection>{};
+  final _opening = <String, Future<_PooledConnection>>{};
+
+  /// Nodes whose console did not turn out to be a usable shell.
+  final _noShell = <String>{};
   bool _disposed = false;
 
   // --- Operations -----------------------------------------------------------
 
   @override
   Future<SystemReport> check(MaintenanceTarget target, {required bool refresh, SshPrompter? prompter}) async {
-    if (target.kind == SystemKind.node && hostFor(target.key) == null) return _nodeViaApi(target.node!, refresh);
-    final run = await _runner(target, prompter);
+    if (target.kind == SystemKind.node && !canReachNode(target.node!)) return _nodeViaApi(target.node!, refresh);
+    final ScriptRunner run;
+    try {
+      run = await _runner(target, prompter);
+    } on MaintenanceException catch (e) {
+      // Without a shell the API still knows the updates.
+      if (target.kind != SystemKind.node || e.problem != AccessProblem.nodeNotLinked) rethrow;
+      return _nodeViaApi(target.node!, refresh);
+    }
     final raw = await run(
       buildCheckScript(refresh: refresh, mode: target.updateMode),
       timeout: refresh ? const Duration(minutes: 5) : const Duration(minutes: 2),
@@ -119,6 +131,10 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
 
+  @override
+  bool canReachNode(String node) =>
+      hostFor(MaintenanceTarget.nodeKey(node)) != null || (repository.hasRootShell && !_noShell.contains(node));
+
   // --- Ways to a system -----------------------------------------------------
 
   Future<ScriptRunner> _runner(MaintenanceTarget target, SshPrompter? prompter) async {
@@ -127,9 +143,9 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
       case SystemKind.node:
       case SystemKind.lxc:
         final nodeTarget = MaintenanceTarget.node(target.node!);
+        if (!canReachNode(target.node!)) throw const MaintenanceException(AccessProblem.nodeNotLinked);
         final host = hostFor(nodeTarget.key);
-        if (host == null) throw const MaintenanceException(AccessProblem.nodeNotLinked);
-        final connection = await _connection(host, prompter);
+        final connection = host != null ? await _connection(host, prompter) : await _console(target.node!);
         await _prove(connection, nodeTarget);
         final root = connection.root!;
         if (root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
@@ -327,6 +343,69 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   }
 
   @override
+  Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final run = await _runner(target, prompter);
+    return BootState.fromOutput(_parse(await run(buildBootScript(), timeout: const Duration(seconds: 30))));
+  }
+
+  @override
+  Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) async {
+    if (target.kind != SystemKind.ssh) throw ArgumentError.value(target.key, 'target', 'restarted by Proxmox');
+    final script = buildRestartScript(ident: state.ident, boot: state.boot);
+    // Up to here nothing can have happened; afterwards no answer means
+    // "unknown", and only the system itself can tell.
+    final run = await _runner(target, prompter);
+    try {
+      return RestartOutcome.fromOutput(_parse(await run(script, timeout: const Duration(seconds: 30))));
+    } on Object {
+      return RestartOutcome.unknown;
+    }
+  }
+
+  /// The root shell of [node]. Checks of several containers share one: each
+  /// console is an entry in the Proxmox task log.
+  Future<_PooledConnection> _console(String node) async {
+    final key = 'console|$node';
+    final pooled = _pool[key];
+    if (pooled != null && !pooled.isClosed) return pooled;
+    return _opening[key] ??= () async {
+      try {
+        final SshExec exec;
+        try {
+          exec = await ConsoleExec.open(await repository.openRootShell(node));
+        } on ProxmoxAuthException {
+          // An extra root sign-in ran out.
+          if (repository.hasRootShell) rethrow;
+          throw const MaintenanceException(AccessProblem.nodeNotLinked);
+        } on SshException catch (e) {
+          if (e.detail != ConsoleExec.noShell) rethrow;
+          _noShell.add(node);
+          throw const MaintenanceException(AccessProblem.nodeNotLinked);
+        }
+        if (_disposed) {
+          unawaited(exec.close());
+          throw const ProxmoxConnectionException('server was switched');
+        }
+        return _pool[key] = _PooledConnection(exec, idleTimeout);
+      } finally {
+        unawaited(_opening.remove(key));
+      }
+    }();
+  }
+
+  @override
+  void dropConnections(MaintenanceTarget target) {
+    final host = target.kind == SystemKind.lxc ? null : hostFor(target.key);
+    _pool.removeWhere((key, connection) {
+      final own =
+          (host != null && key.startsWith('${host.id}|')) ||
+          (target.kind == SystemKind.node && key == 'console|${target.node}');
+      if (own) connection.close();
+      return own;
+    });
+  }
+
+  @override
   void resetConnections() {
     for (final c in _pool.values) {
       c.close();
@@ -368,7 +447,11 @@ SystemReport nodeReportFromApi(
         PackageUpdate(name: u.package, from: u.oldVersion, to: u.version, title: u.title, origin: u.origin),
     ],
     indexAge: refreshed && !refreshFailed ? DateTime.now() : null,
-    reboot: newer ? RebootNeed.newerKernel : RebootNeed.none,
+    reboot: running == null || packages!.kernels.isEmpty
+        ? RebootNeed.unknown
+        : newer
+        ? RebootNeed.kernelListed
+        : RebootNeed.none,
     problems: {if (refreshFailed) CheckProblem.refreshFailed},
   );
 }

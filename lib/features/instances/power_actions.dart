@@ -10,9 +10,11 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
+import '../maintenance/restart_flow.dart';
 import '../manage/clone_delete.dart';
 import '../tasks/task_runner.dart';
 
@@ -28,6 +30,8 @@ IconData powerActionIcon(PowerAction a) => switch (a) {
 /// Asks for confirmation (for disruptive actions) and runs the action as a
 /// tracked task with feedback.
 Future<void> confirmAndRunPowerAction(BuildContext context, WidgetRef ref, Guest guest, PowerAction action) async {
+  // Restarts are checked before and followed until they have happened.
+  if (action == PowerAction.reboot) return confirmAndRestart(context, ref, MaintenanceTarget.guest(guest));
   if (action.isDisruptive) {
     final ok = await _confirm(context, guest, action);
     if (!ok || !context.mounted) return;
@@ -53,7 +57,6 @@ Future<bool> _confirm(BuildContext context, Guest guest, PowerAction action) asy
   final label = context.powerActionLabel(action);
   final body = switch (action) {
     PowerAction.shutdown => l.confirmShutdownBody,
-    PowerAction.reboot => l.confirmRebootBody,
     PowerAction.stop => l.confirmStopBody,
     PowerAction.suspend => l.confirmSuspendBody,
     _ => '',

@@ -18,19 +18,26 @@ import '../../ui/maintenance_labels.dart';
 import '../instances/power_actions.dart';
 import '../tasks/task_runner.dart';
 import '../terminal/ssh_prompts.dart';
+import 'access_setup.dart';
 
 /// Plans older than this are made again before the user confirms them.
 const planMaxAge = Duration(minutes: 15);
 
-/// Checks a system on request of the user; may ask for a password.
+/// Checks a system on request of the user; may ask for a password or lead
+/// through the one-time setup.
 Future<SystemReport?> checkSystem(
   BuildContext context,
   WidgetRef ref,
   MaintenanceTarget target, {
   bool refresh = true,
-}) => ref
-    .read(maintenanceProvider.notifier)
-    .check(target, refresh: refresh, prompter: DialogSshPrompter(() => context.mounted ? context : null));
+}) async {
+  // Containers have no other way in. A node can be checked through the API.
+  if (target.kind == SystemKind.lxc && !await ensureAccess(context, ref, target)) return null;
+  if (!context.mounted) return null;
+  return ref
+      .read(maintenanceProvider.notifier)
+      .check(target, refresh: refresh, prompter: DialogSshPrompter(() => context.mounted ? context : null));
+}
 
 /// Shows exactly what would be installed, asks, and starts the job.
 /// Returns the job, or `null` if nothing was started.
@@ -41,10 +48,19 @@ Future<UpdateJob?> confirmAndInstall(BuildContext context, WidgetRef ref, Mainte
   final open = ref.read(maintenanceViewProvider).openJobOf(target.key);
   if (open != null) return open;
 
+  // What is missing for installing is asked for now, not before.
+  if (!await ensureAccess(context, ref, target) || !context.mounted) return null;
+
   // Stored results carry no plan, and an old one would be refused anyway.
   if (report?.planDigest == null || DateTime.now().difference(report!.checkedAt) > planMaxAge) {
     report = await checkSystem(context, ref, target);
     if (!context.mounted) return null;
+    if (report != null && report.viaApi && report.updates.isNotEmpty) {
+      // The console of the root sign-in gave no usable shell.
+      if (!await ensureAccess(context, ref, target) || !context.mounted) return null;
+      report = await checkSystem(context, ref, target, refresh: false);
+      if (!context.mounted) return null;
+    }
     if (report != null && report.updates.isEmpty) context.showSnack(context.l10n.mntNothingToInstall);
   }
   // Without a plan there is nothing to confirm; the page shows the reason.

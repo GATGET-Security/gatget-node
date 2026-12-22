@@ -1,0 +1,81 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/maintenance/target.dart';
+import '../data/ssh/ssh_host.dart';
+import 'data_providers.dart';
+import 'providers.dart';
+import 'ssh_providers.dart';
+
+/// Saved SSH hosts that look like a system, and values for a new one.
+///
+/// Only a suggestion. Neither an address nor a name proves anything: before
+/// a host is assigned, the machine has to prove its identity (see
+/// `MaintenanceBackend.verifyHost`), and its host key has to be confirmed.
+final class SshSuggestions {
+  const SshSuggestions({this.matching = const [], this.others = const [], this.address, this.user = 'root'});
+
+  final List<SshHost> matching;
+  final List<SshHost> others;
+
+  /// Most likely address of the system.
+  final String? address;
+  final String user;
+}
+
+/// Splits [hosts] by whether address or name fit. An address counts more
+/// than a name.
+SshSuggestions suggestSshHosts(List<SshHost> hosts, {required String name, required List<String> addresses}) {
+  final known = {for (final a in addresses) a.toLowerCase()};
+  final short = name.toLowerCase();
+  int score(SshHost h) {
+    final host = h.host.toLowerCase();
+    if (known.contains(host)) return 2;
+    if (host == short || host.startsWith('$short.') || h.name.trim().toLowerCase() == short) return 1;
+    return 0;
+  }
+
+  int root(SshHost h) => h.username == 'root' ? 1 : 0;
+  final matching = hosts.where((h) => score(h) > 0).toList()
+    ..sort((a, b) {
+      final byScore = score(b).compareTo(score(a));
+      return byScore != 0 ? byScore : root(b).compareTo(root(a));
+    });
+  return SshSuggestions(
+    matching: matching,
+    others: hosts.where((h) => score(h) == 0).toList(),
+    address: addresses.firstOrNull,
+  );
+}
+
+final sshSuggestionsProvider = FutureProvider.autoDispose.family<SshSuggestions, MaintenanceTarget>((
+  ref,
+  target,
+) async {
+  final hosts = ref.watch(sshHostsProvider);
+  final addresses = <String>[];
+  if (target.kind == SystemKind.node) {
+    final server = ref.read(activeServerProvider);
+    final overview = await ref.read(overviewProvider.future);
+    // The server address is this node only if there is no other one.
+    if (server != null && !server.isDemo && overview.value.nodes.length <= 1) addresses.add(server.endpoint.host);
+    try {
+      final interfaces = await ref.read(nodeNetworkProvider(target.node!).future);
+      // The one with the default route first: that is how it is reached.
+      for (final i in [...interfaces.where((i) => i.gateway != null), ...interfaces.where((i) => i.gateway == null)]) {
+        if (i.cidr?.split('/').first case final address? when address.isNotEmpty) addresses.add(address);
+      }
+    } on Object {
+      // A missing suggestion is no problem.
+    }
+  } else if (target.guestRef case final guest?) {
+    try {
+      for (final i in await ref.read(guestInterfacesProvider(guest).future)) {
+        if (i.name == 'lo') continue;
+        addresses.addAll(i.ipv4.map((a) => a.split('/').first).where((a) => !a.startsWith('127.')));
+      }
+    } on Object {
+      // Not every VM has a guest agent.
+    }
+  }
+  return suggestSshHosts(hosts, name: target.name, addresses: addresses.toSet().toList());
+});

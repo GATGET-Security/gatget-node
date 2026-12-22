@@ -108,7 +108,12 @@ final class DemoSystem {
       ? RebootNeed.flagged
       : newestKernel != null && !_usesNewKernel
       ? RebootNeed.newerKernel
+      : inContainer && stale.isNotEmpty
+      ? RebootNeed.services
       : RebootNeed.none;
+
+  /// Which start of the system this is, like the real scripts report it.
+  String get bootId => '0-${restartedAt?.millisecondsSinceEpoch ?? 0}';
 
   ReadinessFacts readiness() => ReadinessFacts(
     ident: ident,

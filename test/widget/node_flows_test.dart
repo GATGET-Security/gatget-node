@@ -133,22 +133,27 @@ void main() {
       await scrollTo(tester, find.text('Reboot node'));
       await tester.tap(find.text('Reboot node'));
       await settle(tester, steps: 6);
-      expect(find.text('Reboot pve?'), findsOneWidget);
+      expect(find.text('Restart pve?'), findsOneWidget);
       expect(find.textContaining('running instances are shut down'), findsOneWidget);
       final confirm = find.ancestor(
-        of: find.text('Reboot node').last,
+        of: find.text('Restart now'),
         matching: find.byWidgetPredicate((w) => w is FilledButton),
       );
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await tester.enterText(find.byType(TextField).last, 'pve');
       await tester.pump();
       expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await tester.ensureVisible(confirm);
       await tester.tap(confirm);
       await settle(tester, steps: 4);
-      expect(find.text('Reboot of pve requested'), findsOneWidget);
       final o = await container.read(repositoryProvider).overview();
       expect(o.nodes.single.online, isFalse);
+      // The demo runs on the real clock.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1300)));
+      await tester.pump(const Duration(seconds: 5));
       await settle(tester, steps: 20);
+      expect(find.text('Restarted'), findsOneWidget);
+      await unmountApp(tester);
     });
 
     testWidgets('guest notes are edited with the config digest', (tester) async {

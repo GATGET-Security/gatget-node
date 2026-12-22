@@ -34,9 +34,24 @@ abstract interface class MaintenanceBackend {
   /// The official Proxmox VE upgrade checklist of a node.
   Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter});
 
+  /// Which start of the system this is, and what speaks against a restart.
+  Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter});
+
+  /// Restarts an SSH host in an orderly way; nodes and guests are restarted
+  /// by Proxmox. Like [start], sent exactly once: without an answer the
+  /// outcome is unknown, and only [bootState] tells what happened.
+  Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter});
+
+  /// Closes connections to [target], which do not survive its restart.
+  void dropConnections(MaintenanceTarget target);
+
   /// Connects to [host] and proves that it is [target]. Throws
   /// [AccessProblem.wrongMachine] if not.
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter});
+
+  /// Whether updates of [node] and its containers can be installed as
+  /// things are: an SSH host is assigned, or the sign-in opens a root shell.
+  bool canReachNode(String node);
 
   /// Drops pooled connections (network change).
   void resetConnections();

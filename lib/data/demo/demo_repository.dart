@@ -122,7 +122,7 @@ final class _DemoTask {
 /// A believable, self-contained Proxmox homelab for demo mode, screenshots
 /// and widget tests. Metrics move smoothly over time, power actions and
 /// backups run as tasks and change state – all in memory, no network.
-final class DemoProxmoxRepository implements ProxmoxRepository {
+base class DemoProxmoxRepository implements ProxmoxRepository {
   DemoProxmoxRepository({
     DemoClock? clock,
     this.taskDuration = const Duration(milliseconds: 1800),
@@ -712,6 +712,19 @@ final class DemoProxmoxRepository implements ProxmoxRepository {
 
   @override
   bool get canUseUpgradeConsole => true;
+
+  @override
+  bool get hasRootShell => true;
+
+  @override
+  Future<TfaChallenge?> signInRoot(String password) async => null;
+
+  @override
+  Future<void> completeRootTfa(TfaChallenge challenge, String code, {TfaMethod method = TfaMethod.totp}) async {}
+
+  @override
+  Future<TerminalSession> openRootShell(String node) =>
+      throw UnsupportedError('the demo simulates maintenance without a shell');
 
   @override
   Future<int> agentExec(GuestRef ref, List<String> command, {String? input}) =>

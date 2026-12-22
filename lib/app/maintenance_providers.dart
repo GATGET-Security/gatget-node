@@ -16,6 +16,7 @@ import '../data/ssh/ssh_session.dart';
 import 'data_providers.dart';
 import 'network_watch.dart';
 import 'providers.dart';
+import 'restart_providers.dart';
 import 'ssh_providers.dart';
 
 // -----------------------------------------------------------------------------
@@ -124,6 +125,44 @@ final maintenanceLinkProvider = Provider.autoDispose.family<SshHost?, String>((r
   return hosts.where((h) => h.id == id).firstOrNull;
 });
 
+/// Whether Proxmox opens root shells for the current sign-in: signed in as
+/// `root@pam`, or an extra root sign-in kept in memory for this session.
+final rootSessionProvider = NotifierProvider<RootSessionController, bool>(RootSessionController.new);
+
+class RootSessionController extends Notifier<bool> {
+  @override
+  bool build() {
+    if (!ref.watch(sessionConnectedProvider)) return false;
+    return ref.watch(repositoryProvider).hasRootShell;
+  }
+
+  /// Signs in as `root@pam` for this session only. The password is sent to
+  /// the server and not kept.
+  Future<TfaChallenge?> signIn(String password) async {
+    final challenge = await ref.read(repositoryProvider).signInRoot(password);
+    refresh();
+    return challenge;
+  }
+
+  Future<void> completeTfa(TfaChallenge challenge, String code, {TfaMethod method = TfaMethod.totp}) async {
+    await ref.read(repositoryProvider).completeRootTfa(challenge, code, method: method);
+    refresh();
+  }
+
+  /// A sign-in may have run out in the meantime.
+  void refresh() {
+    if (ref.mounted && ref.read(sessionConnectedProvider)) state = ref.read(repositoryProvider).hasRootShell;
+  }
+}
+
+/// Whether the app can run its scripts on a node (and in its containers).
+final nodeReachableProvider = Provider.autoDispose.family<bool, String>((ref, node) {
+  ref
+    ..watch(maintenanceLinkProvider(MaintenanceTarget.nodeKey(node)))
+    ..watch(rootSessionProvider);
+  return ref.watch(maintenanceBackendProvider).canReachNode(node);
+});
+
 /// Systems of the overview: nodes, guests (no templates), then SSH hosts
 /// that are not one of them already.
 final maintenanceTargetsProvider = Provider.autoDispose<AsyncValue<List<MaintenanceTarget>>>((ref) {
@@ -141,20 +180,19 @@ final maintenanceTargetsProvider = Provider.autoDispose<AsyncValue<List<Maintena
 });
 
 /// What is already known to prevent a check, without connecting.
-AccessProblem? knownProblem(MaintenanceTarget target, ClusterOverview? overview, {required bool nodeLinked}) {
+AccessProblem? knownProblem(MaintenanceTarget target, ClusterOverview? overview, {required bool nodeReachable}) {
   if (!target.isGuest) return null;
   final guest = overview?.guests.where((g) => g.vmid == target.vmid).firstOrNull;
   if (guest == null) return overview == null ? null : AccessProblem.guestMissing;
   if (!guest.isRunning) return AccessProblem.guestStopped;
-  if (target.kind == SystemKind.lxc && !nodeLinked) return AccessProblem.nodeNotLinked;
+  if (target.kind == SystemKind.lxc && !nodeReachable) return AccessProblem.nodeNotLinked;
   return null;
 }
 
 final knownProblemProvider = Provider.autoDispose.family<AccessProblem?, MaintenanceTarget>((ref, target) {
   final overview = ref.watch(overviewProvider).value?.value;
   final node = target.node;
-  final linked = node != null && ref.watch(maintenanceLinkProvider(MaintenanceTarget.nodeKey(node))) != null;
-  return knownProblem(target, overview, nodeLinked: linked);
+  return knownProblem(target, overview, nodeReachable: node != null && ref.watch(nodeReachableProvider(node)));
 });
 
 // -----------------------------------------------------------------------------
@@ -219,7 +257,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
   /// Checks one system. Never throws: problems are kept as the system's
   /// state. A second call while one runs is ignored.
   Future<SystemReport?> check(MaintenanceTarget target, {bool refresh = true, SshPrompter? prompter}) async {
-    if (state.checking.contains(target.key)) return null;
+    if (state.checking.contains(target.key) || ref.read(restartProvider.notifier).affects(target)) return null;
     final records = _records(_serverId, target.key);
     final backend = ref.read(maintenanceBackendProvider);
     _set(checking: {...state.checking, target.key});
@@ -241,7 +279,12 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
       await records.change((r) => r.copyWith(failures: {...r.failures, target.key: failure}));
       return null;
     } finally {
-      if (ref.mounted) _set(checking: {...state.checking}..remove(target.key));
+      if (ref.mounted) {
+        _set(checking: {...state.checking}..remove(target.key));
+        ref.read(rootSessionProvider.notifier).refresh();
+        // The check may have found that a console gives no usable shell.
+        if (target.node case final node?) ref.invalidate(nodeReachableProvider(node));
+      }
     }
   }
 
@@ -295,7 +338,9 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     final current = ref.read(maintenanceRecordsProvider(records.scope));
     final open = current.openJobOf(target.key);
     if (open != null) return open;
-    if (state.isBusy(target.key)) throw const UpdateNotStarted(NotStartedReason.inProgress);
+    if (state.isBusy(target.key) || ref.read(restartProvider.notifier).affects(target)) {
+      throw const UpdateNotStarted(NotStartedReason.inProgress);
+    }
     final backend = ref.read(maintenanceBackendProvider);
 
     _set(starting: {...state.starting, target.key});
