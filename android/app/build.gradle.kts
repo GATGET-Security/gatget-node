@@ -34,6 +34,14 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // The tunnel library uses java.time, which Android 7 does not have.
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    packaging {
+        // Programs for rooted phones, under the GPL. The app does not use
+        // them, so it does not ship them (docs/adr/0024).
+        jniLibs.excludes += listOf("**/libwg.so", "**/libwg-quick.so")
     }
 
     defaultConfig {
@@ -78,6 +86,12 @@ kotlin {
 dependencies {
     // Theme.AppCompat for the launch theme (required by local_auth on Android <= 8).
     implementation("androidx.appcompat:appcompat:1.7.0")
+    // The official WireGuard tunnel for Android.
+    implementation("com.wireguard.android:tunnel:1.0.20260102")
+    // Reads QR codes on the device, without Google services.
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.zxing:core:3.5.3")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

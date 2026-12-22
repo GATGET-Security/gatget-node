@@ -6,7 +6,7 @@ repository: https://github.com/GATGET-Security/gatget-node
 
 # version: <semver>+<build number>. The build number is the Android
 # versionCode / iOS CFBundleVersion and must grow with every release.
-version: 0.7.0+1
+version: 0.8.0+1
 
 environment:
   sdk: ^3.14.0
@@ -30,6 +30,8 @@ dependencies:
   local_auth: ^3.0.4
   lucide_icons_flutter: ^4.0.5
   package_info_plus: ^10.2.2
+  pinenacl: ^0.6.0
+  pointycastle: ^4.0.0
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   xterm: ^4.0.0

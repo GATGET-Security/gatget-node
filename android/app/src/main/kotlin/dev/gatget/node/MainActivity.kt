@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
+import dev.gatget.node.vpn.VpnBridge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +19,10 @@ import java.security.MessageDigest
 
 // FragmentActivity is required by local_auth (BiometricPrompt).
 class MainActivity : FlutterFragmentActivity() {
+    private var vpn: VpnBridge? = null
+    private var privacyScreen = false
+    private var secretScreen = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The recent-apps preview would show server names, addresses and
@@ -32,16 +37,29 @@ class MainActivity : FlutterFragmentActivity() {
      */
     private fun setPrivacyScreen(enabled: Boolean): Boolean {
         if (Build.VERSION.SDK_INT >= 33) return true
-        if (enabled) {
+        privacyScreen = enabled
+        updateSecureFlag()
+        return true
+    }
+
+    /** No screenshots and recordings while private keys can be on the screen. */
+    private fun setSecretScreen(enabled: Boolean): Boolean {
+        secretScreen = enabled
+        updateSecureFlag()
+        return true
+    }
+
+    private fun updateSecureFlag() {
+        if (privacyScreen || secretScreen) {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
-        return true
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        vpn = VpnBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
@@ -56,6 +74,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "inspectApk" -> result.success(inspectApk(updateFile(call.argument<String>("path"))))
                     "updateDirectory" -> result.success(updateDir().absolutePath)
                     "installApk" -> result.success(installApk(updateFile(call.argument<String>("path"))))
+                    "setSecretScreen" -> result.success(setSecretScreen(call.argument<Boolean>("enabled") ?: false))
                     "setPrivacyScreen" -> result.success(setPrivacyScreen(call.argument<Boolean>("enabled") ?: false))
                     else -> result.notImplemented()
                 }
@@ -64,6 +83,19 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("platform", e.javaClass.simpleName, null)
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        vpn?.dispose()
+        vpn = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("The VPN consent and the file picker still answer here.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (vpn?.onActivityResult(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     /** Private directory for downloaded updates (app cache, not shared). */
