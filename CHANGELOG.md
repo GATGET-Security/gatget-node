@@ -6,6 +6,34 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-22
+
+Reach the server from anywhere, without opening a VPN app first. A test
+version: the tunnel ran on emulators against WireGuard servers made for the
+test, not yet with a real router and phone (docs/testing.md).
+
+### Added
+
+- **Remote access & VPN** (Settings): an optional WireGuard tunnel that only GATGET Node uses. Other apps keep their connection, nothing is installed on the server, and there is no service in between.
+- **Set up once:** scan the QR code of the router (e.g. a FRITZ!Box), import a `.conf` file or a ZIP archive, or enter it by hand. Several profiles, each for its own servers. Also possible while adding a server away from home.
+- **Automatic:** at home the direct connection is used, away from home the tunnel starts by itself. The app recognises home by the identity of the server, not by a Wi-Fi name or an address. Open terminals and running work hold back a change.
+- **Another VPN always comes first.** If the server is reachable through it, it is used. If not, the app explains why and opens Android's VPN settings. It is never disconnected without a question.
+- **Status on the dashboard:** connected locally, through the VPN, through another VPN, connecting, limited by another VPN, or not reachable.
+- **Connection test** that tells router, network and server problems apart, and a step-by-step guide for the FRITZ!Box.
+- **VM consoles inside the app:** screen, keyboard, mouse, special keys, zoom, and typing the clipboard after a look at it. They use the verified connection and work through the VPN. The browser stays as an option; while the VPN is in use, the app says before that a browser cannot use it.
+
+### Changed
+
+- When the network changes, open connections are made anew at once instead of running into a timeout.
+- A certificate that belongs to another device in a foreign network is no longer offered for confirmation.
+- The diagnostics export hides names of VPN profiles and addresses of VPN servers.
+- The license page also lists the licenses of the Android libraries.
+
+### Security
+
+- Private and preshared keys are stored encrypted by the Android Keystore only. The screens for them block screenshots, and Android's backup leaves them out.
+- Two independent reviews of the VPN and one of the VM console before the release; all confirmed findings are fixed, with tests where possible.
+
 ## [0.7.0] – 2026-12-22
 
 Prepared as the first public beta: hardening and tests, no new features. For

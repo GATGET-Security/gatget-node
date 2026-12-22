@@ -20,12 +20,13 @@ app alone (ADR 0024).
 on the same pinned connection as everything else. It was written from the RFC;
 no code of noVNC or other viewers was used.
 
-- ZRLE, Raw and CopyRect; sizes change with the VM. Every length is checked before memory is used; a broken picture ends the console, not the app.
+- ZRLE, Raw and CopyRect; sizes change with the VM. Every length is checked before memory is used, and work is done in slices; a broken picture or a flood ends the console, not the app.
 - Keys go as positions of a PC keyboard (QEMU extension). The phone sends characters, so the app has to know the layout set in the VM: US, German or French.
-- The clipboard of the VM is ignored. Text is typed into the VM only after it was shown.
+- The clipboard of the VM is ignored. Text is typed into the VM only after all of it was shown, with every Enter and what the layout lacks.
 - The browser stays as an option. While the tunnel is in use, the app says before that it cannot work there.
 
 ## Consequences
 
 - No sound, no file transfer, no shared clipboard. SPICE-only displays are not supported.
 - Characters that the chosen layout does not have are left out, and the app says so.
+- Layouts of the same language differ in their dead keys (German "no dead keys", French on Windows). There `^`, `` ` ``, `´` and `~` can come out with a space too much or on the next letter.

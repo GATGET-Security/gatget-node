@@ -15,7 +15,7 @@ server. Android runs one VPN per user (and work profile) at a time.
 - The official library `com.wireguard.android:tunnel` (Apache-2.0) on Android's `VpnService`. No WireGuard code of our own. Its root variant (`wg-quick`) contains GPL binaries; the app neither uses nor ships them.
 - **Only GATGET Node uses the tunnel** (`addAllowedApplication`). Other apps keep their network. The configuration's own app lists are dropped.
 - **Home networks only** by default. If a configuration routes everything, as a FRITZ!Box may export it, the import narrows it to the private networks and says so.
-- Always-on is declined in the manifest: with Android's lockdown it would cut off every other app.
+- Always-on is declined in the manifest: with Android's lockdown it would cut off every other app. Android 7.0 to 8.0 ignore that entry; there the user must not switch it on.
 - Nothing is installed on the server, there is no service in between, no telemetry.
 
 ### Who decides, and by what
@@ -39,12 +39,14 @@ back.
 ours before. The app therefore looks for other VPNs before each call. Only
 "Connect" on a profile offers to replace one, after a question that says so.
 
-- **Remaining gap:** a VPN that starts within the milliseconds between look and start would be replaced. Android has no call that avoids this.
+- **Remaining gap:** Android shows only VPNs that are connected. One that is just connecting, or connecting again after a change of network, is invisible and would be replaced. After another VPN ended, the app therefore waits 15 s before it starts its own by itself. Android has no call that closes the gap.
+- The consent to replace a VPN counts for one attempt.
 - A VPN in the work profile is also listed as another VPN. Automatic then stays off; connecting by hand works.
 
 If the tunnel is stopped from outside, the app looks what happened. Another
 VPN: wait until it is gone, then check again. None: the user stopped it in
-Android's settings, which counts as disconnecting by hand. Android may forget
+Android's settings, which counts as disconnecting by hand; if another VPN
+shows up within a minute, it was that one after all. Android may forget
 its permission after a change of VPN; the app then says so and never opens the
 question on its own.
 
@@ -67,6 +69,7 @@ number, and commands in a file (`PostUp` …) are ignored and named.
 - TLS pinning and SSH host keys work as before; the tunnel is only a way.
 - Two servers with the same address (two FRITZ!Boxes) work: each has its profile, and changing the server changes the tunnel and drops all connections.
 - The browser cannot use the tunnel. VM consoles moved into the app (ADR 0025).
+- For a server with a host *name*, looking for it away from home sends that name to the DNS server of the network there, as opening the app without a VPN does.
 - With a DNS server in the profile, all names the app looks up during the tunnel go there, including `github.com` for the update check.
 - New permissions: `ACCESS_NETWORK_STATE`, `CAMERA` (only for the QR scanner, asked for then), and Android's VPN question.
 - The APK grows by the Go library, about 3 MB per architecture.

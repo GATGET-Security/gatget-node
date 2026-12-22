@@ -3,15 +3,13 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-22 · **Version:** 0.7.0 (prepared as first public beta, not published)
+**Last updated:** 2026-12-22 · **Version:** 0.8.0 (test version, not published)
 
 ## State
 
-0.7.0 adds no features. It binds every action to the server it was confirmed
-for (ADR 0023), closes the findings of two independent reviews and brings
-end-to-end tests: flows on Android emulators and the live code against a
-disposable Proxmox VE 9. What is simulated and what is real:
-[testing.md](../testing.md).
+0.8.0 adds remote access with a WireGuard tunnel of the app's own (ADR 0024)
+and VM consoles inside the app (ADR 0025). What is simulated and what is
+real: [testing.md](../testing.md).
 
 The owner reports that the update center installed several hundred package
 updates in real operation (0.5.0). Which systems and ways were used is not
@@ -36,6 +34,8 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
 **Later, on real hardware or servers** (never against the production homelab):
 
+- **Remote access with a real FRITZ!Box and phone:** QR code of the router, Wi-Fi ↔ mobile data, IPv6-only and DS-Lite lines, other VPN apps, vendor battery savers, permission forgotten by Android
+- VM console: Windows guests, French layout, tablets with keyboard and mouse
 - Proxmox VE 8: permissions of the guest agent, `pve8to9 --full`, restarts, backups
 - Cluster: second node through the SSH tunnel, HA guests, two-node restart
 - Pinned kernels: file names used by `proxmox-boot-tool kernel pin` are from memory, not from the source
@@ -67,7 +67,8 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding, agent forwarding or SFTP.
-- **VM consoles** still open noVNC in the browser.
+- **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
+- **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
 - **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall. It must be deleted there before the repository becomes public (release.md).
 - **Update check:** finds nothing while the repository is private.
