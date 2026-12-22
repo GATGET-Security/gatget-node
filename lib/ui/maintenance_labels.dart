@@ -1,7 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../app/maintenance_providers.dart' show NotStartedReason, UpdateNotStarted;
+import '../app/maintenance_providers.dart' show NotStartedReason, ServerChangedException, UpdateNotStarted;
 import '../app/maintenance_summary.dart';
 import '../core/maintenance/maintenance.dart';
 import '../data/maintenance/records.dart';
@@ -40,6 +40,7 @@ String describeNotStarted(AppLocalizations l, NotStartedReason r) => switch (r) 
 ({String title, String hint})? describeMaintenanceError(AppLocalizations l, Object error) => switch (error) {
   MaintenanceException(:final problem) => describeAccessProblem(l, problem),
   UpdateNotStarted(:final reason) => (title: l.mntNotStarted, hint: describeNotStarted(l, reason)),
+  ServerChangedException() => (title: l.mntNotStarted, hint: l.serverChangedAbort),
   // The answer broke off or came from something unexpected.
   FormatException() => (title: l.mntIncomplete, hint: l.mntIncompleteHint),
   _ => null,

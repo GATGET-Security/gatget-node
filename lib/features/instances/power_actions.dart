@@ -13,10 +13,12 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/clone_delete.dart';
 import '../tasks/task_runner.dart';
+import '../manage/confirm_sheet.dart';
 
 IconData powerActionIcon(PowerAction a) => switch (a) {
   PowerAction.start => LucideIcons.play,
@@ -32,68 +34,56 @@ IconData powerActionIcon(PowerAction a) => switch (a) {
 Future<void> confirmAndRunPowerAction(BuildContext context, WidgetRef ref, Guest guest, PowerAction action) async {
   // Restarts are checked before and followed until they have happened.
   if (action == PowerAction.reboot) return confirmAndRestart(context, ref, MaintenanceTarget.guest(guest));
+  final serverId = activeServerId(ref);
   if (action.isDisruptive) {
-    final ok = await _confirm(context, guest, action);
-    if (!ok || !context.mounted) return;
+    final ok = await _confirm(context, ref, guest, action);
+    if (!ok || !context.mounted || !sameServer(context, ref, serverId)) return;
   }
   final container = ProviderScope.containerOf(context, listen: false);
   final l = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final failText = l.actionFailed(context.powerActionLabel(action));
+  final title = '${context.powerActionLabel(action)} · ${guest.name}';
   final okText = l.actionDone(context.powerActionLabel(action), guest.name);
   try {
     final status = await runPowerAction(container, guest, action);
-    final ok = status.outcome.succeeded;
-    messenger?.showSnackBar(SnackBar(content: Text(ok ? okText : '$failText: ${status.exitStatus ?? ''}')));
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(switch (status.outcome) {
+          TaskOutcome.ok || TaskOutcome.warning => okText,
+          TaskOutcome.running => l.taskStillRunning(title),
+          TaskOutcome.unknown => l.taskUnknown(title),
+          TaskOutcome.failed => '$failText: ${status.exitStatus ?? ''}',
+        }),
+      ),
+    );
   } on Object catch (e) {
+    if (e.mayHaveArrived) {
+      messenger?.showSnackBar(SnackBar(content: Text(l.taskUnknown(title))));
+      return;
+    }
     final detail = context.mounted ? describeError(context, e).hint : e.toString();
     messenger?.showSnackBar(SnackBar(content: Text('$failText: $detail')));
   }
 }
 
-Future<bool> _confirm(BuildContext context, Guest guest, PowerAction action) async {
+Future<bool> _confirm(BuildContext context, WidgetRef ref, Guest guest, PowerAction action) {
   final l = context.l10n;
-  final c = context.colors;
   final label = context.powerActionLabel(action);
-  final body = switch (action) {
-    PowerAction.shutdown => l.confirmShutdownBody,
-    PowerAction.stop => l.confirmStopBody,
-    PowerAction.suspend => l.confirmSuspendBody,
-    _ => '',
-  };
-  final result = await showModalBottomSheet<bool>(
-    context: context,
-    useSafeArea: true,
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(powerActionIcon(action), color: action.isForceful ? c.danger : c.warning),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l.confirmActionTitle(label, guest.name), style: context.text.titleLarge)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(body, style: context.text.bodyMedium),
-            const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: action.isForceful ? c.danger : null),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(label),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
-          ],
-        ),
-      ),
-    ),
+  return showConfirmSheet(
+    context,
+    icon: powerActionIcon(action),
+    title: l.confirmActionTitle(label, guest.name),
+    body: switch (action) {
+      PowerAction.shutdown => l.confirmShutdownBody,
+      PowerAction.stop => l.confirmStopBody,
+      PowerAction.suspend => l.confirmSuspendBody,
+      _ => '',
+    },
+    confirmLabel: label,
+    destructive: action.isForceful,
+    target: actionTarget(context, ref, guest.node),
   );
-  return result ?? false;
 }
 
 sealed class _GuestAction {
@@ -116,13 +106,12 @@ final class _Power extends _GuestAction {
 /// [context] and [ref], which outlive the sheet. (Running it from the sheet's
 /// own context silently dropped actions once the sheet was closed.)
 Future<void> showGuestActions(BuildContext context, WidgetRef ref, Guest guest) async {
-  final choice = await showModalBottomSheet<_GuestAction>(
+  final serverId = activeServerId(ref);
+  final choice = await showAppSheet<_GuestAction>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (_) => _GuestActionsSheet(guest: guest),
   );
-  if (choice == null || !context.mounted) return;
+  if (choice == null || !context.mounted || !sameServer(context, ref, serverId)) return;
   final base = Routes.instance(guest.vmid);
   switch (choice) {
     case _Power(:final action):
@@ -158,8 +147,8 @@ class _GuestActionsSheet extends ConsumerWidget {
     final l = context.l10n;
     final isFav = ref.watch(favoritesProvider).contains(guest.vmid);
     final busy = ref.watch(pendingActionsProvider).containsKey(guest.vmid);
-    final repo = ref.watch(repositoryProvider);
-    final webUi = repo.webUiUri(guest: guest.ref);
+    // The connection may end while this is open.
+    final webUi = ref.watch(connectedRepositoryProvider)?.webUiUri(guest: guest.ref);
     final actions = PowerAction.values.where((a) => a.appliesTo(guest.type, guest.state));
     void choose(_GuestAction a) => Navigator.of(context).pop(a);
     final danger = context.colors.danger;
@@ -246,9 +235,9 @@ class _GuestActionsSheet extends ConsumerWidget {
 /// Proxmox reported it as finished successfully.
 Future<bool> showBackupSheet(BuildContext context, WidgetRef ref, Guest guest) async {
   final serverId = activeServerId(ref);
-  final storage = await showModalBottomSheet<String>(
+  final storage = await showAppSheet<String>(
     context: context,
-    useSafeArea: true,
+    isScrollControlled: false,
     builder: (_) => _BackupSheet(guest: guest),
   );
   if (storage == null || !context.mounted) return false;

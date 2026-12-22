@@ -67,8 +67,16 @@ class _AppliancesTab extends ConsumerStatefulWidget {
 }
 
 class _AppliancesTabState extends ConsumerState<_AppliancesTab> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   String? _storage;
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _serverId = activeServerId(ref);
+  }
 
   Future<void> _download(ApplianceTemplate t) async {
     final l = context.l10n;
@@ -79,6 +87,7 @@ class _AppliancesTabState extends ConsumerState<_AppliancesTab> {
       ref,
       title: l.downloadingFile(t.template),
       node: widget.node,
+      serverId: _serverId,
       start: (repo) => repo.downloadAppliance(widget.node, storage, t.template),
       successMessage: l.downloadDone(t.template),
       onFinished: invalidateContent,
@@ -192,6 +201,8 @@ class _UrlTab extends ConsumerStatefulWidget {
 }
 
 class _UrlTabState extends ConsumerState<_UrlTab> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _form = GlobalKey<FormState>();
   final _url = TextEditingController();
   final _file = TextEditingController();
@@ -201,6 +212,12 @@ class _UrlTabState extends ConsumerState<_UrlTab> {
   String? _storage;
   bool _fileTouched = false;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverId = activeServerId(ref);
+  }
 
   @override
   void dispose() {
@@ -247,6 +264,7 @@ class _UrlTabState extends ConsumerState<_UrlTab> {
         ref,
         title: l.downloadingFile(spec.fileName.trim()),
         node: widget.node,
+        serverId: _serverId,
         start: (repo) => repo.downloadUrl(spec),
         successMessage: l.downloadDone(spec.fileName.trim()),
         onFinished: invalidateContent,

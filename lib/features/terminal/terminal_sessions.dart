@@ -317,8 +317,18 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     }
   }
 
+  /// Asks before several lines at once; set by the visible terminal page.
+  void Function(TerminalTab tab, String text)? pasteGuard;
+  bool _pasting = false;
+
   /// Applies sticky Ctrl/Alt from the extra-keys row to soft-keyboard input.
   void _send(TerminalTab tab, String data) {
+    // Keyboards have a clipboard of their own, which arrives as typed text.
+    // Return itself is a single character.
+    if (!_pasting && data.length > 1 && data.contains(RegExp(r'[\r\n]'))) {
+      pasteGuard?.call(tab, data);
+      return;
+    }
     var out = data;
     if (tab.ctrl && data.length == 1) {
       final code = data.toUpperCase().codeUnitAt(0);
@@ -359,7 +369,12 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
   /// Pastes [text] (bracketed paste when the shell supports it).
   void paste(TerminalTab tab, String text) {
     if (tab.session == null || text.isEmpty) return;
-    tab.terminal.paste(text);
+    _pasting = true;
+    try {
+      tab.terminal.paste(text);
+    } finally {
+      _pasting = false;
+    }
   }
 
   void activate(String key) => _emit(activeKey: key);

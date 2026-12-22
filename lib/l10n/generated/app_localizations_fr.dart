@@ -751,6 +751,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get certType => 'Type';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host est déjà enregistré, mais ce certificat n’a jamais été confirmé et aucune autorité connue ne l’a signé. Si le serveur avait jusqu’ici un certificat de confiance, quelqu’un intercepte peut-être la connexion. Comparez l’empreinte avant de continuer.';
+  }
+
+  @override
   String get certValidUntil => 'Valable jusqu’au';
 
   @override

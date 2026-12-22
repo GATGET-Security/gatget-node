@@ -1,0 +1,728 @@
+// Runs the app's own code – sign-in, repository, consoles, maintenance and
+// restarts – against a real, DISPOSABLE Proxmox VE made by disposable_pve.sh.
+// It creates, overwrites, deletes and restarts things there.
+//
+// Never point this at another server: it refuses anything but the machine
+// disposable_pve.sh described in $GN_PVE_DIR/env, on 127.0.0.1.
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/maintenance_providers.dart';
+import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/restart_providers.dart';
+import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/core/maintenance/maintenance.dart';
+import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/backups/backup_overview.dart';
+import 'package:gatget_node/data/connection/server_connector.dart';
+import 'package:gatget_node/data/live/console_exec.dart';
+import 'package:gatget_node/data/maintenance/target.dart';
+import 'package:gatget_node/data/repository.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
+import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/data/ssh/ssh_session.dart';
+import 'package:gatget_node/data/storage/stores.dart';
+
+const _node = 'pve';
+final _nodeTarget = MaintenanceTarget.node(_node);
+
+late final String _dir;
+late final Map<String, String> _env;
+late final int _port;
+late final String _password;
+late final String _pin;
+
+/// What a person would see on the machine itself.
+Future<String> _onNode(String command) async {
+  final r = await Process.run('ssh', [
+    ...['-i', '$_dir/key', '-p', _env['GN_PVE_SSH_PORT']!, '-o', 'BatchMode=yes', '-o', 'LogLevel=ERROR'],
+    ...['-o', 'UserKnownHostsFile=$_dir/known_hosts', '-o', 'ConnectTimeout=5', 'root@127.0.0.1', command],
+  ]);
+  return '${r.stdout}'.trim();
+}
+
+/// The app without its screens: real connector, stores in memory.
+final class _App {
+  _App()
+    : c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore({'settings': '{"refresh":0}'})),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+          restartTimingProvider.overrideWithValue(
+            const RestartTiming(
+              poll: Duration(seconds: 2),
+              hangsAfter: Duration(seconds: 20),
+              settle: Duration(seconds: 2),
+            ),
+          ),
+        ],
+      ) {
+    c
+      ..listen(sessionProvider, (_, _) {})
+      ..listen(overviewProvider, (_, _) {});
+  }
+
+  final ProviderContainer c;
+  ProxmoxRepository get repo => c.read(repositoryProvider);
+  MaintenanceController get maintenance => c.read(maintenanceProvider.notifier);
+
+  Future<void> signIn(ServerProfile profile, String secret) async {
+    await c.read(serversProvider.notifier).save(profile, secret: secret);
+    await until('signed in', () => c.read(sessionProvider) is SessionConnected, seconds: 30);
+  }
+
+  Future<Guest> guest(int vmid) async => (await repo.overview()).guestById(vmid)!;
+
+  Future<void> ok(Future<String?> started, {int minutes = 5}) async {
+    final upid = await started;
+    if (upid == null) return;
+    final status = await waitForTask(repo, _node, upid, timeout: Duration(minutes: minutes));
+    if (status.outcome != TaskOutcome.ok) {
+      printOnFailure((await repo.taskLog(_node, upid)).map((l) => l.text).join('\n'));
+    }
+    expect(status.outcome, TaskOutcome.ok, reason: '${status.type} ${status.exitStatus}');
+  }
+}
+
+Future<void> until(String what, FutureOr<bool> Function() check, {int seconds = 120}) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  while (!await check()) {
+    if (DateTime.now().isAfter(end)) fail('timeout: $what');
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+}
+
+_App _app() {
+  final app = _App();
+  addTearDown(app.c.dispose);
+  return app;
+}
+
+ServerProfile _token(String name) => ServerProfile(
+  id: 't-$name',
+  name: name,
+  host: '127.0.0.1',
+  port: _port,
+  tokenId: 'app@pve!$name',
+  pinnedFingerprint: _pin,
+);
+
+ServerProfile get _root => ServerProfile(
+  id: 'root',
+  name: 'root',
+  host: '127.0.0.1',
+  port: _port,
+  authMethod: AuthMethod.password,
+  username: 'root',
+  savePassword: true,
+  pinnedFingerprint: _pin,
+);
+
+Future<_App> _withToken(String name) async {
+  final app = _app();
+  await app.signIn(_token(name), _env['GN_PVE_TOKEN_${name.toUpperCase()}']!);
+  return app;
+}
+
+Future<_App> _asRoot() async {
+  final app = _app();
+  await app.signIn(_root, _password);
+  return app;
+}
+
+final class _Prompter implements SshPrompter {
+  int keys = 0;
+  @override
+  Future<bool> confirmHostKey(SshHost host, SshHostKey key) async {
+    keys++;
+    return true;
+  }
+
+  @override
+  Future<String?> askPassword(SshHost host) async => null;
+  @override
+  Future<String?> askPassphrase(SshHost host) async => null;
+}
+
+String _totp(List<int> secret) {
+  final counter = ByteData(8)..setUint64(0, DateTime.now().millisecondsSinceEpoch ~/ 30000);
+  final h = crypto.Hmac(crypto.sha1, secret).convert(counter.buffer.asUint8List()).bytes;
+  final o = h.last & 15;
+  final v = ((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1000000;
+  return '$v'.padLeft(6, '0');
+}
+
+/// Follows an update to its end; every look-up may find the connection gone.
+Future<JobStatus> _follow(_App app, MaintenanceTarget target, String job, {int minutes = 15}) async {
+  final end = DateTime.now().add(Duration(minutes: minutes));
+  while (true) {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    try {
+      final s = await app.maintenance.refreshJob(target, job);
+      if (s.result.isFinal || DateTime.now().isAfter(end)) {
+        printOnFailure(s.log.join('\n'));
+        return s;
+      }
+    } on Exception catch (e) {
+      if (DateTime.now().isAfter(end)) rethrow;
+      printOnFailure('$e');
+    }
+  }
+}
+
+void main() {
+  final dir = Platform.environment['GN_PVE_DIR'];
+  if (dir == null) {
+    test('skipped', () {}, skip: 'started by .github/workflows/e2e.yml');
+    return;
+  }
+
+  setUpAll(() async {
+    _dir = dir;
+    _env = {
+      for (final l in File('$dir/env').readAsLinesSync())
+        if (l.contains('=')) l.substring(0, l.indexOf('=')): l.substring(l.indexOf('=') + 1),
+    };
+    _port = int.parse(_env['GN_PVE_PORT']!);
+    _password = File('$dir/password').readAsStringSync();
+    // First use: the app shows this fingerprint, the owner compares it with
+    // the one of the web interface.
+    final seen = await const LiveServerConnector().probeCertificate(ProxmoxEndpoint(host: '127.0.0.1', port: _port));
+    final real = await _onNode('openssl x509 -in /etc/pve/local/pve-ssl.pem -noout -fingerprint -sha256');
+    expect(real.split('=').last.replaceAll(':', '').toLowerCase(), seen.sha256.replaceAll(':', '').toLowerCase());
+    expect(seen.systemTrusted, isFalse);
+    _pin = seen.sha256;
+  });
+
+  group('connection', () {
+    test('an unknown or changed certificate gets no credentials', () async {
+      for (final pin in [null, 'ab' * 32]) {
+        final app = _app();
+        final profile = ServerProfile(
+          id: 'x',
+          name: 'x',
+          host: '127.0.0.1',
+          port: _port,
+          tokenId: 'app@pve!full',
+          pinnedFingerprint: pin,
+        );
+        await app.c.read(serversProvider.notifier).save(profile, secret: _env['GN_PVE_TOKEN_FULL']!);
+        await until('refused', () => app.c.read(sessionProvider) is SessionFailed, seconds: 30);
+        expect((app.c.read(sessionProvider) as SessionFailed).error, isA<ProxmoxCertificateException>());
+      }
+    });
+
+    test('a wrong secret is an authentication error', () async {
+      final app = _app();
+      await app.c.read(serversProvider.notifier).save(_token('full'), secret: '00000000-0000-0000-0000-000000000000');
+      await until('refused', () => app.c.read(sessionProvider) is SessionFailed, seconds: 30);
+      expect((app.c.read(sessionProvider) as SessionFailed).error, isA<ProxmoxAuthException>());
+    });
+
+    test('a read-only token sees everything and changes nothing', () async {
+      final app = await _withToken('read');
+      final o = await app.repo.overview();
+      expect(o.nodes.single.name, _node);
+      expect(o.guests.map((g) => g.vmid), containsAll([100, 101, 200]));
+      final before = await app.guest(100);
+      for (final write in <Future<Object?> Function()>[
+        () => app.repo.powerAction(before.ref, PowerAction.stop),
+        () => app.repo.createSnapshot(before.ref, 'nope'),
+        () => app.repo.deleteGuest(before.ref),
+        () => app.repo.nodePower(_node, NodePowerAction.reboot),
+        () => app.repo.updateConfig(before.ref, {'cores': '1'}),
+        () => app.repo.createBackup(before.ref, storage: 'local'),
+      ]) {
+        await expectLater(write(), throwsA(isA<ProxmoxPermissionException>()));
+      }
+      expect((await app.guest(100)).isRunning, isTrue);
+      expect(await app.repo.snapshots(before.ref), isEmpty);
+    });
+
+    test('every read of the app understands the real answers', () async {
+      final app = await _withToken('full');
+      final r = app.repo;
+      final ct = await app.guest(100), vm = await app.guest(200);
+      await r.nodeStatus(_node);
+      await r.nodeRrd(_node, RrdTimeframe.hour);
+      expect((await r.nodeNetwork(_node)).map((i) => i.iface), contains('vmbr0'));
+      await r.aptUpdates(_node);
+      expect((await r.aptRepositories(_node)).toString(), isNotEmpty);
+      expect((await r.nodePackages(_node)).toString(), isNotEmpty);
+      expect(await r.hasSubscription(_node), isFalse);
+      expect(await r.nodeCertificates(_node), isNotEmpty);
+      for (final g in [ct, vm]) {
+        await r.guestDetails(g);
+        await r.guestRrd(g.ref, RrdTimeframe.hour);
+        await r.guestTasks(g.ref);
+        await r.editableConfig(g.ref);
+      }
+      expect((await r.guestInterfaces(ct.ref)).any((i) => i.ipv4.any((a) => a.startsWith('10.0.2.100'))), isTrue);
+      expect((await r.storageOverview(_node)).storages.map((s) => s.storage), containsAll(['local', 'thin']));
+      expect((await r.storagesFor(_node, 'rootdir')).map((s) => s.storage), contains('thin'));
+      expect(await r.storageContent(_node, 'local', 'vztmpl'), isNotEmpty);
+      expect((await r.bridges(_node)).map((b) => b.iface), contains('vmbr0'));
+      expect(await r.applianceTemplates(_node), isNotEmpty);
+      expect(await r.nextVmid(), greaterThan(99));
+      expect(await r.isVmidFree(100), isFalse);
+      expect(await r.isVmidFree(150), isTrue);
+      expect((await r.permissions('/vms/100')).privileges, contains('VM.PowerMgmt'));
+      await r.recentTasks();
+      await r.nodeTasks(_node);
+      await r.backupOverview();
+    });
+  });
+
+  group('management', () {
+    late _App app;
+    setUp(() async => app = await _withToken('full'));
+
+    Future<String> template() async => (await app.repo.storageContent(_node, 'local', 'vztmpl')).first.volid;
+
+    test('container: create, configure, snapshot, roll back, clone, back up, restore, prune, delete', () async {
+      final r = app.repo;
+      await app.ok(
+        r.createContainer(
+          LxcCreateSpec(
+            node: _node,
+            vmid: 110,
+            hostname: 'made-by-app',
+            template: await template(),
+            storage: 'thin',
+            diskGiB: 2,
+            cores: 1,
+            memoryMiB: 256,
+            swapMiB: 0,
+            net: const NetSpec(bridge: 'vmbr0', ipv4: Ipv4Mode.static, ipv4Cidr: '10.0.2.110/24', gateway4: '10.0.2.2'),
+            password: 'only-for-this-run',
+            start: true,
+          ),
+        ),
+      );
+      final g = await app.guest(110);
+      await until('running', () async => (await app.guest(110)).isRunning, seconds: 30);
+      expect(await _onNode('pct config 110'), contains('unprivileged: 1'));
+
+      // Configuration: the digest protects against changes in between.
+      final config = await r.editableConfig(g.ref);
+      await r.updateConfig(g.ref, {'memory': '300'}, digest: config.digest);
+      expect(await _onNode('pct config 110'), contains('memory: 300'));
+      await expectLater(
+        r.updateConfig(g.ref, {'memory': '400'}, digest: config.digest),
+        throwsA(isA<ProxmoxException>()),
+      );
+      expect(await _onNode('pct config 110'), contains('memory: 300'));
+      await app.ok(r.resizeDisk(g.ref, 'rootfs', '+1G'));
+      expect(await _onNode('pct config 110'), contains('size=3G'));
+
+      // Snapshots.
+      await _onNode('pct exec 110 -- sh -c "echo before >/root/marker"');
+      await app.ok(r.createSnapshot(g.ref, 'first', description: 'Umlaute äöü & 100 %'));
+      final snapshot = (await r.snapshots(g.ref)).firstWhere((s) => s.name == 'first');
+      expect(snapshot.description, 'Umlaute äöü & 100 %');
+      await _onNode('pct exec 110 -- sh -c "echo after >/root/marker"');
+      await app.ok(r.powerAction(g.ref, PowerAction.shutdown));
+      await app.ok(r.rollbackSnapshot(g.ref, 'first'));
+      await app.ok(r.powerAction(g.ref, PowerAction.start));
+      expect(await _onNode('pct exec 110 -- cat /root/marker'), 'before');
+      await app.ok(r.deleteSnapshot(g.ref, 'first'));
+      expect((await r.snapshots(g.ref)).where((s) => !s.isCurrent), isEmpty);
+
+      // Clone of the stopped container.
+      await app.ok(r.powerAction(g.ref, PowerAction.stop));
+      await app.ok(r.cloneGuest(g.ref, const CloneSpec(newId: 111, name: 'copy')));
+      expect((await app.guest(111)).name, 'copy');
+
+      // Backup, protection, restore next to and over an existing guest.
+      await app.ok(r.createBackup(g.ref, storage: 'local'));
+      var backup = (await r.guestBackups(g.ref)).single;
+      expect(backup.vmid, 110);
+      await r.setBackupProtected(backup, protected: true);
+      backup = (await r.guestBackups(g.ref)).single;
+      expect(backup.protected, isTrue);
+      await expectLater(app.ok(r.deleteBackup(backup)), throwsA(anything));
+      expect(await r.guestBackups(g.ref), hasLength(1));
+      await r.setBackupProtected(backup, protected: false);
+      await app.ok(
+        r.restoreBackup(
+          RestoreSpec(
+            node: _node,
+            type: GuestType.lxc,
+            archive: backup.volid,
+            vmid: 112,
+            storage: 'thin',
+            unique: true,
+          ),
+        ),
+      );
+      expect((await app.guest(112)).name, 'made-by-app');
+      // An occupied id without the word to replace it.
+      await expectLater(
+        app.ok(
+          r.restoreBackup(
+            RestoreSpec(node: _node, type: GuestType.lxc, archive: backup.volid, vmid: 111, storage: 'thin'),
+          ),
+        ),
+        throwsA(anything),
+      );
+      expect((await app.guest(111)).name, 'copy');
+      await app.ok(
+        r.restoreBackup(
+          RestoreSpec(
+            node: _node,
+            type: GuestType.lxc,
+            archive: backup.volid,
+            vmid: 111,
+            storage: 'thin',
+            overwrite: true,
+          ),
+        ),
+      );
+      expect((await app.guest(111)).name, 'made-by-app');
+
+      // Prune does what the preview said.
+      await app.ok(r.createBackup(g.ref, storage: 'local'));
+      const request = PruneRequest(
+        node: _node,
+        storage: 'local',
+        policy: RetentionPolicy(last: 1),
+        vmid: 110,
+        type: 'lxc',
+      );
+      final preview = await r.pruneSimulation(request);
+      expect(preview.map((p) => p.mark), unorderedEquals([PruneMark.keep, PruneMark.remove]));
+      await app.ok(r.prune(request));
+      final left = await r.guestBackups(g.ref);
+      expect(left.map((b) => b.volid), [preview.firstWhere((p) => p.mark == PruneMark.keep).volid]);
+      await app.ok(r.deleteBackup(left.single));
+      expect(await r.guestBackups(g.ref), isEmpty);
+
+      for (final id in [110, 111, 112]) {
+        await app.ok(r.deleteGuest((await app.guest(id)).ref));
+      }
+      final rest = (await r.overview()).guests.map((g) => g.vmid);
+      expect(rest, isNot(anyElement(isIn([110, 111, 112]))));
+      expect(rest, containsAll([100, 101, 200]));
+    }, timeout: const Timeout(Duration(minutes: 12)));
+
+    test('virtual machine: create, start, stop, snapshot, delete; a running one is not deleted', () async {
+      final r = app.repo;
+      await app.ok(
+        r.createVm(
+          const VmCreateSpec(
+            node: _node,
+            vmid: 210,
+            name: 'vm-by-app',
+            osType: VmOsType.linux,
+            cores: 1,
+            memoryMiB: 128,
+            storage: 'thin',
+            diskGiB: 1,
+            net: NetSpec(bridge: 'vmbr0'),
+          ),
+        ),
+      );
+      final g = await app.guest(210);
+      // Without nested virtualisation QEMU has to emulate.
+      if (!File('/dev/kvm').existsSync() || (await _onNode('test -e /dev/kvm && echo yes')) != 'yes') {
+        await _onNode('qm set 210 --kvm 0 --cpu max');
+      }
+      await app.ok(r.powerAction(g.ref, PowerAction.start));
+      await until('running', () async => (await app.guest(210)).isRunning, seconds: 30);
+      await expectLater(app.ok(r.deleteGuest(g.ref)), throwsA(anything));
+      expect((await app.guest(210)).isRunning, isTrue);
+      await app.ok(r.createSnapshot(g.ref, 'live', includeRam: true));
+      expect((await r.snapshots(g.ref)).firstWhere((s) => s.name == 'live').includesRam, isTrue);
+      await app.ok(r.powerAction(g.ref, PowerAction.stop));
+      await app.ok(r.deleteGuest(g.ref));
+      expect((await r.overview()).guestById(210), isNull);
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test('backup jobs: create, change, switch off, run, last result', () async {
+      // Jobs need Sys.Modify on /, which the suggested token does not have.
+      await expectLater(
+        app.repo.createBackupJob(const BackupJobSpec(schedule: '03:00', storage: 'local')),
+        throwsA(isA<ProxmoxPermissionException>()),
+      );
+      final root = await _asRoot();
+      final r = root.repo;
+      await r.createBackupJob(
+        const BackupJobSpec(
+          schedule: 'sat 03:00',
+          storage: 'local',
+          selection: BackupSelection.include,
+          vmids: [100],
+          comment: 'Täglich',
+          retention: RetentionPolicy(last: 2),
+        ),
+      );
+      var job = (await r.backupOverview()).jobs.single;
+      expect(job.comment, 'Täglich');
+      await r.setBackupJobEnabled(job.id, enabled: false);
+      job = (await r.backupOverview()).jobs.single;
+      expect(job.enabled, isFalse);
+      final run = await r.runBackupJob(job.id, [_node]);
+      expect(run.failed, isEmpty);
+      await root.ok(Future.value(run.started[_node]));
+      expect(await r.guestBackups((await root.guest(100)).ref), hasLength(1));
+      await _onNode('pvesh delete /cluster/backup/${job.id}');
+    }, timeout: const Timeout(Duration(minutes: 6)));
+  });
+
+  group('consoles', () {
+    test('a token opens the console of a container, but no shell of the node', () async {
+      final app = await _withToken('full');
+      final session = await app.repo.openTerminal(GuestConsoleTarget(await app.guest(100)));
+      final text = StringBuffer();
+      session.output.listen(text.write);
+      await until('confirmed', () => session.confirmed, seconds: 20);
+      session
+        ..resize(100, 30)
+        ..write('\r');
+      await until('login prompt', () => '$text'.contains('login:'), seconds: 20);
+      await session.close();
+      expect(app.repo.hasRootShell, isFalse);
+      await expectLater(
+        app.repo.openTerminal(const NodeShellTarget(_node)),
+        throwsA(isA<ProxmoxPermissionException>()),
+      );
+    });
+
+    test('root@pam gets the shell of the node through the original termproxy', () async {
+      final app = await _asRoot();
+      expect(app.repo.hasRootShell, isTrue);
+      final watch = Stopwatch()..start();
+      final exec = await ConsoleExec.open(await app.repo.openRootShell(_node));
+      // ignore: avoid_print
+      print('handshake: ${watch.elapsedMilliseconds} ms');
+      final r = await exec.run(
+        '/bin/sh -s',
+        input: "printf 'üñ € %s\\n' '\$HOME'; id -u; hostname; echo oops >&2; exit 7\n",
+      );
+      expect((r.stdout, r.stderr, r.exitCode), ('üñ € \$HOME\n0\npve\n', 'oops\n', 7));
+      final big = '${'x' * 70}\n' * 10000;
+      expect((await exec.run('cat', input: big)).stdout == big, isTrue);
+      await exec.close();
+    });
+
+    test('extra root sign-in next to a token, with a second factor', () async {
+      final secret = List.generate(20, (i) => i * 7 + 3);
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      final bits = secret.map((b) => b.toRadixString(2).padLeft(8, '0')).join();
+      final base32 = [for (var i = 0; i < bits.length; i += 5) alphabet[int.parse(bits.substring(i, i + 5), radix: 2)]]
+          .join();
+      await _onNode(
+        'pvesh create /access/tfa/root@pam --type totp --description e2e '
+        '--totp "otpauth://totp/e2e?secret=$base32&digits=6&period=30&algorithm=SHA1" --value ${_totp(secret)}',
+      );
+      try {
+        final app = await _withToken('full');
+        expect(app.repo.hasRootShell, isFalse);
+        await expectLater(app.repo.signInRoot('wrong'), throwsA(isA<ProxmoxAuthException>()));
+        final session = app.c.read(rootSessionProvider.notifier);
+        final challenge = await session.signIn(_password, serverId: app.c.read(activeServerProvider)?.id);
+        expect(challenge?.totp, isTrue);
+        expect(app.repo.hasRootShell, isFalse);
+        await expectLater(app.repo.completeRootTfa(challenge!, '000000'), throwsA(isA<ProxmoxAuthException>()));
+        // A code is accepted once; the one from the set-up is used up.
+        await Future<void>.delayed(Duration(milliseconds: 30500 - DateTime.now().millisecondsSinceEpoch % 30000));
+        final again = await app.repo.signInRoot(_password);
+        await session.completeTfa(again!, _totp(secret), serverId: app.c.read(activeServerProvider)?.id);
+        expect(app.repo.hasRootShell, isTrue);
+        final exec = await ConsoleExec.open(await app.repo.openRootShell(_node));
+        expect((await exec.run('id -u', input: '')).stdout, '0\n');
+        await exec.close();
+      } finally {
+        await _onNode('pveum user tfa delete root@pam');
+        expect(await _onNode('pvesh get /access/tfa/root@pam --output-format json'), '[]');
+      }
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('maintenance', () {
+    test('without a root shell nothing is guessed', () async {
+      final app = await _withToken('full');
+      final ct = MaintenanceTarget.guest(await app.guest(100));
+      expect(await app.maintenance.check(ct), isNull);
+      expect(app.c.read(maintenanceViewProvider).failures[ct.key]?.problem, AccessProblem.nodeNotLinked);
+      final report = await app.maintenance.check(_nodeTarget);
+      expect(report!.viaApi, isTrue);
+      expect(report.planDigest, isNull);
+    });
+
+    test('node: check, changelog and one update through the root session', () async {
+      final app = await _asRoot();
+      final report = await app.maintenance.check(_nodeTarget);
+      expect(app.c.read(maintenanceViewProvider).failures, isEmpty);
+      expect(report!.viaApi, isFalse);
+      // ignore: avoid_print
+      print('node: ${report.updates.map((u) => u.name).join(' ')}');
+      expect(report.updates.map((u) => u.name), contains('pve-docs'));
+      final before = await _onNode('dpkg-query -W -f "\${Version}" pve-docs');
+      final job = await app.maintenance.startUpdate(_nodeTarget, report, serverId: 'root');
+      final status = await _follow(app, _nodeTarget, job.id);
+      expect(status.result, JobResult.succeeded);
+      expect(await _onNode('dpkg-query -W -f "\${Version}" pve-docs'), isNot(before));
+      expect((await app.maintenance.check(_nodeTarget, refresh: false))?.updates ?? [], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 15)));
+
+    test('container: updates go on without the phone and are found again', () async {
+      final app = await _asRoot();
+      final ct = MaintenanceTarget.guest(await app.guest(100));
+      final report = await app.maintenance.check(ct);
+      expect(app.c.read(maintenanceViewProvider).failures, isEmpty);
+      // ignore: avoid_print
+      print('container: ${report!.updates.length} updates, reboot ${report.reboot}');
+      expect(report.updates, isNotEmpty);
+      // The other container is another system, whatever the app is told.
+      final other = MaintenanceTarget.guest(await app.guest(101));
+      await expectLater(
+        app.maintenance.startUpdate(other, report, serverId: 'root'),
+        throwsA(isA<UpdateNotStarted>().having((e) => e.reason, 'reason', NotStartedReason.wrongSystem)),
+      );
+      final job = await app.maintenance.startUpdate(ct, report, serverId: 'root');
+      app.repo.resetConnections();
+      app.c.invalidate(maintenanceBackendProvider);
+      final status = await _follow(app, ct, job.id);
+      expect(status.result, JobResult.succeeded);
+      expect((await app.maintenance.check(ct, refresh: false))?.updates, isEmpty);
+      expect(await _onNode('pct exec 100 -- apt-get -s dist-upgrade | grep -c ^Inst'), '0');
+    }, timeout: const Timeout(Duration(minutes: 20)));
+
+    test('SSH: proof of the node, pct exec, changed host key', () async {
+      final app = await _withToken('full');
+      final hosts = app.c.read(sshHostsProvider.notifier);
+      const host = SshHost(
+        id: 'n',
+        name: 'node',
+        host: '127.0.0.1',
+        port: 10022,
+        username: 'root',
+        auth: SshAuthMethod.key,
+      );
+      await hosts.save(host, privateKey: File('$_dir/key').readAsStringSync());
+      final prompter = _Prompter();
+      await app.maintenance.link(_nodeTarget, host, prompter: prompter);
+      expect(prompter.keys, 1);
+      final ct = MaintenanceTarget.guest(await app.guest(100));
+      expect((await app.maintenance.check(ct, refresh: false))?.os.id, 'debian');
+      // The node is not the container it runs.
+      final vm = MaintenanceTarget.guest(await app.guest(200));
+      await expectLater(
+        app.maintenance.link(vm, hosts.byId('n')!),
+        throwsA(isA<MaintenanceException>().having((e) => e.problem, 'problem', AccessProblem.wrongMachine)),
+      );
+      await hosts.pin('n', const SshHostKey(type: 'ssh-ed25519', fingerprint: 'SHA256:another'));
+      app.c.invalidate(maintenanceBackendProvider);
+      expect(await app.maintenance.check(ct, refresh: false), isNull);
+      expect(prompter.keys, 1);
+    }, timeout: const Timeout(Duration(minutes: 4)));
+
+    test('VM through the guest agent: check, update, restart', () async {
+      final app = await _asRoot();
+      final g = await app.guest(200);
+      final vm = MaintenanceTarget.guest(g);
+      await until('guest agent', () async {
+        try {
+          return (await app.repo.agentOsInfo(g.ref)).toString().isNotEmpty;
+        } on ProxmoxException {
+          return false;
+        }
+      }, seconds: 600);
+      await until('first start done', () async {
+        final s = await app.maintenance.check(vm);
+        return s != null && s.busyWith == null;
+      }, seconds: 400);
+      final report = (await app.maintenance.check(vm, refresh: false))!;
+      // ignore: avoid_print
+      print('VM: ${report.updates.length} updates');
+      if (report.updates.isNotEmpty) {
+        final job = await app.maintenance.startUpdate(vm, report, serverId: 'root');
+        expect((await _follow(app, vm, job.id)).result, JobResult.succeeded);
+      }
+      await _restart(app, vm);
+    }, timeout: const Timeout(Duration(minutes: 40)));
+  });
+
+  group('restarts', () {
+    test('container: restarted once and proven by its uptime', () async {
+      final app = await _asRoot();
+      await _restart(app, MaintenanceTarget.guest(await app.guest(100)));
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test('a container that does not shut down: withdrawn, then forced on request', () async {
+      final app = await _asRoot();
+      final ct = MaintenanceTarget.guest(await app.guest(101));
+      final control = app.c.read(restartProvider.notifier);
+      RestartProgress? now() => app.c.read(restartProvider)[ct.key];
+      final started = await _onNode('pct exec 101 -- stat -c %Y /proc/1');
+      Future<void> ask() async {
+        final p = await control.preflight(ct);
+        expect(p.blocked, isFalse, reason: '${p.lock} ${p.waiting?.upid}');
+        expect(control.restart(ct, p, serverId: 'root'), isTrue);
+        await until('the app offers the choice', () => now()?.hangs ?? false, seconds: 90);
+      }
+
+      await ask();
+      expect((await app.guest(101)).isRunning, isTrue);
+      await control.withdraw(ct);
+      await until('withdrawn', () => now()?.phase == RestartPhase.withdrawn, seconds: 60);
+      expect((await app.guest(101)).isRunning, isTrue);
+      expect(await _onNode('pct exec 101 -- stat -c %Y /proc/1'), started, reason: 'nothing was forced');
+
+      await ask();
+      await control.force(ct);
+      await until('restarted', () => !(now()?.phase.isActive ?? true), seconds: 180);
+      expect(now()?.phase, RestartPhase.done, reason: '${now()?.error} ${now()?.message}');
+      expect(await _onNode('pct exec 101 -- stat -c %Y /proc/1'), isNot(started));
+    }, timeout: const Timeout(Duration(minutes: 8)));
+
+    test('node: goes away, comes back, proven by its uptime', () async {
+      final app = await _asRoot();
+      await _onNode('pct set 100 --onboot 1');
+      final p = await app.c.read(restartProvider.notifier).preflight(_nodeTarget);
+      expect(p.running.map((g) => g.vmid), containsAll([100, 101]));
+      expect(p.staysOff.map((g) => g.vmid), contains(101));
+      expect(p.staysOff.map((g) => g.vmid), isNot(contains(100)));
+      // Would take its 15 minutes to shut down.
+      await _onNode('pct stop 101');
+      final before = await _onNode('cat /proc/sys/kernel/random/boot_id');
+      await _restart(app, _nodeTarget, seconds: 600);
+      expect(await _onNode('cat /proc/sys/kernel/random/boot_id'), isNot(before));
+      await until('container 100 is back', () async {
+        try {
+          return (await app.guest(100)).isRunning;
+        } on ProxmoxException {
+          return false;
+        }
+      }, seconds: 180);
+      expect((await app.guest(101)).isRunning, isFalse);
+    }, timeout: const Timeout(Duration(minutes: 15)));
+  });
+}
+
+Future<void> _restart(_App app, MaintenanceTarget target, {int seconds = 300}) async {
+  final control = app.c.read(restartProvider.notifier);
+  final p = await control.preflight(target);
+  expect(p.blocked, isFalse, reason: '${p.access} ${p.busyWith} ${p.lock}');
+  expect(control.restart(target, p, serverId: 'root'), isTrue);
+  // A second tap sends nothing.
+  expect(control.restart(target, p, serverId: 'root'), isFalse);
+  final seen = <RestartPhase>{};
+  await until('restarted', () {
+    final phase = app.c.read(restartProvider)[target.key]!.phase;
+    if (seen.add(phase)) {
+      // ignore: avoid_print
+      print('${target.key}: ${phase.name}');
+    }
+    return !phase.isActive;
+  }, seconds: seconds);
+  final end = app.c.read(restartProvider)[target.key]!;
+  expect(end.phase, RestartPhase.done, reason: '${end.error} ${end.message}');
+}

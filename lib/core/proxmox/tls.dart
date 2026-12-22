@@ -123,6 +123,10 @@ final class PinnedHttpClientFactory {
   }
 }
 
+/// Whether the certificate is why a TLS connection failed. A connection that
+/// merely broke during the handshake is not a reason to review certificates.
+bool isCertificateFailure(TlsException e) => '${e.message} ${e.osError?.message}'.contains('CERTIFICATE');
+
 /// Fetches the certificate a server presents without sending any data, so the
 /// user can review it before trusting it.
 abstract interface class CertificateProbe {

@@ -738,6 +738,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certType => 'Type';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host is already saved, but nobody has confirmed this certificate yet, and no known authority signed it. If the server had a trusted certificate until now, someone may be intercepting the connection. Compare the fingerprint before you continue.';
+  }
+
+  @override
   String get certValidUntil => 'Valid until';
 
   @override

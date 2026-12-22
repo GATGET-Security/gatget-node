@@ -306,7 +306,10 @@ class SessionController extends Notifier<SessionState> {
     final profile = state.profile;
     if (profile == null) return;
     if (remember) {
+      final gen = _generation;
       await _secrets.write(profile.secretKey, profile.credentialBinding, password);
+      // The user may have switched servers while the key store was busy.
+      if (!_isCurrent(gen)) return;
       if (!profile.savePassword) {
         // Updating the profile restarts the session via activeServerProvider.
         await ref.read(serversProvider.notifier).save(profile.copyWith(savePassword: true));
@@ -340,11 +343,17 @@ final class NotConnectedException implements Exception {
 
 final sessionConnectedProvider = Provider<bool>((ref) => ref.watch(sessionProvider) is SessionConnected);
 
-final repositoryProvider = Provider<ProxmoxRepository>((ref) {
-  final s = ref.watch(sessionProvider);
-  if (s is SessionConnected) return s.repository;
-  throw const NotConnectedException();
-});
+final repositoryProvider = Provider<ProxmoxRepository>(
+  (ref) => ref.watch(connectedRepositoryProvider) ?? (throw const NotConnectedException()),
+);
+
+/// For widgets, which can still be on screen when the connection ends.
+final connectedRepositoryProvider = Provider<ProxmoxRepository?>(
+  (ref) => switch (ref.watch(sessionProvider)) {
+    SessionConnected(:final repository) => repository,
+    _ => null,
+  },
+);
 
 // -----------------------------------------------------------------------------
 // Refresh helpers

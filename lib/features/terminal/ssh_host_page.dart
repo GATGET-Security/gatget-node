@@ -146,7 +146,8 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
       }
     }
     setState(() => _saving = true);
-    final old = widget.host;
+    // The stored state: the host key may have been forgotten on this page.
+    final old = widget.host == null ? null : ref.read(sshHostsProvider.notifier).byId(widget.host!.id) ?? widget.host;
     final address = _address.text.trim();
     final port = int.parse(_port.text.trim());
     final user = _user.text.trim();

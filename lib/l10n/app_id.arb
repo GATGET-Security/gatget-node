@@ -197,6 +197,7 @@
   "certTrust": "Percayai dan hubungkan",
   "certTrustNew": "Percayai sertifikat baru",
   "certType": "Jenis",
+  "certUnconfirmedBody": "{host} sudah tersimpan, tetapi sertifikat ini belum pernah dikonfirmasi dan tidak ditandatangani otoritas yang dikenal. Jika sebelumnya server memakai sertifikat tepercaya, mungkin ada yang menyadap koneksi. Bandingkan sidik jarinya sebelum melanjutkan.",
   "certValidUntil": "Berlaku hingga",
   "certificatePinned": "Disematkan – hanya sertifikat yang persis ini yang diterima:",
   "certificateSystemTrusted": "Menggunakan sertifikat yang dipercaya oleh sistem (mis. Let’s Encrypt). Tidak ada yang disematkan.",

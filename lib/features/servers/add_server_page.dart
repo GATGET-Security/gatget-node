@@ -172,24 +172,28 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       } on TlsException catch (e) {
         throw ProxmoxConnectionException(e.message);
       }
+      final known = existing != null && existing.host == endpoint.host && existing.port == endpoint.port;
+      final previous = known ? existing.pinnedFingerprint : null;
       String? pin;
-      if (!cert.systemTrusted) {
-        final previous = existing != null && existing.host == endpoint.host && existing.port == endpoint.port
-            ? existing.pinnedFingerprint
-            : null;
-        if (previous != null && normalizeFingerprint(previous) == cert.sha256) {
-          pin = previous;
-        } else {
-          if (!mounted) return;
-          final trusted = await showCertificateSheet(
-            context,
-            info: cert,
-            host: endpoint.display,
-            changed: previous != null,
-          );
-          if (!trusted) return;
-          pin = cert.sha256;
-        }
+      if (previous != null && normalizeFingerprint(previous) == cert.sha256) {
+        pin = previous;
+      } else if (previous != null || !cert.systemTrusted) {
+        // A different certificate than the confirmed one needs a decision,
+        // even when a known authority signed it.
+        if (!mounted) return;
+        final trusted = await showCertificateSheet(
+          context,
+          info: cert,
+          host: endpoint.display,
+          review: previous != null
+              ? CertificateReview.changed
+              : known
+              ? CertificateReview.unconfirmed
+              : CertificateReview.first,
+        );
+        if (!trusted) return;
+        // A known authority keeps vouching for its successors.
+        pin = cert.systemTrusted ? null : cert.sha256;
       }
 
       // 2. Credentials. A blank field keeps the saved secret, but only for
@@ -414,6 +418,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         enabled: !_busy,
         autocorrect: false,
         enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
         obscureText: _obscure,
         validator: (v) => (v ?? '').trim().isEmpty && !_editing ? l.secretRequired : null,
         onFieldSubmitted: (_) => _submit(),
@@ -466,6 +471,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         obscureText: _obscure,
         autocorrect: false,
         enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
         autofillHints: const [AutofillHints.password],
         validator: (v) => (v ?? '').isEmpty && !(_editing && _existing!.savePassword) ? l.passwordRequired : null,
         onFieldSubmitted: (_) => _submit(),

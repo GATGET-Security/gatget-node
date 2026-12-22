@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/context_ext.dart';
 import '../ui/haptics.dart';
 import 'maintenance_summary.dart';
+import 'providers.dart';
 import 'ui_state.dart';
 
 /// How long a second press of the back button exits the app.
@@ -56,13 +57,15 @@ class _AppShellState extends ConsumerState<AppShell> {
       ..showSnackBar(SnackBar(content: Text(context.l10n.pressBackAgainToExit), duration: exitConfirmWindow));
   }
 
+  /// Closes what lies on top of a tab's location: pages without an address
+  /// of their own.
+  void _closeOnTop(int branch) =>
+      widget.shell.route.branches[branch].navigatorKey.currentState?.popUntil((r) => r.isFirst || r.settings is Page);
+
   void _select(int i) {
     Haptics.selection(ref);
     final again = i == widget.shell.currentIndex;
-    if (again) {
-      // Pages without an address of their own lie on top of the location.
-      widget.shell.route.branches[i].navigatorKey.currentState?.popUntil((r) => r.isFirst || r.settings is Page);
-    }
+    if (again) _closeOnTop(i);
     // Tapping the active tab again pops it to its root.
     widget.shell.goBranch(i, initialLocation: again);
   }
@@ -95,6 +98,12 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // Such pages hold systems of the server they were opened for.
+    ref.listen(activeServerProvider.select((s) => s?.id), (_, _) {
+      for (var i = 0; i < widget.shell.route.branches.length; i++) {
+        _closeOnTop(i);
+      }
+    });
     final due = ref.watch(maintenanceBadgeProvider) ?? 0;
     final fullscreen = ref.watch(terminalFullscreenProvider);
     final shell = widget.shell;

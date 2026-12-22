@@ -10,6 +10,8 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
+import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/status.dart';
 
@@ -62,10 +64,20 @@ Future<Access> checkAccess(ProviderContainer container, String path, List<String
 /// do (before a confirmation), and passed to [runTask] as `serverId`.
 String? activeServerId(WidgetRef ref) => ref.read(activeServerProvider)?.id;
 
+/// Whether [serverId] is still the active server; says so if not. For
+/// everything that acts on what the user saw before a sheet or a request.
+bool sameServer(BuildContext context, WidgetRef ref, String? serverId) {
+  if (serverId == activeServerId(ref)) return true;
+  context.showSnack(context.l10n.serverChangedAbort, error: true);
+  return false;
+}
+
 /// "Server · node" line for confirmations, so the target is unambiguous.
-String actionTarget(BuildContext context, WidgetRef ref, String node) {
+/// [guest] where the title does not name it.
+String actionTarget(BuildContext context, WidgetRef ref, String node, {Guest? guest}) {
   final server = ref.read(activeServerProvider);
-  return context.l10n.confirmTarget(server?.name ?? '', node);
+  final place = context.l10n.confirmTarget(server?.name ?? '', node);
+  return guest == null ? place : '${guest.name} (${context.guestCode(guest)}) · $place';
 }
 
 /// Actions being started or followed right now (server, node, guest,
@@ -79,8 +91,9 @@ final _inFlight = <String>{};
 /// (or `WARNINGS`). Errors before the task starts (validation, permissions,
 /// lock) are shown in a dialog with the server's message.
 ///
-/// With [serverId] (captured before the user confirmed), nothing is sent if
-/// the active server changed in the meantime. Identical actions already in
+/// [serverId] is the server the user saw when deciding, captured before the
+/// first sheet or on opening the page: nothing is sent if the active server
+/// changed in the meantime. Identical actions already in
 /// flight are not started again; [actionKey] overrides the automatic key.
 Future<bool> runTask(
   BuildContext context,
@@ -93,12 +106,12 @@ Future<bool> runTask(
   String? successMessage,
   void Function(ProviderContainer container)? onFinished,
   bool showProgress = true,
-  String? serverId,
+  required String? serverId,
   String? actionKey,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final current = container.read(activeServerProvider)?.id;
-  if (serverId != null && serverId != current) {
+  if (serverId != current) {
     context.showSnack(context.l10n.serverChangedAbort, error: true);
     return false;
   }
@@ -142,18 +155,22 @@ Future<bool> _runTask(
   final repo = container.read(repositoryProvider);
   Haptics.tap(ref);
 
+  void finished() {
+    onFinished?.call(container);
+    container.invalidate(recentTasksProvider);
+  }
+
   final String? upid;
   try {
     upid = await start(repo);
   } on Object catch (e) {
     Haptics.taskFinished(container, ok: false);
-    if (navContext.mounted) await showErrorDetails(navContext, e, title: l.taskFailedTitle(title));
+    // A lost answer is not a failure: it may well have been done.
+    if (e.mayHaveArrived) finished();
+    if (navContext.mounted) {
+      await showErrorDetails(navContext, e, title: e.mayHaveArrived ? l.taskUnknown(title) : l.taskFailedTitle(title));
+    }
     return false;
-  }
-
-  void finished() {
-    onFinished?.call(container);
-    container.invalidate(recentTasksProvider);
   }
 
   // Some calls (config updates) are synchronous: a 200 response is the
@@ -260,11 +277,8 @@ Future<void> showTaskProgress(
   required String node,
   required String upid,
   required String title,
-}) => showModalBottomSheet<void>(
+}) => showAppSheet<void>(
   context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
   builder: (_) => TaskProgressSheet(node: node, upid: upid, title: title),
 );
 

@@ -14,6 +14,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
@@ -431,10 +432,8 @@ class TaskRow extends StatelessWidget {
   }
 }
 
-Future<void> showTaskLog(BuildContext context, ClusterTask task, {required String title}) => showModalBottomSheet<void>(
+Future<void> showTaskLog(BuildContext context, ClusterTask task, {required String title}) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
   builder: (_) => _TaskLogSheet(task: task, title: title),
 );
 

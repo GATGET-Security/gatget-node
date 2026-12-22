@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 
 /// Confirmation for disruptive or destructive actions.
 ///
@@ -20,10 +21,8 @@ Future<bool> showConfirmSheet(
   String? target,
   Access access = Access.granted,
 }) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showAppSheet<bool>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (_) => _ConfirmSheet(
       icon: icon,
       title: title,
@@ -141,7 +140,12 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                 TextField(
                   controller: _typed,
                   autofocus: true,
-                  keyboardType: TextInputType.number,
+                  // Node names and versions need letters or a dot.
+                  keyboardType: RegExp(r'^\d+$').hasMatch(widget.typeToConfirm!)
+                      ? TextInputType.number
+                      : TextInputType.visiblePassword,
+                  autocorrect: false,
+                  enableSuggestions: false,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: l.typeToConfirm(widget.typeToConfirm!)),
                 ),

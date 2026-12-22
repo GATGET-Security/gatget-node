@@ -46,10 +46,12 @@ class _RestorePageState extends ConsumerState<RestorePage> {
   String? _storage;
   bool _busy = false;
   String? _vmidError;
+  late final String? _serverId;
 
   @override
   void initState() {
     super.initState();
+    _serverId = activeServerId(ref);
     unawaited(
       ref.read(repositoryProvider).nextVmid().then((id) {
         if (mounted && _vmid.text.isEmpty) setState(() => _vmid.text = '$id');
@@ -73,7 +75,8 @@ class _RestorePageState extends ConsumerState<RestorePage> {
     final l = context.l10n;
     final g = widget.guest;
     final repo = ref.read(repositoryProvider);
-    final serverId = activeServerId(ref);
+    final serverId = _serverId;
+    if (!sameServer(context, ref, serverId)) return;
     final overwrite = _overwrite;
     final targetId = overwrite ? g.vmid : int.parse(_vmid.text.trim());
     // Frozen now: later edits of the form cannot change what runs after the

@@ -38,3 +38,23 @@ jobs:
 
       - name: Install Proxmox VE
         run: tool/pve/disposable_pve.sh "$RUNNER_TEMP/pve"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # The app's own live code: client, repository, root console, SSH.
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_PVE_DIR="$RUNNER_TEMP/pve" flutter test tool/pve/live_e2e_test.dart --reporter expanded
+
+      - name: State of the server
+        if: failure()
+        run: |
+          cd "$RUNNER_TEMP/pve" && ls
+          ssh -i key -p 10022 -o UserKnownHostsFile=known_hosts root@127.0.0.1 \
+            'pvesh get /cluster/tasks --output-format json-pretty | head -120; journalctl -p warning -n 60 --no-pager; free -m; df -h' || true
+          tail -40 serial.log 2>/dev/null || true

@@ -1286,6 +1286,12 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get certType;
 
+  /// No description provided for @certUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} is already saved, but nobody has confirmed this certificate yet, and no known authority signed it. If the server had a trusted certificate until now, someone may be intercepting the connection. Compare the fingerprint before you continue.'**
+  String certUnconfirmedBody(String host);
+
   /// No description provided for @certValidUntil.
   ///
   /// In en, this message translates to:

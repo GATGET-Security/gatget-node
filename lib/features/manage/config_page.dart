@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../instances/instance_sections.dart';
@@ -15,6 +16,7 @@ import '../provisioning/form_widgets.dart';
 import '../provisioning/network_step.dart';
 import '../tasks/task_runner.dart';
 import 'manage_providers.dart';
+import 'confirm_sheet.dart';
 
 /// Edits CPU, memory, disks and network interfaces of an existing guest.
 class ConfigPage extends StatelessWidget {
@@ -119,10 +121,9 @@ class _ConfigBody extends ConsumerWidget {
   }
 
   Future<void> _resize(BuildContext context, WidgetRef ref, ResizableDisk disk) async {
-    final gib = await showModalBottomSheet<int>(
+    final serverId = activeServerId(ref);
+    final gib = await showAppSheet<int>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => _ResizeSheet(guest: guest, disk: disk),
     );
     if (gib == null || !context.mounted) return;
@@ -132,6 +133,7 @@ class _ConfigBody extends ConsumerWidget {
       ref,
       title: l.resizeDiskTitle(disk.key, guest.name),
       node: guest.node,
+      serverId: serverId,
       vmid: guest.vmid,
       start: (repo) => repo.resizeDisk(guest.ref, disk.key, '+${gib}G', digest: config.digest),
       successMessage: l.diskResized(disk.key),
@@ -163,6 +165,8 @@ class _ResourcesForm extends ConsumerStatefulWidget {
 }
 
 class _ResourcesFormState extends ConsumerState<_ResourcesForm> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _form = GlobalKey<FormState>();
   late final ResourceConfig _initial = widget.config.resources;
   late final _cores = TextEditingController(text: '${_initial.cores}');
@@ -170,6 +174,12 @@ class _ResourcesFormState extends ConsumerState<_ResourcesForm> {
   late final _memory = TextEditingController(text: '${_initial.memoryMiB}');
   late final _swap = TextEditingController(text: '${_initial.swapMiB ?? 0}');
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverId = activeServerId(ref);
+  }
 
   bool get _isQemu => widget.guest.type == GuestType.qemu;
 
@@ -219,6 +229,7 @@ class _ResourcesFormState extends ConsumerState<_ResourcesForm> {
       ref,
       title: l.saveConfigTitle(g.name),
       node: g.node,
+      serverId: _serverId,
       start: (repo) async {
         await repo.updateConfig(g.ref, changes, digest: widget.config.digest);
         return null;
@@ -389,9 +400,17 @@ class NetworkEditPage extends ConsumerStatefulWidget {
 }
 
 class _NetworkEditPageState extends ConsumerState<NetworkEditPage> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _form = GlobalKey<FormState>();
   late final NetDraft _draft = widget.raw == null ? NetDraft() : NetDraft.fromProperty(widget.raw!);
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverId = activeServerId(ref);
+  }
 
   bool get _container => widget.guest.type == GuestType.lxc;
 
@@ -422,6 +441,7 @@ class _NetworkEditPageState extends ConsumerState<NetworkEditPage> {
       ref,
       title: l.saveInterfaceTitle(widget.netKey, g.name),
       node: g.node,
+      serverId: _serverId,
       start: (repo) async {
         await repo.updateConfig(g.ref, {widget.netKey: value}, digest: widget.digest);
         return null;
@@ -437,28 +457,23 @@ class _NetworkEditPageState extends ConsumerState<NetworkEditPage> {
   Future<void> _remove() async {
     final l = context.l10n;
     final g = widget.guest;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.removeInterfaceTitle(widget.netKey)),
-        content: Text(l.removeInterfaceBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: context.colors.danger),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.remove),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmSheet(
+      context,
+      icon: LucideIcons.trash2,
+      title: l.removeInterfaceTitle(widget.netKey),
+      body: l.removeInterfaceBody,
+      confirmLabel: l.remove,
+      destructive: true,
+      target: actionTarget(context, ref, g.node, guest: g),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     final ok = await runTask(
       context,
       ref,
       title: l.removeInterfaceTitle(widget.netKey),
       node: g.node,
+      serverId: _serverId,
       start: (repo) async {
         await repo.updateConfig(g.ref, const {}, delete: [widget.netKey], digest: widget.digest);
         return null;

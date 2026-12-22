@@ -274,9 +274,12 @@ final class ProxmoxClient {
       // mobile data, VPN): start the next request on fresh connections.
       resetConnections();
       throw const ProxmoxConnectionException('Request timed out', isTimeout: true);
-    } on HandshakeException catch (e) {
-      throw _certificateError(e);
     } on TlsException catch (e) {
+      final presented = _observer?.lastRejected;
+      if (presented == null && !isCertificateFailure(e)) {
+        resetConnections();
+        throw ProxmoxConnectionException(e.message);
+      }
       throw _certificateError(e);
     } on SocketException catch (e) {
       resetConnections();
@@ -328,7 +331,7 @@ final class ProxmoxClient {
     );
   }
 
-  static String _node(String node) => '/nodes/${Uri.encodeComponent(node)}';
+  static String _node(String node) => '/nodes/${pathSegment(node)}';
 
   // ---------------------------------------------------------------------------
   // Typed endpoints
@@ -400,16 +403,13 @@ final class ProxmoxClient {
   }
 
   /// Ends a running task. What it already did stays done.
-  Future<void> stopTask(String node, String upid) => delete('${_node(node)}/tasks/${Uri.encodeComponent(upid)}');
+  Future<void> stopTask(String node, String upid) => delete('${_node(node)}/tasks/${pathSegment(upid)}');
 
   Future<TaskStatus> taskStatus(String node, String upid) async =>
-      TaskStatus.fromJson(asMap(await get('${_node(node)}/tasks/${Uri.encodeComponent(upid)}/status')));
+      TaskStatus.fromJson(asMap(await get('${_node(node)}/tasks/${pathSegment(upid)}/status')));
 
   Future<List<TaskLogLine>> taskLog(String node, String upid, {int limit = 500}) async {
-    final data = await get(
-      '${_node(node)}/tasks/${Uri.encodeComponent(upid)}/log',
-      query: {'start': '0', 'limit': '$limit'},
-    );
+    final data = await get('${_node(node)}/tasks/${pathSegment(upid)}/log', query: {'start': '0', 'limit': '$limit'});
     return [for (final j in asMapList(data)) TaskLogLine.fromJson(j)];
   }
 
@@ -462,7 +462,7 @@ final class ProxmoxClient {
     return [for (final j in asMapList(data)) BackupEntry.fromJson(storage, j, storageType: storageType, node: node)];
   }
 
-  static String _storagePath(String node, String storage) => '${_node(node)}/storage/${Uri.encodeComponent(storage)}';
+  static String _storagePath(String node, String storage) => '${_node(node)}/storage/${pathSegment(storage)}';
 
   /// The node's time zone and UTC offset; backup schedules are evaluated in
   /// it.
@@ -481,7 +481,7 @@ final class ProxmoxClient {
   }
 
   /// The full stored configuration of one job (all fields, for "run now").
-  Future<JsonMap> backupJobConfig(String id) async => asMap(await get('/cluster/backup/${Uri.encodeComponent(id)}'));
+  Future<JsonMap> backupJobConfig(String id) async => asMap(await get('/cluster/backup/${pathSegment(id)}'));
 
   Future<void> createBackupJob(String id, BackupJobSpec spec) async =>
       post('/cluster/backup', body: spec.toParams(id: id));
@@ -491,13 +491,13 @@ final class ProxmoxClient {
   Future<void> updateBackupJob(String id, BackupJobSpec spec) async {
     final deletions = spec.deletions;
     await put(
-      '/cluster/backup/${Uri.encodeComponent(id)}',
+      '/cluster/backup/${pathSegment(id)}',
       body: {...spec.toParams(), if (deletions.isNotEmpty) 'delete': deletions.join(',')},
     );
   }
 
   Future<void> setBackupJobEnabled(String id, {required bool enabled}) async =>
-      put('/cluster/backup/${Uri.encodeComponent(id)}', body: {'enabled': enabled ? '1' : '0'});
+      put('/cluster/backup/${pathSegment(id)}', body: {'enabled': enabled ? '1' : '0'});
 
   /// Guests no backup job includes; `null` on servers without the endpoint.
   Future<List<UncoveredGuest>?> notBackedUp() async {
@@ -517,15 +517,13 @@ final class ProxmoxClient {
   /// Deletes one archive. Proxmox refuses protected archives.
   /// Returns a task id when the storage deletes asynchronously.
   Future<String?> deleteVolume(String node, String storage, String volid) async {
-    final data = await delete('${_storagePath(node, storage)}/content/${Uri.encodeComponent(volid)}');
+    final data = await delete('${_storagePath(node, storage)}/content/${pathSegment(volid)}');
     final upid = asString(data);
     return upid != null && upid.startsWith('UPID:') ? upid : null;
   }
 
-  Future<void> setVolumeProtected(String node, String storage, String volid, {required bool protected}) async => put(
-    '${_storagePath(node, storage)}/content/${Uri.encodeComponent(volid)}',
-    body: {'protected': protected ? '1' : '0'},
-  );
+  Future<void> setVolumeProtected(String node, String storage, String volid, {required bool protected}) async =>
+      put('${_storagePath(node, storage)}/content/${pathSegment(volid)}', body: {'protected': protected ? '1' : '0'});
 
   static Map<String, String> _pruneQuery(RetentionPolicy? policy, {String? type, int? vmid}) => {
     if (policy != null) 'prune-backups': policy.format(),
@@ -607,10 +605,7 @@ final class ProxmoxClient {
   }
 
   Future<List<StorageContent>> storageContent(String node, String storage, String content) async {
-    final data = await get(
-      '${_node(node)}/storage/${Uri.encodeComponent(storage)}/content',
-      query: {'content': content},
-    );
+    final data = await get('${_node(node)}/storage/${pathSegment(storage)}/content', query: {'content': content});
     return [for (final j in asMapList(data)) StorageContent.fromJson(j)]
       ..sort((a, b) => a.fileName.toLowerCase().compareTo(b.fileName.toLowerCase()));
   }
@@ -703,9 +698,8 @@ final class ProxmoxClient {
       _upid(await post('${_node(node)}/aplinfo', body: {'storage': storage, 'template': template}));
 
   /// Lets the node download an ISO image or template. Returns the task id.
-  Future<String> downloadUrl(DownloadSpec spec) async => _upid(
-    await post('${_node(spec.node)}/storage/${Uri.encodeComponent(spec.storage)}/download-url', body: spec.toParams()),
-  );
+  Future<String> downloadUrl(DownloadSpec spec) async =>
+      _upid(await post('${_node(spec.node)}/storage/${pathSegment(spec.storage)}/download-url', body: spec.toParams()));
 
   Future<String> createContainer(LxcCreateSpec spec) async =>
       _upid(await post('${_node(spec.node)}/lxc', body: spec.toParams()));
@@ -766,10 +760,10 @@ final class ProxmoxClient {
       );
 
   Future<String> deleteSnapshot(GuestRef ref, String name) async =>
-      _upid(await delete('${ref.path}/snapshot/${Uri.encodeComponent(name)}'));
+      _upid(await delete('${ref.path}/snapshot/${pathSegment(name)}'));
 
   Future<String> rollbackSnapshot(GuestRef ref, String name) async =>
-      _upid(await post('${ref.path}/snapshot/${Uri.encodeComponent(name)}/rollback'));
+      _upid(await post('${ref.path}/snapshot/${pathSegment(name)}/rollback'));
 
   Future<String> restoreBackup(RestoreSpec spec) async =>
       _upid(await post('${_node(spec.node)}/${spec.type.apiName}', body: spec.toParams()));

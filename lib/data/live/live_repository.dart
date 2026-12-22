@@ -374,7 +374,16 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   Future<List<NetworkBridge>> bridges(String node) => client.bridges(node);
 
   @override
-  Future<List<ApplianceTemplate>> applianceTemplates(String node) => client.applianceTemplates(node);
+  Future<List<ApplianceTemplate>> applianceTemplates(String node) async {
+    final results = await Future.wait<Object?>([
+      client.applianceTemplates(node),
+      _optional(() async => (await client.nodeStatus(node)).machine, null),
+    ]);
+    return [
+      for (final t in results[0]! as List<ApplianceTemplate>)
+        if (t.runsOn(results[1] as String?)) t,
+    ];
+  }
 
   @override
   Future<String> downloadAppliance(String node, String storage, String template) =>

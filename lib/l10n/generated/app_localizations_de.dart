@@ -742,6 +742,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certType => 'Typ';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host ist schon gespeichert, aber dieses Zertifikat wurde noch nie bestätigt, und keine bekannte Stelle hat es signiert. Hatte der Server bisher ein vertrauenswürdiges Zertifikat, hört vielleicht jemand die Verbindung ab. Vergleiche den Fingerabdruck, bevor du fortfährst.';
+  }
+
+  @override
   String get certValidUntil => 'Gültig bis';
 
   @override

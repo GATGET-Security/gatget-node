@@ -9,6 +9,7 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/status.dart';
 
 /// "● Homeserver ⌄ / Aktualisiert vor 8 Sek." – shows connection state and
@@ -106,7 +107,7 @@ class _UpdatedAgoState extends State<_UpdatedAgo> {
 }
 
 Future<void> showServerPicker(BuildContext context) =>
-    showModalBottomSheet<void>(context: context, useSafeArea: true, builder: (_) => const _ServerPickerSheet());
+    showAppSheet<void>(context: context, isScrollControlled: false, builder: (_) => const _ServerPickerSheet());
 
 class _ServerPickerSheet extends ConsumerWidget {
   const _ServerPickerSheet();

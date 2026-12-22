@@ -59,8 +59,8 @@ final class TermProxySession implements TerminalSession {
       ).timeout(const Duration(seconds: 15));
     } on TimeoutException {
       throw const ProxmoxConnectionException('Console connection timed out', isTimeout: true);
-    } on HandshakeException catch (e) {
-      throw ProxmoxCertificateException(e.toString());
+    } on TlsException catch (e) {
+      throw isCertificateFailure(e) ? ProxmoxCertificateException(e.toString()) : ProxmoxConnectionException(e.message);
     } on SocketException catch (e) {
       throw ProxmoxConnectionException(e.message);
     } on IOException {

@@ -11,6 +11,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/backups/backup_overview.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_segments.dart';
@@ -619,11 +620,9 @@ Future<(T,)?> showChoiceList<T>(
   required String title,
   required List<(T, String)> options,
   required T selected,
-}) => showModalBottomSheet<(T,)>(
+}) => showAppSheet<(T,)>(
   context: context,
   showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
   builder: (context) => DraggableScrollableSheet(
     expand: false,
     initialChildSize: options.length > 6 ? 0.6 : 0.4,

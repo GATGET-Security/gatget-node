@@ -83,11 +83,14 @@ class LxcWizardPage extends ConsumerStatefulWidget {
 }
 
 class _LxcWizardPageState extends ConsumerState<LxcWizardPage> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _d = LxcDraft();
 
   @override
   void initState() {
     super.initState();
+    _serverId = activeServerId(ref);
     final nodes = ref.read(onlineNodesProvider);
     _d.node = nodes.isEmpty ? null : nodes.first.name;
     unawaited(
@@ -136,6 +139,7 @@ class _LxcWizardPageState extends ConsumerState<LxcWizardPage> {
       node: spec.node,
       vmid: spec.vmid,
       pendingLabel: 'create',
+      serverId: _serverId,
       start: (repo) => repo.createContainer(spec),
       successMessage: l.containerCreated(spec.hostname),
       onFinished: (c) => c.invalidate(overviewProvider),
@@ -314,6 +318,7 @@ class _AccessStep extends StatelessWidget {
             obscureText: d.obscure,
             autocorrect: false,
             enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             autofillHints: const [AutofillHints.newPassword],
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: validatorFor(context, (v) => validatePassword(v, optional: true)),
@@ -332,6 +337,7 @@ class _AccessStep extends StatelessWidget {
             obscureText: d.obscure,
             autocorrect: false,
             enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (v) => (v ?? '') == d.password.text ? null : problemText(context, InputProblem.passwordMismatch),
             decoration: InputDecoration(labelText: l.repeatPassword),
@@ -343,6 +349,7 @@ class _AccessStep extends StatelessWidget {
             maxLines: 6,
             autocorrect: false,
             enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             keyboardType: TextInputType.multiline,
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
             autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -708,6 +708,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certType => '类型';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host 已保存，但此证书从未经过确认，也没有已知机构签名。如果服务器之前使用受信任的证书，可能有人正在拦截连接。继续之前请核对指纹。';
+  }
+
+  @override
   String get certValidUntil => '有效期至';
 
   @override

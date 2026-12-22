@@ -197,6 +197,7 @@
   "certTrust": "信任并连接",
   "certTrustNew": "信任新证书",
   "certType": "类型",
+  "certUnconfirmedBody": "{host} 已保存，但此证书从未经过确认，也没有已知机构签名。如果服务器之前使用受信任的证书，可能有人正在拦截连接。继续之前请核对指纹。",
   "certValidUntil": "有效期至",
   "certificatePinned": "已固定 – 仅接受与此完全一致的证书：",
   "certificateSystemTrusted": "使用系统信任的证书（例如 Let’s Encrypt）。未固定任何证书。",

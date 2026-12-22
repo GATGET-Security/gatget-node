@@ -564,6 +564,14 @@
   "certTrust": "Trust and connect",
   "certTrustNew": "Trust new certificate",
   "certType": "Type",
+  "certUnconfirmedBody": "{host} is already saved, but nobody has confirmed this certificate yet, and no known authority signed it. If the server had a trusted certificate until now, someone may be intercepting the connection. Compare the fingerprint before you continue.",
+  "@certUnconfirmedBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "certValidUntil": "Valid until",
   "certificatePinned": "Pinned – only exactly this certificate is accepted:",
   "certificateSystemTrusted": "Uses a certificate trusted by the system (e.g. Let's Encrypt). Nothing pinned.",

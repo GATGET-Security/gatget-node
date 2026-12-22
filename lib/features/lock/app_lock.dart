@@ -53,8 +53,15 @@ final deviceAuthenticatorProvider = Provider<DeviceAuthenticator>((_) => LocalDe
 /// `true` while the app is locked.
 final appLockProvider = NotifierProvider<AppLockController, bool>(AppLockController.new);
 
+/// Replaced in tests.
+@visibleForTesting
+DateTime Function() lockClock = DateTime.now;
+
 class AppLockController extends Notifier<bool> {
   DateTime? _backgroundedAt;
+
+  /// Time since the device started, which nobody can set back.
+  Future<Duration?>? _uptimeThen;
   bool _authenticating = false;
 
   @override
@@ -66,8 +73,9 @@ class AppLockController extends Notifier<bool> {
   }
 
   void backgrounded() {
-    if (_authenticating) return;
-    _backgroundedAt ??= DateTime.now();
+    if (_authenticating || _backgroundedAt != null) return;
+    _backgroundedAt = lockClock();
+    _uptimeThen = ref.read(platformBridgeProvider).uptime();
   }
 
   void resumed() {
@@ -76,7 +84,20 @@ class AppLockController extends Notifier<bool> {
     if (since == null || _authenticating) return;
     final settings = ref.read(settingsProvider);
     if (!settings.appLock) return;
-    if (DateTime.now().difference(since).inSeconds >= settings.lockAfterSeconds) state = true;
+    final away = lockClock().difference(since);
+    // A clock that was set back proves nothing.
+    if (settings.lockAfterSeconds == 0 || away.isNegative || away.inSeconds >= settings.lockAfterSeconds) {
+      state = true;
+    } else {
+      unawaited(_checkUptime(_uptimeThen, settings.lockAfterSeconds));
+    }
+  }
+
+  Future<void> _checkUptime(Future<Duration?>? before, int limit) async {
+    final then = await before;
+    final now = await ref.read(platformBridgeProvider).uptime();
+    if (then == null || now == null || !ref.mounted) return;
+    if (now < then || (now - then).inSeconds >= limit) state = true;
   }
 
   Future<bool> unlock(String reason) async {

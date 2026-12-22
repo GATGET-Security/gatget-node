@@ -10,6 +10,7 @@ import '../data/maintenance/backend.dart';
 import '../data/maintenance/live_backend.dart';
 import '../data/maintenance/records.dart';
 import '../data/maintenance/target.dart';
+import '../data/repository.dart';
 import '../data/servers/server_profile.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
@@ -131,21 +132,30 @@ final rootSessionProvider = NotifierProvider<RootSessionController, bool>(RootSe
 
 class RootSessionController extends Notifier<bool> {
   @override
-  bool build() {
-    if (!ref.watch(sessionConnectedProvider)) return false;
-    return ref.watch(repositoryProvider).hasRootShell;
+  bool build() => ref.watch(connectedRepositoryProvider)?.hasRootShell ?? false;
+
+  /// The password is meant for one server only: the one the user saw.
+  ProxmoxRepository _on(String? serverId) {
+    if (serverId == null || ref.read(activeServerProvider)?.id != serverId) throw const ServerChangedException();
+    return ref.read(repositoryProvider);
   }
 
   /// Signs in as `root@pam` for this session only. The password is sent to
-  /// the server and not kept.
-  Future<TfaChallenge?> signIn(String password) async {
-    final challenge = await ref.read(repositoryProvider).signInRoot(password);
+  /// [serverId] – never to another server that became active meanwhile –
+  /// and not kept.
+  Future<TfaChallenge?> signIn(String password, {required String? serverId}) async {
+    final challenge = await _on(serverId).signInRoot(password);
     refresh();
     return challenge;
   }
 
-  Future<void> completeTfa(TfaChallenge challenge, String code, {TfaMethod method = TfaMethod.totp}) async {
-    await ref.read(repositoryProvider).completeRootTfa(challenge, code, method: method);
+  Future<void> completeTfa(
+    TfaChallenge challenge,
+    String code, {
+    required String? serverId,
+    TfaMethod method = TfaMethod.totp,
+  }) async {
+    await _on(serverId).completeRootTfa(challenge, code, method: method);
     refresh();
   }
 
@@ -468,6 +478,11 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
 
   Future<void> unlink(MaintenanceTarget target) =>
       _records(_serverId, target.key).change((r) => r.copyWith(links: {...r.links}..remove(target.key)));
+}
+
+/// The active server changed since the user decided. Nothing was sent.
+final class ServerChangedException implements Exception {
+  const ServerChangedException();
 }
 
 enum NotStartedReason {

@@ -57,6 +57,7 @@ final class NodeStatus {
     this.loadAvg = const [],
     this.ioWait = 0,
     this.kernel,
+    this.machine,
     this.pveVersion,
   });
 
@@ -81,6 +82,7 @@ final class NodeStatus {
       uptime: Duration(seconds: asInt(j['uptime']) ?? 0),
       loadAvg: load is List ? [for (final v in load) asDouble(v) ?? 0] : const <double>[],
       ioWait: asDouble(j['wait']) ?? 0,
+      machine: asString(asMap(j['current-kernel'])['machine']),
       kernel: asString(asMap(j['current-kernel'])['release']) ?? asString(j['kversion']),
       pveVersion: asString(j['pveversion']),
     );
@@ -101,6 +103,9 @@ final class NodeStatus {
   final List<double> loadAvg;
   final double ioWait;
   final String? kernel;
+
+  /// Architecture as in `uname -m`, e.g. `x86_64`.
+  final String? machine;
   final String? pveVersion;
 }
 

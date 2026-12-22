@@ -785,6 +785,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get certType => 'Тип';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host уже сохранён, но этот сертификат ещё никто не подтверждал, и он не подписан известным центром. Если раньше у сервера был доверенный сертификат, соединение, возможно, перехватывают. Сравните отпечаток, прежде чем продолжить.';
+  }
+
+  @override
   String get certValidUntil => 'Действителен до';
 
   @override

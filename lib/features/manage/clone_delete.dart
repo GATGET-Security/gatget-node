@@ -35,6 +35,8 @@ class ClonePage extends ConsumerStatefulWidget {
 }
 
 class _ClonePageState extends ConsumerState<ClonePage> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _form = GlobalKey<FormState>();
   final _vmid = TextEditingController();
   late final _name = TextEditingController(text: _suggestName(widget.guest.name));
@@ -52,6 +54,7 @@ class _ClonePageState extends ConsumerState<ClonePage> {
   @override
   void initState() {
     super.initState();
+    _serverId = activeServerId(ref);
     unawaited(
       ref.read(repositoryProvider).nextVmid().then((id) {
         if (mounted && _vmid.text.isEmpty) setState(() => _vmid.text = '$id');
@@ -107,6 +110,7 @@ class _ClonePageState extends ConsumerState<ClonePage> {
         node: g.node,
         vmid: g.vmid,
         pendingLabel: 'clone',
+        serverId: _serverId,
         start: (repo) => repo.cloneGuest(g.ref, spec),
         successMessage: l.cloneDone(spec.name, newId),
         onFinished: (c) => c.invalidate(overviewProvider),
@@ -232,7 +236,7 @@ Future<void> confirmDeleteGuest(BuildContext context, WidgetRef ref, Guest guest
     if (context.mounted) await showErrorDetails(context, e);
     return;
   }
-  if (!context.mounted) return;
+  if (!context.mounted || !sameServer(context, ref, serverId)) return;
   if (fresh.guest.state != GuestState.stopped) {
     context.showSnack(l.deleteNeedsStop, error: true);
     return;

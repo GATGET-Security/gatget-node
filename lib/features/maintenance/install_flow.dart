@@ -15,6 +15,7 @@ import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/maintenance_labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../instances/power_actions.dart';
 import '../tasks/task_runner.dart';
 import '../terminal/ssh_prompts.dart';
@@ -68,10 +69,8 @@ Future<UpdateJob?> confirmAndInstall(BuildContext context, WidgetRef ref, Mainte
   final plan = report;
   while (true) {
     if (!context.mounted) return null;
-    final choice = await showModalBottomSheet<_Choice>(
+    final choice = await showAppSheet<_Choice>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => _InstallSheet(target: target, report: plan),
     );
     if (choice == null || !context.mounted) return null;

@@ -5,16 +5,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 import 'download_page.dart';
 import 'lxc_wizard.dart';
 import 'provisioning_providers.dart';
 import 'vm_wizard.dart';
 
 /// Entry point behind the "+" button of the instance list.
-Future<void> showCreateInstanceSheet(BuildContext context, WidgetRef ref) => showModalBottomSheet<void>(
+Future<void> showCreateInstanceSheet(BuildContext context, WidgetRef ref) => showAppSheet<void>(
   context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
   builder: (sheetContext) {
     final l = sheetContext.l10n;
     void open(Future<void> Function(BuildContext) route) {

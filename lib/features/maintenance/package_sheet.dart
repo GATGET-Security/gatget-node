@@ -8,6 +8,7 @@ import '../../app/maintenance_providers.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
@@ -39,10 +40,8 @@ class PackageRow extends StatelessWidget {
 }
 
 Future<void> showPackageSheet(BuildContext context, MaintenanceTarget target, PackageUpdate update) =>
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => _PackageSheet(target: target, update: update),
     );
 

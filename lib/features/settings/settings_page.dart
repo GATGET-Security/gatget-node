@@ -12,6 +12,7 @@ import '../../app/router.dart';
 import '../../app/updates.dart';
 import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_sheet.dart';
 import '../../ui/widgets/choice_segments.dart';
@@ -285,10 +286,9 @@ class SettingsPage extends ConsumerWidget {
   void _showPrivacy(BuildContext context) {
     final l = context.l10n;
     unawaited(
-      showModalBottomSheet<void>(
+      showAppSheet<void>(
         context: context,
         showDragHandle: true,
-        isScrollControlled: true,
         builder: (context) => SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),

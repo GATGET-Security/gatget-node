@@ -722,6 +722,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get certType => 'Jenis';
 
   @override
+  String certUnconfirmedBody(String host) {
+    return '$host sudah tersimpan, tetapi sertifikat ini belum pernah dikonfirmasi dan tidak ditandatangani otoritas yang dikenal. Jika sebelumnya server memakai sertifikat tepercaya, mungkin ada yang menyadap koneksi. Bandingkan sidik jarinya sebelum melanjutkan.';
+  }
+
+  @override
   String get certValidUntil => 'Berlaku hingga';
 
   @override

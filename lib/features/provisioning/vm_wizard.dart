@@ -93,11 +93,14 @@ class VmWizardPage extends ConsumerStatefulWidget {
 }
 
 class _VmWizardPageState extends ConsumerState<VmWizardPage> {
+  /// The server this page was opened for.
+  late final String? _serverId;
   final _d = VmDraft();
 
   @override
   void initState() {
     super.initState();
+    _serverId = activeServerId(ref);
     final nodes = ref.read(onlineNodesProvider);
     _d.node = nodes.isEmpty ? null : nodes.first.name;
     unawaited(
@@ -142,6 +145,7 @@ class _VmWizardPageState extends ConsumerState<VmWizardPage> {
       node: spec.node,
       vmid: spec.vmid,
       pendingLabel: 'create',
+      serverId: _serverId,
       start: (repo) => repo.createVm(spec),
       successMessage: l.vmCreated(spec.name),
       onFinished: (c) => c.invalidate(overviewProvider),

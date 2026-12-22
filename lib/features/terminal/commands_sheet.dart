@@ -5,17 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../manage/confirm_sheet.dart';
 import 'commands.dart';
 import 'terminal_sessions.dart';
 
 /// Lists the saved commands. Tapping one types it at the prompt without
 /// pressing Enter; the user checks it and runs it.
-Future<void> showSavedCommands(BuildContext context, TerminalTab tab) => showModalBottomSheet<void>(
+Future<void> showSavedCommands(BuildContext context, TerminalTab tab) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
   showDragHandle: true,
-  useSafeArea: true,
   builder: (_) => _CommandsSheet(tab: tab),
 );
 

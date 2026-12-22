@@ -113,3 +113,11 @@ List<String> parseTags(Object? raw) {
   if (s == null || s.trim().isEmpty) return const [];
   return s.split(RegExp(r'[;,\s]+')).map((t) => t.trim()).where((t) => t.isNotEmpty).toList(growable: false);
 }
+
+/// [value] as one segment of an API path. `.` and `..` survive the encoding
+/// and would address something else (deleting the snapshot `..` deletes its
+/// guest), so they are refused. Proxmox has no such names.
+String pathSegment(String value) {
+  if (value.isEmpty || value == '.' || value == '..') throw ArgumentError.value(value, 'path segment');
+  return Uri.encodeComponent(value);
+}

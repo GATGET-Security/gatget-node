@@ -14,6 +14,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/maintenance_labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../provisioning/form_widgets.dart';
@@ -24,10 +25,8 @@ import '../terminal/ssh_prompts.dart';
 /// to restart anything in the app; while a restart is under way it shows its
 /// progress instead of asking again.
 Future<void> confirmAndRestart(BuildContext context, WidgetRef ref, MaintenanceTarget target) async {
-  await showModalBottomSheet<void>(
+  await showAppSheet<void>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (_) => _RestartSheet(target: target),
   );
 }

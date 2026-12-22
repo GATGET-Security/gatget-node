@@ -635,7 +635,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
           try {
             await ref.read(repositoryProvider).nodePower(target.node!, NodePowerAction.reboot);
           } on ProxmoxException catch (e) {
-            if (!_mayHaveArrived(e)) rethrow;
+            if (!e.mayHaveArrived) rethrow;
             uncertain = true;
           }
         case SystemKind.lxc || SystemKind.qemu:
@@ -646,7 +646,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
                 ? await repo.forceContainerReboot(target.guestRef!)
                 : await repo.powerAction(target.guestRef!, PowerAction.reboot);
           } on ProxmoxException catch (e) {
-            if (!_mayHaveArrived(e)) rethrow;
+            if (!e.mayHaveArrived) rethrow;
             uncertain = true;
           }
           _update(target, serverId, (p) => p._with(phase: RestartPhase.stopping, task: upid));
@@ -822,15 +822,6 @@ enum _Seen {
   /// Answers, but not about how long it has been running.
   unclear,
 }
-
-/// Whether a failed request can have been carried out all the same. It is
-/// never sent again; the uptime will tell. 595–599 come from pveproxy when
-/// another cluster node did not answer, 502 and 504 from a proxy in front.
-bool _mayHaveArrived(ProxmoxException e) => switch (e) {
-  ProxmoxConnectionException() || ProxmoxProtocolException() => true,
-  ProxmoxApiException(:final statusCode) => const {502, 504, 595, 596, 597, 598, 599}.contains(statusCode),
-  _ => false,
-};
 
 /// The system declined to restart; nothing happened.
 final class RestartRefused implements Exception {

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
@@ -50,6 +51,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "systemInfo" -> result.success(
                         mapOf("release" to Build.VERSION.RELEASE, "sdk" to Build.VERSION.SDK_INT),
                     )
+                    "uptime" -> result.success(SystemClock.elapsedRealtime())
                     "installedPackage" -> result.success(installedPackage())
                     "inspectApk" -> result.success(inspectApk(updateFile(call.argument<String>("path"))))
                     "updateDirectory" -> result.success(updateDir().absolutePath)

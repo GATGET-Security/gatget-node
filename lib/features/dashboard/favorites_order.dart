@@ -6,15 +6,12 @@ import '../../app/data_providers.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/guest_icon.dart';
 
 /// Lets the user drag the favorites into their preferred order.
-Future<void> showFavoritesOrderSheet(BuildContext context) => showModalBottomSheet<void>(
-  context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
-  builder: (_) => const _FavoritesOrderSheet(),
-);
+Future<void> showFavoritesOrderSheet(BuildContext context) =>
+    showAppSheet<void>(context: context, builder: (_) => const _FavoritesOrderSheet());
 
 class _FavoritesOrderSheet extends ConsumerWidget {
   const _FavoritesOrderSheet();

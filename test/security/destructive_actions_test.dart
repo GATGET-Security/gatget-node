@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/data_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/features/dashboard/dashboard_page.dart';
 import 'package:gatget_node/features/manage/clone_delete.dart';
 import 'package:gatget_node/features/tasks/task_runner.dart';
@@ -61,6 +62,8 @@ void main() {
       return (element as BuildContext, element as WidgetRef, container);
     }
 
+    final demo = ServerProfile.demo.id;
+
     testWidgets('a double tap starts the action only once', (tester) async {
       final (context, ref, _) = await app(tester);
       var starts = 0;
@@ -70,8 +73,26 @@ void main() {
         return gate.future;
       }
 
-      final first = runTask(context, ref, title: 'Delete', node: 'pve', vmid: 100, start: start, showProgress: false);
-      final second = runTask(context, ref, title: 'Delete', node: 'pve', vmid: 100, start: start, showProgress: false);
+      final first = runTask(
+        context,
+        ref,
+        title: 'Delete',
+        node: 'pve',
+        vmid: 100,
+        start: start,
+        showProgress: false,
+        serverId: demo,
+      );
+      final second = runTask(
+        context,
+        ref,
+        title: 'Delete',
+        node: 'pve',
+        vmid: 100,
+        start: start,
+        showProgress: false,
+        serverId: demo,
+      );
       expect(await second, isFalse);
       gate.complete(null);
       expect(await first, isTrue);
@@ -88,6 +109,7 @@ void main() {
           vmid: 100,
           start: (_) async => null,
           showProgress: false,
+          serverId: demo,
         ),
         isTrue,
       );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../context_ext.dart';
+import 'app_sheet.dart';
 
 /// Bottom sheet for picking one of a few options. Returns the picked value or
 /// null when dismissed.
@@ -10,11 +11,9 @@ Future<T?> showChoiceSheet<T>(
   required List<(T, String)> options,
   required T selected,
   String? footer,
-}) => showModalBottomSheet<T>(
+}) => showAppSheet<T>(
   context: context,
   showDragHandle: true,
-  useSafeArea: true,
-  isScrollControlled: true,
   builder: (context) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,

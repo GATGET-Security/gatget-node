@@ -24,7 +24,7 @@ final class GuestRef {
   final int vmid;
 
   /// API path prefix, e.g. `/nodes/pve/lxc/100`.
-  String get path => '/nodes/${Uri.encodeComponent(node)}/${type.apiName}/$vmid';
+  String get path => '/nodes/${pathSegment(node)}/${type.apiName}/$vmid';
 
   @override
   bool operator ==(Object other) => other is GuestRef && other.node == node && other.type == type && other.vmid == vmid;

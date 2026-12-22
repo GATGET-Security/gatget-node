@@ -45,7 +45,7 @@ final class ConsoleProtocol {
       r'if [ "$(printf %s "$p" | sha256sum | cut -d" " -f1)" = "$s" ]; then '
       r'c=$(printf %s "$p" | base64 -d | head -n 1); '
       r'e=$({ { printf %s "$p" | base64 -d | tail -n +2 | setsid -w /bin/sh -c "$c" 3>&- 4>&-; printf "\n%s" "$?"; } 2>&4 '
-      r'| { base64; echo .; } | cat -n | sed "s/^/$w o /" >&3; } 4>&1 | tail -c 6000 | base64 | tr -d "\n"); '
+      r'| { base64; echo .; } | cat -n | while IFS= read -r l; do printf "%s o %s\n" "$w" "$l"; done >&3; } 4>&1 | tail -c 6000 | base64 | tr -d "\n"); '
       r'printf "%s e %s\n%s z\n" "$w" "$e" "$w" >&3; '
       r'else printf "%s x\n" "$w" >&3; exit 1; fi; done';
 

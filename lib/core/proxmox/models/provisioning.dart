@@ -94,6 +94,18 @@ final class ApplianceTemplate {
   final String? infoPage;
 
   bool get isSystem => section == 'system';
+
+  /// `amd64`, `arm64`, …; `null` when the file name does not say.
+  String? get architecture => RegExp(r'_(amd64|arm64|i386|armhf|riscv64)\.tar').firstMatch(template)?[1];
+
+  /// Whether a node of [machine] (`uname -m`) can run it. Since Proxmox VE 9
+  /// the index lists templates of all architectures; one of another kind
+  /// only fails when the container starts. Unknown counts as yes.
+  bool runsOn(String? machine) => switch ((machine, architecture)) {
+    ('x86_64', final a?) => a == 'amd64' || a == 'i386',
+    ('aarch64', final a?) => a == 'arm64' || a == 'armhf',
+    _ => true,
+  };
 }
 
 /// A downloaded template the index offers in a newer version.

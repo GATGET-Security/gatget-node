@@ -197,6 +197,7 @@
   "certTrust": "Approuver et se connecter",
   "certTrustNew": "Approuver le nouveau certificat",
   "certType": "Type",
+  "certUnconfirmedBody": "{host} est déjà enregistré, mais ce certificat n’a jamais été confirmé et aucune autorité connue ne l’a signé. Si le serveur avait jusqu’ici un certificat de confiance, quelqu’un intercepte peut-être la connexion. Comparez l’empreinte avant de continuer.",
   "certValidUntil": "Valable jusqu’au",
   "certificatePinned": "Épinglé – seul ce certificat précis est accepté :",
   "certificateSystemTrusted": "Utilise un certificat approuvé par le système (par ex. Let’s Encrypt). Rien n’est épinglé.",

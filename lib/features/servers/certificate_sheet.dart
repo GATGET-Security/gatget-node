@@ -4,6 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
+
+/// How much there is to worry about.
+enum CertificateReview {
+  /// A server that is being added.
+  first,
+
+  /// A server that is saved already, but has no confirmed certificate: it
+  /// was signed by a known authority before, or the user forgot it.
+  unconfirmed,
+
+  /// Not the certificate the user trusted.
+  changed,
+}
 
 /// Shows a certificate for review and asks whether to trust (pin) it.
 ///
@@ -15,29 +29,28 @@ Future<bool> showCertificateSheet(
   BuildContext context, {
   required CertificateInfo info,
   required String host,
-  bool changed = false,
+  CertificateReview review = CertificateReview.first,
 }) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showAppSheet<bool>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) => _CertificateSheet(info: info, host: host, changed: changed),
+    builder: (context) => _CertificateSheet(info: info, host: host, review: review),
   );
   return result ?? false;
 }
 
 class _CertificateSheet extends StatelessWidget {
-  const _CertificateSheet({required this.info, required this.host, required this.changed});
+  const _CertificateSheet({required this.info, required this.host, required this.review});
 
   final CertificateInfo info;
   final String host;
-  final bool changed;
+  final CertificateReview review;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
-    final accent = changed ? c.danger : c.warning;
+    final changed = review == CertificateReview.changed;
+    final accent = review == CertificateReview.first ? c.warning : c.danger;
     final expired = info.isExpired(DateTime.now());
     return DraggableScrollableSheet(
       expand: false,
@@ -49,13 +62,21 @@ class _CertificateSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(changed ? LucideIcons.shieldAlert : LucideIcons.shieldQuestionMark, color: accent, size: 28),
+              Icon(
+                review == CertificateReview.first ? LucideIcons.shieldQuestionMark : LucideIcons.shieldAlert,
+                color: accent,
+                size: 28,
+              ),
               const SizedBox(width: 12),
               Expanded(child: Text(changed ? l.certChangedTitle : l.certReviewTitle, style: context.text.titleLarge)),
             ],
           ),
           const SizedBox(height: 12),
-          Text(changed ? l.certChangedBody(host) : l.certReviewBody(host), style: context.text.bodyMedium),
+          Text(switch (review) {
+            CertificateReview.first => l.certReviewBody(host),
+            CertificateReview.unconfirmed => l.certUnconfirmedBody(host),
+            CertificateReview.changed => l.certChangedBody(host),
+          }, style: context.text.bodyMedium),
           const SizedBox(height: 16),
           Card(
             child: Padding(

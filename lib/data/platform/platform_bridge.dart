@@ -40,6 +40,19 @@ class PlatformBridge {
     }
   }
 
+  /// Time since the device started, deep sleep included; independent of the
+  /// clock. `null` where it is not available.
+  Future<Duration?> uptime() async {
+    try {
+      final ms = await _channel.invokeMethod<int>('uptime');
+      return ms == null ? null : Duration(milliseconds: ms);
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
   Future<PackageFacts?> installedPackage() async {
     try {
       final m = await _channel.invokeMapMethod<Object?, Object?>('installedPackage');

@@ -197,6 +197,7 @@
   "certTrust": "Confiar e conectar",
   "certTrustNew": "Confiar no novo certificado",
   "certType": "Tipo",
+  "certUnconfirmedBody": "{host} já está salvo, mas este certificado nunca foi confirmado e nenhuma autoridade conhecida o assinou. Se até agora o servidor tinha um certificado confiável, alguém pode estar interceptando a conexão. Compare a impressão digital antes de continuar.",
   "certValidUntil": "Válido até",
   "certificatePinned": "Fixado – somente este certificado exato é aceito:",
   "certificateSystemTrusted": "Usa um certificado em que o sistema confia (ex.: Let’s Encrypt). Nada foi fixado.",

@@ -12,6 +12,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/target.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../provisioning/form_widgets.dart';
 import '../servers/tfa_dialog.dart';
@@ -33,15 +34,14 @@ Future<bool> ensureAccess(BuildContext context, WidgetRef ref, MaintenanceTarget
 /// Offers the ways to [target] (a node or VM), simplest first. An SSH host
 /// is only stored after the machine proved to be the right one.
 Future<bool> setUpAccess(BuildContext context, WidgetRef ref, MaintenanceTarget target) async {
+  final serverId = activeServerId(ref);
   while (true) {
-    if (!context.mounted) return false;
-    final choice = await showModalBottomSheet<_Choice>(
+    if (!context.mounted || !sameServer(context, ref, serverId)) return false;
+    final choice = await showAppSheet<_Choice>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => _AccessSheet(target: target),
     );
-    if (choice == null || !context.mounted) return false;
+    if (choice == null || !context.mounted || !sameServer(context, ref, serverId)) return false;
     switch (choice) {
       case _SignedIn():
         return true;
@@ -115,8 +115,15 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
   bool _busy = false;
   bool _showOthers = false;
   Object? _error;
+  late final String? _serverId;
 
   MaintenanceTarget get _target => widget.target;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverId = activeServerId(ref);
+  }
 
   @override
   void dispose() {
@@ -134,7 +141,7 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
     });
     final root = ref.read(rootSessionProvider.notifier);
     try {
-      final challenge = await root.signIn(_password.text);
+      final challenge = await root.signIn(_password.text, serverId: _serverId);
       _password.clear();
       if (challenge != null && !await _secondFactor(root, challenge)) {
         if (mounted) setState(() => _busy = false);
@@ -158,7 +165,7 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
       final answer = await showTfaDialog(context, challenge: challenge, invalid: invalid);
       if (answer == null) return false;
       try {
-        await root.completeTfa(challenge, answer.code, method: answer.method);
+        await root.completeTfa(challenge, answer.code, serverId: _serverId, method: answer.method);
         return true;
       } on ProxmoxAuthException {
         invalid = true;
@@ -182,7 +189,7 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
     final suggestions = ref.watch(sshSuggestionsProvider(_target)).value;
     final hosts = ref.watch(sshHostsProvider);
     final demo = ref.watch(demoModeProvider);
-    final ownConsole = ref.watch(sessionConnectedProvider) && ref.watch(repositoryProvider).canUseUpgradeConsole;
+    final ownConsole = ref.watch(connectedRepositoryProvider)?.canUseUpgradeConsole ?? false;
     // With a root sign-in that gives no usable shell, another one would not
     // help either.
     final offerRoot = isNode && !demo && !ref.watch(rootSessionProvider);
@@ -224,6 +231,7 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
                     obscureText: _obscure,
                     autocorrect: false,
                     enableSuggestions: false,
+                    enableIMEPersonalizedLearning: false,
                     enabled: !_busy,
                     textInputAction: TextInputAction.done,
                     onChanged: (_) => setState(() {}),

@@ -58,3 +58,15 @@ final class ProxmoxApiException extends ProxmoxException {
 final class ProxmoxProtocolException extends ProxmoxException {
   const ProxmoxProtocolException(super.message);
 }
+
+extension UnknownOutcome on Object {
+  /// Whether a failed request can have been carried out all the same: it
+  /// must not be reported as "failed", nor sent again. 595–599 come from
+  /// pveproxy when another cluster node did not answer, 502 and 504 from a
+  /// proxy in front.
+  bool get mayHaveArrived => switch (this) {
+    ProxmoxConnectionException() || ProxmoxProtocolException() => true,
+    ProxmoxApiException(:final statusCode) => const {502, 504, 595, 596, 597, 598, 599}.contains(statusCode),
+    _ => false,
+  };
+}

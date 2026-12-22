@@ -14,6 +14,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
@@ -189,7 +190,7 @@ class _ActionRow extends ConsumerWidget {
     final l = context.l10n;
     final g = guest;
     final busy = ref.watch(pendingActionsProvider).containsKey(g.vmid);
-    final repo = ref.watch(repositoryProvider);
+    final repo = ref.watch(connectedRepositoryProvider);
 
     final PowerAction? primary = g.template
         ? null
@@ -204,7 +205,7 @@ class _ActionRow extends ConsumerWidget {
     if (supportsTextConsole(g)) {
       console = () => context.go('${Routes.terminal}?target=guest:${g.vmid}');
     } else if (g.type == GuestType.qemu && g.isRunning) {
-      final uri = repo.webUiUri(guest: g.ref);
+      final uri = repo?.webUiUri(guest: g.ref);
       console = uri == null
           ? () => context.showSnack(l.vmConsoleDemo)
           : () => unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
@@ -400,10 +401,8 @@ Future<void> editGuestNotes(BuildContext context, WidgetRef ref, Guest guest) as
   }
   if (!context.mounted) return;
   final original = asText(config.raw['description']);
-  final edited = await showModalBottomSheet<String>(
+  final edited = await showAppSheet<String>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (_) => _NotesSheet(initial: original, title: guest.name),
   );
   if (edited == null || edited == original || !context.mounted) return;

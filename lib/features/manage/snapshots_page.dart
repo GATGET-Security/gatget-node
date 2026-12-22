@@ -9,6 +9,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
@@ -81,10 +82,9 @@ class SnapshotsPage extends StatelessWidget {
 
 /// Asks for a name and takes a snapshot; `true` once Proxmox finished it.
 Future<bool> takeSnapshot(BuildContext context, WidgetRef ref, Guest guest) async {
-  final result = await showModalBottomSheet<({String name, String description, bool ram})>(
+  final serverId = activeServerId(ref);
+  final result = await showAppSheet<({String name, String description, bool ram})>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (_) => _CreateSnapshotSheet(guest: guest),
   );
   if (result == null || !context.mounted) return false;
@@ -95,6 +95,7 @@ Future<bool> takeSnapshot(BuildContext context, WidgetRef ref, Guest guest) asyn
     title: l.snapshotCreateTitle(result.name, guest.name),
     node: guest.node,
     vmid: guest.vmid,
+    serverId: serverId,
     start: (repo) =>
         repo.createSnapshot(guest.ref, result.name, description: result.description, includeRam: result.ram),
     successMessage: l.snapshotCreated(result.name),
@@ -109,9 +110,9 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
   final perms = ref.read(permissionsProvider(path)).value ?? PermissionSet.unknown;
   final canRollback = perms.has(Privilege.vmSnapshotRollback);
   final canDelete = perms.has(Privilege.vmSnapshot);
-  final action = await showModalBottomSheet<String>(
+  final action = await showAppSheet<String>(
     context: context,
-    useSafeArea: true,
+    isScrollControlled: false,
     builder: (context) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -173,7 +174,7 @@ Future<void> _snapshotActions(BuildContext context, WidgetRef ref, Guest guest, 
       body: l.deleteSnapshotBody,
       confirmLabel: l.deleteSnapshot,
       destructive: true,
-      target: actionTarget(context, ref, guest.node),
+      target: actionTarget(context, ref, guest.node, guest: guest),
       access: perms.access(Privilege.vmSnapshot),
     );
     if (!ok || !context.mounted) return;

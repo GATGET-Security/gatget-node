@@ -11,6 +11,7 @@ import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
@@ -272,10 +273,8 @@ class _BackupsCard extends ConsumerWidget {
 
   Future<void> _pickGuestForBackup(BuildContext context, WidgetRef ref, ClusterOverview o) async {
     final guests = o.realGuests.toList();
-    final picked = await showModalBottomSheet<Guest>(
+    final picked = await showAppSheet<Guest>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (context) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.6,

@@ -22,11 +22,13 @@ import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/add_button.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
+import 'paste.dart';
 import 'commands_sheet.dart';
 import 'console_guide.dart';
 import 'quiet_console.dart';
@@ -54,7 +56,9 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
   @override
   void initState() {
     super.initState();
-    _sessions.prompter = _prompter;
+    _sessions
+      ..prompter = _prompter
+      ..pasteGuard = _guard;
     _handleTarget();
   }
 
@@ -75,9 +79,17 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
 
   @override
   void dispose() {
-    if (identical(_sessions.prompter, _prompter)) _sessions.prompter = null;
+    if (identical(_sessions.prompter, _prompter)) {
+      _sessions
+        ..prompter = null
+        ..pasteGuard = null;
+    }
     _focus.dispose();
     super.dispose();
+  }
+
+  void _guard(TerminalTab tab, String text) {
+    if (mounted) unawaited(pasteIntoTerminal(context, ref, tab, text));
   }
 
   void _handleTarget() {
@@ -216,9 +228,8 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
   }
 
   Future<void> _pickTarget(BuildContext context) async {
-    final picked = await showModalBottomSheet<({TerminalTarget target, String title})>(
+    final picked = await showAppSheet<({TerminalTarget target, String title})>(
       context: context,
-      isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => const _TargetPickerSheet(),
     );
@@ -404,18 +415,26 @@ class _TerminalSurface extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned.fill(
-                child: TerminalView(
-                  key: ValueKey(tab.key),
-                  tab.terminal,
-                  controller: tab.selection,
-                  focusNode: focus,
-                  autofocus: true,
-                  theme: _terminalTheme(c),
-                  textStyle: TerminalStyle(fontSize: fontSize),
-                  padding: const EdgeInsets.all(10),
-                  keyboardType: TextInputType.visiblePassword,
-                  deleteDetection: true,
-                  readOnly: tab.session == null,
+                child: Actions(
+                  actions: {
+                    TerminalPasteIntent: CallbackAction<TerminalPasteIntent>(
+                      onInvoke: (_) => unawaited(pasteFromClipboard(context, ref, tab)),
+                    ),
+                  },
+                  child: TerminalView(
+                    key: ValueKey(tab.key),
+                    tab.terminal,
+                    controller: tab.selection,
+                    focusNode: focus,
+                    autofocus: true,
+                    theme: _terminalTheme(c),
+                    textStyle: TerminalStyle(fontSize: fontSize),
+                    padding: const EdgeInsets.all(10),
+                    keyboardType: TextInputType.visiblePassword,
+                    deleteDetection: true,
+                    readOnly: tab.session == null,
+                    shortcuts: terminalShortcuts,
+                  ),
                 ),
               ),
               if (overlay != null)
@@ -564,7 +583,7 @@ class _ExtraKeys extends ConsumerWidget {
                   : KeyButton(
                       label: const Icon(LucideIcons.clipboardPaste, size: 18),
                       tooltip: l.paste,
-                      onTap: enabled ? () => unawaited(_paste(context, ref)) : null,
+                      onTap: enabled ? () => unawaited(pasteFromClipboard(context, ref, tab)) : null,
                     ),
             ),
             if (fullscreen)
@@ -587,53 +606,6 @@ class _ExtraKeys extends ConsumerWidget {
     if (text.isEmpty) return;
     unawaited(Clipboard.setData(ClipboardData(text: text)));
     context.showSnack(context.l10n.copied);
-  }
-
-  Future<void> _paste(BuildContext context, WidgetRef ref) async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text ?? '';
-    if (text.isEmpty || !context.mounted) return;
-    final ctrl = ref.read(terminalSessionsProvider.notifier);
-    final lines = text.trimRight().split(RegExp(r'\r?\n|\r'));
-    if (lines.length > 1) {
-      // Each line break would run a command: show what will be pasted.
-      final l = context.l10n;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: Icon(LucideIcons.triangleAlert, color: context.colors.warning),
-          title: Text(l.pasteMultilineTitle(lines.length)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.pasteMultilineBody),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: context.colors.terminalBackground,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    lines.take(8).join('\n') + (lines.length > 8 ? '\n…' : ''),
-                    style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: context.colors.terminalForeground),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
-            FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.paste)),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    ctrl.paste(tab, text);
   }
 }
 
@@ -692,7 +664,7 @@ class KeyButton extends StatelessWidget {
 
 /// Font size of the terminal, stored in the settings.
 Future<void> showFontSizeSheet(BuildContext context) =>
-    showModalBottomSheet<void>(context: context, useSafeArea: true, builder: (_) => const _FontSizeSheet());
+    showAppSheet<void>(context: context, isScrollControlled: false, builder: (_) => const _FontSizeSheet());
 
 class _FontSizeSheet extends ConsumerWidget {
   const _FontSizeSheet();
@@ -843,7 +815,7 @@ class _TargetList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final repo = ref.watch(repositoryProvider);
+    final repo = ref.watch(connectedRepositoryProvider);
     final guests = overview.realGuests.toList()..sort((a, b) => a.vmid.compareTo(b.vmid));
     final consoles = guests.where(supportsTextConsole).toList();
     final vms = guests.where((g) => g.type == GuestType.qemu && g.isRunning).toList();
@@ -872,7 +844,7 @@ class _TargetList extends ConsumerWidget {
           subtitle: Text(l.terminalVmHint),
           trailing: const Icon(LucideIcons.externalLink, size: 18),
           onTap: () {
-            final uri = repo.webUiUri(guest: g.ref);
+            final uri = repo?.webUiUri(guest: g.ref);
             if (uri == null) {
               context.showSnack(l.vmConsoleDemo);
             } else {

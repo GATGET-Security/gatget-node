@@ -137,7 +137,7 @@ WantedBy=multi-user.target
 U
 systemctl enable thin-loop.service
 pveam update >/dev/null
-t=$(pveam available --section system | awk '/debian-13-standard/{print $2}' | tail -1)
+t=$(pveam available --section system | awk '/debian-13-standard.*_amd64/{print $2}' | tail -1)
 pveam download local "$t" >/dev/null
 echo "$t" >/root/template
 EOF

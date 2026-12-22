@@ -103,7 +103,7 @@ Future<void> reviewCertificate(
     context,
     info: info,
     host: profile.endpoint.display,
-    changed: profile.pinnedFingerprint != null,
+    review: profile.pinnedFingerprint != null ? CertificateReview.changed : CertificateReview.unconfirmed,
   );
   if (!trusted) return;
   // Saving the new pin restarts the session for this profile.
@@ -167,6 +167,9 @@ class _PasswordPromptState extends ConsumerState<_PasswordPrompt> {
                 controller: _controller,
                 obscureText: _obscure,
                 autofocus: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                enableIMEPersonalizedLearning: false,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),

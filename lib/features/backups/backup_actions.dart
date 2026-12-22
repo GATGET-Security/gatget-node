@@ -10,6 +10,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/backups/backup_overview.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/status.dart';
 import '../manage/confirm_sheet.dart';
@@ -95,10 +96,8 @@ Future<void> showArchiveActions(
   final guest = cluster?.guestById(archive.vmid ?? -1);
   final perms = ref.read(permissionsProvider(_storagePath(archive.storage))).value ?? PermissionSet.unknown;
   final canWrite = perms.has(Privilege.datastoreAllocateSpace);
-  final action = await showModalBottomSheet<String>(
+  final action = await showAppSheet<String>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
         child: Column(
@@ -384,9 +383,10 @@ class _PrunePageState extends ConsumerState<_PrunePage> {
                 onTap: widget.jobPolicies.isEmpty || _busy
                     ? null
                     : () async {
-                        final picked = await showModalBottomSheet<(String?,)>(
+                        final picked = await showAppSheet<(String?,)>(
                           context: context,
                           showDragHandle: true,
+                          isScrollControlled: false,
                           builder: (context) => SafeArea(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/app_sheet.dart';
 
 /// Titled group of form fields.
 class FormSection extends StatelessWidget {
@@ -254,10 +255,8 @@ Future<T?> showOptionSheet<T>(
   String Function(T)? subtitle,
   T? selected,
   Widget? footer,
-}) => showModalBottomSheet<T>(
+}) => showAppSheet<T>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
   builder: (context) => DraggableScrollableSheet(
     expand: false,
     initialChildSize: options.length > 6 ? 0.7 : 0.45,

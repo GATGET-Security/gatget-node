@@ -326,9 +326,6 @@ class PendingActionsController extends Notifier<Map<int, String>> {
 Future<TaskStatus> runPowerAction(ProviderContainer container, Guest guest, PowerAction action) =>
     _runTracked(container, guest, action.name, (repo) => repo.powerAction(guest.ref, action));
 
-Future<TaskStatus> runBackup(ProviderContainer container, Guest guest, String storage) =>
-    _runTracked(container, guest, 'backup', (repo) => repo.createBackup(guest.ref, storage: storage));
-
 Future<TaskStatus> _runTracked(
   ProviderContainer container,
   Guest guest,

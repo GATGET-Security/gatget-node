@@ -1,11 +1,13 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:http/io_client.dart';
 
 /// Local TLS server on 127.0.0.1 with throwaway certificates generated for
 /// this test run only (nothing is committed, nothing leaves the machine).
@@ -196,5 +198,43 @@ void main() {
       trustedContext: trustingTestCa(),
     );
     await expectLater(WebSocket.connect(wsUri, customClient: bad.create()), throwsA(isA<HandshakeException>()));
+  });
+
+  test('a connection that breaks off is not a certificate problem', () async {
+    if (skip() != null) return markTestSkipped(skip()!);
+    Future<Object> failure(int port, {String? pin}) async {
+      final observer = CertificateObserver();
+      final client = ProxmoxClient(
+        endpoint: ProxmoxEndpoint(host: 'localhost', port: port),
+        pinnedFingerprint: pin,
+        certificateObserver: observer,
+        httpClient: IOClient(
+          PinnedHttpClientFactory(
+            host: 'localhost',
+            pinnedFingerprint: pin,
+            observer: observer,
+            trustedContext: SecurityContext(withTrustedRoots: false),
+          ).create(),
+        ),
+      )..restoreTicket(ProxmoxTicket(userId: 'u', ticket: 't', csrfToken: 'c', issuedAt: DateTime.now()));
+      try {
+        await client.version();
+      } on Object catch (e) {
+        return e;
+      }
+      return fail('connected');
+    }
+
+    for (final answer in ['', 'HTTP/1.1 400 Bad Request\r\n\r\n']) {
+      final broken = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      broken.listen((s) {
+        s.write(answer);
+        unawaited(s.close().then((_) => s.destroy(), onError: (Object _) {}));
+      });
+      expect(await failure(broken.port, pin: pki!.leafFingerprint), isA<ProxmoxConnectionException>());
+      await broken.close();
+    }
+    expect(await failure(base.port), isA<ProxmoxCertificateException>());
+    expect(await failure(base.port, pin: List.filled(32, 'CD').join(':')), isA<ProxmoxCertificateException>());
   });
 }
