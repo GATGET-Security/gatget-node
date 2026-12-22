@@ -108,6 +108,8 @@ class _FailedView extends ConsumerWidget {
 /// pins it when trusted. The one of the failed attempt may come from another
 /// network.
 Future<void> reviewCertificate(BuildContext context, WidgetRef ref, ServerProfile profile) async {
+  // The page can go away while the user reads.
+  final servers = ref.read(serversProvider.notifier);
   final CertificateInfo info;
   try {
     info = await ref.read(serverConnectorProvider).probeCertificate(profile.endpoint);
@@ -124,7 +126,7 @@ Future<void> reviewCertificate(BuildContext context, WidgetRef ref, ServerProfil
   );
   if (!trusted) return;
   // Saving the new pin restarts the session for this profile.
-  await ref.read(serversProvider.notifier).save(profile.copyWith(pinnedFingerprint: info.sha256));
+  await servers.save(profile.copyWith(pinnedFingerprint: info.sha256));
 }
 
 class _PasswordPrompt extends ConsumerStatefulWidget {

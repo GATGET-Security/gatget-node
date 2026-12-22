@@ -5,14 +5,21 @@ import android.net.VpnService
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import com.wireguard.android.backend.BackendException
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.BadConfigException
 import com.wireguard.config.Config
+import com.wireguard.config.InetNetwork
 import com.wireguard.config.Interface
 import com.wireguard.config.Peer
+import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.SocketException
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -106,7 +113,7 @@ internal class TunnelHost private constructor(private val context: Context) {
             addresses = config.`interface`.addresses.map { it.address }.toSet()
             current = tunnel
             b.setState(tunnel, Tunnel.State.UP, config)
-            "up"
+            if (awaitRoute(tunnel, config)) "up" else "service".also { down() }
         } catch (e: BackendException) {
             when (e.reason) {
                 BackendException.Reason.VPN_NOT_AUTHORIZED, BackendException.Reason.TUN_CREATION_ERROR -> "consent"
@@ -214,7 +221,62 @@ internal class TunnelHost private constructor(private val context: Context) {
         }
     }
 
+    /**
+     * The tunnel exists before Android sends this app's connections there.
+     * One that is made in between would still go to the network the phone is
+     * in, where somebody else can have the address of the server. The kernel
+     * knows the way of this app; asking it sends nothing.
+     */
+    private fun awaitRoute(tunnel: AppTunnel, config: Config): Boolean {
+        val own = addresses
+        val targets = config.peers.flatMap { it.allowedIps }.map { inside(it) }
+            .filter { t -> t !in own && own.any { it.javaClass == t.javaClass } }
+        if (targets.isEmpty()) return true
+        repeat(ROUTE_POLLS) {
+            if (current !== tunnel) return false
+            if (targets.any { sourceFor(it) in own }) return true
+            Thread.sleep(100)
+        }
+        return false
+    }
+
+    /** An address in [net]: its second one, or one for documentation if [net] is everything. */
+    private fun inside(net: InetNetwork): InetAddress {
+        val bytes = net.address.address
+        if (net.mask == 0) {
+            return InetAddress.getByAddress(
+                if (bytes.size == 4) byteArrayOf(192.toByte(), 0, 2, 1)
+                else byteArrayOf(0x20, 0x01, 0x0d, 0xb8.toByte()) + ByteArray(11) + byteArrayOf(1),
+            )
+        }
+        for (bit in net.mask until bytes.size * 8) {
+            bytes[bit / 8] = (bytes[bit / 8].toInt() and (0x80 shr bit % 8).inv()).toByte()
+        }
+        if (net.mask < bytes.size * 8) bytes[bytes.size - 1] = (bytes.last() + 1).toByte()
+        return InetAddress.getByAddress(bytes)
+    }
+
+    /** The own address the kernel would use towards [target], or null without a way there. */
+    private fun sourceFor(target: InetAddress): InetAddress? {
+        val family = if (target is Inet4Address) OsConstants.AF_INET else OsConstants.AF_INET6
+        return try {
+            val socket = Os.socket(family, OsConstants.SOCK_DGRAM, 0)
+            try {
+                Os.connect(socket, target, PROBE_PORT)
+                (Os.getsockname(socket) as? InetSocketAddress)?.address
+            } finally {
+                Os.close(socket)
+            }
+        } catch (_: ErrnoException) {
+            null
+        } catch (_: SocketException) {
+            null
+        }
+    }
+
     companion object {
+        private const val ROUTE_POLLS = 80
+        private const val PROBE_PORT = 9
         private const val SETTLE_MS = 3000L
         private const val STOP_POLLS = 50
         private const val RELEASE_MS = 10_000L

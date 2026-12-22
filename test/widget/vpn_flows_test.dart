@@ -10,6 +10,7 @@ import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/vpn_profiles.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/core/vpn/vpn.dart';
+import 'package:gatget_node/data/storage/stores.dart';
 import 'package:gatget_node/data/vpn/vpn_platform.dart';
 import 'package:gatget_node/features/vpn/vpn_actions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
@@ -214,38 +215,45 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('first setup away from home: VPN and server on one page', (tester) async {
-    phone
-      ..goMobile()
-      ..qr = sampleConfigText();
-    app = await pumpApp(
+  // Real storage takes a moment. The main views open meanwhile and close the
+  // page that is still saving.
+  for (final slow in [false, true]) {
+    testWidgets('first setup away from home: VPN and server on one page${slow ? ', slow storage' : ''}', (
       tester,
-      prefs: {'settings': '{"lang":"en","refresh":0}'},
-      connector: vpnConnector(phone, certificate: _selfSigned),
-      overrides: vpnOverrides(phone),
-    );
-    await settle(tester, 1);
-    await tap(tester, find.text(l.addServer));
-    await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
-    await tap(tester, find.text(l.vpnWay));
-    await tap(tester, find.text(l.vpnAddQr));
-    await tester.scrollUntilVisible(find.text(l.save), 200, scrollable: find.byType(Scrollable).last);
-    await tap(tester, find.text(l.save));
-    // Back on the form, with the profile chosen and nothing lost.
-    expect(find.text(l.addServer), findsWidgets);
-    expect(find.text('WireGuard'), findsOneWidget);
-    expect(phone.tunnel, isNull);
-    await tester.enterText(find.widgetWithText(TextField, l.tokenIdLabel), 'app@pve!phone');
-    await tester.enterText(find.widgetWithText(TextField, l.tokenSecretLabel), 'not-a-real-secret');
-    await tester.scrollUntilVisible(find.text(l.connect), 200, scrollable: find.byType(Scrollable).first);
-    await tap(tester, find.text(l.connect), 3);
-    if (find.text(l.certTrust).evaluate().isNotEmpty) await tap(tester, find.text(l.certTrust), 6);
-    final server = app.read(activeServerProvider)!;
-    expect(app.read(vpnProfilesProvider).single.serverIds, {server.id});
-    expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
-    expect(app.read(sessionProvider), isA<SessionConnected>());
-    await unmountApp(tester);
-  });
+    ) async {
+      phone
+        ..goMobile()
+        ..qr = sampleConfigText();
+      app = await pumpApp(
+        tester,
+        store: _Storage({'settings': '{"lang":"en","refresh":0}'}, slow: slow),
+        // Behind a tunnel that just started, the first packets can be lost.
+        connector: vpnConnector(phone, certificate: _selfSigned)..lostProbes = 2,
+        overrides: vpnOverrides(phone),
+      );
+      await settle(tester, 1);
+      await tap(tester, find.text(l.addServer));
+      await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
+      await tap(tester, find.text(l.vpnWay));
+      await tap(tester, find.text(l.vpnAddQr));
+      await tester.scrollUntilVisible(find.text(l.save), 200, scrollable: find.byType(Scrollable).last);
+      await tap(tester, find.text(l.save), 3);
+      // Back on the form, with the profile chosen and nothing lost.
+      expect(find.text(l.addServer), findsWidgets);
+      expect(find.text('WireGuard'), findsOneWidget);
+      expect(phone.tunnel, isNull);
+      await tester.enterText(find.widgetWithText(TextField, l.tokenIdLabel), 'app@pve!phone');
+      await tester.enterText(find.widgetWithText(TextField, l.tokenSecretLabel), 'not-a-real-secret');
+      await tester.scrollUntilVisible(find.text(l.connect), 200, scrollable: find.byType(Scrollable).first);
+      await tap(tester, find.text(l.connect), 5);
+      if (find.text(l.certTrust).evaluate().isNotEmpty) await tap(tester, find.text(l.certTrust), 6);
+      final server = app.read(activeServerProvider)!;
+      expect(app.read(vpnProfilesProvider).single.serverIds, {server.id});
+      expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
+      expect(app.read(sessionProvider), isA<SessionConnected>());
+      await unmountApp(tester);
+    });
+  }
 
   testWidgets('adding a server never goes on without the chosen VPN', (tester) async {
     phone
@@ -299,4 +307,28 @@ void main() {
     expect(find.text(l.vpnStLocal), findsOneWidget);
     await unmountApp(tester);
   });
+}
+
+final class _Storage implements KeyValueStore {
+  _Storage(Map<String, String> values, {required this.slow}) : _memory = MemoryKeyValueStore(values);
+
+  final bool slow;
+  final MemoryKeyValueStore _memory;
+
+  Future<void> _wait() => Future<void>.delayed(slow ? const Duration(milliseconds: 600) : Duration.zero);
+
+  @override
+  String? getString(String key) => _memory.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) async {
+    await _memory.setString(key, value);
+    await _wait();
+  }
+
+  @override
+  Future<void> remove(String key) async {
+    await _memory.remove(key);
+    await _wait();
+  }
 }

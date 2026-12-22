@@ -11,6 +11,7 @@ import '../../app/remote_access.dart';
 import '../../app/router.dart';
 import '../../app/vpn_profiles.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/connection/server_connector.dart';
 import '../../data/servers/server_profile.dart';
 import '../../data/vpn/vpn_profile.dart';
 import '../provisioning/form_widgets.dart';
@@ -210,6 +211,21 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     }
   }
 
+  /// The certificate of the server. Behind a VPN that just started, the
+  /// first attempts can be lost.
+  Future<CertificateInfo> _probe(ServerConnector connector, ProxmoxEndpoint endpoint) async {
+    if (_via == null) return connector.probeCertificate(endpoint);
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await connector.probeCertificate(endpoint).timeout(const Duration(seconds: 5));
+      } on Object catch (e) {
+        final passing = e is SocketException || e is TimeoutException || e is ProxmoxConnectionException;
+        if (!passing || attempt == 4 || !mounted) rethrow;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    }
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (_busy || !(_form.currentState?.validate() ?? false)) return;
@@ -250,7 +266,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       // 1. Certificate: system-trusted, previously pinned, or reviewed now.
       final CertificateInfo cert;
       try {
-        cert = await connector.probeCertificate(endpoint);
+        cert = await _probe(connector, endpoint);
       } on TimeoutException {
         throw const ProxmoxConnectionException('certificate probe timed out', isTimeout: true);
       } on SocketException catch (e) {
@@ -342,17 +358,24 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       if (profile.name.isEmpty) {
         profile = profile.copyWith(name: await _suggestName(client) ?? endpoint.host);
       }
+      if (!mounted) return;
 
       final String storeSecret = switch (_auth) {
         AuthMethod.apiToken => secret,
         AuthMethod.password => _remember ? secret : '',
       };
       final via = _wayUsed(profile);
-      ref.read(sessionProvider.notifier).adopt(profile.id, client);
-      await ref.read(serversProvider.notifier).save(profile, secret: storeSecret);
+      // The first server opens the main views, which can close this page
+      // while it is still saving: nothing below may need it. The VPN comes
+      // first, so that the server is never there without its way.
+      final servers = ref.read(serversProvider.notifier);
+      final session = ref.read(sessionProvider.notifier);
       if (via != null) {
-        await ref.read(vpnProfilesProvider.notifier).save(via.copyWith(serverIds: {...via.serverIds, profile.id}));
+        final id = profile.id;
+        await ref.read(vpnProfilesProvider.notifier).change(via.id, (p) => p.copyWith(serverIds: {...p.serverIds, id}));
       }
+      session.adopt(profile.id, client);
+      await servers.save(profile, secret: storeSecret);
       if (mounted) await _leave(existing == null ? l.serverAdded(profile.name) : l.serverSaved);
     } on ProxmoxException catch (e) {
       if (mounted) setState(() => _error = e);

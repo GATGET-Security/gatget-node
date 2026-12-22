@@ -26,8 +26,13 @@ final class FakeConnector implements ServerConnector {
   final repositories = <DemoProxmoxRepository>[];
 
   @override
-  Future<CertificateInfo> probeCertificate(ProxmoxEndpoint endpoint) async =>
-      certificate ?? (throw const ProxmoxConnectionException('unreachable'));
+  Future<CertificateInfo> probeCertificate(ProxmoxEndpoint endpoint) async {
+    if (lostProbes-- > 0) throw const ProxmoxConnectionException('lost');
+    return certificate ?? (throw const ProxmoxConnectionException('unreachable'));
+  }
+
+  /// How many of the next attempts get no answer.
+  int lostProbes = 0;
 
   @override
   ProxmoxClient createClient(ServerProfile profile) => client ?? (throw StateError('no fake client configured'));
@@ -62,6 +67,7 @@ final class FakeAuthenticator implements DeviceAuthenticator {
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   Map<String, String>? prefs,
+  KeyValueStore? store,
   ServerConnector? connector,
   DeviceAuthenticator? authenticator,
   Size size = const Size(412, 915),
@@ -74,7 +80,7 @@ Future<ProviderContainer> pumpApp(
   final container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
-      keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore(prefs)),
+      keyValueStoreProvider.overrideWithValue(store ?? MemoryKeyValueStore(prefs)),
       secretStoreProvider.overrideWithValue(MemorySecretStore()),
       serverConnectorProvider.overrideWithValue(connector ?? FakeConnector()),
       deviceAuthenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
