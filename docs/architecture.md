@@ -105,9 +105,10 @@ storage (shared storages once, unreadable ones flagged).
 
 ## Maintenance
 
-`features/maintenance/`, route `/dashboard/maintenance`. Reasons:
+`features/maintenance/`, route `/maintenance`, third tab. Reasons:
 [ADR 0015](adr/0015-maintenance-engine.md),
-[0019](adr/0019-root-session-channel.md), [0020](adr/0020-restarts.md) and
+[0019](adr/0019-root-session-channel.md), [0020](adr/0020-restarts.md),
+[0021](adr/0021-maintenance-as-main-view.md), [0022](adr/0022-consent-before-force.md) and
 [0016](adr/0016-guided-release-upgrades.md); what needs which rights:
 [research/update-management.md](research/update-management.md).
 
@@ -122,7 +123,8 @@ storage (shared storages once, unreadable ones flagged).
 
 - **Ways to a node:** an assigned SSH host, else the root shell Proxmox opens for `root@pam` (`data/live/console_exec.dart`, protocol in `core/maintenance/console_protocol.dart`). Both are an `SshExec`, so engine, identity proof and jobs are the same. `rootSessionProvider` holds an extra `root@pam` sign-in in memory only.
 - **Setup when needed:** `ensureAccess` (`features/maintenance/access_setup.dart`) runs when a check or installation needs more than there is. It offers the root sign-in, SSH hosts that seem to match (`app/ssh_suggestions.dart`; a match is only a suggestion, the machine still has to prove itself), a prefilled new SSH host, and the guided console.
-- **Restart:** `confirmAndRestart` (`features/maintenance/restart_flow.dart`) is the only entry point for all restarts. `RestartController` reads the situation fresh (`RestartPreflight`), sends one request and follows the system until its uptime or boot id proves the restart. Phases: `RestartPhase`.
+- **Restart:** `confirmAndRestart` (`features/maintenance/restart_flow.dart`) is the only entry point for all restarts. `RestartController` reads the situation fresh (`RestartPreflight`), sends one request and follows the system until its uptime or boot id proves the restart. Phases: `RestartPhase`. A container that does not shut down stays in `stopping` (`RestartProgress.hangs`) until the user keeps waiting, withdraws or forces it.
+- **Badge and summary:** `SystemState.needsAttention` is the one definition. `maintenanceBadgeProvider` reads stored results and `lastSeenProvider`, which `overviewProvider` and `aptUpdatesProvider` fill; it never loads anything.
 
 - **Target** (`data/maintenance/target.dart`): node, container, VM or SSH host. Its key is stored per server profile, so a result or job never shows up under another server.
 - **Check:** script → `SystemReport` (OS, package manager, plan with digest, held and broken packages, restart need (`RebootNeed` → needed, recommended, none, unknown), stale services, free space, identity digest). Reports are stored with their time; the overview only reads the store.
@@ -130,7 +132,7 @@ storage (shared storages once, unreadable ones flagged).
 - **Results** (`JobResult`): succeeded, failed (with a known cause where the output gives one), plan changed, wrong system, interrupted, not started and unknown. Only an end marker written by the job itself counts as success.
 - **Several systems:** a guided run goes through the selected systems one after the other, asks for each plan and stops at the first problem.
 - **Release upgrades:** `upgrade_providers.dart` collects facts from the system, the node and the backup overview; `assessUpgrade` (pure) turns them into checks with the levels ok, info, warning and blocker. The console guide bar (`features/terminal/console_guide.dart`) types one step at a time.
-- **Extras on the overview:** outdated templates and node certificates that expire soon.
+- **Areas** (`areas.dart`): system upgrades (from stored reports), node certificates, container templates and the update history. They open the same pages as nodes and instances do.
 
 ## Node page
 

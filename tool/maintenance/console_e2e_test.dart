@@ -261,9 +261,16 @@ setsid sh -c 'i=0; while [ $i -lt 60 ]; do for d in /dev/pts/[0-9]*; do printf "
     await failed;
     expect((await neighbour).packageManager, PackageManager.apt);
     expect(server.consoles, 1);
-    final left = await Process.run('docker', ['exec', container, 'sh', '-c', 'cat /proc/[0-9]*/comm | grep -c sleep']);
-    // Only the container itself sleeps.
-    expect((left.stdout as String).trim(), '1');
+    // By command line: those already ended have none.
+    final left = await Process.run('docker', [
+      'exec',
+      container,
+      'sh',
+      '-c',
+      r'cat /proc/[0-9]*/cmdline | tr "\0" " "',
+    ]);
+    expect(left.stdout, contains('sleep infinity'));
+    expect(left.stdout, isNot(contains('sleep 1000')));
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('nothing is sent when no shell answers', () async {

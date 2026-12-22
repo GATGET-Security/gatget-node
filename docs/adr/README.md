@@ -7,7 +7,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 |---|---|---|
 | [0001](0001-greenfield-flutter.md) | Greenfield Flutter app instead of forking an existing client | Accepted |
 | [0002](0002-license.md) | Apache-2.0 for code, trademarks reserved | Accepted (pending owner confirmation) |
-| [0003](0003-state-and-navigation.md) | Riverpod 3 without codegen, go_router with five tabs | Accepted |
+| [0003](0003-state-and-navigation.md) | Riverpod 3 without codegen, go_router with five tabs | Accepted, tabs amended by 0021 |
 | [0004](0004-dependencies.md) | Dependency policy and current dependencies | Accepted |
 | [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted, refined by 0014 |
 | [0006](0006-demo-mode.md) | Demo mode as a first-class repository implementation | Accepted |
@@ -23,7 +23,9 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0016](0016-guided-release-upgrades.md) | Release upgrades are prepared and guided, not executed | Accepted |
 | [0017](0017-languages.md) | Eight languages, translated at build time | Accepted |
 | [0018](0018-maintenance-engine-hardening.md) | Hardening of the maintenance engine | Accepted |
-| [0019](0019-root-session-channel.md) | Updates through the root session of Proxmox | Accepted |
-| [0020](0020-restarts.md) | Restarts: need, confirmation and proof | Accepted |
+| [0019](0019-root-session-channel.md) | Updates through the root session of Proxmox | Accepted, amended by 0022 |
+| [0020](0020-restarts.md) | Restarts: need, confirmation and proof | Accepted, forced container stop superseded by 0022 |
+| [0021](0021-maintenance-as-main-view.md) | Maintenance as a main view, settings behind a gear | Accepted |
+| [0022](0022-consent-before-force.md) | No forced container restart without consent; second hardening of the root session | Accepted |
 
 Template: Context → Decision → Consequences.

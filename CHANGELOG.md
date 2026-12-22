@@ -6,6 +6,44 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-22
+
+Maintenance becomes a main view. Test version: package updates have been
+used on a real Proxmox server; restarts and upgrades so far only in demo mode,
+with simulated servers and in isolated containers (see
+docs/context/STATUS.md).
+
+### Added
+
+- **Maintenance tab** with everything in one place: what is due, all systems with their updates and restarts, system upgrades, node certificates, container templates and the update history.
+- **Number on the maintenance symbol:** how many systems need you. It comes from results the app already has and causes no requests.
+- **System upgrades** at a glance: which systems can move to a newer version or run without support, and the readiness check for each Proxmox node.
+- **Node certificates** of all nodes with their validity on one page.
+- **A container that does not shut down** when restarting: you decide whether to keep waiting, cancel the restart or switch it off. A waiting restart is found again after closing the app.
+
+### Changed
+
+- **Navigation:** Overview, Instances, Maintenance, Terminal, Storage. The settings are behind the gear at the top right of these views; nothing in them was removed. Opening them leaves your place in every tab as it was.
+- **Terminal overview:** the plus is now at the bottom right, as for instances. In an open session it stays at the top, and there is no gear.
+- Tapping the active tab again also closes a guided run or a progress page. Updates keep running on the server.
+- Tab labels stay on one line on narrow phones and with large text, in all languages.
+- Templates are compared as soon as you open their page.
+- Before a node restart or shutdown the app says that Proxmox switches off instances that take too long, and when software is being installed in a container.
+
+### Fixed
+
+- Checking a system with a package manager the app does not manage (such as openSUSE or Arch) failed instead of saying so.
+- A single container that did not answer could interrupt the check of others on the same node and leave a process behind there.
+
+### Security
+
+- **Containers are never switched off without your consent.** Before, Proxmox did so 10 minutes after a restart request.
+- Environment variables of the node's root user are no longer visible to containers during checks and updates.
+- A lost line in an answer of the root session is now an error. Before, the result could be incomplete without notice.
+- Processes in containers can no longer cause a false restart hint for the node or block its updates.
+- The app types nothing when the root session shows a question, such as the passphrase of a key.
+- The short-lived ticket of a console can no longer appear in an error message.
+
 ## [0.5.0] – 2026-12-22
 
 Restarts from the app, and updates without an SSH setup. Test version:

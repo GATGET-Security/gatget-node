@@ -209,4 +209,13 @@ void main() {
       ('old', '0.9-r1', null, true),
     ]);
   });
+
+  test('a package manager the app does not manage is a result, not an error', () {
+    for (final pm in ['zypper', 'pacman', 'none']) {
+      final out = '@proto=1\n@uid=0\n@ident=${'a' * 64}\n@pm=$pm\n\n@@os\nID=arch\n\n@@end\n';
+      final report = SystemReport.fromOutput(ScriptOutput.parse(out));
+      expect(report.updates, isEmpty, reason: pm);
+      expect(report.packageManager.managed, isFalse, reason: pm);
+    }
+  });
 }
