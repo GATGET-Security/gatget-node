@@ -6,6 +6,29 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-22
+
+Restarts from the app, and updates without an SSH setup. Test version:
+tested in demo mode, with simulated servers and in isolated containers, not
+yet on a real Proxmox server (see docs/context/STATUS.md).
+
+### Added
+
+- **Restart buttons** wherever a restart is needed or recommended: update pages of nodes, containers, VMs and SSH hosts, the maintenance overview, after an installation, and on the detail pages.
+- **One restart dialog for everything.** It shows which running instances are affected, by name, and which of them will not start again by themselves; running backups, migrations and other tasks; high availability and cluster majority; missing permissions. A node restart also asks for its name. Restarts are never forced and never automatic.
+- **The app follows the restart** and reports success only when the system has really started again. Losing the connection is shown as the normal step it is. Afterwards the restart hint is renewed.
+- **Updates without SSH:** signed in as `root@pam` with a password, you can check and install updates of nodes and containers right away. With an API token or another user, the app asks for the root password once when you install; it is used for this session only and not stored.
+- **SSH setup in one step:** the app suggests saved SSH hosts that seem to belong to the node. New connections are prefilled, tested and assigned, and you return to where you were. One setup covers all containers of a node. The same account is not saved twice.
+
+### Changed
+
+- **Simpler update page:** status, updates, security updates, restart need and last check at a glance, with the actions below. Connection details moved to "Technical details". The large SSH card is gone; the app asks when something is missing.
+- **Restart need is more precise:** needed, recommended, not needed or not known. Before, "could not be checked" looked like "not needed", and a kernel merely listed by Proxmox looked like a needed restart. Results from 0.4 without a clear answer now show as not known.
+- After a restart outside the app, an older restart hint is no longer shown as current.
+- Unknown security updates are shown as not known instead of left out.
+- Shutting down a node names the running instances.
+- While a node restarts, its page shows the progress instead of only "offline".
+
 ## [0.4.0] – 2026-12-21
 
 Update and maintenance management, and six more languages. Test version:

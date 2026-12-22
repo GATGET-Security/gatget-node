@@ -106,19 +106,26 @@ storage (shared storages once, unreadable ones flagged).
 ## Maintenance
 
 `features/maintenance/`, route `/dashboard/maintenance`. Reasons:
-[ADR 0015](adr/0015-maintenance-engine.md) and
+[ADR 0015](adr/0015-maintenance-engine.md),
+[0019](adr/0019-root-session-channel.md), [0020](adr/0020-restarts.md) and
 [0016](adr/0016-guided-release-upgrades.md); what needs which rights:
 [research/update-management.md](research/update-management.md).
 
 ```
  screens ── maintenance_providers ── MaintenanceBackend ─┬─ SSH ───────────── node, SSH host, VM
-            (stored reports, jobs)   (live | demo)       ├─ SSH + pct exec ── container
+            (stored reports, jobs)   (live | demo)       ├─ root session ──── node without SSH host
+                                                         ├─ … + pct exec ──── container
                                                          ├─ guest agent ───── VM without SSH host
-                                                         └─ API (read-only) ─ node without SSH host
+                                                         └─ API (read-only) ─ node without either
+        restart_providers ──────── ProxmoxRepository (node, VM, container) | MaintenanceBackend (SSH host)
 ```
 
+- **Ways to a node:** an assigned SSH host, else the root shell Proxmox opens for `root@pam` (`data/live/console_exec.dart`, protocol in `core/maintenance/console_protocol.dart`). Both are an `SshExec`, so engine, identity proof and jobs are the same. `rootSessionProvider` holds an extra `root@pam` sign-in in memory only.
+- **Setup when needed:** `ensureAccess` (`features/maintenance/access_setup.dart`) runs when a check or installation needs more than there is. It offers the root sign-in, SSH hosts that seem to match (`app/ssh_suggestions.dart`; a match is only a suggestion, the machine still has to prove itself), a prefilled new SSH host, and the guided console.
+- **Restart:** `confirmAndRestart` (`features/maintenance/restart_flow.dart`) is the only entry point for all restarts. `RestartController` reads the situation fresh (`RestartPreflight`), sends one request and follows the system until its uptime or boot id proves the restart. Phases: `RestartPhase`.
+
 - **Target** (`data/maintenance/target.dart`): node, container, VM or SSH host. Its key is stored per server profile, so a result or job never shows up under another server.
-- **Check:** script → `SystemReport` (OS, package manager, plan with digest, held and broken packages, restart need, stale services, free space, identity digest). Reports are stored with their time; the overview only reads the store.
+- **Check:** script → `SystemReport` (OS, package manager, plan with digest, held and broken packages, restart need (`RebootNeed` → needed, recommended, none, unknown), stale services, free space, identity digest). Reports are stored with their time; the overview only reads the store.
 - **Install:** plan shown → confirmation → job id stored → start script with identity and plan digest → detached job → `JobStatus` by polling (2.5 s, only while the page is watched and the app is visible). Open jobs are looked up whenever a maintenance page is shown.
 - **Results** (`JobResult`): succeeded, failed (with a known cause where the output gives one), plan changed, wrong system, interrupted, not started and unknown. Only an end marker written by the job itself counts as success.
 - **Several systems:** a guided run goes through the selected systems one after the other, asks for each plan and stops at the first problem.

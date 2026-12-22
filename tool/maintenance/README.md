@@ -38,3 +38,27 @@ tool/maintenance/ssh_e2e.sh
 ```
 
 It connects to 127.0.0.1:2222 only and is not part of CI.
+
+## The way through the Proxmox console
+
+`console_e2e.sh` does the same without SSH: the original
+`proxmox-termproxy` with a root login shell, and the app's own terminal
+connection in front of it. Build `proxmox-termproxy` from the Proxmox source
+(repository `pve-xtermjs`) and pass its path:
+
+```bash
+TERMPROXY=/path/to/proxmox-termproxy tool/maintenance/console_e2e.sh
+```
+
+## Restarts
+
+Needs a disposable container with systemd as its first process:
+
+```bash
+gn boot                     # identity, boot id, what stands in the way
+gn restart <ident> <boot>   # restarts the container
+```
+
+Worth repeating: a wrong identity (`wrong-system`), the boot id from before
+an earlier restart (`other-boot`), a running `dpkg` and `systemd-inhibit`
+(`busy`). In these cases nothing may restart.

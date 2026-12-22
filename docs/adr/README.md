@@ -19,9 +19,11 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
 | [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
 | [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted |
-| [0015](0015-maintenance-engine.md) | Update management without an agent on the managed systems | Accepted, amended by 0018 |
+| [0015](0015-maintenance-engine.md) | Update management without an agent on the managed systems | Accepted, amended by 0018 and 0019 |
 | [0016](0016-guided-release-upgrades.md) | Release upgrades are prepared and guided, not executed | Accepted |
 | [0017](0017-languages.md) | Eight languages, translated at build time | Accepted |
 | [0018](0018-maintenance-engine-hardening.md) | Hardening of the maintenance engine | Accepted |
+| [0019](0019-root-session-channel.md) | Updates through the root session of Proxmox | Accepted |
+| [0020](0020-restarts.md) | Restarts: need, confirmation and proof | Accepted |
 
 Template: Context → Decision → Consequences.

@@ -3,19 +3,19 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-21 · **Version:** 0.4.0 (test version)
+**Last updated:** 2026-12-22 · **Version:** 0.5.0 (test version)
 
 ## State
 
-0.4.0 adds update and maintenance management for nodes, containers, VMs and
-SSH hosts, a guided assistant for release upgrades, and six more languages.
-See CHANGELOG.md, ADR 0015–0018 and
+0.5.0 adds restarts from the app (confirmed, followed, proven), updates
+through the root session of Proxmox without SSH, and a simpler update page.
+See CHANGELOG.md, ADR 0015–0020 and
 [research/update-management.md](../research/update-management.md).
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | clean |
-| `flutter test` | all tests pass: engine, live backend with a fake SSH connection, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
+| `flutter test` | all tests pass: engine, live backend with a fake SSH connection and a fake Proxmox console, restarts of all system types, access setup, migration from 0.4.0, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
 | Security review of the maintenance engine | 12 findings, all fixed, each with a regression test or a container check (ADR 0018); the fixes themselves were not reviewed again |
 | Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04: check, install, lock, lists changed meanwhile, forced `Assume-Yes`, two starts at once, full disk, reboot during a job, cut connection, job under systemd. dnf 4 and 5: listing and failure only. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
 | CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
@@ -27,7 +27,13 @@ Implemented, but **not yet verified on real hardware or real servers**
 (BUILD-HEAVY / DEFERRED VALIDATION). Writes only against a **disposable test
 PVE** (VM or spare box), never against the production homelab, never in CI.
 
-0. **0.4 maintenance on a test PVE (8.x and 9.x), first:**
+0. **0.5 restarts and root session on a test PVE (8.x and 9.x), first:**
+   - `root@pam` with password (also with TOTP): check and install on node and container without SSH; also with unusual shell profiles (own `.bashrc`, other login shell, `/etc/motd`)
+   - second cluster node (Proxmox tunnels the console through SSH)
+   - API token + extra root sign-in; the ticket after two hours
+   - restart node, LXC, VM and an SSH host; a node with HA guests; two-node cluster; a guest that ignores the shutdown
+   - pinned kernel: file names used by `proxmox-boot-tool kernel pin` (`/etc/kernel/proxmox-boot-pin`, `next-boot-pin`, GRUB variant) are from memory, not from the source
+0. **0.4 maintenance on a test PVE (8.x and 9.x):**
    - link the node (check of `pve-ssl.pem` and host name; also with a wildcard certificate), `pct exec` on real containers, `sudo` user
    - install on a disposable container; switch Wi-Fi off during it; close the app; reopen
    - node updates incl. a kernel; restart hint; `pveupgrade` console with `root@pam`
@@ -65,7 +71,8 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 
 ## Honest limitations
 
-- **Installing updates needs SSH** with root or password-less `sudo`; Proxmox has no API for it. With a token alone, node updates are read-only.
+- **Installing updates needs root on the node:** the `root@pam` session (password), or SSH with root or password-less `sudo`. Proxmox has no API for it. With a token alone, node updates are read-only until the user signs in once more.
+- **VMs** need the guest agent or an SSH host of their own.
 - **Release upgrades** are guided, not executed by the app (ADR 0016). Proxmox VE major upgrades: readiness check only.
 - **Security marking** depends on the source: Proxmox's own repositories and Alpine publish none per package.
 - **dnf:** listed, but installed in the console (ADR 0018). **zypper, pacman, Windows:** recognised and explained, not managed.
@@ -83,7 +90,7 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 
 ## Next steps
 
-- Pay validation debt 0–4 on a disposable test PVE and the Samsung phone.
+- Pay the validation debt, items 0–4, on a disposable test PVE and the Samsung phone.
 - After that: reconsider automatic execution of single release upgrade paths (needs a new ADR); read-only list of Compose projects.
 - **Release key** (postponed by the owner): when wanted, follow docs/release.md; release signing runs only in `release.yml` with the protected `release` environment.
 - Optional: SFTP file browser on top of existing SSH sessions (dartssh2 supports SFTP; not started).

@@ -18,9 +18,9 @@ GitHub for the latest release without any account or token.
   <img src="docs/images/light_10_maintenance.png" width="200" alt="Updates and maintenance (light)">
 </p>
 
-> **Status: test version 0.4.0.** Monitoring, the terminal and the LXC console
+> **Status: test version 0.5.0.** Monitoring, the terminal and the LXC console
 > have been used on a real Proxmox server. Instance and backup management
-> (0.2, 0.3) and update management (0.4) are complete in demo mode and tested
+> (0.2, 0.3), update management (0.4) and restarts (0.5) are complete in demo mode and tested
 > in isolated environments, but not yet validated on real Proxmox servers.
 > Try updates on a system you can restore first. See
 > [docs/context/STATUS.md](docs/context/STATUS.md).
@@ -51,6 +51,8 @@ GitHub for the latest release without any account or token.
   - one overview: updates, security updates, needed restarts, outdated systems, time of the last check
   - package list with installed and new version, changelog, download size and security marking where the system provides it
   - install with live progress; the update keeps running on the server when your phone loses the connection, and the app finds it again
+  - no extra setup when you are signed in as `root@pam`; otherwise the app asks when you install: root password for this session, or a matching SSH host
+  - restart from where the need is shown: confirmed, with the affected instances by name, and followed until the system is back
   - several systems one after the other, each with its own confirmation
   - release upgrades (Debian, Ubuntu): checks, backup first, then a guided console. Proxmox VE: readiness check with the official checklist
   - nothing is restarted, repaired or upgraded to a new release automatically
