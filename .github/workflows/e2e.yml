@@ -1,0 +1,40 @@
+name: End-to-end
+
+# Slow tests on throw-away machines (docs/testing.md). Nothing here is
+# published, no secret is used, and no system outside the runner is touched.
+#   pve:     the live code against a real Proxmox VE, installed for this run
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['integration_test/**', 'tool/pve/**', 'tool/emulator/**', '.github/workflows/e2e.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  pve:
+    name: Real Proxmox VE (disposable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: KVM and tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get -q update
+          sudo apt-get -qy install --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils
+          nproc; free -m; df -h .; grep -c -E 'vmx|svm' /proc/cpuinfo || true
+
+      - name: Install Proxmox VE
+        run: tool/pve/disposable_pve.sh "$RUNNER_TEMP/pve"
