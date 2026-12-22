@@ -736,6 +736,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bridgeLabel => 'Мост';
 
   @override
+  String get browserVpnAnyway => 'Всё равно открыть браузер';
+
+  @override
+  String get browserVpnBody =>
+      'VPN принадлежит только GATGET Node. Браузер видит сервер лишь дома или через другой VPN. Консоль в приложении работает и здесь.';
+
+  @override
+  String get browserVpnConsole => 'Открыть консоль в приложении';
+
+  @override
+  String get browserVpnTitle => 'Браузер не может использовать этот VPN';
+
+  @override
   String get cancel => 'Отмена';
 
   @override
@@ -4786,7 +4799,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get terminalTitle => 'Терминал';
 
   @override
-  String get terminalVmHint => 'VM · графическая консоль в браузере';
+  String get terminalVmHint => 'ВМ · графическая консоль';
 
   @override
   String get terminalWaitingForNetwork => 'Соединение прервано, переподключение…';
@@ -5135,7 +5148,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vlanTagHint => 'Оставьте пустым для трафика без тегов';
 
   @override
-  String get vmConsoleDemo => 'Графическая консоль VM открывается в веб-интерфейсе Proxmox – в демо она недоступна.';
+  String get vmConsoleDemo => 'Графическая консоль ВМ недоступна в демо-режиме.';
 
   @override
   String vmCreated(String name) {
@@ -5169,6 +5182,545 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vmidHint => 'Предложен сервером; должен быть уникальным в кластере';
+
+  @override
+  String vncConnecting(String name) {
+    return 'Подключение к $name…';
+  }
+
+  @override
+  String get vncCtrlAltDel => 'Отправить Ctrl+Alt+Del';
+
+  @override
+  String get vncEnded => 'Консоль закрыта';
+
+  @override
+  String get vncHelp =>
+      'Касание — щелчок, удержание — правая кнопка, удержание с движением — перетаскивание. Масштаб — двумя пальцами.';
+
+  @override
+  String get vncKeyboard => 'Клавиатура';
+
+  @override
+  String get vncLayout => 'Раскладка клавиатуры в ВМ';
+
+  @override
+  String get vncLayoutDe => 'Немецкая';
+
+  @override
+  String get vncLayoutFr => 'Французская';
+
+  @override
+  String get vncLayoutUs => 'Английская (США)';
+
+  @override
+  String get vncPaste => 'Ввести из буфера обмена';
+
+  @override
+  String get vncPasteDo => 'Ввести';
+
+  @override
+  String get vncPasteEmpty => 'В буфере обмена нет текста.';
+
+  @override
+  String get vncPasteTitle => 'Ввести это в ВМ?';
+
+  @override
+  String vncScreen(String name) {
+    return 'Экран $name';
+  }
+
+  @override
+  String get vncSkipped => 'Некоторых символов нет на выбранной раскладке, они пропущены.';
+
+  @override
+  String get vpnAdd => 'Добавить профиль VPN';
+
+  @override
+  String get vpnAddFile => 'Импорт из файла или архива';
+
+  @override
+  String get vpnAddFileHint => 'Конфигурация (.conf) или ZIP';
+
+  @override
+  String get vpnAddManual => 'Создать вручную';
+
+  @override
+  String get vpnAddManualHint => 'С собственными ключами';
+
+  @override
+  String get vpnAddPeer => 'Добавить ещё один peer';
+
+  @override
+  String get vpnAddQr => 'Сканировать QR-код';
+
+  @override
+  String get vpnAddQrHint => 'Например, с FRITZ!Box';
+
+  @override
+  String get vpnAddresses => 'Адреса';
+
+  @override
+  String get vpnAddressesHint => 'Адрес устройства в VPN. Несколько — через запятую.';
+
+  @override
+  String get vpnAdvanced => 'Дополнительно';
+
+  @override
+  String get vpnAllTraffic => 'Весь трафик GATGET Node идёт через этот VPN.';
+
+  @override
+  String get vpnAllow => 'Продолжить';
+
+  @override
+  String get vpnAllowedIps => 'Сети за ним';
+
+  @override
+  String get vpnAllowedIpsHint => 'Только они идут через VPN, например 192.168.178.0/24.';
+
+  @override
+  String get vpnAssignFirst => 'Сначала назначьте сервер.';
+
+  @override
+  String get vpnAuto => 'Автоматически';
+
+  @override
+  String vpnAutoFor(String name) {
+    return 'Автоматически для $name';
+  }
+
+  @override
+  String get vpnAutoHint => 'Подключается, только если сервер иначе недоступен, и отключается дома.';
+
+  @override
+  String get vpnAutomaticValue => 'Автоматически';
+
+  @override
+  String get vpnChoose => 'Какое подключение?';
+
+  @override
+  String get vpnConnect => 'Подключить';
+
+  @override
+  String get vpnConsentNote =>
+      'Android один раз спросит, можно ли GATGET Node создать VPN-подключение. Оно нужно только для связи с вашими серверами.';
+
+  @override
+  String get vpnDeleteBody =>
+      'Профиль и ключи будут удалены с устройства. Подключение в роутере останется; удалите его и там, если оно больше не нужно.';
+
+  @override
+  String vpnDeleteTitle(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String get vpnDenied =>
+      'Android не разрешил VPN. Если у другого приложения включён «Постоянный VPN», сначала выключите его в настройках VPN.';
+
+  @override
+  String get vpnDisconnect => 'Отключить';
+
+  @override
+  String get vpnDns => 'DNS-серверы';
+
+  @override
+  String get vpnEditTitle => 'Изменить профиль VPN';
+
+  @override
+  String get vpnEmptyText =>
+      'Добавьте подключение WireGuard вашего роутера. Если сервер недоступен напрямую, GATGET Node подключится сам.';
+
+  @override
+  String get vpnEmptyTitle => 'Домашняя сеть в дороге';
+
+  @override
+  String get vpnEndpoint => 'VPN-сервер';
+
+  @override
+  String get vpnEndpointField => 'Адрес и порт';
+
+  @override
+  String get vpnErAddress => 'Адрес устройства отсутствует или неверен.';
+
+  @override
+  String get vpnErAllowedIps => 'Введите сети, например 192.168.178.0/24.';
+
+  @override
+  String get vpnErCameraDenied =>
+      'GATGET Node не может использовать камеру. Разрешите это в настройках приложения или импортируйте файл.';
+
+  @override
+  String get vpnErDamaged => 'Архив повреждён.';
+
+  @override
+  String get vpnErDns => 'DNS-сервер указан неверно.';
+
+  @override
+  String get vpnErDuplicate => 'Один и тот же открытый ключ указан дважды.';
+
+  @override
+  String get vpnErEmpty => 'В архиве нет конфигурации WireGuard.';
+
+  @override
+  String get vpnErEndpoint => 'Введите адрес с портом, например home.example.net:51820.';
+
+  @override
+  String vpnErLine(String message, int line) {
+    return '$message (строка $line)';
+  }
+
+  @override
+  String get vpnErNoCamera => 'На устройстве нет доступной камеры.';
+
+  @override
+  String get vpnErNoPeer => 'Не указан VPN-сервер с адресом и сетями.';
+
+  @override
+  String get vpnErNotConfig => 'Это не конфигурация WireGuard.';
+
+  @override
+  String get vpnErNumber => 'Число вне допустимого диапазона.';
+
+  @override
+  String get vpnErOwnKey => 'Ключ VPN-сервера совпадает с ключом устройства. Введите открытый ключ роутера.';
+
+  @override
+  String get vpnErPrivateKey => 'Закрытый ключ отсутствует или неверен.';
+
+  @override
+  String get vpnErPsk => 'Общий ключ неверен.';
+
+  @override
+  String get vpnErPublicKey => 'Открытый ключ отсутствует или неверен.';
+
+  @override
+  String get vpnErSyntax => 'Не удалось разобрать строку.';
+
+  @override
+  String get vpnErTooLarge => 'Файл слишком большой.';
+
+  @override
+  String get vpnErUnreadable => 'Не удалось прочитать файл.';
+
+  @override
+  String get vpnErUnsupported => 'Архив зашифрован или неизвестного типа.';
+
+  @override
+  String get vpnForServers => 'Для этих серверов';
+
+  @override
+  String get vpnForServersHint => 'Каждый сервер использует один профиль VPN.';
+
+  @override
+  String get vpnGenerate => 'Создать новый ключ';
+
+  @override
+  String get vpnGuide => 'Инструкция для FRITZ!Box';
+
+  @override
+  String get vpnGuide1 =>
+      'На компьютере откройте fritz.box и проверьте в разделе «Интернет > Аккаунт MyFRITZ!», что FRITZ!Box доступен из интернета.';
+
+  @override
+  String get vpnGuide2 => 'Откройте «Интернет > Разрешения > VPN (WireGuard)» и выберите «Добавить подключение».';
+
+  @override
+  String get vpnGuide3 => 'Выберите «Подключить одно устройство», введите имя, например «GATGET Node», и подтвердите.';
+
+  @override
+  String get vpnGuide4 =>
+      'FRITZ!Box покажет QR-код. Отсканируйте его здесь. Используйте это подключение только на этом устройстве.';
+
+  @override
+  String get vpnHandshake => 'Последнее рукопожатие';
+
+  @override
+  String get vpnHomeOnly => 'Только домашняя сеть';
+
+  @override
+  String get vpnHomeOnlyHint => 'Всё остальное идёт мимо VPN. Рекомендуется.';
+
+  @override
+  String get vpnHowKeys => 'Ваши ключи хранятся на устройстве в зашифрованном виде.';
+
+  @override
+  String get vpnHowOne =>
+      'Android допускает только один VPN одновременно. GATGET Node никогда не отключает другой без спроса. Пока он активен, встроенный VPN ждёт.';
+
+  @override
+  String get vpnHowOnlyApp => 'Этот VPN использует только GATGET Node. Браузер и другие приложения не затронуты.';
+
+  @override
+  String get vpnHowTitle => 'Полезно знать';
+
+  @override
+  String vpnIgnored(String names) {
+    return 'Здесь не используется: $names';
+  }
+
+  @override
+  String get vpnImportTitle => 'Настройка VPN';
+
+  @override
+  String get vpnKeepSecret => 'Сохранён. Оставьте пустым, чтобы не менять.';
+
+  @override
+  String get vpnKeepalive => 'Постоянный keepalive (секунды)';
+
+  @override
+  String get vpnListenPort => 'Порт прослушивания';
+
+  @override
+  String get vpnMtu => 'MTU';
+
+  @override
+  String get vpnName => 'Название';
+
+  @override
+  String get vpnNetworks => 'Сети';
+
+  @override
+  String get vpnNoServer => 'Сервер не назначен';
+
+  @override
+  String get vpnNoServersYet => 'Серверов пока нет. Назначьте VPN при добавлении сервера.';
+
+  @override
+  String vpnNotCovered(String address) {
+    return '$address не входит в сети этого VPN. Сервер так недоступен.';
+  }
+
+  @override
+  String get vpnOpenSettings => 'Настройки VPN';
+
+  @override
+  String get vpnPeer => 'VPN-сервер (peer)';
+
+  @override
+  String get vpnPrAutoOff => 'VPN не подключён';
+
+  @override
+  String get vpnPrAutoOffHint => 'Сервер недоступен напрямую, а автоматическое подключение выключено.';
+
+  @override
+  String get vpnPrBehind => 'VPN работает, сервер не отвечает';
+
+  @override
+  String get vpnPrBehindHint => 'Проверьте, что сервер включён и его адрес входит в сети профиля VPN.';
+
+  @override
+  String get vpnPrConfig => 'Профиль VPN неверен';
+
+  @override
+  String get vpnPrConfigHint => 'Проверьте настройки WireGuard в профиле.';
+
+  @override
+  String get vpnPrConsent => 'Нужно ваше разрешение Android';
+
+  @override
+  String get vpnPrConsentHint =>
+      'Сейчас GATGET Node нельзя создавать VPN. Android спрашивает снова, если использовалось другое VPN-приложение.';
+
+  @override
+  String get vpnPrDisplaced => 'Другой VPN занял соединение';
+
+  @override
+  String get vpnPrDns => 'VPN-сервер не найден';
+
+  @override
+  String get vpnPrDnsHint => 'Адрес роутера не определяется. Проверьте динамический DNS, например MyFRITZ!.';
+
+  @override
+  String get vpnPrForeign => 'Этот адрес занят другим устройством';
+
+  @override
+  String get vpnPrForeignHint => 'Ответившее устройство не имеет сертификата вашего сервера. Ему ничего не отправлено.';
+
+  @override
+  String get vpnPrHandshake => 'VPN-сервер не отвечает';
+
+  @override
+  String get vpnPrHandshakeHint =>
+      'Возможно, роутер не в сети или эта сеть блокирует WireGuard. Проверьте также, есть ли ещё подключение в роутере.';
+
+  @override
+  String get vpnPrKeys => 'Нет ключей VPN';
+
+  @override
+  String get vpnPrKeysHint =>
+      'У Android больше нет ключей этого профиля. Импортируйте его снова или введите ключи в профиле.';
+
+  @override
+  String get vpnPrOffline => 'Нет сети';
+
+  @override
+  String get vpnPrOfflineHint => 'Устройство не в сети. GATGET Node подключится, как только сеть появится.';
+
+  @override
+  String get vpnPrOther => 'Активен другой VPN';
+
+  @override
+  String get vpnPrOtherHint =>
+      'Сервер Proxmox недоступен через это соединение. Отключите другой VPN, чтобы GATGET Node мог подключиться к домашней сети.';
+
+  @override
+  String get vpnPrOtherPlainHint =>
+      'Сервер Proxmox недоступен через это соединение. Проверьте другой VPN или отключите его.';
+
+  @override
+  String get vpnPrPaused => 'VPN отключён';
+
+  @override
+  String get vpnPrPausedHint => 'Вы его отключили. Он останется выключенным, пока вы не подключитесь снова.';
+
+  @override
+  String get vpnPrService => 'VPN не запустился';
+
+  @override
+  String get vpnPrServiceHint => 'Android не запустил службу VPN. Попробуйте ещё раз.';
+
+  @override
+  String get vpnPrUnreachable => 'Сервер недоступен';
+
+  @override
+  String get vpnPrUnreachableHint => 'Сервер не отвечает в домашней сети. Проверьте, включён ли он.';
+
+  @override
+  String get vpnPrivateKey => 'Закрытый ключ';
+
+  @override
+  String get vpnProfile => 'Профиль VPN';
+
+  @override
+  String get vpnPsk => 'Общий ключ (PSK)';
+
+  @override
+  String get vpnPublicKey => 'Открытый ключ';
+
+  @override
+  String get vpnPublicKeyHint => 'Введите его в роутере.';
+
+  @override
+  String get vpnQrPrompt => 'Наведите камеру на QR-код подключения WireGuard';
+
+  @override
+  String get vpnRemoteAccess => 'Удалённый доступ';
+
+  @override
+  String get vpnRemoteNone => 'Не настроен';
+
+  @override
+  String get vpnRemovePeer => 'Удалить peer';
+
+  @override
+  String get vpnRemovePsk => 'Удалить сохранённый ключ';
+
+  @override
+  String get vpnReplaceBody =>
+      'Android допускает только один VPN одновременно. Если подключиться сейчас, VPN другого приложения отключится для всех приложений.';
+
+  @override
+  String get vpnReplaceDo => 'Отключить и подключить';
+
+  @override
+  String get vpnReplaceTitle => 'Отключить другой VPN?';
+
+  @override
+  String get vpnSaveTest => 'Сохранить и проверить';
+
+  @override
+  String get vpnSaved => 'Профиль VPN сохранён';
+
+  @override
+  String vpnServerUses(String name) {
+    return 'Сейчас использует $name';
+  }
+
+  @override
+  String get vpnSetUp => 'Настроить удалённый доступ';
+
+  @override
+  String get vpnShareKeyNote =>
+      'Храните файл и QR-код в безопасности: в них ключ от вашей сети. Не используйте их на втором устройстве.';
+
+  @override
+  String get vpnStBlocked => 'Ограничено другим VPN';
+
+  @override
+  String get vpnStDirect => 'Подключено напрямую';
+
+  @override
+  String get vpnStLocal => 'Подключено локально';
+
+  @override
+  String get vpnStOff => 'Не подключено';
+
+  @override
+  String get vpnStOther => 'Подключено через имеющийся VPN';
+
+  @override
+  String get vpnStReady => 'Готов';
+
+  @override
+  String get vpnStStarting => 'VPN подключается';
+
+  @override
+  String get vpnStTunnel => 'VPN подключён';
+
+  @override
+  String get vpnStUnreachable => 'Недоступен';
+
+  @override
+  String vpnStrayDns(String address) {
+    return 'DNS-сервер $address не входит в сети этого VPN. Имена могут не находиться.';
+  }
+
+  @override
+  String get vpnSubtitle => 'Домашняя сеть доступна отовсюду';
+
+  @override
+  String vpnSwitches(String name) {
+    return 'Переключит на $name';
+  }
+
+  @override
+  String get vpnTest => 'Проверить подключение';
+
+  @override
+  String get vpnTestAtHome =>
+      'Дома проверка может не пройти, даже если всё в порядке: некоторые роутеры не отвечают изнутри. Выключите Wi-Fi и проверьте через мобильную сеть.';
+
+  @override
+  String get vpnTestOk => 'Всё работает';
+
+  @override
+  String vpnTestOkHint(String name) {
+    return '$name доступен через VPN и опознан по сертификату.';
+  }
+
+  @override
+  String get vpnTesting => 'Проверка подключения…';
+
+  @override
+  String get vpnThisDevice => 'Это устройство';
+
+  @override
+  String get vpnTitle => 'Удалённый доступ и VPN';
+
+  @override
+  String get vpnTraffic => 'Получено / отправлено';
+
+  @override
+  String get vpnUnsupported => 'Встроенный VPN доступен только на Android.';
+
+  @override
+  String vpnViaProfile(String name) {
+    return 'Подключиться через $name';
+  }
+
+  @override
+  String get vpnWgSettings => 'Настройки WireGuard';
 
   @override
   String wearout(String value) {

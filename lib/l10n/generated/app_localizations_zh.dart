@@ -659,6 +659,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bridgeLabel => '网桥';
 
   @override
+  String get browserVpnAnyway => '仍然打开浏览器';
+
+  @override
+  String get browserVpnBody => '此 VPN 仅供 GATGET Node 使用。浏览器只有在家中或通过其他 VPN 才能访问服务器。应用内的控制台在此仍可使用。';
+
+  @override
+  String get browserVpnConsole => '在应用中打开控制台';
+
+  @override
+  String get browserVpnTitle => '浏览器无法使用此 VPN';
+
+  @override
   String get cancel => '取消';
 
   @override
@@ -4315,7 +4327,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalTitle => '终端';
 
   @override
-  String get terminalVmHint => '虚拟机 · 浏览器中的图形控制台';
+  String get terminalVmHint => '虚拟机 · 图形控制台';
 
   @override
   String get terminalWaitingForNetwork => '连接中断，正在重新连接…';
@@ -4651,7 +4663,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vlanTagHint => '留空表示流量不带标签';
 
   @override
-  String get vmConsoleDemo => '虚拟机的图形控制台会在 Proxmox Web 界面中打开 – 演示中不可用。';
+  String get vmConsoleDemo => '演示模式下无法使用虚拟机图形控制台。';
 
   @override
   String vmCreated(String name) {
@@ -4683,6 +4695,528 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vmidHint => '由服务器建议；在集群中必须唯一';
+
+  @override
+  String vncConnecting(String name) {
+    return '正在连接 $name…';
+  }
+
+  @override
+  String get vncCtrlAltDel => '发送 Ctrl+Alt+Del';
+
+  @override
+  String get vncEnded => '控制台已关闭';
+
+  @override
+  String get vncHelp => '轻触为单击，长按为右键，长按并移动为拖动。用双指缩放。';
+
+  @override
+  String get vncKeyboard => '键盘';
+
+  @override
+  String get vncLayout => '虚拟机中的键盘布局';
+
+  @override
+  String get vncLayoutDe => '德语';
+
+  @override
+  String get vncLayoutFr => '法语';
+
+  @override
+  String get vncLayoutUs => '英语（美国）';
+
+  @override
+  String get vncPaste => '键入剪贴板内容';
+
+  @override
+  String get vncPasteDo => '键入';
+
+  @override
+  String get vncPasteEmpty => '剪贴板中没有文本。';
+
+  @override
+  String get vncPasteTitle => '将此内容键入虚拟机？';
+
+  @override
+  String vncScreen(String name) {
+    return '$name 的屏幕';
+  }
+
+  @override
+  String get vncSkipped => '所选键盘布局中没有某些字符，已将其跳过。';
+
+  @override
+  String get vpnAdd => '添加 VPN 配置';
+
+  @override
+  String get vpnAddFile => '从文件或压缩包导入';
+
+  @override
+  String get vpnAddFileHint => '配置文件 (.conf) 或 ZIP';
+
+  @override
+  String get vpnAddManual => '手动创建';
+
+  @override
+  String get vpnAddManualHint => '使用自己的密钥';
+
+  @override
+  String get vpnAddPeer => '添加另一个对端';
+
+  @override
+  String get vpnAddQr => '扫描二维码';
+
+  @override
+  String get vpnAddQrHint => '例如来自 FRITZ!Box';
+
+  @override
+  String get vpnAddresses => '地址';
+
+  @override
+  String get vpnAddressesHint => '本机在 VPN 中的地址。多个地址用逗号分隔。';
+
+  @override
+  String get vpnAdvanced => '高级';
+
+  @override
+  String get vpnAllTraffic => 'GATGET Node 的所有流量都经过此 VPN。';
+
+  @override
+  String get vpnAllow => '继续';
+
+  @override
+  String get vpnAllowedIps => '其后的网络';
+
+  @override
+  String get vpnAllowedIpsHint => '仅这些网络经过 VPN，例如 192.168.178.0/24。';
+
+  @override
+  String get vpnAssignFirst => '请先分配服务器。';
+
+  @override
+  String get vpnAuto => '自动';
+
+  @override
+  String vpnAutoFor(String name) {
+    return '$name 自动连接';
+  }
+
+  @override
+  String get vpnAutoHint => '仅在无法以其他方式访问服务器时连接，回家后自动断开。';
+
+  @override
+  String get vpnAutomaticValue => '自动';
+
+  @override
+  String get vpnChoose => '选择哪个连接？';
+
+  @override
+  String get vpnConnect => '连接';
+
+  @override
+  String get vpnConsentNote => 'Android 会询问一次是否允许 GATGET Node 建立 VPN 连接。它仅用于访问你的服务器。';
+
+  @override
+  String get vpnDeleteBody => '配置及其密钥将从本机删除。路由器中的连接仍然保留；不再需要时请在路由器中一并删除。';
+
+  @override
+  String vpnDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get vpnDenied => 'Android 未允许此 VPN。如果其他应用开启了“始终开启的 VPN”，请先在 VPN 设置中关闭。';
+
+  @override
+  String get vpnDisconnect => '断开';
+
+  @override
+  String get vpnDns => 'DNS 服务器';
+
+  @override
+  String get vpnEditTitle => '编辑 VPN 配置';
+
+  @override
+  String get vpnEmptyText => '添加路由器的 WireGuard 连接。当服务器无法直接访问时，GATGET Node 会自动连接。';
+
+  @override
+  String get vpnEmptyTitle => '外出时也能访问家庭网络';
+
+  @override
+  String get vpnEndpoint => 'VPN 服务器';
+
+  @override
+  String get vpnEndpointField => '地址和端口';
+
+  @override
+  String get vpnErAddress => '本机地址缺失或无效。';
+
+  @override
+  String get vpnErAllowedIps => '请输入网络，例如 192.168.178.0/24。';
+
+  @override
+  String get vpnErCameraDenied => 'GATGET Node 无权使用相机。请在应用设置中允许，或导入文件。';
+
+  @override
+  String get vpnErDamaged => '压缩包已损坏。';
+
+  @override
+  String get vpnErDns => 'DNS 服务器无效。';
+
+  @override
+  String get vpnErDuplicate => '同一公钥出现了两次。';
+
+  @override
+  String get vpnErEmpty => '此压缩包中没有 WireGuard 配置。';
+
+  @override
+  String get vpnErEndpoint => '请输入带端口的地址，例如 home.example.net:51820。';
+
+  @override
+  String vpnErLine(String message, int line) {
+    return '$message（第 $line 行）';
+  }
+
+  @override
+  String get vpnErNoCamera => '此设备没有可用的相机。';
+
+  @override
+  String get vpnErNoPeer => '缺少带有地址和网络的 VPN 服务器。';
+
+  @override
+  String get vpnErNotConfig => '这不是 WireGuard 配置。';
+
+  @override
+  String get vpnErNumber => '数值超出范围。';
+
+  @override
+  String get vpnErOwnKey => 'VPN 服务器的密钥与本机相同。请输入路由器的公钥。';
+
+  @override
+  String get vpnErPrivateKey => '私钥缺失或无效。';
+
+  @override
+  String get vpnErPsk => '预共享密钥无效。';
+
+  @override
+  String get vpnErPublicKey => '公钥缺失或无效。';
+
+  @override
+  String get vpnErSyntax => '有一行无法识别。';
+
+  @override
+  String get vpnErTooLarge => '文件过大。';
+
+  @override
+  String get vpnErUnreadable => '无法读取文件。';
+
+  @override
+  String get vpnErUnsupported => '此压缩包已加密或类型未知。';
+
+  @override
+  String get vpnForServers => '用于以下服务器';
+
+  @override
+  String get vpnForServersHint => '每台服务器使用一个 VPN 配置。';
+
+  @override
+  String get vpnGenerate => '生成新密钥';
+
+  @override
+  String get vpnGuide => 'FRITZ!Box 指南';
+
+  @override
+  String get vpnGuide1 => '在电脑上打开 fritz.box，在“Internet > MyFRITZ! 帐户”中确认 FRITZ!Box 可从互联网访问。';
+
+  @override
+  String get vpnGuide2 => '打开“Internet > 共享 > VPN (WireGuard)”，选择“添加连接”。';
+
+  @override
+  String get vpnGuide3 => '选择“连接单个设备”，输入名称（例如“GATGET Node”）并确认。';
+
+  @override
+  String get vpnGuide4 => 'FRITZ!Box 会显示二维码，请在此扫描。此连接仅用于本设备。';
+
+  @override
+  String get vpnHandshake => '上次握手';
+
+  @override
+  String get vpnHomeOnly => '仅家庭网络';
+
+  @override
+  String get vpnHomeOnlyHint => '其他流量不经过 VPN。推荐。';
+
+  @override
+  String get vpnHowKeys => '你的密钥加密保存在本机。';
+
+  @override
+  String get vpnHowOne => 'Android 同一时间只允许一个 VPN。GATGET Node 绝不会擅自断开其他 VPN；其他 VPN 活动期间，内置 VPN 会等待。';
+
+  @override
+  String get vpnHowOnlyApp => '只有 GATGET Node 使用此 VPN，浏览器和其他应用不受影响。';
+
+  @override
+  String get vpnHowTitle => '须知';
+
+  @override
+  String vpnIgnored(String names) {
+    return '此处不使用：$names';
+  }
+
+  @override
+  String get vpnImportTitle => '设置 VPN';
+
+  @override
+  String get vpnKeepSecret => '已保存。留空则保持不变。';
+
+  @override
+  String get vpnKeepalive => '持久保活（秒）';
+
+  @override
+  String get vpnListenPort => '监听端口';
+
+  @override
+  String get vpnMtu => 'MTU';
+
+  @override
+  String get vpnName => '名称';
+
+  @override
+  String get vpnNetworks => '网络';
+
+  @override
+  String get vpnNoServer => '未分配服务器';
+
+  @override
+  String get vpnNoServersYet => '还没有服务器。添加服务器时再分配 VPN。';
+
+  @override
+  String vpnNotCovered(String address) {
+    return '$address 不在此 VPN 的网络中，无法通过它访问服务器。';
+  }
+
+  @override
+  String get vpnOpenSettings => 'VPN 设置';
+
+  @override
+  String get vpnPeer => 'VPN 服务器（对端）';
+
+  @override
+  String get vpnPrAutoOff => 'VPN 未连接';
+
+  @override
+  String get vpnPrAutoOffHint => '服务器无法直接访问，且自动连接已关闭。';
+
+  @override
+  String get vpnPrBehind => 'VPN 已连接，但服务器无响应';
+
+  @override
+  String get vpnPrBehindHint => '请检查服务器是否运行，以及其地址是否属于 VPN 配置中的网络。';
+
+  @override
+  String get vpnPrConfig => 'VPN 配置无效';
+
+  @override
+  String get vpnPrConfigHint => '请检查配置的 WireGuard 设置。';
+
+  @override
+  String get vpnPrConsent => 'Android 需要你的许可';
+
+  @override
+  String get vpnPrConsentHint => 'GATGET Node 目前无权建立 VPN。使用过其他 VPN 应用后，Android 会再次询问。';
+
+  @override
+  String get vpnPrDisplaced => '已被其他 VPN 取代';
+
+  @override
+  String get vpnPrDns => '找不到 VPN 服务器';
+
+  @override
+  String get vpnPrDnsHint => '无法解析路由器的地址。请检查其动态 DNS，例如 MyFRITZ!。';
+
+  @override
+  String get vpnPrForeign => '此地址属于其他设备';
+
+  @override
+  String get vpnPrForeignHint => '此处响应的设备没有你服务器的证书，未向其发送任何内容。';
+
+  @override
+  String get vpnPrHandshake => 'VPN 服务器无响应';
+
+  @override
+  String get vpnPrHandshakeHint => '路由器可能离线，或当前网络阻止了 WireGuard。另请检查路由器中是否仍有该连接。';
+
+  @override
+  String get vpnPrKeys => '缺少 VPN 密钥';
+
+  @override
+  String get vpnPrKeysHint => 'Android 中已没有此配置的密钥。请重新导入或在配置中输入。';
+
+  @override
+  String get vpnPrOffline => '无网络';
+
+  @override
+  String get vpnPrOfflineHint => '此设备处于离线状态。网络恢复后 GATGET Node 会重新连接。';
+
+  @override
+  String get vpnPrOther => '其他 VPN 正在运行';
+
+  @override
+  String get vpnPrOtherHint => '无法通过该连接访问你的 Proxmox 服务器。请关闭其他 VPN，以便 GATGET Node 连接到家庭网络。';
+
+  @override
+  String get vpnPrOtherPlainHint => '无法通过该连接访问你的 Proxmox 服务器。请检查或关闭其他 VPN。';
+
+  @override
+  String get vpnPrPaused => 'VPN 已断开';
+
+  @override
+  String get vpnPrPausedHint => '你已将其断开。在你重新连接之前它会保持关闭。';
+
+  @override
+  String get vpnPrService => 'VPN 无法启动';
+
+  @override
+  String get vpnPrServiceHint => 'Android 未启动 VPN 服务。请重试。';
+
+  @override
+  String get vpnPrUnreachable => '服务器无法访问';
+
+  @override
+  String get vpnPrUnreachableHint => '服务器在家庭网络中没有响应。请检查它是否正在运行。';
+
+  @override
+  String get vpnPrivateKey => '私钥';
+
+  @override
+  String get vpnProfile => 'VPN 配置';
+
+  @override
+  String get vpnPsk => '预共享密钥';
+
+  @override
+  String get vpnPublicKey => '公钥';
+
+  @override
+  String get vpnPublicKeyHint => '请在路由器中填写此公钥。';
+
+  @override
+  String get vpnQrPrompt => '将相机对准 WireGuard 连接的二维码';
+
+  @override
+  String get vpnRemoteAccess => '远程访问';
+
+  @override
+  String get vpnRemoteNone => '未设置';
+
+  @override
+  String get vpnRemovePeer => '移除对端';
+
+  @override
+  String get vpnRemovePsk => '移除已保存的密钥';
+
+  @override
+  String get vpnReplaceBody => 'Android 同一时间只允许一个 VPN。如果现在连接，其他应用的 VPN 将对所有应用断开。';
+
+  @override
+  String get vpnReplaceDo => '断开并连接';
+
+  @override
+  String get vpnReplaceTitle => '断开其他 VPN？';
+
+  @override
+  String get vpnSaveTest => '保存并测试';
+
+  @override
+  String get vpnSaved => 'VPN 配置已保存';
+
+  @override
+  String vpnServerUses(String name) {
+    return '当前使用 $name';
+  }
+
+  @override
+  String get vpnSetUp => '设置远程访问';
+
+  @override
+  String get vpnShareKeyNote => '请妥善保管文件或二维码：其中包含你网络的密钥。不要在第二台设备上使用。';
+
+  @override
+  String get vpnStBlocked => '受其他 VPN 限制';
+
+  @override
+  String get vpnStDirect => '已直接连接';
+
+  @override
+  String get vpnStLocal => '已本地连接';
+
+  @override
+  String get vpnStOff => '未连接';
+
+  @override
+  String get vpnStOther => '通过现有 VPN 连接';
+
+  @override
+  String get vpnStReady => '就绪';
+
+  @override
+  String get vpnStStarting => '正在建立 VPN';
+
+  @override
+  String get vpnStTunnel => 'VPN 已连接';
+
+  @override
+  String get vpnStUnreachable => '无法访问';
+
+  @override
+  String vpnStrayDns(String address) {
+    return 'DNS 服务器 $address 不在此 VPN 的网络中，可能无法解析名称。';
+  }
+
+  @override
+  String get vpnSubtitle => '随时随地访问家庭网络';
+
+  @override
+  String vpnSwitches(String name) {
+    return '将切换到 $name';
+  }
+
+  @override
+  String get vpnTest => '测试连接';
+
+  @override
+  String get vpnTestAtHome => '在家中即使一切正常，此测试也可能失败：有些路由器不响应来自内部的连接。请关闭 Wi-Fi，用移动数据测试。';
+
+  @override
+  String get vpnTestOk => '连接正常';
+
+  @override
+  String vpnTestOkHint(String name) {
+    return '已通过 VPN 访问 $name，并通过证书确认其身份。';
+  }
+
+  @override
+  String get vpnTesting => '正在测试连接…';
+
+  @override
+  String get vpnThisDevice => '本机';
+
+  @override
+  String get vpnTitle => '远程访问与 VPN';
+
+  @override
+  String get vpnTraffic => '已接收 / 已发送';
+
+  @override
+  String get vpnUnsupported => '内置 VPN 仅适用于 Android。';
+
+  @override
+  String vpnViaProfile(String name) {
+    return '通过 $name 连接';
+  }
+
+  @override
+  String get vpnWgSettings => 'WireGuard 设置';
 
   @override
   String wearout(String value) {

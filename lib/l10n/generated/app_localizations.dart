@@ -1196,6 +1196,30 @@ abstract class AppLocalizations {
   /// **'Bridge'**
   String get bridgeLabel;
 
+  /// No description provided for @browserVpnAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Open browser anyway'**
+  String get browserVpnAnyway;
+
+  /// No description provided for @browserVpnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN belongs to GATGET Node only. The browser reaches the server just at home or through another VPN. The console in the app works here as well.'**
+  String get browserVpnBody;
+
+  /// No description provided for @browserVpnConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Open console in the app'**
+  String get browserVpnConsole;
+
+  /// No description provided for @browserVpnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this VPN'**
+  String get browserVpnTitle;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -7667,7 +7691,7 @@ abstract class AppLocalizations {
   /// No description provided for @terminalVmHint.
   ///
   /// In en, this message translates to:
-  /// **'VM · graphical console in the browser'**
+  /// **'VM · graphical console'**
   String get terminalVmHint;
 
   /// No description provided for @terminalWaitingForNetwork.
@@ -8279,7 +8303,7 @@ abstract class AppLocalizations {
   /// No description provided for @vmConsoleDemo.
   ///
   /// In en, this message translates to:
-  /// **'The graphical VM console opens in the Proxmox web interface – not available in the demo.'**
+  /// **'The graphical VM console is not available in the demo.'**
   String get vmConsoleDemo;
 
   /// No description provided for @vmCreated.
@@ -8335,6 +8359,1002 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested by the server; must be unique in the cluster'**
   String get vmidHint;
+
+  /// No description provided for @vncConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name} …'**
+  String vncConnecting(String name);
+
+  /// No description provided for @vncCtrlAltDel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Ctrl+Alt+Del'**
+  String get vncCtrlAltDel;
+
+  /// No description provided for @vncEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The console was closed'**
+  String get vncEnded;
+
+  /// No description provided for @vncHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to click, hold for a right click, hold and move to drag. Use two fingers to zoom.'**
+  String get vncHelp;
+
+  /// No description provided for @vncKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get vncKeyboard;
+
+  /// No description provided for @vncLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard layout in the VM'**
+  String get vncLayout;
+
+  /// No description provided for @vncLayoutDe.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get vncLayoutDe;
+
+  /// No description provided for @vncLayoutFr.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get vncLayoutFr;
+
+  /// No description provided for @vncLayoutUs.
+  ///
+  /// In en, this message translates to:
+  /// **'English (US)'**
+  String get vncLayoutUs;
+
+  /// No description provided for @vncPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Type clipboard'**
+  String get vncPaste;
+
+  /// No description provided for @vncPasteDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get vncPasteDo;
+
+  /// No description provided for @vncPasteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard contains no text.'**
+  String get vncPasteEmpty;
+
+  /// No description provided for @vncPasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this into the VM?'**
+  String get vncPasteTitle;
+
+  /// No description provided for @vncScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen of {name}'**
+  String vncScreen(String name);
+
+  /// No description provided for @vncSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Some characters do not exist on the chosen keyboard and were left out.'**
+  String get vncSkipped;
+
+  /// No description provided for @vpnAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add VPN profile'**
+  String get vpnAdd;
+
+  /// No description provided for @vpnAddFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from file or archive'**
+  String get vpnAddFile;
+
+  /// No description provided for @vpnAddFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration (.conf) or ZIP'**
+  String get vpnAddFileHint;
+
+  /// No description provided for @vpnAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Create manually'**
+  String get vpnAddManual;
+
+  /// No description provided for @vpnAddManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With your own keys'**
+  String get vpnAddManualHint;
+
+  /// No description provided for @vpnAddPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another peer'**
+  String get vpnAddPeer;
+
+  /// No description provided for @vpnAddQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get vpnAddQr;
+
+  /// No description provided for @vpnAddQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example from your FRITZ!Box'**
+  String get vpnAddQrHint;
+
+  /// No description provided for @vpnAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get vpnAddresses;
+
+  /// No description provided for @vpnAddressesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of this device in the VPN. Separate several with commas.'**
+  String get vpnAddressesHint;
+
+  /// No description provided for @vpnAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get vpnAdvanced;
+
+  /// No description provided for @vpnAllTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'All traffic of GATGET Node goes through this VPN.'**
+  String get vpnAllTraffic;
+
+  /// No description provided for @vpnAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get vpnAllow;
+
+  /// No description provided for @vpnAllowedIps.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks behind it'**
+  String get vpnAllowedIps;
+
+  /// No description provided for @vpnAllowedIpsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these go through the VPN, for example 192.168.178.0/24.'**
+  String get vpnAllowedIpsHint;
+
+  /// No description provided for @vpnAssignFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a server first.'**
+  String get vpnAssignFirst;
+
+  /// No description provided for @vpnAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get vpnAuto;
+
+  /// No description provided for @vpnAutoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic for {name}'**
+  String vpnAutoFor(String name);
+
+  /// No description provided for @vpnAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects only when your server cannot be reached otherwise, and disconnects at home.'**
+  String get vpnAutoHint;
+
+  /// No description provided for @vpnAutomaticValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get vpnAutomaticValue;
+
+  /// No description provided for @vpnChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Which connection?'**
+  String get vpnChoose;
+
+  /// No description provided for @vpnConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get vpnConnect;
+
+  /// No description provided for @vpnConsentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks once whether GATGET Node may set up a VPN connection. It is used only for the way to your servers.'**
+  String get vpnConsentNote;
+
+  /// No description provided for @vpnDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile and its keys are removed from this device. The connection in your router stays; remove it there as well if you no longer need it.'**
+  String get vpnDeleteBody;
+
+  /// No description provided for @vpnDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String vpnDeleteTitle(String name);
+
+  /// No description provided for @vpnDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not allow the VPN. If another app is set to “Always-on VPN”, turn that off in the VPN settings first.'**
+  String get vpnDenied;
+
+  /// No description provided for @vpnDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get vpnDisconnect;
+
+  /// No description provided for @vpnDns.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS servers'**
+  String get vpnDns;
+
+  /// No description provided for @vpnEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit VPN profile'**
+  String get vpnEditTitle;
+
+  /// No description provided for @vpnEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the WireGuard connection of your router. When your server cannot be reached directly, GATGET Node then connects on its own.'**
+  String get vpnEmptyText;
+
+  /// No description provided for @vpnEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your home network, on the go'**
+  String get vpnEmptyTitle;
+
+  /// No description provided for @vpnEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN server'**
+  String get vpnEndpoint;
+
+  /// No description provided for @vpnEndpointField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address and port'**
+  String get vpnEndpointField;
+
+  /// No description provided for @vpnErAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of this device is missing or not valid.'**
+  String get vpnErAddress;
+
+  /// No description provided for @vpnErAllowedIps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter networks such as 192.168.178.0/24.'**
+  String get vpnErAllowedIps;
+
+  /// No description provided for @vpnErCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'GATGET Node may not use the camera. Allow it in the app settings, or import a file.'**
+  String get vpnErCameraDenied;
+
+  /// No description provided for @vpnErDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is damaged.'**
+  String get vpnErDamaged;
+
+  /// No description provided for @vpnErDns.
+  ///
+  /// In en, this message translates to:
+  /// **'A DNS server is not valid.'**
+  String get vpnErDns;
+
+  /// No description provided for @vpnErDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'The same public key occurs twice.'**
+  String get vpnErDuplicate;
+
+  /// No description provided for @vpnErEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no WireGuard configuration in this archive.'**
+  String get vpnErEmpty;
+
+  /// No description provided for @vpnErEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address with port, for example home.example.net:51820.'**
+  String get vpnErEndpoint;
+
+  /// No description provided for @vpnErLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} (line {line})'**
+  String vpnErLine(String message, int line);
+
+  /// No description provided for @vpnErNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no usable camera.'**
+  String get vpnErNoCamera;
+
+  /// No description provided for @vpnErNoPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN server with address and networks is missing.'**
+  String get vpnErNoPeer;
+
+  /// No description provided for @vpnErNotConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a WireGuard configuration.'**
+  String get vpnErNotConfig;
+
+  /// No description provided for @vpnErNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'A number is out of range.'**
+  String get vpnErNumber;
+
+  /// No description provided for @vpnErOwnKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The key of the VPN server is the one of this device. Enter the public key of the router.'**
+  String get vpnErOwnKey;
+
+  /// No description provided for @vpnErPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The private key is missing or not valid.'**
+  String get vpnErPrivateKey;
+
+  /// No description provided for @vpnErPsk.
+  ///
+  /// In en, this message translates to:
+  /// **'The preshared key is not valid.'**
+  String get vpnErPsk;
+
+  /// No description provided for @vpnErPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The public key is missing or not valid.'**
+  String get vpnErPublicKey;
+
+  /// No description provided for @vpnErSyntax.
+  ///
+  /// In en, this message translates to:
+  /// **'A line is not understood.'**
+  String get vpnErSyntax;
+
+  /// No description provided for @vpnErTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large.'**
+  String get vpnErTooLarge;
+
+  /// No description provided for @vpnErUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read.'**
+  String get vpnErUnreadable;
+
+  /// No description provided for @vpnErUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive is encrypted or of an unknown type.'**
+  String get vpnErUnsupported;
+
+  /// No description provided for @vpnForServers.
+  ///
+  /// In en, this message translates to:
+  /// **'For these servers'**
+  String get vpnForServers;
+
+  /// No description provided for @vpnForServersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each server uses one VPN profile.'**
+  String get vpnForServersHint;
+
+  /// No description provided for @vpnGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate new key'**
+  String get vpnGenerate;
+
+  /// No description provided for @vpnGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'FRITZ!Box guide'**
+  String get vpnGuide;
+
+  /// No description provided for @vpnGuide1.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer, open fritz.box and check under Internet > MyFRITZ! Account that the FRITZ!Box can be reached from the internet.'**
+  String get vpnGuide1;
+
+  /// No description provided for @vpnGuide2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Internet > Permit Access > VPN (WireGuard) and choose Add Connection.'**
+  String get vpnGuide2;
+
+  /// No description provided for @vpnGuide3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Connect a single device, enter a name such as “GATGET Node”, and confirm.'**
+  String get vpnGuide3;
+
+  /// No description provided for @vpnGuide4.
+  ///
+  /// In en, this message translates to:
+  /// **'The FRITZ!Box shows a QR code. Scan it here. Use this connection on this device only.'**
+  String get vpnGuide4;
+
+  /// No description provided for @vpnHandshake.
+  ///
+  /// In en, this message translates to:
+  /// **'Last handshake'**
+  String get vpnHandshake;
+
+  /// No description provided for @vpnHomeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the home network'**
+  String get vpnHomeOnly;
+
+  /// No description provided for @vpnHomeOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else stays outside the VPN. Recommended.'**
+  String get vpnHomeOnlyHint;
+
+  /// No description provided for @vpnHowKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys stay encrypted on this device.'**
+  String get vpnHowKeys;
+
+  /// No description provided for @vpnHowOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Android runs one VPN at a time. GATGET Node never disconnects another one unasked. While it is active, the built-in VPN waits.'**
+  String get vpnHowOne;
+
+  /// No description provided for @vpnHowOnlyApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only GATGET Node uses this VPN. Browser and other apps are not affected.'**
+  String get vpnHowOnlyApp;
+
+  /// No description provided for @vpnHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get vpnHowTitle;
+
+  /// No description provided for @vpnIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used here: {names}'**
+  String vpnIgnored(String names);
+
+  /// No description provided for @vpnImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up VPN'**
+  String get vpnImportTitle;
+
+  /// No description provided for @vpnKeepSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored. Leave empty to keep it.'**
+  String get vpnKeepSecret;
+
+  /// No description provided for @vpnKeepalive.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent keepalive (seconds)'**
+  String get vpnKeepalive;
+
+  /// No description provided for @vpnListenPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen port'**
+  String get vpnListenPort;
+
+  /// No description provided for @vpnMtu.
+  ///
+  /// In en, this message translates to:
+  /// **'MTU'**
+  String get vpnMtu;
+
+  /// No description provided for @vpnName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get vpnName;
+
+  /// No description provided for @vpnNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks'**
+  String get vpnNetworks;
+
+  /// No description provided for @vpnNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'No server assigned'**
+  String get vpnNoServer;
+
+  /// No description provided for @vpnNoServersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no server yet. Assign the VPN when you add one.'**
+  String get vpnNoServersYet;
+
+  /// No description provided for @vpnNotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{address} is not in the networks of this VPN. The server cannot be reached this way.'**
+  String vpnNotCovered(String address);
+
+  /// No description provided for @vpnOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN settings'**
+  String get vpnOpenSettings;
+
+  /// No description provided for @vpnPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN server (peer)'**
+  String get vpnPeer;
+
+  /// No description provided for @vpnPrAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN is not connected'**
+  String get vpnPrAutoOff;
+
+  /// No description provided for @vpnPrAutoOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached directly, and the automatic connection is off.'**
+  String get vpnPrAutoOffHint;
+
+  /// No description provided for @vpnPrBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN is up, server does not answer'**
+  String get vpnPrBehind;
+
+  /// No description provided for @vpnPrBehindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the server is running, and that its address belongs to the networks of the VPN profile.'**
+  String get vpnPrBehindHint;
+
+  /// No description provided for @vpnPrConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN profile is not valid'**
+  String get vpnPrConfig;
+
+  /// No description provided for @vpnPrConfigHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the WireGuard settings of the profile.'**
+  String get vpnPrConfigHint;
+
+  /// No description provided for @vpnPrConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your approval'**
+  String get vpnPrConsent;
+
+  /// No description provided for @vpnPrConsentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GATGET Node may not set up a VPN at the moment. Android asks again after another VPN app was in use.'**
+  String get vpnPrConsentHint;
+
+  /// No description provided for @vpnPrDisplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Another VPN took over'**
+  String get vpnPrDisplaced;
+
+  /// No description provided for @vpnPrDns.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN server not found'**
+  String get vpnPrDns;
+
+  /// No description provided for @vpnPrDnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of your router does not resolve. Check its dynamic DNS, for example MyFRITZ!.'**
+  String get vpnPrDnsHint;
+
+  /// No description provided for @vpnPrForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device has this address'**
+  String get vpnPrForeign;
+
+  /// No description provided for @vpnPrForeignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What answers here does not have the certificate of your server. Nothing was sent to it.'**
+  String get vpnPrForeignHint;
+
+  /// No description provided for @vpnPrHandshake.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN server does not answer'**
+  String get vpnPrHandshake;
+
+  /// No description provided for @vpnPrHandshakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your router may be offline, or this network blocks WireGuard. Also check that the connection still exists in the router.'**
+  String get vpnPrHandshakeHint;
+
+  /// No description provided for @vpnPrKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN keys are missing'**
+  String get vpnPrKeys;
+
+  /// No description provided for @vpnPrKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android no longer has the keys of this profile. Import it again or enter them in the profile.'**
+  String get vpnPrKeysHint;
+
+  /// No description provided for @vpnPrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No network'**
+  String get vpnPrOffline;
+
+  /// No description provided for @vpnPrOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is offline. GATGET Node connects again as soon as there is a network.'**
+  String get vpnPrOfflineHint;
+
+  /// No description provided for @vpnPrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another VPN is active'**
+  String get vpnPrOther;
+
+  /// No description provided for @vpnPrOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Proxmox server cannot be reached through that connection. Turn off the other VPN so that GATGET Node can connect to your home network.'**
+  String get vpnPrOtherHint;
+
+  /// No description provided for @vpnPrOtherPlainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Proxmox server cannot be reached through that connection. Check the other VPN or turn it off.'**
+  String get vpnPrOtherPlainHint;
+
+  /// No description provided for @vpnPrPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN is disconnected'**
+  String get vpnPrPaused;
+
+  /// No description provided for @vpnPrPausedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You disconnected it. It stays off until you connect again.'**
+  String get vpnPrPausedHint;
+
+  /// No description provided for @vpnPrService.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN could not start'**
+  String get vpnPrService;
+
+  /// No description provided for @vpnPrServiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not start the VPN service. Try again.'**
+  String get vpnPrServiceHint;
+
+  /// No description provided for @vpnPrUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server not reachable'**
+  String get vpnPrUnreachable;
+
+  /// No description provided for @vpnPrUnreachableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not answer in your home network. Check that it is running.'**
+  String get vpnPrUnreachableHint;
+
+  /// No description provided for @vpnPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key'**
+  String get vpnPrivateKey;
+
+  /// No description provided for @vpnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN profile'**
+  String get vpnProfile;
+
+  /// No description provided for @vpnPsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Preshared key'**
+  String get vpnPsk;
+
+  /// No description provided for @vpnPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get vpnPublicKey;
+
+  /// No description provided for @vpnPublicKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this one in your router.'**
+  String get vpnPublicKeyHint;
+
+  /// No description provided for @vpnQrPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code of the WireGuard connection'**
+  String get vpnQrPrompt;
+
+  /// No description provided for @vpnRemoteAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote access'**
+  String get vpnRemoteAccess;
+
+  /// No description provided for @vpnRemoteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get vpnRemoteNone;
+
+  /// No description provided for @vpnRemovePeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove peer'**
+  String get vpnRemovePeer;
+
+  /// No description provided for @vpnRemovePsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the stored key'**
+  String get vpnRemovePsk;
+
+  /// No description provided for @vpnReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android runs one VPN at a time. If you connect now, the VPN of the other app ends, and all apps lose it.'**
+  String get vpnReplaceBody;
+
+  /// No description provided for @vpnReplaceDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect it and connect'**
+  String get vpnReplaceDo;
+
+  /// No description provided for @vpnReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect the other VPN?'**
+  String get vpnReplaceTitle;
+
+  /// No description provided for @vpnSaveTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test'**
+  String get vpnSaveTest;
+
+  /// No description provided for @vpnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN profile saved'**
+  String get vpnSaved;
+
+  /// No description provided for @vpnServerUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently uses {name}'**
+  String vpnServerUses(String name);
+
+  /// No description provided for @vpnSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up remote access'**
+  String get vpnSetUp;
+
+  /// No description provided for @vpnShareKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the file or QR code safe: it contains the key to your network. Do not use it on a second device.'**
+  String get vpnShareKeyNote;
+
+  /// No description provided for @vpnStBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited by another VPN'**
+  String get vpnStBlocked;
+
+  /// No description provided for @vpnStDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected directly'**
+  String get vpnStDirect;
+
+  /// No description provided for @vpnStLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected locally'**
+  String get vpnStLocal;
+
+  /// No description provided for @vpnStOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get vpnStOff;
+
+  /// No description provided for @vpnStOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected via existing VPN'**
+  String get vpnStOther;
+
+  /// No description provided for @vpnStReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get vpnStReady;
+
+  /// No description provided for @vpnStStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN is connecting'**
+  String get vpnStStarting;
+
+  /// No description provided for @vpnStTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN connected'**
+  String get vpnStTunnel;
+
+  /// No description provided for @vpnStUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable'**
+  String get vpnStUnreachable;
+
+  /// No description provided for @vpnStrayDns.
+  ///
+  /// In en, this message translates to:
+  /// **'The DNS server {address} is not in the networks of this VPN. Names may not be found.'**
+  String vpnStrayDns(String address);
+
+  /// No description provided for @vpnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach your home network from anywhere'**
+  String get vpnSubtitle;
+
+  /// No description provided for @vpnSwitches.
+  ///
+  /// In en, this message translates to:
+  /// **'Switches to {name}'**
+  String vpnSwitches(String name);
+
+  /// No description provided for @vpnTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get vpnTest;
+
+  /// No description provided for @vpnTestAtHome.
+  ///
+  /// In en, this message translates to:
+  /// **'At home this test can fail although all is well: some routers do not answer from the inside. Turn off Wi-Fi and test over mobile data.'**
+  String get vpnTestAtHome;
+
+  /// No description provided for @vpnTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'It works'**
+  String get vpnTestOk;
+
+  /// No description provided for @vpnTestOkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was reached through the VPN and identified by its certificate.'**
+  String vpnTestOkHint(String name);
+
+  /// No description provided for @vpnTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing the connection …'**
+  String get vpnTesting;
+
+  /// No description provided for @vpnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get vpnThisDevice;
+
+  /// No description provided for @vpnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote access & VPN'**
+  String get vpnTitle;
+
+  /// No description provided for @vpnTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Received / sent'**
+  String get vpnTraffic;
+
+  /// No description provided for @vpnUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in VPN is available on Android only.'**
+  String get vpnUnsupported;
+
+  /// No description provided for @vpnViaProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect via {name}'**
+  String vpnViaProfile(String name);
+
+  /// No description provided for @vpnWgSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'WireGuard settings'**
+  String get vpnWgSettings;
 
   /// No description provided for @wearout.
   ///

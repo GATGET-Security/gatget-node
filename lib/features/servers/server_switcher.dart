@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
+import '../../app/remote_access.dart';
 import '../../app/router.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
+import '../../ui/vpn_labels.dart';
 import '../../ui/widgets/status.dart';
 
 /// "● Homeserver ⌄ / Aktualisiert vor 8 Sek." – shows connection state and
@@ -25,8 +27,13 @@ class ServerSwitcher extends ConsumerWidget {
     final profile = session.profile;
     final c = context.colors;
     final l = context.l10n;
+    final path = ref.watch(connectionStatusProvider).path;
+    final way = pathStatus(l, path);
     final (Color dot, String? status) = switch (session) {
+      SessionConnected() when path == ServerPath.blocked || path == ServerPath.unreachable => (c.warning, null),
       SessionConnected() => (c.success, null),
+      SessionConnecting() when way != null => (c.warning, way.label),
+      SessionFailed() when way != null && !path.usable => (c.danger, way.label),
       SessionConnecting() => (c.warning, l.sessionConnecting),
       SessionNeedsPassword() || SessionNeedsTfa() => (c.warning, l.sessionLoginRequired),
       SessionFailed() => (c.danger, l.sessionOffline),
@@ -55,8 +62,16 @@ class ServerSwitcher extends ConsumerWidget {
                     ),
                     if (status != null)
                       Text(status, style: context.text.bodySmall?.copyWith(color: c.textMuted))
-                    else if (updatedAt != null)
-                      _UpdatedAgo(updatedAt!, demo: profile?.isDemo ?? false),
+                    else
+                      // Two lines where one is too short for both.
+                      Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (way != null) _Way(way),
+                          if (updatedAt != null) _UpdatedAgo(updatedAt!, demo: profile?.isDemo ?? false),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -65,6 +80,39 @@ class ServerSwitcher extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// How the server is reached: "VPN connected".
+class _Way extends StatelessWidget {
+  const _Way(this.way);
+  final ({String label, PillTone tone, IconData icon}) way;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = switch (way.tone) {
+      PillTone.success => c.success,
+      PillTone.warning => c.warning,
+      PillTone.danger => c.danger,
+      PillTone.info => context.theme.colorScheme.primary,
+      PillTone.neutral => c.textMuted,
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(way.icon, size: 13, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            way.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

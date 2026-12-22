@@ -72,6 +72,12 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: l.certificatesSubtitle,
                 onTap: () => unawaited(context.push(Routes.certificates)),
               ),
+              NavRow(
+                icon: LucideIcons.shield,
+                title: l.vpnTitle,
+                subtitle: l.vpnSubtitle,
+                onTap: () => unawaited(context.push(Routes.vpn)),
+              ),
               if (!servers.hasDemo)
                 NavRow(
                   icon: LucideIcons.flaskConical,

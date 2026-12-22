@@ -789,6 +789,18 @@ final class ProxmoxClient {
     return TermProxyTicket.fromJson(asMap(await post(path, body: {if (guest == null && upgrade) 'cmd': 'upgrade'})));
   }
 
+  /// Opens the graphical console of a VM.
+  Future<TermProxyTicket> vncProxy(GuestRef guest) async {
+    final path = '${guest.path}/vncproxy';
+    try {
+      return TermProxyTicket.fromJson(asMap(await post(path, body: {'websocket': '1', 'generate-password': '1'})));
+    } on ProxmoxApiException catch (e) {
+      // Versions before 6.2 do not know the second one and start nothing.
+      if (e.statusCode != 400) rethrow;
+      return TermProxyTicket.fromJson(asMap(await post(path, body: {'websocket': '1'})));
+    }
+  }
+
   /// Whether Proxmox starts the upgrade console for this sign-in.
   bool get canUseUpgradeConsole => _token == null && _ticket?.userId == 'root@pam';
 

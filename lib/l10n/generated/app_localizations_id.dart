@@ -672,6 +672,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get bridgeLabel => 'Bridge';
 
   @override
+  String get browserVpnAnyway => 'Tetap buka browser';
+
+  @override
+  String get browserVpnBody =>
+      'VPN ini hanya milik GATGET Node. Browser hanya menjangkau server di rumah atau lewat VPN lain. Konsol di aplikasi tetap berfungsi di sini.';
+
+  @override
+  String get browserVpnConsole => 'Buka konsol di aplikasi';
+
+  @override
+  String get browserVpnTitle => 'Browser tidak dapat memakai VPN ini';
+
+  @override
   String get cancel => 'Batal';
 
   @override
@@ -4463,7 +4476,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get terminalTitle => 'Terminal';
 
   @override
-  String get terminalVmHint => 'VM · konsol grafis di browser';
+  String get terminalVmHint => 'VM · konsol grafis';
 
   @override
   String get terminalWaitingForNetwork => 'Koneksi terganggu, menghubungkan ulang…';
@@ -4805,7 +4818,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vlanTagHint => 'Biarkan kosong untuk lalu lintas tanpa tag';
 
   @override
-  String get vmConsoleDemo => 'Konsol VM grafis terbuka di antarmuka web Proxmox – tidak tersedia dalam demo.';
+  String get vmConsoleDemo => 'Konsol grafis VM tidak tersedia di demo.';
 
   @override
   String vmCreated(String name) {
@@ -4840,6 +4853,544 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get vmidHint => 'Disarankan oleh server; harus unik di dalam cluster';
+
+  @override
+  String vncConnecting(String name) {
+    return 'Menghubungkan ke $name …';
+  }
+
+  @override
+  String get vncCtrlAltDel => 'Kirim Ctrl+Alt+Del';
+
+  @override
+  String get vncEnded => 'Konsol ditutup';
+
+  @override
+  String get vncHelp =>
+      'Ketuk untuk klik, tahan untuk klik kanan, tahan lalu geser untuk menyeret. Gunakan dua jari untuk zoom.';
+
+  @override
+  String get vncKeyboard => 'Keyboard';
+
+  @override
+  String get vncLayout => 'Tata letak keyboard di VM';
+
+  @override
+  String get vncLayoutDe => 'Jerman';
+
+  @override
+  String get vncLayoutFr => 'Prancis';
+
+  @override
+  String get vncLayoutUs => 'Inggris (AS)';
+
+  @override
+  String get vncPaste => 'Ketik isi papan klip';
+
+  @override
+  String get vncPasteDo => 'Ketik';
+
+  @override
+  String get vncPasteEmpty => 'Papan klip tidak berisi teks.';
+
+  @override
+  String get vncPasteTitle => 'Ketik ini ke VM?';
+
+  @override
+  String vncScreen(String name) {
+    return 'Layar $name';
+  }
+
+  @override
+  String get vncSkipped => 'Beberapa karakter tidak ada di keyboard yang dipilih dan dilewati.';
+
+  @override
+  String get vpnAdd => 'Tambah profil VPN';
+
+  @override
+  String get vpnAddFile => 'Impor dari file atau arsip';
+
+  @override
+  String get vpnAddFileHint => 'Konfigurasi (.conf) atau ZIP';
+
+  @override
+  String get vpnAddManual => 'Buat manual';
+
+  @override
+  String get vpnAddManualHint => 'Dengan kunci sendiri';
+
+  @override
+  String get vpnAddPeer => 'Tambah peer lain';
+
+  @override
+  String get vpnAddQr => 'Pindai kode QR';
+
+  @override
+  String get vpnAddQrHint => 'Misalnya dari FRITZ!Box';
+
+  @override
+  String get vpnAddresses => 'Alamat';
+
+  @override
+  String get vpnAddressesHint => 'Alamat perangkat ini di VPN. Pisahkan dengan koma.';
+
+  @override
+  String get vpnAdvanced => 'Lanjutan';
+
+  @override
+  String get vpnAllTraffic => 'Semua lalu lintas GATGET Node melewati VPN ini.';
+
+  @override
+  String get vpnAllow => 'Lanjutkan';
+
+  @override
+  String get vpnAllowedIps => 'Jaringan di baliknya';
+
+  @override
+  String get vpnAllowedIpsHint => 'Hanya ini yang melewati VPN, misalnya 192.168.178.0/24.';
+
+  @override
+  String get vpnAssignFirst => 'Tetapkan server dahulu.';
+
+  @override
+  String get vpnAuto => 'Otomatis';
+
+  @override
+  String vpnAutoFor(String name) {
+    return 'Otomatis untuk $name';
+  }
+
+  @override
+  String get vpnAutoHint => 'Tersambung hanya jika server tidak terjangkau dengan cara lain, dan terputus di rumah.';
+
+  @override
+  String get vpnAutomaticValue => 'Otomatis';
+
+  @override
+  String get vpnChoose => 'Koneksi yang mana?';
+
+  @override
+  String get vpnConnect => 'Sambungkan';
+
+  @override
+  String get vpnConsentNote =>
+      'Android akan bertanya sekali apakah GATGET Node boleh membuat koneksi VPN. Koneksi ini hanya untuk menjangkau server Anda.';
+
+  @override
+  String get vpnDeleteBody =>
+      'Profil dan kuncinya dihapus dari perangkat ini. Koneksi di router tetap ada; hapus juga di sana jika tidak diperlukan lagi.';
+
+  @override
+  String vpnDeleteTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get vpnDenied =>
+      'Android tidak mengizinkan VPN. Jika aplikasi lain disetel “VPN selalu aktif”, matikan dulu di setelan VPN.';
+
+  @override
+  String get vpnDisconnect => 'Putuskan';
+
+  @override
+  String get vpnDns => 'Server DNS';
+
+  @override
+  String get vpnEditTitle => 'Edit profil VPN';
+
+  @override
+  String get vpnEmptyText =>
+      'Tambahkan koneksi WireGuard dari router Anda. Jika server tidak terjangkau langsung, GATGET Node akan tersambung sendiri.';
+
+  @override
+  String get vpnEmptyTitle => 'Jaringan rumah di mana pun';
+
+  @override
+  String get vpnEndpoint => 'Server VPN';
+
+  @override
+  String get vpnEndpointField => 'Alamat dan port';
+
+  @override
+  String get vpnErAddress => 'Alamat perangkat ini tidak ada atau tidak valid.';
+
+  @override
+  String get vpnErAllowedIps => 'Masukkan jaringan seperti 192.168.178.0/24.';
+
+  @override
+  String get vpnErCameraDenied =>
+      'GATGET Node tidak boleh memakai kamera. Izinkan di setelan aplikasi, atau impor file.';
+
+  @override
+  String get vpnErDamaged => 'Arsip rusak.';
+
+  @override
+  String get vpnErDns => 'Server DNS tidak valid.';
+
+  @override
+  String get vpnErDuplicate => 'Kunci publik yang sama muncul dua kali.';
+
+  @override
+  String get vpnErEmpty => 'Tidak ada konfigurasi WireGuard di arsip ini.';
+
+  @override
+  String get vpnErEndpoint => 'Masukkan alamat dengan port, misalnya home.example.net:51820.';
+
+  @override
+  String vpnErLine(String message, int line) {
+    return '$message (baris $line)';
+  }
+
+  @override
+  String get vpnErNoCamera => 'Perangkat ini tidak memiliki kamera yang bisa dipakai.';
+
+  @override
+  String get vpnErNoPeer => 'Server VPN beserta alamat dan jaringannya tidak ada.';
+
+  @override
+  String get vpnErNotConfig => 'Ini bukan konfigurasi WireGuard.';
+
+  @override
+  String get vpnErNumber => 'Ada angka di luar rentang.';
+
+  @override
+  String get vpnErOwnKey => 'Kunci server VPN sama dengan kunci perangkat ini. Masukkan kunci publik router.';
+
+  @override
+  String get vpnErPrivateKey => 'Kunci privat tidak ada atau tidak valid.';
+
+  @override
+  String get vpnErPsk => 'Kunci pra-berbagi tidak valid.';
+
+  @override
+  String get vpnErPublicKey => 'Kunci publik tidak ada atau tidak valid.';
+
+  @override
+  String get vpnErSyntax => 'Ada baris yang tidak dipahami.';
+
+  @override
+  String get vpnErTooLarge => 'File terlalu besar.';
+
+  @override
+  String get vpnErUnreadable => 'File tidak dapat dibaca.';
+
+  @override
+  String get vpnErUnsupported => 'Arsip ini terenkripsi atau jenisnya tidak dikenal.';
+
+  @override
+  String get vpnForServers => 'Untuk server ini';
+
+  @override
+  String get vpnForServersHint => 'Setiap server memakai satu profil VPN.';
+
+  @override
+  String get vpnGenerate => 'Buat kunci baru';
+
+  @override
+  String get vpnGuide => 'Panduan FRITZ!Box';
+
+  @override
+  String get vpnGuide1 =>
+      'Di komputer, buka fritz.box dan periksa di Internet > Akun MyFRITZ! bahwa FRITZ!Box dapat dijangkau dari internet.';
+
+  @override
+  String get vpnGuide2 => 'Buka Internet > Izin Akses > VPN (WireGuard) lalu pilih Tambah Koneksi.';
+
+  @override
+  String get vpnGuide3 => 'Pilih Hubungkan satu perangkat, beri nama seperti “GATGET Node”, lalu konfirmasi.';
+
+  @override
+  String get vpnGuide4 => 'FRITZ!Box menampilkan kode QR. Pindai di sini. Gunakan koneksi ini hanya di perangkat ini.';
+
+  @override
+  String get vpnHandshake => 'Handshake terakhir';
+
+  @override
+  String get vpnHomeOnly => 'Hanya jaringan rumah';
+
+  @override
+  String get vpnHomeOnlyHint => 'Lainnya tetap di luar VPN. Disarankan.';
+
+  @override
+  String get vpnHowKeys => 'Kunci Anda tetap terenkripsi di perangkat ini.';
+
+  @override
+  String get vpnHowOne =>
+      'Android hanya mengizinkan satu VPN sekaligus. GATGET Node tidak pernah memutus VPN lain tanpa bertanya. Selama VPN itu aktif, VPN bawaan menunggu.';
+
+  @override
+  String get vpnHowOnlyApp => 'Hanya GATGET Node yang memakai VPN ini. Browser dan aplikasi lain tidak terpengaruh.';
+
+  @override
+  String get vpnHowTitle => 'Perlu diketahui';
+
+  @override
+  String vpnIgnored(String names) {
+    return 'Tidak dipakai di sini: $names';
+  }
+
+  @override
+  String get vpnImportTitle => 'Siapkan VPN';
+
+  @override
+  String get vpnKeepSecret => 'Tersimpan. Kosongkan untuk mempertahankannya.';
+
+  @override
+  String get vpnKeepalive => 'Keepalive (detik)';
+
+  @override
+  String get vpnListenPort => 'Port dengar';
+
+  @override
+  String get vpnMtu => 'MTU';
+
+  @override
+  String get vpnName => 'Nama';
+
+  @override
+  String get vpnNetworks => 'Jaringan';
+
+  @override
+  String get vpnNoServer => 'Belum ada server';
+
+  @override
+  String get vpnNoServersYet => 'Belum ada server. Tetapkan VPN saat Anda menambahkannya.';
+
+  @override
+  String vpnNotCovered(String address) {
+    return '$address tidak ada di jaringan VPN ini. Server tidak terjangkau dengan cara ini.';
+  }
+
+  @override
+  String get vpnOpenSettings => 'Setelan VPN';
+
+  @override
+  String get vpnPeer => 'Server VPN (peer)';
+
+  @override
+  String get vpnPrAutoOff => 'VPN tidak tersambung';
+
+  @override
+  String get vpnPrAutoOffHint => 'Server tidak terjangkau langsung, dan koneksi otomatis mati.';
+
+  @override
+  String get vpnPrBehind => 'VPN aktif, server tidak menjawab';
+
+  @override
+  String get vpnPrBehindHint => 'Pastikan server menyala dan alamatnya termasuk jaringan di profil VPN.';
+
+  @override
+  String get vpnPrConfig => 'Profil VPN tidak valid';
+
+  @override
+  String get vpnPrConfigHint => 'Periksa pengaturan WireGuard di profil.';
+
+  @override
+  String get vpnPrConsent => 'Android memerlukan persetujuan Anda';
+
+  @override
+  String get vpnPrConsentHint =>
+      'GATGET Node saat ini belum boleh membuat VPN. Android bertanya lagi setelah aplikasi VPN lain dipakai.';
+
+  @override
+  String get vpnPrDisplaced => 'VPN lain mengambil alih';
+
+  @override
+  String get vpnPrDns => 'Server VPN tidak ditemukan';
+
+  @override
+  String get vpnPrDnsHint => 'Alamat router tidak dapat ditemukan. Periksa DNS dinamisnya, misalnya MyFRITZ!.';
+
+  @override
+  String get vpnPrForeign => 'Perangkat lain memakai alamat ini';
+
+  @override
+  String get vpnPrForeignHint =>
+      'Yang menjawab di sini tidak memiliki sertifikat server Anda. Tidak ada yang dikirim ke sana.';
+
+  @override
+  String get vpnPrHandshake => 'Server VPN tidak menjawab';
+
+  @override
+  String get vpnPrHandshakeHint =>
+      'Router mungkin offline, atau jaringan ini memblokir WireGuard. Periksa juga apakah koneksi masih ada di router.';
+
+  @override
+  String get vpnPrKeys => 'Kunci VPN tidak ada';
+
+  @override
+  String get vpnPrKeysHint => 'Android tidak lagi memiliki kunci profil ini. Impor ulang atau masukkan di profil.';
+
+  @override
+  String get vpnPrOffline => 'Tidak ada jaringan';
+
+  @override
+  String get vpnPrOfflineHint => 'Perangkat ini offline. GATGET Node akan tersambung lagi begitu ada jaringan.';
+
+  @override
+  String get vpnPrOther => 'VPN lain sedang aktif';
+
+  @override
+  String get vpnPrOtherHint =>
+      'Server Proxmox Anda tidak terjangkau lewat koneksi itu. Matikan VPN lain agar GATGET Node dapat tersambung ke jaringan rumah.';
+
+  @override
+  String get vpnPrOtherPlainHint =>
+      'Server Proxmox Anda tidak terjangkau lewat koneksi itu. Periksa VPN lain atau matikan.';
+
+  @override
+  String get vpnPrPaused => 'VPN terputus';
+
+  @override
+  String get vpnPrPausedHint => 'Anda memutusnya. VPN tetap mati sampai Anda menyambungkannya lagi.';
+
+  @override
+  String get vpnPrService => 'VPN gagal dimulai';
+
+  @override
+  String get vpnPrServiceHint => 'Android tidak memulai layanan VPN. Coba lagi.';
+
+  @override
+  String get vpnPrUnreachable => 'Server tidak terjangkau';
+
+  @override
+  String get vpnPrUnreachableHint => 'Server tidak menjawab di jaringan rumah. Pastikan server menyala.';
+
+  @override
+  String get vpnPrivateKey => 'Kunci privat';
+
+  @override
+  String get vpnProfile => 'Profil VPN';
+
+  @override
+  String get vpnPsk => 'Kunci pra-berbagi';
+
+  @override
+  String get vpnPublicKey => 'Kunci publik';
+
+  @override
+  String get vpnPublicKeyHint => 'Masukkan yang ini di router.';
+
+  @override
+  String get vpnQrPrompt => 'Arahkan kamera ke kode QR koneksi WireGuard';
+
+  @override
+  String get vpnRemoteAccess => 'Akses jarak jauh';
+
+  @override
+  String get vpnRemoteNone => 'Belum disiapkan';
+
+  @override
+  String get vpnRemovePeer => 'Hapus peer';
+
+  @override
+  String get vpnRemovePsk => 'Hapus kunci tersimpan';
+
+  @override
+  String get vpnReplaceBody =>
+      'Android hanya mengizinkan satu VPN sekaligus. Jika Anda menyambung sekarang, VPN aplikasi lain berakhir untuk semua aplikasi.';
+
+  @override
+  String get vpnReplaceDo => 'Putuskan lalu sambungkan';
+
+  @override
+  String get vpnReplaceTitle => 'Putuskan VPN lain?';
+
+  @override
+  String get vpnSaveTest => 'Simpan dan uji';
+
+  @override
+  String get vpnSaved => 'Profil VPN disimpan';
+
+  @override
+  String vpnServerUses(String name) {
+    return 'Saat ini memakai $name';
+  }
+
+  @override
+  String get vpnSetUp => 'Siapkan akses jarak jauh';
+
+  @override
+  String get vpnShareKeyNote =>
+      'Simpan file atau kode QR dengan aman: isinya kunci jaringan Anda. Jangan pakai di perangkat kedua.';
+
+  @override
+  String get vpnStBlocked => 'Dibatasi VPN lain';
+
+  @override
+  String get vpnStDirect => 'Terhubung langsung';
+
+  @override
+  String get vpnStLocal => 'Terhubung lokal';
+
+  @override
+  String get vpnStOff => 'Tidak terhubung';
+
+  @override
+  String get vpnStOther => 'Terhubung lewat VPN yang ada';
+
+  @override
+  String get vpnStReady => 'Siap';
+
+  @override
+  String get vpnStStarting => 'VPN sedang tersambung';
+
+  @override
+  String get vpnStTunnel => 'VPN terhubung';
+
+  @override
+  String get vpnStUnreachable => 'Tidak terjangkau';
+
+  @override
+  String vpnStrayDns(String address) {
+    return 'Server DNS $address tidak ada di jaringan VPN ini. Nama mungkin tidak ditemukan.';
+  }
+
+  @override
+  String get vpnSubtitle => 'Jangkau jaringan rumah dari mana saja';
+
+  @override
+  String vpnSwitches(String name) {
+    return 'Beralih ke $name';
+  }
+
+  @override
+  String get vpnTest => 'Uji koneksi';
+
+  @override
+  String get vpnTestAtHome =>
+      'Di rumah tes ini bisa gagal walau semuanya benar: beberapa router tidak menjawab dari dalam. Matikan Wi-Fi dan uji lewat data seluler.';
+
+  @override
+  String get vpnTestOk => 'Berhasil';
+
+  @override
+  String vpnTestOkHint(String name) {
+    return '$name terjangkau lewat VPN dan dikenali dari sertifikatnya.';
+  }
+
+  @override
+  String get vpnTesting => 'Menguji koneksi …';
+
+  @override
+  String get vpnThisDevice => 'Perangkat ini';
+
+  @override
+  String get vpnTitle => 'Akses jarak jauh & VPN';
+
+  @override
+  String get vpnTraffic => 'Diterima / dikirim';
+
+  @override
+  String get vpnUnsupported => 'VPN bawaan hanya tersedia di Android.';
+
+  @override
+  String vpnViaProfile(String name) {
+    return 'Sambungkan lewat $name';
+  }
+
+  @override
+  String get vpnWgSettings => 'Pengaturan WireGuard';
 
   @override
   String wearout(String value) {

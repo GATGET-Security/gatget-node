@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../../core/proxmox/json.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../core/vnc/vnc.dart';
 import '../backups/backup_overview.dart';
 import '../maintenance/target.dart';
 import '../repository.dart';
@@ -1715,6 +1716,9 @@ base class DemoProxmoxRepository implements ProxmoxRepository {
     await _delay();
     return PermissionSet.all;
   }
+
+  @override
+  Future<RfbClient>? vmConsole(GuestRef vm) => null;
 
   @override
   Uri? webUiUri({GuestRef? guest}) => null;

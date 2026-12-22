@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:xterm/xterm.dart';
 
+import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -815,7 +815,6 @@ class _TargetList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final repo = ref.watch(connectedRepositoryProvider);
     final guests = overview.realGuests.toList()..sort((a, b) => a.vmid.compareTo(b.vmid));
     final consoles = guests.where(supportsTextConsole).toList();
     final vms = guests.where((g) => g.type == GuestType.qemu && g.isRunning).toList();
@@ -842,15 +841,8 @@ class _TargetList extends ConsumerWidget {
           leading: GuestIcon(g),
           title: Text(g.name),
           subtitle: Text(l.terminalVmHint),
-          trailing: const Icon(LucideIcons.externalLink, size: 18),
-          onTap: () {
-            final uri = repo?.webUiUri(guest: g.ref);
-            if (uri == null) {
-              context.showSnack(l.vmConsoleDemo);
-            } else {
-              unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
-            }
-          },
+          trailing: const Icon(LucideIcons.monitor, size: 18),
+          onTap: () => openVmConsole(context, ref, g),
         ),
     ];
     if (tiles.isEmpty) return EmptyHint(icon: LucideIcons.squareTerminal, text: l.terminalNoTargets);

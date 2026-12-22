@@ -6,6 +6,35 @@ import '../../core/proxmox/proxmox.dart';
 import '../repository.dart';
 import '../terminal_output.dart';
 
+/// Connects to an opened console, with the verified certificate of [httpClient].
+Future<WebSocket> openConsoleSocket(
+  ProxmoxClient client,
+  HttpClient httpClient,
+  String node,
+  TermProxyTicket ticket, {
+  GuestRef? guest,
+}) async {
+  final uri = client.termProxySocketUri(node, ticket, guest: guest);
+  try {
+    return await WebSocket.connect(
+      uri.toString(),
+      protocols: const ['binary'],
+      headers: client.authHeaders(),
+      customClient: httpClient,
+    ).timeout(const Duration(seconds: 15));
+  } on TimeoutException {
+    throw const ProxmoxConnectionException('Console connection timed out', isTimeout: true);
+  } on TlsException catch (e) {
+    throw isCertificateFailure(e) ? ProxmoxCertificateException(e.toString()) : ProxmoxConnectionException(e.message);
+  } on SocketException catch (e) {
+    throw ProxmoxConnectionException(e.message);
+  } on IOException {
+    // `WebSocketException`, and `HttpException` when the connection ends
+    // early. Their text contains the address with the ticket.
+    throw const ProxmoxConnectionException('Console connection refused');
+  }
+}
+
 /// [TerminalSession] over Proxmox `termproxy` + `vncwebsocket`.
 final class TermProxySession implements TerminalSession {
   /// Wraps a console WebSocket that is already connected and logged in.
@@ -46,28 +75,9 @@ final class TermProxySession implements TerminalSession {
     bool upgrade = false,
   }) async {
     final ticket = await client.termProxy(node, guest: guest, upgrade: upgrade);
-    final uri = client.termProxySocketUri(node, ticket, guest: guest);
     // Ownership moves to the session, which closes it in close().
     // ignore: close_sinks
-    final WebSocket socket;
-    try {
-      socket = await WebSocket.connect(
-        uri.toString(),
-        protocols: const ['binary'],
-        headers: client.authHeaders(),
-        customClient: httpClient,
-      ).timeout(const Duration(seconds: 15));
-    } on TimeoutException {
-      throw const ProxmoxConnectionException('Console connection timed out', isTimeout: true);
-    } on TlsException catch (e) {
-      throw isCertificateFailure(e) ? ProxmoxCertificateException(e.toString()) : ProxmoxConnectionException(e.message);
-    } on SocketException catch (e) {
-      throw ProxmoxConnectionException(e.message);
-    } on IOException {
-      // `WebSocketException`, and `HttpException` when the connection ends
-      // early. Their text contains the address with the ticket.
-      throw const ProxmoxConnectionException('Console connection refused');
-    }
+    final socket = await openConsoleSocket(client, httpClient, node, ticket, guest: guest);
     socket.add(TermProxyProtocol.login(ticket.user, ticket.ticket));
     return TermProxySession._(socket);
   }

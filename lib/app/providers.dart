@@ -11,6 +11,8 @@ import '../data/settings/app_settings.dart';
 import '../data/storage/bound_secrets.dart';
 import '../data/storage/stores.dart';
 import 'maintenance_providers.dart' show deleteMaintenanceRecords;
+import 'remote_access.dart';
+import 'vpn_profiles.dart';
 
 // -----------------------------------------------------------------------------
 // Infrastructure (overridden in main() and in tests)
@@ -117,6 +119,7 @@ class ServersController extends Notifier<ServersState> {
     if (profile != null) await _secrets.delete(profile.secretKey);
     await _kv.remove('favorites.$id');
     await deleteMaintenanceRecords(ref, id);
+    await ref.read(vpnProfilesProvider.notifier).forgetServer(id);
     final list = state.profiles.where((p) => p.id != id).toList();
     final active = state.activeId == id ? list.firstOrNull?.id : state.activeId;
     await _persist(ServersState(profiles: list, activeId: active));
@@ -256,6 +259,9 @@ class SessionController extends Notifier<SessionState> {
           }
           credentials = PasswordCredentials(username: profile.username ?? '', realm: profile.realm, password: pw);
       }
+      // The way there comes first: at home, through the VPN, or not at all.
+      await ref.read(remoteAccessProvider.notifier).prepare(profile);
+      if (!_isCurrent(gen)) return;
       final client = _connector.createClient(profile);
       final outcome = await client.login(credentials);
       if (!_isCurrent(gen)) return;
@@ -272,6 +278,8 @@ class SessionController extends Notifier<SessionState> {
           ? SessionNeedsPassword(profile, error: e)
           : SessionFailed(profile, e);
     } on ProxmoxException catch (e) {
+      if (_isCurrent(gen)) state = SessionFailed(profile, e);
+    } on ServerPathException catch (e) {
       if (_isCurrent(gen)) state = SessionFailed(profile, e);
     }
   }

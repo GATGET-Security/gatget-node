@@ -16,14 +16,20 @@ import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
+import 'package:gatget_node/features/vpn/vpn_import.dart';
+import 'package:gatget_node/features/vpn/vpn_profile_page.dart';
+import 'package:gatget_node/ui/widgets/add_button.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../test/helpers/access_backend.dart';
+import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/test_app.dart';
+import '../../test/helpers/vpn_app.dart' hide settle;
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -315,6 +321,62 @@ void main() {
       await tester.tap(find.text('Knoten neu starten'));
       await shot('33_restart');
       await systemBack(tester);
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+  }
+
+  for (final (theme, lang) in [('dark', 'de'), ('light', 'en')]) {
+    testWidgets('VPN $theme', (tester) async {
+      debugDisableShadows = false;
+      final phone = FakeVpn()..goMobile();
+      final import = sampleConfig(endpoint: 'abc123.myfritz.net:51820');
+      final vpn = sampleProfile(import);
+      final container = await pumpApp(
+        tester,
+        prefs: vpnPrefs(lang: lang, theme: theme, profiles: [vpn]),
+        connector: vpnConnector(phone),
+        overrides: vpnOverrides(phone),
+      );
+      await storeSecrets(container, vpn: (vpn, import));
+      container.read(sessionProvider.notifier).reconnect().ignore();
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/vpn_${name}_$theme.png'));
+      }
+
+      final router = container.read(routerProvider);
+      await settle(tester);
+      await shot('dashboard');
+      router.go(Routes.vpn);
+      await shot('list');
+      await tester.tap(find.byType(AddButton));
+      await shot('add');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      router.go(Routes.vpnProfile('vpn1'));
+      await shot('profile');
+      final nav = Navigator.of(tester.element(find.byType(VpnProfilePage)));
+      for (final (name, page) in [
+        (
+          'import',
+          VpnImportPage(
+            import: sampleConfig(allowed: '0.0.0.0/0', endpoint: 'abc123.myfritz.net:51820'),
+          ),
+        ),
+        ('editor', VpnEditorPage(profile: vpn)),
+      ]) {
+        nav.push(MaterialPageRoute<void>(builder: (_) => page)).ignore();
+        await shot(name);
+        nav.pop();
+        await settle(tester);
+      }
+      phone.startOther();
+      router.go(Routes.dashboard);
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+      }
+      await shot('blocked');
       await unmountApp(tester);
       debugDisableShadows = true;
     });

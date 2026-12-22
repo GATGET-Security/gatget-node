@@ -8,13 +8,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
+import '../../app/remote_access.dart';
 import '../../app/router.dart';
+import '../../app/vpn_profiles.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/servers/server_profile.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
 import '../servers/certificate_sheet.dart';
 import '../servers/server_switcher.dart';
+import '../vpn/vpn_actions.dart';
 
 /// Shows [child] only while the active server is connected; otherwise the
 /// connection state with the action that resolves it (log in, enter TFA
@@ -35,7 +38,11 @@ class SessionGate extends ConsumerWidget {
         text: l.noServerHint,
         action: FilledButton(onPressed: () => context.push(Routes.addServer), child: Text(l.addServer)),
       ),
-      SessionConnecting(:final profile) => LoadingPanel(message: l.sessionConnectingTo(profile.displayName)),
+      SessionConnecting(:final profile) => LoadingPanel(
+        message: ref.watch(connectionStatusProvider).path == ServerPath.starting
+            ? '${l.vpnStStarting} …'
+            : l.sessionConnectingTo(profile.displayName),
+      ),
       SessionNeedsPassword(:final profile, :final error) => _PasswordPrompt(profile: profile, error: error),
       SessionNeedsTfa(:final profile, :final challenge, :final error) => _TfaPrompt(
         profile: profile,
@@ -64,10 +71,25 @@ class _FailedView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final isCert = error is ProxmoxCertificateException;
+    final way = ref.watch(connectionStatusProvider);
+    final cause = error is ProxmoxConnectionException && way.problem != null ? ServerPathException(way.problem) : error;
+    // Another device at the address of the server: its certificate is no
+    // reason to trust it if the real one can be reached through the VPN.
+    final problem = isCert && way.problem == PathProblem.foreign
+        ? way.problem
+        : cause is ServerPathException
+        ? cause.problem
+        : null;
+    final noVpn =
+        cause is ProxmoxConnectionException &&
+        ref.watch(vpnPlatformProvider).supported &&
+        vpnProfileFor(ref.watch(vpnProfilesProvider), profile) == null;
     return ErrorPanel(
-      error: error,
+      error: cause,
       onRetry: isCert ? null : () => ref.read(sessionProvider.notifier).reconnect(),
       actions: [
+        ...pathActions(context, ref, problem),
+        if (noVpn) OutlinedButton(onPressed: () => unawaited(context.push(Routes.vpn)), child: Text(l.vpnSetUp)),
         if (isCert)
           FilledButton.icon(
             onPressed: () => reviewCertificate(context, ref, profile, error as ProxmoxCertificateException),

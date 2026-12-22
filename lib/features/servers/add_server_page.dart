@@ -7,12 +7,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/remote_access.dart';
 import '../../app/router.dart';
+import '../../app/vpn_profiles.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/servers/server_profile.dart';
+import '../../data/vpn/vpn_profile.dart';
 import '../provisioning/form_widgets.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
+import '../../data/vpn/vpn_platform.dart';
+import '../vpn/vpn_actions.dart';
 import 'certificate_sheet.dart';
 import 'tfa_dialog.dart';
 
@@ -46,6 +52,12 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
   _Stage _stage = _Stage.idle;
   Object? _error;
   ServerProfile? _existing;
+
+  /// Kept from [initState]: needed when the page is gone.
+  late final RemoteAccessController _access = ref.read(remoteAccessProvider.notifier);
+
+  /// The VPN that is up to reach a server for the first time.
+  VpnProfile? _via;
 
   bool get _busy => _stage != _Stage.idle;
   bool get _editing => _existing != null;
@@ -108,7 +120,25 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     for (final c in [_address, _name, _tokenId, _secret, _username, _password]) {
       c.dispose();
     }
+    if (_via != null) scheduleMicrotask(_access.release);
     super.dispose();
+  }
+
+  /// Away from home, a new server is only reachable through a VPN.
+  Future<void> _connectVia(VpnProfile vpn) async {
+    final consent = await ref.read(vpnPlatformProvider).requestConsent();
+    if (!mounted || !reportConsent(context, consent)) return;
+    final result = await _access.hold(vpn);
+    if (!mounted) {
+      _access.release();
+      return;
+    }
+    if (result.start != TunnelStart.up) {
+      setState(() => _error = ServerPathException(result.problem));
+      return;
+    }
+    _via = vpn;
+    await _submit();
   }
 
   (String user, String realm) _splitUser() {
@@ -261,6 +291,10 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       };
       ref.read(sessionProvider.notifier).adopt(profile.id, client);
       await ref.read(serversProvider.notifier).save(profile, secret: storeSecret);
+      final via = _via;
+      if (via != null) {
+        await ref.read(vpnProfilesProvider.notifier).save(via.copyWith(serverIds: {...via.serverIds, profile.id}));
+      }
       if (mounted) await _leave(existing == null ? l.serverAdded(profile.name) : l.serverSaved);
     } on ProxmoxException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -368,6 +402,32 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
                   FormNotice(icon: LucideIcons.shieldAlert, text: l.credentialsIdentityChanged),
                 ],
                 if (error != null) ...[const SizedBox(height: 16), _ErrorBox(error: error)],
+                if (error is ProxmoxConnectionException && _via == null)
+                  for (final vpn in ref.watch(vpnProfilesProvider))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : () => unawaited(_connectVia(vpn)),
+                        icon: const Icon(LucideIcons.shieldCheck, size: 18),
+                        label: Text(l.vpnViaProfile(vpn.name)),
+                      ),
+                    ),
+                if (_editing && ref.watch(vpnPlatformProvider).supported) ...[
+                  const SizedBox(height: 16),
+                  ListCard(
+                    children: [
+                      NavRow(
+                        icon: LucideIcons.shield,
+                        title: l.vpnRemoteAccess,
+                        value: vpnProfileFor(ref.watch(vpnProfilesProvider), _existing)?.name ?? l.vpnRemoteNone,
+                        onTap: () {
+                          final vpn = vpnProfileFor(ref.read(vpnProfilesProvider), _existing);
+                          unawaited(context.push(vpn == null ? Routes.vpn : Routes.vpnProfile(vpn.id)));
+                        },
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: _busy ? null : _submit,

@@ -24,6 +24,8 @@ import '../features/settings/settings_page.dart';
 import '../features/settings/updates_page.dart';
 import '../features/storage/storage_page.dart';
 import '../features/terminal/terminal_page.dart';
+import '../features/vpn/vpn_page.dart';
+import '../features/vpn/vpn_profile_page.dart';
 import 'providers.dart';
 import 'shell.dart';
 
@@ -59,6 +61,8 @@ abstract final class Routes {
   static const certificates = '/settings/certificates';
   static const diagnostics = '/settings/diagnostics';
   static const updates = '/settings/updates';
+  static const vpn = '/settings/vpn';
+  static String vpnProfile(String id) => '$vpn/$id';
   static String editServer(String id) => '/settings/servers/$id';
 }
 
@@ -225,6 +229,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'certificates', parentNavigatorKey: _rootKey, builder: (_, _) => const CertificatesPage()),
           GoRoute(path: 'diagnostics', parentNavigatorKey: _rootKey, builder: (_, _) => const DiagnosticsPage()),
           GoRoute(path: 'updates', parentNavigatorKey: _rootKey, builder: (_, _) => const UpdatesPage()),
+          GoRoute(
+            path: 'vpn',
+            parentNavigatorKey: _rootKey,
+            builder: (_, _) => const VpnPage(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: _rootKey,
+                builder: (_, s) => VpnProfilePage(id: s.pathParameters['id'] ?? ''),
+              ),
+            ],
+          ),
         ],
       ),
     ],

@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -190,7 +190,6 @@ class _ActionRow extends ConsumerWidget {
     final l = context.l10n;
     final g = guest;
     final busy = ref.watch(pendingActionsProvider).containsKey(g.vmid);
-    final repo = ref.watch(connectedRepositoryProvider);
 
     final PowerAction? primary = g.template
         ? null
@@ -205,10 +204,7 @@ class _ActionRow extends ConsumerWidget {
     if (supportsTextConsole(g)) {
       console = () => context.go('${Routes.terminal}?target=guest:${g.vmid}');
     } else if (g.type == GuestType.qemu && g.isRunning) {
-      final uri = repo?.webUiUri(guest: g.ref);
-      console = uri == null
-          ? () => context.showSnack(l.vmConsoleDemo)
-          : () => unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+      console = () => openVmConsole(context, ref, g);
     }
 
     return Row(

@@ -1,0 +1,214 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/remote_access.dart';
+import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/core/vnc/vnc.dart';
+import 'package:gatget_node/features/vm_console/vm_console_page.dart';
+import 'package:gatget_node/l10n/generated/app_localizations_en.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/fake_rfb.dart';
+import '../helpers/fake_vpn.dart';
+import '../helpers/faulty_repository.dart';
+import '../helpers/test_app.dart';
+import '../helpers/vpn_app.dart' show settle, storeSecrets, vpnConnector, vpnOverrides, vpnPrefs;
+
+final l = AppLocalizationsEn();
+
+final class _Screens extends FaultyRepository {
+  final screens = <FakeRfb>[];
+  Object? error;
+
+  @override
+  bool get isDemo => false;
+  @override
+  Uri? webUiUri({GuestRef? guest}) => Uri.parse('https://pve.example.invalid:8006/');
+
+  @override
+  Future<RfbClient> vmConsole(GuestRef vm) async {
+    if (error case final e?) throw e;
+    final s = FakeRfb(width: 640, height: 480);
+    screens.add(s);
+    await s.client.ready;
+    return s.client;
+  }
+}
+
+void main() {
+  late _Screens repo;
+  late ProviderContainer app;
+
+  /// Pictures are decoded outside of the fake time of the test.
+  Future<void> wait(WidgetTester tester, [int rounds = 8]) async {
+    for (var i = 0; i < rounds; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> open(WidgetTester tester, {Object? error}) async {
+    repo = _Screens()..error = error;
+    app = await pumpApp(tester, prefs: {'settings': '{"lang":"en","refresh":0}'}, connector: FaultyConnector(repo));
+    await app.read(serversProvider.notifier).addDemo();
+    await settle(tester, 2);
+    final vm = (await app.read(overviewProvider.future)).value.guests
+        .firstWhere((g) => g.type == GuestType.qemu && g.isRunning);
+    app.read(routerProvider).go(Routes.instance(vm.vmid));
+    await settle(tester, 2);
+    await tester.tap(find.text(l.console));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await wait(tester);
+  }
+
+  testWidgets('shows the screen; taps, keys and text reach the VM', (tester) async {
+    await open(tester);
+    final screen = repo.screens.single;
+    final picture = find.bySemanticsLabel(RegExp('^Screen of'));
+    expect(picture, findsOneWidget);
+    expect(app.read(openConsolesProvider), 1);
+    expect(app.read(connectionBusyProvider)(), isTrue);
+
+    // The middle of the picture is the middle of the screen.
+    await tester.tap(picture);
+    await tester.pump();
+    expect(screen.pointers.map((p) => p.$3), [0, 1, 0]);
+    expect(screen.pointers.last.$1, closeTo(320, 2));
+    expect(screen.pointers.last.$2, closeTo(240, 2));
+    // Holding is a right click, holding and moving a drag.
+    await tester.longPress(picture);
+    expect(screen.pointers.skip(3).map((p) => p.$3), [0, 4, 0]);
+    screen.pointers.clear();
+    final g = await tester.startGesture(tester.getCenter(picture));
+    await tester.pump(const Duration(milliseconds: 700));
+    await g.moveBy(const Offset(40, 0));
+    await g.up();
+    await tester.pump();
+    expect(screen.pointers.map((p) => p.$3).toSet(), {0, 1});
+    expect(screen.pointers.last.$1, greaterThan(330));
+
+    // The keyboard of the phone: letters, deleting, Enter.
+    await tester.enterText(find.byType(TextField), '\u200b\u200bA');
+    expect(screen.keys, [(0x2a, true), (0x1e, true), (0x1e, false), (0x2a, false)]);
+    screen.keys.clear();
+    await tester.enterText(find.byType(TextField), '\u200b');
+    expect(screen.keys, [(0x0e, true), (0x0e, false)]);
+    screen.keys.clear();
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    expect(screen.keys, [(0x1c, true), (0x1c, false)]);
+    screen.keys.clear();
+
+    // Ctrl stays down for one key.
+    await tester.tap(find.text('Ctrl'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '\u200b\u200bc');
+    expect(screen.keys, [(0x1d, true), (0x2e, true), (0x2e, false), (0x1d, false)]);
+    screen.keys.clear();
+    await tester.enterText(find.byType(TextField), '\u200b\u200bc');
+    expect(screen.keys, [(0x2e, true), (0x2e, false)]);
+    screen.keys.clear();
+
+    // A keyboard that is connected goes by position.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyY, physicalKey: PhysicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyY, physicalKey: PhysicalKeyboardKey.keyZ);
+    expect(screen.keys, [(0x2c, true), (0x2c, false)]);
+    screen.keys.clear();
+
+    await tester.tap(find.byTooltip(l.more));
+    await settle(tester, 1);
+    await tester.tap(find.text(l.vncCtrlAltDel));
+    await settle(tester, 1);
+    expect(screen.keys, [(0x1d, true), (0x38, true), (0xd3, true), (0xd3, false), (0x38, false), (0x1d, false)]);
+
+    await tester.pageBack();
+    await settle(tester, 1);
+    expect(screen.closed, isTrue);
+    expect(app.read(openConsolesProvider), 0);
+    await unmountApp(tester);
+  });
+
+  testWidgets('the clipboard is typed only after a look at it', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => call.method == 'Clipboard.getData' ? {'text': 'ls /\n'} : null,
+    );
+    await open(tester);
+    final screen = repo.screens.single;
+    await tester.tap(find.byTooltip(l.more));
+    await settle(tester, 1);
+    await tester.tap(find.text(l.vncPaste));
+    await settle(tester, 1);
+    expect(find.textContaining('ls /'), findsOneWidget);
+    expect(screen.keys, isEmpty);
+    await tester.tap(find.text(l.vncPasteDo));
+    await settle(tester, 1);
+    expect(screen.keys.where((k) => k.$2).map((k) => k.$1), [0x26, 0x1f, 0x39, 0x35, 0x1c]);
+    await unmountApp(tester);
+  });
+
+  testWidgets('a lost connection says so and connects again', (tester) async {
+    await open(tester);
+    repo.screens.single.drop();
+    await wait(tester);
+    expect(find.text(l.vncEnded), findsOneWidget);
+    await tester.tap(find.text(l.terminalReconnect));
+    await wait(tester);
+    expect(repo.screens, hasLength(2));
+    expect(find.bySemanticsLabel(RegExp('^Screen of')), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('without permission: explained', (tester) async {
+    await open(tester, error: const ProxmoxPermissionException('VM.Console'));
+    expect(find.text(l.errorPermissionTitle), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('the browser cannot use the VPN: said before it opens', (tester) async {
+    final phone = FakeVpn()..goMobile();
+    final import = sampleConfig();
+    final vpn = sampleProfile(import);
+    final launched = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        launched.add(call.method);
+        return true;
+      },
+    );
+    repo = _Screens();
+    final connector = FaultyConnector(repo, client: vpnConnector(phone).client);
+    app = await pumpApp(
+      tester,
+      prefs: vpnPrefs(profiles: [vpn]),
+      connector: connector,
+      overrides: vpnOverrides(phone),
+    );
+    await storeSecrets(app, vpn: (vpn, import));
+    unawaited(app.read(sessionProvider.notifier).reconnect());
+    await settle(tester);
+    expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
+    final vm = (await app.read(overviewProvider.future)).value.guests
+        .firstWhere((g) => g.type == GuestType.qemu && g.isRunning);
+    app.read(routerProvider).go(Routes.instance(vm.vmid));
+    await settle(tester, 2);
+    await tester.tap(find.byTooltip(l.actions));
+    await settle(tester, 1);
+    await tester.ensureVisible(find.text(l.openInBrowser));
+    await tester.tap(find.text(l.openInBrowser));
+    await settle(tester, 1);
+    expect(find.text(l.browserVpnTitle), findsOneWidget);
+    expect(launched, isEmpty);
+    await tester.tap(find.text(l.browserVpnConsole));
+    await tester.pump();
+    await wait(tester);
+    expect(find.byType(VmConsolePage), findsOneWidget);
+    await unmountApp(tester);
+  });
+}

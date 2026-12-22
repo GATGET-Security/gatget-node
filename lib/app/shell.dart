@@ -8,6 +8,7 @@ import '../ui/context_ext.dart';
 import '../ui/haptics.dart';
 import 'maintenance_summary.dart';
 import 'providers.dart';
+import 'remote_access.dart';
 import 'ui_state.dart';
 
 /// How long a second press of the back button exits the app.
@@ -31,6 +32,17 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   DateTime? _lastBack;
+
+  @override
+  void initState() {
+    super.initState();
+    // Once, and not where the notice of the overview says it anyway.
+    ref.listenManual(remoteAccessProvider.select((s) => s.problem), (_, problem) {
+      if (problem != PathProblem.displaced || widget.shell.currentIndex == 0) return;
+      final l = context.l10n;
+      context.showSnack('${l.vpnPrDisplaced}. ${l.vpnPrOtherHint}', error: true);
+    });
+  }
 
   void _handleBack() {
     if (ref.read(terminalFullscreenProvider)) {

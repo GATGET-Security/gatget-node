@@ -29,6 +29,7 @@ import 'history_data.dart';
 import 'history_page.dart';
 import 'network_row.dart';
 import '../session/session_gate.dart';
+import '../vpn/vpn_actions.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -108,6 +109,7 @@ class _DashboardContent extends ConsumerWidget {
             await refreshProvider(ref, overviewProvider.future);
           },
           children: [
+            const ConnectionNotice(),
             const AlertsSection(),
             _LoadCard(overview: o),
             _InstanceCounters(overview: o),

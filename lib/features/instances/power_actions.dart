@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -129,8 +129,7 @@ Future<void> showGuestActions(BuildContext context, WidgetRef ref, Guest guest) 
     case _Simple(id: 'favorite'):
       await ref.read(favoritesProvider.notifier).toggle(guest.vmid);
     case _Simple(id: 'browser'):
-      final uri = ref.read(repositoryProvider).webUiUri(guest: guest.ref);
-      if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+      await openWebUi(context, ref, guest);
     case _Simple(id: 'delete'):
       await confirmDeleteGuest(context, ref, guest);
     case _Simple():

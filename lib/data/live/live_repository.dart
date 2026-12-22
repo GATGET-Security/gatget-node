@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import '../../core/proxmox/proxmox.dart';
+import '../../core/vnc/vnc.dart';
 import '../backups/backup_overview.dart';
 import '../repository.dart';
 import 'termproxy_session.dart';
@@ -445,6 +446,31 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
       // Very old servers: unknown – the server decides on each call.
       return PermissionSet.unknown;
     }
+  }
+
+  @override
+  Future<RfbClient> vmConsole(GuestRef vm) async {
+    final ticket = await client.vncProxy(vm);
+    // Closed with the console below.
+    // ignore: close_sinks
+    final socket = await openConsoleSocket(client, _httpClientFactory(), vm.node, ticket, guest: vm);
+    final console = RfbClient(socket.where((m) => m is List<int>).cast<List<int>>(), (bytes) {
+      if (socket.readyState == WebSocket.open) socket.add(bytes);
+    }, password: ticket.password ?? ticket.ticket);
+    unawaited(console.done.whenComplete(socket.close).onError<Object>((_, _) {}));
+    try {
+      await console.ready.timeout(const Duration(seconds: 15));
+    } on VncClosedException {
+      throw const ProxmoxConnectionException('Console closed');
+    } on TimeoutException {
+      await console.close();
+      throw const ProxmoxConnectionException('Console did not answer', isTimeout: true);
+    } on VncAuthException {
+      throw const ProxmoxAuthException('Console refused the ticket');
+    } on VncProtocolException {
+      throw const ProxmoxProtocolException('Unexpected answer of the console');
+    }
+    return console;
   }
 
   @override

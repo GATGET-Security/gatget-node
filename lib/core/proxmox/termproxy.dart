@@ -2,15 +2,16 @@ import 'dart:convert';
 
 import 'json.dart';
 
-/// Answer of `POST …/termproxy`.
+/// Answer of `POST …/termproxy` and `…/vncproxy`.
 final class TermProxyTicket {
-  const TermProxyTicket({required this.port, required this.ticket, required this.user, this.upid});
+  const TermProxyTicket({required this.port, required this.ticket, required this.user, this.upid, this.password});
 
   factory TermProxyTicket.fromJson(JsonMap j) => TermProxyTicket(
     port: asInt(j['port']) ?? 0,
     ticket: asString(j['ticket']) ?? '',
     user: asString(j['user']) ?? '',
     upid: asString(j['upid']),
+    password: asString(j['password']),
   );
 
   final int port;
@@ -19,6 +20,9 @@ final class TermProxyTicket {
   /// User (or API token id) the ticket was issued for.
   final String user;
   final String? upid;
+
+  /// Random password of a graphical console, where Proxmox supports it.
+  final String? password;
 }
 
 /// Framing of Proxmox's `termproxy` protocol, spoken over `vncwebsocket`

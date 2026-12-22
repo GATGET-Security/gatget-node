@@ -535,6 +535,10 @@
     }
   },
   "bridgeLabel": "Bridge",
+  "browserVpnAnyway": "Open browser anyway",
+  "browserVpnBody": "The VPN belongs to GATGET Node only. The browser reaches the server just at home or through another VPN. The console in the app works here as well.",
+  "browserVpnConsole": "Open console in the app",
+  "browserVpnTitle": "The browser cannot use this VPN",
   "cancel": "Cancel",
   "certChangedBody": "The certificate of {host} differs from the one you trusted before. This happens after a certificate renewal – or during an attack. Only continue if you changed the certificate yourself.",
   "@certChangedBody": {
@@ -3039,7 +3043,7 @@
     }
   },
   "terminalTitle": "Terminal",
-  "terminalVmHint": "VM · graphical console in the browser",
+  "terminalVmHint": "VM · graphical console",
   "terminalWaitingForNetwork": "Connection interrupted, reconnecting…",
   "tfaInvalid": "Code not accepted",
   "tfaRecoveryHint": "Enter one of your recovery keys.",
@@ -3245,7 +3249,7 @@
   "vlanAware": "VLAN aware",
   "vlanTag": "VLAN tag (optional)",
   "vlanTagHint": "Leave empty for untagged traffic",
-  "vmConsoleDemo": "The graphical VM console opens in the Proxmox web interface – not available in the demo.",
+  "vmConsoleDemo": "The graphical VM console is not available in the demo.",
   "vmCreated": "VM {name} created",
   "@vmCreated": {
     "placeholders": {
@@ -3269,6 +3273,259 @@
   "vmSnapshotHint": "Snapshots need qcow2 disks or storage with snapshot support. Snapshots do not replace backups.",
   "vmid": "ID (VMID)",
   "vmidHint": "Suggested by the server; must be unique in the cluster",
+  "vncConnecting": "Connecting to {name} …",
+  "@vncConnecting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vncCtrlAltDel": "Send Ctrl+Alt+Del",
+  "vncEnded": "The console was closed",
+  "vncHelp": "Tap to click, hold for a right click, hold and move to drag. Use two fingers to zoom.",
+  "vncKeyboard": "Keyboard",
+  "vncLayout": "Keyboard layout in the VM",
+  "vncLayoutDe": "German",
+  "vncLayoutFr": "French",
+  "vncLayoutUs": "English (US)",
+  "vncPaste": "Type clipboard",
+  "vncPasteDo": "Type",
+  "vncPasteEmpty": "The clipboard contains no text.",
+  "vncPasteTitle": "Type this into the VM?",
+  "vncScreen": "Screen of {name}",
+  "@vncScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vncSkipped": "Some characters do not exist on the chosen keyboard and were left out.",
+  "vpnAdd": "Add VPN profile",
+  "vpnAddFile": "Import from file or archive",
+  "vpnAddFileHint": "Configuration (.conf) or ZIP",
+  "vpnAddManual": "Create manually",
+  "vpnAddManualHint": "With your own keys",
+  "vpnAddPeer": "Add another peer",
+  "vpnAddQr": "Scan QR code",
+  "vpnAddQrHint": "For example from your FRITZ!Box",
+  "vpnAddresses": "Addresses",
+  "vpnAddressesHint": "Address of this device in the VPN. Separate several with commas.",
+  "vpnAdvanced": "Advanced",
+  "vpnAllTraffic": "All traffic of GATGET Node goes through this VPN.",
+  "vpnAllow": "Continue",
+  "vpnAllowedIps": "Networks behind it",
+  "vpnAllowedIpsHint": "Only these go through the VPN, for example 192.168.178.0/24.",
+  "vpnAssignFirst": "Assign a server first.",
+  "vpnAuto": "Automatic",
+  "vpnAutoFor": "Automatic for {name}",
+  "@vpnAutoFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnAutoHint": "Connects only when your server cannot be reached otherwise, and disconnects at home.",
+  "vpnAutomaticValue": "Automatic",
+  "vpnChoose": "Which connection?",
+  "vpnConnect": "Connect",
+  "vpnConsentNote": "Android asks once whether GATGET Node may set up a VPN connection. It is used only for the way to your servers.",
+  "vpnDeleteBody": "The profile and its keys are removed from this device. The connection in your router stays; remove it there as well if you no longer need it.",
+  "vpnDeleteTitle": "Delete {name}?",
+  "@vpnDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnDenied": "Android did not allow the VPN. If another app is set to “Always-on VPN”, turn that off in the VPN settings first.",
+  "vpnDisconnect": "Disconnect",
+  "vpnDns": "DNS servers",
+  "vpnEditTitle": "Edit VPN profile",
+  "vpnEmptyText": "Add the WireGuard connection of your router. When your server cannot be reached directly, GATGET Node then connects on its own.",
+  "vpnEmptyTitle": "Your home network, on the go",
+  "vpnEndpoint": "VPN server",
+  "vpnEndpointField": "Address and port",
+  "vpnErAddress": "The address of this device is missing or not valid.",
+  "vpnErAllowedIps": "Enter networks such as 192.168.178.0/24.",
+  "vpnErCameraDenied": "GATGET Node may not use the camera. Allow it in the app settings, or import a file.",
+  "vpnErDamaged": "The archive is damaged.",
+  "vpnErDns": "A DNS server is not valid.",
+  "vpnErDuplicate": "The same public key occurs twice.",
+  "vpnErEmpty": "There is no WireGuard configuration in this archive.",
+  "vpnErEndpoint": "Enter an address with port, for example home.example.net:51820.",
+  "vpnErLine": "{message} (line {line})",
+  "@vpnErLine": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "vpnErNoCamera": "This device has no usable camera.",
+  "vpnErNoPeer": "The VPN server with address and networks is missing.",
+  "vpnErNotConfig": "This is not a WireGuard configuration.",
+  "vpnErNumber": "A number is out of range.",
+  "vpnErOwnKey": "The key of the VPN server is the one of this device. Enter the public key of the router.",
+  "vpnErPrivateKey": "The private key is missing or not valid.",
+  "vpnErPsk": "The preshared key is not valid.",
+  "vpnErPublicKey": "The public key is missing or not valid.",
+  "vpnErSyntax": "A line is not understood.",
+  "vpnErTooLarge": "The file is too large.",
+  "vpnErUnreadable": "The file could not be read.",
+  "vpnErUnsupported": "This archive is encrypted or of an unknown type.",
+  "vpnForServers": "For these servers",
+  "vpnForServersHint": "Each server uses one VPN profile.",
+  "vpnGenerate": "Generate new key",
+  "vpnGuide": "FRITZ!Box guide",
+  "vpnGuide1": "On a computer, open fritz.box and check under Internet > MyFRITZ! Account that the FRITZ!Box can be reached from the internet.",
+  "vpnGuide2": "Open Internet > Permit Access > VPN (WireGuard) and choose Add Connection.",
+  "vpnGuide3": "Choose Connect a single device, enter a name such as “GATGET Node”, and confirm.",
+  "vpnGuide4": "The FRITZ!Box shows a QR code. Scan it here. Use this connection on this device only.",
+  "vpnHandshake": "Last handshake",
+  "vpnHomeOnly": "Only the home network",
+  "vpnHomeOnlyHint": "Everything else stays outside the VPN. Recommended.",
+  "vpnHowKeys": "Your keys stay encrypted on this device.",
+  "vpnHowOne": "Android runs one VPN at a time. GATGET Node never disconnects another one unasked. While it is active, the built-in VPN waits.",
+  "vpnHowOnlyApp": "Only GATGET Node uses this VPN. Browser and other apps are not affected.",
+  "vpnHowTitle": "Good to know",
+  "vpnIgnored": "Not used here: {names}",
+  "@vpnIgnored": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnImportTitle": "Set up VPN",
+  "vpnKeepSecret": "Stored. Leave empty to keep it.",
+  "vpnKeepalive": "Persistent keepalive (seconds)",
+  "vpnListenPort": "Listen port",
+  "vpnMtu": "MTU",
+  "vpnName": "Name",
+  "vpnNetworks": "Networks",
+  "vpnNoServer": "No server assigned",
+  "vpnNoServersYet": "You have no server yet. Assign the VPN when you add one.",
+  "vpnNotCovered": "{address} is not in the networks of this VPN. The server cannot be reached this way.",
+  "@vpnNotCovered": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnOpenSettings": "VPN settings",
+  "vpnPeer": "VPN server (peer)",
+  "vpnPrAutoOff": "VPN is not connected",
+  "vpnPrAutoOffHint": "The server cannot be reached directly, and the automatic connection is off.",
+  "vpnPrBehind": "VPN is up, server does not answer",
+  "vpnPrBehindHint": "Check that the server is running, and that its address belongs to the networks of the VPN profile.",
+  "vpnPrConfig": "VPN profile is not valid",
+  "vpnPrConfigHint": "Check the WireGuard settings of the profile.",
+  "vpnPrConsent": "Android needs your approval",
+  "vpnPrConsentHint": "GATGET Node may not set up a VPN at the moment. Android asks again after another VPN app was in use.",
+  "vpnPrDisplaced": "Another VPN took over",
+  "vpnPrDns": "VPN server not found",
+  "vpnPrDnsHint": "The address of your router does not resolve. Check its dynamic DNS, for example MyFRITZ!.",
+  "vpnPrForeign": "Another device has this address",
+  "vpnPrForeignHint": "What answers here does not have the certificate of your server. Nothing was sent to it.",
+  "vpnPrHandshake": "VPN server does not answer",
+  "vpnPrHandshakeHint": "Your router may be offline, or this network blocks WireGuard. Also check that the connection still exists in the router.",
+  "vpnPrKeys": "VPN keys are missing",
+  "vpnPrKeysHint": "Android no longer has the keys of this profile. Import it again or enter them in the profile.",
+  "vpnPrOffline": "No network",
+  "vpnPrOfflineHint": "This device is offline. GATGET Node connects again as soon as there is a network.",
+  "vpnPrOther": "Another VPN is active",
+  "vpnPrOtherHint": "Your Proxmox server cannot be reached through that connection. Turn off the other VPN so that GATGET Node can connect to your home network.",
+  "vpnPrOtherPlainHint": "Your Proxmox server cannot be reached through that connection. Check the other VPN or turn it off.",
+  "vpnPrPaused": "VPN is disconnected",
+  "vpnPrPausedHint": "You disconnected it. It stays off until you connect again.",
+  "vpnPrService": "VPN could not start",
+  "vpnPrServiceHint": "Android did not start the VPN service. Try again.",
+  "vpnPrUnreachable": "Server not reachable",
+  "vpnPrUnreachableHint": "The server does not answer in your home network. Check that it is running.",
+  "vpnPrivateKey": "Private key",
+  "vpnProfile": "VPN profile",
+  "vpnPsk": "Preshared key",
+  "vpnPublicKey": "Public key",
+  "vpnPublicKeyHint": "Enter this one in your router.",
+  "vpnQrPrompt": "Point the camera at the QR code of the WireGuard connection",
+  "vpnRemoteAccess": "Remote access",
+  "vpnRemoteNone": "Not set up",
+  "vpnRemovePeer": "Remove peer",
+  "vpnRemovePsk": "Remove the stored key",
+  "vpnReplaceBody": "Android runs one VPN at a time. If you connect now, the VPN of the other app ends, and all apps lose it.",
+  "vpnReplaceDo": "Disconnect it and connect",
+  "vpnReplaceTitle": "Disconnect the other VPN?",
+  "vpnSaveTest": "Save and test",
+  "vpnSaved": "VPN profile saved",
+  "vpnServerUses": "Currently uses {name}",
+  "@vpnServerUses": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnSetUp": "Set up remote access",
+  "vpnShareKeyNote": "Keep the file or QR code safe: it contains the key to your network. Do not use it on a second device.",
+  "vpnStBlocked": "Limited by another VPN",
+  "vpnStDirect": "Connected directly",
+  "vpnStLocal": "Connected locally",
+  "vpnStOff": "Not connected",
+  "vpnStOther": "Connected via existing VPN",
+  "vpnStReady": "Ready",
+  "vpnStStarting": "VPN is connecting",
+  "vpnStTunnel": "VPN connected",
+  "vpnStUnreachable": "Not reachable",
+  "vpnStrayDns": "The DNS server {address} is not in the networks of this VPN. Names may not be found.",
+  "@vpnStrayDns": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnSubtitle": "Reach your home network from anywhere",
+  "vpnSwitches": "Switches to {name}",
+  "@vpnSwitches": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnTest": "Test connection",
+  "vpnTestAtHome": "At home this test can fail although all is well: some routers do not answer from the inside. Turn off Wi-Fi and test over mobile data.",
+  "vpnTestOk": "It works",
+  "vpnTestOkHint": "{name} was reached through the VPN and identified by its certificate.",
+  "@vpnTestOkHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnTesting": "Testing the connection …",
+  "vpnThisDevice": "This device",
+  "vpnTitle": "Remote access & VPN",
+  "vpnTraffic": "Received / sent",
+  "vpnUnsupported": "The built-in VPN is available on Android only.",
+  "vpnViaProfile": "Connect via {name}",
+  "@vpnViaProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vpnWgSettings": "WireGuard settings",
   "wearout": "Wear {value}",
   "@wearout": {
     "placeholders": {

@@ -35,6 +35,8 @@ void main() {
     await frames(tester);
 
     await tester.scrollUntilVisible(find.text('App lock'), 200);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -100));
+    await frames(tester);
     // The lock switch sits in the same row as its title.
     final lockSwitch = find.descendant(
       of: find.ancestor(of: find.text('App lock'), matching: find.byType(InkWell)).first,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../core/proxmox/proxmox.dart';
+import '../core/vnc/vnc.dart';
 import 'backups/backup_overview.dart';
 import 'ssh/ssh_host.dart';
 
@@ -239,6 +240,10 @@ abstract interface class ProxmoxRepository {
 
   /// Effective privileges on an ACL path such as `/vms/100`.
   Future<PermissionSet> permissions(String path);
+
+  /// Screen, keyboard and mouse of a running VM. `null` in the demo, which
+  /// has no VMs to show.
+  Future<RfbClient>? vmConsole(GuestRef vm);
 
   /// Web UI URL (e.g. for the noVNC console of a VM), if available.
   Uri? webUiUri({GuestRef? guest});

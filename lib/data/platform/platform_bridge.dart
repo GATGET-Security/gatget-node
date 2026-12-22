@@ -82,6 +82,17 @@ class PlatformBridge {
     }
   }
 
+  /// Blocks screenshots and recordings while a page with keys is open.
+  Future<void> setSecretScreen({required bool enabled}) async {
+    try {
+      await _channel.invokeMethod<bool>('setSecretScreen', {'enabled': enabled});
+    } on PlatformException {
+      // The fields are obscured anyway.
+    } on MissingPluginException {
+      // Tests and platforms without the channel.
+    }
+  }
+
   Future<String?> updateDirectory() async {
     try {
       return await _channel.invokeMethod<String>('updateDirectory');

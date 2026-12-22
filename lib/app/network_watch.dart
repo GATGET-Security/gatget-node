@@ -10,6 +10,7 @@ import 'data_providers.dart';
 import 'diagnostics.dart';
 import 'maintenance_providers.dart';
 import 'providers.dart';
+import 'remote_access.dart';
 
 /// Describes the device's current network as a set of route identities;
 /// an empty set means no network at all.
@@ -73,7 +74,7 @@ class NetworkStatusController extends Notifier<NetworkStatus> {
 }
 
 /// Connection errors that are worth retrying once the network is back.
-bool isConnectionProblem(Object error) => error is ProxmoxConnectionException;
+bool isConnectionProblem(Object error) => error is ProxmoxConnectionException || error is ServerPathException;
 
 /// Watches the network while the app is in the foreground and recovers
 /// after changes or a longer pause:
@@ -97,11 +98,18 @@ class NetworkWatcher extends ConsumerStatefulWidget {
 class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBindingObserver {
   Timer? _timer;
   DateTime? _pausedAt;
+  bool _recovering = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Another way to the server, or the first one after none.
+    ref
+      ..listenManual(remoteAccessProvider.select((s) => s.route), (_, _) => unawaited(_recover(online: true)))
+      ..listenManual(remoteAccessProvider.select((s) => s.path.usable), (_, usable) {
+        if (usable) unawaited(_recover(online: true));
+      });
     _start();
   }
 
@@ -119,7 +127,7 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
 
   Future<void> _check() async {
     final changed = await ref.read(networkStatusProvider.notifier).check();
-    if (changed && mounted) _recover(online: ref.read(networkStatusProvider).online);
+    if (changed && mounted) unawaited(_recover(online: ref.read(networkStatusProvider).online));
   }
 
   @override
@@ -137,7 +145,7 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
         if (pausedAt != null && DateTime.now().difference(pausedAt) >= NetworkWatcher.resumeThreshold) {
           final seconds = DateTime.now().difference(pausedAt).inSeconds;
           ref.read(diagnosticsLogProvider).info('app', 'resumed after $seconds s, refreshing connections');
-          _recover(online: true);
+          unawaited(_recover(online: true));
         }
         _start();
       case AppLifecycleState.inactive || AppLifecycleState.detached:
@@ -145,12 +153,28 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
     }
   }
 
-  void _recover({required bool online}) {
+  void _resetConnections() {
     final session = ref.read(sessionProvider);
-    if (session is SessionConnected) {
-      session.repository.resetConnections();
-      ref.read(maintenanceBackendProvider).resetConnections();
+    if (session is! SessionConnected) return;
+    session.repository.resetConnections();
+    ref.read(maintenanceBackendProvider).resetConnections();
+  }
+
+  Future<void> _recover({required bool online}) async {
+    _resetConnections();
+    if (_recovering) return;
+    if (ref.read(remoteAccessProvider).path != ServerPath.none) {
+      // First the way to the server, perhaps through the VPN.
+      _recovering = true;
+      try {
+        await ref.read(remoteAccessProvider.notifier).settled();
+      } finally {
+        _recovering = false;
+      }
+      if (!mounted) return;
+      _resetConnections();
     }
+    final session = ref.read(sessionProvider);
     ref.read(terminalSessionsProvider.notifier).onNetworkChanged(online: online);
     if (!online) return;
     switch (session) {

@@ -4,17 +4,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/remote_access.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
 import '../labels.dart';
 import '../maintenance_labels.dart';
+import '../vpn_labels.dart';
 
 /// User-facing title + hint for any error the app can encounter.
 ({String title, String hint}) describeError(BuildContext context, Object error) {
   final l = context.l10n;
   if (describeMaintenanceError(l, error) case final d?) return d;
   return switch (error) {
+    ServerPathException(:final problem) => describePathProblem(l, problem),
     ProxmoxConnectionException(isTimeout: true) => (title: l.errorTimeoutTitle, hint: l.errorConnectionHint),
     ProxmoxConnectionException() => (title: l.errorConnectionTitle, hint: l.errorConnectionHint),
     final ProxmoxCertificateException e when e.isMismatch => (
@@ -46,6 +49,9 @@ import '../maintenance_labels.dart';
 }
 
 IconData errorIcon(Object error) => switch (error) {
+  ServerPathException(problem: PathProblem.otherVpn || PathProblem.displaced) => LucideIcons.shieldAlert,
+  ServerPathException(problem: null || PathProblem.offline) => LucideIcons.wifiOff,
+  ServerPathException() => LucideIcons.shieldOff,
   ProxmoxConnectionException() => LucideIcons.wifiOff,
   ProxmoxCertificateException() => LucideIcons.shieldAlert,
   ProxmoxAuthException() || MissingSecretException() => LucideIcons.keyRound,
@@ -104,7 +110,7 @@ class ErrorPanel extends StatelessWidget {
 
 /// Inline banner shown above stale data when a background refresh failed.
 /// Says clearly that what follows is the last known state, and from when.
-class StaleBanner extends StatelessWidget {
+class StaleBanner extends ConsumerWidget {
   const StaleBanner({super.key, required this.error, this.onRetry, this.asOf});
   final Object error;
   final VoidCallback? onRetry;
@@ -113,8 +119,12 @@ class StaleBanner extends StatelessWidget {
   final DateTime? asOf;
 
   @override
-  Widget build(BuildContext context) {
-    final d = describeError(context, error);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The reason behind a failed connection, if it is known.
+    final way = ref.watch(connectionStatusProvider);
+    final known = error is ProxmoxConnectionException && way.problem != null;
+    final cause = known ? ServerPathException(way.problem) : error;
+    final d = describeError(context, cause);
     final l = context.l10n;
     final at = asOf;
     return Padding(
@@ -131,7 +141,7 @@ class StaleBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  Icon(errorIcon(error), size: 18, color: context.colors.warning),
+                  Icon(errorIcon(cause), size: 18, color: context.colors.warning),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

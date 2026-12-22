@@ -8,11 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/alerts.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
+import '../../app/remote_access.dart';
 import '../../app/router.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
+import '../vpn/vpn_actions.dart';
 import 'dashboard_page.dart';
 
 /// Central place for problems that need attention: full storage, failed or
@@ -27,8 +29,11 @@ class AlertsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final alerts = ref.watch(alertsProvider);
+    // The notice above already explains a lost connection.
+    final explained = ConnectionNotice.needed(ref.watch(connectionStatusProvider));
+    final alerts = ref.watch(alertsProvider).where((a) => !explained || a is! ConnectionAlert).toList();
     final c = context.colors;
+    if (alerts.isEmpty && explained) return const SizedBox.shrink();
     if (alerts.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),

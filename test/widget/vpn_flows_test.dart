@@ -1,0 +1,212 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/remote_access.dart';
+import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/app/vpn_profiles.dart';
+import 'package:gatget_node/core/vpn/vpn.dart';
+import 'package:gatget_node/data/vpn/vpn_platform.dart';
+import 'package:gatget_node/features/vpn/vpn_actions.dart';
+import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
+import 'package:gatget_node/features/vpn/vpn_import.dart';
+import 'package:gatget_node/l10n/generated/app_localizations_en.dart';
+import 'package:gatget_node/ui/widgets/add_button.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/fake_vpn.dart';
+import '../helpers/test_app.dart';
+import '../helpers/vpn_app.dart';
+
+final l = AppLocalizationsEn();
+
+void main() {
+  late FakeVpn phone;
+  late ProviderContainer app;
+
+  Future<void> start(WidgetTester tester, {bool withProfile = false, bool auto = true}) async {
+    final import = sampleConfig();
+    final vpn = sampleProfile(import, auto: auto);
+    app = await pumpApp(
+      tester,
+      prefs: vpnPrefs(profiles: [if (withProfile) vpn]),
+      connector: vpnConnector(phone),
+      overrides: vpnOverrides(phone),
+    );
+    await storeSecrets(app, vpn: (vpn, import));
+    unawaited(app.read(sessionProvider.notifier).reconnect());
+    await settle(tester);
+  }
+
+  Future<void> tap(WidgetTester tester, Finder f, [int seconds = 2]) async {
+    await tester.ensureVisible(f);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(f);
+    await settle(tester, seconds);
+  }
+
+  setUp(() => phone = FakeVpn());
+
+  testWidgets('QR code to a working connection in three taps', (tester) async {
+    phone
+      ..goMobile()
+      ..qr = sampleConfigText(allowed: '0.0.0.0/0, ::/0', endpoint: 'abc123.myfritz.net:51820');
+    await start(tester);
+    expect(app.read(sessionProvider), isA<SessionFailed>());
+    // The way to remote access is right where it is missing.
+    await tap(tester, find.text(l.vpnSetUp));
+    await tap(tester, find.byType(AddButton));
+    await tap(tester, find.text(l.vpnAddQr));
+    // Everything is filled in: name, home network only, the server.
+    expect(find.byType(VpnImportPage), findsOneWidget);
+    expect(find.text('FRITZ!Box'), findsOneWidget);
+    expect(find.text('192.168.178.0/24'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(l.vpnSaveTest), 200, scrollable: find.byType(Scrollable).last);
+    await tap(tester, find.text(l.vpnSaveTest), 4);
+    expect(find.text(l.vpnTestOk), findsOneWidget);
+    await tap(tester, find.text(l.close));
+    final saved = app.read(vpnProfilesProvider).single;
+    expect(saved.serverIds, {'s1'});
+    expect(saved.config.routesInternet, isFalse);
+    // And the server is there, without another step.
+    expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
+    app.read(routerProvider).go(Routes.dashboard);
+    await settle(tester);
+    expect(app.read(sessionProvider), isA<SessionConnected>());
+    expect(find.text(l.vpnStTunnel), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('a file with several connections asks which one', (tester) async {
+    await start(tester);
+    app.read(routerProvider).go(Routes.vpn);
+    await settle(tester, 1);
+    final text = sampleConfigText();
+    phone.file = PickedFile('Office.conf', Uint8List.fromList(utf8.encode(text)));
+    await tap(tester, find.byType(AddButton));
+    await tap(tester, find.text(l.vpnAddFile));
+    expect(find.text('Office'), findsOneWidget);
+    // Nothing that was read shows a key.
+    final key = RegExp('PrivateKey = (.*)').firstMatch(text)![1]!;
+    expect(find.textContaining(key), findsNothing);
+    await tester.pageBack();
+    await settle(tester, 1);
+
+    phone.file = PickedFile('photo.png', Uint8List.fromList(List.filled(100, 137)));
+    await tap(tester, find.byType(AddButton));
+    await tap(tester, find.text(l.vpnAddFile));
+    expect(find.text(l.vpnErNotConfig), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('manual setup: checks the fields, keeps keys hidden', (tester) async {
+    await start(tester);
+    app.read(routerProvider).go(Routes.vpn);
+    await settle(tester, 1);
+    await tap(tester, find.byType(AddButton));
+    await tap(tester, find.text(l.vpnAddManual));
+    // Text fields scroll as well; the page is the outermost.
+    final list = find.descendant(of: find.byType(VpnEditorPage), matching: find.byType(Scrollable)).first;
+    Future<void> save() async {
+      await tester.scrollUntilVisible(find.text(l.save), 300, scrollable: list);
+      await tap(tester, find.text(l.save));
+    }
+
+    await save();
+    expect(app.read(vpnProfilesProvider), isEmpty);
+    await tester.drag(list, const Offset(0, 3000));
+    await settle(tester, 1);
+    expect(find.text(l.vpnErPrivateKey), findsOneWidget);
+    await tap(tester, find.byTooltip(l.vpnGenerate));
+    expect(find.text(l.vpnPublicKeyHint, findRichText: true), findsNothing);
+    expect(find.textContaining(l.vpnPublicKeyHint), findsOneWidget);
+    Future<void> fill(String label, String text) async {
+      final f = find.widgetWithText(TextFormField, label);
+      await tester.scrollUntilVisible(f, 200, scrollable: list);
+      await tester.enterText(f, text);
+      await settle(tester, 1);
+    }
+
+    await fill(l.vpnAddresses, '192.168.178.202/24');
+    await fill(l.vpnPublicKey, WgKeys.publicOf(WgKeys.generatePrivate())!);
+    await fill(l.vpnEndpointField, 'home.example.net:51820');
+    await fill(l.vpnAllowedIps, '192.168.178.0/24');
+    await save();
+    final saved = app.read(vpnProfilesProvider).single;
+    expect(saved.config.covers(parseIp('192.168.178.10')!), isTrue);
+    expect(await app.read(vpnProfileStoreProvider).readKeys(saved), isNotNull);
+
+    // Assign it on the page that opened.
+    await tap(tester, find.text('Homeserver'));
+    expect(app.read(vpnProfilesProvider).single.serverIds, {'s1'});
+    // Editing keeps the key.
+    final before = (await app.read(vpnProfileStoreProvider).readKeys(saved))!.privateKey;
+    await tap(tester, find.byTooltip(l.edit));
+    expect(find.text(l.vpnKeepSecret), findsOneWidget);
+    await save();
+    expect((await app.read(vpnProfileStoreProvider).readKeys(saved))!.privateKey, before);
+    await unmountApp(tester);
+  });
+
+  testWidgets('another VPN: one clear notice with the way out, one message', (tester) async {
+    phone.goMobile();
+    await start(tester, withProfile: true);
+    expect(find.text(l.vpnStTunnel), findsOneWidget);
+    phone.startOther();
+    await settle(tester);
+    expect(find.byType(ConnectionNotice), findsOneWidget);
+    expect(find.text(l.vpnPrDisplaced), findsWidgets);
+    expect(find.text(l.vpnPrOtherHint), findsOneWidget);
+    expect(find.text(l.vpnStBlocked), findsOneWidget);
+    await tap(tester, find.text(l.vpnOpenSettings));
+    expect(phone.settingsOpened, isTrue);
+    expect(phone.displacedOther, isFalse);
+    phone.stopOther();
+    await settle(tester);
+    expect(find.text(l.vpnStTunnel), findsOneWidget);
+    expect(find.text(l.vpnPrOtherHint), findsNothing);
+    await unmountApp(tester);
+  });
+
+  testWidgets('connecting by hand replaces another VPN only after a clear question', (tester) async {
+    phone
+      ..goMobile()
+      ..startOther();
+    await start(tester, withProfile: true);
+    app.read(routerProvider).go(Routes.vpnProfile('vpn1'));
+    await settle(tester, 1);
+    await tap(tester, find.text(l.vpnConnect));
+    expect(find.text(l.vpnReplaceTitle), findsOneWidget);
+    await tap(tester, find.text(l.cancel));
+    expect(phone.displacedOther, isFalse);
+    await tap(tester, find.text(l.vpnConnect));
+    await tap(tester, find.text(l.vpnReplaceDo), 4);
+    expect(phone.displacedOther, isTrue);
+    expect(find.text(l.vpnStTunnel), findsOneWidget);
+    // By hand means by hand: it stays off afterwards.
+    await tap(tester, find.text(l.vpnDisconnect), 4);
+    expect(phone.tunnel, isNull);
+    expect(app.read(vpnProfilesProvider).single.paused, isTrue);
+    expect(find.text(l.vpnPrPausedHint), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('automatic off: explained, and one tap connects', (tester) async {
+    phone.goMobile();
+    await start(tester, withProfile: true, auto: false);
+    expect(find.text(l.vpnPrAutoOff), findsOneWidget);
+    await tap(tester, find.text(l.vpnConnect), 4);
+    expect(app.read(sessionProvider), isA<SessionConnected>());
+    expect(find.text(l.vpnStTunnel), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('without a profile the status is shown too', (tester) async {
+    await start(tester);
+    expect(find.text(l.vpnStLocal), findsOneWidget);
+    await unmountApp(tester);
+  });
+}
