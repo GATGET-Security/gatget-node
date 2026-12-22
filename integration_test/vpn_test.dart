@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/diagnostics.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/remote_access.dart';
 import 'package:gatget_node/app/router.dart';
@@ -14,6 +15,7 @@ import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
+import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/main.dart' as gatget;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,11 +77,18 @@ extension on Robot {
 
   Future<void> path(ServerPath path, {PathProblem? problem, int seconds = 45}) async {
     final watch = Stopwatch()..start();
-    await until(
-      'path ${path.name} ${problem?.name ?? ''}',
-      () => access.path == path && access.problem == problem,
-      seconds: seconds,
-    );
+    bool there() => access.path == path && access.problem == problem;
+    while (!there() && watch.elapsed.inSeconds < seconds) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    if (!there()) {
+      debugPrint('  network ${access.network.key}, busy ${app.read(connectionBusyProvider)()}');
+      final log = app.read(diagnosticsLogProvider).events.where((e) => e.category == 'vpn' || e.category == 'app');
+      for (final e in log.skip(log.length > 15 ? log.length - 15 : 0)) {
+        debugPrint('  ${e.time.toIso8601String()} ${e.message}');
+      }
+    }
+    await until('path ${path.name} ${problem?.name ?? ''}', there, seconds: 1);
     debugPrint('  ${path.name} after ${watch.elapsed.inSeconds} s');
   }
 
@@ -195,8 +204,13 @@ Future<void> _journey(Robot r) async {
 
   step('home: straight to the server');
   await r.path(ServerPath.tunnel);
+  // An open terminal would hold the tunnel (ADR 0024).
+  final terminals = r.app.read(terminalSessionsProvider.notifier);
+  [for (final t in r.app.read(terminalSessionsProvider).tabs) t.key].forEach(terminals.close);
+  expect(r.app.read(connectionBusyProvider)(), isFalse);
   await _phone(at: 'home', wifi: true);
-  await r.path(ServerPath.local, seconds: 60);
+  // Wi-Fi needs its time, then the server has to answer for 30 s.
+  await r.path(ServerPath.local, seconds: 90);
   await r.connected('home');
   expect(await _vpns(), isEmpty);
   expect(await _others(), isTrue, reason: 'otherwise the check above proves nothing');

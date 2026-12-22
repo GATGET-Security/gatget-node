@@ -1,3 +1,6 @@
+import 'dart:ui' show channelBuffers;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/app.dart';
@@ -206,6 +209,15 @@ void flow(String name, Boot boot, Future<void> Function(Robot r) body, {bool dem
       debugPrint('$details\nView: ${tester.view.physicalSize} / ${tester.view.devicePixelRatio}');
       onError?.call(details);
     };
+    // The binding listened for "in the background" before the test began, in
+    // another error zone. An error of a request that is dropped on return
+    // would never reach the code that waits for it. The app has one zone.
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final lifecycle = SystemChannels.lifecycle.name;
+    channelBuffers.setListener(
+      lifecycle,
+      (data, reply) async => messenger.handlePlatformMessage(lifecycle, data, reply),
+    );
     await boot(tester);
     final r = Robot(tester);
     await r.until('app started', () => find.byType(Navigator).evaluate().isNotEmpty);
