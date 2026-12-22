@@ -11,10 +11,10 @@ Finished items move to CHANGELOG.md.*
 and VM consoles inside the app (ADR 0025). What is simulated and what is
 real: [testing.md](../testing.md).
 
-The owner used the 0.8.0 test build on a Samsung phone successfully; which
-functions is not recorded. The owner also reports that the update center
-installed several hundred package updates in real operation (0.5.0). Which
-systems and ways were used is not recorded.
+The owner used the 0.8.0 test build on a Samsung phone with a real FRITZ!Box:
+the built-in VPN and the WireGuard app as another VPN both work, terminal
+included. The owner also reports that the update center installed several
+hundred package updates in real operation (0.5.0). Which systems and ways were used is not recorded.
 
 | Check | Result |
 |---|---|
@@ -28,14 +28,11 @@ systems and ways were used is not recorded.
 | Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
 | Release workflow | signing scripts run with a throw-away key; approval and draft release untested until the first real run |
 
-**Going public** (ADR 0026, checklist in [release.md](../release.md)): the free
-minutes for private repositories are used up, so GitHub starts no jobs until
-the repository is public. Prepared: everything up to the owner's steps.
-Checked on 2026-12-22 for secrets and private data: the whole history of both
-branches, the logs of 167 jobs (GitHub lost those of two broken-off ones), all 25 versions of the
-screenshots. Nothing found. The contents of the old artifacts could not be
-looked at from here; by design they hold test APKs, screenshots of the demo
-and logs of emulators.
+**Public since 2026-12-22** (ADR 0026). The caches and artifacts of the test key
+are deleted, the rules for `main` and the tags are active, and the environment
+`release` holds the signing secrets (set up and reported by the owner). Before
+that, history, workflow logs and screenshots were checked for secrets and
+private data: nothing found.
 
 ## Validation debt
 
@@ -45,7 +42,7 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
 **Later, on real hardware or servers** (never against the production homelab):
 
-- **Remote access with a real FRITZ!Box and phone:** QR code of the router, Wi-Fi ↔ mobile data, IPv6-only and DS-Lite lines, other VPN apps, vendor battery savers, permission forgotten by Android
+- **Remote access:** other routers and phones than the owner's, IPv6-only and DS-Lite lines, other VPN apps, vendor battery savers, permission forgotten by Android
 - VM console: Windows guests, French layout, tablets with keyboard and mouse
 - Proxmox VE 8: permissions of the guest agent, `pve8to9 --full`, restarts, backups
 - Cluster: second node through the SSH tunnel, HA guests, two-node restart
@@ -86,8 +83,8 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
 ## Next steps
 
-1. Owner: steps 1 to 7 of the checklist in [release.md](../release.md).
-2. Run *CI*, *Android* and *Remote access* on GitHub until they are green, the whole journey in `integration_test/vpn_test.dart` included. *Proxmox VE* is green for the present code (run 51089874224): nothing it tests has changed since.
+1. Run *CI*, *Android* and *Remote access* on GitHub until they are green, the whole journey in `integration_test/vpn_test.dart` included. *Proxmox VE* is green for the present code (run 51089874224): nothing it tests has changed since.
+2. Release v0.8.0: signed draft, final approval by the owner.
 3. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
 4. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
 
