@@ -72,7 +72,15 @@ def wait(pattern, seconds=40):
 def tap(pattern, seconds=40, scroll=False):
     if scroll:
         scroll_to(pattern)
-    _, (x1, y1, x2, y2), _ = wait(pattern, seconds)
+    # Pages and sheets slide in: only what stays in its place can be hit.
+    box = wait(pattern, seconds)[1]
+    for _ in range(10):
+        time.sleep(0.5)
+        now = wait(pattern, seconds)[1]
+        if now == box:
+            break
+        box = now
+    x1, y1, x2, y2 = box
     shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
     time.sleep(1.5)
 
@@ -80,6 +88,8 @@ def tap(pattern, seconds=40, scroll=False):
 def tab(name):
     # A number on the symbol is read out before the name.
     tap(rf"(?:^|\n){name}\nTab \d")
+    selected = [n[0] for n in nodes() if n[2].get("selected") == "true"]
+    print(f"  tab {name}, selected: {selected}", flush=True)
 
 
 def scroll_to(pattern):
