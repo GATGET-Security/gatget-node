@@ -30,7 +30,11 @@ final class RfbClient {
     _ready.future.ignore();
   }
 
-  static const _maxSide = 8192, _maxPixels = 4096 * 2304;
+  static const _maxSide = 8192, _maxPixels = 5120 * 2160;
+
+  /// Work in pixels: after this much the rest of the app gets its turn, and
+  /// more in one update is no picture any more.
+  static const _slice = 2 * 1024 * 1024, _maxWork = 16 * _maxPixels;
   static const _raw = 0, _copyRect = 1, _zrle = 16, _desktopSize = -223, _lastRect = -224, _extendedKeys = -258;
 
   final ByteReader _in;
@@ -40,7 +44,16 @@ final class RfbClient {
   final _ready = Completer<void>();
   bool _closed = false, _scancodes = false;
   Completer<void>? _frame;
-  int _buttons = 0;
+  int _buttons = 0, _work = 0, _sinceBreak = 0;
+
+  /// Reading what is already here never leaves the microtask queue, so
+  /// without breaks a flood would freeze the app.
+  Future<void> _spend(int pixels) async {
+    if ((_work += pixels) > _maxWork) throw const VncProtocolException('endless update');
+    if ((_sinceBreak += pixels) < _slice) return;
+    _sinceBreak = 0;
+    await Future<void>.delayed(Duration.zero);
+  }
 
   late Framebuffer screen;
   String name = '';
@@ -116,7 +129,10 @@ final class RfbClient {
   }
 
   Future<void> _message() async {
-    switch (await _in.u8()) {
+    final type = await _in.u8();
+    _work = 0;
+    await _spend(1024);
+    switch (type) {
       case 0:
         await _in.skip(1);
         await _update(await _in.u16());
@@ -143,7 +159,9 @@ final class RfbClient {
     for (var i = 0; i < rects; i++) {
       final head = ByteData.sublistView(await _in.read(12));
       final x = head.getUint16(0), y = head.getUint16(2), w = head.getUint16(4), h = head.getUint16(6);
-      switch (head.getInt32(8)) {
+      final encoding = head.getInt32(8);
+      await _spend(encoding == _extendedKeys || encoding == _lastRect ? 1024 : 1024 + (w + 64) * h);
+      switch (encoding) {
         case _lastRect:
           return;
         case _desktopSize:

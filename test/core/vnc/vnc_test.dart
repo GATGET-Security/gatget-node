@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -189,5 +190,66 @@ void main() {
     expect(VncKey.ofUsb(0x700e6)!.scancode, 0xb8); // AltGr
     expect(VncKey.ofUsb(0x70048), isNull); // Pause
     expect(VncKey.ofUsb(0xc00e9), isNull); // Volume
+  });
+
+  group('a flood', () {
+    /// Turns of the event loop while [work] runs.
+    Future<int> turnsDuring(Future<void> work) async {
+      var turns = 0;
+      final t = Timer.periodic(Duration.zero, (_) => turns++);
+      await work;
+      t.cancel();
+      return turns;
+    }
+
+    test('of small rectangles leaves the app its turn, and has an end', () async {
+      final s = FakeRfb(width: 2000, height: 1000);
+      await s.client.ready;
+      await s.client.nextFrame();
+      final copy = FakeRfb.rect(0, 0, 2000, 1000, 1, [0, 0, 0, 0]);
+      final frame = s.client.nextFrame();
+      s.update([for (var i = 0; i < 30; i++) copy]);
+      expect(await turnsDuring(frame), greaterThan(5));
+      s.update([for (var i = 0; i < 200; i++) copy]);
+      await expectLater(s.client.done, throwsA(isA<VncProtocolException>()));
+    });
+
+    test('ends when the console is closed', () async {
+      final s = FakeRfb(width: 2000, height: 1000);
+      await s.client.ready;
+      await s.client.nextFrame();
+      final before = s.client.revision;
+      for (var i = 0; i < 100; i++) {
+        s.update([
+          FakeRfb.rect(0, 0, 2000, 1000, 1, [0, 0, 0, 0]),
+        ]);
+      }
+      await Future<void>.delayed(Duration.zero);
+      await s.client.close();
+      await s.client.done;
+      expect(s.client.revision - before, lessThan(50));
+    });
+
+    test('of single bytes is no more work than the same bytes at once', () async {
+      final s = FakeRfb(width: 200, height: 200);
+      await s.client.ready;
+      await s.client.nextFrame();
+      final frame = s.client.nextFrame();
+      s.send([0, 0, 0, 1, ...FakeRfb.rect(0, 0, 200, 200, 0, List.filled(160000, 7))], chunk: 1);
+      final watch = Stopwatch()..start();
+      await frame;
+      // It was half a minute when every byte moved all others.
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(s.client.screen.pixels[0], 7);
+    });
+  });
+
+  test('a name for the keys of a connected keyboard', () {
+    final a = VncKey.ofUsb(0x70004)!;
+    expect(a.named('A').keysym, 0x41);
+    expect(a.named('ж').keysym, 0x1000436);
+    expect(a.named('Shift Left').keysym, 0);
+    expect(a.named('\u0001').keysym, 0);
+    expect(VncKey.enter.named('\r'), VncKey.enter);
   });
 }

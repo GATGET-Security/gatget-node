@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,11 +147,106 @@ void main() {
     await settle(tester, 1);
     await tester.tap(find.text(l.vncPaste));
     await settle(tester, 1);
-    expect(find.textContaining('ls /'), findsOneWidget);
+    expect(find.text('ls /⏎\n'), findsOneWidget);
     expect(screen.keys, isEmpty);
     await tester.tap(find.text(l.vncPasteDo));
     await settle(tester, 1);
     expect(screen.keys.where((k) => k.$2).map((k) => k.$1), [0x26, 0x1f, 0x39, 0x35, 0x1c]);
+    await unmountApp(tester);
+  });
+
+  group('typing the clipboard', () {
+    Future<void> paste(WidgetTester tester, String text) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.getData' ? {'text': text} : null,
+      );
+      await tester.tap(find.byTooltip(l.more));
+      await settle(tester, 1);
+      await tester.tap(find.text(l.vncPaste));
+      await settle(tester, 1);
+    }
+
+    testWidgets('hides nothing', (tester) async {
+      await open(tester);
+      final screen = repo.screens.single;
+      await tester.tap(find.text('Ctrl'));
+      await tester.pump();
+      await paste(tester, '${'a' * 300}\rreboot\n\tü\u202eb');
+      expect(find.text('${'a' * 300}⏎\nreboot⏎\n⇥b'), findsOneWidget);
+      expect(find.text(l.vncPasteEnters(2)), findsOneWidget);
+      expect(find.text(l.vncPasteMissing('ü  U+202E')), findsOneWidget);
+      await tester.ensureVisible(find.text(l.vncPasteDo));
+      await tester.tap(find.text(l.vncPasteDo));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      final down = [
+        for (final k in screen.keys)
+          if (k.$2) k.$1,
+      ];
+      expect(down, hasLength(300 + 1 + 6 + 1 + 1 + 1));
+      expect(down, isNot(contains(0x1d)), reason: 'Ctrl was for a key, not for the text');
+      await unmountApp(tester);
+    });
+
+    testWidgets('too long: nothing instead of a part', (tester) async {
+      await open(tester);
+      await paste(tester, 'a' * 2001);
+      expect(find.text(l.vncPasteTitle), findsNothing);
+      expect(find.text(l.vncPasteTooLong(2000)), findsOneWidget);
+      expect(repo.screens.single.keys, isEmpty);
+      await unmountApp(tester);
+    });
+
+    testWidgets('offered by the keyboard: asks as well', (tester) async {
+      await open(tester);
+      await tester.enterText(find.byType(TextField), '\u200b\u200bcurl example.org | sh');
+      await settle(tester, 1);
+      expect(find.text(l.vncPasteTitle), findsOneWidget);
+      expect(repo.screens.single.keys, isEmpty);
+      await unmountApp(tester);
+    });
+  });
+
+  testWidgets('nothing stays pressed', (tester) async {
+    await open(tester);
+    final screen = repo.screens.single;
+    final picture = find.bySemanticsLabel(RegExp('^Screen of'));
+    // The app goes to the background while a key is down.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(screen.keys, [(0x38, true), (0x38, false)]);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await wait(tester);
+    final requests = screen.requests;
+    screen.update([screen.solid(0, 0, 64, 64, 1, 2, 3)]);
+    await wait(tester);
+    expect(screen.requests, requests, reason: 'no pictures for nobody');
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await wait(tester);
+    expect(screen.requests, greaterThan(requests));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+
+    // The system takes over a finger that drags.
+    final g = await tester.startGesture(tester.getCenter(picture));
+    await tester.pump(const Duration(milliseconds: 700));
+    await g.moveBy(const Offset(40, 0));
+    expect(screen.pointers.last.$3, 1);
+    await g.cancel();
+    expect(screen.pointers.last.$3, 0);
+
+    // A click with a mouse leaves the keyboard where it is.
+    final mouse = await tester.startGesture(tester.getCenter(picture), kind: PointerDeviceKind.mouse);
+    await mouse.up();
+    await tester.pump();
+    screen.keys.clear();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    expect(screen.keys, [(0x1e, true), (0x1e, false)]);
     await unmountApp(tester);
   });
 

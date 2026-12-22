@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'ip_network.dart';
 import 'wg_keys.dart';
@@ -136,6 +137,7 @@ final class WgConfig {
 
   static const maxPeers = 16;
   static const maxNetworks = 128;
+  static const maxAddresses = 16;
 
   Iterable<IpNetwork> get allowedIps => peers.expand((p) => p.allowedIps);
 
@@ -161,7 +163,7 @@ final class WgConfig {
     final minMtu = addresses.any((a) => a.isIPv6) ? 1280 : 576;
     if (size != null && (size < minMtu || size > 1500)) fail(WgError.mtu);
     if (peers.isEmpty || peers.length > maxPeers) fail(WgError.noPeer);
-    if (allowedIps.length > maxNetworks) fail(WgError.tooLarge);
+    if (allowedIps.length > maxNetworks || max(addresses.length, dns.length) > maxAddresses) fail(WgError.tooLarge);
     if ({for (final p in peers) p.publicKey}.length != peers.length) fail(WgError.duplicatePeer);
     for (final p in peers) {
       if (!WgKeys.isValid(p.publicKey)) fail(WgError.publicKey);

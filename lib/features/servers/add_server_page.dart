@@ -213,6 +213,13 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    // A chosen VPN that ended meanwhile is started again. Without it,
+    // another device could have the address of the server.
+    if (_via case final via? when !await _access.holds(via)) {
+      _access.release();
+      _via = null;
+    }
+    if (!mounted || _busy) return;
     if (_way case final way? when _via == null) return _connectVia(way);
     final l = context.l10n;
     final endpoint = ProxmoxEndpoint.parse(_address.text);
@@ -251,6 +258,8 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       } on TlsException catch (e) {
         throw ProxmoxConnectionException(e.message);
       }
+      // Everything below relies on this certificate.
+      if (_via case final via? when !await _access.holds(via)) throw const ServerPathException(PathProblem.service);
       final known = existing != null && existing.host == endpoint.host && existing.port == endpoint.port;
       final previous = known ? existing.pinnedFingerprint : null;
       String? pin;
@@ -346,6 +355,8 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       }
       if (mounted) await _leave(existing == null ? l.serverAdded(profile.name) : l.serverSaved);
     } on ProxmoxException catch (e) {
+      if (mounted) setState(() => _error = e);
+    } on ServerPathException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _stage = _Stage.idle);

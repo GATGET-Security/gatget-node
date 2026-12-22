@@ -454,6 +454,9 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
     // Closed with the console below.
     // ignore: close_sinks
     final socket = await openConsoleSocket(client, _httpClientFactory(), vm.node, ticket, guest: vm);
+    // Notices a connection that broke silently, e.g. after a change of the
+    // network.
+    socket.pingInterval = const Duration(seconds: 20);
     final console = RfbClient(socket.where((m) => m is List<int>).cast<List<int>>(), (bytes) {
       if (socket.readyState == WebSocket.open) socket.add(bytes);
     }, password: ticket.password ?? ticket.ticket);

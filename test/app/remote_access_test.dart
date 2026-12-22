@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/providers.dart';
@@ -6,27 +7,29 @@ import 'package:gatget_node/app/vpn_profiles.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/storage/stores.dart';
 import 'package:gatget_node/data/vpn/vpn_platform.dart';
+import 'package:gatget_node/data/vpn/vpn_profile.dart';
 
 import '../helpers/fake_vpn.dart';
 import '../helpers/test_app.dart';
 
 const ms = Duration(milliseconds: 1);
-const timing = RemoteAccessTiming(
-  settle: Duration(milliseconds: 5),
-  probe: Duration(milliseconds: 50),
-  retry: Duration(milliseconds: 2),
-  tunnelUp: Duration(milliseconds: 20),
-  hold: Duration(milliseconds: 30),
-  flapHold: Duration(milliseconds: 90),
-  flapWindow: Duration(milliseconds: 60),
-  busyRecheck: Duration(milliseconds: 10),
-  retries: [Duration(milliseconds: 15), Duration(milliseconds: 15)],
-  serverRecheck: Duration(milliseconds: 10),
+RemoteAccessTiming timingWith({Duration otherGone = const Duration(milliseconds: 15)}) => RemoteAccessTiming(
+  settle: const Duration(milliseconds: 5),
+  probe: const Duration(milliseconds: 50),
+  retry: const Duration(milliseconds: 2),
+  tunnelUp: const Duration(milliseconds: 20),
+  hold: const Duration(milliseconds: 30),
+  flapHold: const Duration(milliseconds: 90),
+  flapWindow: const Duration(milliseconds: 60),
+  busyRecheck: const Duration(milliseconds: 10),
+  retries: const [Duration(milliseconds: 15), Duration(milliseconds: 15)],
+  serverRecheck: const Duration(milliseconds: 10),
   serverRechecks: 5,
-  blockedPoll: Duration(milliseconds: 10),
-  lost: [Duration(milliseconds: 5), Duration(milliseconds: 5)],
-  idleStop: Duration(milliseconds: 20),
-  busyStop: Duration(milliseconds: 120),
+  blockedPoll: const Duration(milliseconds: 10),
+  otherGone: otherGone,
+  lost: const [Duration(milliseconds: 5), Duration(milliseconds: 5)],
+  idleStop: const Duration(milliseconds: 20),
+  busyStop: const Duration(milliseconds: 120),
   fresh: Duration.zero,
 );
 
@@ -34,17 +37,30 @@ const s1 = ServerProfile(id: 's1', name: 'Home', host: '192.168.178.10', pinnedF
 const s2 = ServerProfile(id: 's2', name: 'Parents', host: '192.168.178.10', pinnedFingerprint: 'BB');
 const s3 = ServerProfile(id: 's3', name: 'Office', host: 'pve.example.org');
 
+/// A key store that can refuse, as Android's does now and then.
+final class _Secrets implements SecretStore {
+  final _store = MemorySecretStore();
+  Map<String, String> get data => _store.data;
+  bool broken = false;
+  @override
+  Future<String?> read(String key) async => broken ? throw PlatformException(code: 'keystore') : _store.read(key);
+  @override
+  Future<void> write(String key, String value) => _store.write(key, value);
+  @override
+  Future<void> delete(String key) => _store.delete(key);
+}
+
 void main() {
   late FakeVpn phone;
   late ProviderContainer container;
-  late MemorySecretStore secrets;
+  late _Secrets secrets;
   late MemoryKeyValueStore kv;
   var busy = false;
 
-  Future<void> start({bool auto = true, List<ServerProfile> servers = const [s1, s2, s3]}) async {
+  Future<void> start({bool auto = true, Duration? gone, List<ServerProfile> servers = const [s1, s2, s3]}) async {
     busy = false;
     kv = MemoryKeyValueStore({'servers': ServerProfile.encodeList(servers), 'servers.active': 's1'});
-    secrets = MemorySecretStore();
+    secrets = _Secrets();
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -53,7 +69,7 @@ void main() {
         serverConnectorProvider.overrideWithValue(FakeConnector()),
         vpnPlatformProvider.overrideWithValue(phone),
         routeProbeProvider.overrideWithValue(phone.route),
-        remoteAccessTimingProvider.overrideWithValue(timing),
+        remoteAccessTimingProvider.overrideWithValue(gone == null ? timingWith() : timingWith(otherGone: gone)),
         connectionBusyProvider.overrideWithValue(() => busy),
       ],
     );
@@ -474,6 +490,98 @@ void main() {
       expect(phone.tunnel, isNull);
       await secrets.delete(vpn.secretKey);
       expect((await access().test(vpn, s1)).problem, PathProblem.keysMissing);
+    });
+  });
+
+  group('after the review:', () {
+    Future<void> rest([int n = 60]) => Future<void>.delayed(Duration(milliseconds: n));
+    VpnProfile vpn() => container.read(vpnProfilesProvider).single;
+    VpnProfilesController profiles() => container.read(vpnProfilesProvider.notifier);
+
+    test('new settings replace a running tunnel, and a new name does not', () async {
+      phone.goMobile();
+      await start();
+      await path(ServerPath.tunnel);
+      await profiles().save(vpn().copyWith(name: 'Other name'));
+      await rest();
+      expect(phone.starts, 1);
+      final changed = sampleConfig(endpoint: 'new.example.org:51820');
+      await profiles().save(vpn().copyWith(config: changed.config), keys: changed.secrets);
+      await until(() => phone.starts == 2);
+      expect(phone.config, contains('new.example.org'));
+      expect((await access().test(vpn(), s1)).ok, isTrue);
+      expect(phone.config, contains('new.example.org'));
+    });
+
+    test('the consent to replace a VPN is for one attempt', () async {
+      phone.goOffline();
+      await start(auto: false);
+      await access().connect(replaceOther: true);
+      phone.goMobile();
+      phone.startOther();
+      await rest();
+      expect(phone.displacedOther, isFalse);
+      expect(state().path, ServerPath.blocked);
+    });
+
+    test('a sign-in elsewhere waits until the tunnel is gone', () async {
+      phone.goMobile();
+      await start();
+      await path(ServerPath.tunnel);
+      container.read(serversProvider.notifier).setActive('s3').ignore();
+      await access().prepare(s3);
+      expect(phone.tunnel, isNull);
+    });
+
+    test('a broken key store does not block the controller', () async {
+      phone.goMobile();
+      await start(auto: false);
+      secrets.broken = true;
+      expect((await access().hold(vpn())).start, TunnelStart.config);
+      expect((await access().test(vpn(), s1)).problem, PathProblem.keysMissing);
+      secrets.broken = false;
+      expect((await access().test(vpn(), s1)).ok, isTrue);
+    });
+
+    test('a tunnel ended by the user during a test stays off', () async {
+      phone.goMobile();
+      await start();
+      await path(ServerPath.tunnel);
+      expect((await access().hold(vpn())).start, TunnelStart.up);
+      expect(await access().holds(vpn()), isTrue);
+      final starts = phone.starts;
+      phone.stopInSettings();
+      await rest(5);
+      expect(await access().holds(vpn()), isFalse);
+      access().release();
+      await path(ServerPath.unreachable, PathProblem.paused);
+      expect(phone.starts, starts);
+    });
+
+    test('a VPN that only connects again keeps its place', () async {
+      phone.goMobile();
+      phone.startOther();
+      await start(gone: const Duration(milliseconds: 80));
+      await path(ServerPath.blocked, PathProblem.otherVpn);
+      phone.stopOther();
+      await rest(30);
+      phone.startOther();
+      await rest(100);
+      expect(phone.starts, 0);
+      phone.stopOther();
+      await path(ServerPath.tunnel);
+    });
+
+    test('another VPN that needs long to connect is no wish of the user', () async {
+      phone.goMobile();
+      await start();
+      await path(ServerPath.tunnel);
+      phone.stopInSettings();
+      await path(ServerPath.unreachable, PathProblem.paused);
+      phone.startOther();
+      await path(ServerPath.blocked, PathProblem.displaced);
+      phone.stopOther();
+      await path(ServerPath.tunnel);
     });
   });
 

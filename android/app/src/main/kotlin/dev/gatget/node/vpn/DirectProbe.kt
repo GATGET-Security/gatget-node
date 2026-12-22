@@ -9,6 +9,9 @@ import java.net.Socket
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
@@ -23,6 +26,8 @@ internal object DirectProbe {
     /** Lets single connections of this app past its own tunnel. */
     private val passage = object : VpnService() {}
 
+    private val guard = Executors.newSingleThreadScheduledExecutor { Thread(it, "probe").apply { isDaemon = true } }
+
     /** `match`, `foreign` (something else answers there) or `unreachable`. */
     fun check(networks: List<Network>, host: String, port: Int, pin: String?, timeoutMs: Int): String {
         var result = UNREACHABLE
@@ -34,6 +39,12 @@ internal object DirectProbe {
             }
             for (address in addresses) {
                 val answer = Socket().use { socket ->
+                    // Whoever answers byte by byte would never run into the timeout of a read.
+                    val expired = AtomicBoolean()
+                    val end = guard.schedule({
+                        expired.set(true)
+                        runCatching { socket.close() }
+                    }, timeoutMs.toLong(), TimeUnit.MILLISECONDS)
                     try {
                         network.bindSocket(socket)
                         passage.protect(socket)
@@ -42,7 +53,9 @@ internal object DirectProbe {
                     } catch (_: IOException) {
                         return@use UNREACHABLE
                     }
-                    identify(socket, host, port, pin)
+                    val seen = identify(socket, host, port, pin)
+                    end.cancel(false)
+                    if (seen == FOREIGN && expired.get()) UNREACHABLE else seen
                 }
                 if (answer == MATCH) return MATCH
                 if (answer == FOREIGN) result = FOREIGN

@@ -42,6 +42,15 @@ final class VncKey {
     return scan == 0 ? null : VncKey(scan, _keysyms[scan] ?? 0);
   }
 
+  /// With the X11 name of [char], for servers that go by that.
+  VncKey named(String? char) {
+    if (keysym != 0 || char == null || char.runes.length != 1) return this;
+    final rune = char.runes.single;
+    return rune < 0x20 || rune == 0x7f ? this : VncKey(scancode, _keysymOf(rune));
+  }
+
+  static int _keysymOf(int rune) => rune < 0x100 ? rune : 0x1000000 | rune;
+
   static const _usb = [
     // a to z
     0x1e, 0x30, 0x2e, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32, //
@@ -118,7 +127,7 @@ enum VncLayout {
     if (char == ' ') return const KeyStroke(VncKey(0x39, 0x20));
     if (char == '\u0000') return null;
     final rune = char.runes.first;
-    VncKey at(int i) => VncKey(_positions[i], rune < 0x100 ? rune : 0x1000000 | rune);
+    VncKey at(int i) => VncKey(_positions[i], VncKey._keysymOf(rune));
     final dead = _dead.contains(char);
     if (_plain.indexOf(char) case final i when i >= 0) return KeyStroke(at(i), dead: dead);
     if (_shift.indexOf(char) case final i when i >= 0) return KeyStroke(at(i), shift: true, dead: dead);

@@ -20,6 +20,9 @@ import 'open_web_ui.dart';
 /// Longest text that is typed from the clipboard.
 const _maxPaste = 2000;
 
+/// Longest text the keyboard may insert at once without a question.
+const _maxWord = 20;
+
 /// Screen, keyboard and mouse of a VM, over the verified connection of the
 /// app and thus also through its VPN (docs/adr/0025).
 class VmConsolePage extends ConsumerStatefulWidget {
@@ -39,7 +42,11 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
 
   final _zoom = TransformationController();
   final _keyboard = FocusNode(debugLabel: 'VM keyboard');
-  final _held = <VncKey>{};
+  final _held = <PhysicalKeyboardKey, VncKey>{};
+  late final AppLifecycleListener _lifecycle;
+
+  /// Open while the app is out of sight: nobody needs pictures then.
+  Completer<void>? _hidden;
 
   /// What the phone's keyboard edits. It always holds [_filler], so that
   /// deleting is noticed as well.
@@ -63,12 +70,20 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
     super.initState();
     final open = _open;
     scheduleMicrotask(open.opened);
+    _lifecycle = AppLifecycleListener(
+      // Their release would go elsewhere.
+      onInactive: _releaseAll,
+      onHide: () => _hidden ??= Completer<void>(),
+      onShow: _shown,
+    );
     unawaited(_connect());
   }
 
   @override
   void dispose() {
     _attempt++;
+    _lifecycle.dispose();
+    _shown();
     final open = _open;
     scheduleMicrotask(open.closed);
     unawaited(_console?.close());
@@ -94,6 +109,8 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
       setState(() => _console = console);
       var first = true;
       while (current() && !console.closed) {
+        await _hidden?.future;
+        if (!current()) return;
         await console.nextFrame(changes: !first);
         first = false;
         if (!current()) return;
@@ -117,6 +134,11 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
       _picture?.dispose();
       _picture = picture;
     });
+  }
+
+  void _shown() {
+    _hidden?.complete();
+    _hidden = null;
   }
 
   // --- Keyboard --------------------------------------------------------------
@@ -153,7 +175,10 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
       _press(VncKey.backspace);
     } else {
       var skipped = false;
-      for (final c in text.substring(common).replaceAll('\u200b', '').characters) {
+      final added = text.substring(common).replaceAll('\u200b', '');
+      // More than a word: the keyboard offered the clipboard.
+      if (added.length > _maxWord) unawaited(_typeText(added));
+      for (final c in added.length > _maxWord ? Characters.empty : added.characters) {
         if (!_type(c)) skipped = true;
       }
       if (skipped) context.showSnack(context.l10n.vncSkipped);
@@ -172,20 +197,27 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
     if (k == null || e.deviceType != ui.KeyEventDeviceType.keyboard) return KeyEventResult.ignored;
     switch (e) {
       case KeyDownEvent() || KeyRepeatEvent():
-        _held.add(k);
-        _key(k, down: true);
+        // Up has to name the same key as down, whatever Shift does meanwhile.
+        final key = _held[e.physicalKey] ??= k.named(e.character ?? e.logicalKey.keyLabel.toLowerCase());
+        _key(key, down: true);
       case KeyUpEvent():
-        if (!_held.remove(k)) return KeyEventResult.ignored;
-        _key(k, down: false);
+        final key = _held.remove(e.physicalKey);
+        if (key == null) return KeyEventResult.ignored;
+        _key(key, down: false);
     }
     return KeyEventResult.handled;
   }
 
   void _releaseHeld() {
-    for (final k in _held) {
+    for (final k in _held.values) {
       _key(k, down: false);
     }
     _held.clear();
+  }
+
+  void _releaseAll() {
+    _releaseHeld();
+    _endDrag();
   }
 
   void _toggleKeyboard() {
@@ -202,25 +234,46 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
     if (!mounted) return;
     if (text.isEmpty) return context.showSnack(l.vncPasteEmpty);
-    final chars = text.replaceAll('\r\n', '\n').characters.take(_maxPaste).toList();
+    await _typeText(text);
+  }
+
+  /// Types [text] after a look at exactly what will be typed.
+  Future<void> _typeText(String text) async {
+    final l = context.l10n;
+    final all = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').characters;
+    if (all.length > _maxPaste) return context.showSnack(l.vncPasteTooLong(_maxPaste), error: true);
+    final chars = <String>[], missing = <String>{};
+    for (final c in all) {
+      _layout.strokeFor(c) == null ? missing.add(_visible(c)) : chars.add(c);
+    }
+    final enters = chars.where((c) => c == '\n').length;
     final ok = await showConfirmSheet(
       context,
       icon: LucideIcons.clipboardPaste,
       title: l.vncPasteTitle,
-      body: chars.length > 200 ? '${chars.take(200).join()} …' : chars.join(),
+      body: chars.map((c) => c == '\n' ? '⏎\n' : (c == '\t' ? '⇥' : c)).join(),
+      bullets: [
+        if (enters > 0) l.vncPasteEnters(enters),
+        if (missing.isNotEmpty) l.vncPasteMissing(missing.take(12).join('  ') + (missing.length > 12 ? ' …' : '')),
+      ],
       confirmLabel: l.vncPasteDo,
     );
-    if (!ok) return;
-    var skipped = false;
+    if (!ok || !mounted) return;
+    // Ctrl or Alt of the key row is not meant for the text.
+    setState(() => _ctrl = _alt = false);
     final attempt = _attempt;
     for (final c in chars) {
       if (!mounted || attempt != _attempt) return;
-      if (!_type(c)) skipped = true;
+      _type(c);
       // The VM reads its keyboard slowly and forgets what is too fast.
       await Future<void>.delayed(const Duration(milliseconds: 12));
     }
-    if (skipped && mounted) context.showSnack(l.vncSkipped);
   }
+
+  /// Characters without a glyph by their number.
+  static String _visible(String c) => RegExp(r'^[\p{L}\p{N}\p{P}\p{S}]', unicode: true).hasMatch(c)
+      ? c
+      : 'U+${c.runes.first.toRadixString(16).toUpperCase().padLeft(4, '0')}';
 
   void _ctrlAltDel() {
     setState(() => _ctrl = _alt = true);
@@ -274,6 +327,12 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
     } else {
       _click(d.localPosition, button: 4);
     }
+    _dragging = false;
+  }
+
+  /// The system took the finger over.
+  void _endDrag() {
+    if (_dragging) _console?.pointer(_drag!.dx.floor(), _drag!.dy.floor(), buttons: 0);
     _dragging = false;
   }
 
@@ -384,6 +443,8 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
                   textInputAction: TextInputAction.send,
                   textCapitalization: TextCapitalization.none,
                   onChanged: _onTyped,
+                  // A mouse click on the picture must not end the typing.
+                  onTapOutside: (_) {},
                   // Enter must not close the keyboard.
                   onEditingComplete: () => _press(VncKey.enter),
                 ),
@@ -401,15 +462,18 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
                   label: l.vncScreen(widget.vm.name),
                   hint: l.vncHelp,
                   image: true,
-                  child: GestureDetector(
-                    onTapUp: (d) => _click(d.localPosition),
-                    onLongPressStart: (d) {
-                      Haptics.tap(ref);
-                      _drag = d.localPosition;
-                    },
-                    onLongPressMoveUpdate: _onLongPress,
-                    onLongPressEnd: _onLongPressEnd,
-                    child: CustomPaint(size: size, painter: _Picture(picture)),
+                  child: Listener(
+                    onPointerCancel: (_) => _endDrag(),
+                    child: GestureDetector(
+                      onTapUp: (d) => _click(d.localPosition),
+                      onLongPressStart: (d) {
+                        Haptics.tap(ref);
+                        _drag = d.localPosition;
+                      },
+                      onLongPressMoveUpdate: _onLongPress,
+                      onLongPressEnd: _onLongPressEnd,
+                      child: CustomPaint(size: size, painter: _Picture(picture)),
+                    ),
                   ),
                 ),
               ),

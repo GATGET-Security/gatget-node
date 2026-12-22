@@ -15,14 +15,20 @@ Future<WebSocket> openConsoleSocket(
   GuestRef? guest,
 }) async {
   final uri = client.termProxySocketUri(node, ticket, guest: guest);
+  final connecting = WebSocket.connect(
+    uri.toString(),
+    protocols: const ['binary'],
+    headers: client.authHeaders(),
+    customClient: httpClient,
+    // Proxmox does not compress, and sends pieces of far less than this.
+    compression: CompressionOptions.compressionOff,
+    maxPayloadLength: 16 * 1024 * 1024,
+  );
   try {
-    return await WebSocket.connect(
-      uri.toString(),
-      protocols: const ['binary'],
-      headers: client.authHeaders(),
-      customClient: httpClient,
-    ).timeout(const Duration(seconds: 15));
+    return await connecting.timeout(const Duration(seconds: 15));
   } on TimeoutException {
+    // One that still comes about is not wanted any more.
+    unawaited(connecting.then((s) => s.close()).then<void>((_) {}, onError: (_) {}));
     throw const ProxmoxConnectionException('Console connection timed out', isTimeout: true);
   } on TlsException catch (e) {
     throw isCertificateFailure(e) ? ProxmoxCertificateException(e.toString()) : ProxmoxConnectionException(e.message);

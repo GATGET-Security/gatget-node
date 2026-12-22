@@ -36,19 +36,20 @@ class VpnBridge(private val activity: Activity, messenger: BinaryMessenger) :
     /** What waits for an activity result, by request code. */
     private val waiting = mutableMapOf<Int, MethodChannel.Result>()
 
+    private val onLost: () -> Unit = { sink?.success(mapOf("event" to "lost")) }
+
     init {
-        tunnel.cancelRelease()
+        tunnel.attach(onLost)
         methods.setMethodCallHandler(this)
         events.setStreamHandler(this)
-        tunnel.onLost = { sink?.success(mapOf("event" to "lost")) }
     }
 
     fun dispose() {
         methods.setMethodCallHandler(null)
         events.setStreamHandler(null)
         onCancel(null)
-        tunnel.onLost = null
-        tunnel.release()
+        tunnel.detach(onLost)
+        QrScanActivity.take()
         io.shutdown()
     }
 
@@ -57,7 +58,7 @@ class VpnBridge(private val activity: Activity, messenger: BinaryMessenger) :
             when (call.method) {
                 "network" -> result.success(networks.snapshot(tunnel))
                 "active" -> result.success(tunnel.activeId)
-                "stats" -> result.success(tunnel.stats())
+                "stats" -> tunnel.run({ tunnel.stats() }) { result.success(it.getOrNull()) }
                 "up" -> {
                     val id = call.argument<String>("id")!!
                     val config = call.argument<String>("config")!!
@@ -109,7 +110,7 @@ class VpnBridge(private val activity: Activity, messenger: BinaryMessenger) :
         val pin = call.argument<String>("pin")
         val timeout = call.argument<Int>("timeoutMs") ?: 3000
         io.execute {
-            val answer = runCatching { DirectProbe.check(networks.underlying(), host, port, pin, timeout) }
+            val answer = runCatching { DirectProbe.check(networks.nearest(), host, port, pin, timeout) }
             main.post { result.success(answer.getOrDefault("unreachable")) }
         }
     }

@@ -90,13 +90,13 @@ class _FailedView extends ConsumerWidget {
       actions: [
         ...pathActions(context, ref, problem),
         if (noVpn) OutlinedButton(onPressed: () => unawaited(context.push(Routes.vpn)), child: Text(l.vpnSetUp)),
-        if (isCert)
+        if (isCert && problem != PathProblem.foreign)
           FilledButton.icon(
-            onPressed: () => reviewCertificate(context, ref, profile, error as ProxmoxCertificateException),
+            onPressed: () => reviewCertificate(context, ref, profile),
             icon: const Icon(LucideIcons.shieldCheck, size: 18),
             label: Text(l.certReviewAction),
           ),
-        if (error is MissingSecretException || error is ProxmoxAuthException)
+        if (error is MissingSecretException || error is ProxmoxAuthException || problem == PathProblem.foreign)
           OutlinedButton(onPressed: () => context.push(Routes.editServer(profile.id)), child: Text(l.editServer)),
         OutlinedButton(onPressed: () => showServerPicker(context), child: Text(l.switchServer)),
       ],
@@ -104,21 +104,16 @@ class _FailedView extends ConsumerWidget {
   }
 }
 
-/// Probes (if needed) and shows the certificate; pins it when trusted.
-Future<void> reviewCertificate(
-  BuildContext context,
-  WidgetRef ref,
-  ServerProfile profile,
-  ProxmoxCertificateException error,
-) async {
-  var info = error.presented;
-  if (info == null) {
-    try {
-      info = await ref.read(serverConnectorProvider).probeCertificate(profile.endpoint);
-    } on Object catch (e) {
-      if (context.mounted) context.showSnack(describeError(context, e).title, error: true);
-      return;
-    }
+/// Shows the certificate the server has now, on the current way to it, and
+/// pins it when trusted. The one of the failed attempt may come from another
+/// network.
+Future<void> reviewCertificate(BuildContext context, WidgetRef ref, ServerProfile profile) async {
+  final CertificateInfo info;
+  try {
+    info = await ref.read(serverConnectorProvider).probeCertificate(profile.endpoint);
+  } on Object catch (e) {
+    if (context.mounted) context.showSnack(describeError(context, e).title, error: true);
+    return;
   }
   if (!context.mounted) return;
   final trusted = await showCertificateSheet(

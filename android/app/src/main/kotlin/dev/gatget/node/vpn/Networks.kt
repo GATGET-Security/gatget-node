@@ -46,6 +46,9 @@ internal class Networks(context: Context) {
         }
         .sortedBy { if (isNear(it)) 0 else 1 }
 
+    /** What the app uses without a VPN: mobile data only when there is no Wi-Fi or cable. */
+    fun nearest(): List<Network> = underlying().let { below -> below.filter { isNear(it) }.ifEmpty { below } }
+
     private fun isNear(network: Network) =
         has(network, NetworkCapabilities.TRANSPORT_WIFI) || has(network, NetworkCapabilities.TRANSPORT_ETHERNET)
 

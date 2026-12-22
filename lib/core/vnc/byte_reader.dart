@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:collection';
+import 'dart:math';
 import 'dart:typed_data';
 
 /// The stream ended in the middle of something.
@@ -20,16 +22,16 @@ final class ByteReader {
   static const _enough = 4 * 1024 * 1024;
 
   late final StreamSubscription<List<int>> _subscription;
-  final _chunks = <Uint8List>[];
-  int _first = 0, _available = 0, _wanted = 0;
-  bool _done = false;
+  final _chunks = ListQueue<Uint8List>();
+  int _first = 0, _available = 0;
+  bool _done = false, _cancelled = false;
   Completer<void>? _waiting;
 
   void _onData(List<int> data) {
     if (data.isEmpty) return;
     _chunks.add(data is Uint8List ? data : Uint8List.fromList(data));
     _available += data.length;
-    if (_available > _enough && _available >= _wanted && !_subscription.isPaused) _subscription.pause();
+    if (_available > _enough && !_subscription.isPaused) _subscription.pause();
     _wake();
   }
 
@@ -39,7 +41,6 @@ final class ByteReader {
   }
 
   void _wake() {
-    if (_available < _wanted && !_done) return;
     final w = _waiting;
     _waiting = null;
     w?.complete();
@@ -47,30 +48,28 @@ final class ByteReader {
 
   /// Exactly [n] bytes. One read at a time.
   Future<Uint8List> read(int n) async {
-    if (_available < n) {
-      if (_done) throw const VncClosedException();
-      _wanted = n;
-      if (_subscription.isPaused) _subscription.resume();
-      await (_waiting = Completer<void>()).future;
-      _wanted = 0;
-      if (_available < n) throw const VncClosedException();
-    }
     final out = Uint8List(n);
     var at = 0;
-    while (at < n) {
-      final chunk = _chunks.first;
-      final take = (chunk.length - _first) < n - at ? chunk.length - _first : n - at;
-      out.setRange(at, at + take, chunk, _first);
-      at += take;
-      _first += take;
-      if (_first == chunk.length) {
-        _chunks.removeAt(0);
-        _first = 0;
+    while (true) {
+      if (_cancelled) throw const VncClosedException();
+      // Taken over as it comes: many small pieces must not pile up.
+      while (at < n && _chunks.isNotEmpty) {
+        final chunk = _chunks.first;
+        final take = min(chunk.length - _first, n - at);
+        out.setRange(at, at + take, chunk, _first);
+        at += take;
+        _first += take;
+        _available -= take;
+        if (_first == chunk.length) {
+          _chunks.removeFirst();
+          _first = 0;
+        }
       }
+      if (_available < _enough && _subscription.isPaused && !_done) _subscription.resume();
+      if (at == n) return out;
+      if (_done) throw const VncClosedException();
+      await (_waiting = Completer<void>()).future;
     }
-    _available -= n;
-    if (_available < _enough && _subscription.isPaused) _subscription.resume();
-    return out;
   }
 
   Future<int> u8() async => (await read(1))[0];
@@ -83,7 +82,9 @@ final class ByteReader {
     }
   }
 
+  /// Nothing is read any more, not even what is already here.
   Future<void> cancel() {
+    _cancelled = true;
     _onDone();
     return _subscription.cancel();
   }

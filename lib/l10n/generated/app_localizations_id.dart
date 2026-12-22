@@ -4894,7 +4894,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get vncPasteEmpty => 'Papan klip tidak berisi teks.';
 
   @override
+  String vncPasteEnters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enter (⏎) ditekan $count kali. Di konsol ini menjalankan perintah.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vncPasteMissing(String chars) {
+    return 'Tidak ada di papan ketik yang dipilih, akan dilewati: $chars';
+  }
+
+  @override
   String get vncPasteTitle => 'Ketik ini ke VM?';
+
+  @override
+  String vncPasteTooLong(int max) {
+    return 'Teks terlalu panjang. Paling banyak $max karakter dapat diketik.';
+  }
 
   @override
   String vncScreen(String name) {

@@ -16,6 +16,7 @@ import java.net.InetAddress
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * The tunnel of the app: the WireGuard library on top of Android's
@@ -42,8 +43,12 @@ internal class TunnelHost private constructor(private val context: Context) {
 
     @Volatile private var stoppedAt = 0L
 
-    /** Called on the main thread when the tunnel stops without being asked to. */
-    @Volatile var onLost: (() -> Unit)? = null
+    /**
+     * The living activities; there can be two for a moment, or for longer if
+     * another app opens this one in its own task. Main thread only. Called
+     * when the tunnel stops without being asked to.
+     */
+    private val listeners = mutableListOf<() -> Unit>()
 
     val activeId: String? get() = current?.id
 
@@ -57,7 +62,7 @@ internal class TunnelHost private constructor(private val context: Context) {
             if (newState != Tunnel.State.DOWN) return
             stoppedAt = SystemClock.elapsedRealtime()
             if (current === this) current = null
-            if (!stopping) main.post { onLost?.invoke() }
+            if (!stopping) main.post { listeners.toList().forEach { it() } }
         }
     }
 
@@ -80,15 +85,15 @@ internal class TunnelHost private constructor(private val context: Context) {
      * `consent` (Android wants to ask the user), `config`, `dns`, `service`.
      */
     fun up(id: String, text: String, replaceOther: Boolean): String {
-        cancelRelease()
         val config = try {
             appOnly(Config.parse(text.byteInputStream()))
         } catch (_: BadConfigException) {
             return "config"
         }
-        if (!resolve(config)) return "dns"
+        // Before the lookup: another tunnel would send that to its own DNS.
         down()
-        awaitStopped()
+        if (!awaitStopped()) return "service"
+        if (!resolve(config)) return "dns"
         if (!replaceOther && !awaitNoVpn()) return "otherVpn"
         val tunnel = AppTunnel(id)
         return try {
@@ -135,12 +140,17 @@ internal class TunnelHost private constructor(private val context: Context) {
         return mapOf("rx" to s.totalRx(), "tx" to s.totalTx(), "handshake" to handshake)
     }
 
-    /** The app's process stays, but nobody controls the tunnel any more. */
-    fun release() {
-        main.postDelayed(releaseTask, RELEASE_MS)
+    /** A screen of the app is there and controls the tunnel. */
+    fun attach(onLost: () -> Unit) {
+        main.removeCallbacks(releaseTask)
+        listeners += onLost
     }
 
-    fun cancelRelease() = main.removeCallbacks(releaseTask)
+    /** After the last one the process may stay, but nobody controls the tunnel any more. */
+    fun detach(onLost: () -> Unit) {
+        listeners -= onLost
+        if (listeners.isEmpty()) main.postDelayed(releaseTask, RELEASE_MS)
+    }
 
     private val releaseTask = Runnable { run({ down() }) { } }
 
@@ -174,10 +184,25 @@ internal class TunnelHost private constructor(private val context: Context) {
     }
 
     /** The service of a stopped tunnel ends a moment later, and would take a new tunnel with it. */
-    private fun awaitStopped() {
-        if (stoppedAt == 0L) return
-        val rest = STOP_MS - (SystemClock.elapsedRealtime() - stoppedAt)
-        if (rest > 0) Thread.sleep(rest)
+    private fun awaitStopped(): Boolean {
+        repeat(STOP_POLLS) {
+            if (!serviceAlive()) return true
+            Thread.sleep(100)
+        }
+        return false
+    }
+
+    private fun serviceAlive(): Boolean {
+        val b = backend ?: return false
+        return try {
+            // Only asks whether there is a service object.
+            b.isAlwaysOn
+            true
+        } catch (_: TimeoutException) {
+            false
+        } catch (_: LinkageError) {
+            true // There is one, but Android < 10 lacks the method behind it.
+        }
     }
 
     /** Waits for the network of the own, stopped tunnel to go away. */
@@ -191,7 +216,7 @@ internal class TunnelHost private constructor(private val context: Context) {
 
     companion object {
         private const val SETTLE_MS = 3000L
-        private const val STOP_MS = 500L
+        private const val STOP_POLLS = 50
         private const val RELEASE_MS = 10_000L
         private const val LOOKUPS = 3
         private const val LOOKUP_MS = 5000L

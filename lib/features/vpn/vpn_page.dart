@@ -31,7 +31,11 @@ import 'vpn_import.dart';
   return switch (access.path) {
     ServerPath.starting || ServerPath.tunnel || ServerPath.blocked => pathStatus(l, access.path)!,
     // Up, although the server does not answer behind it.
-    ServerPath.unreachable when access.tunnelSince != null => pathStatus(l, ServerPath.tunnel)!,
+    ServerPath.unreachable when access.tunnelSince != null => (
+      label: describePathProblem(l, access.problem).title,
+      tone: PillTone.warning,
+      icon: LucideIcons.shieldAlert,
+    ),
     ServerPath.unreachable when _vpnFault(access.problem) => (
       label: describePathProblem(l, access.problem).title,
       tone: PillTone.danger,

@@ -132,6 +132,8 @@ final class RemoteAccessTiming {
     this.serverRecheck = const Duration(seconds: 15),
     this.serverRechecks = 40,
     this.blockedPoll = const Duration(seconds: 5),
+    this.otherGone = const Duration(seconds: 15),
+    this.slowOther = const Duration(minutes: 1),
     this.lost = const [Duration(seconds: 1), Duration(milliseconds: 2500)],
     this.idleStop = const Duration(minutes: 2),
     this.busyStop = const Duration(minutes: 30),
@@ -159,6 +161,13 @@ final class RemoteAccessTiming {
   final Duration serverRecheck;
   final int serverRechecks;
   final Duration blockedPoll;
+
+  /// How long another VPN must be gone before the own one may start by
+  /// itself. One that only connects again would otherwise lose its place.
+  final Duration otherGone;
+
+  /// How long after the end of the tunnel another VPN still explains it.
+  final Duration slowOther;
 
   /// When to look what ended the tunnel.
   final List<Duration> lost;
@@ -277,6 +286,18 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   bool _replaceOther = false;
   bool _displaced = false;
   bool _testing = false, _held = false;
+
+  /// The profile under test, and whether its tunnel was stopped meanwhile.
+  VpnProfile? _tested;
+  bool _lostInTest = false;
+
+  /// [VpnProfilesController.revision] of what the tunnel was started with.
+  int _started = 0;
+  bool _isOutdated(VpnProfile vpn) => ref.read(vpnProfilesProvider.notifier).revision(vpn.id) != _started;
+  DateTime? _otherGone;
+
+  /// When the end of the tunnel was taken for the wish of the user.
+  DateTime? _presumed;
   bool _foreground = true;
   DateTime? _away;
   int _failures = 0, _serverChecks = 0;
@@ -328,7 +349,13 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   /// Makes [server] reachable if the app can, before it signs in there.
   /// Throws a [ServerPathException] if it cannot be reached.
   Future<void> prepare(ServerProfile server) async {
-    if (!_platform.supported || vpnProfileFor(ref.read(vpnProfilesProvider), server) == null) return;
+    if (!_platform.supported) return;
+    if (vpnProfileFor(ref.read(vpnProfilesProvider), server) == null) {
+      // The tunnel of another server must not carry this sign-in.
+      final active = await _platform.activeTunnel().onError<PlatformException>((_, _) => null);
+      if (_running != null || active != null) await _check(_Trigger.session);
+      return;
+    }
     final at = _checkedAt;
     final fresh = at != null && DateTime.now().difference(at) < _timing.fresh;
     if (!(fresh && state.serverId == server.id && state.path.usable)) await _check(_Trigger.session);
@@ -365,7 +392,12 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     _replaceOther = replaceOther;
     _epoch++;
     await _setPaused(vpn, false);
-    await _check(_Trigger.user);
+    try {
+      await _check(_Trigger.user);
+    } finally {
+      // The user agreed to this attempt, not to later ones.
+      _replaceOther = false;
+    }
     return consent;
   }
 
@@ -401,45 +433,82 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   Future<VpnTestResult> hold(VpnProfile vpn) async {
     if (_testing) return const VpnTestResult(start: TunnelStart.service, problem: PathProblem.service);
     _testing = _held = true;
+    _tested = vpn;
     _epoch++;
-    await _running;
-    final (start, problem) = await _up(vpn);
-    if (start != TunnelStart.up) release();
-    return VpnTestResult(start: start, problem: problem);
+    var result = const VpnTestResult(start: TunnelStart.service, problem: PathProblem.service);
+    try {
+      await _running;
+      final (start, problem) = await _up(vpn);
+      result = VpnTestResult(start: start, problem: problem);
+    } on PlatformException {
+      // As a service that does not start.
+    }
+    if (result.start != TunnelStart.up) release();
+    return result;
   }
+
+  /// Whether the tunnel of [vpn] is still there since [hold].
+  Future<bool> holds(VpnProfile vpn) async => _held && !_lostInTest && await _platform.activeTunnel() == vpn.id;
 
   void release() {
     if (!_held) return;
     _testing = _held = false;
-    _outdate(_Trigger.user);
+    _afterTest();
   }
 
-  Future<void> _setPaused(VpnProfile vpn, bool paused) =>
-      ref.read(vpnProfilesProvider.notifier).change(vpn.id, (p) => p.copyWith(paused: paused));
+  /// What ended the tunnel during a test counts afterwards as well.
+  void _afterTest() {
+    final vpn = _tested;
+    _tested = null;
+    if (_lostInTest) {
+      _lostInTest = false;
+      _onLost(vpn);
+    } else {
+      _outdate(_Trigger.user);
+    }
+  }
+
+  Future<void> _setPaused(VpnProfile vpn, bool paused) {
+    _presumed = null;
+    return ref.read(vpnProfilesProvider.notifier).change(vpn.id, (p) => p.copyWith(paused: paused));
+  }
+
+  void _noteOther(NetworkSnapshot now) {
+    if (now.otherVpn) {
+      _otherGone = null;
+    } else if (state.network.otherVpn) {
+      _otherGone = DateTime.now();
+    }
+  }
 
   /// Connects with [vpn] and checks that [server] answers behind it. Leaves
   /// everything as it was afterwards.
   Future<VpnTestResult> test(VpnProfile vpn, ServerProfile server) async {
     if (_testing) return const VpnTestResult(start: TunnelStart.service);
     _testing = true;
+    _tested = vpn;
     _epoch++;
     try {
       await _running;
       final active = await _platform.activeTunnel();
-      if (active != vpn.id) {
+      if (active != vpn.id || _isOutdated(vpn)) {
         final (start, problem) = await _up(vpn);
         if (start != TunnelStart.up) return VpnTestResult(start: start, problem: problem);
       }
       final answer = await _awaitServer(server, () => ref.mounted);
       final handshake = (await _platform.stats())?.handshake != null;
       return VpnTestResult(answer: answer, handshake: handshake || answer != ServerAnswer.unreachable);
+    } on PlatformException {
+      return const VpnTestResult(start: TunnelStart.service, problem: PathProblem.service);
     } finally {
       _testing = false;
       if (ref.mounted) {
         // The check takes the tunnel down unless it is needed.
         final linked = _vpn;
-        if (linked?.id != vpn.id || !(_forced || linked!.automatic) || !_foreground) await _platform.down();
-        _outdate(_Trigger.user);
+        if (linked?.id != vpn.id || !(_forced || linked!.automatic) || !_foreground) {
+          await _platform.down().onError<PlatformException>((_, _) {});
+        }
+        _afterTest();
       }
     }
   }
@@ -452,12 +521,17 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
       case NetworkEvent(:final network):
         if (network == state.network) return;
         final moved = network.key != state.network.key || network.online != state.network.online;
+        _noteOther(network);
         state = _copy(network: network);
         if (!moved && _tunnelExpected && !network.otherVpn) return;
         _settle?.cancel();
         _settle = Timer(_timing.settle, () => _outdate(_Trigger.network));
       case TunnelLostEvent():
-        _onLost();
+        if (_testing) {
+          _lostInTest = true;
+        } else {
+          _onLost(_vpn);
+        }
     }
   }
 
@@ -465,14 +539,14 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
 
   /// Another VPN took over, or the user stopped the tunnel in the settings
   /// of Android. The first is waited out, the second respected.
-  void _onLost() {
-    if (_testing) return;
+  void _onLost(VpnProfile? vpn) {
+    if (!ref.mounted) return;
     _log('the tunnel was stopped from outside');
     _forced = false;
     _epoch++;
     state = _copy(path: ServerPath.checking, clearProblem: true, tunnelDown: true);
     // Checks wait for the answer, whatever else happens meanwhile.
-    _lost = _findOutWhy(_vpn).whenComplete(() {
+    _lost = _findOutWhy(vpn).whenComplete(() {
       _lost = null;
       _outdate(_Trigger.network);
     });
@@ -493,7 +567,9 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
       }
       if (!ref.mounted || _forced) return;
     }
-    if (vpn != null) await _setPaused(vpn, true);
+    if (vpn == null) return;
+    await _setPaused(vpn, true);
+    _presumed = DateTime.now();
   }
 
   void _setForeground(bool foreground) {
@@ -585,6 +661,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     _alive(epoch);
     var active = await _platform.activeTunnel();
     _alive(epoch);
+    _noteOther(net);
     if (server?.id != state.serverId || state.path == ServerPath.none) {
       final managed = vpn != null && server != null && !server.isDemo;
       state = RemoteAccess(
@@ -596,7 +673,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     } else {
       state = _copy(network: net);
     }
-    if (active != null && (active != vpn?.id || !(_forced || vpn!.automatic))) {
+    if (active != null && (active != vpn?.id || !(_forced || vpn!.automatic) || _isOutdated(vpn!))) {
       await _platform.down();
       active = null;
       _alive(epoch);
@@ -605,6 +682,16 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     if (server == null || server.isDemo || vpn == null) {
       state = RemoteAccess(network: net, serverId: server?.id, route: state.route);
       return;
+    }
+    if (_presumed case final at? when net.otherVpn && vpn.paused) {
+      // It was another VPN after all, one that took its time.
+      final late = DateTime.now().difference(at) < _timing.slowOther;
+      _presumed = null;
+      if (late) {
+        _displaced = true;
+        await _setPaused(vpn, false);
+        _alive(epoch);
+      }
     }
     if (active != null && await _checkTunnel(server, net, epoch)) return;
     await _checkWithoutTunnel(server, vpn, net, trigger, epoch);
@@ -621,7 +708,9 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
       if (_forced)
         Future.value(ServerAnswer.unreachable)
       else
-        _platform.probeDirect(server.host, server.port, pin: server.pinnedFingerprint, timeout: _timing.probe),
+        _platform
+            .probeDirect(server.host, server.port, pin: server.pinnedFingerprint, timeout: _timing.probe)
+            .timeout(_timing.probe * 3, onTimeout: () => ServerAnswer.unreachable),
       _probe(server),
     ]);
     _alive(epoch);
@@ -710,6 +799,13 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     }
     // Android allows no start from the background; the return checks again.
     if (!_foreground) return _emit(ServerPath.unreachable);
+    if (_otherGone case final gone? when !_forced) {
+      final rest = _timing.otherGone - DateTime.now().difference(gone);
+      if (rest > Duration.zero) {
+        _emit(ServerPath.checking);
+        return _schedule(rest);
+      }
+    }
     await _startTunnel(server, vpn, epoch);
   }
 
@@ -778,14 +874,21 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   }
 
   Future<(TunnelStart, PathProblem?)> _up(VpnProfile vpn, {bool replaceOther = false}) async {
-    final keys = await ref.read(vpnProfileStoreProvider).readKeys(vpn);
+    WgSecrets? keys;
+    try {
+      keys = await ref.read(vpnProfileStoreProvider).readKeys(vpn);
+    } on PlatformException {
+      // The key store refuses; the same as no keys.
+    }
     if (keys == null) return (TunnelStart.config, PathProblem.keysMissing);
     try {
       vpn.config.validate(keys);
     } on WgConfigException {
       return (TunnelStart.config, PathProblem.config);
     }
+    final revision = ref.read(vpnProfilesProvider.notifier).revision(vpn.id);
     final start = await _platform.up(vpn.id, vpn.config.toWgQuick(keys), replaceOther: replaceOther);
+    if (start == TunnelStart.up) _started = revision;
     return (
       start,
       switch (start) {
@@ -802,9 +905,18 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   /// Waits until [server] answers through the tunnel that just started.
   Future<ServerAnswer> _awaitServer(ServerProfile server, bool Function() wanted) async {
     final watch = Stopwatch()..start();
+    var foreign = false;
     while (true) {
       final answer = await _probe(server);
-      if (answer != ServerAnswer.unreachable || watch.elapsed >= _timing.tunnelUp || !wanted()) return answer;
+      // Somebody else is asked twice: the first answer can still have come
+      // over the way before.
+      if (answer == ServerAnswer.match ||
+          (answer == ServerAnswer.foreign && foreign) ||
+          watch.elapsed >= _timing.tunnelUp ||
+          !wanted()) {
+        return answer;
+      }
+      foreign = answer == ServerAnswer.foreign;
       await Future<void>.delayed(_timing.retry);
       if (!wanted()) return ServerAnswer.unreachable;
     }
@@ -838,7 +950,8 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     if (path != state.path || problem != state.problem) {
       _log(problem == null ? path.name : '${path.name}: ${problem.name}');
     }
-    final up = path == ServerPath.tunnel || problem == PathProblem.behindTunnel;
+    final up =
+        path == ServerPath.tunnel || problem == PathProblem.behindTunnel || problem == PathProblem.foreignBehindTunnel;
     state = RemoteAccess(
       path: path,
       problem: problem,

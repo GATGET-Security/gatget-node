@@ -5223,7 +5223,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vncPasteEmpty => 'В буфере обмена нет текста.';
 
   @override
+  String vncPasteEnters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enter (⏎) будет нажат $count раза. В консоли это выполняет команды.',
+      many: 'Enter (⏎) будет нажат $count раз. В консоли это выполняет команды.',
+      few: 'Enter (⏎) будет нажат $count раза. В консоли это выполняет команды.',
+      one: 'Enter (⏎) будет нажат $count раз. В консоли это выполняет команды.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vncPasteMissing(String chars) {
+    return 'Нет на выбранной клавиатуре, будет пропущено: $chars';
+  }
+
+  @override
   String get vncPasteTitle => 'Ввести это в ВМ?';
+
+  @override
+  String vncPasteTooLong(int max) {
+    return 'Текст слишком длинный. Можно ввести не более $max символов.';
+  }
 
   @override
   String vncScreen(String name) {

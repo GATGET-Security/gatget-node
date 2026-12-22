@@ -4735,7 +4735,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vncPasteEmpty => '剪贴板中没有文本。';
 
   @override
+  String vncPasteEnters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '将按下 $count 次 Enter(⏎)。在控制台中这会执行命令。');
+    return '$_temp0';
+  }
+
+  @override
+  String vncPasteMissing(String chars) {
+    return '所选键盘上没有,将被略过:$chars';
+  }
+
+  @override
   String get vncPasteTitle => '将此内容键入虚拟机？';
+
+  @override
+  String vncPasteTooLong(int max) {
+    return '文本过长。最多可输入 $max 个字符。';
+  }
 
   @override
   String vncScreen(String name) {

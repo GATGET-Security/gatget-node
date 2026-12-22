@@ -8432,11 +8432,29 @@ abstract class AppLocalizations {
   /// **'The clipboard contains no text.'**
   String get vncPasteEmpty;
 
+  /// No description provided for @vncPasteEnters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Enter (⏎) is pressed once. In a console this runs commands.} other{Enter (⏎) is pressed {count} times. In a console this runs commands.}}'**
+  String vncPasteEnters(int count);
+
+  /// No description provided for @vncPasteMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the chosen keyboard, will be left out: {chars}'**
+  String vncPasteMissing(String chars);
+
   /// No description provided for @vncPasteTitle.
   ///
   /// In en, this message translates to:
   /// **'Type this into the VM?'**
   String get vncPasteTitle;
+
+  /// No description provided for @vncPasteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long. At most {max} characters can be typed.'**
+  String vncPasteTooLong(int max);
 
   /// No description provided for @vncScreen.
   ///

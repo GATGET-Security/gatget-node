@@ -33,8 +33,11 @@ FakeConnector vpnConnector(FakeVpn phone, {CertificateInfo? certificate}) => Fak
   client: ProxmoxClient(
     endpoint: const ProxmoxEndpoint(host: '192.168.178.10'),
     httpClient: MockClient((_) async {
-      if (await phone.route(homeServer, Duration.zero) != ServerAnswer.match) throw const SocketException('no route');
-      return http.Response('{"data":{}}', 200);
+      return switch (await phone.route(homeServer, Duration.zero)) {
+        ServerAnswer.match => http.Response('{"data":{}}', 200),
+        ServerAnswer.foreign => throw const HandshakeException('CERTIFICATE_VERIFY_FAILED'),
+        ServerAnswer.unreachable => throw const SocketException('no route'),
+      };
     }),
   ),
 );
@@ -42,6 +45,8 @@ FakeConnector vpnConnector(FakeVpn phone, {CertificateInfo? certificate}) => Fak
 List<Override> vpnOverrides(FakeVpn phone) => [
   vpnPlatformProvider.overrideWithValue(phone),
   routeProbeProvider.overrideWithValue(phone.route),
+  // Measured on the real clock, which stands still here; see remote_access_test.
+  remoteAccessTimingProvider.overrideWithValue(const RemoteAccessTiming(otherGone: Duration.zero)),
 ];
 
 Map<String, String> vpnPrefs({

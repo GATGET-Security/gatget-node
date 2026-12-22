@@ -5108,7 +5108,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get vncPasteEmpty => 'Le presse-papiers ne contient pas de texte.';
 
   @override
+  String vncPasteEnters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Entrée (⏎) est pressée $count fois. Dans une console, cela exécute des commandes.',
+      one: 'Entrée (⏎) est pressée une fois. Dans une console, cela exécute des commandes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vncPasteMissing(String chars) {
+    return 'Absent du clavier choisi, sera ignoré : $chars';
+  }
+
+  @override
   String get vncPasteTitle => 'Saisir ceci dans la VM ?';
+
+  @override
+  String vncPasteTooLong(int max) {
+    return 'Le texte est trop long. Au maximum $max caractères peuvent être saisis.';
+  }
 
   @override
   String vncScreen(String name) {

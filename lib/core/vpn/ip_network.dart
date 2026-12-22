@@ -66,7 +66,8 @@ final class IpNetwork {
 /// Parses an address without a scope (`fe80::1%wlan0` is refused).
 InternetAddress? parseIp(String s) {
   final t = s.trim();
-  if (t.isEmpty || t.contains('%')) return null;
+  // Dart would take anything after a NUL character.
+  if (!RegExp(r'^[0-9A-Fa-f:.]+$').hasMatch(t)) return null;
   return InternetAddress.tryParse(t);
 }
 

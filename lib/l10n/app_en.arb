@@ -3292,7 +3292,31 @@
   "vncPaste": "Type clipboard",
   "vncPasteDo": "Type",
   "vncPasteEmpty": "The clipboard contains no text.",
+  "vncPasteEnters": "{count, plural, =1{Enter (⏎) is pressed once. In a console this runs commands.} other{Enter (⏎) is pressed {count} times. In a console this runs commands.}}",
+  "@vncPasteEnters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vncPasteMissing": "Not on the chosen keyboard, will be left out: {chars}",
+  "@vncPasteMissing": {
+    "placeholders": {
+      "chars": {
+        "type": "String"
+      }
+    }
+  },
   "vncPasteTitle": "Type this into the VM?",
+  "vncPasteTooLong": "The text is too long. At most {max} characters can be typed.",
+  "@vncPasteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "vncScreen": "Screen of {name}",
   "@vncScreen": {
     "placeholders": {

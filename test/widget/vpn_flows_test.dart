@@ -247,6 +247,53 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('adding a server never goes on without the chosen VPN', (tester) async {
+    phone
+      ..goForeignWifi(behind: Behind.stranger)
+      ..qr = sampleConfigText();
+    app = await pumpApp(
+      tester,
+      prefs: {'settings': '{"lang":"en","refresh":0}'},
+      connector: vpnConnector(phone, certificate: _selfSigned),
+      overrides: vpnOverrides(phone),
+    );
+    await settle(tester, 1);
+    await tap(tester, find.text(l.addServer));
+    await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
+    await tap(tester, find.text(l.vpnWay));
+    await tap(tester, find.text(l.vpnAddQr));
+    await tester.scrollUntilVisible(find.text(l.save), 200, scrollable: find.byType(Scrollable).last);
+    await tap(tester, find.text(l.save));
+    await tester.enterText(find.widgetWithText(TextField, l.tokenIdLabel), 'app@pve!phone');
+    await tester.enterText(find.widgetWithText(TextField, l.tokenSecretLabel), 'not-a-real-secret');
+    await tester.scrollUntilVisible(find.text(l.connect), 200, scrollable: find.byType(Scrollable).first);
+    await tap(tester, find.text(l.connect), 3);
+    expect(find.text(l.certTrust), findsOneWidget);
+    expect(phone.tunnel, isNotNull);
+    // Not now. Meanwhile the tunnel ends, e.g. in the background.
+    Navigator.of(tester.element(find.text(l.certTrust))).pop();
+    await settle(tester, 1);
+    phone.stopInSettings();
+    await settle(tester, 1);
+    await tap(tester, find.text(l.connect), 3);
+    expect(find.text(l.certTrust), findsOneWidget);
+    expect(phone.tunnel, isNotNull, reason: 'the certificate has to come through the VPN');
+    expect(phone.starts, 2);
+    await unmountApp(tester);
+  });
+
+  testWidgets("a stranger's certificate is not on offer, and forgotten once the server is found", (tester) async {
+    phone.goForeignWifi(behind: Behind.stranger);
+    await start(tester, withProfile: true, auto: false);
+    expect(find.text(l.certReviewAction), findsNothing);
+    expect(app.read(sessionProvider), isA<SessionFailed>());
+    await app.read(remoteAccessProvider.notifier).connect();
+    await settle(tester);
+    expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
+    expect(app.read(sessionProvider), isA<SessionConnected>());
+    await unmountApp(tester);
+  });
+
   testWidgets('without a profile the status is shown too', (tester) async {
     await start(tester);
     expect(find.text(l.vpnStLocal), findsOneWidget);

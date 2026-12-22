@@ -178,7 +178,11 @@ class _NetworkWatcherState extends ConsumerState<NetworkWatcher> with WidgetsBin
     ref.read(terminalSessionsProvider.notifier).onNetworkChanged(online: online);
     if (!online) return;
     switch (session) {
-      case SessionFailed(:final error) when isConnectionProblem(error):
+      // A certificate that did not match may have been somebody else's: the
+      // way to the server has identified it by now.
+      case SessionFailed(:final error)
+          when isConnectionProblem(error) ||
+              (error is ProxmoxCertificateException && ref.read(remoteAccessProvider).path.usable):
         unawaited(ref.read(sessionProvider.notifier).reconnect());
       case SessionConnected():
         ref.invalidate(overviewProvider);
