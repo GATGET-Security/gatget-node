@@ -417,6 +417,6 @@ class _BackupJobPageState extends ConsumerState<BackupJobPage> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Navigator.of(context).pop();
+    if (ok) context.closePage();
   }
 }

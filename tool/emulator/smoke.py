@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Black-box check of a release APK on a throw-away emulator.
+
+    tool/emulator/smoke.py <apk> <output-dir>
+
+The other emulator tests run a debug build from the inside. This one uses the
+shrunk release build like a person does: touch, back key, rotation, killed
+process, device PIN. It sets a PIN on the device and wipes the app, so it
+only talks to emulator-5554. English system language, demo data only.
+"""
+
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+APK, OUT = sys.argv[1], pathlib.Path(sys.argv[2])
+APP, PIN = "dev.gatget.node", "2580"
+OUT.mkdir(parents=True, exist_ok=True)
+shots = 0
+
+
+def adb(*args, check=True, binary=False):
+    r = subprocess.run(["adb", "-s", "emulator-5554", *args], capture_output=True, timeout=180)
+    if check and r.returncode:
+        raise SystemExit(f"adb {' '.join(args)}: {r.stderr.decode()}{r.stdout.decode()}")
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def shell(cmd, check=True):
+    return adb("shell", cmd, check=check)
+
+
+def nodes():
+    """Everything a screen reader can see: (text, bounds, attributes)."""
+    shell("uiautomator dump /sdcard/ui.xml", check=False)
+    raw = adb("exec-out", "cat", "/sdcard/ui.xml", check=False)
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        return []
+    out = []
+    for n in root.iter("node"):
+        text = " ".join(x for x in (n.get("text"), n.get("content-desc"), n.get("hint")) if x)
+        box = [int(v) for v in re.findall(r"\d+", n.get("bounds", ""))]
+        if len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
+            out.append((text, box, n.attrib))
+    return out
+
+
+def find(pattern, screen=None):
+    # The smallest match: a container can carry the texts of its children.
+    hits = [n for n in (nodes() if screen is None else screen) if re.search(pattern, n[0])]
+    return min(hits, key=lambda n: (n[1][2] - n[1][0]) * (n[1][3] - n[1][1]), default=None)
+
+
+def wait(pattern, seconds=40):
+    end = time.time() + seconds
+    while True:
+        screen = nodes()
+        hit = find(pattern, screen)
+        if hit:
+            return hit
+        if time.time() > end:
+            shot("missing")
+            raise SystemExit(f"not found: {pattern}\non screen: {[n[0] for n in screen if n[0]]}")
+        time.sleep(1)
+
+
+def tap(pattern, seconds=40):
+    _, (x1, y1, x2, y2), _ = wait(pattern, seconds)
+    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(1.5)
+
+
+def scroll_to(pattern):
+    for _ in range(12):
+        if find(pattern):
+            return
+        shell("input swipe 500 1400 500 800 400")
+        time.sleep(1)
+    wait(pattern, 1)
+
+
+def shot(name):
+    global shots
+    shots += 1
+    (OUT / f"{shots:02}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def start():
+    shell(f"am start -W -n {APP}/.MainActivity")
+
+
+def step(text):
+    print(f"[{time.strftime('%H:%M:%S')}] {text}", flush=True)
+
+
+def enter_pin():
+    time.sleep(2)
+    shell(f"input text {PIN}")
+    time.sleep(1)
+    shell("input keyevent 66")
+    time.sleep(2)
+
+
+step("fresh install")
+adb("uninstall", APP, check=False)
+adb("install", APK)
+adb("logcat", "-c", check=False)
+start()
+wait("Try the demo")
+shot("welcome")
+tap("Try the demo")
+wait("Homeserver|Overview")
+shot("overview")
+
+step("tabs")
+for tab, sign in [("Instances", "Fileserver"), ("Maintenance", "Fileserver|Check"), ("Terminal", "Shell on pve"),
+                  ("Storage", "local-zfs")]:
+    tap(rf"^{tab}\b")
+    wait(sign)
+    shot(tab.lower())
+
+step("terminal: typing, full screen, back key")
+tap(r"^Terminal\b")
+tap("Shell on pve")
+time.sleep(3)
+shell("input text uptime")
+shell("input keyevent 66")
+time.sleep(1)
+shot("shell")
+tap("Full screen")
+shot("full-screen")
+shell("input keyevent 4")
+wait("Full screen")
+
+step("rotation keeps the page")
+tap(r"^Instances\b")
+tap("Fileserver")
+wait("Actions")
+shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+time.sleep(3)
+wait("Fileserver")
+shot("landscape")
+shell("settings put system user_rotation 0")
+time.sleep(3)
+wait("Actions")
+
+step("back leads out, a second one leaves the app")
+for _ in range(6):
+    if APP not in shell("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'", check=False):
+        break
+    shell("input keyevent 4")
+    time.sleep(1)
+else:
+    raise SystemExit("back never leaves the app")
+
+step("a killed process keeps its data")
+shell(f"am force-stop {APP}")
+start()
+wait("Homeserver|Overview")
+if find("Try the demo"):
+    raise SystemExit("the demo server is gone after a restart")
+
+step("app lock with the PIN of the device")
+shell(f"locksettings set-pin {PIN}")
+tap("Settings")
+scroll_to("App lock")
+tap("App lock")
+enter_pin()
+wait("Lock after|Lock")
+shot("lock-on")
+shell(f"am force-stop {APP}")
+start()
+time.sleep(4)
+if find("Fileserver|Homeserver"):
+    raise SystemExit("content is visible before unlocking")
+shot("locked")
+enter_pin()
+wait("Homeserver|Overview")
+shot("unlocked")
+shell(f"locksettings clear --old {PIN}")
+
+step("log")
+log = adb("logcat", "-d")
+(OUT / "logcat.txt").write_text(log)
+bad = [x for x in log.splitlines() if re.search(rf"FATAL EXCEPTION|E/flutter|E flutter|ANR in {APP}|Fatal signal", x)]
+if bad:
+    raise SystemExit("errors in the log:\n" + "\n".join(bad[:20]))
+print("ok")

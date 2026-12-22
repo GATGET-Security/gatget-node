@@ -73,7 +73,7 @@ class _WizardScaffoldState extends ConsumerState<WizardScaffold> {
       }
       if (_isLast) {
         final close = await widget.onFinish();
-        if (close && mounted) Navigator.of(context).pop(true);
+        if (close && mounted) context.closePage(true);
         return;
       }
       Haptics.selection(ref);

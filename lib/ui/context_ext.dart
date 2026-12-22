@@ -11,6 +11,19 @@ extension AppContext on BuildContext {
   ThemeData get theme => Theme.of(this);
   TextTheme get text => Theme.of(this).textTheme;
 
+  /// Closes the page this belongs to, even if something else lies on top of
+  /// it by now, like the progress of the task it started. `pop` would close
+  /// that instead.
+  void closePage([Object? result]) {
+    final route = ModalRoute.of(this);
+    if (route == null || !route.isActive) return;
+    if (route.isCurrent || route.settings is Page) {
+      Navigator.of(this).pop(result);
+    } else {
+      Navigator.of(this).removeRoute(route, result);
+    }
+  }
+
   void showSnack(String message, {bool error = false}) {
     final messenger = ScaffoldMessenger.maybeOf(this);
     messenger

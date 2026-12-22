@@ -135,7 +135,7 @@ class _RestorePageState extends ConsumerState<RestorePage> {
           c.invalidate(overviewProvider);
         },
       );
-      if (ok && mounted) Navigator.of(context).pop();
+      if (ok && mounted) context.closePage();
     } on ProxmoxException catch (e) {
       if (mounted) await showErrorDetails(context, e);
     } finally {

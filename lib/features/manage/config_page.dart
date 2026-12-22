@@ -451,7 +451,7 @@ class _NetworkEditPageState extends ConsumerState<NetworkEditPage> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Navigator.of(context).pop();
+    if (ok) context.closePage();
   }
 
   Future<void> _remove() async {
@@ -483,7 +483,7 @@ class _NetworkEditPageState extends ConsumerState<NetworkEditPage> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) Navigator.of(context).pop();
+    if (ok) context.closePage();
   }
 
   @override

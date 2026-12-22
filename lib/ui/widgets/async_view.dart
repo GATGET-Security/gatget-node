@@ -167,7 +167,10 @@ class LoadingPanel extends StatelessWidget {
   final String? message;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  // Scrolls where there is little room, like the log of a task on a small
+  // phone with large text.
+  Widget build(BuildContext context) => SingleChildScrollView(
+    primary: false,
     padding: const EdgeInsets.all(48),
     child: Column(
       mainAxisSize: MainAxisSize.min,

@@ -115,7 +115,7 @@ class _ClonePageState extends ConsumerState<ClonePage> {
         successMessage: l.cloneDone(spec.name, newId),
         onFinished: (c) => c.invalidate(overviewProvider),
       );
-      if (ok && mounted) Navigator.of(context).pop();
+      if (ok && mounted) context.closePage();
     } on ProxmoxException catch (e) {
       if (mounted) await showErrorDetails(context, e);
     } finally {

@@ -227,6 +227,8 @@ Future<bool> _runTask(
       SnackBar(
         content: Text(text),
         duration: Duration(seconds: ok ? 4 : 8),
+        // With an action it would stay for good, over the buttons below.
+        persist: false,
         action: SnackBarAction(
           label: l.taskLog,
           onPressed: () {

@@ -3,6 +3,8 @@ name: End-to-end
 # Slow tests on throw-away machines (docs/testing.md). Nothing here is
 # published, no secret is used, and no system outside the runner is touched.
 #   pve:     the live code against a real Proxmox VE, installed for this run
+#   flows:   every flow of the demo on an Android emulator
+#   release: the shrunk release build, used from the outside
 on:
   workflow_dispatch:
   push:
@@ -27,8 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: KVM and tools
+      - name: KVM, tools and disk space
         run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -58,3 +61,101 @@ jobs:
           ssh -i key -p 10022 -o UserKnownHostsFile=known_hosts root@127.0.0.1 \
             'pvesh get /cluster/tasks --output-format json-pretty | head -120; journalctl -p warning -n 60 --no-pager; free -m; df -h' || true
           tail -40 serial.log 2>/dev/null || true
+
+  flows:
+    name: Demo flows (Android ${{ matrix.api }}, ${{ matrix.locale }}, ${{ matrix.size }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported Android; a small phone with large text; a
+          # long language on an ordinary phone.
+          - { api: 24, target: default, locale: en-US, size: 1080x1920, density: 420, font: '1.0' }
+          - { api: 36, target: google_apis, locale: de-DE, size: 720x1280, density: 320, font: '1.3' }
+          - { api: 34, target: default, locale: ru-RU, size: 1080x2340, density: 440, font: '1.0' }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get
+
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: tool/emulator/flows.sh ${{ matrix.locale }} ${{ matrix.size }} ${{ matrix.density }} ${{ matrix.font }}
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: flows-${{ matrix.api }}
+          path: build/emulator
+          retention-days: 7
+
+  release:
+    name: Release build on Android 35
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get
+
+      # Signed with a key of this runner; it can update nobody's app and is
+      # not uploaded.
+      - name: Build
+        run: flutter build apk --release --target-platform android-x64
+
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tool/emulator/smoke.py build/app/outputs/flutter-apk/app-release.apk build/smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-smoke
+          path: build/smoke
+          retention-days: 14
