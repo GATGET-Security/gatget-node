@@ -5,13 +5,13 @@
 | Unit, widget, layout | the app's code | server, SSH, key store, phone | `flutter test` | every push |
 | Flows, headless | the app's code, every tap | server (demo mode), phone (360×640 dp, text ×1.3) | `test/e2e/` | every push |
 | Flows, emulator | Android 7, 14 and 16 (debug build), key store, keyboard, storage; TLS with a self-signed and a changed certificate | server (demo mode; a small local server for TLS) | `integration_test/`, `tool/emulator/flows.sh` | `android.yml` |
-| Remote access, emulator | Android 10 and 16: the VPN service, Android's questions, WireGuard servers of the Linux kernel, two homes and a foreign Wi-Fi with the same addresses, the VPN of another app, SSH through the tunnel | Proxmox (a small server with TLS, terminal and VM screen), mobile data (the emulator's) | `integration_test/vpn_test.dart`, `tool/emulator/vpn/` | `android.yml` |
+| Remote access, emulator | Android 10 and 16: the VPN service, Android's questions, WireGuard servers of the Linux kernel, two homes and a foreign Wi-Fi with the same addresses, the VPN of another app, SSH through the tunnel | Proxmox (a small server with TLS, terminal and VM screen), mobile data (the emulator's) | `integration_test/vpn_test.dart`, `tool/emulator/vpn/` | `vpn.yml` |
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
 | Proxmox VE | Proxmox VE 9 in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
 
-`android.yml` and `proxmox.yml` run when their files change, or by hand once
+`android.yml`, `vpn.yml` and `proxmox.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
 
 ## Run them

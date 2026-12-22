@@ -153,15 +153,17 @@ class Lab:
         return [names.get(a, a) for a in re.findall(r'\btun\d+\s+inet ([\d.]+)', out)]
 
     def vpn_uids(self):
-        """The apps that go through a VPN, in the rules of the kernel."""
+        """The apps whose ordinary traffic goes through a VPN, in the rules of
+        the kernel. Left out: rules for programs that ask for exactly this
+        network (a mark with its number, or its interface). Android has those
+        for root with every network."""
         found = set()
         for line in adb('shell', 'ip', 'rule').splitlines():
-            if ' oif ' in line:
-                # For programs that ask for exactly this interface; Android
-                # has one for root with every network.
-                continue
             if m := re.search(r'uidrange (\d+)-(\d+) lookup tun\d', line):
-                found.add((int(m[1]), int(m[2])))
+                print('rule:', line, flush=True)
+                mark = re.search(r'fwmark (0x[0-9a-f]+)', line)
+                if ' oif ' not in line and not (mark and int(mark[1], 16)):
+                    found.add((int(m[1]), int(m[2])))
         return sorted(found)
 
     def outside(self, host, port):

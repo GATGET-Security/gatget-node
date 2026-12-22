@@ -137,9 +137,11 @@ Future<void> _journey(Robot r) async {
   step('only this app goes through the tunnel');
   final state = (await _lab('/state'))! as Map;
   expect(state['vpns'], ['app']);
-  expect(state['uids'], [
-    [state['app'], state['app']],
-  ]);
+  // From Android 13 on, every app has a second number for its SDK sandbox.
+  final own = state['app'] as int, sandbox = own + 10000;
+  final uids = (state['uids'] as List).map((r) => '$r').toSet();
+  expect(uids, contains('[$own, $own]'));
+  expect(uids.difference({'[$own, $own]', '[$sandbox, $sandbox]'}), isEmpty);
   expect(await _others(), isFalse, reason: 'another program must not reach the home network');
   expect(await _lab('/outside', {'host': '10.0.2.2', 'port': '8099'}), isTrue, reason: 'and keeps its own network');
   for (final prefs = await SharedPreferences.getInstance(); ;) {

@@ -50,7 +50,7 @@ python3 tool/icons/generate_icons.py  # regenerates launcher icons
 ```
 
 `docs/testing.md` lists all tests and what is simulated.
-`android.yml` (emulators) and `proxmox.yml` (disposable Proxmox VE) run when their files change.
+`android.yml`, `vpn.yml` (emulators) and `proxmox.yml` (disposable Proxmox VE) run when their files change.
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
 analyze, test, and a release APK artifact.
