@@ -130,7 +130,7 @@ Future<void> _journey(Robot r) async {
   await r.path(ServerPath.tunnel);
   await r.connected('home');
   final home = r.app.read(activeServerProvider)!;
-  expect(home.pinnedFingerprint, await _lab('/pin', {'of': 'home'}));
+  expect(home.pinnedFingerprint!.replaceAll(':', '').toLowerCase(), await _lab('/pin', {'of': 'home'}));
   expect(r.app.read(vpnProfilesProvider).single.serverIds, {home.id});
   await r.see(l.vpnStTunnel);
 
@@ -298,7 +298,7 @@ Future<void> _journey(Robot r) async {
   await r.press(l.certTrust);
   await r.until('second server', () => r.app.read(activeServerProvider)?.id != home.id);
   final office = r.app.read(activeServerProvider)!;
-  expect(office.pinnedFingerprint, await _lab('/pin', {'of': 'office'}));
+  expect(office.pinnedFingerprint!.replaceAll(':', '').toLowerCase(), await _lab('/pin', {'of': 'office'}));
   await r.path(ServerPath.tunnel);
   await r.connected('office');
 

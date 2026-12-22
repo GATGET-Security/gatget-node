@@ -37,14 +37,14 @@ for _ in $(seq 60); do [ -f "$dir/lab/cafe.requests" ] && grep -q ready "$out/la
 grep -q ready "$out/lab.log" || { cat "$out/lab.log"; exit 1; }
 
 $adb logcat -c || true
+$adb logcat >"$out/logcat.txt" 2>/dev/null &
+logcat=$!
 status=0
 flutter test integration_test/vpn_test.dart -d emulator-5554 --reporter expanded || status=$?
-$adb logcat -d -t 6000 >"$out/logcat.txt" || true
+kill $logcat || true
 $adb exec-out screencap -p >"$out/last.png" || true
 $adb shell 'ip rule; ip -4 addr; dumpsys connectivity | head -80' >"$out/network.txt" || true
-# No key may ever appear in the log of the device.
-if grep -qE "PrivateKey|private_key|$(sudo cat "$dir/lab/home.psk" | cut -c1-20 | sed 's/[+/]/./g')" "$out/logcat.txt"; then
-  echo "::error::A key is in the log of the device."; status=1
-fi
+sudo cat "$dir/lab/secrets" >"$dir/secrets"
+python3 tool/emulator/vpn/check_log.py "$out/logcat.txt" "$dir/secrets" || status=1
 [ $status = 0 ] || tail -60 "$out/lab.log"
 exit $status

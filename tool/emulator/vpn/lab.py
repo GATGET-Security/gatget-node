@@ -80,6 +80,9 @@ class Lab:
                 ['ip', 'netns', 'exec', name, *self.server, name, PVE, self.dir], stdout=log, stderr=log))
         self.place('away')
         self.ssh()
+        # For the check that none of them gets into a log.
+        with open(f'{self.dir}/secrets', 'w') as f:
+            f.writelines([self.key('phone')[0] + '\n'] + [open(f'{self.dir}/{n}.psk').read().strip() + '\n' for n in HOMES])
 
     def wireguard(self, name):
         dev = f'wg-{name}'
