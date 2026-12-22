@@ -20,11 +20,11 @@ recorded.
 | Check | Result |
 |---|---|
 | `flutter analyze`, `flutter test` | clean; all pass |
-| Emulators (Android 7, 14, 16) | running, result not recorded yet |
+| Emulators (Android 7, 14, 16; en, ru, de; up to text ×1.3) | all 8 flows pass on each: 7 in demo mode, 1 against a local TLS server |
 | Release build on Android 15 | running, result not recorded yet |
-| Disposable Proxmox VE 9 | running, result not recorded yet |
+| Disposable Proxmox VE 9.3.1 | all 18 live tests pass, among them backup/restore, updates of node and container, second factor, node restart |
 | Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents. All confirmed ones fixed with tests, one is a documented limit (ADR 0022). The last fixes were not reviewed again |
-| Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
+| Secrets in the history | gitleaks over all 52 commits: none; authors and addresses checked by hand |
 | Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
 | Release workflow | signing scripts run with a throw-away key; approval and draft release untested until the first real run |
 
@@ -68,6 +68,7 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding, agent forwarding or SFTP.
 - **VM consoles** still open noVNC in the browser.
+- **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
 - **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall. It must be deleted there before the repository becomes public (release.md).
 - **Update check:** finds nothing while the repository is private.
 
