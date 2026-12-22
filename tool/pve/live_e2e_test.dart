@@ -304,7 +304,7 @@ void main() {
       await read('recentTasks', () => r.recentTasks());
       await read('nodeTasks', () => r.nodeTasks(_node));
       await read('backupOverview', () => r.backupOverview());
-    });
+    }, timeout: const Timeout(Duration(minutes: 5)));
   });
 
   group('management', () {
@@ -404,19 +404,23 @@ void main() {
         throwsA(anything),
       );
       await named(111, 'copy');
-      await app.ok(
-        r.restoreBackup(
-          RestoreSpec(
-            node: _node,
-            type: GuestType.lxc,
-            archive: backup.volid,
-            vmid: 111,
-            storage: 'thin',
-            overwrite: true,
-          ),
-        ),
+      // Over the guest it came from: back to the state of the backup.
+      await app.ok(r.updateConfig(g.ref, {'hostname': 'changed'}).then((_) => null));
+      expect(await _onNode('pct config 110'), contains('hostname: changed'));
+      RestoreSpec over(int id) => RestoreSpec(
+        node: _node,
+        type: GuestType.lxc,
+        archive: backup.volid,
+        vmid: id,
+        storage: 'thin',
+        overwrite: true,
       );
-      await named(111, 'made-by-app');
+      await app.ok(r.restoreBackup(over(110)));
+      await named(110, 'made-by-app');
+      // Proxmox VE 9 itself refuses to put it over another guest.
+      final refused = await waitForTask(r, _node, await r.restoreBackup(over(111)));
+      expect(refused.outcome, TaskOutcome.failed);
+      expect((await app.guest(111)).name, 'copy');
 
       // Prune does what the preview said.
       await app.ok(r.createBackup(g.ref, storage: 'local'));

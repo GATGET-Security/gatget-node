@@ -716,8 +716,9 @@ final class ProxmoxClient {
       _upid(await delete(ref.path, query: {'purge': '1', 'destroy-unreferenced-disks': '1'}));
 
   Future<EditableConfig> editableConfig(GuestRef ref) async {
-    final config = guestConfigRaw(ref);
-    final pending = get('${ref.path}/pending');
+    // Awaited one after the other: until then, a failure is not unhandled.
+    final config = guestConfigRaw(ref)..ignore();
+    final pending = get('${ref.path}/pending')..ignore();
     return EditableConfig(type: ref.type, raw: await config, pending: parsePendingKeys(asMapList(await pending)));
   }
 

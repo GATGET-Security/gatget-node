@@ -137,7 +137,7 @@ shot("overview")
 
 step("tabs")
 for name, sign in [("Instances", "Fileserver"), ("Maintenance", "Fileserver|Check"), ("Terminal", "Shell on pve"),
-                  ("Storage", "local-zfs")]:
+                  ("Storage", "rpool")]:
     tab(name)
     wait(sign)
     shot(name.lower())

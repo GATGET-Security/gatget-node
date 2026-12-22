@@ -130,6 +130,7 @@ or VM you chose. All functions and permissions:
 ## Known limitations
 
 - **A node restart switches off guests that are too slow** to shut down (Proxmox does this, usually after three minutes). The app says so before you confirm.
+- **Replacing an instance with a backup** works for the instance the backup was made of. Proxmox VE 9 refuses it for another one, also if that one was newly created under the same number; restore it as a new instance instead.
 - **Release upgrades** (Debian, Ubuntu, Proxmox VE) are prepared and guided. You run them yourself in the console.
 - **dnf** updates are listed and installed in the console. **zypper, pacman and Windows** are recognised, not managed.
 - **VM consoles** open noVNC in the browser. SSH has no port forwarding and no file transfer.

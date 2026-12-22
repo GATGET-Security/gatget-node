@@ -170,6 +170,9 @@ final class Robot {
       await see(f);
       final field = f.hitTestable().first;
       final input = tester.widget<TextField>(field).controller;
+      // Otherwise the framework believes a field it filled before still has
+      // the keyboard, and drops the text.
+      tester.binding.focusedEditable = null;
       await tester.enterText(field, text);
       await settle(300);
       if (input == null || input.text == text) break;

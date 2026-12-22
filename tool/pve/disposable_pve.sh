@@ -198,5 +198,8 @@ GN_PVE_SSH_PORT=10022
 GN_PVE_TOKEN_FULL=$(secret full)
 GN_PVE_TOKEN_READ=$(secret read)
 EOF
+# The list of updates is made when it is asked for the first time; the
+# guests that boot meanwhile slow it down.
+pve 'time pvesh get /nodes/$(hostname)/apt/update --output-format json >/dev/null'
 log 'Ready'
 pve 'pveversion; pct list; qm list; pvesm status; free -m | sed -n 2p'

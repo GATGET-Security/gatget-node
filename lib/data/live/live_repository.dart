@@ -26,7 +26,8 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
 
   @override
   Future<ClusterOverview> overview() async {
-    final resources = client.clusterResources();
+    // Awaited later: until then, a failure must not count as unhandled.
+    final resources = client.clusterResources()..ignore();
     if (!_clusterNameLoaded) {
       try {
         _clusterName = (await client.clusterInfo()).name;
@@ -191,8 +192,8 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
 
   @override
   Future<StorageOverview> storageOverview(String node) async {
-    final storagesF = client.nodeStorages(node);
-    final zfsF = _optional(() => client.zfsPools(node), const <ZfsPool>[]);
+    final storagesF = client.nodeStorages(node)..ignore();
+    final zfsF = _optional(() => client.zfsPools(node), const <ZfsPool>[])..ignore();
     final disks = await _optional(() => client.nodeDisks(node), const <PhysicalDisk>[]);
     final withTemps = await Future.wait([for (final d in disks) _temperature(node, d.devPath).then(d.withTemperature)]);
     return StorageOverview(node: node, storages: await storagesF, zfsPools: await zfsF, disks: withTemps);
@@ -237,10 +238,11 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
       }
     }
 
-    final jobsF = attempt(client.backupJobs);
-    final uncoveredF = attempt(client.notBackedUp);
-    final tasksF = attempt(client.clusterTasks);
-    final timesF = Future.wait([for (final n in nodes) attempt(() => client.nodeTime(n))]);
+    // Awaited later: one failure ends the overview, the others are the same.
+    final jobsF = attempt(client.backupJobs)..ignore();
+    final uncoveredF = attempt(client.notBackedUp)..ignore();
+    final tasksF = attempt(client.clusterTasks)..ignore();
+    final timesF = Future.wait([for (final n in nodes) attempt(() => client.nodeTime(n))])..ignore();
     final storageLists = await Future.wait([for (final n in nodes) attempt(() => client.nodeStorages(n))]);
 
     // Shared storages are listed once, through the first node that sees
