@@ -23,7 +23,7 @@ import 'vpn_test_sheet.dart';
 enum _Source { file, qr, manual }
 
 /// The "+" of the profile list: where the configuration comes from.
-Future<void> addVpnProfile(BuildContext context, WidgetRef ref) async {
+Future<VpnProfile?> addVpnProfile(BuildContext context, WidgetRef ref, {bool open = true}) async {
   final l = context.l10n;
   final source = await showAppSheet<_Source>(
     context: context,
@@ -56,38 +56,41 @@ Future<void> addVpnProfile(BuildContext context, WidgetRef ref) async {
       ),
     ),
   );
-  if (source == null || !context.mounted) return;
+  if (source == null || !context.mounted) return null;
   final platform = ref.read(vpnPlatformProvider);
   try {
     switch (source) {
       case _Source.manual:
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VpnEditorPage()));
+        return await Navigator.of(context)
+            .push(MaterialPageRoute<VpnProfile>(builder: (_) => VpnEditorPage(open: open)));
       case _Source.qr:
         final text = await platform.scanQr(prompt: l.vpnQrPrompt);
-        if (text == null || !context.mounted) return;
-        await _review(context, parseWgConfig(text), null);
+        if (text == null || !context.mounted) return null;
+        return await _review(context, parseWgConfig(text), null, open);
       case _Source.file:
         final picked = await platform.pickFile();
-        if (picked == null) return;
+        if (picked == null) return null;
         final files = readImportFile(picked.name, picked.bytes);
-        if (!context.mounted) return;
+        if (!context.mounted) return null;
         final file = files.length == 1 ? files.single : await _choose(context, files);
-        if (file == null || !context.mounted) return;
-        await _review(context, parseWgConfig(file.text), file.name);
+        if (file == null || !context.mounted) return null;
+        return await _review(context, parseWgConfig(file.text), file.name, open);
     }
   } on Object catch (e) {
     if (context.mounted) context.showSnack(importErrorText(l, e), error: true);
+    return null;
   }
 }
 
 Future<WgImportFile?> _choose(BuildContext context, List<WgImportFile> files) =>
     showOptionSheet<WgImportFile>(context, title: context.l10n.vpnChoose, options: files, label: (f) => f.name);
 
-Future<void> _review(BuildContext context, WgImport import, String? name) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (_) => VpnImportPage(import: import, name: name),
-  ),
-);
+Future<VpnProfile?> _review(BuildContext context, WgImport import, String? name, bool open) => Navigator.of(context)
+    .push(
+      MaterialPageRoute<VpnProfile>(
+        builder: (_) => VpnImportPage(import: import, name: name, open: open),
+      ),
+    );
 
 /// Whether [server] is behind [config], as far as its address tells.
 bool? serverCovered(WgConfig config, ServerProfile server) {
@@ -105,7 +108,10 @@ List<String> vpnWarnings(AppLocalizations l, WgConfig config, Iterable<ServerPro
 /// Everything that can be decided from an imported configuration is filled
 /// in; usually "Save and test" is the only tap.
 class VpnImportPage extends ConsumerStatefulWidget {
-  const VpnImportPage({super.key, required this.import, this.name});
+  const VpnImportPage({super.key, required this.import, this.name, this.open = true});
+
+  /// Whether the new profile opens afterwards. Otherwise it is only returned.
+  final bool open;
 
   final WgImport import;
   final String? name;
@@ -173,9 +179,10 @@ class _VpnImportPageState extends ConsumerState<VpnImportPage> {
     await ref.read(vpnProfilesProvider.notifier).save(vpn, keys: widget.import.secrets);
     if (!mounted) return;
     final router = GoRouter.of(context);
-    Navigator.of(context).pop();
-    unawaited(router.push(Routes.vpnProfile(vpn.id)));
+    Navigator.of(context).pop(vpn);
     context.showSnack(l.vpnSaved);
+    if (!widget.open) return;
+    unawaited(router.push(Routes.vpnProfile(vpn.id)));
     if (test) {
       final server = ref.read(serversProvider).profiles.where((s) => _servers.contains(s.id)).firstOrNull;
       // Above the page that opens, not below it.

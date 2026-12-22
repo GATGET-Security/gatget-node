@@ -5216,6 +5216,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get vpnWay => '到服务器的路径';
+
+  @override
+  String get vpnWayDirect => '直接';
+
+  @override
+  String get vpnWayHint => '外出时通过 VPN 配置访问服务器。';
+
+  @override
   String get vpnWgSettings => 'WireGuard 设置';
 
   @override

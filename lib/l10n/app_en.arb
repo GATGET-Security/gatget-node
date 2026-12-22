@@ -3525,6 +3525,9 @@
       }
     }
   },
+  "vpnWay": "Way to the server",
+  "vpnWayDirect": "Direct",
+  "vpnWayHint": "Away from home, the server is reached through a VPN profile.",
   "vpnWgSettings": "WireGuard settings",
   "wearout": "Wear {value}",
   "@wearout": {

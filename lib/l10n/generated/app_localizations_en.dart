@@ -5545,6 +5545,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get vpnWay => 'Way to the server';
+
+  @override
+  String get vpnWayDirect => 'Direct';
+
+  @override
+  String get vpnWayHint => 'Away from home, the server is reached through a VPN profile.';
+
+  @override
   String get vpnWgSettings => 'WireGuard settings';
 
   @override

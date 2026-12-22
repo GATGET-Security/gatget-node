@@ -9350,6 +9350,24 @@ abstract class AppLocalizations {
   /// **'Connect via {name}'**
   String vpnViaProfile(String name);
 
+  /// No description provided for @vpnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Way to the server'**
+  String get vpnWay;
+
+  /// No description provided for @vpnWayDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get vpnWayDirect;
+
+  /// No description provided for @vpnWayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Away from home, the server is reached through a VPN profile.'**
+  String get vpnWayHint;
+
   /// No description provided for @vpnWgSettings.
   ///
   /// In en, this message translates to:

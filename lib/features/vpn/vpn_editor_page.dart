@@ -20,7 +20,10 @@ import '../provisioning/form_widgets.dart';
 /// All WireGuard settings of a profile. Stored keys never come back to the
 /// screen: an empty field keeps them.
 class VpnEditorPage extends ConsumerStatefulWidget {
-  const VpnEditorPage({super.key, this.profile});
+  const VpnEditorPage({super.key, this.profile, this.open = true});
+
+  /// Whether a new profile opens afterwards. Otherwise it is only returned.
+  final bool open;
 
   /// `null` for a new one.
   final VpnProfile? profile;
@@ -169,8 +172,8 @@ class _VpnEditorPageState extends ConsumerState<VpnEditorPage> {
     if (!mounted) return;
     final router = GoRouter.of(context);
     context.showSnack(l.vpnSaved);
-    Navigator.of(context).pop();
-    if (_new) unawaited(router.push(Routes.vpnProfile(vpn.id)));
+    Navigator.of(context).pop(vpn);
+    if (_new && widget.open) unawaited(router.push(Routes.vpnProfile(vpn.id)));
   }
 
   @override

@@ -28,7 +28,8 @@ const homeServer = ServerProfile(
 const otherServer = ServerProfile(id: 's2', name: 'Parents', host: '192.168.188.20', tokenId: 'root@pam!gatget');
 
 /// The server answers only when the phone has a way to it.
-FakeConnector vpnConnector(FakeVpn phone) => FakeConnector(
+FakeConnector vpnConnector(FakeVpn phone, {CertificateInfo? certificate}) => FakeConnector(
+  certificate: certificate,
   client: ProxmoxClient(
     endpoint: const ProxmoxEndpoint(host: '192.168.178.10'),
     httpClient: MockClient((_) async {

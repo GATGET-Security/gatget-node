@@ -5390,6 +5390,15 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get vpnWay => 'Jalur ke server';
+
+  @override
+  String get vpnWayDirect => 'Langsung';
+
+  @override
+  String get vpnWayHint => 'Di luar rumah, server dijangkau lewat profil VPN.';
+
+  @override
   String get vpnWgSettings => 'Pengaturan WireGuard';
 
   @override

@@ -5720,6 +5720,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get vpnWay => 'Путь к серверу';
+
+  @override
+  String get vpnWayDirect => 'Напрямую';
+
+  @override
+  String get vpnWayHint => 'Вне дома сервер доступен через VPN-профиль.';
+
+  @override
   String get vpnWgSettings => 'Настройки WireGuard';
 
   @override

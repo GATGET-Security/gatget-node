@@ -19,6 +19,8 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../data/vpn/vpn_platform.dart';
 import '../vpn/vpn_actions.dart';
+import '../vpn/vpn_import.dart';
+import '../../ui/widgets/choice_sheet.dart';
 import 'certificate_sheet.dart';
 import 'tfa_dialog.dart';
 
@@ -58,6 +60,9 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
 
   /// The VPN that is up to reach a server for the first time.
   VpnProfile? _via;
+
+  /// The profile a new server is reached with, chosen by the user.
+  VpnProfile? _way;
 
   bool get _busy => _stage != _Stage.idle;
   bool get _editing => _existing != null;
@@ -127,18 +132,61 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
   /// Away from home, a new server is only reachable through a VPN.
   Future<void> _connectVia(VpnProfile vpn) async {
     final consent = await ref.read(vpnPlatformProvider).requestConsent();
-    if (!mounted || !reportConsent(context, consent)) return;
+    if (!mounted || _busy || !reportConsent(context, consent)) return;
+    setState(() {
+      _stage = _Stage.certificate;
+      _error = null;
+    });
     final result = await _access.hold(vpn);
     if (!mounted) {
       _access.release();
       return;
     }
+    setState(() => _stage = _Stage.idle);
     if (result.start != TunnelStart.up) {
       setState(() => _error = ServerPathException(result.problem));
       return;
     }
-    _via = vpn;
+    _via = _way = vpn;
     await _submit();
+  }
+
+  Future<void> _chooseWay() async {
+    final l = context.l10n;
+    final profiles = ref.read(vpnProfilesProvider);
+    const add = 'add';
+    String? picked = add;
+    if (profiles.isNotEmpty) {
+      picked = await showChoiceSheet<String>(
+        context,
+        title: l.vpnWay,
+        selected: _way?.id ?? '',
+        options: [('', l.vpnWayDirect), for (final p in profiles) (p.id, p.name), (add, l.vpnAdd)],
+        footer: l.vpnWayHint,
+      );
+    }
+    if (picked == null || !mounted) return;
+    final way = picked == add
+        ? await addVpnProfile(context, ref, open: false)
+        : profiles.where((p) => p.id == picked).firstOrNull;
+    if (!mounted || (picked == add && way == null)) return;
+    setState(() {
+      _way = way;
+      _error = null;
+    });
+    if (_via != null && _via?.id != way?.id) {
+      _via = null;
+      _access.release();
+    }
+  }
+
+  /// The profile that belongs to a new server: the chosen one, or the one
+  /// whose tunnel was in use while the server was found.
+  VpnProfile? _wayUsed(ServerProfile server) {
+    if (_via case final via?) return via;
+    if (_editing || ref.read(remoteAccessProvider).path != ServerPath.tunnel) return null;
+    final active = vpnProfileFor(ref.read(vpnProfilesProvider), ref.read(activeServerProvider));
+    return active != null && (serverCovered(active.config, server) ?? false) ? active : null;
   }
 
   (String user, String realm) _splitUser() {
@@ -165,6 +213,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    if (_way case final way? when _via == null) return _connectVia(way);
     final l = context.l10n;
     final endpoint = ProxmoxEndpoint.parse(_address.text);
     final existing = _existing;
@@ -289,9 +338,9 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         AuthMethod.apiToken => secret,
         AuthMethod.password => _remember ? secret : '',
       };
+      final via = _wayUsed(profile);
       ref.read(sessionProvider.notifier).adopt(profile.id, client);
       await ref.read(serversProvider.notifier).save(profile, secret: storeSecret);
-      final via = _via;
       if (via != null) {
         await ref.read(vpnProfilesProvider.notifier).save(via.copyWith(serverIds: {...via.serverIds, profile.id}));
       }
@@ -372,6 +421,19 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
                     prefixIcon: const Icon(LucideIcons.tag),
                   ),
                 ),
+                if (!_editing && ref.watch(vpnPlatformProvider).supported) ...[
+                  const SizedBox(height: 16),
+                  ListCard(
+                    children: [
+                      NavRow(
+                        icon: LucideIcons.shield,
+                        title: l.vpnWay,
+                        value: _way?.name ?? l.vpnWayDirect,
+                        onTap: _busy ? null : () => unawaited(_chooseWay()),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Text(l.authMethodLabel, style: context.text.titleSmall),
                 const SizedBox(height: 8),

@@ -18,6 +18,7 @@ import 'package:gatget_node/app/restart_providers.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/core/vnc/vnc.dart';
 import 'package:gatget_node/data/backups/backup_overview.dart';
 import 'package:gatget_node/data/connection/server_connector.dart';
 import 'package:gatget_node/data/live/console_exec.dart';
@@ -528,6 +529,26 @@ void main() {
         app.repo.openTerminal(const NodeShellTarget(_node)),
         throwsA(isA<ProxmoxPermissionException>()),
       );
+    });
+
+    test('the screen of a VM, with its keyboard', () async {
+      final app = await _withToken('full');
+      final vm = await app.guest(200);
+      final screen = await app.repo.vmConsole(vm.ref)!;
+      await screen.nextFrame(changes: false);
+      expect(screen.screen.width, greaterThanOrEqualTo(640));
+      // Something is shown, and typing changes it.
+      bool drawn() => screen.screen.pixels.any((b) => b != 0 && b != 255);
+      final before = screen.revision;
+      for (var i = 0; i < 20 && !(drawn() && screen.revision > before); i++) {
+        for (final down in [true, false]) {
+          screen.key(scancode: VncKey.enter.scancode, keysym: VncKey.enter.keysym, down: down);
+        }
+        await screen.nextFrame().timeout(const Duration(seconds: 2), onTimeout: () {});
+      }
+      expect(drawn(), isTrue);
+      expect(screen.revision, greaterThan(before));
+      await screen.close();
     });
 
     test('root@pam gets the shell of the node through the original termproxy', () async {

@@ -8,6 +8,7 @@ import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/remote_access.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/vpn_profiles.dart';
+import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/core/vpn/vpn.dart';
 import 'package:gatget_node/data/vpn/vpn_platform.dart';
 import 'package:gatget_node/features/vpn/vpn_actions.dart';
@@ -22,6 +23,15 @@ import '../helpers/test_app.dart';
 import '../helpers/vpn_app.dart';
 
 final l = AppLocalizationsEn();
+
+final _selfSigned = CertificateInfo(
+  sha256: 'ab' * 32,
+  systemTrusted: false,
+  subject: 'CN=pve',
+  issuer: 'CN=pve',
+  validFrom: DateTime(2026),
+  validUntil: DateTime(2036),
+);
 
 void main() {
   late FakeVpn phone;
@@ -201,6 +211,39 @@ void main() {
     await tap(tester, find.text(l.vpnConnect), 4);
     expect(app.read(sessionProvider), isA<SessionConnected>());
     expect(find.text(l.vpnStTunnel), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('first setup away from home: VPN and server on one page', (tester) async {
+    phone
+      ..goMobile()
+      ..qr = sampleConfigText();
+    app = await pumpApp(
+      tester,
+      prefs: {'settings': '{"lang":"en","refresh":0}'},
+      connector: vpnConnector(phone, certificate: _selfSigned),
+      overrides: vpnOverrides(phone),
+    );
+    await settle(tester, 1);
+    await tap(tester, find.text(l.addServer));
+    await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
+    await tap(tester, find.text(l.vpnWay));
+    await tap(tester, find.text(l.vpnAddQr));
+    await tester.scrollUntilVisible(find.text(l.save), 200, scrollable: find.byType(Scrollable).last);
+    await tap(tester, find.text(l.save));
+    // Back on the form, with the profile chosen and nothing lost.
+    expect(find.text(l.addServer), findsWidgets);
+    expect(find.text('WireGuard'), findsOneWidget);
+    expect(phone.tunnel, isNull);
+    await tester.enterText(find.widgetWithText(TextField, l.tokenIdLabel), 'app@pve!phone');
+    await tester.enterText(find.widgetWithText(TextField, l.tokenSecretLabel), 'not-a-real-secret');
+    await tester.scrollUntilVisible(find.text(l.connect), 200, scrollable: find.byType(Scrollable).first);
+    await tap(tester, find.text(l.connect), 3);
+    if (find.text(l.certTrust).evaluate().isNotEmpty) await tap(tester, find.text(l.certTrust), 6);
+    final server = app.read(activeServerProvider)!;
+    expect(app.read(vpnProfilesProvider).single.serverIds, {server.id});
+    expect(app.read(remoteAccessProvider).path, ServerPath.tunnel);
+    expect(app.read(sessionProvider), isA<SessionConnected>());
     await unmountApp(tester);
   });
 
