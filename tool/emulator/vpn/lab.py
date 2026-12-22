@@ -87,13 +87,13 @@ class Lab:
             run(go, dev)
         else:
             ip('link', 'add', dev, 'type', 'wireguard')
-        psk = f'{self.dir}/{name}.psk'
-        with open(psk, 'w') as f:
+        with open(f'{self.dir}/{name}.psk', 'w') as f:
             f.write(run('wg', 'genpsk'))
-        with open(f'{self.dir}/{name}.key', 'w') as f:
-            f.write(self.key(name)[0])
-        run('wg', 'set', dev, 'listen-port', str(HOMES[name]), 'private-key', f'{self.dir}/{name}.key',
-            'peer', self.key('phone')[1], 'preshared-key', psk, 'allowed-ips', '192.168.178.201/32')
+        # Over the pipe: AppArmor keeps `wg` away from other files.
+        run('wg', 'setconf', dev, '/dev/stdin', text=(
+            f'[Interface]\nListenPort = {HOMES[name]}\nPrivateKey = {self.key(name)[0]}\n'
+            f'[Peer]\nPublicKey = {self.key("phone")[1]}\nPresharedKey = {open(f"{self.dir}/{name}.psk").read().strip()}\n'
+            'AllowedIPs = 192.168.178.201/32\n'))
         # Its socket stays here, its network is the home.
         ip('link', 'set', dev, 'netns', name)
         ip('link', 'set', dev, 'up', ns=name)

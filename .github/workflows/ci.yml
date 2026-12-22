@@ -126,6 +126,13 @@ jobs:
           code=$(( ($(date -u +%s) - 1767225600) / 60 ))
           echo "versionCode $code"
           flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
+          # Of the WireGuard library only its Go part; the rest is GPL (ADR 0024).
+          libs=$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk 'lib/*' | xargs -n1 basename | sort | uniq -c)
+          echo "$libs"
+          if ! grep -q libwg-go.so <<< "$libs" || grep -qE 'libwg(-quick)?\.so' <<< "$libs"; then
+            echo "::error::Unexpected native libraries in the APK."
+            exit 1
+          fi
           if [ "$upload" = true ]; then
             tool/release/verify_apk_cert.sh build/app/outputs/flutter-apk/app-release.apk android/test-cert.sha256 --allow-debug
           fi
