@@ -22,6 +22,8 @@ disposable Proxmox VE 9 (docs/testing.md).
 
 ### Fixed
 
+- Dialogs with a text field (SSH password, second factor, saved command) did not fit above the keyboard when the phone was held sideways.
+- The SSH password dialog could cause an internal error while it was closing.
 - In a very narrow window, e.g. next to another app, the figures on the overview no longer run out of their card.
 - Before a node restart, the app now names the instances for which it could not find out whether they start again. Before, a slow answer made them disappear from that hint.
 - After "Install now" the progress page did not open on its own. The update ran, but only a line on the page of the system showed it.

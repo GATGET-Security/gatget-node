@@ -154,37 +154,33 @@ class _CommandDialogState extends State<_CommandDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      // The keyboard leaves little room, above all in landscape.
+      scrollable: true,
       title: Text(widget.existing == null ? l.addCommandTitle : l.editCommandTitle),
       content: Form(
         key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _label,
-                decoration: InputDecoration(labelText: l.commandLabel, helperText: l.optional),
-                textInputAction: TextInputAction.next,
-                maxLength: 60,
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _command,
-                autofocus: widget.existing == null,
-                autocorrect: false,
-                enableSuggestions: false,
-                keyboardType: TextInputType.visiblePassword,
-                style: const TextStyle(fontFamily: 'monospace'),
-                decoration: InputDecoration(
-                  labelText: l.commandText,
-                  helperText: l.commandNoSecrets,
-                  helperMaxLines: 3,
-                ),
-                validator: validatorFor(context, validateSavedCommand),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _label,
+              decoration: InputDecoration(labelText: l.commandLabel, helperText: l.optional),
+              textInputAction: TextInputAction.next,
+              maxLength: 60,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _command,
+              autofocus: widget.existing == null,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              style: const TextStyle(fontFamily: 'monospace'),
+              decoration: InputDecoration(labelText: l.commandText, helperText: l.commandNoSecrets, helperMaxLines: 3),
+              validator: validatorFor(context, validateSavedCommand),
+              onFieldSubmitted: (_) => _submit(),
+            ),
+          ],
         ),
       ),
       actions: [

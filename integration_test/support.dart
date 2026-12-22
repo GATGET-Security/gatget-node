@@ -165,9 +165,16 @@ final class Robot {
       final Finder f => f,
       _ => throw ArgumentError(field),
     };
-    await see(f);
-    await tester.enterText(f.hitTestable().first, text);
-    await settle(300);
+    // The keyboard of the device may still hand back what stood there before.
+    for (var i = 0; i < 3; i++) {
+      await see(f);
+      final field = f.hitTestable().first;
+      final input = tester.widget<TextField>(field).controller;
+      await tester.enterText(field, text);
+      await settle(300);
+      if (input == null || input.text == text) break;
+      debugPrint('typed "$text", the field shows "${input.text}"');
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(500);
     await until('keyboard closed', () => tester.view.viewInsets.bottom == 0, seconds: 10);

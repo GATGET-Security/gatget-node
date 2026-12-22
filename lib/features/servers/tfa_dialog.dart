@@ -48,6 +48,8 @@ class _TfaDialogState extends State<_TfaDialog> {
     final c = widget.challenge;
     final unsupported = !c.totp && !c.recovery;
     return AlertDialog(
+      // The keyboard leaves little room, above all in landscape.
+      scrollable: true,
       icon: const Icon(LucideIcons.smartphone),
       title: Text(l.tfaTitle),
       content: Column(

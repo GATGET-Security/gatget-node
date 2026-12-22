@@ -59,30 +59,49 @@ final class DialogSshPrompter implements SshPrompter {
   Future<String?> _askSecret(String Function(AppLocalizations) title, String Function(AppLocalizations) label) async {
     final context = this.context();
     if (context == null) return null;
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
+    return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title(context.l10n)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(labelText: label(context.l10n)),
-          onSubmitted: (v) => Navigator.of(context).pop(v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: Text(context.l10n.sshConnect),
-          ),
-        ],
-      ),
+      builder: (context) => _SecretDialog(title: title(context.l10n), label: label(context.l10n)),
     );
-    controller.dispose();
-    return result;
   }
+}
+
+class _SecretDialog extends StatefulWidget {
+  const _SecretDialog({required this.title, required this.label});
+
+  final String title;
+  final String label;
+
+  @override
+  State<_SecretDialog> createState() => _SecretDialogState();
+}
+
+class _SecretDialogState extends State<_SecretDialog> {
+  final _secret = TextEditingController();
+
+  @override
+  void dispose() {
+    _secret.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    // The keyboard leaves little room, above all in landscape.
+    scrollable: true,
+    title: Text(widget.title),
+    content: TextField(
+      controller: _secret,
+      autofocus: true,
+      obscureText: true,
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(labelText: widget.label),
+      onSubmitted: (v) => Navigator.of(context).pop(v),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+      FilledButton(onPressed: () => Navigator.of(context).pop(_secret.text), child: Text(context.l10n.sshConnect)),
+    ],
+  );
 }

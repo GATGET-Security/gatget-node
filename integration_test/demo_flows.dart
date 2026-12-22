@@ -226,7 +226,7 @@ void demoFlows(Boot boot) {
     await Clipboard.setData(const ClipboardData(text: 'echo one\necho two\n'));
     await r.tap(find.byTooltip(l.paste));
     await r.until('paste warning', () => find.text(l.pasteMultilineTitle(2)).evaluate().isNotEmpty);
-    expect(r.shows('echo two'), isTrue);
+    await r.see('echo two');
     await r.press(l.cancel);
     expect(screen(), isNot(contains('echo two')));
 
