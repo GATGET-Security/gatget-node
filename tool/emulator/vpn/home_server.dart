@@ -77,7 +77,10 @@ Future<void> main(List<String> args) async {
       running[id] = m[3] == 'start';
       return 'UPID:$name:00000001:00000001:00000001:${m[3]}:$id:app@pve!phone:';
     }
-    if (path.endsWith('/config')) return {'hostname': 'files', 'cores': 2, 'memory': 1024, 'digest': 'x'};
+    if (path.endsWith('/config')) {
+      final own = path.contains('/qemu/') ? {'name': 'desktop-$name'} : {'hostname': 'files-$name'};
+      return {...own, 'cores': 2, 'memory': 1024, 'digest': 'x'};
+    }
     if (post && path.endsWith('proxy')) return {'port': 5900, 'ticket': 'letmein!', 'user': 'app@pve!phone'};
     if (path.endsWith('/status')) return <String, Object>{};
     return <Object>[];
