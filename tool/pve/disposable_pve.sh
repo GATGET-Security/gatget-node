@@ -4,7 +4,7 @@
 #
 #   disposable_pve.sh <empty working directory>
 #
-# Used by .github/workflows/e2e.yml; the runner is thrown away afterwards.
+# Used by .github/workflows/proxmox.yml; the runner is thrown away afterwards.
 # Listens on 127.0.0.1 only: 18006 (web interface), 10022 (SSH). Every
 # password is random, made here, and worthless once the machine is gone.
 # Packages: official Debian cloud image, download.proxmox.com

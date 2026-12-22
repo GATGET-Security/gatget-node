@@ -117,7 +117,7 @@ commands. Clear the clipboard afterwards.
 
 ### What has been tested
 
-The scripts run in the end-to-end workflow with a throw-away key made for that
+The scripts run in the workflow *Android* with a throw-away key made for that
 run: a wrong key is refused before the build, the right one signs the APK, the
 certificate is verified, and no key file is left behind. The parts only GitHub
 can show are untested until the first run: the approval of the environment and
@@ -138,7 +138,7 @@ the draft release.
 
 1. Set `version:` in `pubspec.yaml` (e.g. `0.7.0+1`) and update `CHANGELOG.md` on the default branch.
 2. Tag that commit and push the tag: `git tag v0.7.0 && git push origin v0.7.0`. Nothing runs yet.
-3. Make sure *End-to-end* was green for this code.
+3. Actions → run *Android* and *Proxmox VE* by hand on `main`; both must be green.
 4. Actions → *Release* → *Run workflow*: enter the tag twice. Approve the run when GitHub asks (required reviewers).
 5. The workflow builds **only if** the tag matches `pubspec.yaml` and is on the default branch, format, analysis and tests pass, the secrets hold the key pinned in `android/release-cert.sha256`, and `apksigner` verifies a non-debug signature matching the pin.
 6. It creates a **draft** release with `gatget-node-<version>.apk` and its `.sha256`; the notes list the APK checksum, the certificate fingerprint and the versionCode. Review it, then publish it yourself. Tags containing `-` become pre-releases.

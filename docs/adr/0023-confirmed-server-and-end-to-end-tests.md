@@ -39,7 +39,7 @@ against simulated servers and in containers.
 
 - Pages with an address stay open after a server switch and show the data of
   the new server.
-- The end-to-end workflow is slow. It runs only when its own files change.
-  Before a release it must run on the commit to be released.
+- The end-to-end workflows are slow. They run only when their own files
+  change. Before a release they must run on the commit to be released.
 - An emulator does not replace a phone: Samsung's system, real biometrics,
   Wi-Fi and mobile networks remain manual tests.

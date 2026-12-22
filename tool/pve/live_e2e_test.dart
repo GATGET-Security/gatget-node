@@ -179,7 +179,7 @@ Future<JobStatus> _follow(_App app, MaintenanceTarget target, String job, {int m
 void main() {
   final dir = Platform.environment['GN_PVE_DIR'];
   if (dir == null) {
-    test('skipped', () {}, skip: 'started by .github/workflows/e2e.yml');
+    test('skipped', () {}, skip: 'started by .github/workflows/proxmox.yml');
     return;
   }
 

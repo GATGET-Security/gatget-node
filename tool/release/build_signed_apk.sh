@@ -7,7 +7,7 @@
 #
 # Reads the GitHub secrets from the environment: ANDROID_KEYSTORE_BASE64,
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
-# GATGET_PLATFORMS is only for the emulator test in e2e.yml.
+# GATGET_PLATFORMS is only for the emulator test in android.yml.
 # - The keystore exists only in a private temporary directory for the
 #   duration of this script and is deleted afterwards, also on failure.
 # - Passwords go to Gradle through the environment of this process only;

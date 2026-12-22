@@ -1,21 +1,22 @@
-name: End-to-end
+name: Android
 
-# Slow tests on throw-away machines (docs/testing.md). Nothing here is
-# published, no secret is used, and no system outside the runner is touched.
-#   pve:     the live code against a real Proxmox VE, installed for this run
-#   flows:   every flow of the demo on an Android emulator
+# Runs on emulators, with the demo mode and a small local TLS server
+# (docs/testing.md):
+#   flows:   every main flow, inside the app
 #   release: the shrunk release build, used from the outside
+# Runs when its files change; before a release, start it by hand.
+
 on:
-  workflow_dispatch:
   push:
-    branches: ['claude/**']
-    paths: ['integration_test/**', 'tool/pve/**', 'tool/emulator/**', '.github/workflows/e2e.yml']
+    branches: [main, 'claude/**']
+    paths: ['integration_test/**', 'tool/emulator/**', '.github/workflows/android.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: android-${{ github.ref }}
   # A run takes long; a newer one waits instead of throwing it away.
   cancel-in-progress: false
 
@@ -23,48 +24,6 @@ env:
   FLUTTER_VERSION: '3.50.3'
 
 jobs:
-  pve:
-    name: Real Proxmox VE (disposable)
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-
-      - name: KVM, tools and disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sudo apt-get -q update
-          sudo apt-get -qy install --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils
-          nproc; free -m; df -h .; grep -c -E 'vmx|svm' /proc/cpuinfo || true
-
-      - name: Install Proxmox VE
-        run: tool/pve/disposable_pve.sh "$RUNNER_TEMP/pve"
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      # The app's own live code: client, repository, root console, SSH.
-      - name: Live tests
-        run: |
-          flutter pub get
-          GN_PVE_DIR="$RUNNER_TEMP/pve" flutter test tool/pve/live_e2e_test.dart --reporter expanded
-
-      - name: State of the server
-        if: failure()
-        run: |
-          cd "$RUNNER_TEMP/pve" && ls
-          ssh -i key -p 10022 -o UserKnownHostsFile=known_hosts root@127.0.0.1 \
-            'pvesh get /cluster/tasks --output-format json-pretty | head -120; journalctl -p warning -n 60 --no-pager; free -m; df -h' || true
-          tail -40 serial.log 2>/dev/null || true
-
   flows:
     name: Demo flows (Android ${{ matrix.api }}, ${{ matrix.locale }}, ${{ matrix.size }})
     runs-on: ubuntu-latest
@@ -83,8 +42,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: KVM
+      - name: KVM and disk space
         run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /opt/google /opt/microsoft
+          df -h / | tail -1
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -127,8 +88,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: KVM
+      - name: KVM and disk space
         run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /opt/google /opt/microsoft
+          df -h / | tail -1
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
