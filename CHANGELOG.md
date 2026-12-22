@@ -9,8 +9,9 @@ All notable user-visible changes. Format based on
 ## [0.8.0] – 2026-12-22
 
 Reach the server from anywhere, without opening a VPN app first. A test
-version: the tunnel ran on emulators against WireGuard servers made for the
-test, not yet with a real router and phone (docs/testing.md).
+version: on emulators, setting it up and signing in through the tunnel worked.
+The automatic changes between networks were only tested with a simulated
+phone, and nothing yet with a real router (docs/context/STATUS.md).
 
 ### Added
 

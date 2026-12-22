@@ -235,7 +235,7 @@ tap("Settings")
 scroll_to("App lock")
 tap("App lock")
 enter_pin()
-wait("Lock after|Lock")
+scroll_to("^Lock after")  # Only there while the lock is on.
 shot("lock-on")
 shell(f"am force-stop {APP}")
 start()

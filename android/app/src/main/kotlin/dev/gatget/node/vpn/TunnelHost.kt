@@ -16,7 +16,6 @@ import com.wireguard.config.Config
 import com.wireguard.config.InetNetwork
 import com.wireguard.config.Interface
 import com.wireguard.config.Peer
-import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.SocketException
@@ -258,9 +257,9 @@ internal class TunnelHost private constructor(private val context: Context) {
 
     /** The own address the kernel would use towards [target], or null without a way there. */
     private fun sourceFor(target: InetAddress): InetAddress? {
-        val family = if (target is Inet4Address) OsConstants.AF_INET else OsConstants.AF_INET6
         return try {
-            val socket = Os.socket(family, OsConstants.SOCK_DGRAM, 0)
+            // As Java's own sockets on Android: this kind is for IPv4 as well.
+            val socket = Os.socket(OsConstants.AF_INET6, OsConstants.SOCK_DGRAM, 0)
             try {
                 Os.connect(socket, target, PROBE_PORT)
                 (Os.getsockname(socket) as? InetSocketAddress)?.address
