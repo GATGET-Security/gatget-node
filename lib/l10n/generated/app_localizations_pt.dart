@@ -37,6 +37,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accNewSshHint => 'Endereço e nome já vêm preenchidos';
 
   @override
+  String get accNoShell =>
+      'Você entrou como root, mas o console do Proxmox deste nó não abriu agora um shell utilizável. Tente de novo em alguns minutos ou use SSH.';
+
+  @override
   String get accNodeHint =>
       'Para instalar atualizações, o app precisa de direitos de root neste nó uma vez. Isso também cobre todos os contêineres nele.';
 
@@ -3661,6 +3665,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O sistema é desligado de forma ordenada e inicia novamente. Os serviços nele ficam indisponíveis por um momento. Nada é forçado.';
 
   @override
+  String get rstBodyCt =>
+      'O contêiner é desligado de forma ordenada e inicia de novo. Os serviços dele ficam indisponíveis por um momento. Se não desligar em 10 minutos, o Proxmox o desliga à força.';
+
+  @override
   String get rstCanClose => 'Você pode fechar. O estado continua visível na página do sistema.';
 
   @override
@@ -3684,7 +3692,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rstFailed => 'Não reiniciado';
 
   @override
-  String get rstFailedHint => 'A reinicialização ordenada não funcionou. Nada foi forçado.';
+  String get rstFailedHint => 'A reinicialização não funcionou.';
 
   @override
   String rstInhibited(String name) {
@@ -3726,6 +3734,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem este nó, o cluster provavelmente perde a maioria. Até ele voltar, os outros nós não podem iniciar nem alterar nada.';
 
   @override
+  String get rstRecheck => 'A situação mudou desde a verificação. Confira novamente.';
+
+  @override
   String get rstRequesting => 'Solicitando a reinicialização…';
 
   @override
@@ -3733,6 +3744,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rstSignInHint => 'A senha deste host SSH não está salva, por isso o app não pode verificar sozinho.';
+
+  @override
+  String get rstStayedOff => 'Desligou, mas não iniciou de novo';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name está desligado. As últimas tarefas no Proxmox mostram o motivo. Você pode iniciá-lo na página dele.';
+  }
 
   @override
   String rstStaysOff(String names) {

@@ -37,6 +37,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accNewSshHint => 'Adresse und Name sind schon ausgefüllt';
 
   @override
+  String get accNoShell =>
+      'Du bist als Root angemeldet, aber die Proxmox-Konsole dieses Knotens hat gerade keine nutzbare Shell geöffnet. Versuch es in ein paar Minuten erneut oder nutze SSH.';
+
+  @override
   String get accNodeHint =>
       'Um Updates zu installieren, braucht die App einmal Root-Rechte auf diesem Knoten. Damit sind auch alle Container darauf abgedeckt.';
 
@@ -3663,6 +3667,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das System fährt geordnet herunter und startet wieder. Dienste darauf sind kurz nicht erreichbar. Es wird nichts erzwungen.';
 
   @override
+  String get rstBodyCt =>
+      'Der Container fährt geordnet herunter und startet wieder. Seine Dienste sind kurz nicht erreichbar. Ist er nach 10 Minuten nicht heruntergefahren, schaltet Proxmox ihn hart aus.';
+
+  @override
   String get rstCanClose => 'Du kannst das schließen. Der Stand bleibt auf der Seite des Systems sichtbar.';
 
   @override
@@ -3686,7 +3694,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rstFailed => 'Nicht neu gestartet';
 
   @override
-  String get rstFailedHint => 'Der geordnete Neustart hat nicht geklappt. Es wurde nichts erzwungen.';
+  String get rstFailedHint => 'Der Neustart hat nicht geklappt.';
 
   @override
   String rstInhibited(String name) {
@@ -3728,6 +3736,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne diesen Knoten verliert der Cluster wahrscheinlich seine Mehrheit. Bis er zurück ist, können die anderen Knoten nichts starten oder ändern.';
 
   @override
+  String get rstRecheck => 'Seit der Prüfung hat sich etwas geändert. Bitte sieh es dir noch einmal an.';
+
+  @override
   String get rstRequesting => 'Neustart wird angefordert …';
 
   @override
@@ -3736,6 +3747,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rstSignInHint =>
       'Das Passwort dieses SSH-Hosts ist nicht gespeichert, deshalb kann die App nicht selbst nachsehen.';
+
+  @override
+  String get rstStayedOff => 'Heruntergefahren, aber nicht wieder gestartet';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name ist aus. Die letzten Aufgaben in Proxmox zeigen, warum. Du kannst es auf seiner Seite starten.';
+  }
 
   @override
   String rstStaysOff(String names) {

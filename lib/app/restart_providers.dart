@@ -40,7 +40,14 @@ final class RestartPreflight {
     this.losesConnection = false,
     this.boot,
     this.uptime,
+    required this.checkedAt,
   });
+
+  /// Older checks are repeated before anything is sent.
+  static const maxAge = Duration(minutes: 1);
+
+  final DateTime checkedAt;
+  bool get isOutdated => DateTime.now().difference(checkedAt).abs() > maxAge;
 
   final Access access;
 
@@ -89,6 +96,18 @@ final class RestartPreflight {
 
   /// Something would be cut off; the user has to accept that explicitly.
   bool get needsConsent => tasks.isNotEmpty || blockedBy != null;
+
+  /// Whether someone who agreed to [seen] would be surprised by this.
+  bool isWorseThan(RestartPreflight seen) {
+    bool more(Iterable<Object?> now, Iterable<Object?> before) => now.toSet().difference(before.toSet()).isNotEmpty;
+    return blocked ||
+        more(running.map((g) => g.vmid), seen.running.map((g) => g.vmid)) ||
+        more(staysOff.map((g) => g.vmid), seen.staysOff.map((g) => g.vmid)) ||
+        more(tasks.map((t) => t.upid), seen.tasks.map((t) => t.upid)) ||
+        (blockedBy != null && blockedBy != seen.blockedBy) ||
+        (quorumAtRisk && !seen.quorumAtRisk) ||
+        (!tasksComplete && seen.tasksComplete);
+  }
 }
 
 /// Tasks a restart does not hurt: consoles, and what only shows a screen.
@@ -128,6 +147,9 @@ enum RestartPhase {
 
   /// The request got no answer, and the system simply kept running.
   notRestarted,
+
+  /// A guest that shut down and was not started again.
+  stayedOff,
 
   /// Went away and did not come back while the app was watching.
   unreachable,
@@ -181,6 +203,7 @@ final class RestartTiming {
     this.overdueAfter = const Duration(minutes: 10),
     this.giveUpAfter = const Duration(minutes: 5),
     this.stopWatchingAfter = const Duration(hours: 1),
+    this.offAfter = const Duration(seconds: 90),
     this.settle = const Duration(seconds: 5),
   });
 
@@ -192,6 +215,9 @@ final class RestartTiming {
   /// on for this long.
   final Duration giveUpAfter;
   final Duration stopWatchingAfter;
+
+  /// A guest that is off for this long is not about to start any more.
+  final Duration offAfter;
   final Duration settle;
 }
 
@@ -258,14 +284,16 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
       return RestartPreflight(
         access: boot.isRoot ? Access.granted : Access.denied,
         updating: [if (records.openJobOf(target.key) != null) target.name],
-        busyWith: boot.busyWith,
-        blockedBy: boot.blockedBy,
+        // The script refuses both, so there is nothing to consent to.
+        busyWith: boot.busyWith ?? boot.blockedBy,
         otherRestart: other,
         tasksComplete: true,
         boot: boot,
+        checkedAt: DateTime.now(),
       );
     }
 
+    final at = DateTime.now();
     final repo = ref.read(repositoryProvider);
     final node = target.node!;
     final need = restartPrivilege(target);
@@ -302,7 +330,8 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
       quorumAtRisk: target.kind == SystemKind.node && losesQuorum(overview),
       losesConnection: target.kind == SystemKind.node && overview.nodes.length <= 1,
       boot: boot,
-      uptime: uptime,
+      uptime: uptime == Duration.zero ? null : uptime,
+      checkedAt: at,
     );
   }
 
@@ -371,12 +400,14 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
 
   /// Restarts [target] after the user confirmed [checked]. Returns `false`
   /// without sending anything if the situation changed: another server is
-  /// active, or a restart or update started in the meantime.
+  /// active, a restart or update started in the meantime, or the check is
+  /// too old to rely on.
   bool restart(MaintenanceTarget target, RestartPreflight checked, {required String serverId, SshPrompter? prompter}) {
-    if (serverId != _serverId || checked.blocked || affects(target)) return false;
-    final activity = ref.read(maintenanceProvider);
-    if (activity.starting.contains(target.key)) return false;
-    if (ref.read(maintenanceViewProvider).openJobOf(target.key) != null) return false;
+    if (serverId != _serverId || checked.blocked || checked.isOutdated || affects(target)) return false;
+    final starting = ref.read(maintenanceProvider).starting;
+    final records = ref.read(maintenanceViewProvider);
+    final keys = [target.key, for (final g in checked.running) MaintenanceTarget.guest(g).key];
+    if (keys.any((k) => starting.contains(k) || records.openJobOf(k) != null)) return false;
     _uptimes[target.key] = checked.uptime;
     _boots[target.key] = checked.boot;
     _put(RestartProgress(target: target, requestedAt: DateTime.now()));
@@ -395,8 +426,19 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     final p = state[target.key];
     final serverId = _serverId;
     if (p == null || serverId == null || p.phase != RestartPhase.signInNeeded) return;
-    _put(p._with(phase: RestartPhase.stopping));
-    await _watch(target, serverId, uncertain: true, prompter: prompter);
+    _put(RestartProgress(target: target, requestedAt: p.requestedAt, phase: RestartPhase.stopping));
+    try {
+      // One question per tap; afterwards the open connection is enough.
+      final seen = await _look(target, p.requestedAt, prompter: prompter);
+      if (!_current(serverId)) return;
+      if (seen == _Seen.restarted) return _finish(target, serverId);
+    } on MaintenanceException catch (e) {
+      final cancelled = e.problem == AccessProblem.signInNeeded;
+      return _end(target, serverId, RestartPhase.signInNeeded, error: cancelled ? null : e);
+    } on Object catch (e) {
+      return _end(target, serverId, RestartPhase.signInNeeded, error: e);
+    }
+    await _watch(target, serverId, uncertain: true);
   }
 
   void _put(RestartProgress p) => state = {...state, p.target.key: p};
@@ -439,8 +481,8 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
         case SystemKind.node:
           try {
             await ref.read(repositoryProvider).nodePower(target.node!, NodePowerAction.reboot);
-          } on ProxmoxConnectionException {
-            // May have arrived. Never sent again; the uptime will tell.
+          } on ProxmoxException catch (e) {
+            if (!_mayHaveArrived(e)) rethrow;
             uncertain = true;
           }
         case SystemKind.lxc || SystemKind.qemu:
@@ -448,7 +490,8 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
           String? upid;
           try {
             upid = await repo.powerAction(target.guestRef!, PowerAction.reboot);
-          } on ProxmoxConnectionException {
+          } on ProxmoxException catch (e) {
+            if (!_mayHaveArrived(e)) rethrow;
             uncertain = true;
           }
           _update(target, serverId, (p) => p._with(phase: RestartPhase.stopping));
@@ -465,7 +508,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
                 return _end(target, serverId, RestartPhase.failed, message: task.exitStatus);
               }
               uncertain = !task.outcome.succeeded;
-            } on ProxmoxConnectionException {
+            } on ProxmoxException {
               uncertain = true;
             }
           }
@@ -494,74 +537,91 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     }
   }
 
-  /// Whether the system started after the request. Throws while it cannot
-  /// be reached.
-  Future<bool> _hasRestarted(MaintenanceTarget target, DateTime since, SshPrompter? prompter) async {
+  /// What the system says about itself. Throws while it cannot be reached.
+  Future<_Seen> _look(MaintenanceTarget target, DateTime since, {SshPrompter? prompter}) async {
     if (target.kind == SystemKind.ssh) {
       final before = _boots[target.key]!;
-      final now = await ref
-          .read(maintenanceBackendProvider)
-          .bootState(target, prompter: prompter)
-          .timeout(const Duration(seconds: 40));
+      final state = ref.read(maintenanceBackendProvider).bootState(target, prompter: prompter);
+      // Someone typing a password may take as long as they like.
+      final now = await (prompter == null ? state.timeout(const Duration(seconds: 40)) : state);
       // Another machine at this address proves nothing.
-      return now.ident == before.ident && now.boot != before.boot;
+      if (now.ident != before.ident) return _Seen.unclear;
+      return now.boot == before.boot ? _Seen.running : _Seen.restarted;
     }
     final repo = ref.read(repositoryProvider);
-    final elapsed = DateTime.now().difference(since);
-    final Duration? uptime;
+    final Duration uptime;
     if (target.isGuest) {
-      final guest = guestOf(target, await repo.overview());
-      if (guest == null || !guest.isRunning) return false;
-      uptime = (await repo.guestDetails(guest)).guest.uptime;
+      final known = guestOf(target, await repo.overview());
+      if (known == null) return _Seen.unclear;
+      // The overview lags behind; the details are read from the guest itself.
+      final guest = (await repo.guestDetails(known)).guest;
+      if (!guest.isRunning) return _Seen.off;
+      uptime = guest.uptime;
     } else {
       uptime = (await repo.nodeStatus(target.node!)).uptime;
     }
+    // Zero also stands for "not reported".
+    if (uptime <= Duration.zero) return _Seen.unclear;
     final before = _uptimes[target.key];
-    if (before != null && uptime < before) return true;
-    return uptime + const Duration(seconds: 2) < elapsed;
+    if (before != null && uptime < before) return _Seen.restarted;
+    final elapsed = DateTime.now().difference(since);
+    return uptime + const Duration(seconds: 2) < elapsed ? _Seen.restarted : _Seen.running;
   }
 
-  Future<void> _watch(
-    MaintenanceTarget target,
-    String serverId, {
-    required bool uncertain,
-    SshPrompter? prompter,
-  }) async {
-    var seenOffline = false;
+  /// Follows the system. Time limits are judged only right after a look:
+  /// while the app is in the background nobody looks, and that says nothing
+  /// about the system.
+  Future<void> _watch(MaintenanceTarget target, String serverId, {required bool uncertain}) async {
+    // Looks without an answer in a row; the first ones after a pause often
+    // only mean that the phone has no network yet.
+    var misses = 0;
+    DateTime? offSince;
     while (_current(serverId)) {
       final p = state[target.key];
       if (p == null || !p.phase.isActive) return;
-      if (ref.read(appForegroundProvider).value) {
+      var overdue = p.overdue;
+      if (!ref.read(appForegroundProvider).value) {
+        misses = 0;
+      } else {
+        _Seen? seen;
         try {
-          if (await _hasRestarted(target, p.requestedAt, prompter)) {
-            if (!_current(serverId)) return;
-            _end(target, serverId, RestartPhase.done);
-            return unawaited(_checkAgain(target, serverId));
-          }
-          if (seenOffline) _update(target, serverId, (p) => p._with(phase: RestartPhase.stopping));
-        } on MaintenanceException catch (e) {
-          if (e.problem == AccessProblem.signInNeeded) return _end(target, serverId, RestartPhase.signInNeeded);
-          seenOffline = true;
-          _update(target, serverId, (p) => p._with(phase: RestartPhase.offline));
-        } on Object {
+          seen = await _look(target, p.requestedAt);
+          misses = 0;
+        } on Object catch (e) {
           if (!_current(serverId)) return;
+          if (e is MaintenanceException && e.problem == AccessProblem.signInNeeded) {
+            return _end(target, serverId, RestartPhase.signInNeeded);
+          }
+          misses++;
           ref.read(maintenanceBackendProvider).dropConnections(target);
-          seenOffline = true;
-          _update(target, serverId, (p) => p._with(phase: RestartPhase.offline));
         }
-      }
-      if (!_current(serverId)) return;
-      final elapsed = DateTime.now().difference(p.requestedAt);
-      if (uncertain && !seenOffline && elapsed > _timing.giveUpAfter) {
-        return _end(target, serverId, RestartPhase.notRestarted);
-      }
-      final overdue = elapsed > _timing.overdueAfter;
-      if (overdue && !p.overdue) _update(target, serverId, (p) => p._with(overdue: true));
-      if (elapsed > _timing.stopWatchingAfter) {
-        return _end(target, serverId, seenOffline ? RestartPhase.unreachable : RestartPhase.notRestarted);
+        if (!_current(serverId)) return;
+        if (seen == _Seen.restarted) return _finish(target, serverId);
+        final phase = seen == null || seen == _Seen.off ? RestartPhase.offline : RestartPhase.stopping;
+        final now = DateTime.now();
+        offSince = seen == _Seen.off ? offSince ?? now : null;
+        final elapsed = now.difference(p.requestedAt);
+        overdue = elapsed > _timing.overdueAfter;
+        _update(target, serverId, (p) => p._with(phase: phase, overdue: overdue));
+
+        if (offSince != null && now.difference(offSince) > _timing.offAfter) {
+          return _end(target, serverId, RestartPhase.stayedOff);
+        }
+        if (seen != null && seen != _Seen.off) {
+          if (elapsed > (uncertain ? _timing.giveUpAfter : _timing.stopWatchingAfter)) {
+            return _end(target, serverId, RestartPhase.notRestarted);
+          }
+        } else if (misses >= 3 && elapsed > _timing.stopWatchingAfter) {
+          return _end(target, serverId, RestartPhase.unreachable);
+        }
       }
       await _pause(target.key, overdue ? _timing.slowPoll : _timing.poll);
     }
+  }
+
+  void _finish(MaintenanceTarget target, String serverId) {
+    _end(target, serverId, RestartPhase.done);
+    unawaited(_checkAgain(target, serverId));
   }
 
   /// Waits, or less when the app comes back or the network changes.
@@ -596,6 +656,29 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     }
   }
 }
+
+enum _Seen {
+  /// Started after the request.
+  restarted,
+
+  /// Answers, and has been running since before the request.
+  running,
+
+  /// A guest that is shut down.
+  off,
+
+  /// Answers, but not about how long it has been running.
+  unclear,
+}
+
+/// Whether a failed request can have been carried out all the same. It is
+/// never sent again; the uptime will tell. 595–599 come from pveproxy when
+/// another cluster node did not answer, 502 and 504 from a proxy in front.
+bool _mayHaveArrived(ProxmoxException e) => switch (e) {
+  ProxmoxConnectionException() || ProxmoxProtocolException() => true,
+  ProxmoxApiException(:final statusCode) => const {502, 504, 595, 596, 597, 598, 599}.contains(statusCode),
+  _ => false,
+};
 
 /// The system declined to restart; nothing happened.
 final class RestartRefused implements Exception {

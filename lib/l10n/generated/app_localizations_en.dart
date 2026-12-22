@@ -37,6 +37,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accNewSshHint => 'Address and name are filled in already';
 
   @override
+  String get accNoShell =>
+      'You are signed in as root, but the Proxmox console of this node gave no usable shell just now. Try again in a few minutes, or use SSH.';
+
+  @override
   String get accNodeHint =>
       'To install updates, the app needs root rights on this node once. That also covers all containers on it.';
 
@@ -3637,6 +3641,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.';
 
   @override
+  String get rstBodyCt =>
+      'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.';
+
+  @override
   String get rstCanClose => 'You can close this. The state stays visible on the page of the system.';
 
   @override
@@ -3660,7 +3668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rstFailed => 'Not restarted';
 
   @override
-  String get rstFailedHint => 'The orderly restart did not work. Nothing was forced.';
+  String get rstFailedHint => 'The restart did not work.';
 
   @override
   String rstInhibited(String name) {
@@ -3702,6 +3710,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without this node the cluster probably loses its majority. Until it is back, the other nodes cannot start or change anything.';
 
   @override
+  String get rstRecheck => 'The situation changed since the check. Please look at it again.';
+
+  @override
   String get rstRequesting => 'Requesting the restart …';
 
   @override
@@ -3709,6 +3720,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rstSignInHint => 'The password of this SSH host is not stored, so the app cannot look on its own.';
+
+  @override
+  String get rstStayedOff => 'Shut down, but not started again';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name is off. Its last tasks in Proxmox show why. You can start it on its page.';
+  }
 
   @override
   String rstStaysOff(String names) {

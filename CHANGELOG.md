@@ -28,6 +28,13 @@ yet on a real Proxmox server (see docs/context/STATUS.md).
 - Unknown security updates are shown as not known instead of left out.
 - Shutting down a node names the running instances.
 - While a node restarts, its page shows the progress instead of only "offline".
+- Rebooting a container gives it 10 minutes to shut down before Proxmox switches it off, instead of the short default. The dialog says so.
+
+### Security
+
+- The root session is used as a verified channel: the node proves its identity first, the plan you confirmed is compared again, and nothing is typed into a login prompt. Containers get no access to the terminal of the node.
+- The root password you enter for updates goes only to your pinned server and is not stored.
+- Restarts and the root session went through an independent review before this version; all findings are fixed (ADR 0019, 0020).
 
 ## [0.4.0] – 2026-12-21
 

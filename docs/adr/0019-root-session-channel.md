@@ -27,7 +27,11 @@ leaves half a command behind, and the result can only be guessed.
      program without prompt, echo and line editing;
    - from then on sends commands with length and SHA-256 over this
      connection. An incomplete or altered command is not run. Answers are
-     encoded, and every line carries the random word.
+     encoded, and every line carries the random word;
+   - runs each command in a session of its own (`setsid`), without the
+     terminal and without the random word. `pct exec` would hand both to the
+     container, and a program in there could then type into the root shell of
+     the node.
 2. **Everything above stays as it is.** It is one more `SshExec` for the
    engine of ADR 0015/0018: the same scripts, the proof of the node by
    `pve-ssl.pem` and host name, the digest of the confirmed plan, the
@@ -41,10 +45,11 @@ leaves half a command behind, and the result can only be guessed.
    stored and is not offered from a saved profile. The session lives in
    memory, is used only for this console, and ends with the server
    connection. The normal sign-in stays the active one, with its rights.
-5. **No usable shell** (own login shell, message with a question, other
-   operating system): the node stays readable through the API, and the app
-   offers SSH or the Proxmox console as a clearly marked guided alternative,
-   whose result it does not follow.
+5. **No usable shell** (own login shell, message with a question, very slow
+   sign-in): the app leaves the console alone for a few minutes and says so.
+   The node stays readable through the API, and the app offers SSH or the
+   Proxmox console as a clearly marked guided alternative, whose result it
+   does not follow.
 
 ## Consequences
 
@@ -53,5 +58,9 @@ leaves half a command behind, and the result can only be guessed.
   app keeps one per node open while it works and reuses it.
 - API tokens never get this shell, not even `root@pam!token`. Proxmox gives
   them a login prompt; the app does not try.
+- An independent review before the release found the terminal within reach of
+  the commands (see 1, last point) and a detached job that held up its own
+  answer. Both are fixed and covered by the test against the original
+  `termproxy`.
 - Tried against the original `proxmox-termproxy` in a container, not yet on
   a real node (STATUS.md).

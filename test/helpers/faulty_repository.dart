@@ -21,6 +21,13 @@ final class FaultyRepository extends DemoProxmoxRepository {
   bool loseAnswer = false;
   bool arrives = true;
 
+  /// What a lost answer looks like.
+  ProxmoxException lost = const ProxmoxConnectionException('connection reset');
+
+  /// The guest is off although its node still lists it as running.
+  bool guestOff = false;
+  int failingLooks = 0;
+
   /// Exit status of guest restarts, e.g. a guest that does not shut down.
   String? rebootFails;
 
@@ -42,7 +49,7 @@ final class FaultyRepository extends DemoProxmoxRepository {
   Future<void> nodePower(String node, NodePowerAction action) async {
     nodeRequests++;
     if (!loseAnswer || arrives) await super.nodePower(node, action);
-    if (loseAnswer) throw const ProxmoxConnectionException('connection reset');
+    if (loseAnswer) throw lost;
   }
 
   @override
@@ -59,6 +66,24 @@ final class FaultyRepository extends DemoProxmoxRepository {
   Future<TaskStatus> taskStatus(String node, String upid) async => rebootFails != null && upid.contains('vzreboot')
       ? TaskStatus(upid: upid, node: node, type: 'vzreboot', running: false, exitStatus: rebootFails)
       : await super.taskStatus(node, upid);
+
+  @override
+  Future<NodeStatus> nodeStatus(String node) async {
+    if (nodeRequests > 0 && failingLooks > 0) {
+      failingLooks--;
+      throw const ProxmoxConnectionException('no route');
+    }
+    return super.nodeStatus(node);
+  }
+
+  @override
+  Future<GuestDetails> guestDetails(Guest guest) async {
+    final d = await super.guestDetails(guest);
+    if (!guestOff || guestRequests == 0) return d;
+    return GuestDetails(
+      guest: d.guest.copyWith(state: GuestState.stopped, uptime: Duration.zero),
+    );
+  }
 
   @override
   bool get hasRootShell => rootShell;

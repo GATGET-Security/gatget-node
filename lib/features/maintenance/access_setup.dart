@@ -13,6 +13,7 @@ import '../../data/maintenance/target.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
+import '../provisioning/form_widgets.dart';
 import '../servers/tfa_dialog.dart';
 import '../tasks/task_runner.dart';
 import '../terminal/ssh_host_page.dart';
@@ -255,6 +256,11 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
                   child: Text(l.accOrSsh, style: context.text.labelLarge?.copyWith(color: c.textMuted)),
                 ),
               ],
+              if (isNode && !demo && !offerRoot && !ref.read(maintenanceBackendProvider).canReachNode(_target.node!))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: FormNotice(text: l.accNoShell, warning: true),
+                ),
               for (final h in matching) hostTile(h, match: true),
               if (others.isNotEmpty && matching.isNotEmpty && !_showOthers)
                 ListTile(

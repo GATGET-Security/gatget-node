@@ -15,6 +15,10 @@ import 'package:crypto/crypto.dart';
 ///    Every line of the answer carries the random word, so messages other
 ///    programs write to the terminal are told apart.
 ///
+/// Commands run in a session of their own, without this terminal and without
+/// the random word: `pct exec` would otherwise hand both to the container,
+/// and whatever runs there could type into the root shell of the node.
+///
 /// A connection that ends takes the program with it, never a detached
 /// update job. Quoting: both lines contain no single quote besides the
 /// outer ones, no `!` and no backslash before a quote, so every common
@@ -34,15 +38,15 @@ final class ConsoleProtocol {
   bool answersProbe(String line) => _plain(line) == word;
 
   static const _program =
-      r'stty raw -echo || exit 1; exec 3>&1; printf "\n%s r\n" "$W"; '
+      r'w=$W; unset W; stty raw -echo || exit 1; exec 3>&1; printf "\n%s r\n" "$w"; '
       r'while read -r n s; do [ "${n:-0}" -gt 0 ] 2>/dev/null || exit 0; '
       r'p=$(head -c "$n"); '
       r'if [ "$(printf %s "$p" | sha256sum | cut -d" " -f1)" = "$s" ]; then '
       r'c=$(printf %s "$p" | base64 -d | head -n 1); '
-      r'e=$({ { printf %s "$p" | base64 -d | tail -n +2 | /bin/sh -c "$c" 3>&-; printf "\n%s" "$?"; } 2>&4 '
-      r'| base64 | sed "s/^/$W o /" >&3; } 4>&1 | tail -c 6000 | base64 | tr -d "\n"); '
-      r'printf "%s e %s\n%s z\n" "$W" "$e" "$W" >&3; '
-      r'else printf "%s x\n" "$W" >&3; exit 1; fi; done';
+      r'e=$({ { printf %s "$p" | base64 -d | tail -n +2 | setsid -w /bin/sh -c "$c" 3>&- 4>&-; printf "\n%s" "$?"; } 2>&4 '
+      r'| base64 | sed "s/^/$w o /" >&3; } 4>&1 | tail -c 6000 | base64 | tr -d "\n"); '
+      r'printf "%s e %s\n%s z\n" "$w" "$e" "$w" >&3; '
+      r'else printf "%s x\n" "$w" >&3; exit 1; fi; done';
 
   /// Typed as one line after the probe was answered.
   String get loader => ' exec env W=$word /bin/sh -c \'$_program\'\r';

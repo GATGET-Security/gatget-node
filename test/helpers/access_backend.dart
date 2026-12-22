@@ -105,8 +105,11 @@ final class AccessBackend extends FaultyBackend {
   final FaultyRepository repo;
   final SshHost? Function(String key) host;
 
+  /// Signed in as root, but the console gives no usable shell.
+  bool noShell = false;
+
   @override
-  bool canReachNode(String node) => repo.hasRootShell || host(MaintenanceTarget.nodeKey(node)) != null;
+  bool canReachNode(String node) => (repo.hasRootShell && !noShell) || host(MaintenanceTarget.nodeKey(node)) != null;
 
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {

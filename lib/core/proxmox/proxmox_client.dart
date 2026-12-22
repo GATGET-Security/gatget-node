@@ -374,8 +374,17 @@ final class ProxmoxClient {
   }
 
   /// Triggers a power action and returns the task id (UPID).
-  Future<String> powerAction(GuestRef ref, PowerAction action) async =>
-      _upid(await post('${ref.path}/status/${action.apiName}'));
+  ///
+  /// When a container has not shut down in time, Proxmox switches it off for
+  /// a reboot. The default is short, so the app asks for [lxcRebootTimeout].
+  Future<String> powerAction(GuestRef ref, PowerAction action) async => _upid(
+    await post(
+      '${ref.path}/status/${action.apiName}',
+      body: {if (action == PowerAction.reboot && ref.type == GuestType.lxc) 'timeout': '${lxcRebootTimeout.inSeconds}'},
+    ),
+  );
+
+  static const lxcRebootTimeout = Duration(minutes: 10);
 
   Future<TaskStatus> taskStatus(String node, String upid) async =>
       TaskStatus.fromJson(asMap(await get('${_node(node)}/tasks/${Uri.encodeComponent(upid)}/status')));

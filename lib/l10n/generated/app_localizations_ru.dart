@@ -37,6 +37,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accNewSshHint => 'Адрес и имя уже заполнены';
 
   @override
+  String get accNoShell =>
+      'Вы вошли как root, но консоль Proxmox этого узла сейчас не открыла рабочую оболочку. Повторите попытку через несколько минут или используйте SSH.';
+
+  @override
   String get accNodeHint =>
       'Для установки обновлений приложению один раз нужны права root на этом узле. Это охватывает и все контейнеры на нём.';
 
@@ -3788,6 +3792,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Система штатно завершит работу и запустится снова. Её службы будут ненадолго недоступны. Ничего не прерывается принудительно.';
 
   @override
+  String get rstBodyCt =>
+      'Контейнер штатно завершит работу и запустится снова. Его службы будут ненадолго недоступны. Если он не выключится за 10 минут, Proxmox выключит его принудительно.';
+
+  @override
   String get rstCanClose => 'Это окно можно закрыть. Состояние останется видно на странице системы.';
 
   @override
@@ -3811,7 +3819,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rstFailed => 'Не перезапущено';
 
   @override
-  String get rstFailedHint => 'Штатный перезапуск не удался. Ничего не прерывалось принудительно.';
+  String get rstFailedHint => 'Перезапуск не удался.';
 
   @override
   String rstInhibited(String name) {
@@ -3853,6 +3861,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Без этого узла кластер, вероятно, потеряет большинство. Пока он не вернётся, остальные узлы не смогут ничего запускать и менять.';
 
   @override
+  String get rstRecheck => 'С момента проверки ситуация изменилась. Посмотрите ещё раз.';
+
+  @override
   String get rstRequesting => 'Запрос перезапуска…';
 
   @override
@@ -3860,6 +3871,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rstSignInHint => 'Пароль этого SSH-хоста не сохранён, поэтому приложение не может проверить само.';
+
+  @override
+  String get rstStayedOff => 'Выключено, но не запустилось снова';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name выключено. Причину покажут последние задачи в Proxmox. Запустить можно на странице системы.';
+  }
 
   @override
   String rstStaysOff(String names) {

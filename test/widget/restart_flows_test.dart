@@ -169,7 +169,8 @@ void main() {
       await tester.tap(confirm, warnIfMissed: false);
       await tester.pump();
       expect(t.repo.guestRequests, 1);
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      // An uptime below one second is reported as zero and proves nothing.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1400)));
       await tester.pump(const Duration(seconds: 5));
       await settle(tester, steps: 20);
       expect(find.text('Restarted'), findsOneWidget);
@@ -239,6 +240,18 @@ void main() {
       await settle(tester);
       expect(t.app.read(maintenanceViewProvider).links, {'node/pve': 'r'});
       expect(find.text('Set up access to pve'), findsNothing);
+      await unmountApp(tester);
+    });
+
+    testWidgets('a root console without a shell is explained instead of asking again', (tester) async {
+      final t = await open(tester, Routes.maintenance, real: true, ssh: [right]);
+      (t.backend as AccessBackend).noShell = true;
+      t.app.read(routerProvider).go(Routes.instanceUpdates(105));
+      await settle(tester);
+      await tapText(tester, 'Check for updates');
+      expect(find.textContaining('gave no usable shell'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Mein Host'), findsOneWidget);
       await unmountApp(tester);
     });
 

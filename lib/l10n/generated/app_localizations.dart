@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Address and name are filled in already'**
   String get accNewSshHint;
 
+  /// No description provided for @accNoShell.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in as root, but the Proxmox console of this node gave no usable shell just now. Try again in a few minutes, or use SSH.'**
+  String get accNoShell;
+
   /// No description provided for @accNodeHint.
   ///
   /// In en, this message translates to:
@@ -5990,6 +5996,12 @@ abstract class AppLocalizations {
   /// **'The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.'**
   String get rstBody;
 
+  /// No description provided for @rstBodyCt.
+  ///
+  /// In en, this message translates to:
+  /// **'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.'**
+  String get rstBodyCt;
+
   /// No description provided for @rstCanClose.
   ///
   /// In en, this message translates to:
@@ -6035,7 +6047,7 @@ abstract class AppLocalizations {
   /// No description provided for @rstFailedHint.
   ///
   /// In en, this message translates to:
-  /// **'The orderly restart did not work. Nothing was forced.'**
+  /// **'The restart did not work.'**
   String get rstFailedHint;
 
   /// No description provided for @rstInhibited.
@@ -6098,6 +6110,12 @@ abstract class AppLocalizations {
   /// **'Without this node the cluster probably loses its majority. Until it is back, the other nodes cannot start or change anything.'**
   String get rstQuorum;
 
+  /// No description provided for @rstRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'The situation changed since the check. Please look at it again.'**
+  String get rstRecheck;
+
   /// No description provided for @rstRequesting.
   ///
   /// In en, this message translates to:
@@ -6115,6 +6133,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The password of this SSH host is not stored, so the app cannot look on its own.'**
   String get rstSignInHint;
+
+  /// No description provided for @rstStayedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shut down, but not started again'**
+  String get rstStayedOff;
+
+  /// No description provided for @rstStayedOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is off. Its last tasks in Proxmox show why. You can start it on its page.'**
+  String rstStayedOffHint(String name);
 
   /// No description provided for @rstStaysOff.
   ///

@@ -25,7 +25,10 @@ installed, and a check that could not tell. The last one was stored as "no".
    the API (`reboot`), also if an SSH host is assigned. Only hosts outside
    Proxmox get a script: it proves the system and the boot it was confirmed
    for, refuses while packages are installed, and asks for a normal restart.
-   The app never forces one, and never restarts by itself.
+   The app never forces one, and never restarts by itself. One exception is
+   out of its hands: when a container has not shut down in time, Proxmox
+   switches it off for a reboot. The app asks for 10 minutes instead of the
+   short default and says so in the dialog.
 3. **One sheet for all.** It checks rights, running guests by name, guests
    that will not start again, high availability, cluster majority, locks,
    running tasks and package managers. What could not be read is named.
@@ -33,12 +36,19 @@ installed, and a check that could not tell. The last one was stored as "no".
      a package manager works, while Proxmox holds a lock, without the right,
      during another restart.
    - Only with an extra switch: running backups, migrations and other tasks,
-     or a program that asks not to shut down.
+     or a program on a node that asks not to shut down. On an SSH host such a
+     program always prevents it: the script takes no consent.
    - Restarting a node also needs its name typed in.
+   - A check older than a minute is repeated. If something new came up, the
+     user confirms again.
 4. **Sent once, proven afterwards.** A lost connection is expected and says
    nothing. The app reports "restarted" only when the uptime (SSH hosts: the
-   boot id) shows a start after the request. A request without an answer is
-   never repeated; if the system simply keeps running, the app says so.
+   boot id) shows a start after the request; "running" or an uptime of zero
+   prove nothing. A request without an answer – including an error of a
+   gateway in between – is never repeated; if the system simply keeps
+   running, the app says so. A guest that shut down and stays off is named as
+   such. Nothing is concluded while the app is in the background and nobody
+   looks.
 5. **Afterwards the stored result is renewed** without refreshing package
    lists, so the hint disappears when the need is gone.
 

@@ -37,6 +37,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get accNewSshHint => 'Alamat dan nama sudah diisi';
 
   @override
+  String get accNoShell =>
+      'Kamu sudah masuk sebagai root, tetapi konsol Proxmox node ini barusan tidak membuka shell yang bisa dipakai. Coba lagi beberapa menit lagi atau gunakan SSH.';
+
+  @override
   String get accNodeHint =>
       'Untuk memasang pembaruan, aplikasi perlu hak root di node ini satu kali. Itu juga mencakup semua kontainer di dalamnya.';
 
@@ -3495,6 +3499,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Sistem dimatikan secara teratur lalu dinyalakan lagi. Layanan di dalamnya tidak tersedia sesaat. Tidak ada yang dipaksa.';
 
   @override
+  String get rstBodyCt =>
+      'Kontainer dimatikan dengan tertib lalu dimulai lagi. Layanannya tidak tersedia sebentar. Jika setelah 10 menit belum mati, Proxmox mematikannya secara paksa.';
+
+  @override
   String get rstCanClose => 'Kamu bisa menutup ini. Statusnya tetap terlihat di halaman sistem.';
 
   @override
@@ -3518,7 +3526,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get rstFailed => 'Tidak dimulai ulang';
 
   @override
-  String get rstFailedHint => 'Mulai ulang secara teratur gagal. Tidak ada yang dipaksa.';
+  String get rstFailedHint => 'Mulai ulang tidak berhasil.';
 
   @override
   String rstInhibited(String name) {
@@ -3560,6 +3568,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Tanpa node ini klaster kemungkinan kehilangan mayoritas. Sampai node kembali, node lain tidak dapat memulai atau mengubah apa pun.';
 
   @override
+  String get rstRecheck => 'Keadaan berubah sejak pemeriksaan. Mohon lihat sekali lagi.';
+
+  @override
   String get rstRequesting => 'Meminta mulai ulang …';
 
   @override
@@ -3567,6 +3578,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rstSignInHint => 'Kata sandi host SSH ini tidak disimpan, jadi aplikasi tidak dapat memeriksa sendiri.';
+
+  @override
+  String get rstStayedOff => 'Sudah mati, tetapi tidak dimulai lagi';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name mati. Tugas terakhirnya di Proxmox menunjukkan alasannya. Kamu bisa memulainya di halamannya.';
+  }
 
   @override
   String rstStaysOff(String names) {

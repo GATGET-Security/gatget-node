@@ -46,7 +46,17 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   final _opening = <String, Future<_PooledConnection>>{};
 
   /// Nodes whose console did not turn out to be a usable shell.
-  final _noShell = <String>{};
+  final _noShell = <String, DateTime>{};
+
+  /// How long a node whose console gave no shell is left alone. Not for
+  /// good: a slow sign-in on the node looks the same.
+  static const _noShellFor = Duration(minutes: 3);
+
+  bool _hasShell(String node) {
+    final at = _noShell[node];
+    return repository.hasRootShell && (at == null || DateTime.now().difference(at).abs() > _noShellFor);
+  }
+
   bool _disposed = false;
 
   // --- Operations -----------------------------------------------------------
@@ -132,8 +142,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
 
   @override
-  bool canReachNode(String node) =>
-      hostFor(MaintenanceTarget.nodeKey(node)) != null || (repository.hasRootShell && !_noShell.contains(node));
+  bool canReachNode(String node) => hostFor(MaintenanceTarget.nodeKey(node)) != null || _hasShell(node);
 
   // --- Ways to a system -----------------------------------------------------
 
@@ -379,7 +388,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
           throw const MaintenanceException(AccessProblem.nodeNotLinked);
         } on SshException catch (e) {
           if (e.detail != ConsoleExec.noShell) rethrow;
-          _noShell.add(node);
+          _noShell[node] = DateTime.now();
           throw const MaintenanceException(AccessProblem.nodeNotLinked);
         }
         if (_disposed) {

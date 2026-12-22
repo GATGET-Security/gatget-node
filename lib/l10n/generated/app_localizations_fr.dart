@@ -37,6 +37,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accNewSshHint => 'L’adresse et le nom sont déjà remplis';
 
   @override
+  String get accNoShell =>
+      'Vous êtes connecté en tant que root, mais la console Proxmox de ce nœud n’a pas ouvert de shell utilisable. Réessayez dans quelques minutes ou utilisez SSH.';
+
+  @override
   String get accNodeHint =>
       'Pour installer des mises à jour, l’application a besoin une fois des droits root sur ce nœud. Cela couvre aussi tous ses conteneurs.';
 
@@ -3684,6 +3688,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le système s’arrête proprement puis redémarre. Ses services sont brièvement indisponibles. Rien n’est forcé.';
 
   @override
+  String get rstBodyCt =>
+      'Le conteneur s’arrête proprement puis redémarre. Ses services sont brièvement indisponibles. S’il ne s’est pas arrêté après 10 minutes, Proxmox l’éteint de force.';
+
+  @override
   String get rstCanClose => 'Vous pouvez fermer. L’état reste visible sur la page du système.';
 
   @override
@@ -3707,7 +3715,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rstFailed => 'Pas redémarré';
 
   @override
-  String get rstFailedHint => 'Le redémarrage propre n’a pas fonctionné. Rien n’a été forcé.';
+  String get rstFailedHint => 'Le redémarrage n’a pas fonctionné.';
 
   @override
   String rstInhibited(String name) {
@@ -3749,6 +3757,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sans ce nœud, le cluster perd probablement sa majorité. Jusqu’à son retour, les autres nœuds ne peuvent rien démarrer ni modifier.';
 
   @override
+  String get rstRecheck => 'La situation a changé depuis la vérification. Merci de la revoir.';
+
+  @override
   String get rstRequesting => 'Demande de redémarrage…';
 
   @override
@@ -3757,6 +3768,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rstSignInHint =>
       'Le mot de passe de cet hôte SSH n’est pas enregistré, l’application ne peut donc pas vérifier seule.';
+
+  @override
+  String get rstStayedOff => 'Arrêté, mais pas redémarré';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name est arrêté. Ses dernières tâches dans Proxmox indiquent pourquoi. Vous pouvez le démarrer sur sa page.';
+  }
 
   @override
   String rstStaysOff(String names) {

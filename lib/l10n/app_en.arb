@@ -15,6 +15,7 @@
   "accMatches": "seems to be this system",
   "accNewSsh": "New SSH connection",
   "accNewSshHint": "Address and name are filled in already",
+  "accNoShell": "You are signed in as root, but the Proxmox console of this node gave no usable shell just now. Try again in a few minutes, or use SSH.",
   "accNodeHint": "To install updates, the app needs root rights on this node once. That also covers all containers on it.",
   "accNodeRow": "Set up access to {node}",
   "@accNodeRow": {
@@ -2395,6 +2396,7 @@
     }
   },
   "rstBody": "The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.",
+  "rstBodyCt": "The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.",
   "rstCanClose": "You can close this. The state stays visible on the page of the system.",
   "rstCheckAgain": "Check again",
   "rstChecking": "Checking what is running …",
@@ -2409,7 +2411,7 @@
     }
   },
   "rstFailed": "Not restarted",
-  "rstFailedHint": "The orderly restart did not work. Nothing was forced.",
+  "rstFailedHint": "The restart did not work.",
   "rstInhibited": "“{name}” asks not to shut down right now.",
   "@rstInhibited": {
     "placeholders": {
@@ -2434,9 +2436,19 @@
   "rstOfflineHint": "The connection is gone. That is normal during a restart. The app keeps looking and tells you when the system is back.",
   "rstOverdue": "This takes longer than usual. The app keeps looking. If nothing happens, check the machine itself: screen, power, network.",
   "rstQuorum": "Without this node the cluster probably loses its majority. Until it is back, the other nodes cannot start or change anything.",
+  "rstRecheck": "The situation changed since the check. Please look at it again.",
   "rstRequesting": "Requesting the restart …",
   "rstSignIn": "Sign in to see the result",
   "rstSignInHint": "The password of this SSH host is not stored, so the app cannot look on its own.",
+  "rstStayedOff": "Shut down, but not started again",
+  "rstStayedOffHint": "{name} is off. Its last tasks in Proxmox show why. You can start it on its page.",
+  "@rstStayedOffHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rstStaysOff": "These do not start again on their own: {names}",
   "@rstStaysOff": {
     "placeholders": {

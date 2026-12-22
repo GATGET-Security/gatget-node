@@ -47,6 +47,14 @@ void main() {
       }
       expect(seen.last.method, 'POST');
       expect(seen.last.url.path, '/api2/json/nodes/pve/lxc/100/status/start');
+      expect(seen.last.body, isEmpty);
+
+      // Proxmox switches a container off when it is not down in time, so it
+      // gets plenty. A VM that does not react is left running.
+      await client.powerAction(const GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100), PowerAction.reboot);
+      expect(seen.last.body, 'timeout=600');
+      await client.powerAction(const GuestRef(node: 'pve', type: GuestType.qemu, vmid: 200), PowerAction.reboot);
+      expect(seen.last.body, isEmpty);
     });
 
     test('failed token verification clears credentials', () async {

@@ -36,6 +36,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accNewSshHint => '地址和名称已预先填写';
 
   @override
+  String get accNoShell => '你已以 root 登录，但此节点的 Proxmox 控制台刚才未能打开可用的 shell。请几分钟后重试，或使用 SSH。';
+
+  @override
   String get accNodeHint => '要安装更新，应用需要一次此节点的 root 权限，同时也涵盖其上的所有容器。';
 
   @override
@@ -3372,6 +3375,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rstBody => '系统将正常关机并重新启动。其上的服务会短暂不可用。不会强制执行。';
 
   @override
+  String get rstBodyCt => '容器将正常关机后重新启动，其服务会短暂不可用。如果 10 分钟后仍未关机，Proxmox 会强制将其关闭。';
+
+  @override
   String get rstCanClose => '你可以关闭此窗口，状态仍会显示在系统页面上。';
 
   @override
@@ -3395,7 +3401,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rstFailed => '未重启';
 
   @override
-  String get rstFailedHint => '正常重启未成功。没有进行任何强制操作。';
+  String get rstFailedHint => '重启未成功。';
 
   @override
   String rstInhibited(String name) {
@@ -3432,6 +3438,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rstQuorum => '没有此节点，集群可能会失去多数。在它恢复之前，其他节点无法启动或更改任何内容。';
 
   @override
+  String get rstRecheck => '自检查以来情况已变化，请重新查看。';
+
+  @override
   String get rstRequesting => '正在请求重启…';
 
   @override
@@ -3439,6 +3448,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rstSignInHint => '此 SSH 主机的密码未保存，因此应用无法自行检查。';
+
+  @override
+  String get rstStayedOff => '已关机，但未重新启动';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name 已关闭。可在 Proxmox 的最近任务中查看原因，也可在其页面上启动。';
+  }
 
   @override
   String rstStaysOff(String names) {

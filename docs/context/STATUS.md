@@ -17,6 +17,7 @@ See CHANGELOG.md, ADR 0015–0020 and
 | `flutter analyze` | clean |
 | `flutter test` | all tests pass: engine, live backend with a fake SSH connection and a fake Proxmox console, restarts of all system types, access setup, migration from 0.4.0, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
 | Security review of the maintenance engine | 12 findings, all fixed, each with a regression test or a container check (ADR 0018); the fixes themselves were not reviewed again |
+| Review of restarts and the root session (0.5) | 12 findings, one serious (a container could have reached the node's root terminal); all fixed with regression tests, the serious one checked against the original `termproxy`; not reviewed again |
 | Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04: check, install, lock, lists changed meanwhile, forced `Assume-Yes`, two starts at once, full disk, reboot during a job, cut connection, job under systemd. dnf 4 and 5: listing and failure only. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
 | CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
 | Release APK | built in CI only; the local environment has no Android SDK |

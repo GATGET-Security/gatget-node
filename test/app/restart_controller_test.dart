@@ -37,6 +37,7 @@ final class FakeBackend implements MaintenanceBackend {
   int boots = 0;
   RestartOutcome outcome = RestartOutcome.accepted;
   FutureOr<BootState> Function(int call)? onBoot;
+  FutureOr<BootState> Function(int call, SshPrompter? prompter)? onBootWith;
   final checks = <String>[];
 
   @override
@@ -44,7 +45,8 @@ final class FakeBackend implements MaintenanceBackend {
 
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async =>
-      await onBoot?.call(boots++) ?? BootState(ident: ident, boot: '0-1');
+      await (onBootWith != null ? onBootWith!(boots++, prompter) : onBoot?.call(boots++)) ??
+      BootState(ident: ident, boot: '0-1');
 
   @override
   Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) async {
@@ -60,6 +62,11 @@ final class FakeBackend implements MaintenanceBackend {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+final class _Prompter implements SshPrompter {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -84,7 +91,8 @@ void main() {
             slowPoll: Duration(milliseconds: 10),
             overdueAfter: Duration(milliseconds: 600),
             giveUpAfter: Duration(milliseconds: 250),
-            stopWatchingAfter: Duration(milliseconds: 900),
+            stopWatchingAfter: Duration(milliseconds: 3000),
+            offAfter: Duration(milliseconds: 100),
             settle: Duration(milliseconds: 5),
           ),
         ),
@@ -108,7 +116,7 @@ void main() {
       final p = s[t.key]?.phase;
       if (p != null && p != seen.lastOrNull) seen.add(p);
     });
-    for (var i = 0; i < 300 && (progress(t)?.phase.isActive ?? false); i++) {
+    for (var i = 0; i < 900 && (progress(t)?.phase.isActive ?? false); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
     sub.close();
@@ -260,7 +268,106 @@ void main() {
     await follow(node);
   });
 
+  test('a guest that is off is not "restarted", whatever the overview says', () async {
+    final p = await controller().preflight(ct);
+    repo.guestOff = true;
+    controller().restart(ct, p, serverId: server());
+    expect(await follow(ct), isNot(contains(RestartPhase.done)));
+    expect(progress(ct)!.phase, RestartPhase.stayedOff);
+  });
+
+  test('one failed look does not turn "not arrived" into "away"', () async {
+    repo
+      ..loseAnswer = true
+      ..arrives = false;
+    final p = await controller().preflight(node);
+    repo.failingLooks = 2;
+    controller().restart(node, p, serverId: server());
+    expect(await follow(node), containsAllInOrder([RestartPhase.offline, RestartPhase.stopping]));
+    expect(progress(node)!.phase, RestartPhase.notRestarted);
+  });
+
+  test('nothing is concluded while the app is in the background', () async {
+    repo.loseAnswer = true;
+    final p = await controller().preflight(node);
+    final foreground = c.read(appForegroundProvider)..value = false;
+    controller().restart(node, p, serverId: server());
+    await Future<void>.delayed(const Duration(milliseconds: 1000));
+    expect(progress(node)!.phase, RestartPhase.stopping, reason: 'nobody looked');
+    foreground.value = true;
+    await follow(node);
+    expect(progress(node)!.phase, RestartPhase.done);
+  });
+
+  test('a gateway error is not a refusal, a refusal is', () async {
+    repo
+      ..loseAnswer = true
+      ..lost = const ProxmoxApiException('timeout', statusCode: 596);
+    controller().restart(node, await controller().preflight(node), serverId: server());
+    await follow(node);
+    expect(progress(node)!.phase, RestartPhase.done);
+
+    repo
+      ..arrives = false
+      ..lost = const ProxmoxApiException('no', statusCode: 500);
+    controller().restart(node, await controller().preflight(node), serverId: server());
+    await follow(node);
+    expect(progress(node)!.phase, RestartPhase.failed);
+  });
+
+  test('an old check is not enough, and what is new is noticed', () async {
+    final seen = await controller().preflight(node);
+    expect(seen.isOutdated, isFalse);
+    final old = RestartPreflight(access: Access.granted, checkedAt: DateTime.now().subtract(const Duration(hours: 1)));
+    expect(controller().restart(node, old, serverId: server()), isFalse);
+    expect((await controller().preflight(node)).isWorseThan(seen), isFalse);
+    repo.extraTasks.add(runningTask('vzdump', id: '101'));
+    expect((await controller().preflight(node)).isWorseThan(seen), isTrue);
+    expect(repo.nodeRequests, 0);
+
+    // An update inside a guest that started after the check.
+    await c
+        .read(maintenanceRecordsProvider(server()).notifier)
+        .change(
+          (r) => r.putJob(
+            UpdateJob(id: '0123456789abcdef', targetKey: ct.key, targetName: 'web', startedAt: DateTime.now()),
+          ),
+        );
+    expect(controller().restart(node, seen, serverId: server()), isFalse);
+  });
+
   group('SSH hosts', () {
+    test('a program that asks not to shut down cannot be overruled there', () async {
+      backend.onBoot = (_) => BootState(ident: ident, boot: '0-1', blockedBy: 'backup');
+      final p = await controller().preflight(sshHost);
+      expect(p.needsConsent, isFalse);
+      expect(p.blocked, isTrue);
+    });
+
+    test('without a stored password each tap asks once', () async {
+      final prompter = _Prompter();
+      var reachable = false;
+      var asked = 0;
+      backend.onBootWith = (i, prompter) {
+        if (i == 0) return BootState(ident: ident, boot: '0-1');
+        if (prompter == null) throw const MaintenanceException(AccessProblem.signInNeeded);
+        asked++;
+        if (!reachable) throw const SshException(SshFailure.connection);
+        return BootState(ident: ident, boot: '0-2');
+      };
+      controller().restart(sshHost, await controller().preflight(sshHost), serverId: server());
+      await follow(sshHost);
+      expect(progress(sshHost)!.phase, RestartPhase.signInNeeded);
+      await controller().look(sshHost, prompter: prompter);
+      expect(progress(sshHost)!.phase, RestartPhase.signInNeeded);
+      expect(progress(sshHost)!.error, isA<SshException>());
+      expect(asked, 1);
+      reachable = true;
+      await controller().look(sshHost, prompter: prompter);
+      expect(progress(sshHost)!.phase, RestartPhase.done);
+      expect(asked, 2);
+    });
+
     test('are proven by their boot id', () async {
       backend.onBoot = (i) => i > 2
           ? BootState(ident: ident, boot: '0-2')

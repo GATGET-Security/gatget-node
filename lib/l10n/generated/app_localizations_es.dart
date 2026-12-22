@@ -37,6 +37,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accNewSshHint => 'La dirección y el nombre ya están rellenados';
 
   @override
+  String get accNoShell =>
+      'Has iniciado sesión como root, pero la consola de Proxmox de este nodo no ha abierto ahora un shell utilizable. Inténtalo de nuevo en unos minutos o usa SSH.';
+
+  @override
   String get accNodeHint =>
       'Para instalar actualizaciones, la app necesita permisos de root en este nodo una vez. Eso cubre también todos sus contenedores.';
 
@@ -3671,6 +3675,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El sistema se apaga de forma ordenada y vuelve a arrancar. Sus servicios no estarán disponibles durante un momento. No se fuerza nada.';
 
   @override
+  String get rstBodyCt =>
+      'El contenedor se apaga de forma ordenada y vuelve a arrancar. Sus servicios no estarán disponibles un momento. Si tras 10 minutos no se ha apagado, Proxmox lo detiene por la fuerza.';
+
+  @override
   String get rstCanClose => 'Puedes cerrar esto. El estado sigue visible en la página del sistema.';
 
   @override
@@ -3694,7 +3702,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rstFailed => 'No reiniciado';
 
   @override
-  String get rstFailedHint => 'El reinicio ordenado no funcionó. No se forzó nada.';
+  String get rstFailedHint => 'El reinicio no ha funcionado.';
 
   @override
   String rstInhibited(String name) {
@@ -3736,6 +3744,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin este nodo, es probable que el clúster pierda su mayoría. Hasta que vuelva, los demás nodos no podrán iniciar ni cambiar nada.';
 
   @override
+  String get rstRecheck => 'La situación ha cambiado desde la comprobación. Revísala de nuevo.';
+
+  @override
   String get rstRequesting => 'Solicitando el reinicio…';
 
   @override
@@ -3744,6 +3755,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rstSignInHint =>
       'La contraseña de este host SSH no está guardada, por lo que la app no puede comprobarlo por sí sola.';
+
+  @override
+  String get rstStayedOff => 'Se apagó, pero no volvió a arrancar';
+
+  @override
+  String rstStayedOffHint(String name) {
+    return '$name está apagado. Sus últimas tareas en Proxmox muestran el motivo. Puedes iniciarlo en su página.';
+  }
 
   @override
   String rstStaysOff(String names) {

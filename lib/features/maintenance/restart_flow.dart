@@ -109,8 +109,12 @@ class RestartCard extends ConsumerWidget {
     RestartPhase.done => (title: l.rstDone, hint: l.rstDoneHint(p.target.name)),
     RestartPhase.failed => (title: l.rstFailed, hint: _failure(context, p)),
     RestartPhase.notRestarted => (title: l.rstNotRestarted, hint: l.rstNotRestartedHint),
+    RestartPhase.stayedOff => (title: l.rstStayedOff, hint: l.rstStayedOffHint(p.target.name)),
     RestartPhase.unreachable => (title: l.rstUnreachable, hint: l.rstUnreachableHint),
-    RestartPhase.signInNeeded => (title: l.rstSignIn, hint: l.rstSignInHint),
+    RestartPhase.signInNeeded => (
+      title: l.rstSignIn,
+      hint: p.error == null ? l.rstSignInHint : describeError(context, p.error!).title,
+    ),
   };
 }
 
@@ -163,6 +167,9 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
   Object? _error;
   bool _consent = false;
 
+  /// A second check found something the user has not seen yet.
+  bool _changed = false;
+
   MaintenanceTarget get _target => widget.target;
   bool get _isNode => _target.kind == SystemKind.node;
 
@@ -190,6 +197,7 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
       _checked = null;
       _error = null;
       _consent = false;
+      _changed = false;
     });
     try {
       final checked = await ref.read(restartProvider.notifier).preflight(_target, prompter: _prompter);
@@ -199,9 +207,28 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
     }
   }
 
-  void _restart(RestartPreflight checked) {
+  Future<void> _restart(RestartPreflight seen) async {
     final serverId = _serverId;
     Haptics.tap(ref);
+    var checked = seen;
+    if (seen.isOutdated) {
+      // The sheet was open for a while; something may have started since.
+      setState(() => _checked = null);
+      try {
+        checked = await ref.read(restartProvider.notifier).preflight(_target, prompter: _prompter);
+      } on Object catch (e) {
+        if (mounted) setState(() => _error = e);
+        return;
+      }
+      if (!mounted) return;
+      if (checked.isWorseThan(seen)) {
+        return setState(() {
+          _checked = checked;
+          _consent = false;
+          _changed = true;
+        });
+      }
+    }
     final sent =
         serverId != null &&
         ref.read(restartProvider.notifier).restart(_target, checked, serverId: serverId, prompter: _prompter);
@@ -353,7 +380,12 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
 
     final ready = (!p.needsConsent || _consent) && (!_isNode || _typed.text.trim() == _target.name);
     return [
-      Text(_isNode ? l.rstNodeBody : l.rstBody, style: context.text.bodyMedium),
+      if (_changed) FormNotice(text: l.rstRecheck, warning: true),
+      Text(switch (_target.kind) {
+        SystemKind.node => l.rstNodeBody,
+        SystemKind.lxc => l.rstBodyCt,
+        _ => l.rstBody,
+      }, style: context.text.bodyMedium),
       if (_isNode) ...[
         line(LucideIcons.layers, l.nodeRunningGuests(p.running.length), color: p.running.isEmpty ? null : c.warning),
         if (p.running.isNotEmpty)
@@ -396,7 +428,7 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
       const SizedBox(height: 20),
       FilledButton(
         style: FilledButton.styleFrom(backgroundColor: _isNode ? c.danger : c.warning, foregroundColor: Colors.white),
-        onPressed: ready ? () => _restart(p) : null,
+        onPressed: ready ? () => unawaited(_restart(p)) : null,
         child: Text(l.rstNow),
       ),
       const SizedBox(height: 8),

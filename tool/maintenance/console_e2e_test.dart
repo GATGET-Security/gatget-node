@@ -190,6 +190,28 @@ t=$(ps -o tty= -p $PPID 2>/dev/null | tr -d ' '); for d in /dev/pts/[0-9]*; do e
     expect(exec.isClosed, isTrue);
   });
 
+  test('a command has neither the terminal nor the word, and may leave work behind', () async {
+    final exec = await connect();
+    // `pct exec` would hand both to the container.
+    final r = await exec.run(
+      '/bin/sh -s',
+      input: r'''
+(: </dev/tty) 2>/dev/null && echo 'terminal open'
+env | grep -E '^W=' && echo 'word visible'
+ps -o tty= -p $$
+for f in /proc/$$/fd/*; do readlink "$f"; done | grep -E '/dev/(pts|tty|ptmx)' && echo 'terminal inherited'
+true
+''',
+    );
+    expect(r.stdout.trim(), '?');
+    // A detached job holds up nothing, as in containers without systemd.
+    final watch = Stopwatch()..start();
+    final started = await exec.run('/bin/sh -s', input: 'setsid sleep 20 </dev/null >/dev/null 2>&1 &\necho started\n');
+    expect(started.stdout, 'started\n');
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    await exec.close();
+  });
+
   test('nothing is sent when no shell answers', () async {
     // What Proxmox starts for everyone but root@pam.
     server.shell = const ['/bin/login'];
