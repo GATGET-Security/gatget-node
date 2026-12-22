@@ -77,6 +77,11 @@ def tap(pattern, seconds=40, scroll=False):
     time.sleep(1.5)
 
 
+def tab(name):
+    # A number on the symbol is read out before the name.
+    tap(rf"(?:^|\n){name}\nTab \d")
+
+
 def scroll_to(pattern):
     for _ in range(12):
         if find(pattern):
@@ -121,14 +126,14 @@ wait("Homeserver|Overview")
 shot("overview")
 
 step("tabs")
-for tab, sign in [("Instances", "Fileserver"), ("Maintenance", "Fileserver|Check"), ("Terminal", "Shell on pve"),
+for name, sign in [("Instances", "Fileserver"), ("Maintenance", "Fileserver|Check"), ("Terminal", "Shell on pve"),
                   ("Storage", "local-zfs")]:
-    tap(rf"^{tab}\b")
+    tab(name)
     wait(sign)
-    shot(tab.lower())
+    shot(name.lower())
 
 step("terminal: typing, full screen, back key")
-tap(r"^Terminal\b")
+tab("Terminal")
 tap("Shell on pve")
 time.sleep(3)
 shell("input text uptime")
@@ -141,7 +146,7 @@ shell("input keyevent 4")
 wait("Full screen")
 
 step("rotation keeps the page")
-tap(r"^Instances\b")
+tab("Instances")
 tap("Fileserver")
 wait("Actions")
 shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
