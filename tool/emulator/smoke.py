@@ -44,6 +44,8 @@ def nodes():
     out = []
     for n in root.iter("node"):
         text = " ".join(x for x in (n.get("text"), n.get("content-desc"), n.get("hint")) if x)
+        if n.get("class", "").endswith("EditText"):  # Its label is not in the dump.
+            text = f"{text} [field]".strip()
         box = [int(v) for v in re.findall(r"\d+", n.get("bounds", ""))]
         if len(box) == 4 and box[2] > box[0] and box[3] > box[1]:
             out.append((text, box, n.attrib))
@@ -173,14 +175,14 @@ wait("VM 201")
 tap("^Actions")
 scroll_to(r"^Delete\b")
 tap(r"^Delete\b")
-wait("Type 201 to confirm")
+wait(r"\[field\]")
 time.sleep(2)
 shell("input text 20")
 time.sleep(1)
 if find("^Delete permanently")[2].get("enabled") != "false":
     raise SystemExit("half an id is enough to delete")
 shell("input text 1")
-time.sleep(1)
+wait(r"^201 \[field\]")
 shot("delete")
 hide_keyboard()
 tap("^Delete permanently", scroll=True)
