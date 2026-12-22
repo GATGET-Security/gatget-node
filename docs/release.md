@@ -163,5 +163,6 @@ Users can verify a download with `sha256sum -c gatget-node-<version>.apk.sha256`
 - [ ] Release key created, backed up, secrets set and fingerprint pinned (above)
 - [ ] Google Play: with Play App Signing, Google signs store builds with its own key, so store installs and sideloaded APKs could not update each other. Decide before the first store release (e.g. register this key as the app signing key).
 - [ ] F-Droid metadata (`fastlane/metadata/android/{de,en-US}`)
+- [ ] Google Play, VPN: declaration for `VpnService` (remote access to the user's own server), and the use of the VPN in the listing (ADR 0024). The camera needs no declaration, only the privacy policy.
 - [ ] Play Store listing, privacy policy URL (the in-app statement exists)
 - [ ] iOS: signing, App Store Connect, Face ID string (already in Info.plist)

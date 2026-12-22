@@ -27,6 +27,8 @@
 | package_info_plus | Version display in Settings | BSD-3 |
 | url_launcher | Open the Proxmox web UI / noVNC and the project page | BSD-3 |
 | dartssh2 | Direct SSH in the terminal (ADR 0008). Pure Dart; pulls in `pointycastle` (MIT) and `pinenacl` (MIT) | MIT |
+| pinenacl | X25519, to show the public key of a WireGuard profile (ADR 0024). Was already there through dartssh2 | MIT |
+| pointycastle | DES for the sign-in of VNC consoles (ADR 0025). Was already there through dartssh2 | MIT |
 
 Dev: flutter_test, flutter_lints, integration_test (part of the Flutter SDK;
 runs the flows on a device, not part of the app).
@@ -38,4 +40,10 @@ runs the flows on a device, not part of the app).
 | connectivity_plus | Its Linux implementation depends on `dbus` and `nm` (MPL-2.0). Network changes are detected with `dart:io` instead (ADR 0009). |
 
 The Android app additionally depends on `androidx.appcompat` for the
-AppCompat launch theme that `local_auth` requires.
+AppCompat launch theme that `local_auth` requires, and on:
+
+| Library | Why | License |
+|---|---|---|
+| `com.wireguard.android:tunnel` | The official WireGuard tunnel (ADR 0024). Connects only to the endpoint of the profile. Its `libwg.so` and `libwg-quick.so` are GPL-2.0 and excluded from the APK; `libwg-go.so` is MIT | Apache-2.0 |
+| `com.journeyapps:zxing-android-embedded`, `com.google.zxing:core` | Reading a QR code on the device. No Google services, no network | Apache-2.0 |
+| `com.android.tools:desugar_jdk_libs` | Java 8+ API on Android 7, needed by the WireGuard library | GPL-2.0 with Classpath Exception (part of the OpenJDK class library; the exception exists for exactly this use and asks nothing of the app) |

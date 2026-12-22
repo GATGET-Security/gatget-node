@@ -22,7 +22,7 @@ GitHub for the latest release without any account or token.
 
 <sub>Demo mode, simulated data.</sub>
 
-> **Status: 0.7.0, prepared as the first public beta.** The main flows are
+> **Status: 0.8.0, test version.** The main flows are
 > tested automatically: in demo mode on Android emulators, and against a real
 > but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
 > and no cluster. Keep backups, and try updates on a system you can restore
@@ -51,7 +51,8 @@ GitHub for the latest release without any account or token.
   - saved commands that are only typed in, never run automatically
   - text with several lines is shown before it is pasted
   - several sessions; automatic reconnect after network changes
-  - VMs open their noVNC console in the browser
+- **VM consoles** with screen, touch and keyboard inside the app
+- **Remote access:** a built-in WireGuard VPN, for this app only. It starts by itself when your server cannot be reached another way, and stops at home. Import a file, scan a QR code or type it in; works with the VPN of a FRITZ!Box
 - **Updates and maintenance** for Proxmox nodes, running containers, VMs and other SSH hosts:
   - a main view of its own, with the number of systems that need you in the navigation bar
   - one overview: updates, security updates, needed restarts, outdated systems, time of the last check
@@ -110,6 +111,26 @@ backup.
 2. In the app, tap **Add server** and enter the address (e.g. `192.168.1.10`), the token ID and the secret.
 3. Review the certificate fingerprint. Proxmox uses a self-signed certificate by default. Compare it under **Node → System → Certificates**, then trust it.
 
+### Access from anywhere
+
+If your router has a WireGuard server, the app can open the way home itself:
+**Settings → Remote access & VPN → +**.
+
+**FRITZ!Box** (FRITZ!OS 7.50 or newer, with a MyFRITZ! account or another
+address that stays the same):
+
+1. On a computer at home, open `fritz.box` → **Internet → Permit Access → VPN (WireGuard)** → **Add Connection**.
+2. Choose the connection for a single device, give it a name and finish. The FRITZ!Box may ask you to confirm on the device.
+3. It shows a QR code once. In the app, tap **+ → Scan QR code**, check that your server is ticked and tap **Save and test**.
+4. Android asks whether GATGET Node may set up a VPN connection. Confirm.
+
+Create a connection of its own for each phone: a configuration works on one
+device at a time.
+
+- **Only GATGET Node** uses this VPN; other apps notice nothing.
+- **Android allows one VPN at a time.** If another one is active, the app uses it when your server answers through it. Otherwise it tells you, and leaves the other VPN alone.
+- Your FRITZ!Box needs a public IPv4 address or IPv6 at both ends. Behind some mobile and fibre providers (DS-Lite, CGNAT) no VPN from outside works over IPv4.
+
 ### Installing updates
 
 Proxmox has no API for installing packages. The app needs a root shell of the
@@ -133,11 +154,11 @@ or VM you chose. All functions and permissions:
 - **Replacing an instance with a backup** works for the instance the backup was made of. Proxmox VE 9 refuses it for another one, also if that one was newly created under the same number; restore it as a new instance instead.
 - **Release upgrades** (Debian, Ubuntu, Proxmox VE) are prepared and guided. You run them yourself in the console.
 - **dnf** updates are listed and installed in the console. **zypper, pacman and Windows** are recognised, not managed.
-- **VM consoles** open noVNC in the browser. SSH has no port forwarding and no file transfer.
+- **VM consoles:** no sound, no shared clipboard; keyboard layouts US, German and French. SSH has no port forwarding and no file transfer.
 - **Network configuration** of a node is read-only on purpose.
 - **CPU temperature** is not shown: the Proxmox API does not provide it.
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
-- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models.
+- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was tested on emulators with a Linux WireGuard server, not yet with a real FRITZ!Box.
 - **Translations** other than English and German were machine-assisted.
 - **iOS** is planned; there is no build yet.
 

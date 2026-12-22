@@ -5,6 +5,7 @@
 | Unit, widget, layout | the app's code | server, SSH, key store, phone | `flutter test` | every push |
 | Flows, headless | the app's code, every tap | server (demo mode), phone (360×640 dp, text ×1.3) | `test/e2e/` | every push |
 | Flows, emulator | Android 7, 14 and 16 (debug build), key store, keyboard, storage; TLS with a self-signed and a changed certificate | server (demo mode; a small local server for TLS) | `integration_test/`, `tool/emulator/flows.sh` | `android.yml` |
+| Remote access, emulator | Android 10 and 16: the VPN service, Android's questions, WireGuard servers of the Linux kernel, two homes and a foreign Wi-Fi with the same addresses, the VPN of another app, SSH through the tunnel | Proxmox (a small server with TLS, terminal and VM screen), mobile data (the emulator's) | `integration_test/vpn_test.dart`, `tool/emulator/vpn/` | `android.yml` |
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
 | Proxmox VE | Proxmox VE 9 in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
@@ -32,6 +33,8 @@ These need a person, a phone or hardware. Use a server that may break.
 
 - [ ] Install the APK on a real phone, best a Samsung. Connect to a real server with a self-signed certificate and compare the fingerprint.
 - [ ] App lock with fingerprint: lock, unlock, cancel; the preview in the list of recent apps must not show content.
+- [ ] Remote access with the own router: scan the QR code, switch Wi-Fi off, open the app; back home it must say "Connected locally". Then once with another VPN app switched on.
+- [ ] VM console: typing with the phone's keyboard, zoom, a login with a password that has special characters.
 - [ ] Terminal with the phone's own keyboard: typing, swipe input, Ctrl keys, pasting; switch between Wi-Fi and mobile data while it is open.
 - [ ] Start an update of a test container, switch the phone's network off, reopen the app: the result must be found again.
 - [ ] The release path once from end to end: approval, draft, checksum, installation, then the update check in the app with a second release.

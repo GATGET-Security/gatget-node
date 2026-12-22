@@ -3417,11 +3417,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPoint2 =>
-      'The app only talks to the Proxmox servers you add. There is no GATGET cloud and no account.';
+      'The app only talks to the Proxmox servers you add and, if you set one up, to your own VPN server. There is no GATGET cloud and no account.';
 
   @override
   String get privacyPoint3 =>
-      'Token secrets and passwords are stored encrypted in the Android Keystore or iOS Keychain and are excluded from backups.';
+      'Token secrets, passwords and VPN keys are stored encrypted in the Android Keystore or iOS Keychain and are excluded from backups.';
 
   @override
   String get privacyPoint4 => 'The complete source code is public and can be audited by anyone.';

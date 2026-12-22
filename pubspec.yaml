@@ -46,4 +46,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Shown for the Android libraries under the same license.
+    - LICENSE
   generate: true

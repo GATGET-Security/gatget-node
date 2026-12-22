@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/diagnostics.dart';
+import 'app/licenses.dart';
 import 'app/providers.dart';
 import 'data/storage/stores.dart';
 
@@ -12,6 +13,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Draw behind transparent status and navigation bars (Android 15 default).
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  registerNativeLicenses();
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
     // Errors are surfaced to the user with an explicit retry instead of

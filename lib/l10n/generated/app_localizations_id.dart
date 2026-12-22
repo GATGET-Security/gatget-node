@@ -3268,11 +3268,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyPoint2 =>
-      'Aplikasi hanya berkomunikasi dengan server Proxmox yang Anda tambahkan. Tidak ada cloud GATGET dan tidak ada akun.';
+      'Aplikasi hanya berkomunikasi dengan server Proxmox yang Anda tambahkan dan, jika disiapkan, server VPN Anda sendiri. Tidak ada cloud GATGET dan tidak ada akun.';
 
   @override
   String get privacyPoint3 =>
-      'Secret token dan kata sandi disimpan terenkripsi di Android Keystore atau Keychain iOS dan tidak disertakan dalam backup.';
+      'Secret token, kata sandi, dan kunci VPN disimpan terenkripsi di Android Keystore atau Keychain iOS dan tidak disertakan dalam backup.';
 
   @override
   String get privacyPoint4 => 'Seluruh kode sumber bersifat publik dan dapat diaudit oleh siapa saja.';

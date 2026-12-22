@@ -26,3 +26,6 @@ Forks are welcome. Please give them their own name and icon, and change the
 Proxmox® is a registered trademark of Proxmox Server Solutions GmbH. GATGET
 Node is an independent project. It is not affiliated with, endorsed by or
 sponsored by Proxmox Server Solutions GmbH.
+
+WireGuard® is a registered trademark of Jason A. Donenfeld. FRITZ!Box is a
+trademark of its manufacturer. Neither is affiliated with this project.

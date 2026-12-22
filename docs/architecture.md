@@ -204,6 +204,26 @@ reconnects a session that failed offline) and probes the terminal sessions.
 Independently, every request that fails with a socket error or timeout drops
 the pool.
 
+## Remote access
+
+`RemoteAccessController` (`app/remote_access.dart`, ADR 0024) decides how the
+active server is reached, for servers with a VPN profile:
+
+```
+direct (local, internet) ─▶ other VPN ─▶ own tunnel ─▶ blocked / unreachable, with the reason
+```
+
+- `core/vpn/`: configuration, parser, networks, keys, archives. Pure Dart.
+- `data/vpn/`: `VpnPlatform` (seam to Android, later iOS) and the profile store. Keys only in `SecretStore`.
+- `android/…/vpn/`: `TunnelHost` (one tunnel per process), `Networks`, `DirectProbe`, `VpnBridge`, `QrScanActivity`.
+- Sessions call `prepare()` before they sign in; it throws `ServerPathException` when there is no way. `route` changes when connections have to be made anew; `NetworkWatcher` then drops the pool.
+
+## VM consoles
+
+`core/vnc/` (ADR 0025) is a small RFB client. `vmConsole()` of the repository
+opens it over the pinned connection; `features/vm_console/` draws the picture
+and sends touches and keys.
+
 ## Diagnostics and updates
 
 - **Diagnostics log** (`data/diagnostics/`, `app/diagnostics.dart`):

@@ -11,7 +11,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0004](0004-dependencies.md) | Dependency policy and current dependencies | Accepted |
 | [0005](0005-tls-pinning-and-secrets.md) | TLS trust-on-first-use pinning and secret storage | Accepted, refined by 0014 |
 | [0006](0006-demo-mode.md) | Demo mode as a first-class repository implementation | Accepted |
-| [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted |
+| [0007](0007-native-terminal.md) | Native terminal via termproxy, VM consoles in the browser | Accepted, VM consoles superseded by 0025 |
 | [0008](0008-direct-ssh.md) | Direct SSH in the terminal, trust on first use for host keys | Accepted |
 | [0009](0009-network-recovery.md) | Network change detection without a connectivity plugin | Accepted |
 | [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted, partly superseded by 0011 |
@@ -28,5 +28,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0021](0021-maintenance-as-main-view.md) | Maintenance as a main view, settings behind a gear | Accepted |
 | [0022](0022-consent-before-force.md) | No forced container restart without consent; second hardening of the root session | Accepted |
 | [0023](0023-confirmed-server-and-end-to-end-tests.md) | Actions belong to the confirmed server; tests on real systems | Accepted |
+| [0024](0024-remote-access.md) | Remote access with a WireGuard tunnel of the app's own | Accepted |
+| [0025](0025-vm-console-in-the-app.md) | VM consoles inside the app | Accepted |
 
 Template: Context → Decision → Consequences.

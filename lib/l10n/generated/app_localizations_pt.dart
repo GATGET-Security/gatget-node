@@ -3438,11 +3438,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPoint2 =>
-      'O app só se comunica com os servidores Proxmox que você adiciona. Não existe nuvem do GATGET nem conta.';
+      'O app só se comunica com os servidores Proxmox que você adiciona e, se você configurar, com o seu próprio servidor VPN. Não existe nuvem do GATGET nem conta.';
 
   @override
   String get privacyPoint3 =>
-      'Os segredos dos tokens e as senhas são armazenados com criptografia no Android Keystore ou no Keychain do iOS e não são incluídos em backups.';
+      'Os segredos dos tokens, as senhas e as chaves VPN são armazenados com criptografia no Android Keystore ou no Keychain do iOS e não são incluídos em backups.';
 
   @override
   String get privacyPoint4 => 'O código-fonte completo é público e pode ser auditado por qualquer pessoa.';

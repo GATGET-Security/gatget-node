@@ -3160,10 +3160,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyPoint1 => '无遥测、无分析、无广告、无跟踪器。';
 
   @override
-  String get privacyPoint2 => '应用只与你添加的 Proxmox 服务器通信。没有 GATGET 云，也没有账号。';
+  String get privacyPoint2 => '应用只与你添加的 Proxmox 服务器以及（如已设置）你自己的 VPN 服务器通信。没有 GATGET 云，也没有账号。';
 
   @override
-  String get privacyPoint3 => '令牌密钥和密码以加密方式存储在 Android Keystore 或 iOS 钥匙串中，并且不会包含在备份内。';
+  String get privacyPoint3 => '令牌密钥、密码和 VPN 密钥以加密方式存储在 Android Keystore 或 iOS 钥匙串中，并且不会包含在备份内。';
 
   @override
   String get privacyPoint4 => '完整的源代码是公开的，任何人都可以审查。';

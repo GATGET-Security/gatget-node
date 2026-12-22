@@ -14,6 +14,7 @@ import 'network_watch.dart';
 import 'providers.dart';
 import 'ssh_providers.dart';
 import 'updates.dart';
+import 'vpn_profiles.dart';
 
 /// The local diagnostics log (see [DiagnosticsLog]).
 final diagnosticsLogProvider = Provider<DiagnosticsLog>((ref) {
@@ -25,6 +26,12 @@ final diagnosticsLogProvider = Provider<DiagnosticsLog>((ref) {
       yield p.name;
       yield p.host;
       if (p.username != null) yield p.username!;
+    }
+    for (final v in ref.read(vpnProfilesProvider)) {
+      yield v.name;
+      for (final p in v.config.peers) {
+        if (p.endpoint case final e?) yield e.host;
+      }
     }
     for (final h in savedSshHosts(ref.read(keyValueStoreProvider))) {
       yield h.name;
