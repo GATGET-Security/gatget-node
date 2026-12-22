@@ -9,9 +9,8 @@ All notable user-visible changes. Format based on
 ## [0.8.0] – 2026-12-22
 
 The first public version (beta). Reach the server from anywhere, without
-opening a VPN app first. On emulators, setting it up and signing in through the tunnel worked.
-The automatic changes between networks were only tested with a simulated
-phone, and nothing yet with a real router (docs/context/STATUS.md).
+opening a VPN app first. Tested with a real FRITZ!Box and a Samsung phone, and
+on emulators (docs/testing.md).
 
 ### Added
 

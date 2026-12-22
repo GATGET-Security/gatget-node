@@ -158,7 +158,7 @@ or VM you chose. All functions and permissions:
 - **Network configuration** of a node is read-only on purpose.
 - **CPU temperature** is not shown: the Proxmox API does not provide it.
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
-- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access: setup and sign-in through the tunnel ran on emulators with a Linux WireGuard server; the automatic changes between networks only with a simulated phone, and nothing yet with a real FRITZ!Box.
+- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
 - **Translations** other than English and German were machine-assisted.
 - **iOS** is planned; there is no build yet.
 

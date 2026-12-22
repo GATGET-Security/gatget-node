@@ -34,7 +34,7 @@ These need a person, a phone or hardware. Use a server that may break.
 
 - [ ] Install the APK on a real phone, best a Samsung. Connect to a real server with a self-signed certificate and compare the fingerprint.
 - [ ] App lock with fingerprint: lock, unlock, cancel; the preview in the list of recent apps must not show content.
-- [ ] Remote access with the own router: scan the QR code, switch Wi-Fi off, open the app; back home it must say "Connected locally". Then once with another VPN app switched on.
+- [ ] Remote access with the own router: scan the QR code, switch Wi-Fi off, open the app; back home it must say "Connected locally". Then once with another VPN app switched on. *(0.8.0 test build, Samsung and FRITZ!Box: the built-in VPN and the WireGuard app both work, terminal included.)*
 - [ ] VM console: typing with the phone's keyboard, zoom, a login with a password that has special characters.
 - [ ] Terminal with the phone's own keyboard: typing, swipe input, Ctrl keys, pasting; switch between Wi-Fi and mobile data while it is open.
 - [ ] Start an update of a test container, switch the phone's network off, reopen the app: the result must be found again.
