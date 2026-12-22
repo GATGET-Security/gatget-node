@@ -90,70 +90,12 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      # Development builds (every branch, agent branches included) are signed
-      # only with the transitional test key from this branch's Actions cache,
-      # so existing test installs keep updating (android/test-cert.sha256).
-      # This workflow never reads release signing secrets: public release
-      # signing lives in release.yml, behind the protected "release"
-      # environment (ADR 0013). The key is restored, never generated.
-      # In a public repository anybody could read a cache through a pull
-      # request, so the key is no longer used there (docs/release.md).
-      - name: Test signing key (cache)
-        if: github.event.repository.private
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
-
-      - name: Build (test key)
-        id: build
-        env:
-          PRIVATE: ${{ github.event.repository.private }}
+      # Proves that the APK builds. Without the release key Gradle signs with
+      # a debug key it makes up for this run. Such an APK updates nobody's
+      # app, so it is not offered. Public APKs come from release.yml only
+      # (docs/release.md, ADR 0026).
+      - name: Build
         run: |
-          upload=true
-          if [ ! -s ~/.android/debug.keystore ] && { [ "$PRIVATE" != true ] || [ "$GITHUB_REF" = refs/heads/main ]; }; then
-            # Only checks that it builds, with a key Gradle makes up for this
-            # run. Such an APK updates nobody's app, so it is not offered.
-            echo "::notice::No test signing key here: the APK is built but not uploaded."
-            upload=false
-          elif [ ! -s ~/.android/debug.keystore ]; then
-            echo "::error::Test signing key missing from the Actions cache. A new key would break updates of existing test installs; see docs/release.md."
-            exit 1
-          fi
-          rm -f android/key.properties
-          unset GATGET_KEYSTORE_FILE GATGET_REQUIRE_RELEASE_KEY
           flutter pub get
-          code=$(( ($(date -u +%s) - 1767225600) / 60 ))
-          echo "versionCode $code"
-          flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
-          # Of the WireGuard library only its Go part; the rest is GPL (ADR 0024).
-          libs=$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk 'lib/*' | xargs -n1 basename | sort | uniq -c)
-          echo "$libs"
-          if ! grep -q libwg-go.so <<< "$libs" || grep -qE 'libwg(-quick)?\.so' <<< "$libs"; then
-            echo "::error::Unexpected native libraries in the APK."
-            exit 1
-          fi
-          if [ "$upload" = true ]; then
-            tool/release/verify_apk_cert.sh build/app/outputs/flutter-apk/app-release.apk android/test-cert.sha256 --allow-debug
-          fi
-          echo "upload=$upload" >> "$GITHUB_OUTPUT"
-
-      - name: Name artifact
-        if: steps.build.outputs.upload == 'true'
-        id: name
-        run: |
-          version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          name="gatget-node-${version}-${GITHUB_SHA::7}"
-          cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
-          sha256sum "$name.apk" | tee "$name.apk.sha256"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-
-      # Only the APK and its checksum: no key material.
-      - if: steps.build.outputs.upload == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ${{ steps.name.outputs.name }}
-          path: |
-            ${{ steps.name.outputs.name }}.apk
-            ${{ steps.name.outputs.name }}.apk.sha256
-          retention-days: 30
+          flutter build apk --release --target-platform android-arm,android-arm64
+          tool/release/check_apk_libs.sh build/app/outputs/flutter-apk/app-release.apk

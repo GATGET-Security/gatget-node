@@ -30,5 +30,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0023](0023-confirmed-server-and-end-to-end-tests.md) | Actions belong to the confirmed server; tests on real systems | Accepted |
 | [0024](0024-remote-access.md) | Remote access with a WireGuard tunnel of the app's own | Accepted |
 | [0025](0025-vm-console-in-the-app.md) | VM consoles inside the app | Accepted |
+| [0026](0026-going-public.md) | Going public: order of the steps, end of the test key | Accepted |
 
 Template: Context → Decision → Consequences.

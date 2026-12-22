@@ -53,7 +53,8 @@ python3 tool/icons/generate_icons.py  # regenerates launcher icons
 `android.yml`, `vpn.yml` (emulators) and `proxmox.yml` (disposable Proxmox VE) run when their files change.
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
-analyze, test, and a release APK artifact.
+analyze, test, and whether the release APK builds. Signed APKs come only from
+`release.yml`, started and approved by the owner (`docs/release.md`).
 
 ## Hard rules
 

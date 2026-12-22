@@ -22,7 +22,7 @@ GitHub for the latest release without any account or token.
 
 <sub>Demo mode, simulated data.</sub>
 
-> **Status: 0.8.0, test version.** The main flows are
+> **Status: 0.8.0, first public version (beta).** The main flows are
 > tested automatically: in demo mode on Android emulators, and against a real
 > but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
 > and no cluster. Keep backups, and try updates on a system you can restore
@@ -85,7 +85,7 @@ You need Android 7.0 or newer and Proxmox VE 8 or 9.
 
 1. Download `gatget-node-<version>.apk` from the
    [releases page](https://github.com/GATGET-Security/gatget-node/releases).
-   (No release there yet? Then the beta has not been published.)
+   (No release there yet? Then it is still being tested.)
 2. Optional, on a computer: put the file `gatget-node-<version>.apk.sha256`
    next to it and run `sha256sum -c gatget-node-<version>.apk.sha256`.
 3. Open the APK on your phone. Android asks once whether your browser or file
@@ -198,5 +198,6 @@ The code is licensed under the [Apache License 2.0](LICENSE).
 The name **GATGET** and the GATGET Node logo are trademarks of their owner and
 are not covered by the code license. See [TRADEMARKS.md](TRADEMARKS.md).
 
-Proxmox® is a registered trademark of Proxmox Server Solutions GmbH. This is an
-independent project and is not affiliated with Proxmox Server Solutions GmbH.
+Proxmox® is a registered trademark of Proxmox Server Solutions GmbH, WireGuard®
+of Jason A. Donenfeld. FRITZ!Box is a trademark of its manufacturer. This is an
+independent project and is not affiliated with any of them.

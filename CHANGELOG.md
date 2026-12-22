@@ -8,8 +8,8 @@ All notable user-visible changes. Format based on
 
 ## [0.8.0] – 2026-12-22
 
-Reach the server from anywhere, without opening a VPN app first. A test
-version: on emulators, setting it up and signing in through the tunnel worked.
+The first public version (beta). Reach the server from anywhere, without
+opening a VPN app first. On emulators, setting it up and signing in through the tunnel worked.
 The automatic changes between networks were only tested with a simulated
 phone, and nothing yet with a real router (docs/context/STATUS.md).
 
@@ -34,6 +34,12 @@ phone, and nothing yet with a real router (docs/context/STATUS.md).
 
 - Private and preshared keys are stored encrypted by the Android Keystore only. The screens for them block screenshots, and Android's backup leaves them out.
 - Two independent reviews of the VPN and one of the VM console before the release; all confirmed findings are fixed, with tests where possible.
+
+### Installing over a test build
+
+Test builds up to now were signed with another key. Uninstall the test build
+once, then install this version and add your servers again. Later versions
+install over it.
 
 ## [0.7.0] – 2026-12-22
 

@@ -3,7 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-22 · **Version:** 0.8.0 (test version, not published)
+**Last updated:** 2026-12-22 · **Version:** 0.8.0 (being prepared as the first public release)
 
 ## State
 
@@ -11,26 +11,31 @@ Finished items move to CHANGELOG.md.*
 and VM consoles inside the app (ADR 0025). What is simulated and what is
 real: [testing.md](../testing.md).
 
-The owner reports that the update center installed several hundred package
-updates in real operation (0.5.0). Which systems and ways were used is not
-recorded.
+The owner used the 0.8.0 test build on a Samsung phone successfully; which
+functions is not recorded. The owner also reports that the update center
+installed several hundred package updates in real operation (0.5.0). Which
+systems and ways were used is not recorded.
 
 | Check | Result |
 |---|---|
-| `flutter analyze`, `flutter test` | clean; all 692 pass (locally; the last commits had no CI, see below) |
+| `flutter analyze`, `flutter test` | clean; all 692 pass (locally; the last commits had no CI yet, see below) |
 | Emulators (Android 7, 14, 16; en, ru, de; up to text ×1.3) | all 8 flows pass on each: 7 in demo mode, 1 against a local TLS server |
 | Release build on Android 15 | tabs, terminal, deletion confirmed by typing, rotation, back key, killed process pass. The step "app lock with the device PIN" and the log check after it passed for 0.7, **not yet for 0.8**: twice the script stopped there, first because it typed too early, then probably because the row it looks for is now below the fold. Both changed, not run again |
 | **Remote access, emulators (Android 10, 16)** | **not finished.** Passed on both: import from a file, Android's question, certificate, sign-in through the tunnel in 1 s; no key in the log. Failed since: two races in the first setup, fixed and covered by a widget test as far as Dart goes, but **not run on Android again**. Never reached: only this app uses the tunnel (the rules looked right, the check was too strict), terminal/VM console/SSH through it, coming home, foreign Wi-Fi, other VPN, permission revoked, switching servers. These pass only against a simulated phone |
 | Disposable Proxmox VE 9.3.1 | all 19 live tests pass, among them the VM console, backup/restore, updates of node and container, second factor, node restart |
 | Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents; 0.8: three, 29 findings. All confirmed ones fixed, most with tests; two are documented limits (ADR 0022, always-on VPN on Android 7–8.0). The last fixes were not reviewed again |
-| Secrets in the history | gitleaks over all 70 commits: none; authors and addresses checked by hand |
+| Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
 | Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
 | Release workflow | signing scripts run with a throw-away key; approval and draft release untested until the first real run |
 
-**Blocked since 2026-12-22, 16:15 UTC:** GitHub starts no jobs ("recent account
-payments have failed or your spending limit needs to be increased"). The
-newest APK is from `5e7544c`, without the two fixes. The test signing key is
-lost if no CI run uses its cache for 7 days.
+**Going public** (ADR 0026, checklist in [release.md](../release.md)): the free
+minutes for private repositories are used up, so GitHub starts no jobs until
+the repository is public. Prepared: everything up to the owner's steps.
+Checked on 2026-12-22 for secrets and private data: the whole history of both
+branches, the logs of 167 jobs (GitHub lost those of two broken-off ones), all 25 versions of the
+screenshots. Nothing found. The contents of the old artifacts could not be
+looked at from here; by design they hold test APKs, screenshots of the demo
+and logs of emulators.
 
 ## Validation debt
 
@@ -76,20 +81,17 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
-- **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall. It must be deleted there before the repository becomes public (release.md).
-- **Update check:** finds nothing while the repository is private.
+- **Test builds** cannot be updated to the first release; they need one reinstall (ADR 0026).
+- **Update check:** finds nothing until the first release is published.
 
 ## Next steps
 
-1. Owner: GitHub billing. Then run `ci.yml` and `vpn.yml` until the whole journey in `integration_test/vpn_test.dart` passes on both Android versions, and build the APK.
-2. Owner: manual tests and the checklist for going public.
+1. Owner: steps 1 to 7 of the checklist in [release.md](../release.md).
+2. Run *CI*, *Android* and *Remote access* on GitHub until they are green, the whole journey in `integration_test/vpn_test.dart` included. *Proxmox VE* is green for the present code (run 51089874224): nothing it tests has changed since.
 3. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
 4. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 
-- **Release key setup and timing** (ADR 0013). Until then CI keeps the test key so installed versions update.
-- **Repository visibility:** the in-app update check only sees public releases.
-- **License:** Apache-2.0 (ADR 0002). Confirm, or switch before external contributions.
 - **Application ID:** `dev.gatget.node`. It cannot be changed after the first store release.
 - **Trademark wording** in `TRADEMARKS.md`.

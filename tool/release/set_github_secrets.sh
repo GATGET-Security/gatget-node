@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Step 4 of the release signing setup (docs/release.md): stores the release
+# Step 7 of going public (docs/release.md): stores the release
 # key as secrets of the protected GitHub environment "release", which only
 # the manual release workflow uses (ADR 0013). CI and agent branches never
 # see them. Requires a JDK (keytool) and the GitHub CLI (gh), logged in with
-# admin rights on the repo; the environment must exist.
+# admin rights on the repo; the environment must exist and be protected.
 #
 #   tool/release/set_github_secrets.sh [keystore]   # default: ~/gatget-release/gatget-release.jks
 #
@@ -24,7 +24,13 @@ command -v keytool >/dev/null || { echo "keytool not found. Install a JDK (17 or
 command -v gh >/dev/null || { echo "gh (GitHub CLI) not found: https://cli.github.com" >&2; exit 1; }
 [ -f "$keystore" ] || { echo "Keystore not found: $keystore" >&2; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "gh is not logged in. Run: gh auth login" >&2; exit 1; }
-gh api "repos/$repo/environments/$env_name" >/dev/null 2>&1 || { echo "Environment '$env_name' not found in $repo. Create it first (docs/release.md, step 3)." >&2; exit 1; }
+gh api "repos/$repo/environments/$env_name" >/dev/null 2>&1 || { echo "Environment '$env_name' not found in $repo. Run tool/release/protect_repository.sh first." >&2; exit 1; }
+# Without these rules any branch could use the key.
+rules=$(gh api "repos/$repo/environments/$env_name" --jq '[.protection_rules[].type] | sort | join(",")')
+case ",$rules," in
+  *,branch_policy,*required_reviewers,*) ;;
+  *) echo "Environment '$env_name' is not protected (found: ${rules:-nothing}). Run tool/release/protect_repository.sh first." >&2; exit 1 ;;
+esac
 gh secret list --repo "$repo" --env "$env_name" >/dev/null 2>&1 || { echo "gh cannot manage the secrets of $repo (admin rights needed)." >&2; exit 1; }
 
 read -r -s -p "Keystore password: " pass; echo

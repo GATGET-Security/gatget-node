@@ -61,4 +61,5 @@ echo "versionCode $code"
 if [ -n "${GITHUB_ENV:-}" ]; then echo "VERSION_CODE=$code" >> "$GITHUB_ENV"; fi
 flutter build apk --release --build-number="$code" --target-platform "${GATGET_PLATFORMS:-android-arm,android-arm64}"
 
+"$here/check_apk_libs.sh" build/app/outputs/flutter-apk/app-release.apk
 "$here/verify_apk_cert.sh" build/app/outputs/flutter-apk/app-release.apk "$pin_file"

@@ -26,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, e.g. v0.7.0 (must match pubspec.yaml)'
+        description: 'Release tag, e.g. v0.8.0 (must match pubspec.yaml)'
         required: true
         type: string
       confirm:
@@ -166,7 +166,10 @@ jobs:
             echo "- Signing certificate SHA-256: \`$cert\`"
             echo "- versionCode: $VERSION_CODE"
             echo
-            echo "Verify: \`sha256sum -c $name.apk.sha256\`. Changes: see CHANGELOG.md."
+            echo "Verify: \`sha256sum -c $name.apk.sha256\`"
+            echo
+            # What changed, from the changelog of this version.
+            awk -v v="## [${TAG#v}]" 'index($0, "## [") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md
           } > "$notes"
           prerelease=""
           case "$TAG" in *-*) prerelease="--prerelease";; esac

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 1 of the release signing setup (docs/release.md): creates the permanent
+# Step 1 of going public (docs/release.md): creates the permanent
 # release key of GATGET Node. Run it once, on your own trusted computer
 # (macOS, Linux, or Windows with Git Bash / WSL). Requires a JDK (keytool).
 #
@@ -65,5 +65,6 @@ Certificate SHA-256 (public, also saved in $out_dir/release-cert.sha256):
 Next:
   1. Back up the keystore now (encrypted medium) and keep the password in your
      password manager. If either is lost, installed apps can never be updated.
-  2. Store the GitHub secrets: tool/release/set_github_secrets.sh "$keystore"
+  2. Send the 64 characters above to the maintainer. They are public.
+  3. Go on with docs/release.md, step 3.
 INFO
