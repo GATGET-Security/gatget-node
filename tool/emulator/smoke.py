@@ -111,6 +111,12 @@ def start():
     shell(f"am start -W -n {APP}/.MainActivity")
 
 
+def hide_keyboard():
+    if "mInputShown=true" in shell("dumpsys input_method"):
+        shell("input keyevent 4")
+        time.sleep(1)
+
+
 def step(text):
     print(f"[{time.strftime('%H:%M:%S')}] {text}", flush=True)
 
@@ -150,10 +156,15 @@ shell("input text uptime")
 shell("input keyevent 66")
 time.sleep(1)
 shot("shell")
+hide_keyboard()
 tap("Full screen")
+if find("^Got it$"):  # Android explains full screen once per app.
+    tap("^Got it$")
+hide_keyboard()
 shot("full-screen")
 shell("input keyevent 4")
 wait("Full screen")
+hide_keyboard()
 
 step("deleting needs the typed id, with the keyboard of the device")
 tab("Instances")
@@ -171,9 +182,7 @@ if find("^Delete permanently")[2].get("enabled") != "false":
 shell("input text 1")
 time.sleep(1)
 shot("delete")
-if "mInputShown=true" in shell("dumpsys input_method"):
-    shell("input keyevent 4")
-    time.sleep(1)
+hide_keyboard()
 tap("^Delete permanently", scroll=True)
 wait("Windows 11 deleted")
 shot("deleted")
