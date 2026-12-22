@@ -156,6 +156,10 @@ class Lab:
         """The apps that go through a VPN, in the rules of the kernel."""
         found = set()
         for line in adb('shell', 'ip', 'rule').splitlines():
+            if ' oif ' in line:
+                # For programs that ask for exactly this interface; Android
+                # has one for root with every network.
+                continue
             if m := re.search(r'uidrange (\d+)-(\d+) lookup tun\d', line):
                 found.add((int(m[1]), int(m[2])))
         return sorted(found)
@@ -173,12 +177,17 @@ class Lab:
         except (ET.ParseError, ValueError):
             return []
 
-    def press(self, pattern, seconds=20):
+    def press(self, pattern, seconds=40):
         """Taps what Android itself shows: a button, a file."""
         end = time.time() + seconds
         seen = []
         while time.time() < end:
             seen = self.screen()
+            texts = [n.get('text') or '' for n in seen]
+            if any("isn't responding" in t and 'GATGET' not in t for t in texts) and pattern != 'Wait':
+                # Some program of Android, on a busy machine.
+                self.press('Wait', seconds=5)
+                continue
             for n in seen:
                 label = [n.get('text') or '', n.get('content-desc') or '', n.get('resource-id') or '']
                 if any(re.fullmatch(pattern, x) for x in label if x):

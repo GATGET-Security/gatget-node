@@ -9,7 +9,7 @@ set -euo pipefail
 locale=$1 size=$2 density=$3 font=$4
 adb="adb -s emulator-5554"
 
-$adb root >/dev/null; $adb wait-for-device
+tool/emulator/prepare.sh
 $adb shell "setprop persist.sys.locale $locale; setprop ctl.restart zygote"
 sleep 8
 end=$((SECONDS + 180))
@@ -17,7 +17,7 @@ until [ "$($adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && $adb sh
   [ $SECONDS -lt $end ] || { echo "The emulator did not come back."; exit 1; }
   sleep 2
 done
-$adb shell "wm size $size; wm density $density; settings put system font_scale $font"
+$adb shell "wm size $size; wm density $density; settings put system font_scale $font; settings put global hide_error_dialogs 1"
 $adb shell "settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0"
 sleep 3
 $adb shell "getprop ro.build.version.release; getprop persist.sys.locale; wm size; wm density"
@@ -37,4 +37,5 @@ flutter test integration_test/app_test.dart -d emulator-5554 --dart-define="GN_T
 mkdir -p build/emulator
 $adb logcat -d -t 3000 >build/emulator/logcat.txt || true
 $adb exec-out screencap -p >build/emulator/last.png || true
+if grep -a "ANR in dev.gatget.node" build/emulator/logcat.txt; then status=1; fi
 exit $status

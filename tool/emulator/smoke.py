@@ -65,6 +65,11 @@ def wait(pattern, seconds=40):
         hit = find(pattern, screen)
         if hit:
             return hit
+        slow = find("isn't responding", screen)
+        if slow and "GATGET" not in slow[0] and (button := find("^Wait$", screen)):
+            # Some program of Android, on a busy machine.
+            x1, y1, x2, y2 = button[1]
+            shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
         if time.time() > end:
             shot("missing")
             raise SystemExit(f"not found: {pattern}\non screen: {[n[0] for n in screen if n[0]]}")
@@ -135,6 +140,7 @@ step("fresh install")
 shell("wm size 1080x2220; wm density 420")
 adb("uninstall", APP, check=False)
 adb("install", APK)
+subprocess.run([str(pathlib.Path(__file__).with_name("prepare.sh"))], check=True, timeout=300)
 adb("logcat", "-c", check=False)
 start()
 wait("Try the demo")

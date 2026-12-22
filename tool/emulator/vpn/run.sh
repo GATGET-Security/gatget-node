@@ -23,7 +23,7 @@ keytool -genkeypair -keystore "$dir/k" -storepass throwaway -keypass throwaway -
   -dname CN=throwaway 2>/dev/null
 "$tools/apksigner" sign --ks "$dir/k" --ks-pass pass:throwaway "$dir/aligned.apk"
 
-$adb root >/dev/null; $adb wait-for-device
+tool/emulator/prepare.sh
 $adb install -r "$dir/aligned.apk"
 $adb reverse tcp:8099 tcp:8099
 $adb shell "settings put secure show_ime_with_hard_keyboard 0; settings put global window_animation_scale 0"
