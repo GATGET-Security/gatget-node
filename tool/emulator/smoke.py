@@ -186,10 +186,13 @@ wait(r"^201 \[field\]")
 shot("delete")
 hide_keyboard()
 tap("^Delete permanently", scroll=True)
-wait("Windows 11 deleted")
+wait("Completed successfully")
 shot("deleted")
-if find("^Close$"):
-    tap("^Close$")
+tap("^Close$")
+tab("Instances")
+wait("Fileserver")
+if find("VM 201"):
+    raise SystemExit("the deleted VM is still listed")
 
 step("rotation keeps the page")
 tab("Instances")
