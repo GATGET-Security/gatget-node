@@ -71,7 +71,8 @@ class MetricRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showSpark = history != null;
+    // Next to another app the window can be narrower than any phone.
+    final showSpark = history != null && MediaQuery.sizeOf(context).width >= 300;
     return TappableRow(
       onTap: onTap,
       label: '$label ${semanticValue ?? value}',

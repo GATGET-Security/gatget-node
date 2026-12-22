@@ -191,6 +191,11 @@ final class Robot {
 void flow(String name, Boot boot, Future<void> Function(Robot r) body, {bool demo = true, int minutes = 6}) {
   testWidgets(name, (tester) async {
     final onError = FlutterError.onError;
+    // At once, while the widgets concerned still exist.
+    FlutterError.onError = (details) {
+      debugPrint('$details\nView: ${tester.view.physicalSize} / ${tester.view.devicePixelRatio}');
+      onError?.call(details);
+    };
     await boot(tester);
     final r = Robot(tester);
     await r.until('app started', () => find.byType(Navigator).evaluate().isNotEmpty);

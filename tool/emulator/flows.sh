@@ -21,6 +21,8 @@ $adb shell "wm size $size; wm density $density; settings put system font_scale $
 $adb shell "settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0"
 sleep 3
 $adb shell "getprop ro.build.version.release; getprop persist.sys.locale; wm size; wm density"
+# Android quietly limits the size to twice that of the emulated screen.
+[ "$($adb shell wm size | tr -d '\r' | awk 'END { print $NF }')" = "$size" ] || { echo "The screen is not $size."; exit 1; }
 
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 for i in 0 1; do

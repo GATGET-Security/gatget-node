@@ -22,6 +22,7 @@ disposable Proxmox VE 9 (docs/testing.md).
 
 ### Fixed
 
+- In a very narrow window, e.g. next to another app, the figures on the overview no longer run out of their card.
 - Before a node restart, the app now names the instances for which it could not find out whether they start again. Before, a slow answer made them disappear from that hint.
 - After "Install now" the progress page did not open on its own. The update ran, but only a line on the page of the system showed it.
 - The result page of an update still listed services with old files after the system had been restarted.

@@ -8,6 +8,8 @@ import '../helpers/main_layout.dart';
 /// Small and common phone sizes (logical pixels), text scales and languages.
 /// German labels are the longest, so the narrowest phones run in German too.
 const _configs = <LayoutConfig>[
+  // Next to another app: narrower than any phone.
+  (size: Size(240, 480), scale: 1.0, lang: 'en'),
   (size: Size(320, 568), scale: 1.0, lang: 'en'),
   (size: Size(320, 568), scale: 1.0, lang: 'de'),
   (size: Size(320, 568), scale: 1.3, lang: 'de'),
