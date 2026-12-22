@@ -8,7 +8,6 @@ import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
-import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/terminal/ssh_host_page.dart';
@@ -16,14 +15,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/access_backend.dart';
 import '../helpers/faulty_repository.dart';
 import '../helpers/test_app.dart';
 import 'backup_flows_test.dart' show settle;
-import 'maintenance_flows_test.dart' show FaultyBackend, scrollTo, tapText;
+import 'maintenance_flows_test.dart' show scrollTo, tapText;
 
 typedef Opened = ({ProviderContainer app, FaultyRepository repo, FaultyBackend backend});
-
-const _server = ServerProfile(id: 'one', name: 'Home', host: 'pve.example.invalid', tokenId: 'root@pam!gatget');
 
 /// Demo homelab behind the demo server, or – with [real] – behind a server
 /// that counts as a real one.
@@ -41,19 +39,19 @@ Future<Opened> open(
     connector: FaultyConnector(
       repo,
       client: ProxmoxClient(
-        endpoint: _server.endpoint,
+        endpoint: testServer.endpoint,
         httpClient: MockClient((_) async => http.Response('{"data":{"version":"9.1.2","release":"9.1"}}', 200)),
       ),
     ),
     prefs: {
       'settings': '{"lang":"en","refresh":0}',
-      if (real) 'servers': ServerProfile.encodeList(const [_server]),
+      if (real) 'servers': ServerProfile.encodeList(const [testServer]),
       if (real) 'servers.active': 'one',
       'ssh.hosts': SshHost.encodeList(ssh),
     },
     overrides: [
       maintenanceBackendProvider.overrideWith(
-        (ref) => backend = _AccessBackend(
+        (ref) => backend = AccessBackend(
           DemoMaintenanceBackend(ref.watch(repositoryProvider) as DemoProxmoxRepository, jobDuration: Duration.zero),
           repo,
           (key) => linkedHost(ref, 'one', key),
@@ -62,7 +60,7 @@ Future<Opened> open(
     ],
   );
   if (real) {
-    await app.read(boundSecretsProvider).write(_server.secretKey, _server.credentialBinding, 'example');
+    await app.read(boundSecretsProvider).write(testServer.secretKey, testServer.credentialBinding, 'example');
     await app.read(sessionProvider.notifier).reconnect();
   } else {
     await app.read(serversProvider.notifier).addDemo();
@@ -72,22 +70,6 @@ Future<Opened> open(
   await settle(tester);
   app.read(maintenanceBackendProvider);
   return (app: app, repo: repo, backend: backend);
-}
-
-/// Reaches nodes like the live backend: through a root session or an
-/// assigned SSH host, which has to be the right machine.
-final class _AccessBackend extends FaultyBackend {
-  _AccessBackend(super.inner, this.repo, this.host);
-  final FaultyRepository repo;
-  final SshHost? Function(String key) host;
-
-  @override
-  bool canReachNode(String node) => repo.hasRootShell || host(MaintenanceTarget.nodeKey(node)) != null;
-
-  @override
-  Future<void> verifyHost(MaintenanceTarget target, SshHost host, {Object? prompter}) async {
-    if (host.name == 'wrong') throw const MaintenanceException(AccessProblem.wrongMachine);
-  }
 }
 
 Finder button(String label) =>

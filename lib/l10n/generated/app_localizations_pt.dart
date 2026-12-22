@@ -2903,9 +2903,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get mntUpgradeConsole => 'Console de upgrade do Proxmox';
-
-  @override
   String mntUpgradeDone(String os) {
     return 'O sistema agora roda $os';
   }

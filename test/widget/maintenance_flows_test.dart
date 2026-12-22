@@ -7,107 +7,18 @@ import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
-import 'package:gatget_node/data/maintenance/backend.dart';
 import 'package:gatget_node/data/maintenance/records.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
-import 'package:gatget_node/data/ssh/ssh_host.dart';
-import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/access_backend.dart';
 import '../helpers/test_app.dart';
 import 'backup_flows_test.dart' show settle;
-
-/// The demo backend with faults a test can switch on.
-base class FaultyBackend implements MaintenanceBackend {
-  FaultyBackend(this.inner);
-  final DemoMaintenanceBackend inner;
-
-  int starts = 0;
-  int checks = 0;
-  int statusCalls = 0;
-  int readinessCalls = 0;
-
-  /// The request may have arrived, its answer got lost.
-  bool loseStartAnswer = false;
-
-  /// Whether there is a root shell on the node.
-  bool reachable = true;
-  Object? checkError;
-  SystemReport Function(SystemReport)? editReport;
-  ProxmoxChecklist? proxmoxChecklist;
-
-  @override
-  Future<SystemReport> check(MaintenanceTarget target, {required bool refresh, SshPrompter? prompter}) async {
-    checks++;
-    if (checkError != null) throw checkError!;
-    final r = await inner.check(target, refresh: refresh, prompter: prompter);
-    return editReport?.call(r) ?? r;
-  }
-
-  @override
-  Future<StartResult> start(
-    MaintenanceTarget target, {
-    required String jobId,
-    required String ident,
-    required String planDigest,
-    SshPrompter? prompter,
-  }) async {
-    starts++;
-    if (loseStartAnswer) {
-      inner.offline = true;
-      return const StartResult(StartOutcome.unknown);
-    }
-    return inner.start(target, jobId: jobId, ident: ident, planDigest: planDigest, prompter: prompter);
-  }
-
-  @override
-  Future<JobStatus> status(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) {
-    statusCalls++;
-    return inner.status(target, jobId, prompter: prompter);
-  }
-
-  @override
-  Future<ReadinessFacts> readiness(MaintenanceTarget target, {SshPrompter? prompter}) {
-    readinessCalls++;
-    return inner.readiness(target, prompter: prompter);
-  }
-
-  @override
-  Future<List<String>> changelog(MaintenanceTarget target, PackageUpdate update) => inner.changelog(target, update);
-
-  @override
-  Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) async =>
-      proxmoxChecklist ?? await inner.checklist(target, prompter: prompter);
-
-  @override
-  Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) =>
-      inner.verifyHost(target, host, prompter: prompter);
-
-  @override
-  bool canReachNode(String node) => reachable;
-
-  @override
-  Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) =>
-      inner.bootState(target, prompter: prompter);
-
-  @override
-  Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) =>
-      inner.restart(target, state, prompter: prompter);
-
-  @override
-  void dropConnections(MaintenanceTarget target) {}
-
-  @override
-  void resetConnections() {}
-
-  @override
-  void dispose() {}
-}
 
 const _second = ServerProfile(id: 'two', name: 'Second', host: 'two.example.invalid', tokenId: 'root@pam!gatget');
 

@@ -4730,12 +4730,6 @@ abstract class AppLocalizations {
   /// **'Upgrade {name} to {os} {version}?'**
   String mntUpgradeConfirmTitle(String name, String os, String version);
 
-  /// No description provided for @mntUpgradeConsole.
-  ///
-  /// In en, this message translates to:
-  /// **'Proxmox upgrade console'**
-  String get mntUpgradeConsole;
-
   /// No description provided for @mntUpgradeDone.
   ///
   /// In en, this message translates to:

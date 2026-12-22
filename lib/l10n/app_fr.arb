@@ -771,7 +771,6 @@
   "mntUpgradeChecking": "Vérification du système…",
   "mntUpgradeConfirmBody": "Aucun retour en arrière n’est possible, sauf en restaurant la sauvegarde. Les services de ce système seront interrompus.",
   "mntUpgradeConfirmTitle": "Mettre {name} à niveau vers {os} {version} ?",
-  "mntUpgradeConsole": "Console de mise à niveau Proxmox",
   "mntUpgradeDone": "Vous utilisez maintenant {os}",
   "mntUpgradeDoneHint": "Tous les paquets sont installés. Redémarrez le système et vérifiez vos services. Conservez la sauvegarde jusqu’à ce que tout fonctionne.",
   "mntUpgradeIntro": "Ce n’est pas une mise à jour normale : tout le système passe à une nouvelle version. L’application le vérifie et le prépare ; vous effectuez vous-même la mise à niveau dans la console.",

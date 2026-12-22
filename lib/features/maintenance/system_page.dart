@@ -189,7 +189,7 @@ class _StatusCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (count > 0 || report != null) const SizedBox(height: 12),
+          if (count > 0 || report != null || s.needsSetup) const SizedBox(height: 12),
           if (count > 0)
             _Fact(
               icon: s.securityCount > 0 ? LucideIcons.shieldAlert : LucideIcons.shield,

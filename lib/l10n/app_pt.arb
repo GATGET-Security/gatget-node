@@ -771,7 +771,6 @@
   "mntUpgradeChecking": "Verificando o sistema…",
   "mntUpgradeConfirmBody": "Não há como voltar atrás, a não ser restaurando o backup. Os serviços deste sistema serão interrompidos.",
   "mntUpgradeConfirmTitle": "Fazer upgrade de {name} para {os} {version}?",
-  "mntUpgradeConsole": "Console de upgrade do Proxmox",
   "mntUpgradeDone": "O sistema agora roda {os}",
   "mntUpgradeDoneHint": "Todos os pacotes estão instalados. Reinicie o sistema e verifique seus serviços. Guarde o backup até que tudo esteja funcionando.",
   "mntUpgradeIntro": "Esta não é uma atualização normal: o sistema inteiro passa para uma nova versão. O app verifica e prepara; o upgrade em si é você quem executa no console.",

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/access_layout.dart';
 import '../helpers/layout.dart';
 import '../helpers/maintenance_layout.dart';
 
@@ -15,5 +16,6 @@ const _configs = <LayoutConfig>[
 void main() {
   for (final c in _configs) {
     testWidgets('no overflow: ${c.label}', (tester) => checkMaintenanceLayout(tester, c));
+    testWidgets('access and restart: ${c.label}', (tester) => checkAccessLayout(tester, c));
   }
 }

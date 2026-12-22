@@ -2676,9 +2676,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mntUpgradeConsole => 'Proxmox 升级控制台';
-
-  @override
   String mntUpgradeDone(String os) {
     return '当前运行 $os';
   }

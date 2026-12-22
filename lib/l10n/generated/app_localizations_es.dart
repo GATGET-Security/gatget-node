@@ -2914,9 +2914,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mntUpgradeConsole => 'Consola de actualización de Proxmox';
-
-  @override
   String mntUpgradeDone(String os) {
     return 'Ya funciona con $os';
   }

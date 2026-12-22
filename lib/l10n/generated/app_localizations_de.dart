@@ -2905,9 +2905,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get mntUpgradeConsole => 'Proxmox-Upgrade-Konsole';
-
-  @override
   String mntUpgradeDone(String os) {
     return 'Jetzt läuft $os';
   }
@@ -3675,7 +3672,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rstChecking => 'Prüfe, was gerade läuft …';
 
   @override
-  String get rstConsent => 'Trotzdem neu starten und das abbrechen';
+  String get rstConsent => 'Trotzdem neu starten und Laufendes abbrechen';
 
   @override
   String get rstDone => 'Neu gestartet';

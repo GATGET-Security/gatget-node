@@ -27,6 +27,7 @@ import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
 import '../tasks/task_runner.dart';
 import '../terminal/console_guide.dart';
+import 'access_setup.dart';
 import 'console_flow.dart';
 import 'install_flow.dart';
 import 'restart_flow.dart';
@@ -653,6 +654,8 @@ class NodeReadinessPage extends ConsumerWidget {
                       child: ErrorPanel(
                         error: data.error!,
                         onRetry: () async {
+                          // The checklist runs on the node, the API is not enough.
+                          if (!await ensureAccess(context, ref, target) || !context.mounted) return;
                           await checkSystem(context, ref, target, refresh: false);
                           ref.invalidate(proxmoxChecklistProvider(target));
                         },

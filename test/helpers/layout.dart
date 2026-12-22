@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/data/connection/server_connector.dart';
 import 'package:gatget_node/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,6 +64,10 @@ Future<void> checkLayout(
   LayoutConfig c,
   Future<void> Function(LayoutWalk walk) body, {
   List<Override> overrides = const [],
+  ServerConnector? connector,
+
+  /// Extra stored values, e.g. a server profile instead of the demo.
+  Map<String, String>? prefs,
 }) async {
   LayoutWalk? walk;
   final early = <String>{};
@@ -79,12 +84,18 @@ Future<void> checkLayout(
   tester.platformDispatcher.textScaleFactorTestValue = c.scale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   try {
-    final app = await pumpApp(tester, prefs: {'settings': '{"lang":"${c.lang}"}'}, size: c.size, overrides: overrides);
+    final app = await pumpApp(
+      tester,
+      prefs: {'settings': '{"lang":"${c.lang}"}', ...?prefs},
+      size: c.size,
+      overrides: overrides,
+      connector: connector,
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     walk = LayoutWalk._(tester, app, lookupAppLocalizations(Locale(c.lang)));
-    await app.read(serversProvider.notifier).addDemo();
+    if (prefs == null) await app.read(serversProvider.notifier).addDemo();
     await walk.settle();
     await body(walk);
     await unmountApp(tester);

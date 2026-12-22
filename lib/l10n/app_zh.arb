@@ -771,7 +771,6 @@
   "mntUpgradeChecking": "正在检查系统…",
   "mntUpgradeConfirmBody": "除了还原备份，没有其他回退方法。此系统上的服务将会中断。",
   "mntUpgradeConfirmTitle": "将 {name} 升级到 {os} {version}？",
-  "mntUpgradeConsole": "Proxmox 升级控制台",
   "mntUpgradeDone": "当前运行 {os}",
   "mntUpgradeDoneHint": "所有软件包均已安装。请重启系统并检查各项服务。在确认一切正常之前，请保留备份。",
   "mntUpgradeIntro": "这不是普通更新：整个系统会迁移到新的发行版本。应用负责检查和准备；升级本身由你在控制台中执行。",

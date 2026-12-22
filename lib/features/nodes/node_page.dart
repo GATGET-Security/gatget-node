@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
+import '../../app/restart_providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/target.dart';
@@ -37,11 +38,19 @@ class NodePage extends ConsumerWidget {
     final l = context.l10n;
     final summary = ref.watch(overviewProvider).value?.value.nodes.where((n) => n.name == node).firstOrNull;
     final status = ref.watch(nodeStatusProvider(node));
+    final restarting = ref.watch(restartProvider.select((r) => r.containsKey(MaintenanceTarget.nodeKey(node))));
+    final away = summary?.online == false || (restarting && status.hasError && !status.hasValue);
     return Scaffold(
       appBar: AppBar(title: Text(node)),
-      body: summary != null && !summary.online
-          ? Center(
-              child: EmptyHint(icon: LucideIcons.serverOff, text: l.nodeOffline),
+      body: away
+          ? PageList(
+              storageKey: 'node-offline-$node',
+              children: [
+                // A restart from the app explains why the node is away.
+                RestartCard(target: MaintenanceTarget.node(node)),
+                const SizedBox(height: 48),
+                EmptyHint(icon: LucideIcons.serverOff, text: l.nodeOffline),
+              ],
             )
           : AsyncView(
               value: status,

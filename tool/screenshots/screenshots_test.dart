@@ -10,12 +10,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
+import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 
+import '../../test/helpers/access_backend.dart';
+import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/test_app.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -126,6 +133,7 @@ void main() {
 
       final router = container.read(routerProvider);
       await container.read(serversProvider.notifier).addDemo();
+      (container.read(repositoryProvider) as DemoProxmoxRepository).systems['node/pve']!.rebootFlag = true;
       await settle(tester);
       router.go(Routes.maintenance);
       await shot('10_maintenance');
@@ -181,6 +189,66 @@ void main() {
       await tester.tap(find.byType(FilledButton).last);
       await shot('22_guided_run');
 
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
+    testWidgets('access $mode', (tester) async {
+      debugDisableShadows = false;
+      final repo = FaultyRepository()..rootShell = false;
+      final container = await pumpApp(
+        tester,
+        connector: FaultyConnector(
+          repo,
+          client: ProxmoxClient(
+            endpoint: testServer.endpoint,
+            httpClient: MockClient((_) async => http.Response('{"data":{"version":"9.1.2","release":"9.1"}}', 200)),
+          ),
+        ),
+        prefs: {
+          'settings': '{"theme":"$mode","lang":"de","refresh":0}',
+          'servers': ServerProfile.encodeList(const [testServer]),
+          'servers.active': 'one',
+          'ssh.hosts': SshHost.encodeList(const [
+            SshHost(id: 'a', name: 'pve root', host: 'pve.example.invalid', username: 'root'),
+            SshHost(id: 'b', name: 'nas', host: 'nas.example.invalid', username: 'root'),
+          ]),
+        },
+        overrides: [
+          maintenanceBackendProvider.overrideWith(
+            (ref) => AccessBackend(
+              DemoMaintenanceBackend(ref.watch(repositoryProvider) as FaultyRepository),
+              repo,
+              (_) => null,
+            ),
+          ),
+        ],
+      );
+      await container.read(boundSecretsProvider).write(testServer.secretKey, testServer.credentialBinding, 'example');
+      await container.read(sessionProvider.notifier).reconnect();
+      await settle(tester);
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      container.read(routerProvider).go(Routes.maintenance);
+      await shot('30_no_access');
+      container.read(routerProvider).go(Routes.instanceUpdates(105));
+      await shot('31_container_no_access');
+      await tester.tap(find.text('Nach Updates suchen'));
+      await shot('32_access');
+      await systemBack(tester);
+      repo.rootShell = true;
+      repo.extraTasks.add(runningTask('vzdump', id: '101'));
+      container.read(routerProvider).go(Routes.node('pve'));
+      await settle(tester);
+      await tester.scrollUntilVisible(find.text('Knoten neu starten'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.text('Knoten neu starten'));
+      await settle(tester);
+      await tester.tap(find.text('Knoten neu starten'));
+      await shot('33_restart');
+      await systemBack(tester);
       await unmountApp(tester);
       debugDisableShadows = true;
     });

@@ -2760,9 +2760,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get mntUpgradeConsole => 'Konsol upgrade Proxmox';
-
-  @override
   String mntUpgradeDone(String os) {
     return 'Sekarang menjalankan $os';
   }

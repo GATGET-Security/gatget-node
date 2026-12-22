@@ -771,7 +771,6 @@
   "mntUpgradeChecking": "Memeriksa sistem …",
   "mntUpgradeConfirmBody": "Tidak ada jalan kembali selain memulihkan backup. Layanan di sistem ini akan terganggu.",
   "mntUpgradeConfirmTitle": "Upgrade {name} ke {os} {version}?",
-  "mntUpgradeConsole": "Konsol upgrade Proxmox",
   "mntUpgradeDone": "Sekarang menjalankan {os}",
   "mntUpgradeDoneHint": "Semua paket sudah terinstal. Mulai ulang sistem dan periksa layanan Anda. Simpan backup sampai semuanya berfungsi.",
   "mntUpgradeIntro": "Ini bukan pembaruan biasa: seluruh sistem berpindah ke rilis baru. Aplikasi memeriksa dan menyiapkannya; upgrade-nya sendiri Anda jalankan di konsol.",
