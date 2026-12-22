@@ -169,8 +169,10 @@ void main() {
       await tester.tap(confirm, warnIfMissed: false);
       await tester.pump();
       expect(t.repo.guestRequests, 1);
-      // An uptime below one second is reported as zero and proves nothing.
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1400)));
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+      expect(find.text('Restarted'), findsNothing, reason: 'an uptime of zero proves nothing');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200)));
       await tester.pump(const Duration(seconds: 5));
       await settle(tester, steps: 20);
       expect(find.text('Restarted'), findsOneWidget);
