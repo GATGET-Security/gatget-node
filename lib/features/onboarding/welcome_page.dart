@@ -16,69 +16,67 @@ class WelcomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.colors;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const GatgetLogo(size: 76),
+        const SizedBox(height: 28),
+        Text(l.welcomeTitle, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        Text(l.welcomeSubtitle, style: context.text.bodyLarge?.copyWith(color: c.textMuted)),
+        const SizedBox(height: 32),
+        _Feature(icon: LucideIcons.layoutDashboard, title: l.welcomeFeature1Title, text: l.welcomeFeature1),
+        _Feature(icon: LucideIcons.shieldCheck, title: l.welcomeFeature2Title, text: l.welcomeFeature2),
+        _Feature(icon: LucideIcons.heartHandshake, title: l.welcomeFeature3Title, text: l.welcomeFeature3),
+      ],
+    );
+    final buttons = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed: () => context.push(Routes.addServer),
+          icon: const Icon(LucideIcons.plus),
+          label: Text(l.addServer),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () async {
+            await ref.read(serversProvider.notifier).addDemo();
+            if (context.mounted) context.go(Routes.dashboard);
+          },
+          icon: const Icon(LucideIcons.flaskConical),
+          label: Text(l.tryDemo),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          l.welcomeDemoHint,
+          textAlign: TextAlign.center,
+          style: context.text.bodySmall?.copyWith(color: c.textMuted),
+        ),
+      ],
+    );
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const GatgetLogo(size: 76),
-                      const SizedBox(height: 28),
-                      Text(l.welcomeTitle, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 10),
-                      Text(l.welcomeSubtitle, style: context.text.bodyLarge?.copyWith(color: c.textMuted)),
-                      const SizedBox(height: 32),
-                      _Feature(
-                        icon: LucideIcons.layoutDashboard,
-                        title: l.welcomeFeature1Title,
-                        text: l.welcomeFeature1,
-                      ),
-                      _Feature(icon: LucideIcons.shieldCheck, title: l.welcomeFeature2Title, text: l.welcomeFeature2),
-                      _Feature(
-                        icon: LucideIcons.heartHandshake,
-                        title: l.welcomeFeature3Title,
-                        text: l.welcomeFeature3,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  Column(
+          // The way on stays in sight on small phones; only the text above it
+          // scrolls. In landscape there is no room for that.
+          builder: (context, constraints) => constraints.maxHeight < 480
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => context.push(Routes.addServer),
-                        icon: const Icon(LucideIcons.plus),
-                        label: Text(l.addServer),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          await ref.read(serversProvider.notifier).addDemo();
-                          if (context.mounted) context.go(Routes.dashboard);
-                        },
-                        icon: const Icon(LucideIcons.flaskConical),
-                        label: Text(l.tryDemo),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        l.welcomeDemoHint,
-                        textAlign: TextAlign.center,
-                        style: context.text.bodySmall?.copyWith(color: c.textMuted),
-                      ),
-                    ],
+                    children: [text, const SizedBox(height: 14), buttons],
                   ),
-                ],
-              ),
-            ),
-          ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 8), child: text),
+                    ),
+                    Padding(padding: const EdgeInsets.fromLTRB(24, 12, 24, 24), child: buttons),
+                  ],
+                ),
         ),
       ),
     );

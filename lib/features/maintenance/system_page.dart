@@ -75,7 +75,7 @@ class _SystemBody extends ConsumerWidget {
       children: [
         RestartCard(target: target),
         if (job != null) ...[JobCard(target: target, job: job), const SizedBox(height: 14)],
-        _StatusCard(state: s),
+        _StatusCard(state: s, onInstall: () => unawaited(_install(context, ref))),
         if (!s.needsSetup && (s.problem != null || s.failure != null)) ...[
           const SizedBox(height: 14),
           _ProblemCard(state: s),
@@ -90,6 +90,15 @@ class _SystemBody extends ConsumerWidget {
         _HistoryCard(target: target),
       ],
     );
+  }
+
+  /// Belongs to the page, not to the card with the button: the card is built
+  /// anew when the one of the running job appears above it, and the progress
+  /// would not open.
+  Future<void> _install(BuildContext context, WidgetRef ref) async {
+    Haptics.tap(ref);
+    final job = await confirmAndInstall(context, ref, target);
+    if (job != null && context.mounted) await openJobPage(context, target, job);
   }
 }
 
@@ -118,8 +127,9 @@ class JobCard extends StatelessWidget {
 }
 
 class _StatusCard extends ConsumerWidget {
-  const _StatusCard({required this.state});
+  const _StatusCard({required this.state, required this.onInstall});
   final SystemState state;
+  final VoidCallback onInstall;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -212,7 +222,7 @@ class _StatusCard extends ConsumerWidget {
           const SizedBox(height: 16),
           if (canInstall) ...[
             FilledButton.icon(
-              onPressed: () => unawaited(_install(context, ref)),
+              onPressed: onInstall,
               icon: const Icon(LucideIcons.packageCheck, size: 20),
               label: Text(l.mntInstall),
             ),
@@ -240,12 +250,6 @@ class _StatusCard extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _install(BuildContext context, WidgetRef ref) async {
-    Haptics.tap(ref);
-    final job = await confirmAndInstall(context, ref, state.target);
-    if (job != null && context.mounted) await openJobPage(context, state.target, job);
   }
 }
 

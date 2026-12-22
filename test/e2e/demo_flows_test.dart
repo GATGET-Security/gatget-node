@@ -1,8 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gatget_node/app/maintenance_providers.dart';
-import 'package:gatget_node/app/providers.dart';
-import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
 
 import '../../integration_test/demo_flows.dart';
@@ -13,6 +10,7 @@ import '../helpers/test_app.dart';
 void main() => demoFlows((tester) async {
   tester.platformDispatcher.textScaleFactorTestValue = 1.3;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final (started, zero) = (DateTime.now(), tester.binding.clock.now());
   // The device has a clipboard of its own.
   Object? clipboard;
   final messenger = tester.binding.defaultBinaryMessenger;
@@ -24,11 +22,10 @@ void main() => demoFlows((tester) async {
   await pumpApp(
     tester,
     size: const Size(360, 640),
-    overrides: [
-      maintenanceBackendProvider.overrideWith(
-        (ref) =>
-            DemoMaintenanceBackend(ref.watch(repositoryProvider) as DemoProxmoxRepository, jobDuration: Duration.zero),
-      ),
-    ],
+    // Delays as in the app, on the clock of the test. Without them, answers
+    // arrive before the next frame and mistakes in between stay hidden.
+    connector: FakeConnector(
+      demo: () => DemoProxmoxRepository(clock: () => started.add(tester.binding.clock.now().difference(zero))),
+    ),
   );
 });

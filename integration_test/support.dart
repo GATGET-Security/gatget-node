@@ -26,6 +26,19 @@ final class Robot {
     }
   }
 
+  /// Asks the server directly, while the app goes on.
+  Future<T> ask<T>(Future<T> Function(ProxmoxRepository repo) question) async {
+    T? answer;
+    var done = false;
+    final waiting = question(repo).then((a) {
+      answer = a;
+      done = true;
+    });
+    await until('answer of the server', () => done);
+    await waiting;
+    return answer as T;
+  }
+
   Future<void> until(String what, bool Function() check, {int seconds = 30}) async {
     for (var t = 0; t < seconds * 10; t++) {
       if (check()) return;
@@ -109,7 +122,19 @@ final class Robot {
     if (y < 110) await _drag(80);
   }
 
+  /// Until [f] stays where it is: sheets slide, and the keyboard moves them.
+  Future<void> _still(Finder f) async {
+    Offset? before;
+    for (var i = 0; i < 40; i++) {
+      final now = f.evaluate().isEmpty ? null : tester.getCenter(f.first);
+      if (now != null && now == before) return;
+      before = now;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   Future<void> tap(Object what, {int ms = 600, bool last = false}) async {
+    await _still(await see(what));
     final f = await see(what);
     await tester.tap(last ? f.last : f.first);
     await settle(ms);
@@ -121,7 +146,11 @@ final class Robot {
   bool enabled(String label) => tester.widgetList<ButtonStyleButton>(button(label)).any((b) => b.onPressed != null);
 
   /// The button of a sheet or page, never a heading of the same name.
-  Future<void> press(String label, {int ms = 600}) => tap(button(label), ms: ms, last: true);
+  Future<void> press(String label, {int ms = 600}) async {
+    await see(button(label));
+    await until('can be pressed: $label', () => enabled(label), seconds: 10);
+    await tap(button(label), ms: ms, last: true);
+  }
 
   Future<void> tab(String label) async {
     final target = find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
@@ -141,6 +170,7 @@ final class Robot {
     await settle(300);
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(500);
+    await until('keyboard closed', () => tester.view.viewInsets.bottom == 0, seconds: 10);
   }
 
   /// The back gesture.

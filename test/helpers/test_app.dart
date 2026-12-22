@@ -16,10 +16,13 @@ import 'package:material_ui/material_ui.dart';
 /// Connector that never touches the network: every profile gets a fast demo
 /// repository. Real-server flows are covered by client tests with mocks.
 final class FakeConnector implements ServerConnector {
-  FakeConnector({this.certificate, this.client});
+  FakeConnector({this.certificate, this.client, this.demo});
 
   final CertificateInfo? certificate;
   final ProxmoxClient? client;
+
+  /// Another demo server than the instant one.
+  final DemoProxmoxRepository Function()? demo;
   final repositories = <DemoProxmoxRepository>[];
 
   @override
@@ -31,7 +34,8 @@ final class FakeConnector implements ServerConnector {
 
   @override
   ProxmoxRepository createRepository(ServerProfile profile, ProxmoxClient? client) {
-    final repo = DemoProxmoxRepository(latency: Duration.zero, taskDuration: const Duration(milliseconds: 300));
+    final repo =
+        demo?.call() ?? DemoProxmoxRepository(latency: Duration.zero, taskDuration: const Duration(milliseconds: 300));
     repositories.add(repo);
     return repo;
   }

@@ -22,6 +22,10 @@ disposable Proxmox VE 9 (docs/testing.md).
 
 ### Fixed
 
+- After "Install now" the progress page did not open on its own. The update ran, but only a line on the page of the system showed it.
+- The result page of an update still listed services with old files after the system had been restarted.
+- On small phones the buttons of the first screen were out of sight.
+- An internal error when the very first server had been added.
 - After creating, cloning or restoring, the progress sheet closed instead of the page behind it, if the task ended while the sheet was open.
 - The message with the result of a task never went away and covered buttons.
 - A connection that broke while it was being secured was reported as a certificate problem.

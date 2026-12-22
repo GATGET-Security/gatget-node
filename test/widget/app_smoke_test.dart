@@ -28,6 +28,23 @@ void main() {
     await unmountApp(tester);
   });
 
+  for (final (size, scale) in const [(Size(320, 568), 1.5), (Size(360, 640), 1.0), (Size(640, 360), 1.0)]) {
+    testWidgets('welcome fits $size, text x$scale', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester, size: size);
+      await settle(tester);
+      // On a phone held upright, the way on needs no scrolling.
+      if (size.height > size.width) expect(find.text('Try the demo').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Try the demo'));
+      await settle(tester);
+      await tester.tap(find.text('Try the demo'));
+      await settle(tester);
+      expect(find.text('Homeserver'), findsOneWidget);
+      await unmountApp(tester);
+    });
+  }
+
   testWidgets('tabs render with demo data', (tester) async {
     final container = await pumpApp(tester, prefs: {});
     await container.read(serversProvider.notifier).addDemo();

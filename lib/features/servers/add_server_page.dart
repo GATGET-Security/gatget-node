@@ -152,7 +152,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
             existing.copyWith(name: _name.text.trim().isEmpty ? existing.name : _name.text.trim()),
             activate: false,
           );
-      if (mounted) _leave(l.serverSaved);
+      if (mounted) await _leave(l.serverSaved);
       return;
     }
 
@@ -261,7 +261,7 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       };
       ref.read(sessionProvider.notifier).adopt(profile.id, client);
       await ref.read(serversProvider.notifier).save(profile, secret: storeSecret);
-      if (mounted) _leave(existing == null ? l.serverAdded(profile.name) : l.serverSaved);
+      if (mounted) await _leave(existing == null ? l.serverAdded(profile.name) : l.serverSaved);
     } on ProxmoxException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -281,8 +281,12 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
     return null;
   }
 
-  void _leave(String message) {
+  Future<void> _leave(String message) async {
     context.showSnack(message);
+    // The first server opens the main views below this page. They have to be
+    // there before it can close.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
     if (context.canPop()) {
       context.pop();
     } else {

@@ -71,7 +71,7 @@ void demoFlows(Boot boot) {
     await r.done(l.containerCreated('wiki'));
 
     await openGuest(r, 'wiki');
-    final id = (await r.repo.overview()).guests.firstWhere((g) => g.name == 'wiki').vmid;
+    final id = (await r.ask((s) => s.overview())).guests.firstWhere((g) => g.name == 'wiki').vmid;
     await action(r, l.snapshots);
     await r.press(l.takeSnapshot);
     await r.type(l.name, 'fresh');
@@ -84,12 +84,12 @@ void demoFlows(Boot boot) {
     await r.back();
 
     await action(r, l.clone);
-    final copy = (await r.repo.nextVmid());
+    final copy = (await r.ask((s) => s.nextVmid()));
     await r.press(l.clone);
     await r.done(l.cloneDone('wiki-clone', copy));
 
     await openGuest(r, 'wiki');
-    if ((await r.repo.overview()).guestById(id)!.isRunning) {
+    if ((await r.ask((s) => s.overview())).guestById(id)!.isRunning) {
       await action(r, l.actionShutdown);
       await r.press(l.actionShutdown);
       await r.settle(4000);
@@ -101,7 +101,7 @@ void demoFlows(Boot boot) {
     await r.type(find.byType(TextField), '$id');
     await r.press(l.deletePermanently);
     await r.done(l.guestDeleted('wiki'));
-    expect((await r.repo.overview()).guestById(id), isNull);
+    expect((await r.ask((s) => s.overview())).guestById(id), isNull);
   });
 
   flow('virtual machine: create, change, start, stop', boot, (r) async {
@@ -118,19 +118,26 @@ void demoFlows(Boot boot) {
     await r.press(l.create);
     await r.done(l.vmCreated('build'));
 
-    Future<Guest> vm() async => (await r.repo.overview()).guests.firstWhere((g) => g.name == 'build');
+    Future<Guest> vm() async => (await r.ask((s) => s.overview())).guests.firstWhere((g) => g.name == 'build');
+    Future<EditableConfig> config() async {
+      final ref = (await vm()).ref;
+      return r.ask((s) => s.editableConfig(ref));
+    }
+
     await openGuest(r, 'build');
-    final cores = (await r.repo.editableConfig((await vm()).ref)).resources.cores;
+    final cores = (await config()).resources.cores;
     await action(r, l.editConfiguration);
     await r.tap(find.byTooltip(l.increase));
     await r.press(l.saveChanges);
     await r.until('saved', () => find.text(l.configSaved).evaluate().isNotEmpty);
-    expect((await r.repo.editableConfig((await vm()).ref)).resources.cores, cores + 1);
+    expect((await config()).resources.cores, cores + 1);
     await r.back();
 
     if (!(await vm()).isRunning) {
       await action(r, l.actionStart);
       await r.until('started', () => find.text(l.actionDone(l.actionStart, 'build')).evaluate().isNotEmpty);
+      // The page asks for the new state now.
+      await r.settle(2500);
     }
     await action(r, l.actionStop);
     // Cancelling changes nothing.
@@ -152,8 +159,8 @@ void demoFlows(Boot boot) {
     await r.tap(l.backupManagement);
     Finder archives() => find.text(l.backupTabArchives);
     await r.tap(archives(), last: true);
-    final before = (await r.repo.overview()).guests.length;
-    final own = (await r.repo.backupOverview()).archives.firstWhere((a) => a.vmid == 100 && !a.protected);
+    final before = (await r.ask((s) => s.overview())).guests.length;
+    final own = (await r.ask((s) => s.backupOverview())).archives.firstWhere((a) => a.vmid == 100 && !a.protected);
     Future<void> open() async {
       await r.tap(find.textContaining('Fileserver'));
       await r.see(find.text(l.archiveDelete));
@@ -161,14 +168,14 @@ void demoFlows(Boot boot) {
 
     await open();
     await r.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(l.restore)));
-    final fresh = await r.repo.nextVmid();
+    final fresh = await r.ask((s) => s.nextVmid());
     await r.press(l.restoreBackup);
     await r.done(l.restoreDone(fresh));
-    expect((await r.repo.overview()).guests, hasLength(before + 1));
+    expect((await r.ask((s) => s.overview())).guests, hasLength(before + 1));
 
     // Over the original: only stopped, and only after typing its id.
-    final original = (await r.repo.overview()).guestById(100)!;
-    await r.repo.powerAction(original.ref, PowerAction.shutdown);
+    final original = (await r.ask((s) => s.overview())).guestById(100)!;
+    await r.ask((s) => s.powerAction(original.ref, PowerAction.shutdown));
     await r.settle(6000);
     r.app.invalidate(overviewProvider);
     await r.settle(1500);
@@ -181,19 +188,19 @@ void demoFlows(Boot boot) {
     await r.type(find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)), '100');
     await r.press(l.restoreOverwriteAction);
     await r.done(l.restoreDone(100));
-    expect((await r.repo.overview()).guests, hasLength(before + 1));
+    expect((await r.ask((s) => s.overview())).guests, hasLength(before + 1));
 
     // A protected archive cannot be deleted.
     await open();
     await r.tap(l.archiveProtect);
     await r.settle(2500);
-    expect((await r.repo.backupOverview()).archives.where((a) => a.vmid == 100 && a.protected), isNotEmpty);
+    expect((await r.ask((s) => s.backupOverview())).archives.where((a) => a.vmid == 100 && a.protected), isNotEmpty);
     await r.tap(find.byIcon(LucideIcons.lock));
     final delete = find.widgetWithText(ListTile, l.archiveDelete);
     await r.see(delete);
     expect(r.tester.widget<ListTile>(delete).enabled, isFalse);
     await r.back();
-    expect((await r.repo.backupOverview()).archives.any((a) => a.volid == own.volid), isTrue);
+    expect((await r.ask((s) => s.backupOverview())).archives.any((a) => a.volid == own.volid), isTrue);
   });
 
   flow('terminal and SSH', boot, (r) async {
@@ -210,6 +217,8 @@ void demoFlows(Boot boot) {
     // Typed, not run.
     await r.tap(find.byTooltip(l.savedCommands));
     await r.tap('df -h');
+    // The note about it lies over the keys below for a moment.
+    await r.settle(5000);
     expect(screen(), contains('df -h'));
     expect(screen(), isNot(contains('Filesystem')));
 
@@ -258,7 +267,7 @@ void demoFlows(Boot boot) {
     await open('Fileserver');
     await install('Fileserver', l.mntJobSucceeded);
     // Nothing restarts by itself.
-    expect((await r.repo.overview()).guestById(100)!.isRunning, isTrue);
+    expect((await r.ask((s) => s.overview())).guestById(100)!.isRunning, isTrue);
     await r.press(l.rstNow);
     await r.press(l.rstNow);
     await r.until('restarted', () => find.text(l.rstDone).evaluate().isNotEmpty, seconds: 60);

@@ -69,7 +69,9 @@ def wait(pattern, seconds=40):
         time.sleep(1)
 
 
-def tap(pattern, seconds=40):
+def tap(pattern, seconds=40, scroll=False):
+    if scroll:
+        scroll_to(pattern)
     _, (x1, y1, x2, y2), _ = wait(pattern, seconds)
     shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
     time.sleep(1.5)
@@ -107,6 +109,7 @@ def enter_pin():
 
 
 step("fresh install")
+shell("wm size 1080x2220; wm density 420")
 adb("uninstall", APP, check=False)
 adb("install", APK)
 adb("logcat", "-c", check=False)

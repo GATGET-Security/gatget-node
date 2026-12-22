@@ -262,6 +262,8 @@ class _ResultDetails extends ConsumerWidget {
     final ended = s.endedAt;
     final newer = now.restartedSince || (ended != null && (now.report?.checkedAt.isAfter(ended) ?? false));
     final reboot = newer ? now.reboot : s.reboot;
+    // A restart renewed them all.
+    final stale = now.restartedSince ? const <String>[] : (newer ? now.report!.staleProcesses : s.staleProcesses);
     final restart = reboot.advice == RestartAdvice.required || reboot.advice == RestartAdvice.recommended;
     final console = consoleOf(ref, target);
     final children = <Widget>[
@@ -275,11 +277,11 @@ class _ResultDetails extends ConsumerWidget {
           trailing: compact ? null : RestartButton(target: target, compact: true),
           showChevron: false,
         ),
-      if (s.staleProcesses.isNotEmpty && !restart)
+      if (stale.isNotEmpty && !restart)
         NavRow(
           icon: LucideIcons.cog,
           title: l.mntStaleServices,
-          subtitle: l.mntStaleServicesHint(s.staleProcesses.take(12).join(', ')),
+          subtitle: l.mntStaleServicesHint(stale.take(12).join(', ')),
           showChevron: false,
         ),
       if (s.keptConfigs.isNotEmpty)
