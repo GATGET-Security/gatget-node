@@ -1746,6 +1746,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String mntAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count системы требуют обслуживания',
+      many: '$count систем требуют обслуживания',
+      few: '$count системы требуют обслуживания',
+      one: '$count система требует обслуживания',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mntAvailable => 'Доступные обновления';
 
   @override
@@ -1805,12 +1818,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get mntCertUnknown => 'Срок действия неизвестен';
+
+  @override
   String mntCertValid(String date) {
     return 'Действителен до $date';
   }
 
   @override
   String get mntCertificate => 'Сертификат веб-интерфейса';
+
+  @override
+  String get mntCertificates => 'Сертификаты узлов';
+
+  @override
+  String get mntCertificatesHint => 'Проверьте срок действия';
+
+  @override
+  String get mntCertificatesIntro =>
+      'Proxmox сам вовремя обновляет свои сертификаты. Действовать нужно, только если срок скоро истекает.';
+
+  @override
+  String get mntCertificatesTrusted => 'Отпечатки, которые принимает приложение';
 
   @override
   String get mntChangelog => 'Показать список изменений';
@@ -2402,6 +2431,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get mntMore => 'Другое обслуживание';
+
+  @override
   String get mntNewVersion => 'Новая версия';
 
   @override
@@ -2962,6 +2994,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntSystemGone => 'Этой системы больше нет на активном сервере.';
 
   @override
+  String get mntSystems => 'Системы';
+
+  @override
   String get mntTechnicalDetails => 'Технические подробности';
 
   @override
@@ -2976,16 +3011,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntTemplates => 'Шаблоны контейнеров';
 
   @override
-  String get mntTemplatesCheck => 'Найти новые версии шаблонов';
-
-  @override
   String get mntTemplatesCurrent => 'Ваши шаблоны актуальны';
 
   @override
-  String get mntTemplatesHint => 'Сравнивает скачанные вами шаблоны с каталогом Proxmox.';
+  String get mntTemplatesHint => 'Поискать новые версии';
 
   @override
-  String get mntTitle => 'Обслуживание';
+  String get mntTemplatesIntro =>
+      'Сравнивает загруженные шаблоны с каталогом Proxmox. Существующие контейнеры не меняются.';
 
   @override
   String get mntUnlink => 'Отменить назначение';
@@ -3060,6 +3093,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mntUpgradeVerify => 'Проверить результат';
 
   @override
+  String get mntUpgrades => 'Обновление версий';
+
+  @override
+  String mntUpgradesEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count системы без поддержки',
+      many: '$count систем без поддержки',
+      few: '$count системы без поддержки',
+      one: '$count система без поддержки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesHint => 'Новые основные версии Proxmox и ваших систем';
+
+  @override
+  String get mntUpgradesNone =>
+      'Ничего не требуется. Проверенные системы работают на поддерживаемой версии, и приложению не известны обновления для них.';
+
+  @override
+  String mntUpgradesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Новая версия для $count систем',
+      many: 'Новая версия для $count систем',
+      few: 'Новая версия для $count систем',
+      one: 'Новая версия для $count системы',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesSystems => 'Операционные системы';
+
+  @override
+  String mntUpgradesUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count системы ещё не проверены и здесь не показаны.',
+      many: '$count систем ещё не проверены и здесь не показаны.',
+      few: '$count системы ещё не проверены и здесь не показаны.',
+      one: '$count система ещё не проверена и здесь не показана.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mode => 'Режим';
 
   @override
@@ -3073,6 +3158,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navInstances => 'Экземпляры';
+
+  @override
+  String get navMaintenance => 'Сервис';
 
   @override
   String get navOverview => 'Обзор';
@@ -3278,7 +3366,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nodeShutdownBody =>
-      'Proxmox выключит работающие экземпляры, а затем и сам хост. Для подтверждения введите имя узла.';
+      'Proxmox выключит работающие экземпляры, а затем и сам хост. Те, что не выключатся вовремя (обычно 3 минуты), Proxmox выключит принудительно. Для подтверждения введите имя узла.';
 
   @override
   String get nodeShutdownHint => 'Выключает хост. Потом кто-то должен будет снова его включить.';
@@ -3793,7 +3881,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rstBodyCt =>
-      'Контейнер штатно завершит работу и запустится снова. Его службы будут ненадолго недоступны. Если он не выключится за 10 минут, Proxmox выключит его принудительно.';
+      'Контейнер штатно завершит работу и запустится снова. Его службы будут ненадолго недоступны. Ничего не делается принудительно: если он не выключится, решать вам.';
 
   @override
   String get rstCanClose => 'Это окно можно закрыть. Состояние останется видно на странице системы.';
@@ -3822,9 +3910,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rstFailedHint => 'Перезапуск не удался.';
 
   @override
+  String get rstForce => 'Выключить принудительно и перезапустить…';
+
+  @override
+  String rstForceBody(String name) {
+    return 'Это как выдернуть вилку: всё, что $name не успел сохранить, пропадёт, базы данных могут повредиться. Затем Proxmox запустит контейнер снова.';
+  }
+
+  @override
+  String get rstForceNow => 'Выключить и перезапустить сейчас';
+
+  @override
+  String get rstGuestsBusy => 'В одном из его контейнеров устанавливается ПО. Перезапуск прервёт установку.';
+
+  @override
+  String get rstHangs => 'Контейнер не выключается';
+
+  @override
+  String rstHangsHint(String name) {
+    return 'При последней проверке $name ещё работал; ничего не делалось принудительно. Пока перезапуск ожидает, Proxmox блокирует контейнер для других операций, например резервного копирования.';
+  }
+
+  @override
   String rstInhibited(String name) {
     return '«$name» просит не завершать работу сейчас.';
   }
+
+  @override
+  String get rstKeepWaiting => 'Ждать дальше';
 
   @override
   String rstManaged(String names) {
@@ -3833,7 +3946,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rstNodeBody =>
-      'Proxmox завершит работу запущенных экземпляров и перезапустит узел. Затем запустятся экземпляры с отметкой «запускать при загрузке». До этого всё на узле будет недоступно.';
+      'Proxmox завершит работу запущенных экземпляров и перезапустит узел. Те, что не выключатся вовремя (обычно 3 минуты), Proxmox выключит принудительно. Затем запустятся экземпляры с отметкой «запускать при загрузке». До этого всё на узле будет недоступно.';
 
   @override
   String get rstNotRestarted => 'Вероятно, не перезапущено';
@@ -3919,6 +4032,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get rstUnreachableHint =>
       'Система отключилась и не вернулась, пока приложение проверяло. Проверьте саму машину: экран, питание, сеть.';
+
+  @override
+  String get rstWithdraw => 'Отменить перезапуск';
+
+  @override
+  String get rstWithdrawn => 'Перезапуск отменён';
+
+  @override
+  String rstWithdrawnHint(String name) {
+    return '$name уже получил запрос на выключение и может выключиться позже. Приложение не запустит его само.';
+  }
 
   @override
   String runningCount(int count) {

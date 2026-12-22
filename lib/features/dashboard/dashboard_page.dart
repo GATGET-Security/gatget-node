@@ -21,6 +21,7 @@ import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../maintenance/maintenance_page.dart';
 import '../servers/server_switcher.dart';
+import '../settings/settings_button.dart';
 import 'alerts_section.dart';
 import 'favorites_order.dart';
 import 'history_data.dart';
@@ -47,19 +48,12 @@ class DashboardPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('GATGET Node'),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: l.more,
-            icon: const Icon(Icons.more_vert_rounded),
-            onSelected: (v) => switch (v) {
-              'tasks' => context.go(Routes.tasks),
-              'servers' => context.go(Routes.servers),
-              _ => null,
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'tasks', child: Text(l.tasksTitle)),
-              PopupMenuItem(value: 'servers', child: Text(l.manageServers)),
-            ],
+          IconButton(
+            tooltip: l.tasksTitle,
+            icon: const Icon(LucideIcons.listChecks),
+            onPressed: () => context.go(Routes.tasks),
           ),
+          const SettingsButton(),
         ],
       ),
       body: Column(
@@ -317,11 +311,12 @@ class _MaintenanceEntry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(maintenanceSummaryProvider).value;
     final urgent = summary != null && (summary.count(MaintenanceStatus.failed) > 0 || summary.withSecurity > 0);
+    final due = summary?.attention ?? 0;
     return NavRow(
       icon: LucideIcons.wrench,
-      title: context.l10n.mntTitle,
+      title: context.l10n.navMaintenance,
       subtitle: summary == null ? null : maintenanceHeadline(context, summary),
-      trailing: urgent ? StatusDot(color: context.colors.warning) : null,
+      trailing: due == 0 ? null : Pill(label: '$due', tone: urgent ? PillTone.warning : PillTone.info),
       onTap: () => context.go(Routes.maintenance),
     );
   }

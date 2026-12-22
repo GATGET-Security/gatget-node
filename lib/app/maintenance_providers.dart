@@ -168,16 +168,18 @@ final nodeReachableProvider = Provider.autoDispose.family<bool, String>((ref, no
 final maintenanceTargetsProvider = Provider.autoDispose<AsyncValue<List<MaintenanceTarget>>>((ref) {
   final links = ref.watch(maintenanceViewProvider.select((r) => r.links.values.toSet()));
   final hosts = ref.watch(sshHostsProvider);
-  return ref.watch(overviewProvider).whenData((o) {
-    final guests = o.value.guests.where((g) => !g.template).toList()..sort((a, b) => a.vmid.compareTo(b.vmid));
-    return [
-      for (final n in o.value.nodes) MaintenanceTarget.node(n.name),
-      for (final g in guests) MaintenanceTarget.guest(g),
-      for (final h in hosts)
-        if (!h.demo && !links.contains(h.id)) MaintenanceTarget.ssh(h),
-    ];
-  });
+  return ref.watch(overviewProvider).whenData((o) => maintenanceTargets(o.value, hosts, links));
 });
+
+List<MaintenanceTarget> maintenanceTargets(ClusterOverview overview, List<SshHost> hosts, Set<String> links) {
+  final guests = overview.guests.where((g) => !g.template).toList()..sort((a, b) => a.vmid.compareTo(b.vmid));
+  return [
+    for (final n in overview.nodes) MaintenanceTarget.node(n.name),
+    for (final g in guests) MaintenanceTarget.guest(g),
+    for (final h in hosts)
+      if (!h.demo && !links.contains(h.id)) MaintenanceTarget.ssh(h),
+  ];
+}
 
 /// What is already known to prevent a check, without connecting.
 AccessProblem? knownProblem(MaintenanceTarget target, ClusterOverview? overview, {required bool nodeReachable}) {

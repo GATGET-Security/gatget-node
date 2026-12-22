@@ -24,11 +24,14 @@ cat >/usr/sbin/pct <<'PCT'
 #!/bin/sh
 [ "$1" = exec ] && [ "$3" = -- ] || exit 255
 case $2 in
-100) shift 3; exec "$@" ;;
+100) env >/tmp/pct.env; shift 3; exec "$@" ;;
+101) exec sleep 1000 ;; # never answers
 *) echo "container '$2' not running!" >&2; exit 255 ;;
 esac
 PCT
 chmod 755 /usr/sbin/pct
+# Secrets an administrator might export for the shell.
+echo 'export GN_BACKUP_PASSWORD=example-only' >>/root/.profile
 SETUP
 docker cp -q "$TERMPROXY" "$name:/usr/bin/termproxy"
 for f in key pem; do docker exec "$name" cat "/etc/pve/local/pve-ssl.$f" >"$work/$f"; done

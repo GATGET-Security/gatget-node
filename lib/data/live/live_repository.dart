@@ -141,6 +141,12 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   Future<String> powerAction(GuestRef ref, PowerAction action) => client.powerAction(ref, action);
 
   @override
+  Future<String> forceContainerReboot(GuestRef ref) => client.forceContainerReboot(ref);
+
+  @override
+  Future<void> stopTask(String node, String upid) => client.stopTask(node, upid);
+
+  @override
   Future<TaskStatus> taskStatus(String node, String upid) => client.taskStatus(node, upid);
 
   @override

@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/context_ext.dart';
 import '../ui/haptics.dart';
+import 'maintenance_summary.dart';
 import 'ui_state.dart';
-import 'updates.dart';
 
 /// How long a second press of the back button exits the app.
 const exitConfirmWindow = Duration(seconds: 2);
@@ -58,19 +58,52 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _select(int i) {
     Haptics.selection(ref);
-    widget.shell.goBranch(
-      i,
-      // Tapping the active tab again pops it to its root.
-      initialLocation: i == widget.shell.currentIndex,
-    );
+    final again = i == widget.shell.currentIndex;
+    if (again) {
+      // Pages without an address of their own lie on top of the location.
+      widget.shell.route.branches[i].navigatorKey.currentState?.popUntil((r) => r.isFirst || r.settings is Page);
+    }
+    // Tapping the active tab again pops it to its root.
+    widget.shell.goBranch(i, initialLocation: again);
+  }
+
+  /// The style of the theme, smaller where the longest label would break
+  /// into two lines: narrow phones, large text, long words.
+  static WidgetStateProperty<TextStyle?>? _labelStyle(BuildContext context, List<String> labels) {
+    final themed = context.theme.navigationBarTheme.labelTextStyle;
+    final style = themed?.resolve({WidgetState.selected});
+    final size = style?.fontSize;
+    if (themed == null || style == null || size == null) return themed;
+    // The bar itself limits text to 1.3 times its size.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    final room = MediaQuery.sizeOf(context).width / labels.length - 6;
+    if (widest <= room) return themed;
+    final fitted = (size * room / widest * 10).floorToDouble() / 10;
+    return WidgetStateProperty.resolveWith((states) => themed.resolve(states)?.copyWith(fontSize: fitted));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final updateAvailable = ref.watch(updateControllerProvider.select((s) => s.available != null));
+    final due = ref.watch(maintenanceBadgeProvider) ?? 0;
     final fullscreen = ref.watch(terminalFullscreenProvider);
     final shell = widget.shell;
+    Widget wrench(IconData icon) => Semantics(
+      label: due > 0 ? l.mntAttention(due) : null,
+      child: ExcludeSemantics(
+        child: Badge(isLabelVisible: due > 0, label: Text(due > 99 ? '99+' : '$due'), child: Icon(icon)),
+      ),
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -86,6 +119,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               : NavigationBar(
                   selectedIndex: shell.currentIndex,
                   onDestinationSelected: _select,
+                  labelTextStyle: _labelStyle(context, [
+                    l.navOverview,
+                    l.navInstances,
+                    l.navMaintenance,
+                    l.navTerminal,
+                    l.navStorage,
+                  ]),
                   destinations: [
                     NavigationDestination(
                       icon: const Icon(LucideIcons.house),
@@ -97,13 +137,13 @@ class _AppShellState extends ConsumerState<AppShell> {
                       selectedIcon: const Icon(Icons.layers_rounded),
                       label: l.navInstances,
                     ),
+                    NavigationDestination(
+                      icon: wrench(LucideIcons.wrench),
+                      selectedIcon: wrench(Icons.build_rounded),
+                      label: l.navMaintenance,
+                    ),
                     NavigationDestination(icon: const Icon(LucideIcons.squareTerminal), label: l.navTerminal),
                     NavigationDestination(icon: const Icon(LucideIcons.database), label: l.navStorage),
-                    NavigationDestination(
-                      icon: Badge(isLabelVisible: updateAvailable, child: const Icon(LucideIcons.settings)),
-                      selectedIcon: Badge(isLabelVisible: updateAvailable, child: const Icon(Icons.settings_rounded)),
-                      label: l.navSettings,
-                    ),
                   ],
                 ),
         ),

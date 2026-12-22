@@ -1208,6 +1208,14 @@
       }
     }
   },
+  "mntAttention": "{count, plural, =1{1 system needs maintenance} other{{count} systems need maintenance}}",
+  "@mntAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mntAvailable": "Available updates",
   "mntBackupChecking": "Looking for the last backup …",
   "mntBackupFirst": "Back up first",
@@ -1252,6 +1260,7 @@
       }
     }
   },
+  "mntCertUnknown": "Validity unknown",
   "mntCertValid": "Valid until {date}",
   "@mntCertValid": {
     "placeholders": {
@@ -1261,6 +1270,10 @@
     }
   },
   "mntCertificate": "Web interface certificate",
+  "mntCertificates": "Node certificates",
+  "mntCertificatesHint": "See how long they are valid",
+  "mntCertificatesIntro": "Proxmox renews its own certificates in time. You only have to act if one is about to expire.",
+  "mntCertificatesTrusted": "Fingerprints this app accepts",
   "mntChangelog": "Show changelog",
   "mntChangelogUnavailable": "No changelog available for this package.",
   "mntCheck": "Check for updates",
@@ -1593,6 +1606,7 @@
       }
     }
   },
+  "mntMore": "More maintenance",
   "mntNewVersion": "New version",
   "mntNoConsole": "The app has no console for this system. Run the steps in another terminal.",
   "mntNoContact": "No connection to the system",
@@ -1900,6 +1914,7 @@
     }
   },
   "mntSystemGone": "This system no longer exists on the active server.",
+  "mntSystems": "Systems",
   "mntTechnicalDetails": "Technical details",
   "mntTemplateDownload": "Download the new version",
   "mntTemplateNewer": "Version {version} available",
@@ -1911,10 +1926,9 @@
     }
   },
   "mntTemplates": "Container templates",
-  "mntTemplatesCheck": "Look for newer templates",
   "mntTemplatesCurrent": "Your templates are up to date",
-  "mntTemplatesHint": "Compares your downloaded templates with the Proxmox catalog.",
-  "mntTitle": "Updates & maintenance",
+  "mntTemplatesHint": "Look for newer versions",
+  "mntTemplatesIntro": "Compares your downloaded templates with the Proxmox catalog. Existing containers are not changed.",
   "mntUnlink": "Remove assignment",
   "mntUnmanagedConsoleHint": "The app cannot show or install these packages itself. You can update in the console with the usual command:",
   "mntUnmanagedHint": "This system updates itself or has no package manager the app knows.",
@@ -1978,11 +1992,40 @@
   },
   "mntUpgradeUnfinished": "The upgrade has begun but is not finished. Continue with the steps in the console; repeating a step does no harm.",
   "mntUpgradeVerify": "Check the result",
+  "mntUpgrades": "System upgrades",
+  "mntUpgradesEnded": "{count, plural, =1{1 system without support} other{{count} systems without support}}",
+  "@mntUpgradesEnded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntUpgradesHint": "New main versions of Proxmox and your systems",
+  "mntUpgradesNone": "Nothing due. Checked systems run a supported version, and the app knows no upgrade for them.",
+  "mntUpgradesReady": "{count, plural, =1{Newer version for 1 system} other{Newer version for {count} systems}}",
+  "@mntUpgradesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mntUpgradesSystems": "Operating systems",
+  "mntUpgradesUnchecked": "{count, plural, =1{1 system was not checked yet and is missing here.} other{{count} systems were not checked yet and are missing here.}}",
+  "@mntUpgradesUnchecked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mode": "Mode",
   "more": "More",
   "moveUp": "Move up",
   "name": "Name",
   "navInstances": "Instances",
+  "navMaintenance": "Maintenance",
   "navOverview": "Overview",
   "navSettings": "Settings",
   "navStorage": "Storage",
@@ -2079,7 +2122,7 @@
   "nodeSectionUnavailable": "Not available right now.",
   "nodeShell": "Node shell",
   "nodeShutdown": "Shut down node",
-  "nodeShutdownBody": "Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.",
+  "nodeShutdownBody": "Proxmox shuts down the running instances and powers the host off. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Type the node name to confirm.",
   "nodeShutdownHint": "Powers the host off. Someone has to switch it on again.",
   "nodeShutdownRequested": "Shutdown of {node} requested",
   "@nodeShutdownRequested": {
@@ -2396,7 +2439,7 @@
     }
   },
   "rstBody": "The system shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced.",
-  "rstBodyCt": "The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.",
+  "rstBodyCt": "The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced: if it does not shut down, you decide what happens.",
   "rstCanClose": "You can close this. The state stays visible on the page of the system.",
   "rstCheckAgain": "Check again",
   "rstChecking": "Checking what is running …",
@@ -2412,6 +2455,26 @@
   },
   "rstFailed": "Not restarted",
   "rstFailedHint": "The restart did not work.",
+  "rstForce": "Switch off and restart …",
+  "rstForceBody": "This is like pulling the plug: whatever {name} has not saved is lost, and databases can be damaged. Then Proxmox starts it again.",
+  "@rstForceBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rstForceNow": "Switch off and restart now",
+  "rstGuestsBusy": "Software is being installed in a container on it. A restart would interrupt that.",
+  "rstHangs": "The container does not shut down",
+  "rstHangsHint": "{name} was still running at the last look; nothing was forced. While the restart waits, Proxmox locks the container for other operations such as backups.",
+  "@rstHangsHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rstInhibited": "“{name}” asks not to shut down right now.",
   "@rstInhibited": {
     "placeholders": {
@@ -2420,6 +2483,7 @@
       }
     }
   },
+  "rstKeepWaiting": "Keep waiting",
   "rstManaged": "Under high availability. The cluster decides whether they move or restart: {names}",
   "@rstManaged": {
     "placeholders": {
@@ -2428,7 +2492,7 @@
       }
     }
   },
-  "rstNodeBody": "Proxmox shuts down the running instances and restarts the host. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.",
+  "rstNodeBody": "Proxmox shuts down the running instances and restarts the host. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.",
   "rstNotRestarted": "Probably not restarted",
   "rstNotRestartedHint": "There was no clear answer, and the system simply kept running. The request was not sent again.",
   "rstNow": "Restart now",
@@ -2487,6 +2551,16 @@
   },
   "rstUnreachable": "Not reachable again yet",
   "rstUnreachableHint": "The system went away and did not come back while the app was looking. Check the machine itself: screen, power, network.",
+  "rstWithdraw": "Cancel the restart",
+  "rstWithdrawn": "Restart cancelled",
+  "rstWithdrawnHint": "{name} was asked to shut down before that, so it may still switch off later. The app would not start it again by itself.",
+  "@rstWithdrawnHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "runningCount": "{count} running",
   "@runningCount": {
     "placeholders": {

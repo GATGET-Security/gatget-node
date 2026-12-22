@@ -16,9 +16,31 @@ import 'providers.dart';
 final overviewProvider = FutureProvider.autoDispose<Timestamped<ClusterOverview>>((ref) async {
   final repo = ref.watch(repositoryProvider);
   autoRefresh(ref);
-  final data = await repo.overview();
-  return Timestamped(data, DateTime.now());
+  final data = Timestamped(await repo.overview(), DateTime.now());
+  if (ref.mounted) ref.read(lastSeenProvider.notifier).overview(data);
+  return data;
 });
+
+/// What pages loaded last from the active server, for displays that must not
+/// load anything themselves: even a weak listener would start a request as
+/// soon as someone reads the provider that listens.
+final lastSeenProvider = NotifierProvider<LastSeen, SeenFacts>(LastSeen.new);
+
+typedef SeenFacts = ({Timestamped<ClusterOverview>? overview, Map<String, int> updates});
+
+class LastSeen extends Notifier<SeenFacts> {
+  @override
+  SeenFacts build() {
+    // Not the connection: a short interruption makes nothing less true.
+    ref.watch(activeServerProvider.select((s) => s?.id));
+    return (overview: null, updates: const {});
+  }
+
+  void overview(Timestamped<ClusterOverview> data) => state = (overview: data, updates: state.updates);
+
+  /// Number of updates Proxmox lists for [node].
+  void updates(String node, int count) => state = (overview: state.overview, updates: {...state.updates, node: count});
+}
 
 /// Combined CPU/RAM history of all online nodes (for dashboard sparklines).
 final clusterRrdProvider = FutureProvider.autoDispose<List<RrdPoint>>((ref) async {
@@ -110,7 +132,9 @@ final nodeNetworkProvider = FutureProvider.autoDispose.family<List<NodeInterface
 final aptUpdatesProvider = FutureProvider.autoDispose.family<List<AptUpdate>, String>((ref, node) async {
   final repo = ref.watch(repositoryProvider);
   autoRefresh(ref, factor: 120);
-  return repo.aptUpdates(node);
+  final updates = await repo.aptUpdates(node);
+  if (ref.mounted) ref.read(lastSeenProvider.notifier).updates(node, updates.length);
+  return updates;
 });
 
 final nodeTasksProvider = FutureProvider.autoDispose.family<List<ClusterTask>, String>((ref, node) async {

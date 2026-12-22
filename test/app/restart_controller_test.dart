@@ -91,6 +91,7 @@ void main() {
             slowPoll: Duration(milliseconds: 10),
             overdueAfter: Duration(milliseconds: 600),
             giveUpAfter: Duration(milliseconds: 250),
+            hangsAfter: Duration(milliseconds: 80),
             stopWatchingAfter: Duration(milliseconds: 3000),
             offAfter: Duration(milliseconds: 100),
             settle: Duration(milliseconds: 5),
@@ -165,6 +166,92 @@ void main() {
     expect(progress(ct)!.phase, RestartPhase.failed);
     expect(progress(ct)!.message, contains('got timeout'));
     expect(repo.guestRequests, 1);
+  });
+
+  group('a container that does not shut down', () {
+    Future<void> hang() async {
+      repo.hangs = true;
+      final p = await controller().preflight(ct);
+      expect(controller().restart(ct, p, serverId: server()), isTrue);
+      for (var i = 0; i < 200 && !(progress(ct)?.hangs ?? false); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(progress(ct)!.hangs, isTrue);
+    }
+
+    test('is never switched off by itself, however long it takes', () async {
+      await hang();
+      // Longer than any limit after which something else is concluded.
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(progress(ct)!.hangs, isTrue);
+      expect(repo.guestRequests, 1);
+      expect(repo.forced, 0);
+      expect(repo.stoppedTasks, 0);
+      expect(controller().affects(ct), isTrue, reason: 'no update and no second restart in the meantime');
+    });
+
+    test('the request can be taken back; the container keeps running', () async {
+      await hang();
+      await controller().withdraw(ct);
+      expect(progress(ct)!.phase, RestartPhase.withdrawn);
+      expect(repo.stoppedTasks, 1);
+      expect(repo.forced, 0);
+      expect(c.read(pendingActionsProvider), isEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(progress(ct)!.phase, RestartPhase.withdrawn, reason: 'the ended task is no failure');
+    });
+
+    test('is switched off on request, once, and the restart is proven', () async {
+      await hang();
+      await Future.wait([controller().force(ct), controller().force(ct)]);
+      expect(repo.stoppedTasks, 1);
+      expect(repo.forced, 1);
+      expect((await follow(ct)).last, RestartPhase.done);
+      expect(repo.forced, 1);
+      expect(repo.guestRequests, 1);
+    });
+
+    test('nothing is forced if the waiting task cannot be ended', () async {
+      await hang();
+      repo.stopDenied = true;
+      await expectLater(controller().force(ct), throwsA(isA<ProxmoxPermissionException>()));
+      expect(repo.forced, 0);
+      expect(progress(ct)!.hangs, isTrue);
+    });
+
+    test('went off in the meantime: not forced, and said so', () async {
+      await hang();
+      repo.guestOff = true;
+      await controller().force(ct);
+      expect(repo.forced, 0);
+      expect(progress(ct)!.phase, RestartPhase.stayedOff);
+    });
+
+    test('forcing needs a container that hangs', () async {
+      await controller().force(ct);
+      expect(controller().restart(ct, await controller().preflight(ct), serverId: server()), isTrue);
+      await controller().force(ct);
+      await follow(ct);
+      expect(repo.forced, 0);
+      expect(repo.stoppedTasks, 0);
+    });
+
+    test('a waiting restart is found again after the app was closed', () async {
+      repo.hangs = true;
+      await repo.powerAction(ct.guestRef!, PowerAction.reboot);
+      final p = await controller().preflight(ct);
+      expect(p.waiting, isNotNull);
+      expect(p.blocked, isTrue, reason: 'a second request could only fail');
+      expect(controller().restart(ct, p, serverId: server()), isFalse);
+      controller().follow(ct, p, serverId: server());
+      for (var i = 0; i < 200 && !progress(ct)!.hangs; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(progress(ct)!.hangs, isTrue);
+      expect(repo.guestRequests, 1);
+      await controller().withdraw(ct);
+      expect(progress(ct)!.phase, RestartPhase.withdrawn);
+    });
   });
 
   test('a lost answer is neither success nor failure, and never sent again', () async {

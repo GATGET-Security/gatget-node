@@ -42,9 +42,9 @@ void main() {
     final out = b64('hello\nworld\n0');
     for (final line in [
       'Broadcast message from root@pve',
-      '$word o ${out.substring(0, 8)}',
+      '$word o      1\t$out',
       '',
-      '$word o ${out.substring(8)}',
+      '$word o      2\t.',
       '$word e ${b64('warn')}',
     ]) {
       a.add(line);
@@ -57,10 +57,21 @@ void main() {
 
   test('damaged answers are errors, never results', () {
     expect(() => ConsoleAnswer(p).add('$word x'), throwsA(isA<ConsoleRequestDamaged>()));
-    expect(() => ConsoleAnswer(p).add('$word o abcd The system will reboot'), throwsFormatException);
+    expect(() => ConsoleAnswer(p).add('$word o      1\tabcd The system will reboot'), throwsFormatException);
     expect(() => ConsoleAnswer(p).add('$word q abcd'), throwsFormatException);
+    expect(() => ConsoleAnswer(p).add('$word o      2\tabcd'), throwsFormatException, reason: 'the first is missing');
+    expect(() => ConsoleAnswer(p).add('$word z'), throwsFormatException, reason: 'no end of the output');
+    // Something in the middle of a line.
+    expect(
+      () => ConsoleAnswer(p)
+        ..add('$word o      1\t${'a' * 72}')
+        ..add('$word o      2\tabcd'),
+      throwsFormatException,
+    );
     final cut = ConsoleAnswer(p)
-      ..add('$word o ${b64('no exit code')}')
+      ..add('$word o      1\t${b64('no exit code')}')
+      ..add('$word o      2\t.')
+      ..add('$word e ')
       ..add('$word z');
     expect(() => cut.result, throwsFormatException);
   });

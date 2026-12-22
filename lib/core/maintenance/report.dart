@@ -74,7 +74,7 @@ final class SystemReport {
       PackageManager.apt => parseAptPlan(plan, titles: o.section('titles')),
       PackageManager.dnf => parseDnfPlan(plan, titles: o.section('titles'), security: o.section('security')),
       PackageManager.apk => parseApkPlan(plan),
-      _ => const <PackageUpdate>[],
+      _ => <PackageUpdate>[],
     };
     final audit = o.section('audit').where((l) => l.trim().isNotEmpty).join('\n').trim();
     final simFailed = (o.integer('sim') ?? 0) != 0;

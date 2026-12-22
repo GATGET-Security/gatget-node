@@ -153,6 +153,34 @@ void main() {
     ]);
   }, skip: !File('/bin/sh').existsSync());
 
+  test('containers on a system do not count as the system', () async {
+    // Needs root and namespaces; a second process space plays the container.
+    if (Process.runSync('unshare', ['-pf', '--mount-proc', 'true']).exitCode != 0) return markTestSkipped('no unshare');
+    final dir = Directory.systemTemp.createTempSync('foreign');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final sleep = File('${dir.path}/dpkg')..writeAsBytesSync(File('/bin/sleep').readAsBytesSync());
+    Process.runSync('chmod', ['755', sleep.path]);
+    final restart = buildRestartScript(ident: 'a' * 64, boot: '2b29d4ab-9b54-4df6-9087-b0d96b9a6a86-49288');
+    final script =
+        '${restart.substring(restart.indexOf('PATH='), restart.indexOf(r'if [ "$(id -u)" != 0 ]'))}\nsec end';
+    Future<BootState> state() async =>
+        BootState.fromOutput(ScriptOutput.parse((await Process.run('/bin/sh', ['-c', script])).stdout as String));
+
+    final before = await state();
+    expect(before.guestsBusy, isFalse);
+    final inside = await Process.start('unshare', ['-pf', '--kill-child', sleep.path, '30']);
+    addTearDown(inside.kill);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final foreign = await state();
+    expect(foreign.busyWith, before.busyWith);
+    expect(foreign.guestsBusy, isTrue);
+
+    final own = await Process.start(sleep.path, ['30']);
+    addTearDown(own.kill);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect((await state()).busyWith, 'dpkg');
+  });
+
   test('regular updates never remove packages, nodes use dist-upgrade', () {
     expect(start(), contains("MODE='regular'"));
     expect(start(mode: UpdateMode.system), contains("MODE='system'"));

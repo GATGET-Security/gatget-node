@@ -172,6 +172,15 @@ LiveMaintenanceBackend rootBackend(
   return backend;
 }
 
+/// `pct exec` passes its environment on to the container, so it gets a fixed
+/// one instead of what root's profile on the node exports.
+const plain =
+    '/usr/bin/env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin '
+    'HOME=/root USER=root LOGNAME=root SHELL=/bin/sh TERM=dumb ';
+
+/// As root, a container that does not answer is given up a little earlier.
+String limit(int seconds) => '/usr/bin/timeout -k 5 $seconds ';
+
 Matcher problem(AccessProblem p) => throwsA(isA<MaintenanceException>().having((e) => e.problem, 'problem', p));
 
 void main() {
@@ -185,7 +194,7 @@ void main() {
     final report = await backend.check(ct, refresh: false);
     expect(report.updateCount, 3);
     expect(requests.map((r) => r.url.path), ['/api2/json/nodes/pve/certificates/info']);
-    expect(execs.single.commands, ['/bin/sh -s', '/usr/sbin/pct exec 105 -- /bin/sh -s']);
+    expect(execs.single.commands, ['/bin/sh -s', '$plain${limit(110)}/usr/sbin/pct exec 105 -- /bin/sh -s']);
 
     // Same connection, no second proof.
     await backend.check(node, refresh: false);
@@ -265,7 +274,7 @@ void main() {
     final inputs = <String>[];
     SshExecResult user(String command, String input) {
       inputs.add(input);
-      if (command.startsWith('/usr/bin/sudo -n ')) {
+      if (command.contains('/usr/bin/sudo -n ')) {
         return SshExecResult(stdout: isIdentity(input) ? identity() : aptCheck(), exitCode: 0);
       }
       return SshExecResult(stdout: identity(uid: '1000'));
@@ -276,7 +285,7 @@ void main() {
     expect(execs.single.commands, [
       '/bin/sh -s',
       '/usr/bin/sudo -n /bin/sh -s',
-      '/usr/bin/sudo -n /usr/sbin/pct exec 105 -- /bin/sh -s',
+      '$plain/usr/bin/sudo -n /usr/sbin/pct exec 105 -- /bin/sh -s',
     ]);
     expect(inputs.join(), isNot(contains('password')));
 
@@ -443,7 +452,7 @@ void main() {
       expect(reports.map((r) => r.viaApi), [false, false]);
       expect(reports.map((r) => r.planDigest), everyElement(isNotNull));
       expect(repo.consoles, 1, reason: 'every console is an entry in the task log');
-      expect(repo.commands, contains('/usr/sbin/pct exec 105 -- /bin/sh -s'));
+      expect(repo.commands, contains('$plain${limit(110)}/usr/sbin/pct exec 105 -- /bin/sh -s'));
     });
 
     test('an installation is sent once; a lost answer is unknown', () async {

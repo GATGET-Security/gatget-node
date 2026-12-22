@@ -375,8 +375,10 @@ final class ProxmoxClient {
 
   /// Triggers a power action and returns the task id (UPID).
   ///
-  /// When a container has not shut down in time, Proxmox switches it off for
-  /// a reboot. The default is short, so the app asks for [lxcRebootTimeout].
+  /// For a reboot, Proxmox switches a container off that has not shut down
+  /// in time, and offers no way to turn that off. Nobody agreed to it, so the
+  /// app asks for [lxcRebootTimeout], which is as good as never: the task
+  /// waits, and only [forceContainerReboot] switches off.
   Future<String> powerAction(GuestRef ref, PowerAction action) async => _upid(
     await post(
       '${ref.path}/status/${action.apiName}',
@@ -384,7 +386,21 @@ final class ProxmoxClient {
     ),
   );
 
-  static const lxcRebootTimeout = Duration(minutes: 10);
+  /// About 23 days. Milliseconds of it still fit into 32 bits.
+  static const lxcRebootTimeout = Duration(seconds: 2000000);
+
+  /// How long a container still gets when the user chose to switch it off.
+  static const lxcForcedRebootTimeout = Duration(seconds: 5);
+
+  /// Switches a container off and starts it again. Only after the user
+  /// explicitly agreed to exactly that.
+  Future<String> forceContainerReboot(GuestRef ref) async {
+    if (ref.type != GuestType.lxc) throw ArgumentError.value(ref.type, 'ref', 'containers only');
+    return _upid(await post('${ref.path}/status/reboot', body: {'timeout': '${lxcForcedRebootTimeout.inSeconds}'}));
+  }
+
+  /// Ends a running task. What it already did stays done.
+  Future<void> stopTask(String node, String upid) => delete('${_node(node)}/tasks/${Uri.encodeComponent(upid)}');
 
   Future<TaskStatus> taskStatus(String node, String upid) async =>
       TaskStatus.fromJson(asMap(await get('${_node(node)}/tasks/${Uri.encodeComponent(upid)}/status')));

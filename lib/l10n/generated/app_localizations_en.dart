@@ -1665,6 +1665,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mntAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count systems need maintenance',
+      one: '1 system needs maintenance',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mntAvailable => 'Available updates';
 
   @override
@@ -1724,12 +1735,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mntCertUnknown => 'Validity unknown';
+
+  @override
   String mntCertValid(String date) {
     return 'Valid until $date';
   }
 
   @override
   String get mntCertificate => 'Web interface certificate';
+
+  @override
+  String get mntCertificates => 'Node certificates';
+
+  @override
+  String get mntCertificatesHint => 'See how long they are valid';
+
+  @override
+  String get mntCertificatesIntro =>
+      'Proxmox renews its own certificates in time. You only have to act if one is about to expire.';
+
+  @override
+  String get mntCertificatesTrusted => 'Fingerprints this app accepts';
 
   @override
   String get mntChangelog => 'Show changelog';
@@ -2295,6 +2322,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mntMore => 'More maintenance';
+
+  @override
   String get mntNewVersion => 'New version';
 
   @override
@@ -2825,6 +2855,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mntSystemGone => 'This system no longer exists on the active server.';
 
   @override
+  String get mntSystems => 'Systems';
+
+  @override
   String get mntTechnicalDetails => 'Technical details';
 
   @override
@@ -2839,16 +2872,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mntTemplates => 'Container templates';
 
   @override
-  String get mntTemplatesCheck => 'Look for newer templates';
-
-  @override
   String get mntTemplatesCurrent => 'Your templates are up to date';
 
   @override
-  String get mntTemplatesHint => 'Compares your downloaded templates with the Proxmox catalog.';
+  String get mntTemplatesHint => 'Look for newer versions';
 
   @override
-  String get mntTitle => 'Updates & maintenance';
+  String get mntTemplatesIntro =>
+      'Compares your downloaded templates with the Proxmox catalog. Existing containers are not changed.';
 
   @override
   String get mntUnlink => 'Remove assignment';
@@ -2923,6 +2954,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mntUpgradeVerify => 'Check the result';
 
   @override
+  String get mntUpgrades => 'System upgrades';
+
+  @override
+  String mntUpgradesEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count systems without support',
+      one: '1 system without support',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesHint => 'New main versions of Proxmox and your systems';
+
+  @override
+  String get mntUpgradesNone =>
+      'Nothing due. Checked systems run a supported version, and the app knows no upgrade for them.';
+
+  @override
+  String mntUpgradesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Newer version for $count systems',
+      one: 'Newer version for 1 system',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesSystems => 'Operating systems';
+
+  @override
+  String mntUpgradesUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count systems were not checked yet and are missing here.',
+      one: '1 system was not checked yet and is missing here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mode => 'Mode';
 
   @override
@@ -2936,6 +3013,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navInstances => 'Instances';
+
+  @override
+  String get navMaintenance => 'Maintenance';
 
   @override
   String get navOverview => 'Overview';
@@ -3138,7 +3218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodeShutdownBody =>
-      'Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.';
+      'Proxmox shuts down the running instances and powers the host off. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Type the node name to confirm.';
 
   @override
   String get nodeShutdownHint => 'Powers the host off. Someone has to switch it on again.';
@@ -3642,7 +3722,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rstBodyCt =>
-      'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.';
+      'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced: if it does not shut down, you decide what happens.';
 
   @override
   String get rstCanClose => 'You can close this. The state stays visible on the page of the system.';
@@ -3671,9 +3751,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rstFailedHint => 'The restart did not work.';
 
   @override
+  String get rstForce => 'Switch off and restart …';
+
+  @override
+  String rstForceBody(String name) {
+    return 'This is like pulling the plug: whatever $name has not saved is lost, and databases can be damaged. Then Proxmox starts it again.';
+  }
+
+  @override
+  String get rstForceNow => 'Switch off and restart now';
+
+  @override
+  String get rstGuestsBusy => 'Software is being installed in a container on it. A restart would interrupt that.';
+
+  @override
+  String get rstHangs => 'The container does not shut down';
+
+  @override
+  String rstHangsHint(String name) {
+    return '$name was still running at the last look; nothing was forced. While the restart waits, Proxmox locks the container for other operations such as backups.';
+  }
+
+  @override
   String rstInhibited(String name) {
     return '“$name” asks not to shut down right now.';
   }
+
+  @override
+  String get rstKeepWaiting => 'Keep waiting';
 
   @override
   String rstManaged(String names) {
@@ -3682,7 +3787,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rstNodeBody =>
-      'Proxmox shuts down the running instances and restarts the host. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.';
+      'Proxmox shuts down the running instances and restarts the host. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.';
 
   @override
   String get rstNotRestarted => 'Probably not restarted';
@@ -3768,6 +3873,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rstUnreachableHint =>
       'The system went away and did not come back while the app was looking. Check the machine itself: screen, power, network.';
+
+  @override
+  String get rstWithdraw => 'Cancel the restart';
+
+  @override
+  String get rstWithdrawn => 'Restart cancelled';
+
+  @override
+  String rstWithdrawnHint(String name) {
+    return '$name was asked to shut down before that, so it may still switch off later. The app would not start it again by itself.';
+  }
 
   @override
   String runningCount(int count) {

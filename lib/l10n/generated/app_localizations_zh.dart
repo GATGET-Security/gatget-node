@@ -1607,6 +1607,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String mntAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统需要维护');
+    return '$_temp0';
+  }
+
+  @override
   String get mntAvailable => '可用更新';
 
   @override
@@ -1663,12 +1669,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get mntCertUnknown => '有效期未知';
+
+  @override
   String mntCertValid(String date) {
     return '有效期至 $date';
   }
 
   @override
   String get mntCertificate => 'Web 界面证书';
+
+  @override
+  String get mntCertificates => '节点证书';
+
+  @override
+  String get mntCertificatesHint => '查看有效期';
+
+  @override
+  String get mntCertificatesIntro => 'Proxmox 会及时更新自己的证书。只有在证书即将过期时才需要你处理。';
+
+  @override
+  String get mntCertificatesTrusted => '此应用接受的指纹';
 
   @override
   String get mntChangelog => '显示更新日志';
@@ -2158,6 +2179,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get mntMore => '更多维护';
+
+  @override
   String get mntNewVersion => '新版本';
 
   @override
@@ -2617,6 +2641,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntSystemGone => '当前服务器上已不存在此系统。';
 
   @override
+  String get mntSystems => '系统';
+
+  @override
   String get mntTechnicalDetails => '技术详情';
 
   @override
@@ -2631,16 +2658,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntTemplates => '容器模板';
 
   @override
-  String get mntTemplatesCheck => '查找更新的模板';
-
-  @override
   String get mntTemplatesCurrent => '你的模板均为最新';
 
   @override
-  String get mntTemplatesHint => '将已下载的模板与 Proxmox 目录进行比较。';
+  String get mntTemplatesHint => '查找新版本';
 
   @override
-  String get mntTitle => '更新与维护';
+  String get mntTemplatesIntro => '将已下载的模板与 Proxmox 目录进行比较。现有容器不会改变。';
 
   @override
   String get mntUnlink => '取消关联';
@@ -2710,6 +2734,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mntUpgradeVerify => '检查结果';
 
   @override
+  String get mntUpgrades => '系统升级';
+
+  @override
+  String mntUpgradesEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统已停止支持');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesHint => 'Proxmox 与你的系统的新主版本';
+
+  @override
+  String get mntUpgradesNone => '暂无待办。已检查的系统均运行受支持的版本，应用也没有适用于它们的升级。';
+
+  @override
+  String mntUpgradesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统有新版本');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesSystems => '操作系统';
+
+  @override
+  String mntUpgradesUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统尚未检查，未在此列出。');
+    return '$_temp0';
+  }
+
+  @override
   String get mode => '模式';
 
   @override
@@ -2723,6 +2777,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navInstances => '实例';
+
+  @override
+  String get navMaintenance => '维护';
 
   @override
   String get navOverview => '概览';
@@ -2911,7 +2968,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeShutdown => '节点关机';
 
   @override
-  String get nodeShutdownBody => 'Proxmox 会将运行中的实例关机，然后关闭主机电源。请输入节点名称以确认。';
+  String get nodeShutdownBody => 'Proxmox 会将运行中的实例关机，然后关闭主机电源。未能及时关机的实例（通常 3 分钟）会被 Proxmox 强制关闭。请输入节点名称以确认。';
 
   @override
   String get nodeShutdownHint => '关闭主机电源。之后需要有人重新开机。';
@@ -3375,7 +3432,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rstBody => '系统将正常关机并重新启动。其上的服务会短暂不可用。不会强制执行。';
 
   @override
-  String get rstBodyCt => '容器将正常关机后重新启动，其服务会短暂不可用。如果 10 分钟后仍未关机，Proxmox 会强制将其关闭。';
+  String get rstBodyCt => '容器将正常关机后重新启动，其服务会短暂不可用。不会强制执行：如果容器没有关机，由你决定如何处理。';
 
   @override
   String get rstCanClose => '你可以关闭此窗口，状态仍会显示在系统页面上。';
@@ -3404,9 +3461,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rstFailedHint => '重启未成功。';
 
   @override
+  String get rstForce => '强制关机并重启…';
+
+  @override
+  String rstForceBody(String name) {
+    return '这相当于直接拔掉电源：$name 尚未保存的数据会丢失，数据库可能损坏。之后 Proxmox 会重新启动它。';
+  }
+
+  @override
+  String get rstForceNow => '立即强制关机并重启';
+
+  @override
+  String get rstGuestsBusy => '其上的某个容器正在安装软件，重启会中断安装。';
+
+  @override
+  String get rstHangs => '容器没有关机';
+
+  @override
+  String rstHangsHint(String name) {
+    return '上次查看时 $name 仍在运行，未执行任何强制操作。重启等待期间，Proxmox 会锁定该容器，备份等其他操作无法进行。';
+  }
+
+  @override
   String rstInhibited(String name) {
     return '“$name”请求现在不要关机。';
   }
+
+  @override
+  String get rstKeepWaiting => '继续等待';
 
   @override
   String rstManaged(String names) {
@@ -3414,7 +3496,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rstNodeBody => 'Proxmox 会关闭正在运行的实例并重启主机，之后启动标记为“开机启动”的实例。在此之前，其上的所有内容均不可用。';
+  String get rstNodeBody =>
+      'Proxmox 会关闭正在运行的实例并重启主机。未能及时关机的实例（通常 3 分钟）会被 Proxmox 强制关闭。之后启动标记为“开机启动”的实例。在此之前，其上的所有内容均不可用。';
 
   @override
   String get rstNotRestarted => '可能未重启';
@@ -3494,6 +3577,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rstUnreachableHint => '系统已离线，在应用检查期间没有恢复。请检查机器本身：屏幕、电源、网络。';
+
+  @override
+  String get rstWithdraw => '取消重启';
+
+  @override
+  String get rstWithdrawn => '已取消重启';
+
+  @override
+  String rstWithdrawnHint(String name) {
+    return '$name 此前已收到关机请求，因此之后仍可能关机。应用不会自动重新启动它。';
+  }
 
   @override
   String runningCount(int count) {

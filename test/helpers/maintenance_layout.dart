@@ -11,7 +11,6 @@ import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/features/maintenance/guided_page.dart';
 import 'package:gatget_node/features/maintenance/job_view.dart';
-import 'package:gatget_node/features/maintenance/maintenance_page.dart';
 import 'package:gatget_node/features/maintenance/upgrade_page.dart';
 import 'package:gatget_node/features/terminal/console_guide.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,9 +97,10 @@ Future<void> checkMaintenanceLayout(WidgetTester tester, LayoutConfig c) async {
       backend.offline = false;
 
       await w.visit(Routes.maintenance, 'overview with results');
-      push(const UpdateHistoryPage());
-      await w.scrollThrough('history');
-      await w.closePushed();
+      await w.visit(Routes.updateHistory, 'history');
+      await w.visit(Routes.upgrades, 'upgrades');
+      await w.visit(Routes.nodeCertificates, 'node certificates');
+      await w.visit(Routes.templates, 'templates');
       push(const GuidedMaintenancePage());
       await w.scrollThrough('guided selection');
       await tester.tap(find.byType(FilledButton).last);

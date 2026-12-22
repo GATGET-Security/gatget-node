@@ -33,8 +33,10 @@ final class RestartPreflight {
     this.updating = const [],
     this.busyWith,
     this.blockedBy,
+    this.guestsBusy = false,
     this.lock,
     this.stopped = false,
+    this.waiting,
     this.otherRestart = false,
     this.quorumAtRisk = false,
     this.losesConnection = false,
@@ -75,9 +77,16 @@ final class RestartPreflight {
   /// Program that asked the system not to shut down.
   final String? blockedBy;
 
+  /// Software is being installed in a container on the system.
+  final bool guestsBusy;
+
   /// Proxmox lock of a guest, e.g. `backup`.
   final String? lock;
   final bool stopped;
+
+  /// A restart of this guest that Proxmox is already working on, e.g. one
+  /// that still waits for the shutdown since the app was closed.
+  final ClusterTask? waiting;
 
   /// This system, its node or one of its guests restarts already.
   final bool otherRestart;
@@ -92,10 +101,16 @@ final class RestartPreflight {
 
   /// Not even with a confirmation.
   bool get blocked =>
-      access == Access.denied || updating.isNotEmpty || busyWith != null || lock != null || stopped || otherRestart;
+      access == Access.denied ||
+      updating.isNotEmpty ||
+      busyWith != null ||
+      lock != null ||
+      stopped ||
+      waiting != null ||
+      otherRestart;
 
   /// Something would be cut off; the user has to accept that explicitly.
-  bool get needsConsent => tasks.isNotEmpty || blockedBy != null;
+  bool get needsConsent => tasks.isNotEmpty || blockedBy != null || guestsBusy;
 
   /// Whether someone who agreed to [seen] would be surprised by this.
   bool isWorseThan(RestartPreflight seen) {
@@ -105,6 +120,7 @@ final class RestartPreflight {
         more(staysOff.map((g) => g.vmid), seen.staysOff.map((g) => g.vmid)) ||
         more(tasks.map((t) => t.upid), seen.tasks.map((t) => t.upid)) ||
         (blockedBy != null && blockedBy != seen.blockedBy) ||
+        (guestsBusy && !seen.guestsBusy) ||
         (quorumAtRisk && !seen.quorumAtRisk) ||
         (!tasksComplete && seen.tasksComplete);
   }
@@ -112,6 +128,8 @@ final class RestartPreflight {
 
 /// Tasks a restart does not hurt: consoles, and what only shows a screen.
 const _harmlessTasks = {'vncshell', 'vncproxy', 'spiceproxy', 'spiceshell', 'termproxy'};
+
+const _restartTasks = {'vzreboot', 'qmreboot'};
 
 /// The privilege Proxmox asks for, and where.
 ({String path, String privilege}) restartPrivilege(MaintenanceTarget target) => target.isGuest
@@ -145,6 +163,9 @@ enum RestartPhase {
   /// Refused, or Proxmox reported a failure. Nothing is forced.
   failed,
 
+  /// The user took the request back; the container kept running.
+  withdrawn,
+
   /// The request got no answer, and the system simply kept running.
   notRestarted,
 
@@ -166,6 +187,7 @@ final class RestartProgress {
     required this.requestedAt,
     this.phase = RestartPhase.requesting,
     this.overdue = false,
+    this.task,
     this.error,
     this.message,
     this.endedAt,
@@ -177,22 +199,37 @@ final class RestartProgress {
 
   /// Takes longer than usual; still being watched.
   final bool overdue;
+
+  /// Task of Proxmox that still works on the request.
+  final String? task;
   final Object? error;
+
+  /// The container has not shut down although it was asked to. It keeps
+  /// running until the user decides what happens.
+  bool get hangs => target.kind == SystemKind.lxc && phase == RestartPhase.stopping && overdue && task != null;
 
   /// Text Proxmox ended the task with.
   final String? message;
   final DateTime? endedAt;
 
-  RestartProgress _with({RestartPhase? phase, bool? overdue, Object? error, String? message, DateTime? endedAt}) =>
-      RestartProgress(
-        target: target,
-        requestedAt: requestedAt,
-        phase: phase ?? this.phase,
-        overdue: overdue ?? this.overdue,
-        error: error ?? this.error,
-        message: message ?? this.message,
-        endedAt: endedAt ?? this.endedAt,
-      );
+  /// [task] is not kept: only while it is followed there is one.
+  RestartProgress _with({
+    RestartPhase? phase,
+    bool? overdue,
+    String? task,
+    Object? error,
+    String? message,
+    DateTime? endedAt,
+  }) => RestartProgress(
+    target: target,
+    requestedAt: requestedAt,
+    phase: phase ?? this.phase,
+    overdue: overdue ?? this.overdue,
+    task: task,
+    error: error ?? this.error,
+    message: message ?? this.message,
+    endedAt: endedAt ?? this.endedAt,
+  );
 }
 
 /// How long things may take. Shorter in tests.
@@ -201,6 +238,7 @@ final class RestartTiming {
     this.poll = const Duration(seconds: 4),
     this.slowPoll = const Duration(seconds: 20),
     this.overdueAfter = const Duration(minutes: 10),
+    this.hangsAfter = const Duration(minutes: 2),
     this.giveUpAfter = const Duration(minutes: 5),
     this.stopWatchingAfter = const Duration(hours: 1),
     this.offAfter = const Duration(seconds: 90),
@@ -210,6 +248,9 @@ final class RestartTiming {
   final Duration poll;
   final Duration slowPoll;
   final Duration overdueAfter;
+
+  /// A guest that has not shut down by then probably will not.
+  final Duration hangsAfter;
 
   /// A request without an answer counts as not arrived when the system runs
   /// on for this long.
@@ -228,13 +269,18 @@ final restartProvider = NotifierProvider<RestartController, Map<String, RestartP
 
 /// Restarts systems and watches until each has proven that it did.
 ///
-/// Every restart needs the user's confirmation, is sent exactly once, and is
-/// never forced. A lost connection says nothing about the outcome: only the
+/// Every restart needs the user's confirmation, is sent exactly once, and
+/// forces nothing. Only for a container that does not shut down, [force]
+/// exists as a decision of its own. A lost connection says nothing about the outcome: only the
 /// uptime (or boot id) of the system does.
 class RestartController extends Notifier<Map<String, RestartProgress>> {
   final _wake = <String, Completer<void>>{};
   final _uptimes = <String, Duration?>{};
   final _boots = <String, BootState?>{};
+
+  /// Who follows a target. Taking a request back or forcing it hands over.
+  final _runs = <String, Object>{};
+  final _deciding = <String>{};
 
   @override
   Map<String, RestartProgress> build() {
@@ -286,6 +332,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
         updating: [if (records.openJobOf(target.key) != null) target.name],
         // The script refuses both, so there is nothing to consent to.
         busyWith: boot.busyWith ?? boot.blockedBy,
+        guestsBusy: boot.guestsBusy,
         otherRestart: other,
         tasksComplete: true,
         boot: boot,
@@ -311,12 +358,14 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
       _uptime(repo, target, guest).catchError((Object _) => null),
       _notStartedAgain(repo, running),
     ).wait;
+    final waiting = tasks?.where((t) => target.isGuest && _restartTasks.contains(t.type)).firstOrNull;
     return RestartPreflight(
       access: access,
       running: running,
       staysOff: staysOff,
       managed: running.where((g) => g.haState != null && g.haState != 'ignored').toList(),
-      tasks: tasks ?? const [],
+      tasks: [...?tasks]..remove(waiting),
+      waiting: waiting,
       tasksComplete: tasks != null && audit == Access.granted,
       updating: [
         for (final j in records.jobs)
@@ -324,6 +373,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
       ],
       busyWith: boot?.busyWith,
       blockedBy: boot?.blockedBy,
+      guestsBusy: boot?.guestsBusy ?? false,
       lock: guest?.lock,
       stopped: target.isGuest ? !(guest?.isRunning ?? false) : !overview.onlineNodes.any((n) => n.name == node),
       otherRestart: other,
@@ -415,6 +465,73 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     return true;
   }
 
+  /// Follows a restart Proxmox is already working on. Sends nothing.
+  void follow(MaintenanceTarget target, RestartPreflight checked, {required String serverId}) {
+    final task = checked.waiting;
+    if (task == null || serverId != _serverId || affects(target)) return;
+    _uptimes[target.key] = checked.uptime;
+    final since = DateTime.now().difference(task.startTime);
+    _put(
+      RestartProgress(
+        target: target,
+        requestedAt: DateTime.now(),
+        phase: RestartPhase.stopping,
+        overdue: since > _timing.hangsAfter,
+        task: task.upid,
+      ),
+    );
+    unawaited(_run(target, serverId, null, task: task.upid));
+  }
+
+  /// Takes the request back from a container that does not shut down. It was
+  /// already asked to, so it may still go off later.
+  Future<void> withdraw(MaintenanceTarget target) => _decide(target, (serverId) async {
+    _end(target, serverId, RestartPhase.withdrawn);
+  });
+
+  /// Switches a container off that does not shut down, and starts it again.
+  /// Only after the user explicitly agreed to that; nothing in the app calls
+  /// this by itself.
+  Future<void> force(MaintenanceTarget target) => _decide(target, (serverId) async {
+    _put(RestartProgress(target: target, requestedAt: DateTime.now()));
+    unawaited(_run(target, serverId, null, force: true));
+  });
+
+  /// Ends the waiting task, which also holds the lock of the container, and
+  /// goes on with [then] if the container still runs as before. If the task
+  /// cannot be ended this throws, and everything stays as it was.
+  Future<void> _decide(MaintenanceTarget target, Future<void> Function(String serverId) then) async {
+    final p = state[target.key];
+    final serverId = _serverId;
+    if (p == null || serverId == null || !p.hangs || !_deciding.add(target.key)) return;
+    try {
+      final repo = ref.read(repositoryProvider);
+      await repo.stopTask(target.node!, p.task!);
+      if (!_current(serverId)) return;
+      _runs[target.key] = Object();
+      ref.read(pendingActionsProvider.notifier).finish(target.vmid!);
+      _update(target, serverId, (p) => p._with(overdue: false));
+      _Seen? seen;
+      try {
+        await waitForTask(repo, target.node!, p.task!, interval: _pollTask, timeout: _timing.settle * 3);
+        seen = await _look(target, p.requestedAt);
+      } on ProxmoxException {
+        // Not known; the request below would be refused if it does not fit.
+      }
+      if (!_current(serverId)) return;
+      switch (seen) {
+        case _Seen.restarted:
+          _finish(target, serverId);
+        case _Seen.off:
+          _end(target, serverId, RestartPhase.stayedOff);
+        case _:
+          await then(serverId);
+      }
+    } finally {
+      _deciding.remove(target.key);
+    }
+  }
+
   /// Removes a finished entry from view.
   void dismiss(String key) {
     if (state[key]?.phase.isActive ?? true) return;
@@ -472,8 +589,44 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     }
   }
 
-  Future<void> _run(MaintenanceTarget target, String serverId, SshPrompter? prompter) async {
+  Duration get _pollTask => _timing.poll < const Duration(seconds: 1) ? _timing.poll : const Duration(seconds: 1);
+
+  /// Waits for the task of a guest restart, however long it takes. Returns
+  /// `null` when someone else took over.
+  Future<TaskStatus?> _followTask(MaintenanceTarget target, String serverId, Object run, String upid) async {
+    final repo = ref.read(repositoryProvider);
+    bool mine() => _current(serverId) && identical(_runs[target.key], run);
+    var timeout = _timing.hangsAfter;
+    DateTime? silent;
+    while (mine()) {
+      try {
+        final status = await waitForTask(repo, target.node!, upid, interval: _pollTask, timeout: timeout);
+        if (!mine()) return null;
+        if (!status.running) return status;
+        silent = null;
+        timeout = _timing.slowPoll;
+        _update(target, serverId, (p) => p._with(overdue: true, task: upid));
+      } on ProxmoxConnectionException {
+        // The task goes on without us; only the phone has no connection.
+        silent ??= DateTime.now();
+        if (DateTime.now().difference(silent) > _timing.stopWatchingAfter) rethrow;
+      }
+      await _pause(target.key, _timing.poll);
+    }
+    return null;
+  }
+
+  /// Sends the request – or follows [task], which someone sent before – and
+  /// watches what becomes of it.
+  Future<void> _run(
+    MaintenanceTarget target,
+    String serverId,
+    SshPrompter? prompter, {
+    bool force = false,
+    String? task,
+  }) async {
     var uncertain = false;
+    final run = _runs[target.key] = Object();
     final pending = ref.read(pendingActionsProvider.notifier);
     if (target.vmid case final vmid?) pending.start(vmid, PowerAction.reboot.name);
     try {
@@ -487,23 +640,20 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
           }
         case SystemKind.lxc || SystemKind.qemu:
           final repo = ref.read(repositoryProvider);
-          String? upid;
+          var upid = task;
           try {
-            upid = await repo.powerAction(target.guestRef!, PowerAction.reboot);
+            upid ??= force
+                ? await repo.forceContainerReboot(target.guestRef!)
+                : await repo.powerAction(target.guestRef!, PowerAction.reboot);
           } on ProxmoxException catch (e) {
             if (!_mayHaveArrived(e)) rethrow;
             uncertain = true;
           }
-          _update(target, serverId, (p) => p._with(phase: RestartPhase.stopping));
+          _update(target, serverId, (p) => p._with(phase: RestartPhase.stopping, task: upid));
           if (upid != null) {
             try {
-              final task = await waitForTask(
-                repo,
-                target.node!,
-                upid,
-                interval: _timing.poll < const Duration(seconds: 1) ? _timing.poll : const Duration(seconds: 1),
-                timeout: _timing.stopWatchingAfter,
-              );
+              final task = await _followTask(target, serverId, run, upid);
+              if (task == null) return;
               if (task.outcome == TaskOutcome.failed) {
                 return _end(target, serverId, RestartPhase.failed, message: task.exitStatus);
               }
@@ -533,7 +683,9 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
       // Refused before anything happened (rights, lock, sign-in).
       _end(target, serverId, RestartPhase.failed, error: e);
     } finally {
-      if (target.vmid case final vmid? when _current(serverId)) pending.finish(vmid);
+      if (target.vmid case final vmid? when _current(serverId) && identical(_runs[target.key], run)) {
+        pending.finish(vmid);
+      }
     }
   }
 

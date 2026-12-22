@@ -212,6 +212,60 @@ true
     await exec.close();
   });
 
+  test('the environment of the host stays on the host', () async {
+    final exec = await connect();
+    expect((await exec.run('env', input: '')).stdout, contains('GN_BACKUP_PASSWORD'));
+    await exec.close();
+    await (await backend()).check(ct, refresh: false);
+    final seen = (await Process.run('docker', ['exec', container, 'cat', '/tmp/pct.env'])).stdout as String;
+    expect(seen, contains('PATH='));
+    expect(seen, isNot(contains('GN_BACKUP_PASSWORD')));
+  });
+
+  test('unfinished lines of other programs neither damage nor shorten an answer', () async {
+    final exec = await connect();
+    final text = [for (var i = 0; i < 20000; i++) 'line $i of a long answer'].join('\n');
+    final writer = await exec.run(
+      '/bin/sh -s',
+      input: r'''
+setsid sh -c 'i=0; while [ $i -lt 60 ]; do for d in /dev/pts/[0-9]*; do printf "backup 3 %%" >"$d"; done; i=$((i+1)); sleep 0.05; done' </dev/null >/dev/null 2>&1 &
+''',
+    );
+    expect(writer.exitCode, 0);
+    var damaged = 0;
+    for (var i = 0; i < 4 && !exec.isClosed; i++) {
+      try {
+        expect(
+          (await exec.run('cat', input: text)).stdout == text,
+          isTrue,
+          reason: 'an answer is complete or an error',
+        );
+      } on SshException {
+        damaged++;
+      }
+    }
+    // ignore: avoid_print
+    print('refused as damaged: $damaged');
+    await exec.close();
+  });
+
+  test('a container without an answer holds up neither the console nor its neighbours', () async {
+    final hanging = MaintenanceTarget.guest(
+      Guest.fromResource(const {'type': 'lxc', 'vmid': 101, 'node': 'pve', 'name': 'hangs', 'status': 'running'}),
+    );
+    final b = await backend();
+    final status = b.status(hanging, newJobId());
+    final failed = expectLater(status, throwsA(isA<SshException>()));
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final neighbour = b.check(ct, refresh: false);
+    await failed;
+    expect((await neighbour).packageManager, PackageManager.apt);
+    expect(server.consoles, 1);
+    final left = await Process.run('docker', ['exec', container, 'sh', '-c', 'cat /proc/[0-9]*/comm | grep -c sleep']);
+    // Only the container itself sleeps.
+    expect((left.stdout as String).trim(), '1');
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   test('nothing is sent when no shell answers', () async {
     // What Proxmox starts for everyone but root@pam.
     server.shell = const ['/bin/login'];

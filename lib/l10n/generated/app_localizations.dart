@@ -2876,6 +2876,12 @@ abstract class AppLocalizations {
   /// **'Your account lacks the permission {privilege}.'**
   String missingPrivilege(String privilege);
 
+  /// No description provided for @mntAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system needs maintenance} other{{count} systems need maintenance}}'**
+  String mntAttention(int count);
+
   /// No description provided for @mntAvailable.
   ///
   /// In en, this message translates to:
@@ -2972,6 +2978,12 @@ abstract class AppLocalizations {
   /// **'Expired on {date}'**
   String mntCertExpired(String date);
 
+  /// No description provided for @mntCertUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Validity unknown'**
+  String get mntCertUnknown;
+
   /// No description provided for @mntCertValid.
   ///
   /// In en, this message translates to:
@@ -2983,6 +2995,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Web interface certificate'**
   String get mntCertificate;
+
+  /// No description provided for @mntCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Node certificates'**
+  String get mntCertificates;
+
+  /// No description provided for @mntCertificatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See how long they are valid'**
+  String get mntCertificatesHint;
+
+  /// No description provided for @mntCertificatesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox renews its own certificates in time. You only have to act if one is about to expire.'**
+  String get mntCertificatesIntro;
+
+  /// No description provided for @mntCertificatesTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprints this app accepts'**
+  String get mntCertificatesTrusted;
 
   /// No description provided for @mntChangelog.
   ///
@@ -3830,6 +3866,12 @@ abstract class AppLocalizations {
   /// **'{count} min'**
   String mntMinutes(int count);
 
+  /// No description provided for @mntMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More maintenance'**
+  String get mntMore;
+
   /// No description provided for @mntNewVersion.
   ///
   /// In en, this message translates to:
@@ -4628,6 +4670,12 @@ abstract class AppLocalizations {
   /// **'This system no longer exists on the active server.'**
   String get mntSystemGone;
 
+  /// No description provided for @mntSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Systems'**
+  String get mntSystems;
+
   /// No description provided for @mntTechnicalDetails.
   ///
   /// In en, this message translates to:
@@ -4652,12 +4700,6 @@ abstract class AppLocalizations {
   /// **'Container templates'**
   String get mntTemplates;
 
-  /// No description provided for @mntTemplatesCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Look for newer templates'**
-  String get mntTemplatesCheck;
-
   /// No description provided for @mntTemplatesCurrent.
   ///
   /// In en, this message translates to:
@@ -4667,14 +4709,14 @@ abstract class AppLocalizations {
   /// No description provided for @mntTemplatesHint.
   ///
   /// In en, this message translates to:
-  /// **'Compares your downloaded templates with the Proxmox catalog.'**
+  /// **'Look for newer versions'**
   String get mntTemplatesHint;
 
-  /// No description provided for @mntTitle.
+  /// No description provided for @mntTemplatesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Updates & maintenance'**
-  String get mntTitle;
+  /// **'Compares your downloaded templates with the Proxmox catalog. Existing containers are not changed.'**
+  String get mntTemplatesIntro;
 
   /// No description provided for @mntUnlink.
   ///
@@ -4790,6 +4832,48 @@ abstract class AppLocalizations {
   /// **'Check the result'**
   String get mntUpgradeVerify;
 
+  /// No description provided for @mntUpgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'System upgrades'**
+  String get mntUpgrades;
+
+  /// No description provided for @mntUpgradesEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system without support} other{{count} systems without support}}'**
+  String mntUpgradesEnded(int count);
+
+  /// No description provided for @mntUpgradesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New main versions of Proxmox and your systems'**
+  String get mntUpgradesHint;
+
+  /// No description provided for @mntUpgradesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due. Checked systems run a supported version, and the app knows no upgrade for them.'**
+  String get mntUpgradesNone;
+
+  /// No description provided for @mntUpgradesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Newer version for 1 system} other{Newer version for {count} systems}}'**
+  String mntUpgradesReady(int count);
+
+  /// No description provided for @mntUpgradesSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating systems'**
+  String get mntUpgradesSystems;
+
+  /// No description provided for @mntUpgradesUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system was not checked yet and is missing here.} other{{count} systems were not checked yet and are missing here.}}'**
+  String mntUpgradesUnchecked(int count);
+
   /// No description provided for @mode.
   ///
   /// In en, this message translates to:
@@ -4819,6 +4903,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instances'**
   String get navInstances;
+
+  /// No description provided for @navMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get navMaintenance;
 
   /// No description provided for @navOverview.
   ///
@@ -5171,7 +5261,7 @@ abstract class AppLocalizations {
   /// No description provided for @nodeShutdownBody.
   ///
   /// In en, this message translates to:
-  /// **'Proxmox shuts down the running instances and powers the host off. Type the node name to confirm.'**
+  /// **'Proxmox shuts down the running instances and powers the host off. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Type the node name to confirm.'**
   String get nodeShutdownBody;
 
   /// No description provided for @nodeShutdownHint.
@@ -5999,7 +6089,7 @@ abstract class AppLocalizations {
   /// No description provided for @rstBodyCt.
   ///
   /// In en, this message translates to:
-  /// **'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. If it has not shut down after 10 minutes, Proxmox switches it off.'**
+  /// **'The container shuts down in an orderly way and starts again. Services on it are unavailable for a moment. Nothing is forced: if it does not shut down, you decide what happens.'**
   String get rstBodyCt;
 
   /// No description provided for @rstCanClose.
@@ -6050,11 +6140,53 @@ abstract class AppLocalizations {
   /// **'The restart did not work.'**
   String get rstFailedHint;
 
+  /// No description provided for @rstForce.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off and restart …'**
+  String get rstForce;
+
+  /// No description provided for @rstForceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is like pulling the plug: whatever {name} has not saved is lost, and databases can be damaged. Then Proxmox starts it again.'**
+  String rstForceBody(String name);
+
+  /// No description provided for @rstForceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off and restart now'**
+  String get rstForceNow;
+
+  /// No description provided for @rstGuestsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Software is being installed in a container on it. A restart would interrupt that.'**
+  String get rstGuestsBusy;
+
+  /// No description provided for @rstHangs.
+  ///
+  /// In en, this message translates to:
+  /// **'The container does not shut down'**
+  String get rstHangs;
+
+  /// No description provided for @rstHangsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was still running at the last look; nothing was forced. While the restart waits, Proxmox locks the container for other operations such as backups.'**
+  String rstHangsHint(String name);
+
   /// No description provided for @rstInhibited.
   ///
   /// In en, this message translates to:
   /// **'“{name}” asks not to shut down right now.'**
   String rstInhibited(String name);
+
+  /// No description provided for @rstKeepWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep waiting'**
+  String get rstKeepWaiting;
 
   /// No description provided for @rstManaged.
   ///
@@ -6065,7 +6197,7 @@ abstract class AppLocalizations {
   /// No description provided for @rstNodeBody.
   ///
   /// In en, this message translates to:
-  /// **'Proxmox shuts down the running instances and restarts the host. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.'**
+  /// **'Proxmox shuts down the running instances and restarts the host. Instances that do not shut down in time (usually 3 minutes) are switched off by Proxmox. Afterwards it starts the instances marked “start at boot”. Until then, everything on it is unavailable.'**
   String get rstNodeBody;
 
   /// No description provided for @rstNotRestarted.
@@ -6205,6 +6337,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The system went away and did not come back while the app was looking. Check the machine itself: screen, power, network.'**
   String get rstUnreachableHint;
+
+  /// No description provided for @rstWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the restart'**
+  String get rstWithdraw;
+
+  /// No description provided for @rstWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart cancelled'**
+  String get rstWithdrawn;
+
+  /// No description provided for @rstWithdrawnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was asked to shut down before that, so it may still switch off later. The app would not start it again by itself.'**
+  String rstWithdrawnHint(String name);
 
   /// No description provided for @runningCount.
   ///

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/restart_providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
@@ -31,6 +33,7 @@ Future<Opened> open(
   bool real = false,
   List<SshHost> ssh = const [],
   bool reachable = true,
+  List<Override> overrides = const [],
 }) async {
   final repo = FaultyRepository(taskDuration: const Duration(milliseconds: 100))..rootShell = reachable;
   late FaultyBackend backend;
@@ -57,6 +60,7 @@ Future<Opened> open(
           (key) => linkedHost(ref, 'one', key),
         ),
       ),
+      ...overrides,
     ],
   );
   if (real) {
@@ -141,6 +145,38 @@ void main() {
       expect(enabled(tester, 'Restart now'), isFalse);
       await tapText(tester, 'Restart anyway and interrupt this');
       expect(enabled(tester, 'Restart now'), isTrue);
+      await unmountApp(tester);
+    });
+
+    testWidgets('container that does not shut down: nothing is forced without a decision of its own', (tester) async {
+      final t = await open(
+        tester,
+        Routes.instance(100),
+        overrides: [
+          restartTimingProvider.overrideWithValue(const RestartTiming(hangsAfter: Duration(milliseconds: 200))),
+        ],
+      );
+      t.repo.hangs = true;
+      await tester.tap(find.text('Reboot').first, warnIfMissed: false);
+      await settle(tester);
+      expect(find.textContaining('Nothing is forced'), findsOneWidget);
+      await tapText(tester, 'Restart now');
+      expect(find.text('The container does not shut down'), findsNothing);
+      // Limits go by the clock of the device, not of the test.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+      expect(find.text('The container does not shut down'), findsWidgets);
+      expect(t.repo.forced, 0);
+
+      await tapText(tester, 'Switch off and restart …');
+      expect(t.repo.forced, 0, reason: 'first the consequences');
+      expect(find.textContaining('pulling the plug'), findsOneWidget);
+      await tapText(tester, 'Back');
+      await tapText(tester, 'Cancel the restart', steps: 30);
+      expect(find.text('Restart cancelled'), findsWidgets);
+      expect(t.repo.stoppedTasks, 1);
+      expect(t.repo.forced, 0);
       await unmountApp(tester);
     });
 

@@ -135,7 +135,7 @@ final class SshHostKey {
 enum SshFailure { hostKeyMismatch, hostKeyRejected, authFailed, keyInvalid, passphraseRequired, connection, timeout }
 
 /// SSH errors with a stable kind for the UI. Messages never contain secrets.
-final class SshException implements Exception {
+base class SshException implements Exception {
   const SshException(this.kind, [this.detail, this.presented]);
 
   final SshFailure kind;
@@ -146,6 +146,11 @@ final class SshException implements Exception {
 
   @override
   String toString() => 'SshException(${kind.name}${detail == null ? '' : ': $detail'})';
+}
+
+/// The connection was gone before the command was sent, so it did not run.
+final class SshNotSentException extends SshException {
+  const SshNotSentException() : super(SshFailure.connection, 'connection lost');
 }
 
 /// Host name, IPv4 or IPv6 address of an SSH server.

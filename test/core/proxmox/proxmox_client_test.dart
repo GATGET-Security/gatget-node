@@ -49,12 +49,30 @@ void main() {
       expect(seen.last.url.path, '/api2/json/nodes/pve/lxc/100/status/start');
       expect(seen.last.body, isEmpty);
 
-      // Proxmox switches a container off when it is not down in time, so it
-      // gets plenty. A VM that does not react is left running.
+      // Proxmox switches a container off when it is not down in time, and
+      // nobody agreed to that: the time never runs out in practice. A VM
+      // that does not react is left running anyway.
       await client.powerAction(const GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100), PowerAction.reboot);
-      expect(seen.last.body, 'timeout=600');
+      expect(seen.last.body, 'timeout=2000000');
       await client.powerAction(const GuestRef(node: 'pve', type: GuestType.qemu, vmid: 200), PowerAction.reboot);
       expect(seen.last.body, isEmpty);
+      await client.powerAction(const GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100), PowerAction.shutdown);
+      expect(seen.last.body, isEmpty, reason: 'no forceStop');
+
+      // Only this one switches off, and only containers have it.
+      await client.forceContainerReboot(const GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100));
+      expect(seen.last.url.path, endsWith('/lxc/100/status/reboot'));
+      expect(seen.last.body, 'timeout=5');
+      final sent = seen.length;
+      await expectLater(
+        client.forceContainerReboot(const GuestRef(node: 'pve', type: GuestType.qemu, vmid: 200)),
+        throwsArgumentError,
+      );
+      expect(seen, hasLength(sent));
+
+      await client.stopTask('pve', 'UPID:pve:1:2:3:vzreboot:100:root@pam:');
+      expect(seen.last.method, 'DELETE');
+      expect(seen.last.url.path, contains('/nodes/pve/tasks/UPID'));
     });
 
     test('failed token verification clears credentials', () async {

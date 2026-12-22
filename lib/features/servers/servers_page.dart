@@ -22,6 +22,7 @@ class ServersPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.manageServers)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
         onPressed: () => context.push(Routes.addServer),
         icon: const Icon(LucideIcons.plus),
         label: Text(l.addServer),

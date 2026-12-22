@@ -10,6 +10,7 @@ import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/maintenance/records.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
+import 'package:gatget_node/features/dashboard/dashboard_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
@@ -83,7 +84,10 @@ void main() {
   group('overview', () {
     testWidgets('dashboard entry leads to the overview and from there to a system', (tester) async {
       final t = await open(tester, Routes.dashboard);
-      await tapText(tester, 'Updates & maintenance');
+      final entry = find.descendant(of: find.byType(DashboardPage), matching: find.text('Maintenance'));
+      await scrollTo(tester, entry);
+      await tester.tap(entry);
+      await settle(tester);
       expect(find.textContaining('3 systems with updates'), findsOneWidget);
       expect(find.text('Not checked'), findsNWidgets(3));
       expect(find.text('Up to date'), findsOneWidget);
@@ -98,7 +102,7 @@ void main() {
       expect(find.text('8 updates available'), findsOneWidget);
       await systemBack(tester);
       await settle(tester);
-      expect(find.text('Updates & maintenance'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Maintenance'), findsOneWidget);
       await unmountApp(tester);
     });
 
@@ -116,7 +120,7 @@ void main() {
 
     testWidgets('finds newer container templates', (tester) async {
       await open(tester, Routes.maintenance);
-      await tapText(tester, 'Look for newer templates');
+      await tapText(tester, 'Container templates');
       expect(find.text('Alpine Linux 3.22'), findsOneWidget);
       expect(find.text('Version 20251016 available'), findsOneWidget);
       expect(find.text('Debian 13 (standard)'), findsNothing);

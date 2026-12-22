@@ -77,7 +77,12 @@ final class ConsoleExec implements SshExec {
   /// Detail of the exception when no usable shell answered.
   static const noShell = 'no shell in the console';
 
-  static final _prompt = RegExp(r'(login|password|passwort)[^\n]{0,40}:\s*$', caseSensitive: false);
+  /// The unfinished line looks like a question: a sign-in, the passphrase of
+  /// a key that root's profile loads, "Continue? [y/n]".
+  static final _question = RegExp(
+    r'[:?]\s*$|passphrase|passcode|passwor[dt]|\bpin\b|[\[(]\s*(y|yes)\s*/\s*(n|no)\s*[\])]|press\s|--more--',
+    caseSensitive: false,
+  );
 
   /// Sends and waits for a line that [matches]. With [settle] it first lets
   /// the greeting pass, so nothing is typed before the shell reads.
@@ -95,8 +100,8 @@ final class ConsoleExec implements SshExec {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
     }
-    // Never type into a login or password prompt.
-    if (_prompt.hasMatch(_pending)) throw const SshException(SshFailure.connection, noShell);
+    // Never answer a question nobody asked us.
+    if (_question.hasMatch(ConsoleProtocol.plain(_pending))) throw const SshException(SshFailure.connection, noShell);
     final done = Completer<bool>();
     _onLine = (line) {
       if (!done.isCompleted && matches(line)) done.complete(true);
@@ -143,7 +148,7 @@ final class ConsoleExec implements SshExec {
   }
 
   Future<SshExecResult> _run(String command, String input, Duration timeout) async {
-    if (_closed) throw const SshException(SshFailure.connection, 'connection lost');
+    if (_closed) throw const SshNotSentException();
     final request = _protocol.request(command, input);
     final answer = ConsoleAnswer(_protocol);
     final done = Completer<void>();

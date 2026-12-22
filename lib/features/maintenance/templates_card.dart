@@ -19,7 +19,8 @@ final templateUpdatesProvider = FutureProvider.autoDispose.family<List<TemplateU
   return templateUpdates(own, await ref.watch(appliancesProvider(node).future));
 }, retry: (_, _) => null);
 
-/// Container templates, checked on request only.
+/// Newer versions of the downloaded container templates. Asks Proxmox when
+/// it is shown.
 class TemplatesCard extends ConsumerStatefulWidget {
   const TemplatesCard({super.key});
 
@@ -28,8 +29,6 @@ class TemplatesCard extends ConsumerStatefulWidget {
 }
 
 class _TemplatesCardState extends ConsumerState<TemplatesCard> {
-  bool _checked = false;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -38,64 +37,51 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(l.mntTemplates),
-        if (!_checked)
-          ListCard(
-            children: [
-              NavRow(
-                icon: LucideIcons.box,
-                title: l.mntTemplatesCheck,
-                subtitle: l.mntTemplatesHint,
-                onTap: () => setState(() => _checked = true),
-              ),
-            ],
-          )
-        else
-          ListCard(
-            children: [
-              for (final n in nodes)
-                ...switch (ref.watch(templateUpdatesProvider(n.name))) {
-                  AsyncValue(:final value?) when value.isEmpty => [
+        ListCard(
+          children: [
+            for (final n in nodes)
+              ...switch (ref.watch(templateUpdatesProvider(n.name))) {
+                AsyncValue(:final value?) when value.isEmpty => [
+                  NavRow(
+                    icon: LucideIcons.circleCheck,
+                    title: many ? '${n.name}: ${l.mntTemplatesCurrent}' : l.mntTemplatesCurrent,
+                    showChevron: false,
+                  ),
+                ],
+                AsyncValue(:final value?) => [
+                  for (final t in value)
                     NavRow(
-                      icon: LucideIcons.circleCheck,
-                      title: many ? '${n.name}: ${l.mntTemplatesCurrent}' : l.mntTemplatesCurrent,
-                      showChevron: false,
-                    ),
-                  ],
-                  AsyncValue(:final value?) => [
-                    for (final t in value)
-                      NavRow(
-                        icon: LucideIcons.box,
-                        title: t.available.headline,
-                        subtitle: [
-                          if (many) n.name,
-                          l.mntTemplateNewer(t.available.version ?? t.available.template),
-                        ].join(' · '),
-                        trailing: IconButton(
-                          tooltip: l.mntTemplateDownload,
-                          icon: const Icon(LucideIcons.download, size: 20),
-                          onPressed: () => unawaited(_download(n.name, t)),
-                        ),
-                        showChevron: false,
+                      icon: LucideIcons.box,
+                      title: t.available.headline,
+                      subtitle: [
+                        if (many) n.name,
+                        l.mntTemplateNewer(t.available.version ?? t.available.template),
+                      ].join(' · '),
+                      trailing: IconButton(
+                        tooltip: l.mntTemplateDownload,
+                        icon: const Icon(LucideIcons.download, size: 20),
+                        onPressed: () => unawaited(_download(n.name, t)),
                       ),
-                  ],
-                  AsyncValue(:final error?) => [
-                    NavRow(
-                      icon: LucideIcons.triangleAlert,
-                      title: n.name,
-                      subtitle: describeError(context, error).title,
                       showChevron: false,
                     ),
-                  ],
-                  _ => [
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: LoadingPanel()),
-                    ),
-                  ],
-                },
-            ],
-          ),
+                ],
+                AsyncValue(:final error?) => [
+                  NavRow(
+                    icon: LucideIcons.triangleAlert,
+                    title: n.name,
+                    subtitle: describeError(context, error).title,
+                    showChevron: false,
+                  ),
+                ],
+                _ => [
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: LoadingPanel()),
+                  ),
+                ],
+              },
+          ],
+        ),
       ],
     );
   }

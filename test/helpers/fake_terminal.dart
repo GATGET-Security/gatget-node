@@ -25,8 +25,17 @@ class FakeTerminal implements TerminalSession {
     unawaited(_out.close());
   }
 
-  void answer(String stdout, {int code = 0}) =>
-      send('$word o ${base64.encode(utf8.encode('$stdout\n$code'))}\n$word e \n$word z\n');
+  /// Like the program on the other side: `base64`, `cat -n`, end marker.
+  List<String> answerLines(String stdout, {int code = 0}) {
+    final data = base64.encode(utf8.encode('$stdout\n$code'));
+    final lines = [
+      for (var i = 0; i < data.length; i += 76) data.substring(i, i + 76 < data.length ? i + 76 : data.length),
+      '.',
+    ];
+    return [for (final (i, l) in lines.indexed) '$word o ${'${i + 1}'.padLeft(6)}\t$l\n', '$word e \n', '$word z\n'];
+  }
+
+  void answer(String stdout, {int code = 0}) => answerLines(stdout, code: code).forEach(send);
 
   @override
   Stream<String> get output => _out.stream;

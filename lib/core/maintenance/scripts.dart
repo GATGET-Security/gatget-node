@@ -82,15 +82,23 @@ drop_lists() {
   [ -d "/var/lib/gatget-node/${1:?}.lists" ] || return 0
   find "/var/lib/gatget-node/${1:?}.lists" -xdev -depth -delete 2>/dev/null
 }
+# Belongs to another process space, i.e. to a container on this system.
+# Containers choose their process names, file systems and locks themselves,
+# so what they do must not count as something this system does.
+foreign() (
+  a=$(readlink "/proc/${1:?}/ns/pid" 2>/dev/null) && b=$(readlink /proc/self/ns/pid 2>/dev/null) && [ "$a" != "$b" ]
+)
 lock_holder() {
   for f in /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock; do
     [ -e "$f" ] || continue
     i=$(stat -c %i "$f" 2>/dev/null) || continue
-    p=$(awk -v i="$i" '$2 != "->" { n = split($6, a, ":"); if (n == 3 && a[3] == i) { print $5; exit } }' /proc/locks 2>/dev/null)
-    [ -n "$p" ] || continue
-    c=$(cat "/proc/$p/comm" 2>/dev/null)
-    printf '%s' "${c:-pid $p}"
-    return 0
+    # Package managers take POSIX locks; other kinds name no process.
+    for p in $(awk -v i="$i" '$2 == "POSIX" && $5 > 0 { n = split($6, a, ":"); if (n == 3 && a[3] == i) print $5 }' /proc/locks 2>/dev/null); do
+      foreign "$p" && continue
+      c=$(cat "/proc/$p/comm" 2>/dev/null)
+      printf '%s' "${c:-pid $p}"
+      return 0
+    done
   done
   return 1
 }
@@ -152,6 +160,8 @@ stale_services() {
   sec stale
   for m in /proc/[0-9]*/maps; do
     grep -q ' /[^ ]*\.so[^ ]* (deleted)$' "$m" 2>/dev/null || continue
+    p=${m%/maps}
+    foreign "${p#/proc/}" && continue
     cat "${m%maps}comm" 2>/dev/null
   done | sort -u | head -n 40 | out
 }
@@ -577,11 +587,14 @@ kv uid "$(id -u)"
 kv ident "$(ident)"
 kv boot "$(booted)"
 h=$(lock_holder)
-if [ -z "$h" ]; then
-  for c in $(cat /proc/[0-9]*/comm 2>/dev/null | sort -u); do
-    case "$c" in dpkg|apt-get|aptitude|dnf|dnf5|yum|rpm|apk|zypper|pacman|do-release-upgr|update-initramf|proxmox-boot-to) h=$c; break ;; esac
-  done
-fi
+g=
+for f in $(grep -lxE 'dpkg|apt-get|aptitude|dnf|dnf5|yum|rpm|apk|zypper|pacman|do-release-upgr|update-initramf|proxmox-boot-to' /proc/[0-9]*/comm 2>/dev/null); do
+  p=${f#/proc/}
+  if foreign "${p%/comm}"; then g=1; elif [ -z "$h" ]; then h=$(cat "$f" 2>/dev/null); fi
+done
+# Work in a container is worth a warning, but no container may prevent the
+# restart of its host.
+[ -n "$g" ] && kv guests_busy 1
 if [ -z "$h" ] && [ "$(id -u)" = 0 ]; then
   o=$(cat "$D/current" 2>/dev/null)
   if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then

@@ -5,7 +5,7 @@ import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 
 /// The demo homelab with conditions a test can set.
-final class FaultyRepository extends DemoProxmoxRepository {
+base class FaultyRepository extends DemoProxmoxRepository {
   FaultyRepository({super.taskDuration = const Duration(milliseconds: 20)}) : super(latency: Duration.zero);
 
   PermissionSet granted = PermissionSet.all;
@@ -31,6 +31,14 @@ final class FaultyRepository extends DemoProxmoxRepository {
   /// Exit status of guest restarts, e.g. a guest that does not shut down.
   String? rebootFails;
 
+  /// The container does not react to the shutdown: the task of Proxmox runs
+  /// until someone ends it.
+  bool hangs = false;
+  bool stopDenied = false;
+  int stoppedTasks = 0;
+  int forced = 0;
+  ClusterTask? _hanging;
+
   /// Password the simulated server accepts for `root@pam`.
   String rootPassword = 'example';
   bool askSecondFactor = false;
@@ -42,7 +50,7 @@ final class FaultyRepository extends DemoProxmoxRepository {
   @override
   Future<List<ClusterTask>> recentTasks() async {
     if (hideTasks) throw const ProxmoxPermissionException('no');
-    return [...extraTasks, ...await super.recentTasks()];
+    return [...extraTasks, ?_hanging, ...await super.recentTasks()];
   }
 
   @override
@@ -56,6 +64,7 @@ final class FaultyRepository extends DemoProxmoxRepository {
   Future<String> powerAction(GuestRef ref, PowerAction action) async {
     guestRequests++;
     if (rebootFails != null) return 'UPID:pve:00000001:00000001:6765A1F0:vzreboot:${ref.vmid}:root@pam:';
+    if (hangs) return (_hanging = runningTask('vzreboot', id: '${ref.vmid}', mark: '#')).upid;
     if (loseAnswer && !arrives) throw const ProxmoxConnectionException('connection reset');
     final upid = await super.powerAction(ref, action);
     if (loseAnswer) throw const ProxmoxConnectionException('connection reset');
@@ -63,7 +72,28 @@ final class FaultyRepository extends DemoProxmoxRepository {
   }
 
   @override
-  Future<TaskStatus> taskStatus(String node, String upid) async => rebootFails != null && upid.contains('vzreboot')
+  Future<String> forceContainerReboot(GuestRef ref) {
+    forced++;
+    return super.powerAction(ref, PowerAction.reboot);
+  }
+
+  @override
+  Future<void> stopTask(String node, String upid) async {
+    if (stopDenied) throw const ProxmoxPermissionException('Permission check failed');
+    stoppedTasks++;
+    _hanging = null;
+  }
+
+  @override
+  Future<TaskStatus> taskStatus(String node, String upid) async => upid.contains(':vzreboot:') && upid.endsWith('#')
+      ? TaskStatus(
+          upid: upid,
+          node: node,
+          type: 'vzreboot',
+          running: _hanging?.upid == upid,
+          exitStatus: _hanging?.upid == upid ? null : 'unexpected status',
+        )
+      : rebootFails != null && upid.contains('vzreboot')
       ? TaskStatus(upid: upid, node: node, type: 'vzreboot', running: false, exitStatus: rebootFails)
       : await super.taskStatus(node, upid);
 
@@ -104,8 +134,8 @@ final class FaultyRepository extends DemoProxmoxRepository {
   }
 }
 
-ClusterTask runningTask(String type, {String? id, String node = 'pve'}) =>
-    ClusterTask(upid: 'UPID:$node:$type:$id', node: node, type: type, id: id, startTime: DateTime.now());
+ClusterTask runningTask(String type, {String? id, String node = 'pve', String mark = ''}) =>
+    ClusterTask(upid: 'UPID:$node:$type:$id$mark', node: node, type: type, id: id, startTime: DateTime.now());
 
 /// Hands out one [FaultyRepository] for every server.
 final class FaultyConnector implements ServerConnector {

@@ -63,13 +63,13 @@ class SettingsPage extends ConsumerWidget {
                 title: l.manageServers,
                 subtitle: active == null ? null : l.activeServer(active.displayName),
                 value: '${servers.profiles.length}',
-                onTap: () => context.go(Routes.servers),
+                onTap: () => unawaited(context.push(Routes.servers)),
               ),
               NavRow(
                 icon: LucideIcons.shieldCheck,
                 title: l.certificatesTitle,
                 subtitle: l.certificatesSubtitle,
-                onTap: () => context.go(Routes.certificates),
+                onTap: () => unawaited(context.push(Routes.certificates)),
               ),
               if (!servers.hasDemo)
                 NavRow(

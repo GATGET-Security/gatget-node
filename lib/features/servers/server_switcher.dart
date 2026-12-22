@@ -159,7 +159,7 @@ class _ServerPickerSheet extends ConsumerWidget {
             title: Text(l.manageServers),
             onTap: () {
               Navigator.of(context).pop();
-              context.go(Routes.servers);
+              unawaited(context.push(Routes.servers));
             },
           ),
           const SizedBox(height: 8),

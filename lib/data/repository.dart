@@ -153,6 +153,13 @@ abstract interface class ProxmoxRepository {
   /// Starts a power action; returns the task id (UPID).
   Future<String> powerAction(GuestRef ref, PowerAction action);
 
+  /// Switches a container off and starts it again. See
+  /// [ProxmoxClient.forceContainerReboot].
+  Future<String> forceContainerReboot(GuestRef ref);
+
+  /// Ends a running task of Proxmox.
+  Future<void> stopTask(String node, String upid);
+
   Future<TaskStatus> taskStatus(String node, String upid);
   Future<List<TaskLogLine>> taskLog(String node, String upid);
   Future<List<ClusterTask>> recentTasks();

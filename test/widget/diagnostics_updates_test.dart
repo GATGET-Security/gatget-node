@@ -123,7 +123,7 @@ void main() {
   }
 
   Future<void> openSettingsRow(WidgetTester tester, String title) async {
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.byTooltip('Settings').first);
     await settle(tester, steps: 4);
     final list = find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text(title), 200, scrollable: list);

@@ -80,9 +80,9 @@ class RestartCard extends ConsumerWidget {
       child: ListCard(
         children: [
           NavRow(
-            leading: _PhaseIcon(p.phase, size: 21),
+            leading: _PhaseIcon(p.phase, size: 21, hangs: p.hangs),
             title: text.title,
-            subtitle: p.overdue ? context.l10n.rstOverdue : text.hint,
+            subtitle: p.overdue && !p.hangs ? context.l10n.rstOverdue : text.hint,
             trailing: p.phase.isActive
                 ? null
                 : IconButton(
@@ -102,12 +102,14 @@ class RestartCard extends ConsumerWidget {
 ({String title, String hint}) describeRestart(BuildContext context, RestartProgress p) {
   final l = context.l10n;
   final host = p.target.kind == SystemKind.node;
+  if (p.hangs) return (title: l.rstHangs, hint: l.rstHangsHint(p.target.name));
   return switch (p.phase) {
     RestartPhase.requesting => (title: l.rstRequesting, hint: l.rstTarget(p.target.name)),
     RestartPhase.stopping => (title: l.rstStopping, hint: host ? l.rstStoppingNodeHint : l.rstStoppingHint),
     RestartPhase.offline => (title: l.rstOffline, hint: l.rstOfflineHint),
     RestartPhase.done => (title: l.rstDone, hint: l.rstDoneHint(p.target.name)),
     RestartPhase.failed => (title: l.rstFailed, hint: _failure(context, p)),
+    RestartPhase.withdrawn => (title: l.rstWithdrawn, hint: l.rstWithdrawnHint(p.target.name)),
     RestartPhase.notRestarted => (title: l.rstNotRestarted, hint: l.rstNotRestartedHint),
     RestartPhase.stayedOff => (title: l.rstStayedOff, hint: l.rstStayedOffHint(p.target.name)),
     RestartPhase.unreachable => (title: l.rstUnreachable, hint: l.rstUnreachableHint),
@@ -131,12 +133,16 @@ String _failure(BuildContext context, RestartProgress p) {
 }
 
 class _PhaseIcon extends StatelessWidget {
-  const _PhaseIcon(this.phase, {required this.size});
+  const _PhaseIcon(this.phase, {required this.size, this.hangs = false});
   final RestartPhase phase;
   final double size;
 
+  /// Nothing goes on until the user decides.
+  final bool hangs;
+
   @override
   Widget build(BuildContext context) {
+    if (hangs) return Icon(LucideIcons.circleAlert, size: size, color: context.colors.warning);
     if (phase.isActive) {
       return SizedBox.square(dimension: size, child: const CircularProgressIndicator(strokeWidth: 2.4));
     }
@@ -145,6 +151,7 @@ class _PhaseIcon extends StatelessWidget {
       RestartPhase.done => (LucideIcons.circleCheck, c.success),
       RestartPhase.failed => (LucideIcons.circleX, c.danger),
       RestartPhase.signInNeeded => (LucideIcons.logIn, c.warning),
+      RestartPhase.withdrawn => (LucideIcons.circleSlash, c.textMuted),
       _ => (LucideIcons.circleQuestionMark, c.warning),
     };
     return Icon(icon, size: size, color: color);
@@ -169,6 +176,11 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
 
   /// A second check found something the user has not seen yet.
   bool _changed = false;
+
+  /// The user is being asked whether to switch the container off.
+  bool _askForce = false;
+  bool _deciding = false;
+  Object? _decisionError;
 
   MaintenanceTarget get _target => widget.target;
   bool get _isNode => _target.kind == SystemKind.node;
@@ -201,7 +213,13 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
     });
     try {
       final checked = await ref.read(restartProvider.notifier).preflight(_target, prompter: _prompter);
-      if (mounted) setState(() => _checked = checked);
+      if (!mounted) return;
+      final serverId = _serverId;
+      // Proxmox works on a restart already: show it instead of asking again.
+      if (checked.waiting != null && serverId != null) {
+        ref.read(restartProvider.notifier).follow(_target, checked, serverId: serverId);
+      }
+      setState(() => _checked = checked);
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -236,6 +254,25 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
     if (!sent) unawaited(_check());
   }
 
+  Future<void> _decide(Future<void> Function(MaintenanceTarget) decision) async {
+    Haptics.tap(ref);
+    setState(() {
+      _deciding = true;
+      _decisionError = null;
+    });
+    try {
+      await decision(_target);
+    } on Object catch (e) {
+      _decisionError = e;
+    }
+    if (mounted) {
+      setState(() {
+        _deciding = false;
+        _askForce = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -258,7 +295,7 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
                   if (progress == null)
                     Icon(LucideIcons.rotateCw, color: _isNode ? c.danger : c.warning)
                   else
-                    _PhaseIcon(progress.phase, size: 24),
+                    _PhaseIcon(progress.phase, size: 24, hangs: progress.hangs),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -285,6 +322,8 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
               const SizedBox(height: 12),
               if (!same)
                 FormNotice(text: l.serverChangedAbort, warning: true)
+              else if (progress != null && progress.hangs)
+                ..._hangs(context)
               else if (progress != null)
                 ..._progress(context, progress)
               else if (_error != null)
@@ -299,6 +338,48 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
         ),
       ),
     );
+  }
+
+  /// The container ignores the request. It is never switched off by itself:
+  /// that takes a decision, and a second look at what it means.
+  List<Widget> _hangs(BuildContext context) {
+    final l = context.l10n;
+    final danger = context.colors.danger;
+    final restarts = ref.read(restartProvider.notifier);
+    if (_askForce) {
+      return [
+        FormNotice(text: l.rstForceBody(_target.name), warning: true),
+        const SizedBox(height: 8),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: danger, foregroundColor: Colors.white),
+          onPressed: _deciding ? null : () => unawaited(_decide(restarts.force)),
+          child: Text(l.rstForceNow),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(onPressed: _deciding ? null : () => setState(() => _askForce = false), child: Text(l.back)),
+      ];
+    }
+    final error = _decisionError;
+    return [
+      Text(l.rstHangsHint(_target.name), style: context.text.bodyMedium),
+      if (error != null) ...[
+        const SizedBox(height: 12),
+        FormNotice(text: describeError(context, error).hint, warning: true),
+      ],
+      const SizedBox(height: 20),
+      FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.rstKeepWaiting)),
+      const SizedBox(height: 8),
+      OutlinedButton(
+        onPressed: _deciding ? null : () => unawaited(_decide(restarts.withdraw)),
+        child: Text(l.rstWithdraw),
+      ),
+      const SizedBox(height: 8),
+      TextButton(
+        style: TextButton.styleFrom(foregroundColor: danger),
+        onPressed: _deciding ? null : () => setState(() => _askForce = true),
+        child: Text(l.rstForce),
+      ),
+    ];
   }
 
   List<Widget> _progress(BuildContext context, RestartProgress p) {
@@ -409,6 +490,7 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
           color: c.danger,
         ),
       if (p.blockedBy != null) line(LucideIcons.triangleAlert, l.rstInhibited(p.blockedBy!), color: c.danger),
+      if (p.guestsBusy) line(LucideIcons.triangleAlert, l.rstGuestsBusy, color: c.danger),
       if (!p.tasksComplete) line(LucideIcons.circleQuestionMark, l.rstTasksPartly, color: c.warning),
       if (p.access == Access.unknown) line(LucideIcons.shieldQuestion, l.permissionUnknownNote),
       if (p.needsConsent) ...[

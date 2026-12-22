@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/upgrade_providers.dart';
+import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
@@ -24,7 +25,6 @@ class SourcesCard extends ConsumerWidget {
     final repos = ref.watch(aptRepositoriesProvider(node)).value;
     final cert = ref.watch(nodeCertificateProvider(node)).value;
     if (repos == null && cert?.notAfter == null) return const SizedBox.shrink();
-    final now = DateTime.now();
     return ListCard(
       children: [
         if (repos != null)
@@ -48,23 +48,37 @@ class SourcesCard extends ConsumerWidget {
               ],
             );
           }(),
-        if (cert?.notAfter case final end?)
-          () {
-            final left = end.difference(now);
-            final custom = cert!.fileName == 'pveproxy-ssl.pem';
-            final soon = left < certificateWarning;
-            return NavRow(
-              icon: LucideIcons.shieldCheck,
-              title: l.mntCertificate,
-              subtitle: [
-                left.isNegative ? l.mntCertExpired(context.fmt.date(end)) : l.mntCertValid(context.fmt.date(end)),
-                if (soon) custom ? l.mntCertCustomHint : l.mntCertAutoHint,
-              ].join('\n'),
-              trailing: soon ? StatusDot(color: left.isNegative ? c.danger : c.warning) : null,
-              showChevron: false,
-            );
-          }(),
+        if (cert?.notAfter != null) CertificateRow(title: l.mntCertificate, certificate: cert!),
       ],
+    );
+  }
+}
+
+/// How long the certificate of a node's API and web interface is valid.
+class CertificateRow extends StatelessWidget {
+  const CertificateRow({super.key, required this.title, required this.certificate});
+  final String title;
+  final NodeCertificate certificate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final end = certificate.notAfter;
+    if (end == null) {
+      return NavRow(icon: LucideIcons.shieldQuestion, title: title, subtitle: l.mntCertUnknown, showChevron: false);
+    }
+    final left = end.difference(DateTime.now());
+    final soon = left < certificateWarning;
+    return NavRow(
+      icon: LucideIcons.shieldCheck,
+      title: title,
+      subtitle: [
+        left.isNegative ? l.mntCertExpired(context.fmt.date(end)) : l.mntCertValid(context.fmt.date(end)),
+        if (soon) certificate.fileName == 'pveproxy-ssl.pem' ? l.mntCertCustomHint : l.mntCertAutoHint,
+      ].join('\n'),
+      trailing: soon ? StatusDot(color: left.isNegative ? c.danger : c.warning) : null,
+      showChevron: false,
     );
   }
 }

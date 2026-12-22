@@ -11,11 +11,13 @@ import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../provisioning/create_sheet.dart';
 import '../session/session_gate.dart';
+import '../settings/settings_button.dart';
 import 'power_actions.dart';
 
 export '../../app/ui_state.dart' show InstanceSort, StateFilter, TypeFilter;
@@ -98,17 +100,11 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
               PopupMenuItem(value: InstanceSort.memory, child: Text(l.sortMemory)),
             ],
           ),
+          const SettingsButton(),
         ],
       ),
       floatingActionButton: ref.watch(sessionConnectedProvider)
-          ? FloatingActionButton(
-              tooltip: l.createInstance,
-              onPressed: () {
-                Haptics.tap(ref);
-                showCreateInstanceSheet(context, ref);
-              },
-              child: const Icon(LucideIcons.plus),
-            )
+          ? AddButton(tooltip: l.createInstance, onPressed: () => showCreateInstanceSheet(context, ref))
           : null,
       body: SessionGate(
         child: Column(
@@ -228,8 +224,7 @@ class _InstanceList extends ConsumerWidget {
               : ListView.builder(
                   key: const PageStorageKey('instances'),
                   physics: const AlwaysScrollableScrollPhysics(),
-                  // Room for the floating action button.
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, AddButton.clearance),
                   itemCount: guests.length + (banner == null ? 0 : 1),
                   itemBuilder: (context, i) {
                     if (banner != null && i == 0) return banner;

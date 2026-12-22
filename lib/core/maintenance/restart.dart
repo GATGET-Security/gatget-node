@@ -76,7 +76,14 @@ bool isNewerKernel(String candidate, String running) {
 
 /// What a system says right before and after a restart.
 final class BootState {
-  const BootState({required this.ident, required this.boot, this.isRoot = true, this.busyWith, this.blockedBy});
+  const BootState({
+    required this.ident,
+    required this.boot,
+    this.isRoot = true,
+    this.busyWith,
+    this.blockedBy,
+    this.guestsBusy = false,
+  });
 
   factory BootState.fromOutput(ScriptOutput o) {
     final boot = o['boot'];
@@ -89,6 +96,7 @@ final class BootState {
       isRoot: o['uid'] == '0',
       busyWith: o['busy'],
       blockedBy: o['blocked'],
+      guestsBusy: o['guests_busy'] == '1',
     );
   }
 
@@ -103,6 +111,9 @@ final class BootState {
 
   /// Program that asked the system not to shut down.
   final String? blockedBy;
+
+  /// A package manager is at work in a container on this system.
+  final bool guestsBusy;
 }
 
 enum RestartOutcome {

@@ -913,6 +913,12 @@ base class DemoProxmoxRepository implements ProxmoxRepository {
   }
 
   @override
+  Future<String> forceContainerReboot(GuestRef ref) => powerAction(ref, PowerAction.reboot);
+
+  @override
+  Future<void> stopTask(String node, String upid) => _delay();
+
+  @override
   Future<TaskStatus> taskStatus(String node, String upid) async {
     await _delay();
     for (final t in _tasks) {

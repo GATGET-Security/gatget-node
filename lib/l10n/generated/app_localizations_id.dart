@@ -1640,6 +1640,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String mntAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sistem perlu perawatan');
+    return '$_temp0';
+  }
+
+  @override
   String get mntAvailable => 'Pembaruan tersedia';
 
   @override
@@ -1699,12 +1705,28 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get mntCertUnknown => 'Masa berlaku tidak diketahui';
+
+  @override
   String mntCertValid(String date) {
     return 'Berlaku hingga $date';
   }
 
   @override
   String get mntCertificate => 'Sertifikat antarmuka web';
+
+  @override
+  String get mntCertificates => 'Sertifikat node';
+
+  @override
+  String get mntCertificatesHint => 'Lihat sampai kapan berlaku';
+
+  @override
+  String get mntCertificatesIntro =>
+      'Proxmox memperbarui sertifikatnya sendiri tepat waktu. Kamu hanya perlu bertindak jika ada yang hampir kedaluwarsa.';
+
+  @override
+  String get mntCertificatesTrusted => 'Sidik jari yang diterima aplikasi ini';
 
   @override
   String get mntChangelog => 'Lihat changelog';
@@ -2213,6 +2235,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get mntMore => 'Perawatan lainnya';
+
+  @override
   String get mntNewVersion => 'Versi baru';
 
   @override
@@ -2699,6 +2724,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntSystemGone => 'Sistem ini tidak ada lagi di server yang aktif.';
 
   @override
+  String get mntSystems => 'Sistem';
+
+  @override
   String get mntTechnicalDetails => 'Detail teknis';
 
   @override
@@ -2713,16 +2741,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntTemplates => 'Template container';
 
   @override
-  String get mntTemplatesCheck => 'Cari template yang lebih baru';
-
-  @override
   String get mntTemplatesCurrent => 'Template Anda sudah terbaru';
 
   @override
-  String get mntTemplatesHint => 'Membandingkan template yang sudah Anda unduh dengan katalog Proxmox.';
+  String get mntTemplatesHint => 'Cari versi yang lebih baru';
 
   @override
-  String get mntTitle => 'Pemeliharaan';
+  String get mntTemplatesIntro =>
+      'Membandingkan template yang kamu unduh dengan katalog Proxmox. Kontainer yang ada tidak berubah.';
 
   @override
   String get mntUnlink => 'Lepas tautan';
@@ -2798,6 +2824,41 @@ class AppLocalizationsId extends AppLocalizations {
   String get mntUpgradeVerify => 'Periksa hasilnya';
 
   @override
+  String get mntUpgrades => 'Upgrade sistem';
+
+  @override
+  String mntUpgradesEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sistem tanpa dukungan');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesHint => 'Versi utama baru Proxmox dan sistemmu';
+
+  @override
+  String get mntUpgradesNone =>
+      'Tidak ada yang perlu dilakukan. Sistem yang diperiksa memakai versi yang didukung, dan aplikasi tidak mengenal upgrade untuknya.';
+
+  @override
+  String mntUpgradesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Versi lebih baru untuk $count sistem');
+    return '$_temp0';
+  }
+
+  @override
+  String get mntUpgradesSystems => 'Sistem operasi';
+
+  @override
+  String mntUpgradesUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sistem belum diperiksa dan tidak tercantum di sini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mode => 'Mode';
 
   @override
@@ -2811,6 +2872,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get navInstances => 'Instans';
+
+  @override
+  String get navMaintenance => 'Perawatan';
 
   @override
   String get navOverview => 'Ringkasan';
@@ -3008,7 +3072,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nodeShutdownBody =>
-      'Proxmox mematikan instans yang berjalan, lalu mematikan host. Ketik nama node untuk mengonfirmasi.';
+      'Proxmox mematikan instans yang berjalan, lalu mematikan host. Instans yang tidak mati tepat waktu (biasanya 3 menit) dimatikan paksa oleh Proxmox. Ketik nama node untuk mengonfirmasi.';
 
   @override
   String get nodeShutdownHint => 'Mematikan host. Seseorang harus menyalakannya kembali.';
@@ -3500,7 +3564,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rstBodyCt =>
-      'Kontainer dimatikan dengan tertib lalu dimulai lagi. Layanannya tidak tersedia sebentar. Jika setelah 10 menit belum mati, Proxmox mematikannya secara paksa.';
+      'Kontainer dimatikan dengan tertib lalu dimulai lagi. Layanannya tidak tersedia sebentar. Tidak ada yang dipaksa: jika tidak mau mati, kamu yang memutuskan.';
 
   @override
   String get rstCanClose => 'Kamu bisa menutup ini. Statusnya tetap terlihat di halaman sistem.';
@@ -3529,9 +3593,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get rstFailedHint => 'Mulai ulang tidak berhasil.';
 
   @override
+  String get rstForce => 'Matikan paksa dan mulai ulang …';
+
+  @override
+  String rstForceBody(String name) {
+    return 'Ini seperti mencabut stekernya: data $name yang belum disimpan hilang dan basis data bisa rusak. Setelah itu Proxmox menyalakannya lagi.';
+  }
+
+  @override
+  String get rstForceNow => 'Matikan paksa dan mulai ulang sekarang';
+
+  @override
+  String get rstGuestsBusy =>
+      'Perangkat lunak sedang dipasang di salah satu kontainernya. Mulai ulang akan menghentikannya.';
+
+  @override
+  String get rstHangs => 'Kontainer tidak mau mati';
+
+  @override
+  String rstHangsHint(String name) {
+    return '$name masih berjalan saat terakhir dilihat; tidak ada yang dipaksa. Selama mulai ulang menunggu, Proxmox mengunci kontainer untuk operasi lain seperti backup.';
+  }
+
+  @override
   String rstInhibited(String name) {
     return '“$name” meminta agar tidak dimatikan sekarang.';
   }
+
+  @override
+  String get rstKeepWaiting => 'Tetap menunggu';
 
   @override
   String rstManaged(String names) {
@@ -3540,7 +3630,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rstNodeBody =>
-      'Proxmox mematikan instance yang berjalan dan memulai ulang host. Setelah itu instance yang ditandai “mulai saat boot” dinyalakan. Sampai saat itu semua di dalamnya tidak tersedia.';
+      'Proxmox mematikan instans yang berjalan dan memulai ulang host. Instans yang tidak mati tepat waktu (biasanya 3 menit) dimatikan paksa oleh Proxmox. Setelah itu instans yang ditandai “mulai saat boot” dinyalakan. Sampai saat itu semua di dalamnya tidak tersedia.';
 
   @override
   String get rstNotRestarted => 'Kemungkinan tidak dimulai ulang';
@@ -3626,6 +3716,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get rstUnreachableHint =>
       'Sistem terputus dan tidak kembali selama aplikasi memeriksa. Periksa mesinnya langsung: layar, daya, jaringan.';
+
+  @override
+  String get rstWithdraw => 'Batalkan mulai ulang';
+
+  @override
+  String get rstWithdrawn => 'Mulai ulang dibatalkan';
+
+  @override
+  String rstWithdrawnHint(String name) {
+    return '$name sudah diminta mati sebelumnya, jadi masih bisa mati nanti. Aplikasi tidak akan menyalakannya lagi dengan sendirinya.';
+  }
 
   @override
   String runningCount(int count) {

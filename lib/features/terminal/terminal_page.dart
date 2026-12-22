@@ -21,10 +21,12 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/theme.dart';
+import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
+import '../settings/settings_button.dart';
 import 'commands_sheet.dart';
 import 'console_guide.dart';
 import 'quiet_console.dart';
@@ -162,11 +164,16 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
           : AppBar(
               title: Text(l.terminalTitle),
               actions: [
-                IconButton(
-                  tooltip: l.terminalNewSession,
-                  icon: const Icon(LucideIcons.plus),
-                  onPressed: () => _pickTarget(context),
-                ),
+                // Next to an open session + opens another one; the overview
+                // has the button below and the settings of the app here.
+                if (active == null)
+                  const SettingsButton()
+                else
+                  IconButton(
+                    tooltip: l.terminalNewSession,
+                    icon: const Icon(LucideIcons.plus),
+                    onPressed: () => _pickTarget(context),
+                  ),
                 if (active != null)
                   IconButton(
                     tooltip: l.terminalFullscreen,
@@ -201,6 +208,9 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                   ),
               ],
             ),
+      floatingActionButton: active == null && ref.watch(sessionConnectedProvider)
+          ? AddButton(tooltip: l.terminalNewSession, onPressed: () => _pickTarget(context))
+          : null,
       body: fullscreen ? SafeArea(bottom: false, child: body) : body,
     );
   }
@@ -756,7 +766,7 @@ class _EmptyTerminal extends ConsumerWidget {
       onRetry: () => ref.invalidate(overviewProvider),
       builder: (context, data, banner) => ListView(
         key: const PageStorageKey('terminal-targets'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, AddButton.clearance),
         children: [
           ?banner,
           Padding(

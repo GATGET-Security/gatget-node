@@ -158,32 +158,67 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         await _prove(connection, nodeTarget);
         final root = connection.root!;
         if (root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
-        if (target.kind == SystemKind.node) return _ssh(connection, '${root.prefix}/bin/sh -s');
+        final again = host == null ? () => _runner(target, prompter) : null;
+        if (target.kind == SystemKind.node) return _ssh(connection, (_) => '${root.prefix}/bin/sh -s', again: again);
         final vmid = target.vmid!;
         if (vmid < 100 || vmid > 999999999) throw ArgumentError.value(vmid, 'vmid');
-        return _ssh(connection, '${root.prefix}/usr/sbin/pct exec $vmid -- /bin/sh -s', onFailure: _pctFailure);
+        return _ssh(
+          connection,
+          (limit) =>
+              '$_plainEnvironment${root == _Root.direct ? _limited(limit) : root.prefix}'
+              '/usr/sbin/pct exec $vmid -- /bin/sh -s',
+          onFailure: _pctFailure,
+          again: again,
+        );
       case SystemKind.qemu:
         final host = hostFor(target.key);
         if (host == null) return _agent(target.guestRef!);
         final connection = await _connection(host, prompter);
         await _prove(connection, target);
-        return _ssh(connection, '${connection.root!.prefix}/bin/sh -s');
+        return _ssh(connection, (_) => '${connection.root!.prefix}/bin/sh -s');
       case SystemKind.ssh:
         final host = hostFor(target.key);
         if (host == null) throw const SshException(SshFailure.connection, 'host not available');
         final connection = await _connection(host, prompter);
         await _identify(connection);
-        return _ssh(connection, '${connection.root!.prefix}/bin/sh -s');
+        return _ssh(connection, (_) => '${connection.root!.prefix}/bin/sh -s');
     }
   }
 
-  ScriptRunner _ssh(_PooledConnection connection, String command, {void Function(SshExecResult)? onFailure}) =>
-      (script, {timeout = const Duration(minutes: 2)}) async {
-        final result = await connection.use((exec) => exec.run(command, input: script, timeout: timeout));
-        // Without a single marker the script did not run in the guest.
-        if (!result.stdout.contains('@proto=')) onFailure?.call(result);
-        return result.stdout;
-      };
+  /// `pct exec` hands the environment it finds to the container. What root's
+  /// profile on the node exports (a backup password, a token) is none of the
+  /// container's business, so it gets a fixed one.
+  static const _plainEnvironment =
+      '/usr/bin/env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin '
+      'HOME=/root USER=root LOGNAME=root SHELL=/bin/sh TERM=dumb ';
+
+  /// Ends a container that does not answer a little before the app gives up:
+  /// otherwise the process stays behind on the node, and the shared console
+  /// is lost for the systems waiting in line.
+  static String _limited(Duration limit) => '/usr/bin/timeout -k 5 ${limit.inSeconds - 10} ';
+
+  /// Several systems share a console. When it breaks before a command was
+  /// sent, [again] gets a new one: nothing is repeated that way.
+  ScriptRunner _ssh(
+    _PooledConnection connection,
+    String Function(Duration limit) command, {
+    void Function(SshExecResult)? onFailure,
+    Future<ScriptRunner> Function()? again,
+  }) => (script, {timeout = const Duration(minutes: 2)}) async {
+    final SshExecResult result;
+    try {
+      result = await connection.use((exec) => exec.run(command(timeout), input: script, timeout: timeout));
+    } on SshNotSentException {
+      if (again == null) rethrow;
+      return (await again())(script, timeout: timeout);
+    }
+    if (onFailure != null && !result.stdout.contains('@@end') && const {124, 137}.contains(result.exitCode)) {
+      throw const SshException(SshFailure.timeout);
+    }
+    // Without a single marker the script did not run in the guest.
+    if (!result.stdout.contains('@proto=')) onFailure?.call(result);
+    return result.stdout;
+  };
 
   static void _pctFailure(SshExecResult r) {
     final text = r.stderr.toLowerCase();

@@ -7,6 +7,7 @@ import '../data/maintenance/target.dart';
 import 'data_providers.dart';
 import 'maintenance_providers.dart';
 import 'providers.dart';
+import 'ssh_providers.dart';
 
 /// How a system is doing, most urgent first. Decides order and colour in
 /// the overview.
@@ -91,6 +92,22 @@ final class SystemState {
   bool isStale(DateTime now) => report != null && now.difference(report!.checkedAt) > reportStaleAfter;
 
   SupportPhase support(DateTime now) => report == null ? SupportPhase.unknown : osSupportPhase(report!.os, now);
+
+  /// The last update ended without a known outcome, and no check since.
+  bool get _outcomeLost {
+    final job = lastJob;
+    return job?.result == JobResult.lost && !(report?.checkedAt.isAfter(job!.endedAt ?? job.startedAt) ?? false);
+  }
+
+  /// Whether the user has something to do here: updates to install, a
+  /// confirmed restart, or an update that failed or got lost. The one
+  /// definition behind the badge, the numbers and the list. A system that
+  /// merely cannot be checked, or is switched off, does not count.
+  bool get needsAttention => switch (status) {
+    MaintenanceStatus.failed || MaintenanceStatus.updates || MaintenanceStatus.restart => true,
+    MaintenanceStatus.problem => updateCount > 0 || needsRestart || _outcomeLost,
+    _ => false,
+  };
 
   MaintenanceStatus get status {
     if (openJob != null) return MaintenanceStatus.working;
@@ -177,12 +194,14 @@ final class MaintenanceSummary {
   final List<SystemState> systems;
 
   int count(MaintenanceStatus s) => systems.where((e) => e.status == s).length;
+  int get attention => systems.where((s) => s.needsAttention).length;
   int get withUpdates => count(MaintenanceStatus.updates);
   int get withSecurity => systems.where((s) => s.securityCount > 0).length;
   int get restarts => systems.where((s) => s.needsRestart && s.status != MaintenanceStatus.stopped).length;
   int get suggestedRestarts => systems.where((s) => s.suggestsRestart && s.status != MaintenanceStatus.stopped).length;
   int get checked => systems.where((s) => s.report != null).length;
   int unsupportedReleases(DateTime now) => systems.where((s) => s.support(now) == SupportPhase.ended).length;
+  int get upgradable => systems.where((s) => s.target.kind != SystemKind.node && s.report?.upgradePath != null).length;
 
   /// The most recent check of any system.
   DateTime? get lastCheck {
@@ -199,6 +218,31 @@ final maintenanceSummaryProvider = Provider.autoDispose<AsyncValue<MaintenanceSu
   return ref
       .watch(maintenanceTargetsProvider)
       .whenData((targets) => MaintenanceSummary([for (final t in targets) ref.watch(systemStateProvider(t))]));
+});
+
+/// Number of systems that need maintenance, for the badge in the navigation
+/// bar; `null` until the overview was loaded once.
+///
+/// The bar is always visible, so this uses only what the pages loaded anyway
+/// ([lastSeenProvider]) and remembered results: it starts no request and
+/// keeps nothing alive.
+final maintenanceBadgeProvider = Provider<int?>((ref) {
+  final (:overview, :updates) = ref.watch(lastSeenProvider);
+  if (overview == null) return null;
+  final records = ref.watch(maintenanceViewProvider);
+  final targets = maintenanceTargets(overview.value, ref.watch(sshHostsProvider), records.links.values.toSet());
+  return targets.where((t) {
+    final checkedAt = records.reports[t.key]?.checkedAt;
+    final online = overview.value.onlineNodes.any((n) => n.name == t.node);
+    return systemState(
+      t,
+      records,
+      // A missing way to the system does not change what is due there.
+      known: knownProblem(t, overview.value, nodeReachable: true),
+      apiUpdates: t.kind == SystemKind.node && online ? updates[t.node] : null,
+      bootedAt: checkedAt == null ? null : _bootedAfter(overview, t, checkedAt),
+    ).needsAttention;
+  }).length;
 });
 
 /// Order in lists: what needs attention first, then nodes, guests, SSH.

@@ -60,7 +60,9 @@ void main() {
     await settle(tester);
     expect(find.text('Esc'), findsOneWidget);
 
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Overview').last);
+    await settle(tester);
+    await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
     expect(find.text('Manage servers'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Privacy'), 200);

@@ -9,6 +9,7 @@ import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
 import '../data/maintenance/target.dart';
+import '../features/maintenance/areas.dart';
 import '../features/maintenance/maintenance_page.dart';
 import '../features/maintenance/system_page.dart';
 import '../features/manage/config_page.dart';
@@ -36,7 +37,11 @@ abstract final class Routes {
       : Uri(path: tasks, queryParameters: {'node': ?node, if (vmid != null) 'vmid': '$vmid'}).toString();
   static String node(String name) => '/dashboard/node/${Uri.encodeComponent(name)}';
   static String nodeUpdates(String name) => '${node(name)}/updates';
-  static const maintenance = '/dashboard/maintenance';
+  static const maintenance = '/maintenance';
+  static const upgrades = '/maintenance/upgrades';
+  static const nodeCertificates = '/maintenance/certificates';
+  static const templates = '/maintenance/templates';
+  static const updateHistory = '/maintenance/history';
 
   /// [key] as in `MaintenanceTarget.key`, e.g. `guest/100`.
   static String maintenanceOf(String key) => '$maintenance/${key.split('/').map(Uri.encodeComponent).join('/')}';
@@ -46,6 +51,9 @@ abstract final class Routes {
   static const terminal = '/terminal';
   static const storage = '/storage';
   static const backups = '/storage/backups';
+
+  /// Pages above the tabs. Open them with `push`, never `go`, so that going
+  /// back leads to where the user was.
   static const settings = '/settings';
   static const servers = '/settings/servers';
   static const certificates = '/settings/certificates';
@@ -110,18 +118,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'maintenance',
-                    builder: (_, _) => const MaintenancePage(),
-                    routes: [
-                      GoRoute(
-                        path: ':kind/:id',
-                        builder: (_, state) => SystemMaintenancePage(
-                          targetKey: '${state.pathParameters['kind']}/${state.pathParameters['id']}',
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ],
@@ -173,6 +169,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: Routes.maintenance,
+                builder: (_, _) => const MaintenancePage(),
+                routes: [
+                  GoRoute(path: 'upgrades', builder: (_, _) => const UpgradesPage()),
+                  GoRoute(path: 'certificates', builder: (_, _) => const NodeCertificatesPage()),
+                  GoRoute(path: 'templates', builder: (_, _) => const TemplatesPage()),
+                  GoRoute(path: 'history', builder: (_, _) => const UpdateHistoryPage()),
+                  GoRoute(
+                    path: ':kind/:id',
+                    builder: (_, state) => SystemMaintenancePage(
+                      targetKey: '${state.pathParameters['kind']}/${state.pathParameters['id']}',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: Routes.terminal,
                 builder: (_, state) => TerminalPage(target: state.uri.queryParameters['target']),
               ),
@@ -187,30 +203,28 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
+        ],
+      ),
+      GoRoute(
+        path: Routes.settings,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const SettingsPage(),
+        routes: [
+          GoRoute(
+            path: 'servers',
+            parentNavigatorKey: _rootKey,
+            builder: (_, _) => const ServersPage(),
             routes: [
               GoRoute(
-                path: Routes.settings,
-                builder: (_, _) => const SettingsPage(),
-                routes: [
-                  GoRoute(
-                    path: 'servers',
-                    builder: (_, _) => const ServersPage(),
-                    routes: [
-                      GoRoute(
-                        path: ':id',
-                        parentNavigatorKey: _rootKey,
-                        builder: (_, s) => AddServerPage(editId: s.pathParameters['id']),
-                      ),
-                    ],
-                  ),
-                  GoRoute(path: 'certificates', builder: (_, _) => const CertificatesPage()),
-                  GoRoute(path: 'diagnostics', builder: (_, _) => const DiagnosticsPage()),
-                  GoRoute(path: 'updates', builder: (_, _) => const UpdatesPage()),
-                ],
+                path: ':id',
+                parentNavigatorKey: _rootKey,
+                builder: (_, s) => AddServerPage(editId: s.pathParameters['id']),
               ),
             ],
           ),
+          GoRoute(path: 'certificates', parentNavigatorKey: _rootKey, builder: (_, _) => const CertificatesPage()),
+          GoRoute(path: 'diagnostics', parentNavigatorKey: _rootKey, builder: (_, _) => const DiagnosticsPage()),
+          GoRoute(path: 'updates', parentNavigatorKey: _rootKey, builder: (_, _) => const UpdatesPage()),
         ],
       ),
     ],

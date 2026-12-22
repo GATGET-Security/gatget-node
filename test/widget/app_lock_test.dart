@@ -31,7 +31,7 @@ void main() {
     final container = await pumpApp(tester, prefs: {'settings': '{"refresh":0}'}, authenticator: auth);
     await container.read(serversProvider.notifier).addDemo();
     await frames(tester);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.byTooltip('Settings').first);
     await frames(tester);
 
     await tester.scrollUntilVisible(find.text('App lock'), 200);

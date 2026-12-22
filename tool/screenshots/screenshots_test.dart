@@ -95,6 +95,7 @@ void main() {
 
       await tester.tap(find.text('Terminal').last);
       await settle(tester);
+      await shot('05a_terminal_overview');
       await tester.tap(find.text('Shell auf pve'));
       await settle(tester);
       container.read(terminalSessionsProvider).active!.terminal
@@ -105,7 +106,7 @@ void main() {
       await tester.tap(find.text('Speicher').last);
       await shot('06_storage');
 
-      await tester.tap(find.text('Einstellungen').last);
+      await tester.tap(find.byTooltip('Einstellungen'));
       await shot('07_settings');
 
       await unmountApp(tester);
@@ -188,6 +189,21 @@ void main() {
       await shot('21_guided');
       await tester.tap(find.byType(FilledButton).last);
       await shot('22_guided_run');
+      tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+      for (final (route, name) in [
+        (Routes.upgrades, '23_upgrades'),
+        (Routes.nodeCertificates, '24_certificates'),
+        (Routes.templates, '25_templates'),
+        (Routes.updateHistory, '26_history'),
+      ]) {
+        router.go(route);
+        await shot(name);
+      }
+      tester.view.physicalSize = const Size(320, 640) * tester.view.devicePixelRatio;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      router.go(Routes.maintenance);
+      await shot('27_small_large_text');
 
       await unmountApp(tester);
       debugDisableShadows = true;

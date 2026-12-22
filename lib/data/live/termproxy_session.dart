@@ -63,8 +63,9 @@ final class TermProxySession implements TerminalSession {
       throw ProxmoxCertificateException(e.toString());
     } on SocketException catch (e) {
       throw ProxmoxConnectionException(e.message);
-    } on WebSocketException {
-      // Its text contains the address with the ticket.
+    } on IOException {
+      // `WebSocketException`, and `HttpException` when the connection ends
+      // early. Their text contains the address with the ticket.
       throw const ProxmoxConnectionException('Console connection refused');
     }
     socket.add(TermProxyProtocol.login(ticket.user, ticket.ticket));
