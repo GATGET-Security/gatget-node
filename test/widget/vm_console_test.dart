@@ -9,6 +9,7 @@ import 'package:gatget_node/app/remote_access.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/core/vnc/vnc.dart';
+import 'package:gatget_node/data/settings/app_settings.dart';
 import 'package:gatget_node/features/vm_console/vm_console_page.dart';
 import 'package:gatget_node/l10n/generated/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/fake_rfb.dart';
 import '../helpers/fake_vpn.dart';
 import '../helpers/faulty_repository.dart';
+import '../helpers/layout.dart';
 import '../helpers/test_app.dart';
 import '../helpers/vpn_app.dart' show settle, storeSecrets, vpnConnector, vpnOverrides, vpnPrefs;
 
@@ -211,4 +213,53 @@ void main() {
     expect(find.byType(VmConsolePage), findsOneWidget);
     await unmountApp(tester);
   });
+
+  for (final lang in AppSettings.supportedLanguages) {
+    final config = (size: const Size(320, 568), scale: 1.3, lang: lang);
+    testWidgets('fits: ${config.label}', (tester) async {
+      final phone = FakeVpn()..goMobile();
+      final import = sampleConfig();
+      final vpn = sampleProfile(import);
+      repo = _Screens();
+      await checkLayout(
+        tester,
+        config,
+        prefs: vpnPrefs(lang: lang, profiles: [vpn]),
+        connector: FaultyConnector(repo, client: vpnConnector(phone).client),
+        overrides: vpnOverrides(phone),
+        (w) async {
+          app = w.app;
+          await storeSecrets(app, vpn: (vpn, import));
+          unawaited(app.read(sessionProvider.notifier).reconnect());
+          await settle(tester);
+          final guests = (await app.read(overviewProvider.future)).value.guests;
+          final vm = guests.firstWhere((g) => g.type == GuestType.qemu && g.isRunning);
+          w.router.go(Routes.instance(vm.vmid));
+          await settle(tester, 2);
+          await tester.tap(find.byTooltip(w.l.actions));
+          await settle(tester, 1);
+          await tester.ensureVisible(find.text(w.l.openInBrowser));
+          await tester.tap(find.text(w.l.openInBrowser));
+          await w.scrollThrough('browser and VPN');
+          expect(find.text(w.l.browserVpnTitle), findsOneWidget);
+          await tester.ensureVisible(find.text(w.l.browserVpnConsole));
+          await tester.pump();
+          await tester.tap(find.text(w.l.browserVpnConsole));
+          await tester.pump();
+          w.screen = 'VM console';
+          await wait(tester);
+          expect(find.byType(VmConsolePage), findsOneWidget);
+          await tester.tap(find.byTooltip(w.l.more).last);
+          await settle(tester, 1);
+          await tester.tap(find.text(w.l.vncLayout));
+          await settle(tester, 1);
+          await tester.tap(find.text(w.l.vncLayoutDe));
+          await settle(tester, 1);
+          repo.screens.single.drop();
+          await wait(tester);
+          expect(find.text(w.l.vncEnded), findsOneWidget);
+        },
+      );
+    });
+  }
 }
