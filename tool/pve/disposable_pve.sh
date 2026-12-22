@@ -179,6 +179,23 @@ qm create 200 --name vm-agent --memory 768 --cores 2 --kvm $kvm --cpu "$([ $kvm 
   --ide2 thin:cloudinit --boot order=scsi0 --serial0 socket \
   --ipconfig0 ip=10.0.2.120/24,gw=10.0.2.2 --nameserver 10.0.2.3 --cicustom vendor=local:snippets/agent.yaml
 qm start 200
+# What the VM says while it starts, for the log of a failed run.
+cat >/usr/local/bin/vm-serial <<'U'
+#!/usr/bin/env python3
+import socket, time
+with open('/root/vm-serial.log', 'ab', buffering=0) as log:
+    while True:
+        try:
+            with socket.socket(socket.AF_UNIX) as s:
+                s.connect('/run/qemu-server/200.serial0')
+                while data := s.recv(4096):
+                    log.write(data)
+        except OSError:
+            pass
+        time.sleep(1)
+U
+chmod +x /usr/local/bin/vm-serial
+systemd-run --quiet --unit vm-serial /usr/local/bin/vm-serial
 echo "nested KVM: $kvm"
 # Something to install on the node: an older build of a small package.
 old=$(apt-cache madison pve-docs | awk '{print $3}' | sed -n 2p)

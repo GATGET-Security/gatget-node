@@ -62,5 +62,5 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/pve" && ls
           ssh -i key -p 10022 -o UserKnownHostsFile=known_hosts root@127.0.0.1 \
-            'pvesh get /cluster/tasks --output-format json-pretty | head -120; journalctl -p warning -n 60 --no-pager; free -m; df -h' || true
+            'pvesh get /cluster/tasks --output-format json-pretty | head -120; journalctl -p warning -n 60 --no-pager; free -m; df -h; qm status 200; tail -c 6000 /root/vm-serial.log' || true
           tail -40 serial.log 2>/dev/null || true
