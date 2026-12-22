@@ -1031,6 +1031,7 @@
   "rstStayedOff": "Se apagó, pero no volvió a arrancar",
   "rstStayedOffHint": "{name} está apagado. Sus últimas tareas en Proxmox muestran el motivo. Puedes iniciarlo en su página.",
   "rstStaysOff": "Estas no volverán a arrancar por sí solas: {names}",
+  "rstStaysOffUnknown": "No se pudo comprobar si estas volverán a arrancar: {names}",
   "rstStopping": "Apagándose…",
   "rstStoppingHint": "Los servicios se detienen de forma ordenada y después vuelve a arrancar.",
   "rstStoppingNodeHint": "Primero se apagan las instancias. Puede tardar varios minutos.",

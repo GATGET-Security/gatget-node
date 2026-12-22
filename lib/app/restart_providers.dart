@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/maintenance/maintenance.dart';
+import '../core/proxmox/json.dart' show asBool;
 import '../core/proxmox/proxmox.dart';
 import '../data/maintenance/backend.dart';
 import '../data/maintenance/target.dart';
@@ -27,6 +28,7 @@ final class RestartPreflight {
     this.access = Access.unknown,
     this.running = const [],
     this.staysOff = const [],
+    this.startUnknown = const [],
     this.managed = const [],
     this.tasks = const [],
     this.tasksComplete = false,
@@ -58,6 +60,9 @@ final class RestartPreflight {
 
   /// Those of [running] that Proxmox does not start again by itself.
   final List<Guest> staysOff;
+
+  /// Those of [running] whose configuration could not be read in time.
+  final List<Guest> startUnknown;
 
   /// Those of [running] under high availability.
   final List<Guest> managed;
@@ -118,6 +123,7 @@ final class RestartPreflight {
     return blocked ||
         more(running.map((g) => g.vmid), seen.running.map((g) => g.vmid)) ||
         more(staysOff.map((g) => g.vmid), seen.staysOff.map((g) => g.vmid)) ||
+        more(startUnknown.map((g) => g.vmid), seen.startUnknown.map((g) => g.vmid)) ||
         more(tasks.map((t) => t.upid), seen.tasks.map((t) => t.upid)) ||
         (blockedBy != null && blockedBy != seen.blockedBy) ||
         (guestsBusy && !seen.guestsBusy) ||
@@ -350,7 +356,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
         ? overview.guests.where((g) => g.node == node && g.isRunning && !g.template).toList()
         : const <Guest>[];
     final affected = {target.key, for (final g in running) MaintenanceTarget.guest(g).key};
-    final (access, audit, tasks, boot, uptime, staysOff) = await (
+    final (access, audit, tasks, boot, uptime, start) = await (
       _access(repo, need.path, need.privilege),
       _access(repo, '/nodes/$node', Privilege.sysAudit),
       _tasks(repo, target),
@@ -362,7 +368,8 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     return RestartPreflight(
       access: access,
       running: running,
-      staysOff: staysOff,
+      staysOff: start.off,
+      startUnknown: start.unknown,
       managed: running.where((g) => g.haState != null && g.haState != 'ignored').toList(),
       tasks: [...?tasks]..remove(waiting),
       waiting: waiting,
@@ -423,24 +430,29 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
     }
   }
 
-  /// Guests without "start at boot". Those under HA are started by it.
-  Future<List<Guest>> _notStartedAgain(ProxmoxRepository repo, List<Guest> running) async {
+  /// Guests without "start at boot", and those that did not answer. Those
+  /// under HA are started by it.
+  Future<({List<Guest> off, List<Guest> unknown})> _notStartedAgain(ProxmoxRepository repo, List<Guest> running) async {
     final off = <Guest>[];
-    final queue = running.where((g) => g.haState == null || g.haState == 'ignored').toList();
+    final unknown = running.where((g) => g.haState == null || g.haState == 'ignored').toList();
+    final queue = [...unknown];
     Future<void> worker() async {
       while (queue.isNotEmpty) {
         final g = queue.removeAt(0);
         try {
-          if (!(await repo.guestDetails(g)).onBoot) off.add(g);
+          final config = await repo.editableConfig(g.ref);
+          unknown.remove(g);
+          if (!asBool(config.raw['onboot'])) off.add(g);
         } on Object {
-          // Only an extra hint; the list of running guests is complete.
+          // Stays unknown.
         }
       }
     }
 
     await Future.wait([for (var i = 0; i < 6; i++) worker()])
-        .timeout(const Duration(seconds: 8), onTimeout: () => const []);
-    return off..sort((a, b) => a.vmid.compareTo(b.vmid));
+        .timeout(const Duration(seconds: 15), onTimeout: () => const []);
+    int byId(Guest a, Guest b) => a.vmid.compareTo(b.vmid);
+    return (off: [...off]..sort(byId), unknown: [...unknown]..sort(byId));
   }
 
   Future<Duration?> _uptime(ProxmoxRepository repo, MaintenanceTarget target, Guest? guest) async {

@@ -3845,6 +3845,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Could not check whether these start again: $names';
+  }
+
+  @override
   String get rstStopping => 'Shutting down …';
 
   @override

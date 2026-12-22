@@ -3894,6 +3894,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Impossible de vérifier si celles-ci redémarreront : $names';
+  }
+
+  @override
   String get rstStopping => 'Arrêt en cours…';
 
   @override

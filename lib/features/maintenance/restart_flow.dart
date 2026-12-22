@@ -474,6 +474,8 @@ class _RestartSheetState extends ConsumerState<_RestartSheet> {
             child: Text(names(p.running), style: context.text.bodySmall?.copyWith(color: c.textMuted)),
           ),
         if (p.staysOff.isNotEmpty) line(LucideIcons.powerOff, l.rstStaysOff(names(p.staysOff)), color: c.warning),
+        if (p.startUnknown.isNotEmpty)
+          line(LucideIcons.circleQuestionMark, l.rstStaysOffUnknown(names(p.startUnknown)), color: c.warning),
         if (p.managed.isNotEmpty) line(LucideIcons.shieldCheck, l.rstManaged(names(p.managed))),
         if (p.quorumAtRisk) line(LucideIcons.triangleAlert, l.rstQuorum, color: c.danger),
         if (p.losesConnection) line(LucideIcons.wifiOff, l.nodeConnectionLost),

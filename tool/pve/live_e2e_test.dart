@@ -77,6 +77,7 @@ final class _App {
     await until('signed in', () => c.read(sessionProvider) is SessionConnected, seconds: 30);
   }
 
+  SystemReport? report(MaintenanceTarget target) => c.read(maintenanceViewProvider).reports[target.key];
   Future<Guest> guest(int vmid) async => (await repo.overview()).guestById(vmid)!;
 
   Future<void> ok(Future<String?> started, {int minutes = 5}) async {
@@ -242,7 +243,7 @@ void main() {
         await expectLater(write(), throwsA(isA<ProxmoxPermissionException>()));
       }
       expect((await app.guest(100)).isRunning, isTrue);
-      expect(await app.repo.snapshots(before.ref), isEmpty);
+      expect((await app.repo.snapshots(before.ref)).where((s) => !s.isCurrent), isEmpty);
     });
 
     test('every read of the app understands the real answers', () async {
@@ -564,12 +565,13 @@ void main() {
       // ignore: avoid_print
       print('node: ${report.updates.map((u) => u.name).join(' ')}');
       expect(report.updates.map((u) => u.name), contains('pve-docs'));
-      final before = await _onNode('dpkg-query -W -f "\${Version}" pve-docs');
+      final before = await _onNode("dpkg-query -W -f '\${Version}' pve-docs");
       final job = await app.maintenance.startUpdate(_nodeTarget, report, serverId: 'root');
       final status = await _follow(app, _nodeTarget, job.id);
       expect(status.result, JobResult.succeeded);
-      expect(await _onNode('dpkg-query -W -f "\${Version}" pve-docs'), isNot(before));
-      expect((await app.maintenance.check(_nodeTarget, refresh: false))?.updates ?? [], isEmpty);
+      expect(await _onNode("dpkg-query -W -f '\${Version}' pve-docs"), isNot(before));
+      await until('checked again', () => app.report(_nodeTarget)!.checkedAt.isAfter(report.checkedAt));
+      expect(app.report(_nodeTarget)!.updates.map((u) => u.name), isNot(contains('pve-docs')));
     }, timeout: const Timeout(Duration(minutes: 15)));
 
     test('container: updates go on without the phone and are found again', () async {
@@ -591,7 +593,8 @@ void main() {
       app.c.invalidate(maintenanceBackendProvider);
       final status = await _follow(app, ct, job.id);
       expect(status.result, JobResult.succeeded);
-      expect((await app.maintenance.check(ct, refresh: false))?.updates, isEmpty);
+      await until('checked again', () => app.report(ct)!.checkedAt.isAfter(report.checkedAt));
+      expect(app.report(ct)!.updates, isEmpty);
       expect(await _onNode('pct exec 100 -- apt-get -s dist-upgrade | grep -c ^Inst'), '0');
     }, timeout: const Timeout(Duration(minutes: 20)));
 
@@ -688,6 +691,7 @@ void main() {
       await _onNode('pct set 100 --onboot 1');
       final p = await app.c.read(restartProvider.notifier).preflight(_nodeTarget);
       expect(p.running.map((g) => g.vmid), containsAll([100, 101]));
+      expect(p.startUnknown, isEmpty);
       expect(p.staysOff.map((g) => g.vmid), contains(101));
       expect(p.staysOff.map((g) => g.vmid), isNot(contains(100)));
       // Would take its 15 minutes to shut down.

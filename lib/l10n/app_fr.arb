@@ -1031,6 +1031,7 @@
   "rstStayedOff": "Arrêté, mais pas redémarré",
   "rstStayedOffHint": "{name} est arrêté. Ses dernières tâches dans Proxmox indiquent pourquoi. Vous pouvez le démarrer sur sa page.",
   "rstStaysOff": "Celles-ci ne redémarrent pas d’elles-mêmes : {names}",
+  "rstStaysOffUnknown": "Impossible de vérifier si celles-ci redémarreront : {names}",
   "rstStopping": "Arrêt en cours…",
   "rstStoppingHint": "Les services s’arrêtent proprement, puis le système redémarre.",
   "rstStoppingNodeHint": "Les instances sont d’abord arrêtées. Cela peut prendre plusieurs minutes.",

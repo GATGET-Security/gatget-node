@@ -2529,6 +2529,14 @@
       }
     }
   },
+  "rstStaysOffUnknown": "Could not check whether these start again: {names}",
+  "@rstStaysOffUnknown": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "rstStopping": "Shutting down …",
   "rstStoppingHint": "Services are stopped in an orderly way, then it starts again.",
   "rstStoppingNodeHint": "The instances are shut down first. That can take several minutes.",

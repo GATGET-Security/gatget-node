@@ -3881,6 +3881,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'No se pudo comprobar si estas volverán a arrancar: $names';
+  }
+
+  @override
   String get rstStopping => 'Apagándose…';
 
   @override

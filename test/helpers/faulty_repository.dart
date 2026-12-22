@@ -24,6 +24,15 @@ base class FaultyRepository extends DemoProxmoxRepository {
   /// What a lost answer looks like.
   ProxmoxException lost = const ProxmoxConnectionException('connection reset');
 
+  /// Guests whose configuration cannot be read.
+  final unreadable = <int>{};
+
+  @override
+  Future<EditableConfig> editableConfig(GuestRef ref) async {
+    if (unreadable.contains(ref.vmid)) throw const ProxmoxConnectionException('timeout');
+    return super.editableConfig(ref);
+  }
+
   /// The guest is off although its node still lists it as running.
   bool guestOff = false;
   int failingLooks = 0;

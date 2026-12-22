@@ -1031,6 +1031,7 @@
   "rstStayedOff": "Heruntergefahren, aber nicht wieder gestartet",
   "rstStayedOffHint": "{name} ist aus. Die letzten Aufgaben in Proxmox zeigen, warum. Du kannst es auf seiner Seite starten.",
   "rstStaysOff": "Diese starten danach nicht von selbst: {names}",
+  "rstStaysOffUnknown": "Ob diese danach wieder starten, war nicht zu ermitteln: {names}",
   "rstStopping": "Fährt herunter …",
   "rstStoppingHint": "Dienste werden geordnet beendet, danach startet das System wieder.",
   "rstStoppingNodeHint": "Zuerst werden die Instanzen heruntergefahren. Das kann einige Minuten dauern.",

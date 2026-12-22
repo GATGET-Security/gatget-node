@@ -168,6 +168,21 @@ void main() {
     expect(repo.guestRequests, 1);
   });
 
+  test('guests that stay off after a restart of the node, and those nobody knows about', () async {
+    final guest = (await repo.overview()).guestById(103)!;
+    await repo.updateConfig(guest.ref, {'onboot': '0'});
+    repo.unreadable.add(105);
+    final p = await c.read(restartProvider.notifier).preflight(node);
+    expect(p.staysOff.map((g) => g.vmid), [103]);
+    expect(p.startUnknown.map((g) => g.vmid), [105]);
+    repo.unreadable.clear();
+    final again = await c.read(restartProvider.notifier).preflight(node);
+    expect(again.startUnknown, isEmpty);
+    // Knowing less than what was confirmed asks again.
+    expect(p.isWorseThan(again), isTrue);
+    expect(again.isWorseThan(p), isFalse);
+  });
+
   group('a container that does not shut down', () {
     Future<void> hang() async {
       repo.hangs = true;

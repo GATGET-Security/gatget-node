@@ -3870,6 +3870,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Não foi possível verificar se estas voltam a iniciar: $names';
+  }
+
+  @override
   String get rstStopping => 'Desligando…';
 
   @override

@@ -327,7 +327,7 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   }
 
   @override
-  Future<String?> deleteBackup(BackupEntry entry) {
+  Future<String?> deleteBackup(BackupEntry entry) async {
     if (entry.protected) throw ProxmoxApiException('backup is protected', statusCode: 400);
     return client.deleteVolume(_nodeOf(entry), entry.storage, entry.volid);
   }

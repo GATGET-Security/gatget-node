@@ -4004,6 +4004,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Не удалось проверить, запустятся ли снова: $names';
+  }
+
+  @override
   String get rstStopping => 'Завершение работы…';
 
   @override

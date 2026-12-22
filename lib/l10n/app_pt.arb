@@ -1031,6 +1031,7 @@
   "rstStayedOff": "Desligou, mas não iniciou de novo",
   "rstStayedOffHint": "{name} está desligado. As últimas tarefas no Proxmox mostram o motivo. Você pode iniciá-lo na página dele.",
   "rstStaysOff": "Estas não voltam a iniciar sozinhas: {names}",
+  "rstStaysOffUnknown": "Não foi possível verificar se estas voltam a iniciar: {names}",
   "rstStopping": "Desligando…",
   "rstStoppingHint": "Os serviços são encerrados de forma ordenada e depois ele inicia de novo.",
   "rstStoppingNodeHint": "Primeiro as instâncias são desligadas. Isso pode levar vários minutos.",

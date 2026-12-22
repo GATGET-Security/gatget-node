@@ -1031,6 +1031,7 @@
   "rstStayedOff": "已关机，但未重新启动",
   "rstStayedOffHint": "{name} 已关闭。可在 Proxmox 的最近任务中查看原因，也可在其页面上启动。",
   "rstStaysOff": "以下实例不会自动重新启动：{names}",
+  "rstStaysOffUnknown": "无法确认以下实例是否会重新启动：{names}",
   "rstStopping": "正在关机…",
   "rstStoppingHint": "服务正在有序停止，随后将重新启动。",
   "rstStoppingNodeHint": "首先关闭实例，可能需要几分钟。",

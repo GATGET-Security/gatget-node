@@ -3873,6 +3873,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Ob diese danach wieder starten, war nicht zu ermitteln: $names';
+  }
+
+  @override
   String get rstStopping => 'Fährt herunter …';
 
   @override

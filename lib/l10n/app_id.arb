@@ -1031,6 +1031,7 @@
   "rstStayedOff": "Sudah mati, tetapi tidak dimulai lagi",
   "rstStayedOffHint": "{name} mati. Tugas terakhirnya di Proxmox menunjukkan alasannya. Kamu bisa memulainya di halamannya.",
   "rstStaysOff": "Ini tidak menyala lagi dengan sendirinya: {names}",
+  "rstStaysOffUnknown": "Tidak dapat dipastikan apakah ini akan menyala lagi: {names}",
   "rstStopping": "Mematikan …",
   "rstStoppingHint": "Layanan dihentikan secara teratur, lalu sistem menyala lagi.",
   "rstStoppingNodeHint": "Instance dimatikan terlebih dahulu. Ini bisa memakan waktu beberapa menit.",

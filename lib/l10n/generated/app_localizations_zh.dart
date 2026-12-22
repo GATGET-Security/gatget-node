@@ -3551,6 +3551,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return '无法确认以下实例是否会重新启动：$names';
+  }
+
+  @override
   String get rstStopping => '正在关机…';
 
   @override

@@ -6290,6 +6290,12 @@ abstract class AppLocalizations {
   /// **'These do not start again on their own: {names}'**
   String rstStaysOff(String names);
 
+  /// No description provided for @rstStaysOffUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check whether these start again: {names}'**
+  String rstStaysOffUnknown(String names);
+
   /// No description provided for @rstStopping.
   ///
   /// In en, this message translates to:

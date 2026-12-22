@@ -3688,6 +3688,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String rstStaysOffUnknown(String names) {
+    return 'Tidak dapat dipastikan apakah ini akan menyala lagi: $names';
+  }
+
+  @override
   String get rstStopping => 'Mematikan …';
 
   @override
