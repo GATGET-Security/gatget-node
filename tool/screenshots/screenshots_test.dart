@@ -54,6 +54,10 @@ void main() {
     await _loadFont('Roboto', [
       for (final w in ['Regular', 'Medium', 'Bold', 'Light']) '$fonts/Roboto-$w.ttf',
     ]);
+    // Android has its own; without one here the terminal shows boxes.
+    for (final mono in ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/System/Library/Fonts/Menlo.ttc']) {
+      if (File(mono).existsSync()) await _loadFont('monospace', [mono]);
+    }
     await _loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
     final lucide = Directory('${_pubCache()}/hosted/pub.dev')
         .listSync()
@@ -61,6 +65,52 @@ void main() {
         .lastWhere((d) => d.path.contains('lucide_icons_flutter-'));
     await _loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
   });
+
+  // The pictures of the README: copy out/readme_*.png to docs/images/.
+  for (final theme in ['dark', 'light']) {
+    testWidgets('README $theme', (tester) async {
+      debugDisableShadows = false;
+      final container = await pumpApp(tester, prefs: {'settings': '{"theme":"$theme","lang":"en","refresh":0}'});
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/readme_$name.png'));
+      }
+
+      final router = container.read(routerProvider);
+      await container.read(serversProvider.notifier).addDemo();
+      if (theme == 'dark') {
+        await shot('overview');
+        router.go(Routes.instance(100));
+        await shot('instance');
+        router.go(Routes.terminal);
+        await settle(tester);
+        await tester.tap(find.text('Shell on pve'));
+        await settle(tester);
+        for (final command in ['uptime', 'pct list', 'df -h']) {
+          container.read(terminalSessionsProvider).active!.terminal
+            ..textInput(command)
+            ..keyInput(TerminalKey.enter);
+          await settle(tester);
+        }
+        await shot('terminal');
+      } else {
+        router.go(Routes.instances);
+        await shot('instances');
+        router.go(Routes.maintenance);
+        await shot('maintenance');
+        router.go(Routes.storage);
+        await shot('storage');
+        router.go(Routes.instances);
+        await settle(tester);
+        await tester.tap(find.byType(FloatingActionButton));
+        await settle(tester);
+        await tester.tap(find.text('New container'));
+        await shot('create');
+      }
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+  }
 
   for (final dark in [true, false]) {
     final mode = dark ? 'dark' : 'light';

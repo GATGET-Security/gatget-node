@@ -28,7 +28,8 @@
 | url_launcher | Open the Proxmox web UI / noVNC and the project page | BSD-3 |
 | dartssh2 | Direct SSH in the terminal (ADR 0008). Pure Dart; pulls in `pointycastle` (MIT) and `pinenacl` (MIT) | MIT |
 
-Dev: flutter_test, flutter_lints.
+Dev: flutter_test, flutter_lints, integration_test (part of the Flutter SDK;
+runs the flows on a device, not part of the app).
 
 ### Considered and rejected
 

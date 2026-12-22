@@ -18,12 +18,35 @@ application ID `dev.gatget.node` never changes.
 - **Public releases** are signed with the **permanent release key** (RSA 4096, PKCS12, alias `gatget`), and only by `release.yml`:
   - started by hand (`workflow_dispatch`), never by a push or a tag;
   - running in the GitHub environment **`release`**, whose secrets no other workflow can read. With required reviewers on it, every run waits for an explicit approval before the key is exposed;
+  - in two jobs: the checks run without secrets or write access; the job with the key then builds exactly the checked commit, without caches. All actions are pinned to a commit;
   - only for a tag that matches `pubspec.yaml` and lies on the default branch, confirmed by typing the tag twice;
   - the result is a **draft** release; the owner publishes it.
 - `tool/release/build_signed_apk.sh` decodes the key into a private temporary directory only inside that step, deletes it afterwards (also on failure), checks the key against the pin in `android/release-cert.sha256` before building and verifies the APK's certificate after building.
 - Artifacts and releases contain only the APK and its `.sha256` file.
 - **Current state:** the release key is not set up yet (owner decision, 2026-12). Until it is, only test-key builds exist. Test installs update from build to build as long as the test key's cache entry lives (it is evicted after 7 days without a CI run on the branch).
 - **Switching a phone** from a test build to the first release build needs one reinstall (different signer). Test builds and release builds cannot update each other.
+
+## Going public: checklist for the owner
+
+Nothing of this is automated. Do it in this order.
+
+**Before the repository becomes public**
+
+1. Decide on the open points: license (Apache-2.0), application ID (`dev.gatget.node`, final after the first release) and the wording in `TRADEMARKS.md`.
+2. Do the manual tests in [testing.md](testing.md), "Before the first public release".
+3. Set up the release key, the protected environment and the pin (next section).
+4. **Remove the test signing key from the reach of others.** In a public repository anybody can open a pull request against any branch and read that branch's caches. Actions → *Caches* → delete every `android-debug-keystore-v1`, in all branches. From then on test installs cannot be updated any more: they need one reinstall with the first release. CI notices this and only checks that the app builds.
+5. Look through what becomes visible with the repository: old workflow runs with their logs and APKs, branches, issues. Delete old runs and artifacts you do not want to show.
+6. Merge the release state into `main`. `main` must hold `LICENSE` and `.github/workflows/release.yml`; before that, GitHub shows no license and offers no *Release* workflow.
+7. Settings → Rules → Rulesets: protect `main` (pull request and the check "Format · Analyze · Test" required, no force push) and the tags `v*` (only you may create, move or delete them).
+8. Settings → Actions → General: *Require approval for all external contributors*; workflow permissions *Read repository contents*.
+
+**The switch**
+
+9. Settings → General → *Change visibility* → public.
+10. Settings → Advanced Security: turn on *Private vulnerability reporting* (`SECURITY.md` points to it), secret scanning with push protection and Dependabot alerts.
+11. Publish the release (section "Publishing a release"). Use a plain tag such as `v0.7.0` and mark it as beta in the title. **Do not tick "pre-release"**: the update check in the app does not see pre-releases.
+12. Install the APK from the release page on a phone, then check Settings → Updates.
 
 ## Setting up the release key (later, once)
 
@@ -92,6 +115,14 @@ commands. Clear the clipboard afterwards.
 - **CI runner:** the key exists only within the build step, in a directory with mode 0700, and is removed by a trap. Passwords reach Gradle only through the environment of that step.
 - **Leaked key:** others could sign APKs that install as updates. Create a new key, publish the new fingerprint, and rotate (APK Signature Scheme v3, `apksigner rotate`) or ask users to reinstall.
 
+### What has been tested
+
+The scripts run in the end-to-end workflow with a throw-away key made for that
+run: a wrong key is refused before the build, the right one signs the APK, the
+certificate is verified, and no key file is left behind. The parts only GitHub
+can show are untested until the first run: the approval of the environment and
+the draft release.
+
 ### If something goes wrong
 
 | Message | Cause and fix |
@@ -105,11 +136,12 @@ commands. Clear the clipboard afterwards.
 
 ## Publishing a release
 
-1. Set `version:` in `pubspec.yaml` (e.g. `0.3.0+1`) and update `CHANGELOG.md` on the default branch.
-2. Tag that commit and push the tag: `git tag v0.3.0 && git push origin v0.3.0`. Nothing runs yet.
-3. Actions → *Release* → *Run workflow*: enter the tag twice. Approve the run when GitHub asks (required reviewers).
-4. The workflow builds **only if** the tag matches `pubspec.yaml` and is on the default branch, format, analysis and tests pass, the secrets hold the key pinned in `android/release-cert.sha256`, and `apksigner` verifies a non-debug signature matching the pin.
-5. It creates a **draft** release with `gatget-node-<version>.apk` and its `.sha256`; the notes list the APK checksum, the certificate fingerprint and the versionCode. Review it, then publish it yourself. Tags containing `-` become pre-releases.
+1. Set `version:` in `pubspec.yaml` (e.g. `0.7.0+1`) and update `CHANGELOG.md` on the default branch.
+2. Tag that commit and push the tag: `git tag v0.7.0 && git push origin v0.7.0`. Nothing runs yet.
+3. Make sure *End-to-end* was green for this code.
+4. Actions → *Release* → *Run workflow*: enter the tag twice. Approve the run when GitHub asks (required reviewers).
+5. The workflow builds **only if** the tag matches `pubspec.yaml` and is on the default branch, format, analysis and tests pass, the secrets hold the key pinned in `android/release-cert.sha256`, and `apksigner` verifies a non-debug signature matching the pin.
+6. It creates a **draft** release with `gatget-node-<version>.apk` and its `.sha256`; the notes list the APK checksum, the certificate fingerprint and the versionCode. Review it, then publish it yourself. Tags containing `-` become pre-releases.
 
 ## In-app update check
 

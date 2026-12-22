@@ -3,78 +3,52 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 (test version)
+**Last updated:** 2026-12-22 · **Version:** 0.7.0 (prepared as first public beta, not published)
 
 ## State
 
-0.6.0 makes maintenance a main view (settings behind a gear), adds a badge
-without requests, and never forces a container restart without consent. See
-CHANGELOG.md, ADR 0021 and 0022.
+0.7.0 adds no features. It binds every action to the server it was confirmed
+for (ADR 0023), closes the findings of two independent reviews and brings
+end-to-end tests: flows on Android emulators and the live code against a
+disposable Proxmox VE 9. What is simulated and what is real:
+[testing.md](../testing.md).
 
 The owner reports that the update center installed several hundred package
 updates in real operation (0.5.0). Which systems and ways were used is not
-recorded, so the detailed items below stay open.
+recorded.
 
 | Check | Result |
 |---|---|
-| `flutter analyze` | clean |
-| `flutter test` | all tests pass: engine, live backend with a fake SSH connection and a fake Proxmox console, restarts of all system types, access setup, migration from 0.4.0, demo flows incl. failures, lost connections, server switch, double tap; layout in eight languages |
-| Security review of the maintenance engine | 12 findings, all fixed, each with a regression test or a container check (ADR 0018); the fixes themselves were not reviewed again |
-| Review of restarts and the root session (0.5) | 12 findings, one serious (a container could have reached the node's root terminal); all fixed |
-| Second review of the root session (0.6) | terminal isolation holds; 7 further findings, 6 fixed with tests, 1 documented as a limit (ADR 0022). Checked with the original `termproxy`, and with a real LXC container (`lxc-attach` in place of `pct`): no terminal, no host environment, no leftover process. The fixes were not reviewed again |
-| Forced container stop | behaviour of `lxc-stop` with short and long timeouts checked on a real LXC container; the Proxmox task around it only read in the source |
-| Scripts in disposable containers (manual, `tool/maintenance/`) | apt on Ubuntu 22.04/24.04: check, install, lock, lists changed meanwhile, forced `Assume-Yes`, two starts at once, full disk, reboot during a job, cut connection, job under systemd. dnf 4 and 5: listing and failure only. The whole way over a real SSH server with a stand-in for `pct`. One real Ubuntu 22.04 → 24.04 upgrade with the steps of the assistant |
-| CI (GitHub Actions) | format, l10n drift, analyze, tests, release APK signed with the pinned **test** key (no release secrets) |
-| Release APK | built in CI only; the local environment has no Android SDK |
+| `flutter analyze`, `flutter test` | clean; all pass |
+| Emulators (Android 7, 14, 16) | running, result not recorded yet |
+| Release build on Android 15 | running, result not recorded yet |
+| Disposable Proxmox VE 9 | running, result not recorded yet |
+| Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents. All confirmed ones fixed with tests, one is a documented limit (ADR 0022). The last fixes were not reviewed again |
+| Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
+| Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
+| Release workflow | signing scripts run with a throw-away key; approval and draft release untested until the first real run |
 
-## Validation debt (must be paid before a public release)
+## Validation debt
 
-Implemented, but **not yet verified on real hardware or real servers**
-(BUILD-HEAVY / DEFERRED VALIDATION). Writes only against a **disposable test
-PVE** (VM or spare box), never against the production homelab, never in CI.
+**Before the public release:** the "Must" list in
+[testing.md](../testing.md#before-the-first-public-release) and the owner's
+checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
-0. **0.5 restarts and root session on a test PVE (8.x and 9.x), first:**
-   - `root@pam` with password (also with TOTP): check and install on node and container without SSH; also with unusual shell profiles (own `.bashrc`, other login shell, `/etc/motd`)
-   - second cluster node (Proxmox tunnels the console through SSH)
-   - API token + extra root sign-in; the ticket after two hours
-   - container that ignores the shutdown: wait, cancel, force; app closed in between; the same with an HA container
-   - restart node, LXC, VM and an SSH host; a node with HA guests; two-node cluster; a guest that ignores the shutdown
-   - pinned kernel: file names used by `proxmox-boot-tool kernel pin` (`/etc/kernel/proxmox-boot-pin`, `next-boot-pin`, GRUB variant) are from memory, not from the source
-0. **0.4 maintenance on a test PVE (8.x and 9.x):**
-   - link the node (check of `pve-ssl.pem` and host name; also with a wildcard certificate), `pct exec` on real containers, `sudo` user
-   - install on a disposable container; switch Wi-Fi off during it; close the app; reopen
-   - node updates incl. a kernel; restart hint; `pveupgrade` console with `root@pam`
-   - VM through the guest agent (permission names on 8 and 9, long output, agent restarted by its own update) and through SSH
-   - Alpine (`apk`), Fedora/RHEL guests with their own mirrors; Debian 12 → 13 with the assistant, in an LXC and a VM
-   - `pve8to9 --full` on a real PVE 8; certificate expiry card
-   - languages: review by native speakers (es, fr, id, pt, ru, zh)
-1. **0.3 security fixes on a device:**
-   - pinned self-signed server: connect, then swap in a different (also a CA-signed) certificate; must be refused for REST and console
-   - edit a profile's host/user/port: the app must ask for the secret again
-   - recents preview on the Samsung phone (Android 13+) and on Android ≤ 12 with app lock
-2. **Backups on a test PVE (8.x and 9.x):**
-   - job create/edit/enable/disable/run now; the job must look identical in the web UI
-   - `prune-backups` and `performance` round-trip (objects vs. strings)
-   - schedules with a non-UTC node time zone; last-run attribution with two overlapping jobs
-   - archive delete/protect, prune preview vs. web UI "Prune", protected archives
-   - PBS: verification states, encrypted archives, a datastore without `Datastore.Audit`
-   - tokens with only `Sys.Audit` (jobs readable, not editable) and without (jobs unknown)
-3. **Node page:** `apt/update` without a refreshed cache; `network` with bonds and pending changes; reboot/shutdown on a test node only (connection loss handling).
-4. **Notes:** Markdown notes written in the web UI survive an edit from the app.
-5. **Earlier management features** (0.2.0 CHANGELOG): wizards, clone, delete, restore, config edits, disk resize, snapshots, downloads, 403 handling with scoped tokens.
-6. **Alerts:** SMART/wear on SATA, NVMe and HDD; ZFS degraded.
-7. **Terminal:**
-   - silent-console hint on the real "Fileserver" container (read-only)
-   - `cmode=shell` containers; a refused termproxy ticket shows an error and is not retried
-   - termproxy close codes on `exit` vs. network loss; reconnect after Wi-Fi ↔ mobile ↔ VPN and long background pauses
-   - SSH key formats, keyboard-interactive, host key change
-8. **Background:** no requests while the app is in the background (check the pveproxy access log of a test server).
-9. **Small screens:** Samsung keyboard number fields; 360 dp with large system font on the new screens; labels and badge of the navigation bar with Samsung's own font.
-10. **Diagnostics:** the share sheet on Samsung; review a real exported report for leftovers.
-11. **Update check (Android):** signature readout on API 28+ and 24–27, install permission flow, `FileProvider` handover.
-12. **Release path** (ADR 0013): the first manual run of `release.yml` in the protected environment, once the owner sets up the key.
-13. **0.1 items still open:** password login with TOTP/recovery keys, ticket renewal after 60 min, 2+ node cluster, ACME certificate, IPv6 literal host, biometric fallback, Android ≤ 8.
-14. **iOS** has not been built yet (no macOS runner).
+**Later, on real hardware or servers** (never against the production homelab):
+
+- Proxmox VE 8: permissions of the guest agent, `pve8to9 --full`, restarts, backups
+- Cluster: second node through the SSH tunnel, HA guests, two-node restart
+- Pinned kernels: file names used by `proxmox-boot-tool kernel pin` are from memory, not from the source
+- Unusual root shells (other login shell, `/etc/motd`, own `.bashrc`); ticket renewal after two hours
+- Alpine and Fedora/RHEL guests with their own mirrors; Debian 12 → 13 with the assistant
+- Backups: PBS verification and encrypted archives, node in another time zone, overlapping jobs
+- Alerts: SMART and wear on SATA, NVMe and HDD; degraded ZFS
+- Node network page with bonds and pending changes
+- Terminal: SSH key formats, keyboard-interactive, reconnect after Wi-Fi ↔ mobile ↔ VPN and long pauses
+- Samsung phone: font, keyboard, share sheet, recents preview with app lock
+- Update check against a real public release, including the installation
+- ACME certificate, IPv6 literal host
+- iOS has not been built yet (no macOS runner)
 
 ## Honest limitations
 
@@ -94,16 +68,14 @@ PVE** (VM or spare box), never against the production homelab, never in CI.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding, agent forwarding or SFTP.
 - **VM consoles** still open noVNC in the browser.
-- **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall.
+- **Test signing key** lives only in the branch's Actions cache (evicted after 7 days without a run). If it is lost, the next build fails on purpose instead of creating a new key; installed test versions would then need one reinstall. It must be deleted there before the repository becomes public (release.md).
 - **Update check:** finds nothing while the repository is private.
 
 ## Next steps
 
-- Pay the validation debt, items 0–4, on a disposable test PVE and the Samsung phone.
-- After that: reconsider automatic execution of single release upgrade paths (needs a new ADR); read-only list of Compose projects.
-- **Release key** (postponed by the owner): when wanted, follow docs/release.md; release signing runs only in `release.yml` with the protected `release` environment.
-- Optional: SFTP file browser on top of existing SSH sessions (dartssh2 supports SFTP; not started).
-- Widgets / quick tiles, F-Droid metadata.
+1. Owner: manual tests and the checklist for going public.
+2. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
+3. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

@@ -17,7 +17,7 @@ final class LiveServerConnector implements ServerConnector {
 
   final CertificateProbe probe;
 
-  static const userAgent = 'GATGET-Node/0.2';
+  static const userAgent = 'GATGET-Node';
 
   PinnedHttpClientFactory _factory(ServerProfile profile, [CertificateObserver? observer]) => PinnedHttpClientFactory(
     host: profile.host,

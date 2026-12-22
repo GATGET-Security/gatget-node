@@ -1,0 +1,45 @@
+# Tests: what is simulated and what is real
+
+| Kind | What is real | What is simulated | Where | When |
+|---|---|---|---|---|
+| Unit, widget, layout | the app's code | server, SSH, key store, phone | `flutter test` | every push |
+| Flows, headless | the app's code, every tap | server (demo mode), phone (360×640 dp, text ×1.3) | `test/e2e/` | every push |
+| Flows, emulator | Android 7, 14 and 16 (debug build), key store, keyboard, storage; TLS with a self-signed and a changed certificate | server (demo mode; a small local server for TLS) | `integration_test/`, `tool/emulator/flows.sh` | `e2e.yml` |
+| Release build | the shrunk APK on Android 15, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `e2e.yml` |
+| Proxmox VE | Proxmox VE 9 in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts | the phone: the app's live code runs without a screen | `tool/pve/` | `e2e.yml` |
+| Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
+| Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
+
+`e2e.yml` runs when its files change, or by hand once it is on the default
+branch. No test uses a real homelab or real credentials (ADR 0023).
+
+## Run them
+
+```bash
+flutter test                                    # everything that needs no device
+flutter test integration_test/app_test.dart -d emulator-5554   # wipes the app's data
+tool/pve/disposable_pve.sh /tmp/pve             # needs KVM, about 25 GB and 5 GB RAM
+GN_PVE_DIR=/tmp/pve flutter test tool/pve/live_e2e_test.dart
+```
+
+The live tests refuse any server that `disposable_pve.sh` did not make.
+
+## Before the first public release
+
+These need a person, a phone or hardware. Use a server that may break.
+
+**Must**
+
+- [ ] Install the APK on a real phone, best a Samsung. Connect to a real server with a self-signed certificate and compare the fingerprint.
+- [ ] App lock with fingerprint: lock, unlock, cancel; the preview in the list of recent apps must not show content.
+- [ ] Terminal with the phone's own keyboard: typing, swipe input, Ctrl keys, pasting; switch between Wi-Fi and mobile data while it is open.
+- [ ] Start an update of a test container, switch the phone's network off, reopen the app: the result must be found again.
+- [ ] The release path once from end to end: approval, draft, checksum, installation, then the update check in the app with a second release.
+
+**Should**
+
+- [ ] Restart a real node (not the only one you need) from the app and watch it come back.
+- [ ] Cluster with two nodes: console and updates of the second node; restart with high availability.
+- [ ] Proxmox VE 8, and Proxmox Backup Server as backup storage.
+- [ ] A certificate from a public authority, and an IPv6 address.
+- [ ] A look at the texts by native speakers (es, fr, id, pt, ru, zh).

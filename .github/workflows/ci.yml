@@ -22,9 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -51,7 +53,7 @@ jobs:
         run: flutter test --coverage --reporter expanded
 
       - name: Upload coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage
           path: coverage/lcov.info
@@ -65,20 +67,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.gradle/caches
@@ -92,15 +96,27 @@ jobs:
       # This workflow never reads release signing secrets: public release
       # signing lives in release.yml, behind the protected "release"
       # environment (ADR 0013). The key is restored, never generated.
+      # In a public repository anybody could read a cache through a pull
+      # request, so the key is no longer used there (docs/release.md).
       - name: Test signing key (cache)
-        uses: actions/cache/restore@v4
+        if: github.event.repository.private
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
       - name: Build (test key)
+        id: build
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
-          if [ ! -s ~/.android/debug.keystore ]; then
+          upload=true
+          if [ ! -s ~/.android/debug.keystore ] && { [ "$PRIVATE" != true ] || [ "$GITHUB_REF" = refs/heads/main ]; }; then
+            # Only checks that it builds, with a key Gradle makes up for this
+            # run. Such an APK updates nobody's app, so it is not offered.
+            echo "::notice::No test signing key here: the APK is built but not uploaded."
+            upload=false
+          elif [ ! -s ~/.android/debug.keystore ]; then
             echo "::error::Test signing key missing from the Actions cache. A new key would break updates of existing test installs; see docs/release.md."
             exit 1
           fi
@@ -110,9 +126,13 @@ jobs:
           code=$(( ($(date -u +%s) - 1767225600) / 60 ))
           echo "versionCode $code"
           flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
-          tool/release/verify_apk_cert.sh build/app/outputs/flutter-apk/app-release.apk android/test-cert.sha256 --allow-debug
+          if [ "$upload" = true ]; then
+            tool/release/verify_apk_cert.sh build/app/outputs/flutter-apk/app-release.apk android/test-cert.sha256 --allow-debug
+          fi
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
 
       - name: Name artifact
+        if: steps.build.outputs.upload == 'true'
         id: name
         run: |
           version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
@@ -122,7 +142,8 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
       # Only the APK and its checksum: no key material.
-      - uses: actions/upload-artifact@v4
+      - if: steps.build.outputs.upload == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ steps.name.outputs.name }}
           path: |

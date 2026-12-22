@@ -6,6 +6,41 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-22
+
+Prepared as the first public beta: hardening and tests, no new features. For
+the first time every main flow ran on Android emulators and against a real,
+disposable Proxmox VE 9 (docs/testing.md).
+
+### Changed
+
+- **Pasting into the terminal:** text with several lines or control characters is shown first, also with Ctrl+V and from the keyboard. Before, only the paste button asked.
+- **Confirmations name the server** next to the guest.
+- **A lost answer** to a power action, a backup or another change is shown as unknown, with a way to check. Before, it could look like a failure.
+- **Container templates** for another processor architecture are no longer offered.
+- Certificate dialogs distinguish between a first visit, an unconfirmed and a changed certificate.
+
+### Fixed
+
+- After creating, cloning or restoring, the progress sheet closed instead of the page behind it, if the task ended while the sheet was open.
+- The message with the result of a task never went away and covered buttons.
+- A connection that broke while it was being secured was reported as a certificate problem.
+- The app could report an internal error when the connection ended while the terminal or a detail page was open.
+- The progress view did not fit on small displays with large text.
+
+### Security
+
+Two more independent reviews. Everything they confirmed is fixed:
+
+- **An action can no longer reach another server** when the active server changes while its dialog is open. It is refused, and open dialogs close.
+- **The root sign-in** belongs to the server it was entered for, also when another one becomes active meanwhile.
+- **The app lock** no longer trusts the clock of the phone: setting it back does not extend the time without a lock.
+- **Editing a server** with a confirmed certificate asks again when the server shows a different one, also if a public authority signed it.
+- Removing a stored SSH host key now stays removed when the host is saved afterwards.
+- Password fields no longer feed the learning of the keyboard.
+- Names from the server can no longer change the path of a request.
+- Release builds are signed in a job of their own, with pinned build steps and without shared caches.
+
 ## [0.6.0] – 2026-12-22
 
 Maintenance becomes a main view. Test version: package updates have been

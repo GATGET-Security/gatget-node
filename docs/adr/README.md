@@ -18,7 +18,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0011](0011-update-check-and-key-continuity.md) | Optional update check and test-key continuity | Accepted, signing parts superseded by 0012 |
 | [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
 | [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
-| [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted |
+| [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted, amended by 0023 |
 | [0015](0015-maintenance-engine.md) | Update management without an agent on the managed systems | Accepted, amended by 0018 and 0019 |
 | [0016](0016-guided-release-upgrades.md) | Release upgrades are prepared and guided, not executed | Accepted |
 | [0017](0017-languages.md) | Eight languages, translated at build time | Accepted |
@@ -27,5 +27,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0020](0020-restarts.md) | Restarts: need, confirmation and proof | Accepted, forced container stop superseded by 0022 |
 | [0021](0021-maintenance-as-main-view.md) | Maintenance as a main view, settings behind a gear | Accepted |
 | [0022](0022-consent-before-force.md) | No forced container restart without consent; second hardening of the root session | Accepted |
+| [0023](0023-confirmed-server-and-end-to-end-tests.md) | Actions belong to the confirmed server; tests on real systems | Accepted |
 
 Template: Context → Decision → Consequences.

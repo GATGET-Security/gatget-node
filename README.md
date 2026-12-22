@@ -3,7 +3,7 @@
 [![CI](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml/badge.svg)](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A modern, intuitive and open-source mobile client for **Proxmox VE**. It runs
+A modern, free and open-source mobile client for **Proxmox VE**. It runs
 on Android, with iOS planned.
 
 **No cloud, no account, no telemetry, no ads.** The app talks directly to your
@@ -12,18 +12,22 @@ other connection is the optional update check, which is off by default and asks
 GitHub for the latest release without any account or token.
 
 <p>
-  <img src="docs/images/dark_02_dashboard.png" width="200" alt="Dashboard (dark)">
-  <img src="docs/images/light_03_instances.png" width="200" alt="Instances (light)">
-  <img src="docs/images/dark_04_detail.png" width="200" alt="Instance details (dark)">
-  <img src="docs/images/light_10_maintenance.png" width="200" alt="Updates and maintenance (light)">
+  <img src="docs/images/overview.png" width="240" alt="Overview with alerts and load (dark)">
+  <img src="docs/images/instances.png" width="240" alt="Containers and virtual machines (light)">
+  <img src="docs/images/instance.png" width="240" alt="A container with its resources (dark)">
+  <img src="docs/images/maintenance.png" width="240" alt="Updates of all systems (light)">
+  <img src="docs/images/terminal.png" width="240" alt="Shell of a node (dark)">
+  <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
 </p>
 
-> **Status: test version 0.6.0.** Monitoring, the terminal, the LXC console and package
-> updates have been used on a real Proxmox server. Instance and backup
-> management, restarts and release upgrades are complete in demo mode and tested
-> in isolated environments, but not yet validated on real Proxmox servers.
-> Try updates on a system you can restore first. See
-> [docs/context/STATUS.md](docs/context/STATUS.md).
+<sub>Demo mode, simulated data.</sub>
+
+> **Status: 0.7.0, prepared as the first public beta.** The main flows are
+> tested automatically: in demo mode on Android emulators, and against a real
+> but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
+> and no cluster. Keep backups, and try updates on a system you can restore
+> first. See [Known limitations](#known-limitations) and
+> [what has been tested](docs/testing.md).
 
 ## Features
 
@@ -45,6 +49,7 @@ GitHub for the latest release without any account or token.
   - SSH host keys are confirmed on first use and pinned; a changed key blocks the connection
   - extra keys (Esc, Tab, sticky Ctrl/Alt, arrows, Home/End, PgUp/PgDn), copy and paste, full screen, adjustable font size
   - saved commands that are only typed in, never run automatically
+  - text with several lines is shown before it is pasted
   - several sessions; automatic reconnect after network changes
   - VMs open their noVNC console in the browser
 - **Updates and maintenance** for Proxmox nodes, running containers, VMs and other SSH hosts:
@@ -75,20 +80,27 @@ GitHub for the latest release without any account or token.
 
 ## Install
 
-- **Releases:** download `gatget-node-<version>.apk` from the
-  [releases page](https://github.com/GATGET-Security/gatget-node/releases) and check it with
-  `sha256sum -c gatget-node-<version>.apk.sha256`.
-- **Test builds:** every push builds an APK in GitHub Actions. Open the latest
-  [CI run](https://github.com/GATGET-Security/gatget-node/actions/workflows/ci.yml)
-  and download the `gatget-node-*` artifact.
+You need Android 7.0 or newer and Proxmox VE 8 or 9.
 
-Android 7.0 or newer is required. Test builds from CI are signed with the
-test key, so each newer test build installs as an update over the previous
-one. Public releases will be signed with a separate release key on a
-protected path (see [docs/release.md](docs/release.md)); moving from a test
-build to a release build needs one reinstall. The optional in-app update
-check (Settings → Updates) only offers an APK whose checksum, app ID,
-versionCode and signing certificate pass verification.
+1. Download `gatget-node-<version>.apk` from the
+   [releases page](https://github.com/GATGET-Security/gatget-node/releases).
+   (No release there yet? Then the beta has not been published.)
+2. Optional, on a computer: put the file `gatget-node-<version>.apk.sha256`
+   next to it and run `sha256sum -c gatget-node-<version>.apk.sha256`.
+3. Open the APK on your phone. Android asks once whether your browser or file
+   manager may install apps; allow it, and take the permission back afterwards
+   if you like.
+4. Start with **Try the demo** to look around without a server.
+
+**Updating:** install the newer APK over the old one; servers and settings
+stay. Or switch on Settings → Updates: the app then asks GitHub for new
+releases and offers an APK only if its checksum, app ID, version and signing
+certificate are right.
+
+**"App not installed"?** The installed app was signed with another key, for
+example a test build. Uninstall it once, then install the release. You have to
+add your servers again: credentials never leave the phone, not even as a
+backup.
 
 ## Connect your server
 
@@ -100,15 +112,33 @@ versionCode and signing certificate pass verification.
 
 ### Installing updates
 
-Proxmox has no API for installing packages, so the app uses SSH for this:
+Proxmox has no API for installing packages. The app needs a root shell of the
+node, in one of these ways:
 
-- **Node and its containers:** save an SSH host for the node (root, or a user whose `sudo` works without a password) and assign it on the node's update page. Containers need no access of their own; the app uses `pct exec` on the node.
-- **VMs:** assign an SSH host to the VM, or use the QEMU guest agent (needs `VM.GuestAgent.Unrestricted` on Proxmox VE 9, `VM.Monitor` on 8).
-- **With an API token only,** you still see the pending updates of your nodes.
+- **Signed in as `root@pam` with a password:** nothing to set up. The app uses the console of Proxmox.
+- **With an API token or another user:** you see the pending updates of your nodes. When you install, the app asks for the root password (and the second factor) for this session and does not store it.
+- **Over SSH:** save an SSH host for the node (root, or a user whose `sudo` works without a password). The app suggests a matching one.
 
-Before anything runs, the app checks that the SSH host really is the node or
-VM it is assigned to. The full list of functions and permissions is in
+One of these covers the node and all its containers. **VMs** need an SSH host
+of their own or the QEMU guest agent (`VM.GuestAgent.Unrestricted` on Proxmox
+VE 9, `VM.Monitor` on 8).
+
+Before anything runs, the app checks that it really is on the node, container
+or VM you chose. All functions and permissions:
 [docs/research/update-management.md](docs/research/update-management.md).
+
+## Known limitations
+
+- **A node restart switches off guests that are too slow** to shut down (Proxmox does this, usually after three minutes). The app says so before you confirm.
+- **Release upgrades** (Debian, Ubuntu, Proxmox VE) are prepared and guided. You run them yourself in the console.
+- **dnf** updates are listed and installed in the console. **zypper, pacman and Windows** are recognised, not managed.
+- **VM consoles** open noVNC in the browser. SSH has no port forwarding and no file transfer.
+- **Network configuration** of a node is read-only on purpose.
+- **CPU temperature** is not shown: the Proxmox API does not provide it.
+- **A new shell after a reconnect:** use tmux or screen on the server for long work.
+- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models.
+- **Translations** other than English and German were machine-assisted.
+- **iOS** is planned; there is no build yet.
 
 ## Build from source
 
@@ -131,6 +161,7 @@ See [AGENTS.md](AGENTS.md) for all commands and project rules.
 - [Evaluation of existing clients](docs/research/client-evaluation.md)
 - [Design notes and deviations from the mockups](docs/design/mockup-deviations.md)
 - [Project status and validation debt](docs/context/STATUS.md)
+- [Tests: what is simulated and what is real](docs/testing.md)
 - [Release and signing](docs/release.md)
 
 ## Contributing and security

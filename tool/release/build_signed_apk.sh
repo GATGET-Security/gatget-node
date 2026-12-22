@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Builds the release APK signed with the permanent release key. Used by
-# ci.yml (every push) and release.yml (tags), so every APK carries the same
+# release.yml only, so every public APK carries the same
 # signature and installs as an update over the previous one.
 #
 #   tool/release/build_signed_apk.sh <pin-file>     # android/release-cert.sha256
 #
 # Reads the GitHub secrets from the environment: ANDROID_KEYSTORE_BASE64,
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# GATGET_PLATFORMS is only for the emulator test in e2e.yml.
 # - The keystore exists only in a private temporary directory for the
 #   duration of this script and is deleted afterwards, also on failure.
 # - Passwords go to Gradle through the environment of this process only;
@@ -58,6 +59,6 @@ echo "Release key matches $pin_file."
 code=$(( ($(date -u +%s) - 1767225600) / 60 ))
 echo "versionCode $code"
 if [ -n "${GITHUB_ENV:-}" ]; then echo "VERSION_CODE=$code" >> "$GITHUB_ENV"; fi
-flutter build apk --release --build-number="$code" --target-platform android-arm,android-arm64
+flutter build apk --release --build-number="$code" --target-platform "${GATGET_PLATFORMS:-android-arm,android-arm64}"
 
 "$here/verify_apk_cert.sh" build/app/outputs/flutter-apk/app-release.apk "$pin_file"

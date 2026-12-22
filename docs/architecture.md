@@ -239,7 +239,11 @@ the pool.
 | Unit | Demo repository behavior, management operations, alerts, SSH host keys, terminal reconnect and quiet consoles, network detection, diagnostics sanitizer and log, release parsing and APK verification, history series | `test/data/`, `test/app/`, `test/features/` |
 | Widget | Full app in demo mode: onboarding, all tabs, German/dark, app lock, back navigation, wizards, management flows, terminal/SSH, dashboard history, diagnostics, updates (fake GitHub and fake Android) | `test/widget/` |
 | Layout | Every main view, wizard and maintenance page at 320/360/393 dp, text ×1.0–1.5, in all languages; collects overflows | `test/widget/*responsive*`, `*layout*` |
+| Flows | What a person does, from the first start to a node restart: as widget tests on a small phone with large text, and on Android emulators | `integration_test/`, `test/e2e/` |
+| Release build | The shrunk APK used from the outside: touch, back key, rotation, killed process, device PIN | `tool/emulator/smoke.py` |
+| Real Proxmox VE | The live code against a disposable installation | `tool/pve/` |
 | Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 
-No test touches the network or uses real credentials.
+`flutter test` touches no network. No test uses real credentials. Details, and
+what is simulated: [testing.md](testing.md).

@@ -15,9 +15,11 @@ homelab, including tasks, backups and a shell.
 ## Pull requests
 
 - Keep changes focused, with one topic per PR.
-- Run `dart format lib test tool`, `flutter analyze` and `flutter test` before pushing. CI checks the same.
+- Run `dart format lib test integration_test tool`, `flutter analyze` and `flutter test` before pushing. CI checks the same.
 - Add or update tests for logic changes. Add widget tests for new screens.
 - Every new user-facing string goes into **all** `lib/l10n/app_*.arb` files (a test checks this). Then run `flutter gen-l10n` and commit the generated files.
+- New dependencies need a permissive license and a reason in [ADR 0004](docs/adr/0004-dependencies.md). Do not copy code from GPL/AGPL projects.
+- Contributions are accepted under the project's license, Apache-2.0.
 - Document significant decisions as an ADR in `docs/adr/`.
 - **Never** include real hostnames, IPs, tokens or passwords in code, tests, screenshots or issues.
 

@@ -30,7 +30,9 @@ lib/
   ui/             Design system: theme, formatting, labels, shared widgets
   l10n/           ARB files (app_en.arb is the template) + generated code
 test/             Unit + widget tests (demo data and mocked HTTP only)
-tool/             Screenshot renderer, icon generator, maintenance script tests in containers
+integration_test/ Flows a person would do; run as widget tests (test/e2e) and on emulators
+tool/             Screenshot renderer, icon generator, maintenance script tests in containers,
+                  disposable Proxmox VE, emulator scripts, release signing
 docs/             Architecture, ADRs, research, design notes, living status
 ```
 
@@ -39,13 +41,16 @@ docs/             Architecture, ADRs, research, design notes, living status
 ```bash
 flutter pub get
 flutter gen-l10n                      # after editing lib/l10n/*.arb (generated files are committed)
-dart format lib test tool             # page width 120 (analysis_options.yaml)
+dart format lib test integration_test tool  # page width 120 (analysis_options.yaml)
 flutter analyze
 flutter test
 flutter build apk --release           # needs the Android SDK (CI builds it)
 flutter test tool/screenshots/screenshots_test.dart --update-goldens   # renders tool/screenshots/out/
 python3 tool/icons/generate_icons.py  # regenerates launcher icons
 ```
+
+`docs/testing.md` lists all tests and what is simulated.
+`.github/workflows/e2e.yml` runs the emulator and Proxmox tests when their files change.
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
 analyze, test, and a release APK artifact.
@@ -61,7 +66,7 @@ analyze, test, and a release APK artifact.
 - **TLS:** no accept-all certificate callbacks.
   - A self-signed certificate is accepted only when its SHA-256 fingerprint matches the pin the user explicitly approved for that host.
   - HTTP (cleartext) is rejected.
-- **Tests and CI** use only the demo repository and mocked HTTP clients.
+- **Tests and CI** use only the demo repository, mocked HTTP clients and servers made for the run (local TLS server, containers, the disposable Proxmox VE of `tool/pve/`, ADR 0023).
   - Never use real homelab hosts, tokens or passwords in tests, CI, fixtures or docs.
   - Use `*.invalid` / `example` hosts.
 - **Strings:** every user-facing string goes in **all** `app_*.arb` files (checked by a test).
