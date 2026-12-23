@@ -812,6 +812,13 @@ enum DockerBlock {
   /// Compose would also touch containers that are not part of the plan.
   sideEffects('side-effects'),
 
+  /// Compose cannot say beforehand what it would do.
+  preview('preview'),
+
+  /// Going back would give another service with the same image name an older
+  /// version than it has.
+  sameImage('same-image'),
+
   /// An interrupted change left a container behind.
   leftover('leftover');
 

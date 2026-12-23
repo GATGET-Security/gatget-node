@@ -92,5 +92,7 @@ String describeBlock(AppLocalizations l, DockerBlock b) => switch (b) {
   DockerBlock.volumes => l.dkBlockVolumes,
   DockerBlock.resources => l.dkBlockResources,
   DockerBlock.sideEffects => l.dkBlockSideEffects,
+  DockerBlock.preview => l.dkBlockPreview,
+  DockerBlock.sameImage => l.dkBlockSameImage,
   DockerBlock.leftover => l.dkBlockLeftover,
 };

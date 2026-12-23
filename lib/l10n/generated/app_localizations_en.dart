@@ -1216,8 +1216,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dkBlockNothing => 'Everything is up to date.';
 
   @override
+  String get dkBlockPreview =>
+      'Compose cannot say beforehand what this update would change. Update this project on the system itself.';
+
+  @override
   String get dkBlockResources =>
       'A network or volume of this project is defined differently in the Compose files than when it was started. Compose would delete and recreate it. Look at this on the system first.';
+
+  @override
+  String get dkBlockSameImage =>
+      'Several services use the same image, but not in the same version. Going back would also give the others an older one.';
 
   @override
   String get dkBlockServiceGone =>

@@ -90,5 +90,7 @@ update.
 - Podman and rootless Docker are recognised at most, not managed.
 - A job that is cut off in the middle of a Compose project (power failure, shutdown) leaves the state Compose left. Compose itself continues from there; the app says "interrupted" and shows what runs.
 - From Docker 29 on, a fixed MAC address cannot be told from a generated one. Both are carried over; the former container is stopped by then.
-- An independent review before the first release found 16 weaknesses, most shown on a real Docker (networks replaced unseen, files changed during the download, failed ways back). All are fixed, with tests against Docker 24, 28 and 29.
+- An independent review before the first release found 16 weaknesses, most shown on a real Docker (networks replaced unseen, files changed during the download, failed ways back). A second independent check of the fixes found six of them incomplete: a preview that failed counted as harmless, going back could give a neighbour with the same image name an older version, a shutdown could leave the service down although the way back was reported. All are fixed, with tests against Docker 24, 28 and 29.
+- A preview that does not run to its end rules the update out. Projects whose files use inline `configs` are affected with some versions of Compose.
+- A power failure in the short moment of the exchange can leave a container stopped as `<name>.gatget-swap`. The app names it and changes nothing on its own.
 - A container with `curl` missing on its system cannot be updated on its own; Compose projects can.

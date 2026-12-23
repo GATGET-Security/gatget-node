@@ -1162,7 +1162,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkBlockNothing => '一切均为最新。';
 
   @override
+  String get dkBlockPreview => 'Compose 无法事先说明此次更新会更改什么。请直接在系统上更新此项目。';
+
+  @override
   String get dkBlockResources => '此项目的某个网络或卷在 Compose 文件中的定义与启动时不同。Compose 会删除并重新创建它。请先在系统上检查。';
+
+  @override
+  String get dkBlockSameImage => '多个服务使用同一镜像，但版本不同。回退也会让其他服务使用旧版本。';
 
   @override
   String get dkBlockServiceGone => '某个正在运行的服务已不在 Compose 文件中。请先在系统上处理。';

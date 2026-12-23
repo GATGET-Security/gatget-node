@@ -205,14 +205,17 @@ kv compose "$(docker compose version --short 2>/dev/null)"
 sec space
 df -Pk "${root:-/}" 2>/dev/null | tail -n 1 | out
 rows() { grep '^{' | head -n "$1" | out; }
+# An image can ask for any number of ports and volumes. Those of one
+# container must not crowd out the others; published ports come first.
+fair() { awk -F'"' -v n="$1" 'c[$4]++ < n'; }
 ids=$(docker ps -aq --no-trunc 2>/dev/null | head -n 400)
 each() { [ -n "$ids" ] && docker inspect --type container --format "$1" $ids 2>/dev/null; }
 sec containers
-each '{"id":{{json .ID}},"name":{{json .Name}},"ref":{{json .Config.Image}},"image":{{json .Image}},"state":{{json .State.Status}},"health":{{if .State.Health}}{{json .State.Health.Status}}{{else}}null{{end}},"exit":{{json .State.ExitCode}},"oom":{{json .State.OOMKilled}},"error":{{json (printf "%.300s" .State.Error)}},"created":{{json .Created}},"started":{{json .State.StartedAt}},"finished":{{json .State.FinishedAt}},"restarts":{{json .RestartCount}},"policy":{{json .HostConfig.RestartPolicy.Name}},"net":{{json .HostConfig.NetworkMode}},"privileged":{{json .HostConfig.Privileged}},"autoremove":{{json .HostConfig.AutoRemove}},"mem":{{json .HostConfig.Memory}},"cpus":{{json .HostConfig.NanoCPUs}},"project":{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.project"))}},"service":{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.service"))}},"oneoff":{{json (printf "%.10s" (index .Config.Labels "com.docker.compose.oneoff"))}},"files":{{json (printf "%.900s" (index .Config.Labels "com.docker.compose.project.config_files"))}},"swarm":{{json (printf "%.200s" (index .Config.Labels "com.docker.swarm.service.name"))}},"hass":{{json (printf "%.60s" (index .Config.Labels "io.hass.type"))}}}' | rows 400
+each '{"id":{{json .ID}},"name":{{json .Name}},"ref":{{json .Config.Image}},"image":{{json .Image}},"state":{{json .State.Status}},"health":{{if .State.Health}}{{json .State.Health.Status}}{{else}}null{{end}},"exit":{{json .State.ExitCode}},"oom":{{json .State.OOMKilled}},"error":{{json (printf "%.300s" .State.Error)}},"created":{{json .Created}},"started":{{json .State.StartedAt}},"finished":{{json .State.FinishedAt}},"restarts":{{json .RestartCount}},"policy":{{json .HostConfig.RestartPolicy.Name}},"net":{{json .HostConfig.NetworkMode}},"privileged":{{json .HostConfig.Privileged}},"autoremove":{{json .HostConfig.AutoRemove}},"mem":{{json .HostConfig.Memory}},"cpus":{{json .HostConfig.NanoCPUs}},"project":{{if index .Config.Labels "com.docker.compose.config-hash"}}{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.project"))}}{{else}}""{{end}},"service":{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.service"))}},"oneoff":{{json (printf "%.10s" (index .Config.Labels "com.docker.compose.oneoff"))}},"files":{{json (printf "%.900s" (index .Config.Labels "com.docker.compose.project.config_files"))}},"swarm":{{json (printf "%.200s" (index .Config.Labels "com.docker.swarm.service.name"))}},"hass":{{json (printf "%.60s" (index .Config.Labels "io.hass.type"))}}}' | rows 400
 sec ports
-each '{{$c := .ID}}{{range $p, $b := .NetworkSettings.Ports}}{{if $b}}{{range $b}}{"c":{{json $c}},"port":{{json $p}},"ip":{{json .HostIP}},"host":{{json .HostPort}}}{{println}}{{end}}{{else}}{"c":{{json $c}},"port":{{json $p}}}{{println}}{{end}}{{end}}' | rows 2000
+each '{{$c := .ID}}{{range $p, $b := .NetworkSettings.Ports}}{{if $b}}{{range $b}}{"c":{{json $c}},"port":{{json $p}},"ip":{{json .HostIP}},"host":{{json .HostPort}}}{{println}}{{end}}{{else}}{"c":{{json $c}},"port":{{json $p}}}{{println}}{{end}}{{end}}' | grep '^{' | awk '/"host":/ { print; next } { r[++n] = $0 } END { for (i = 1; i <= n; i++) print r[i] }' | fair 100 | rows 2000
 sec mounts
-each '{{$c := .ID}}{{range .Mounts}}{"c":{{json $c}},"type":{{json .Type}},"name":{{json .Name}},"src":{{json .Source}},"dst":{{json .Destination}},"rw":{{json .RW}}}{{println}}{{end}}' | rows 2000
+each '{{$c := .ID}}{{range .Mounts}}{"c":{{json $c}},"type":{{json .Type}},"name":{{json .Name}},"src":{{json .Source}},"dst":{{json .Destination}},"rw":{{json .RW}}}{{println}}{{end}}' | grep '^{' | fair 100 | rows 2000
 sec nets
 each '{{$c := .ID}}{{range $n, $e := .NetworkSettings.Networks}}{"c":{{json $c}},"net":{{json $n}},"ip":{{json $e.IPAddress}}}{{println}}{{end}}' | rows 2000
 sec images
@@ -247,6 +250,8 @@ if [ "$(id -u)" = 0 ] && has flock; then
   fi
 fi
 if open_job >/dev/null; then kv action busy; sec end; return; fi
+# The state is only readable for root; everyone sees that a job runs.
+if [ "$(id -u)" != 0 ] && grep -qa '/var/lib/gatget-node/[^/]*[.]sh' /proc/[0-9]*/cmdline 2>/dev/null; then kv action busy; sec end; return; fi
 cd /
 case "$KIND $ACT" in
   'container start'|'container stop'|'container restart')
@@ -260,7 +265,7 @@ case "$KIND $ACT" in
     esac
     ;;
   'project start'|'project stop'|'project restart')
-    ids=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False)
+    ids=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False --filter label=com.docker.compose.config-hash)
     if [ -z "$ids" ]; then r='no containers'; rc=1
     # Without a file, Compose takes the order from the containers.
     elif docker compose version >/dev/null 2>&1; then r=$(docker compose -p "$UNIT" "$ACT" 2>&1); rc=$?
@@ -280,6 +285,7 @@ sec end
 /// * `BLOCKS`: reasons that rule it out,
 /// * `DRIFT`: services whose definition changed since they were started,
 /// * `ALSO`: further running services Compose would replace or restart,
+/// * `RESTARTS`: pairs of a service and one it restarts with,
 /// * `FIXED`: digest of everything that must stay as it is until the change,
 /// * `TEXT`: everything the user's confirmation covers.
 const _plan = r'''
@@ -310,18 +316,50 @@ preview() {
   ALSO= SIDE=
   # It may wait forever for a service that only runs once.
   a=$(LIMIT=30; dc --dry-run up -d --no-build --pull never $1 $(scales) $UP </dev/null 2>&1)
-  case $? in 0) ;; 124|137|143) SIDE=1; return ;; *) return ;; esac
+  case $? in
+    0) ;;
+    # What it says until then still counts.
+    *) case "$a" in *'unknown flag: --dry-run'*) return ;; esac; SIDE=preview ;;
+  esac
   case "$a" in *"exists but doesn't match"*) block resources ;; esac
   printf '%s\n' "$a" | grep -qE 'Network .* (Remov|Recreat|Stopp)' && block resources
   ch="$DRIFT $(printf '%s' "$ITEMS" | awk -F'|' '$6 == "update" || $6 == "pulled" || $6 == "restore" { print $1 }' | tr '\n' ' ') "
   for w in $(printf '%s\n' "$a" | sed -nE 's/^.*Container ([a-zA-Z0-9][a-zA-Z0-9_.-]*) +(Recreate|Creat|Start|Stopping|Restarting|Remov).*$/\1/p' | sort -u); do
+    # Between two of its own restarts: Compose starts it, as Docker would.
+    case "$(docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' "$w" 2>/dev/null)" in
+      *' 0'|'') ;;
+      'running '*|'restarting '*)
+        printf '%s\n' "$a" | grep -qE "Container $(printf '%s' "$w" | sed 's/[.]/[.]/g') +(Recreat|Creat|Stopp|Restart|Remov)" || continue ;;
+    esac
     w=$(label com.docker.compose.service "$w" | grep . || label com.docker.compose.service "$(printf '%s' "$w" | sed 's/^[0-9a-f]\{12\}_//')")
     case "$ch" in *" ${w:-?} "*) continue ;; esac
-    case " $UP " in *" ${w:-?} "*) case " $ALSO " in *" $w "*) ;; *) ALSO="$ALSO $w" ;; esac ;; *) SIDE=1 ;; esac
+    case " $UP " in *" ${w:-?} "*) case " $ALSO " in *" $w "*) ;; *) ALSO="$ALSO $w" ;; esac ;; *) SIDE=side-effects ;; esac
   done
+  # Compose restarts these along with what they need, but only says so once
+  # the new image is here.
+  for k in 1 2 3 4 5; do
+    for w in $RESTARTS; do
+      case "$ch $ALSO " in *" ${w#*:} "*) ;; *) continue ;; esac
+      case "$ch $ALSO " in *" ${w%%:*} "*) continue ;; esac
+      case " $UP $MOVED " in *" ${w%%:*} "*) ALSO="$ALSO ${w%%:*}" ;; esac
+    done
+  done
+  ALSO=$(for w in $ALSO; do echo "$w"; done | sort | tr '\n' ' ')
+}
+# `service:needed` for every dependency with `restart: true`, from the
+# definition as Compose writes it out.
+restarts() {
+  { dc --profile '*' config 2>/dev/null || dc config 2>/dev/null; } | awk '
+    /^[^ ]/ { top = $1; next }
+    top != "services:" { next }
+    /^  [^ ]/ { svc = $1; sub(/:$/, "", svc); key = ""; next }
+    /^    [^ ]/ { key = $1; next }
+    key == "depends_on:" && /^      [^ ]/ { dep = $1; sub(/:$/, "", dep); next }
+    key == "depends_on:" && /^        restart: true$/ { gsub(/["\047]/, "", svc); gsub(/["\047]/, "", dep); print svc ":" dep }' |
+    grep -E '^[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+$'
 }
 plan_project() {
-  ids=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False 2>/dev/null)
+  ids=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False --filter label=com.docker.compose.config-hash 2>/dev/null)
   if [ -z "$ids" ]; then block gone; return; fi
   FILES=$(label com.docker.compose.project.config_files "$ids")
   WD=$(label com.docker.compose.project.working_dir "$ids")
@@ -331,7 +369,7 @@ plan_project() {
   # Labels of an image end up on its containers. An image that brings these
   # could make the app run a file of its choice.
   for i in $(docker inspect --type container --format '{{.Image}}' $ids | sort -u); do
-    [ -z "$(docker image inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}{{index .Config.Labels "com.docker.compose.project.working_dir"}}{{index .Config.Labels "com.docker.compose.project.environment_file"}}' "$i" 2>/dev/null)" ] ||
+    [ -z "$(docker image inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}{{index .Config.Labels "com.docker.compose.project.working_dir"}}{{index .Config.Labels "com.docker.compose.project.environment_file"}}{{index .Config.Labels "com.docker.compose.config-hash"}}' "$i" 2>/dev/null)" ] ||
       { block untrusted; return; }
   done
   root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)
@@ -348,7 +386,8 @@ plan_project() {
   [ -z "$BLOCKS" ] || return
   [ -f "$WD/.env" ] && TEXT="$TEXT${nl}env $(sha256sum <"$WD/.env" 2>/dev/null)"
   hashes=$(dc --profile '*' config --hash '*' 2>/dev/null) || hashes=$(dc config --hash '*' 2>/dev/null) || { block config; return; }
-  UP= OFF= MOVED=
+  UP= OFF= MOVED= USES=
+  RESTARTS=$(restarts)
   # By now the name stands for another image here, e.g. one built again.
   # Compose would use it; such a service is left alone.
   moved() { p=$(image_id "$1"); [ -n "$p" ] && [ "$p" != "$img" ] && MOVED="$MOVED $svc"; }
@@ -358,8 +397,10 @@ plan_project() {
     case "$svc" in ''|[!a-zA-Z0-9]*|*[!a-zA-Z0-9._-]*) block name; return ;; esac
     if [ "$ACT" = restore ]; then
       p=$(image_id "$(prev_image "$svc")")
-      if [ -n "$p" ] && [ "$p" != "$img" ]; then S=restore; R=$p
+      case "${ref##*/}" in *:*) n=$ref ;; *) n=$ref:latest ;; esac
+      if [ -n "$p" ] && [ "$p" != "$img" ]; then S=restore; R=$p; USES="$USES$n $p 1$nl"
       else
+        USES="$USES$n $img 0$nl"
         S=current; R=
         # Going back must not bring something newer to another service.
         moved "$ref" && continue
@@ -377,6 +418,9 @@ plan_project() {
     ITEMS="$ITEMS$svc|$i|$s|$ref|$img|$S|$R$nl"
     TEXT="$TEXT${nl}hash $svc $h $n"
   done
+  # Going back gives the name its former image, for every service that uses
+  # it. One of them would silently get an older version than it has.
+  [ -z "$(printf '%s' "$USES" | awk '{ if ($1 in i && i[$1] != $2) x[$1] = 1; i[$1] = $2; if ($3) r[$1] = 1 } END { for (n in x) if (n in r) print n }')" ] || block same-image
   [ -n "$ITEMS" ] || block stopped
   # Some of several alike are stopped: Compose would start or remove them.
   for v in $OFF; do case " $UP " in *" $v "*) block stopped ;; esac; done
@@ -391,7 +435,7 @@ plan_project() {
     NODEPS=; preview
     if [ -n "$SIDE" ]; then NODEPS=--no-deps; preview "$NODEPS"; fi
   fi
-  [ -z "$SIDE" ] || block side-effects
+  case "$SIDE" in '') ;; preview) block preview ;; *) block side-effects ;; esac
 }
 plan_container() {
   v=$(docker inspect --type container --format '{{.State.Status}}|{{.Name}}|{{.Image}}|{{.HostConfig.AutoRemove}}|{{.HostConfig.NetworkMode}}|{{len .HostConfig.Links}}|{{len .NetworkSettings.Networks}}|{{.Config.Image}}' "$UNIT" 2>/dev/null)
@@ -399,7 +443,7 @@ plan_container() {
   s=${v%%|*}; v=${v#*|}; NAME=${v%%|*}; NAME=${NAME#/}; v=${v#*|}; img=${v%%|*}; v=${v#*|}
   rm=${v%%|*}; v=${v#*|}; net=${v%%|*}; v=${v#*|}; links=${v%%|*}; v=${v#*|}; nets=${v%%|*}; ref=${v#*|}
   case "$NAME" in ''|[!a-zA-Z0-9]*|*[!a-zA-Z0-9_.-]*|*.gatget-*) block name; return ;; esac
-  [ -z "$(label com.docker.compose.project "$UNIT")" ] || { block compose; return; }
+  [ -z "$(label com.docker.compose.config-hash "$UNIT")" ] || { block compose; return; }
   for k in com.docker.swarm.service.id io.hass.type io.kubernetes.pod.uid; do
     [ -z "$(label "$k" "$UNIT")" ] || { block managed; return; }
   done
@@ -411,6 +455,13 @@ plan_container() {
       *) block leftover ;;
     esac
   done
+  # Containers that use the network or processes of this one, or have a link
+  # to it, would lose them.
+  modes='{{.HostConfig.NetworkMode}}{{println}}{{.HostConfig.PidMode}}{{println}}{{.HostConfig.IpcMode}}'
+  all=$(docker ps -aq --no-trunc)
+  k=$(printf '%s' "$NAME" | sed 's/[.]/[.]/g')
+  docker inspect --type container --format "$modes" $all 2>/dev/null | grep -qxE "container:($UNIT|$k)" && block shared-network
+  docker inspect --type container --format '{{range .HostConfig.Links}}{{println .}}{{end}}' $all 2>/dev/null | grep -qE "^/?$k:" && block links
   if [ "$ACT" = restore ]; then
     [ -n "$PREV" ] || { block nothing; return; }
     S=restore; R=$(docker inspect --type container --format '{{.Image}}' "$PREV")
@@ -420,12 +471,7 @@ plan_container() {
     has curl || block no-curl
     [ "$rm" = false ] || block autoremove
     [ "$links" = 0 ] || block links
-    modes='{{.HostConfig.NetworkMode}}{{println}}{{.HostConfig.PidMode}}{{println}}{{.HostConfig.IpcMode}}'
     docker inspect --type container --format "$modes" "$UNIT" | grep -q '^container:' && block shared-network
-    # Containers that use the network or processes of this one would lose them.
-    all=$(docker ps -aq --no-trunc)
-    docker inspect --type container --format "$modes" $all 2>/dev/null |
-      grep -qxE "container:($UNIT|$(printf '%s' "$NAME" | sed 's/[.]/[.]/g'))" && block shared-network
     api=$(docker version --format '{{.Server.APIVersion}}' 2>/dev/null); api=${api#1.}
     [ "$nets" -le 1 ] || [ "${api%%.*}" -ge 44 ] || block networks
     for k in $(docker inspect --type container --format '{{range .NetworkSettings.Networks}}{{println .NetworkID}}{{end}}' "$UNIT"); do
@@ -442,8 +488,9 @@ plan() {
   ITEMS= BLOCKS= DRIFT= ALSO= TEXT="$ACT $KIND $UNIT"
   plan_"$KIND"
   if [ -n "$ITEMS" ] && ! printf '%s' "$ITEMS" | grep -qE '\|(update|pulled|restore)\|[^|]*$'; then block nothing; fi
-  DIGEST=$(printf '%s\n%s\n%s\n' "$TEXT" "$ITEMS" "$ALSO" | sort | sha256sum | cut -c1-64)
-  FIXED=$({ printf '%s\n' "$TEXT"; printf '%s' "$ITEMS" | awk -F'|' '{ print $1, $2, $5, ($6 == "update" || $6 == "pulled" || $6 == "restore") }'; } | sort | sha256sum | cut -c1-64)
+  # One that keeps restarting is seen in either state.
+  DIGEST=$(printf '%s\n%s\n%s\n' "$TEXT" "$(printf '%s' "$ITEMS" | sed 's/^\([^|]*|[^|]*\)|restarting|/\1|running|/')" "$ALSO" | sort | sha256sum | cut -c1-64)
+  FIXED=$({ printf '%s\nalso %s\n' "$TEXT" "$ALSO"; printf '%s' "$ITEMS" | awk -F'|' '{ print $1, $2, $5, ($6 == "update" || $6 == "pulled" || $6 == "restore") }'; } | sort | sha256sum | cut -c1-64)
 }
 ''';
 
@@ -480,7 +527,7 @@ total=$(due | grep -c .)
 # Containers after the change; also written when it failed half way.
 report() {
   case "$KIND" in
-    project) now=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False) ;;
+    project) now=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False --filter label=com.docker.compose.config-hash) ;;
     container) now=$(docker inspect --type container --format '{{.ID}}' "$NAME" 2>/dev/null) ;;
   esac
   { sec units; [ -n "$now" ] && docker inspect --type container --format '{{.Name}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.ExitCode}}' $now | sed 's/^\///' | out; } >"$J.result" 2>/dev/null
@@ -499,7 +546,16 @@ settle() {
     for i in $(settled_ids); do
       l=$(looks "$i")
       r=$(printf '%s\n' "$BEFORE" | awk -v i="$i" '$1 == i { print $4 }')
-      [ "$KIND" = container ] || case "$nl$BEFORE$nl" in *"$nl$l$nl"*) continue ;; esac
+      if [ "$KIND" = project ]; then
+        case "$nl$BEFORE$nl" in *"$nl$l$nl"*) continue ;; esac
+        # Not touched, and in trouble before: says nothing about the change.
+        case " $TOUCHED " in *" $i "*) ;; *)
+          case "$(printf '%s\n' "$BEFORE" | awk -v i="$i" '$1 == i { print $2, $3, $4 }')" in
+            ''|'running healthy '*|'running - 0') ;;
+            *) continue ;;
+          esac ;;
+        esac
+      fi
       case "${l#* }" in
         'running healthy '*) ;;
         'running - '*) [ "${l##* }" -le "${r:-0}" ] || BAD=1 ;;
@@ -547,10 +603,12 @@ rm -f "/var/lib/gatget-node/${JOB:?}.progress"
 # ones the user confirmed.
 [ "$(plan >/dev/null; [ -n "$BLOCKS" ] || echo "$FIXED")" = "$FIXED" ] || fin plan-changed
 BEFORE=$(for i in $(printf '%s' "$ITEMS" | cut -d'|' -f2) $PREV; do looks "$i"; done)
+# Restarted along with others, but the same containers.
+TOUCHED=$(for v in $ALSO; do printf '%s' "$ITEMS" | awk -F'|' -v s="$v" '$1 == s { print $2 }'; done | tr '\n' ' ')
 
 if [ "$KIND" = project ]; then
   st phase recreate
-  settled_ids() { for v in $UP; do docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter "label=com.docker.compose.service=$v" --filter label=com.docker.compose.oneoff=False; done; }
+  settled_ids() { for v in $UP; do docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter "label=com.docker.compose.service=$v" --filter label=com.docker.compose.oneoff=False --filter label=com.docker.compose.config-hash; done; }
   due >"$J.progress"
   while IFS='|' read -r svc id s ref img S R; do
     case "${ref##*/}" in *:*) FULL=$ref ;; *) FULL=$ref:latest ;; esac
@@ -560,7 +618,13 @@ if [ "$KIND" = project ]; then
   done <"$J.progress"
   rm -f "/var/lib/gatget-node/${JOB:?}.progress"
   st item "$total/$total $UNIT"
-  dc up -d --no-build --pull never $NODEPS $(scales) $UP || bad recreate
+  # Compose names unset variables. In an .env file with an unquoted `$` that
+  # is a piece of a password, and this output goes to the app.
+  exec 4>&1
+  rc=$({ { dc up -d --no-build --pull never $NODEPS $(scales) $UP 2>&1; echo $? >&3; } |
+    while IFS= read -r x; do case "$x" in *'variable is not set'*) ;; *) printf '%s\n' "$x" ;; esac; done >&4; } 3>&1)
+  exec 4>&-
+  [ "$rc" = 0 ] || bad recreate
   finish
 fi
 
@@ -577,12 +641,22 @@ undo() {
   echo 'Going back to the previous container'
   {
     docker stop "$new"; docker update --restart no "$new"
+    # A stop that was cut off goes on in the daemon: starting now would do
+    # nothing, and then the container would end. This waits for it.
+    docker stop "$UNIT"
     docker rename "$UNIT" "$NAME.gatget-swap"
-    if [ "$ACT" = restore ]; then docker rename "$new" "$NAME.gatget-previous"; else docker rm "$new"; fi
+    if [ "$ACT" = restore ]; then docker rename "$new" "$NAME.gatget-previous"
+    else
+      # Only what never ran is removed.
+      case "$(docker inspect --type container --format '{{.State.StartedAt}}' "$new")" in
+        0001-*) docker rm "$new" ;;
+        *) docker rename "$new" "$NAME.gatget-new" ;;
+      esac
+    fi
     docker rename "$UNIT" "$NAME"
     docker update --restart "${policy:-no}" "$UNIT"
   } >/dev/null 2>&1
-  docker start "$UNIT" && [ "$(docker inspect --type container --format '{{.Name}}' "$UNIT")" = "/$NAME" ] && st undone 1
+  docker start "$UNIT" && sleep 3 && [ "$(docker inspect --type container --format '{{.Name}} {{.State.Running}}' "$UNIT")" = "/$NAME true" ] && st undone 1
   bad start
 }
 # Exchanges the two. Only one of them ever starts on its own.

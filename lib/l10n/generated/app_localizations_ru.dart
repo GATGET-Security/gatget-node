@@ -1278,8 +1278,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dkBlockNothing => 'Всё актуально.';
 
   @override
+  String get dkBlockPreview =>
+      'Compose не может заранее сообщить, что изменит это обновление. Обновите этот проект прямо в системе.';
+
+  @override
   String get dkBlockResources =>
       'Сеть или том этого проекта описаны в файлах Compose иначе, чем при запуске. Compose удалил бы их и создал заново. Сначала проверьте это в системе.';
+
+  @override
+  String get dkBlockSameImage =>
+      'Несколько сервисов используют один образ, но разных версий. Возврат дал бы более старую версию и остальным.';
 
   @override
   String get dkBlockServiceGone => 'Работающего сервиса больше нет в файлах Compose. Сначала исправьте это в системе.';

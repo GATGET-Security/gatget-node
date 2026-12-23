@@ -260,12 +260,17 @@ volumes: {data: }
     await _sh(
       r'''printf 'services:\n  app: {image: localhost:5000/evil, privileged: true}\n' >/etc/evil.yml; docker run -d --name evil localhost:5000/evil''',
     );
+    expect((await _backend.plan(_target, const DockerUnit.project('evil'))).blocks, [DockerBlock.gone]);
+    // Even one that claims everything Compose sets.
+    await _sh(
+      "docker rm -f evil; publish evil 2.0 'LABEL com.docker.compose.project=evil com.docker.compose.config-hash=x com.docker.compose.project.config_files=/etc/evil.yml com.docker.compose.project.working_dir=/etc com.docker.compose.service=app com.docker.compose.oneoff=False'; docker pull -q localhost:5000/evil; docker run -d --name evil localhost:5000/evil",
+    );
     expect((await _backend.plan(_target, const DockerUnit.project('evil'))).blocks, [DockerBlock.untrusted]);
     await _sh(r'''
 docker rm -f evil; docker volume create evilv
 d=/var/lib/docker/volumes/evilv/_data
 printf 'services:\n  app: {image: localhost:5000/registry}\n' >$d/compose.yml
-docker run -d --name evil2 --label com.docker.compose.project=evil2 --label com.docker.compose.oneoff=False \
+docker run -d --name evil2 --label com.docker.compose.config-hash=x --label com.docker.compose.project=evil2 --label com.docker.compose.oneoff=False \
   --label com.docker.compose.service=app --label com.docker.compose.project.config_files=$d/compose.yml \
   --label com.docker.compose.project.working_dir=$d busybox:1.37 sleep 999''');
     expect((await _backend.plan(_target, const DockerUnit.project('evil2'))).blocks, contains(DockerBlock.untrusted));
@@ -294,7 +299,7 @@ networks: {other: }''';
     await _sh('''
 echo COMPOSE_REMOVE_ORPHANS=1 >/srv/calm/.env
 docker create --name calm-orphan --label com.docker.compose.project=calm --label com.docker.compose.oneoff=False \\
-  --label com.docker.compose.service=orphan --label com.docker.compose.project.config_files=/srv/calm/compose.yml \\
+  --label com.docker.compose.service=orphan --label com.docker.compose.config-hash=x --label com.docker.compose.project.config_files=/srv/calm/compose.yml \\
   --label com.docker.compose.project.working_dir=/srv/calm busybox:1.37''');
     await _sh(r'''
 publish calm 2.0; printf 'FROM busybox:1.37\nCMD ["sleep","999"]\nLABEL n=2\n' | docker build -q -t ownpart -''');
@@ -566,6 +571,117 @@ publish odd 2.0''');
     expect(await blocks('odd-pid'), [DockerBlock.sharedNetwork]);
     expect(await blocks('odd-off'), [DockerBlock.stopped]);
     expect(await blocks('odd-vol'), [DockerBlock.volumes]);
-    await _sh('docker rm -f odd-rm odd-host odd-guest odd-pid odd-off odd-vol');
+    await _sh('docker run -d --name odd-user --link odd-host:db $_r/odd');
+    expect(await blocks('odd-host'), unorderedEquals([DockerBlock.sharedNetwork, DockerBlock.links]));
+    await _sh('docker rm -f odd-user odd-rm odd-host odd-guest odd-pid odd-off odd-vol');
+  });
+
+  test('a shutdown ends every process of the job: the container still runs afterwards', () async {
+    await _sh('''
+publish group 1.0; docker pull -q $_r/group
+docker run -d --name group --stop-timeout 6 --restart always $_r/group sh -c 'trap "" TERM; while :; do sleep 1; done'
+publish group 2.0''');
+    final c = await _container('group');
+    final unit = DockerUnit.container(c.id);
+    final plan = await _backend.plan(_target, unit);
+    final id = newJobId();
+    await _backend.start(_target, unit, jobId: id, plan: plan);
+    // As systemd does it: also the `docker stop` that is waiting.
+    await _sh(
+      '''
+cd /var/lib/gatget-node; for i in \$(seq 100); do docker inspect group.gatget-new >/dev/null 2>&1 && break; sleep 0.2; done
+sleep 1; p=\$(sed -n 's/^pid=//p' $id.state); kill -TERM -"\$(ps -o pid,pgid | awk -v p="\$p" '\$1 == p { print \$2 }')"''',
+    );
+    expect((await _follow(id)).failure, JobFailure.undone);
+    await Future<void>.delayed(const Duration(seconds: 8));
+    final after = await _container('group');
+    expect((after.id, after.isRunning, after.restartPolicy), (c.id, true, 'always'));
+    await _sh('docker rm -f group');
+  });
+
+  test('without a complete preview nothing is updated', () async {
+    await _sh('publish blind 1.0');
+    await project('blind', '''
+services:
+  a: {image: $_r/blind, stop_grace_period: 1s, configs: [c]}
+configs: {c: {content: hello}}''');
+    await _sh('''
+publish blind 2.0; docker pull -q $_r/blind
+printf 'networks: {default: {labels: {x: y}}}\\n' >>/srv/blind/compose.yml''');
+    final compose = (await _backend.inventory(_target)).composeVersion!.split('.').map(int.tryParse).toList();
+    if (compose[0]! > 2 || compose[1]! >= 40) {
+      expect((await _backend.plan(_target, const DockerUnit.project('blind'))).blocks, contains(DockerBlock.resources));
+    }
+    await _sh('cd /srv/blind && docker compose down 2>&1');
+  });
+
+  test('going back never gives another service an older version', () async {
+    await _sh('publish pair 1.0');
+    await project('pair', 'services:\n  a: {image: $_r/pair, stop_grace_period: 1s}');
+    await _sh('publish pair 2.0');
+    const unit = DockerUnit.project('pair');
+    expect((await _change(unit)).result, JobResult.succeeded);
+    expect((await _backend.plan(_target, unit, restore: true)).blocks, isEmpty);
+    await _sh('''
+printf '  b: {image: $_r/pair, stop_grace_period: 1s}\\n' >>/srv/pair/compose.yml
+cd /srv/pair && docker compose up -d 2>&1''');
+    expect((await _backend.plan(_target, unit, restore: true)).blocks, [DockerBlock.sameImage]);
+    await _sh('docker stop pair-b-1');
+    expect((await _backend.plan(_target, unit, restore: true)).blocks, [DockerBlock.sameImage]);
+    await _sh('cd /srv/pair && docker compose down 2>&1');
+  });
+
+  test('restarts along with others are announced; the log names no parts of passwords', () async {
+    await _sh(r'publish chain 1.$(date +%s); docker pull -q localhost:5000/chain');
+    await project('chain', '''
+services:
+  a: {image: $_r/chain, stop_grace_period: 1s, environment: {PW: "\${PW}"}}
+  dep:
+    image: busybox:1.37
+    command: sleep 999
+    stop_grace_period: 1s
+    depends_on: {a: {condition: service_started, restart: true}}
+  loop: {image: busybox:1.37, command: "sh -c 'sleep 9; exit 1'", restart: always}''');
+    await _sh(r'''
+echo 'PW=Hunter$Secret99word' >/srv/chain/.env; publish chain 2.$(date +%s)''');
+    const unit = DockerUnit.project('chain');
+    // Until it has failed at least once.
+    await Future<void>.delayed(const Duration(seconds: 12));
+    final plan = await _backend.plan(_target, unit);
+    expect(plan.blocks, isEmpty);
+    expect(plan.also, ['dep']);
+    final before = await _container('chain-dep-1');
+    final id = newJobId();
+    expect((await _backend.start(_target, unit, jobId: id, plan: plan)).outcome, StartOutcome.started);
+    expect((await _follow(id)).result, JobResult.succeeded, reason: 'loop failed before as well');
+    final after = await _container('chain-dep-1');
+    expect((after.id == before.id, after.startedAt == before.startedAt), (true, false));
+    expect(await _sh('grep -c Secret99word /var/lib/gatget-node/$id.log || true'), '0');
+    await _sh('cd /srv/chain && docker compose down 2>&1');
+  });
+
+  test('a job is noticed without root; images do not crowd out or join others', () async {
+    await _sh(
+      '''
+publish crowd 1.0 'LABEL com.docker.compose.project=crowdy com.docker.compose.service=x'
+docker run -d --name crowd-1 --expose 20000-22500 $_r/crowd; docker run -d --name crowd-2 -p 8055:8055 busybox:1.37 sleep 99''',
+    );
+    final inv = await _backend.inventory(_target);
+    expect(inv.containers.firstWhere((c) => c.name == 'crowd-2').ports.any((p) => p.host == '8055'), isTrue);
+    expect(inv.project('crowdy'), isNull);
+    // Any process whose command line is that of a job.
+    await _sh('''
+printf 'sleep 60\\n' >/var/lib/gatget-node/0fake.sh; (sh /var/lib/gatget-node/0fake.sh >/dev/null 2>&1 &)
+adduser -D -G "\$(stat -c %G /var/run/docker.sock)" plain 2>/dev/null || true''');
+    final script = buildDockerActionScript(
+      unit: DockerUnit.container(inv.containers.firstWhere((c) => c.name == 'crowd-2').id),
+      action: DockerAction.restart,
+      ident: inv.ident,
+    );
+    final p = await Process.start('docker', ['exec', '-i', '-u', 'plain', _name, '/bin/sh', '-s']);
+    p.stdin.add(utf8.encode(script));
+    await p.stdin.close();
+    expect(await p.stdout.transform(utf8.decoder).join(), contains('busy'));
+    await _sh('pkill -f 0fake.sh; rm /var/lib/gatget-node/0fake.sh; docker rm -f crowd-1 crowd-2');
   });
 }

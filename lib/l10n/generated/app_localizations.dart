@@ -2108,11 +2108,23 @@ abstract class AppLocalizations {
   /// **'Everything is up to date.'**
   String get dkBlockNothing;
 
+  /// No description provided for @dkBlockPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose cannot say beforehand what this update would change. Update this project on the system itself.'**
+  String get dkBlockPreview;
+
   /// No description provided for @dkBlockResources.
   ///
   /// In en, this message translates to:
   /// **'A network or volume of this project is defined differently in the Compose files than when it was started. Compose would delete and recreate it. Look at this on the system first.'**
   String get dkBlockResources;
+
+  /// No description provided for @dkBlockSameImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Several services use the same image, but not in the same version. Going back would also give the others an older one.'**
+  String get dkBlockSameImage;
 
   /// No description provided for @dkBlockServiceGone.
   ///

@@ -1195,8 +1195,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get dkBlockNothing => 'Semuanya sudah terbaru.';
 
   @override
+  String get dkBlockPreview =>
+      'Compose tidak dapat memberi tahu sebelumnya apa yang akan diubah pembaruan ini. Perbarui proyek ini langsung di sistem.';
+
+  @override
   String get dkBlockResources =>
       'Jaringan atau volume proyek ini didefinisikan berbeda di berkas Compose dibanding saat dijalankan. Compose akan menghapus dan membuatnya ulang. Periksa dulu di sistem.';
+
+  @override
+  String get dkBlockSameImage =>
+      'Beberapa layanan memakai image yang sama, tetapi tidak dalam versi yang sama. Kembali juga akan memberi yang lain versi lebih lama.';
 
   @override
   String get dkBlockServiceGone => 'Layanan yang berjalan tidak ada lagi di berkas Compose. Bereskan dahulu di sistem.';
