@@ -15,14 +15,14 @@ and changelog are prepared, nothing is published. What is simulated and what is 
 
 | Check | Result |
 |---|---|
-| `flutter analyze`, `flutter test` | clean; all 729 pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
+| `flutter analyze`, `flutter test` | clean; all 783 pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
 | Real Docker 24, 28 and 29, Compose 2.29, 2.40 and 5.8 (disposable) | all 15 tests pass: inventory, actions, updates and ways back of projects and containers, everything that is refused, cut-off jobs, side effects of Compose |
 | Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
 | Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, without `posix-rename`) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, one limitation documented (ACLs). The last fixes were not reviewed again |
-| Emulators (Android 7, 14, 16) | all flows pass on each, with the new Docker one; the release build passes on Android 15 |
+| Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
