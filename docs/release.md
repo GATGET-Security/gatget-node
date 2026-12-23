@@ -75,7 +75,7 @@ You need:
    - private vulnerability reports (`SECURITY.md` points there), secret scanning with push protection, Dependabot alerts
    - `main`: only pull requests with a green check, no force push; tags `v*`: only administrators
 7. **Store the signing secrets:** `tool/release/set_github_secrets.sh`. It asks for the password once, checks it against the keystore, shows the fingerprint and asks before uploading. It refuses an unprotected environment.
-8. **Tests:** the workflows *CI*, *Android*, *Remote access* and *Proxmox VE* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
+8. **Tests:** the workflows *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
 9. **Publish the release** (section "Publishing a release"), from here on in a browser.
 10. Install the APK from the release page on a phone (uninstall a test build first), then check Settings → Updates.
 11. **Tidy up:** delete the clone and working copies of the keystore you do not need.
@@ -134,8 +134,8 @@ made by hand ([ADR 0027](adr/0027-release-without-a-tag.md)).
 
 **Before**
 
-1. `version:` in `pubspec.yaml` (e.g. `0.8.0+1`) and the section in `CHANGELOG.md`, which becomes the text of the release, are on `main`.
-2. *CI*, *Android*, *Remote access* and *Proxmox VE* are green for this code (step 8 above).
+1. `version:` in `pubspec.yaml` (e.g. `0.8.0+1`) and the section in `CHANGELOG.md`, which becomes the text of the release, are on `main`. Put the date into the title of the section.
+2. *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* are green for this code (step 8 above).
 
 **The release**
 

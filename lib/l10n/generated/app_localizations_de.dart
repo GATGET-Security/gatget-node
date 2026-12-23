@@ -1815,6 +1815,612 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firmware => 'Firmware';
 
   @override
+  String fmActionsFor(String name) {
+    return 'Aktionen für $name';
+  }
+
+  @override
+  String get fmAdd => 'Hochladen oder anlegen';
+
+  @override
+  String get fmAscending => 'Aufsteigend';
+
+  @override
+  String get fmBroken => 'Ziel fehlt';
+
+  @override
+  String fmCancelTransfer(String name) {
+    return '$name abbrechen';
+  }
+
+  @override
+  String get fmCancelled => 'Abgebrochen';
+
+  @override
+  String get fmChangedBody =>
+      'Jemand oder etwas hat diese Datei geändert, nachdem du sie geöffnet hast. Überschreiben ersetzt diese Änderungen; die Version auf dem System bleibt als Sicherung erhalten. Neu laden verwirft deine Änderungen.';
+
+  @override
+  String get fmChangedDeleted => 'Diese Datei gibt es auf dem System nicht mehr. Speichern legt sie neu an.';
+
+  @override
+  String get fmChangedLoad => 'Neu laden';
+
+  @override
+  String get fmChangedOverwrite => 'Trotzdem speichern';
+
+  @override
+  String get fmClearTransfers => 'Fertige ausblenden';
+
+  @override
+  String get fmConflictFolderHint => 'Ordner werden nie zusammengeführt oder überschrieben.';
+
+  @override
+  String get fmConflictHint => 'Überschreiben ersetzt die Dateien am Ziel endgültig.';
+
+  @override
+  String fmConflictTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Namen sind schon vorhanden',
+      one: '$count Name ist schon vorhanden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmCopyHere => 'Hierher kopieren';
+
+  @override
+  String get fmCopyPath => 'Pfad kopieren';
+
+  @override
+  String get fmCopyTo => 'Kopieren nach …';
+
+  @override
+  String get fmCopyWhere => 'öffne den Ordner, in den kopiert werden soll';
+
+  @override
+  String get fmCounting => 'Inhalt wird gezählt …';
+
+  @override
+  String get fmDeleteBody => 'Auf dem System gibt es keinen Papierkorb. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String fmDeleteFolderBody(String files, String folders) {
+    return 'Das löscht $files in $folders. Auf dem System gibt es keinen Papierkorb. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String fmDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge löschen?',
+      one: '$count Eintrag löschen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmDeleteSize(String size) {
+    return 'Größe: $size';
+  }
+
+  @override
+  String fmDeleteTitle(String name) {
+    return '$name löschen?';
+  }
+
+  @override
+  String fmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge gelöscht',
+      one: '$count Eintrag gelöscht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmDeleting => 'Wird gelöscht …';
+
+  @override
+  String get fmDescending => 'Absteigend';
+
+  @override
+  String get fmDiscard => 'Verwerfen';
+
+  @override
+  String fmDone(String size) {
+    return 'Fertig, $size';
+  }
+
+  @override
+  String get fmDownload => 'Herunterladen';
+
+  @override
+  String get fmEmpty => 'Dieser Ordner ist leer';
+
+  @override
+  String get fmEnter => 'Öffnen';
+
+  @override
+  String fmEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Einträge', one: '$count Eintrag');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmErrAttributes => 'Eigentümer oder Berechtigungen lassen sich nicht erhalten';
+
+  @override
+  String get fmErrAttributesHint => 'Der angemeldete Benutzer darf sie nicht setzen. Es wurde nichts geändert.';
+
+  @override
+  String get fmErrChanged => 'Inzwischen geändert';
+
+  @override
+  String fmErrChangedHint(String path) {
+    return '$path ist nicht mehr das, was du gesehen hast. Es wurde nichts weiter geändert.';
+  }
+
+  @override
+  String get fmErrCrossDevice => 'Auf einem anderen Dateisystem';
+
+  @override
+  String get fmErrCrossDeviceHint => 'Dorthin lässt es sich nicht einfach verschieben.';
+
+  @override
+  String get fmErrDevice => 'Das Handy kann das nicht öffnen';
+
+  @override
+  String get fmErrDeviceFull => 'Kein Platz mehr auf dem Handy';
+
+  @override
+  String get fmErrDeviceHint => 'Wähle einen anderen Ort oder eine andere Datei.';
+
+  @override
+  String get fmErrExists => 'Schon vorhanden';
+
+  @override
+  String fmErrExistsHint(String name) {
+    return '$name gibt es dort schon. Es wurde nichts überschrieben.';
+  }
+
+  @override
+  String get fmErrFailed => 'Der Server hat das abgelehnt';
+
+  @override
+  String get fmErrIncomplete => 'Nicht vollständig übertragen';
+
+  @override
+  String get fmErrIncompleteHint =>
+      'Was angekommen ist, stimmt nicht mit dem Original überein. Das Ziel wurde nicht ersetzt.';
+
+  @override
+  String get fmErrIntoItself => 'Ein Ordner passt nicht in sich selbst';
+
+  @override
+  String get fmErrLost => 'Verbindung verloren';
+
+  @override
+  String get fmErrLostHint =>
+      'Es ist nicht sicher, ob die letzte Änderung noch wirksam wurde. Sieh dir den Ordner erneut an, bevor du sie wiederholst.';
+
+  @override
+  String get fmErrMount => 'Hier ist etwas eingehängt';
+
+  @override
+  String fmErrMountHint(String path) {
+    return '$path ist ein anderes Dateisystem, vielleicht eine Platte oder Freigabe. Von hier aus wird es nicht gelöscht.';
+  }
+
+  @override
+  String get fmErrNoSftp => 'Kein Dateizugriff';
+
+  @override
+  String get fmErrNoSftpHint =>
+      'Der SSH-Server bietet kein SFTP an. Die App ändert daran nichts; das Terminal geht weiterhin.';
+
+  @override
+  String get fmErrNoSpace => 'Kein Speicherplatz mehr';
+
+  @override
+  String get fmErrNoSpaceHint => 'Das Dateisystem des Servers ist voll.';
+
+  @override
+  String get fmErrNotFound => 'Nicht mehr vorhanden';
+
+  @override
+  String fmErrNotFoundHint(String path) {
+    return '$path gibt es nicht.';
+  }
+
+  @override
+  String get fmErrPermission => 'Keine Berechtigung';
+
+  @override
+  String fmErrPermissionHint(String path) {
+    return 'Der angemeldete Benutzer darf das mit $path nicht.';
+  }
+
+  @override
+  String get fmErrProtected => 'Teil des Systems';
+
+  @override
+  String fmErrProtectedHint(String path) {
+    return 'Ohne $path würde das System nicht funktionieren. Die App löscht oder verschiebt es nicht.';
+  }
+
+  @override
+  String get fmErrReadOnly => 'Dateisystem ist schreibgeschützt';
+
+  @override
+  String get fmErrTooMany => 'Zu groß für hier';
+
+  @override
+  String fmErrTooManyHint(int count) {
+    return 'Die App bearbeitet höchstens $count Einträge auf einmal. Nimm dafür das Terminal.';
+  }
+
+  @override
+  String get fmErrUnsupported => 'Damit nicht möglich';
+
+  @override
+  String get fmExecute => 'Ausführen';
+
+  @override
+  String fmFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien', one: '$count Datei');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFilesOf(String name) {
+    return 'Dateien von $name';
+  }
+
+  @override
+  String fmFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Ordnern', one: '$count Ordner');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer unterhalb dieses Ordners',
+      one: '$count Treffer unterhalb dieses Ordners',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmFoundMany(int count) {
+    return 'Die ersten $count Treffer. Gib mehr ein, um einzugrenzen.';
+  }
+
+  @override
+  String fmFree(String free, String size) {
+    return '$free von $size frei';
+  }
+
+  @override
+  String get fmGoTo => 'Zu Pfad gehen';
+
+  @override
+  String get fmGroup => 'Gruppe';
+
+  @override
+  String get fmHidden => 'Versteckte Dateien';
+
+  @override
+  String get fmHiddenHint => 'Namen mit Punkt am Anfang, auch die Sicherungen dieser App';
+
+  @override
+  String get fmInPlaceBody =>
+      'Ein Austausch in einem Schritt würde Eigentümer oder Berechtigungen ändern. Direktes Schreiben erhält sie. Vorher wird eine Sicherung angelegt. Bricht die Verbindung dabei ab, kann die Datei unvollständig sein.';
+
+  @override
+  String get fmInPlaceDo => 'Direkt schreiben';
+
+  @override
+  String get fmInPlaceNoBackup =>
+      'In diesem Ordner darfst du keine Dateien anlegen. Deshalb gibt es keine Sicherung und keinen Austausch in einem Schritt. Bricht die Verbindung beim Schreiben ab, kann die Datei unvollständig sein.';
+
+  @override
+  String get fmInPlaceTitle => 'Direkt in die Datei schreiben?';
+
+  @override
+  String fmInterrupted(String amount) {
+    return 'Unterbrochen bei $amount';
+  }
+
+  @override
+  String get fmKeepBoth => 'Beide behalten';
+
+  @override
+  String get fmKeepEditing => 'Weiter bearbeiten';
+
+  @override
+  String get fmKindFile => 'Datei';
+
+  @override
+  String get fmKindFolder => 'Ordner';
+
+  @override
+  String get fmKindLink => 'Verknüpfung';
+
+  @override
+  String get fmKindSpecial => 'Gerät oder Socket';
+
+  @override
+  String get fmModified => 'Geändert';
+
+  @override
+  String get fmMountsUnknown =>
+      'Der Server verrät nicht, ob darin eine Platte oder Freigabe eingehängt ist. Deren Inhalt würde dann mit gelöscht.';
+
+  @override
+  String get fmMove => 'Verschieben';
+
+  @override
+  String get fmMoveByCopy =>
+      'Verschieben heißt hier: über das Handy kopieren, prüfen, dann das Original löschen. Das verbraucht Datenvolumen für die ganze Größe. Schlägt die Kopie fehl, wird nichts gelöscht.';
+
+  @override
+  String get fmMoveByCopyDo => 'Kopieren, dann löschen';
+
+  @override
+  String get fmMoveHere => 'Hierher verschieben';
+
+  @override
+  String get fmMoveTo => 'Verschieben nach …';
+
+  @override
+  String get fmMoveWhere => 'öffne den Ordner, in den verschoben werden soll';
+
+  @override
+  String get fmNameInvalid => 'Dieser Name geht nicht';
+
+  @override
+  String get fmNameTaken => 'Diesen Namen gibt es hier schon';
+
+  @override
+  String get fmNewFile => 'Neue Textdatei';
+
+  @override
+  String get fmNewFolder => 'Neuer Ordner';
+
+  @override
+  String get fmNoHost => 'Diesen SSH-Host gibt es nicht mehr.';
+
+  @override
+  String get fmNoTransfers => 'Keine Übertragungen';
+
+  @override
+  String get fmNoVersions => 'Bei jedem Speichern hebt die App die vorherige Version auf. Bisher gibt es keine.';
+
+  @override
+  String get fmNotText => 'Das ist keine Textdatei. Du kannst sie herunterladen.';
+
+  @override
+  String get fmNothingFound => 'Nichts gefunden';
+
+  @override
+  String get fmOnlyHidden => 'Hier gibt es nur versteckte Dateien. Unter „Ansicht“ kannst du sie einblenden.';
+
+  @override
+  String get fmOpenFolder => 'Öffnen';
+
+  @override
+  String get fmOpenText => 'Als Text öffnen';
+
+  @override
+  String get fmOthers => 'Andere';
+
+  @override
+  String fmOverwrite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien überschreiben',
+      one: '$count Datei überschreiben',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmOwner => 'Eigentümer';
+
+  @override
+  String get fmPath => 'Pfad';
+
+  @override
+  String get fmPermissions => 'Berechtigungen';
+
+  @override
+  String get fmPermissionsChange => 'Berechtigungen ändern';
+
+  @override
+  String fmPermissionsOf(String name) {
+    return 'Berechtigungen von $name';
+  }
+
+  @override
+  String fmProgressOf(int done, int total) {
+    return '$done von $total';
+  }
+
+  @override
+  String get fmRead => 'Lesen';
+
+  @override
+  String get fmReconnecting => 'Verbindung verloren, neuer Versuch …';
+
+  @override
+  String get fmRedo => 'Wiederholen';
+
+  @override
+  String get fmRename => 'Umbenennen';
+
+  @override
+  String fmRenameTitle(String name) {
+    return '$name umbenennen';
+  }
+
+  @override
+  String get fmSaveUnknown =>
+      'Verbindung verloren. Es ist nicht sicher, ob die Datei gespeichert wurde. Dein Text ist noch hier; speichere erneut, dann zeigt es sich.';
+
+  @override
+  String get fmSaved => 'Gespeichert. Die vorherige Version bleibt erhalten.';
+
+  @override
+  String get fmSavedNoBackup => 'Gespeichert, ohne Sicherung';
+
+  @override
+  String get fmSearch => 'Suchen';
+
+  @override
+  String get fmSearchBelow => 'Auch in Unterordnern suchen';
+
+  @override
+  String get fmSearchHint => 'Name';
+
+  @override
+  String get fmSelectAll => 'Alle auswählen';
+
+  @override
+  String fmSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ausgewählt',
+      one: '$count ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSkip => 'Auslassen';
+
+  @override
+  String fmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Spezialdateien ausgelassen',
+      one: '$count Spezialdatei ausgelassen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSourceChanged => 'das Original wurde währenddessen geändert';
+
+  @override
+  String fmTailHint(String size) {
+    return 'Dateien über $size werden nur angezeigt, nicht bearbeitet. Das ist das Ende der Datei.';
+  }
+
+  @override
+  String get fmTarget => 'Zeigt auf';
+
+  @override
+  String get fmTitle => 'Dateien';
+
+  @override
+  String fmTooLargeToSave(String size) {
+    return 'Hier lassen sich nur Dateien bis $size bearbeiten';
+  }
+
+  @override
+  String get fmTransfers => 'Übertragungen';
+
+  @override
+  String fmTransfersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Übertragungen beendet',
+      one: '$count Übertragung beendet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmTransfersFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fehlgeschlagen',
+      one: '$count fehlgeschlagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTransfersHint => 'Lass die App geöffnet, solange etwas übertragen wird.';
+
+  @override
+  String get fmTransfersOk => 'Ohne Fehler';
+
+  @override
+  String get fmType => 'Typ';
+
+  @override
+  String get fmUndo => 'Rückgängig';
+
+  @override
+  String get fmUnreadableName =>
+      'Die App kann diesen Namen nicht genau darstellen. Zur Sicherheit ändert sie hier nichts; nimm dafür das Terminal.';
+
+  @override
+  String get fmUnsaved => 'Nicht gespeichert';
+
+  @override
+  String get fmUnsavedBody => 'Deine Änderungen an dieser Datei sind nicht gespeichert.';
+
+  @override
+  String get fmUnsavedTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get fmUpload => 'Vom Handy hochladen';
+
+  @override
+  String get fmVersionLoaded => 'In den Editor geladen. Speichere, um sie zu verwenden.';
+
+  @override
+  String get fmVersions => 'Frühere Versionen';
+
+  @override
+  String get fmVersionsHint =>
+      'Sie liegen als versteckte Dateien neben dem Original. Die App löscht sie nie von selbst.';
+
+  @override
+  String fmVersionsOf(String name) {
+    return 'Frühere Versionen von $name';
+  }
+
+  @override
+  String get fmView => 'Ansicht';
+
+  @override
+  String get fmWaiting => 'Wartet';
+
+  @override
+  String get fmWorldWritable => 'Jeder Benutzer des Systems könnte das ändern.';
+
+  @override
+  String get fmWrite => 'Schreiben';
+
+  @override
   String get forget => 'Vergessen';
 
   @override

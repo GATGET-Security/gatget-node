@@ -1701,6 +1701,556 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firmware => '固件';
 
   @override
+  String fmActionsFor(String name) {
+    return '$name 的操作';
+  }
+
+  @override
+  String get fmAdd => '上传或新建';
+
+  @override
+  String get fmAscending => '升序';
+
+  @override
+  String get fmBroken => '目标不存在';
+
+  @override
+  String fmCancelTransfer(String name) {
+    return '取消 $name';
+  }
+
+  @override
+  String get fmCancelled => '已取消';
+
+  @override
+  String get fmChangedBody => '打开此文件后，它已被他人或程序更改。覆盖会替换这些更改，系统上的版本会保留为备份。重新加载会丢弃你的更改。';
+
+  @override
+  String get fmChangedDeleted => '系统上已没有此文件。保存会重新创建它。';
+
+  @override
+  String get fmChangedLoad => '重新加载';
+
+  @override
+  String get fmChangedOverwrite => '仍然保存';
+
+  @override
+  String get fmClearTransfers => '清除已完成';
+
+  @override
+  String get fmConflictFolderHint => '文件夹不会被合并或覆盖。';
+
+  @override
+  String get fmConflictHint => '覆盖会永久替换目标位置的文件。';
+
+  @override
+  String fmConflictTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个名称已存在');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmCopyHere => '复制到此处';
+
+  @override
+  String get fmCopyPath => '复制路径';
+
+  @override
+  String get fmCopyTo => '复制到…';
+
+  @override
+  String get fmCopyWhere => '请打开要复制到的文件夹';
+
+  @override
+  String get fmCounting => '正在查看内容…';
+
+  @override
+  String get fmDeleteBody => '系统上没有回收站。此操作无法撤销。';
+
+  @override
+  String fmDeleteFolderBody(String files, String folders) {
+    return '这会删除 $folders中的 $files。系统上没有回收站。此操作无法撤销。';
+  }
+
+  @override
+  String fmDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '删除 $count 个项目？');
+    return '$_temp0';
+  }
+
+  @override
+  String fmDeleteSize(String size) {
+    return '大小：$size';
+  }
+
+  @override
+  String fmDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String fmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已删除 $count 个项目');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmDeleting => '正在删除…';
+
+  @override
+  String get fmDescending => '降序';
+
+  @override
+  String get fmDiscard => '放弃';
+
+  @override
+  String fmDone(String size) {
+    return '已完成，$size';
+  }
+
+  @override
+  String get fmDownload => '下载';
+
+  @override
+  String get fmEmpty => '此文件夹为空';
+
+  @override
+  String get fmEnter => '进入';
+
+  @override
+  String fmEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个项目');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmErrAttributes => '无法保留所有者或权限';
+
+  @override
+  String get fmErrAttributesHint => '当前用户无权设置。未更改任何内容。';
+
+  @override
+  String get fmErrChanged => '期间已被更改';
+
+  @override
+  String fmErrChangedHint(String path) {
+    return '$path 已不是你之前看到的内容。未再更改其他内容。';
+  }
+
+  @override
+  String get fmErrCrossDevice => '位于其他文件系统';
+
+  @override
+  String get fmErrCrossDeviceHint => '无法直接移动到那里。';
+
+  @override
+  String get fmErrDevice => '手机无法打开';
+
+  @override
+  String get fmErrDeviceFull => '手机空间不足';
+
+  @override
+  String get fmErrDeviceHint => '请选择其他位置或文件。';
+
+  @override
+  String get fmErrExists => '已存在';
+
+  @override
+  String fmErrExistsHint(String name) {
+    return '$name 已存在于该处。未覆盖任何内容。';
+  }
+
+  @override
+  String get fmErrFailed => '服务器拒绝了此操作';
+
+  @override
+  String get fmErrIncomplete => '传输不完整';
+
+  @override
+  String get fmErrIncompleteHint => '收到的内容与原文件不符。目标未被替换。';
+
+  @override
+  String get fmErrIntoItself => '文件夹不能放入自身';
+
+  @override
+  String get fmErrLost => '连接已断开';
+
+  @override
+  String get fmErrLostHint => '无法确定上次更改是否生效。重复操作前请再次查看文件夹。';
+
+  @override
+  String get fmErrMount => '此处有挂载';
+
+  @override
+  String fmErrMountHint(String path) {
+    return '$path 是另一个文件系统，可能是磁盘或共享。不会从这里删除。';
+  }
+
+  @override
+  String get fmErrNoSftp => '无法访问文件';
+
+  @override
+  String get fmErrNoSftpHint => 'SSH 服务器不提供 SFTP。应用不会更改这一点；终端仍可使用。';
+
+  @override
+  String get fmErrNoSpace => '空间不足';
+
+  @override
+  String get fmErrNoSpaceHint => '服务器的文件系统已满。';
+
+  @override
+  String get fmErrNotFound => '已不存在';
+
+  @override
+  String fmErrNotFoundHint(String path) {
+    return '$path 不存在。';
+  }
+
+  @override
+  String get fmErrPermission => '没有权限';
+
+  @override
+  String fmErrPermissionHint(String path) {
+    return '当前登录的用户无权对 $path 执行此操作。';
+  }
+
+  @override
+  String get fmErrProtected => '系统的一部分';
+
+  @override
+  String fmErrProtectedHint(String path) {
+    return '没有 $path，系统将无法运行。应用不会删除或移动它。';
+  }
+
+  @override
+  String get fmErrReadOnly => '文件系统为只读';
+
+  @override
+  String get fmErrTooMany => '超出此处的处理范围';
+
+  @override
+  String fmErrTooManyHint(int count) {
+    return '应用一次最多处理 $count 个项目。请改用终端。';
+  }
+
+  @override
+  String get fmErrUnsupported => '不支持此操作';
+
+  @override
+  String get fmExecute => '执行';
+
+  @override
+  String fmFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFilesOf(String name) {
+    return '$name 的文件';
+  }
+
+  @override
+  String fmFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件夹');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '此文件夹内有 $count 个结果');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFoundMany(int count) {
+    return '前 $count 个结果。输入更多内容以缩小范围。';
+  }
+
+  @override
+  String fmFree(String free, String size) {
+    return '可用 $free，共 $size';
+  }
+
+  @override
+  String get fmGoTo => '前往路径';
+
+  @override
+  String get fmGroup => '用户组';
+
+  @override
+  String get fmHidden => '隐藏文件';
+
+  @override
+  String get fmHiddenHint => '以点开头的名称，包括本应用的备份';
+
+  @override
+  String get fmInPlaceBody => '一步替换会改变其所有者或权限。直接写入可保留它们。会先创建备份。如果写入时连接中断，文件可能不完整。';
+
+  @override
+  String get fmInPlaceDo => '直接写入';
+
+  @override
+  String get fmInPlaceNoBackup => '你无权在此文件夹中创建文件，因此没有备份，也无法一步替换。如果写入时连接中断，文件可能不完整。';
+
+  @override
+  String get fmInPlaceTitle => '直接写入文件？';
+
+  @override
+  String fmInterrupted(String amount) {
+    return '在 $amount 处中断';
+  }
+
+  @override
+  String get fmKeepBoth => '两者都保留';
+
+  @override
+  String get fmKeepEditing => '继续编辑';
+
+  @override
+  String get fmKindFile => '文件';
+
+  @override
+  String get fmKindFolder => '文件夹';
+
+  @override
+  String get fmKindLink => '链接';
+
+  @override
+  String get fmKindSpecial => '设备或套接字';
+
+  @override
+  String get fmModified => '修改时间';
+
+  @override
+  String get fmMountsUnknown => '服务器未说明其中是否挂载了磁盘或共享。如有挂载，其内容也会被删除。';
+
+  @override
+  String get fmMove => '移动';
+
+  @override
+  String get fmMoveByCopy => '移动到那里意味着：经由手机复制、检查，然后删除原件。这会消耗与总大小相当的流量。如果复制失败，不会删除任何内容。';
+
+  @override
+  String get fmMoveByCopyDo => '复制后删除';
+
+  @override
+  String get fmMoveHere => '移动到此处';
+
+  @override
+  String get fmMoveTo => '移动到…';
+
+  @override
+  String get fmMoveWhere => '请打开要移动到的文件夹';
+
+  @override
+  String get fmNameInvalid => '此名称不可用';
+
+  @override
+  String get fmNameTaken => '此名称在这里已存在';
+
+  @override
+  String get fmNewFile => '新建文本文件';
+
+  @override
+  String get fmNewFolder => '新建文件夹';
+
+  @override
+  String get fmNoHost => '此 SSH 主机已不存在。';
+
+  @override
+  String get fmNoTransfers => '没有传输';
+
+  @override
+  String get fmNoVersions => '每次保存时应用都会保留先前版本。目前还没有。';
+
+  @override
+  String get fmNotText => '这不是文本文件。你可以下载它。';
+
+  @override
+  String get fmNothingFound => '未找到';
+
+  @override
+  String get fmOnlyHidden => '这里只有隐藏文件。可在“视图”中显示它们。';
+
+  @override
+  String get fmOpenFolder => '打开';
+
+  @override
+  String get fmOpenText => '以文本打开';
+
+  @override
+  String get fmOthers => '其他';
+
+  @override
+  String fmOverwrite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '覆盖 $count 个文件');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmOwner => '所有者';
+
+  @override
+  String get fmPath => '路径';
+
+  @override
+  String get fmPermissions => '权限';
+
+  @override
+  String get fmPermissionsChange => '更改权限';
+
+  @override
+  String fmPermissionsOf(String name) {
+    return '$name 的权限';
+  }
+
+  @override
+  String fmProgressOf(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get fmRead => '读取';
+
+  @override
+  String get fmReconnecting => '连接已断开，正在重试…';
+
+  @override
+  String get fmRedo => '重做';
+
+  @override
+  String get fmRename => '重命名';
+
+  @override
+  String fmRenameTitle(String name) {
+    return '重命名 $name';
+  }
+
+  @override
+  String get fmSaveUnknown => '连接已断开。无法确定文件是否已保存。你的文本仍在；请再次保存以确认。';
+
+  @override
+  String get fmSaved => '已保存。已保留先前版本。';
+
+  @override
+  String get fmSavedNoBackup => '已保存，无备份';
+
+  @override
+  String get fmSearch => '搜索';
+
+  @override
+  String get fmSearchBelow => '同时搜索子文件夹';
+
+  @override
+  String get fmSearchHint => '名称';
+
+  @override
+  String get fmSelectAll => '全选';
+
+  @override
+  String fmSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已选 $count 项');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSkip => '跳过';
+
+  @override
+  String fmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已跳过 $count 个特殊文件');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSourceChanged => '原文件期间已更改';
+
+  @override
+  String fmTailHint(String size) {
+    return '超过 $size 的文件仅供查看。这是文件末尾。';
+  }
+
+  @override
+  String get fmTarget => '指向';
+
+  @override
+  String get fmTitle => '文件';
+
+  @override
+  String fmTooLargeToSave(String size) {
+    return '此处仅可编辑不超过 $size 的文件';
+  }
+
+  @override
+  String get fmTransfers => '传输';
+
+  @override
+  String fmTransfersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 项传输已结束');
+    return '$_temp0';
+  }
+
+  @override
+  String fmTransfersFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 项失败');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTransfersHint => '传输期间请保持应用打开。';
+
+  @override
+  String get fmTransfersOk => '没有错误';
+
+  @override
+  String get fmType => '类型';
+
+  @override
+  String get fmUndo => '撤销';
+
+  @override
+  String get fmUnreadableName => '应用无法准确表示此名称。为安全起见，不会在此更改；请使用终端。';
+
+  @override
+  String get fmUnsaved => '未保存';
+
+  @override
+  String get fmUnsavedBody => '你对此文件的更改尚未保存。';
+
+  @override
+  String get fmUnsavedTitle => '放弃更改？';
+
+  @override
+  String get fmUpload => '从手机上传';
+
+  @override
+  String get fmVersionLoaded => '已载入编辑器。保存后生效。';
+
+  @override
+  String get fmVersions => '先前版本';
+
+  @override
+  String get fmVersionsHint => '它们以隐藏文件形式位于原文件旁。应用绝不会自行删除。';
+
+  @override
+  String fmVersionsOf(String name) {
+    return '$name 的先前版本';
+  }
+
+  @override
+  String get fmView => '视图';
+
+  @override
+  String get fmWaiting => '等待中';
+
+  @override
+  String get fmWorldWritable => '系统上的每个用户都可以更改它。';
+
+  @override
+  String get fmWrite => '写入';
+
+  @override
   String get forget => '忘记';
 
   @override

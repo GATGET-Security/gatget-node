@@ -1,0 +1,55 @@
+name: SFTP
+
+# The file manager against real, disposable SSH servers in a container:
+# OpenSSH, Dropbear, one without SFTP and one that cannot replace files in
+# one step (docs/testing.md). Runs when the files change; before a release,
+# start it by hand.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'lib/core/files/**'
+      - 'lib/data/files/**'
+      - 'lib/data/ssh/**'
+      - 'tool/sftp/**'
+      - '.github/workflows/sftp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sftp-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  sftp:
+    name: Real SSH servers, Ubuntu ${{ matrix.ubuntu }} (disposable)
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['22.04', '24.04']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Start SSH servers in a container
+        run: tool/sftp/disposable_ssh.sh gn-ssh-ci "$RUNNER_TEMP/gn-ssh" ${{ matrix.ubuntu }}
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_SSH=gn-ssh-ci GN_SSH_DIR="$RUNNER_TEMP/gn-ssh" flutter test tool/sftp/sftp_e2e_test.dart --reporter expanded

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/access_layout.dart';
+import '../helpers/files_layout.dart';
 import '../helpers/layout.dart';
 import '../helpers/main_layout.dart';
 import '../helpers/maintenance_layout.dart';
@@ -17,6 +18,7 @@ void main() {
       testWidgets('main views: ${c.label}', (tester) => checkMainLayout(tester, c));
       testWidgets('maintenance: ${c.label}', (tester) => checkMaintenanceLayout(tester, c));
       testWidgets('access and restart: ${c.label}', (tester) => checkAccessLayout(tester, c));
+      testWidgets('files: ${c.label}', (tester) => checkFilesLayout(tester, c));
     }
   }
 }

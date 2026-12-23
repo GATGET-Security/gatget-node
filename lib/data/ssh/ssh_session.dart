@@ -70,7 +70,7 @@ bool _isEncrypted(String pem) {
 
 /// Connects, verifies the host key, signs in and hands the client to [use].
 /// The client is closed again when anything of that fails.
-Future<T> _withClient<T>({
+Future<T> withSshClient<T>({
   required SshHost host,
   required SshCredentials credentials,
   required SshPrompter prompter,
@@ -177,7 +177,7 @@ final class SshExecConnection implements SshExec {
     required SshPrompter prompter,
     required Future<void> Function(SshHostKey key) onPin,
     Duration timeout = const Duration(seconds: 15),
-  }) => _withClient(
+  }) => withSshClient(
     host: host,
     credentials: credentials,
     prompter: prompter,
@@ -283,7 +283,7 @@ final class SshTerminalSession implements TerminalSession {
     int cols = 80,
     int rows = 24,
     Duration timeout = const Duration(seconds: 15),
-  }) => _withClient(
+  }) => withSshClient(
     host: host,
     credentials: credentials,
     prompter: prompter,

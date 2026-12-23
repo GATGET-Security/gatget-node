@@ -7,7 +7,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 
-import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -16,6 +15,7 @@ import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
@@ -28,9 +28,10 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
-import 'paste.dart';
+import '../vm_console/open_web_ui.dart';
 import 'commands_sheet.dart';
 import 'console_guide.dart';
+import 'paste.dart';
 import 'quiet_console.dart';
 import 'ssh_host_page.dart';
 import 'ssh_prompts.dart';
@@ -205,6 +206,8 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                           unawaited(_sessions.reconnect(active.key));
                         case 'duplicate':
                           unawaited(_sessions.duplicate(active.key));
+                        case 'files':
+                          if (active.target case SshTarget(:final host)) _openFiles(context, host);
                         case 'font':
                           unawaited(showFontSizeSheet(context));
                         case 'close':
@@ -214,6 +217,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                     itemBuilder: (_) => [
                       PopupMenuItem(value: 'reconnect', child: Text(l.terminalReconnect)),
                       PopupMenuItem(value: 'duplicate', child: Text(l.terminalDuplicate)),
+                      if (active.target is SshTarget) PopupMenuItem(value: 'files', child: Text(l.fmTitle)),
                       PopupMenuItem(value: 'font', child: Text(l.terminalFontSize)),
                       PopupMenuItem(value: 'close', child: Text(l.terminalCloseSession)),
                     ],
@@ -855,6 +859,13 @@ class _TargetList extends ConsumerWidget {
   }
 }
 
+/// Also from the sheet for a new session, which closes then.
+void _openFiles(BuildContext context, SshHost host) {
+  final router = GoRouter.of(context);
+  if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
+  unawaited(router.push(Routes.files(host.id)));
+}
+
 /// Saved SSH hosts plus "add".
 class _SshList extends ConsumerWidget {
   const _SshList({required this.onPick});
@@ -873,13 +884,23 @@ class _SshList extends ConsumerWidget {
             leading: Icon(h.demo ? LucideIcons.flaskConical : LucideIcons.keyRound),
             title: Text(h.displayName),
             subtitle: Text([h.address, if (h.hostKeyFingerprint == null) l.sshHostKeyUnknown].join(' · ')),
-            trailing: h.demo
-                ? null
-                : IconButton(
+            contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l.fmFilesOf(h.displayName),
+                  icon: const Icon(LucideIcons.folderOpen, size: 20),
+                  onPressed: () => _openFiles(context, h),
+                ),
+                if (!h.demo)
+                  IconButton(
                     tooltip: l.edit,
                     icon: const Icon(LucideIcons.pencil, size: 18),
                     onPressed: () => openSshHostPage(context, host: h),
                   ),
+              ],
+            ),
             onTap: () => onPick(SshTarget(h), h.displayName),
           ),
           const Divider(indent: 16, endIndent: 16),

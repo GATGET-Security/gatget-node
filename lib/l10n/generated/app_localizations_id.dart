@@ -1751,6 +1751,566 @@ class AppLocalizationsId extends AppLocalizations {
   String get firmware => 'Firmware';
 
   @override
+  String fmActionsFor(String name) {
+    return 'Tindakan untuk $name';
+  }
+
+  @override
+  String get fmAdd => 'Unggah atau buat';
+
+  @override
+  String get fmAscending => 'Naik';
+
+  @override
+  String get fmBroken => 'target tidak ada';
+
+  @override
+  String fmCancelTransfer(String name) {
+    return 'Batalkan $name';
+  }
+
+  @override
+  String get fmCancelled => 'Dibatalkan';
+
+  @override
+  String get fmChangedBody =>
+      'Seseorang atau sesuatu mengubah file ini setelah Anda membukanya. Menimpa akan mengganti perubahan itu; versi di sistem disimpan sebagai cadangan. Memuat ulang membuang perubahan Anda.';
+
+  @override
+  String get fmChangedDeleted => 'File ini sudah tidak ada di sistem. Menyimpan akan membuatnya lagi.';
+
+  @override
+  String get fmChangedLoad => 'Muat ulang';
+
+  @override
+  String get fmChangedOverwrite => 'Tetap simpan';
+
+  @override
+  String get fmClearTransfers => 'Hapus yang selesai';
+
+  @override
+  String get fmConflictFolderHint => 'Folder tidak pernah digabung atau ditimpa.';
+
+  @override
+  String get fmConflictHint => 'Menimpa akan mengganti file di tujuan secara permanen.';
+
+  @override
+  String fmConflictTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count nama sudah ada');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmCopyHere => 'Salin ke sini';
+
+  @override
+  String get fmCopyPath => 'Salin path';
+
+  @override
+  String get fmCopyTo => 'Salin ke …';
+
+  @override
+  String get fmCopyWhere => 'buka folder tujuan salinan';
+
+  @override
+  String get fmCounting => 'Memeriksa isinya …';
+
+  @override
+  String get fmDeleteBody => 'Tidak ada tempat sampah di sistem. Ini tidak dapat dibatalkan.';
+
+  @override
+  String fmDeleteFolderBody(String files, String folders) {
+    return 'Ini menghapus $files di $folders. Tidak ada tempat sampah di sistem. Ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String fmDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Hapus $count entri?');
+    return '$_temp0';
+  }
+
+  @override
+  String fmDeleteSize(String size) {
+    return 'Ukuran: $size';
+  }
+
+  @override
+  String fmDeleteTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String fmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entri dihapus');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmDeleting => 'Menghapus …';
+
+  @override
+  String get fmDescending => 'Turun';
+
+  @override
+  String get fmDiscard => 'Buang';
+
+  @override
+  String fmDone(String size) {
+    return 'Selesai, $size';
+  }
+
+  @override
+  String get fmDownload => 'Unduh';
+
+  @override
+  String get fmEmpty => 'Folder ini kosong';
+
+  @override
+  String get fmEnter => 'Buka';
+
+  @override
+  String fmEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entri');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmErrAttributes => 'Pemilik atau izin tidak bisa dipertahankan';
+
+  @override
+  String get fmErrAttributesHint => 'Pengguna yang masuk tidak boleh mengaturnya. Tidak ada yang diubah.';
+
+  @override
+  String get fmErrChanged => 'Berubah sementara itu';
+
+  @override
+  String fmErrChangedHint(String path) {
+    return '$path bukan lagi yang Anda lihat. Tidak ada lagi yang diubah.';
+  }
+
+  @override
+  String get fmErrCrossDevice => 'Di sistem file lain';
+
+  @override
+  String get fmErrCrossDeviceHint => 'Tidak bisa langsung dipindahkan ke sana.';
+
+  @override
+  String get fmErrDevice => 'Ponsel tidak bisa membukanya';
+
+  @override
+  String get fmErrDeviceFull => 'Ruang di ponsel habis';
+
+  @override
+  String get fmErrDeviceHint => 'Pilih tempat atau file lain.';
+
+  @override
+  String get fmErrExists => 'Sudah ada';
+
+  @override
+  String fmErrExistsHint(String name) {
+    return '$name sudah ada di sana. Tidak ada yang ditimpa.';
+  }
+
+  @override
+  String get fmErrFailed => 'Server menolaknya';
+
+  @override
+  String get fmErrIncomplete => 'Tidak ditransfer sepenuhnya';
+
+  @override
+  String get fmErrIncompleteHint => 'Yang diterima tidak cocok dengan aslinya. Tujuan tidak diganti.';
+
+  @override
+  String get fmErrIntoItself => 'Folder tidak bisa dimasukkan ke dirinya sendiri';
+
+  @override
+  String get fmErrLost => 'Koneksi terputus';
+
+  @override
+  String get fmErrLostHint =>
+      'Tidak pasti apakah perubahan terakhir berlaku. Periksa foldernya lagi sebelum mengulanginya.';
+
+  @override
+  String get fmErrMount => 'Ada yang di-mount di sini';
+
+  @override
+  String fmErrMountHint(String path) {
+    return '$path adalah sistem file lain, mungkin disk atau share. Tidak dihapus dari sini.';
+  }
+
+  @override
+  String get fmErrNoSftp => 'Tidak ada akses file';
+
+  @override
+  String get fmErrNoSftpHint =>
+      'Server SSH tidak menawarkan SFTP. Aplikasi tidak mengubahnya; terminal tetap berfungsi.';
+
+  @override
+  String get fmErrNoSpace => 'Ruang habis';
+
+  @override
+  String get fmErrNoSpaceHint => 'Sistem file server penuh.';
+
+  @override
+  String get fmErrNotFound => 'Sudah tidak ada';
+
+  @override
+  String fmErrNotFoundHint(String path) {
+    return '$path tidak ada.';
+  }
+
+  @override
+  String get fmErrPermission => 'Tidak ada izin';
+
+  @override
+  String fmErrPermissionHint(String path) {
+    return 'Pengguna yang masuk tidak boleh melakukan ini pada $path.';
+  }
+
+  @override
+  String get fmErrProtected => 'Bagian dari sistem';
+
+  @override
+  String fmErrProtectedHint(String path) {
+    return 'Tanpa $path sistem tidak akan berfungsi. Aplikasi tidak menghapus atau memindahkannya.';
+  }
+
+  @override
+  String get fmErrReadOnly => 'Sistem file hanya-baca';
+
+  @override
+  String get fmErrTooMany => 'Terlalu besar untuk ini';
+
+  @override
+  String fmErrTooManyHint(int count) {
+    return 'Aplikasi menangani paling banyak $count entri sekaligus. Gunakan terminal untuk ini.';
+  }
+
+  @override
+  String get fmErrUnsupported => 'Tidak bisa dilakukan pada ini';
+
+  @override
+  String get fmExecute => 'Jalankan';
+
+  @override
+  String fmFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count file');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFilesOf(String name) {
+    return 'File di $name';
+  }
+
+  @override
+  String fmFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count folder');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hasil di dalam folder ini');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFoundMany(int count) {
+    return '$count hasil pertama. Ketik lebih banyak untuk mempersempit.';
+  }
+
+  @override
+  String fmFree(String free, String size) {
+    return '$free dari $size kosong';
+  }
+
+  @override
+  String get fmGoTo => 'Buka path';
+
+  @override
+  String get fmGroup => 'Grup';
+
+  @override
+  String get fmHidden => 'File tersembunyi';
+
+  @override
+  String get fmHiddenHint => 'Nama yang diawali titik, termasuk cadangan aplikasi ini';
+
+  @override
+  String get fmInPlaceBody =>
+      'Menggantinya sekaligus akan mengubah pemilik atau izinnya. Menulis langsung mempertahankannya. Cadangan dibuat dulu. Jika koneksi putus saat menulis, file mungkin tidak lengkap.';
+
+  @override
+  String get fmInPlaceDo => 'Tulis langsung';
+
+  @override
+  String get fmInPlaceNoBackup =>
+      'Anda tidak boleh membuat file di folder ini, jadi tidak ada cadangan dan penggantian sekaligus. Jika koneksi putus saat menulis, file mungkin tidak lengkap.';
+
+  @override
+  String get fmInPlaceTitle => 'Tulis langsung ke file?';
+
+  @override
+  String fmInterrupted(String amount) {
+    return 'Terhenti di $amount';
+  }
+
+  @override
+  String get fmKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get fmKeepEditing => 'Lanjut mengedit';
+
+  @override
+  String get fmKindFile => 'File';
+
+  @override
+  String get fmKindFolder => 'Folder';
+
+  @override
+  String get fmKindLink => 'Tautan';
+
+  @override
+  String get fmKindSpecial => 'Perangkat atau soket';
+
+  @override
+  String get fmModified => 'Diubah';
+
+  @override
+  String get fmMountsUnknown =>
+      'Server tidak memberi tahu apakah ada disk atau share yang di-mount di dalamnya. Jika ada, isinya juga akan terhapus.';
+
+  @override
+  String get fmMove => 'Pindahkan';
+
+  @override
+  String get fmMoveByCopy =>
+      'Memindahkan ke sana berarti menyalin lewat ponsel, memeriksa, lalu menghapus aslinya. Ini memakai data sebesar ukuran penuh. Tidak ada yang dihapus jika salinan gagal.';
+
+  @override
+  String get fmMoveByCopyDo => 'Salin, lalu hapus';
+
+  @override
+  String get fmMoveHere => 'Pindahkan ke sini';
+
+  @override
+  String get fmMoveTo => 'Pindahkan ke …';
+
+  @override
+  String get fmMoveWhere => 'buka folder tujuan pemindahan';
+
+  @override
+  String get fmNameInvalid => 'Nama ini tidak bisa dipakai';
+
+  @override
+  String get fmNameTaken => 'Nama ini sudah ada di sini';
+
+  @override
+  String get fmNewFile => 'File teks baru';
+
+  @override
+  String get fmNewFolder => 'Folder baru';
+
+  @override
+  String get fmNoHost => 'Host SSH ini sudah tidak ada.';
+
+  @override
+  String get fmNoTransfers => 'Tidak ada transfer';
+
+  @override
+  String get fmNoVersions => 'Aplikasi menyimpan versi sebelumnya setiap kali Anda menyimpan. Belum ada.';
+
+  @override
+  String get fmNotText => 'Ini bukan file teks. Anda dapat mengunduhnya.';
+
+  @override
+  String get fmNothingFound => 'Tidak ditemukan';
+
+  @override
+  String get fmOnlyHidden => 'Di sini hanya ada file tersembunyi. Anda dapat menampilkannya di “Tampilan”.';
+
+  @override
+  String get fmOpenFolder => 'Buka';
+
+  @override
+  String get fmOpenText => 'Buka sebagai teks';
+
+  @override
+  String get fmOthers => 'Lainnya';
+
+  @override
+  String fmOverwrite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Timpa $count file');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmOwner => 'Pemilik';
+
+  @override
+  String get fmPath => 'Path';
+
+  @override
+  String get fmPermissions => 'Izin';
+
+  @override
+  String get fmPermissionsChange => 'Ubah izin';
+
+  @override
+  String fmPermissionsOf(String name) {
+    return 'Izin $name';
+  }
+
+  @override
+  String fmProgressOf(int done, int total) {
+    return '$done dari $total';
+  }
+
+  @override
+  String get fmRead => 'Baca';
+
+  @override
+  String get fmReconnecting => 'Koneksi terputus, mencoba lagi …';
+
+  @override
+  String get fmRedo => 'Ulangi';
+
+  @override
+  String get fmRename => 'Ganti nama';
+
+  @override
+  String fmRenameTitle(String name) {
+    return 'Ganti nama $name';
+  }
+
+  @override
+  String get fmSaveUnknown =>
+      'Koneksi terputus. Tidak pasti apakah file tersimpan. Teks Anda masih di sini; simpan lagi untuk memastikan.';
+
+  @override
+  String get fmSaved => 'Disimpan. Versi sebelumnya dipertahankan.';
+
+  @override
+  String get fmSavedNoBackup => 'Disimpan, tanpa cadangan';
+
+  @override
+  String get fmSearch => 'Cari';
+
+  @override
+  String get fmSearchBelow => 'Cari juga di subfolder';
+
+  @override
+  String get fmSearchHint => 'Nama';
+
+  @override
+  String get fmSelectAll => 'Pilih semua';
+
+  @override
+  String fmSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dipilih');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSkip => 'Lewati';
+
+  @override
+  String fmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count file khusus dilewati');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSourceChanged => 'file asli berubah sementara itu';
+
+  @override
+  String fmTailHint(String size) {
+    return 'File di atas $size hanya ditampilkan. Ini bagian akhir file.';
+  }
+
+  @override
+  String get fmTarget => 'Menunjuk ke';
+
+  @override
+  String get fmTitle => 'File';
+
+  @override
+  String fmTooLargeToSave(String size) {
+    return 'Hanya file hingga $size yang bisa diedit di sini';
+  }
+
+  @override
+  String get fmTransfers => 'Transfer';
+
+  @override
+  String fmTransfersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count transfer selesai');
+    return '$_temp0';
+  }
+
+  @override
+  String fmTransfersFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count gagal');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTransfersHint => 'Biarkan aplikasi terbuka selama transfer.';
+
+  @override
+  String get fmTransfersOk => 'Tanpa kesalahan';
+
+  @override
+  String get fmType => 'Jenis';
+
+  @override
+  String get fmUndo => 'Urungkan';
+
+  @override
+  String get fmUnreadableName =>
+      'Aplikasi tidak bisa menampilkan nama ini dengan tepat. Demi keamanan, tidak ada yang diubah di sini; gunakan terminal.';
+
+  @override
+  String get fmUnsaved => 'Belum disimpan';
+
+  @override
+  String get fmUnsavedBody => 'Perubahan Anda pada file ini belum disimpan.';
+
+  @override
+  String get fmUnsavedTitle => 'Buang perubahan?';
+
+  @override
+  String get fmUpload => 'Unggah dari ponsel';
+
+  @override
+  String get fmVersionLoaded => 'Dimuat ke editor. Simpan untuk memakainya.';
+
+  @override
+  String get fmVersions => 'Versi sebelumnya';
+
+  @override
+  String get fmVersionsHint =>
+      'Tersimpan sebagai file tersembunyi di samping aslinya. Aplikasi tidak pernah menghapusnya sendiri.';
+
+  @override
+  String fmVersionsOf(String name) {
+    return 'Versi sebelumnya dari $name';
+  }
+
+  @override
+  String get fmView => 'Tampilan';
+
+  @override
+  String get fmWaiting => 'Menunggu';
+
+  @override
+  String get fmWorldWritable => 'Setiap pengguna sistem dapat mengubahnya.';
+
+  @override
+  String get fmWrite => 'Tulis';
+
+  @override
   String get forget => 'Lupakan';
 
   @override

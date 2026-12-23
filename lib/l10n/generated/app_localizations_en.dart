@@ -1802,6 +1802,600 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firmware => 'Firmware';
 
   @override
+  String fmActionsFor(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get fmAdd => 'Upload or create';
+
+  @override
+  String get fmAscending => 'Ascending';
+
+  @override
+  String get fmBroken => 'target missing';
+
+  @override
+  String fmCancelTransfer(String name) {
+    return 'Cancel $name';
+  }
+
+  @override
+  String get fmCancelled => 'Cancelled';
+
+  @override
+  String get fmChangedBody =>
+      'Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.';
+
+  @override
+  String get fmChangedDeleted => 'This file no longer exists on the system. Saving creates it again.';
+
+  @override
+  String get fmChangedLoad => 'Load again';
+
+  @override
+  String get fmChangedOverwrite => 'Save anyway';
+
+  @override
+  String get fmClearTransfers => 'Clear finished';
+
+  @override
+  String get fmConflictFolderHint => 'Folders are never merged or overwritten.';
+
+  @override
+  String get fmConflictHint => 'Overwriting replaces the files on the target for good.';
+
+  @override
+  String fmConflictTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count names already exist',
+      one: '$count name already exists',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmCopyHere => 'Copy here';
+
+  @override
+  String get fmCopyPath => 'Copy path';
+
+  @override
+  String get fmCopyTo => 'Copy to …';
+
+  @override
+  String get fmCopyWhere => 'open the folder to copy to';
+
+  @override
+  String get fmCounting => 'Looking at what is inside …';
+
+  @override
+  String get fmDeleteBody => 'There is no trash on the system. This cannot be undone.';
+
+  @override
+  String fmDeleteFolderBody(String files, String folders) {
+    return 'This deletes $files in $folders. There is no trash on the system. This cannot be undone.';
+  }
+
+  @override
+  String fmDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count entries?',
+      one: 'Delete $count entry?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmDeleteSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String fmDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String fmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries deleted',
+      one: '$count entry deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmDeleting => 'Deleting …';
+
+  @override
+  String get fmDescending => 'Descending';
+
+  @override
+  String get fmDiscard => 'Discard';
+
+  @override
+  String fmDone(String size) {
+    return 'Done, $size';
+  }
+
+  @override
+  String get fmDownload => 'Download';
+
+  @override
+  String get fmEmpty => 'This folder is empty';
+
+  @override
+  String get fmEnter => 'Open';
+
+  @override
+  String fmEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entries', one: '$count entry');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmErrAttributes => 'Owner or permissions cannot be kept';
+
+  @override
+  String get fmErrAttributesHint => 'The signed-in user may not set them. Nothing was changed.';
+
+  @override
+  String get fmErrChanged => 'Changed in the meantime';
+
+  @override
+  String fmErrChangedHint(String path) {
+    return '$path is no longer what you looked at. Nothing more was changed.';
+  }
+
+  @override
+  String get fmErrCrossDevice => 'On another file system';
+
+  @override
+  String get fmErrCrossDeviceHint => 'It cannot simply be moved there.';
+
+  @override
+  String get fmErrDevice => 'The phone cannot open this';
+
+  @override
+  String get fmErrDeviceFull => 'No space left on the phone';
+
+  @override
+  String get fmErrDeviceHint => 'Choose another place or file.';
+
+  @override
+  String get fmErrExists => 'Already exists';
+
+  @override
+  String fmErrExistsHint(String name) {
+    return '$name already exists there. Nothing was overwritten.';
+  }
+
+  @override
+  String get fmErrFailed => 'The server refused this';
+
+  @override
+  String get fmErrIncomplete => 'Not transferred completely';
+
+  @override
+  String get fmErrIncompleteHint => 'What arrived does not match the original. The target was not replaced.';
+
+  @override
+  String get fmErrIntoItself => 'A folder cannot be put into itself';
+
+  @override
+  String get fmErrLost => 'Connection lost';
+
+  @override
+  String get fmErrLostHint =>
+      'It is not certain whether the last change took effect. Look at the folder again before you repeat it.';
+
+  @override
+  String get fmErrMount => 'Something is mounted here';
+
+  @override
+  String fmErrMountHint(String path) {
+    return '$path is another file system, perhaps a disk or a share. It is not deleted from here.';
+  }
+
+  @override
+  String get fmErrNoSftp => 'No file access';
+
+  @override
+  String get fmErrNoSftpHint =>
+      'The SSH server does not offer SFTP. The app changes nothing about that; the terminal still works.';
+
+  @override
+  String get fmErrNoSpace => 'No space left';
+
+  @override
+  String get fmErrNoSpaceHint => 'The file system of the server is full.';
+
+  @override
+  String get fmErrNotFound => 'Not there any more';
+
+  @override
+  String fmErrNotFoundHint(String path) {
+    return '$path does not exist.';
+  }
+
+  @override
+  String get fmErrPermission => 'No permission';
+
+  @override
+  String fmErrPermissionHint(String path) {
+    return 'The signed-in user may not do this with $path.';
+  }
+
+  @override
+  String get fmErrProtected => 'Part of the system';
+
+  @override
+  String fmErrProtectedHint(String path) {
+    return 'Without $path the system would not work. The app does not delete or move it.';
+  }
+
+  @override
+  String get fmErrReadOnly => 'Read-only file system';
+
+  @override
+  String get fmErrTooMany => 'Too large for here';
+
+  @override
+  String fmErrTooManyHint(int count) {
+    return 'The app handles at most $count entries at once. Use the terminal for this.';
+  }
+
+  @override
+  String get fmErrUnsupported => 'Not possible with this';
+
+  @override
+  String get fmExecute => 'Run';
+
+  @override
+  String fmFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '$count file');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFilesOf(String name) {
+    return 'Files of $name';
+  }
+
+  @override
+  String fmFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count folders', one: '$count folder');
+    return '$_temp0';
+  }
+
+  @override
+  String fmFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results below this folder',
+      one: '$count result below this folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmFoundMany(int count) {
+    return 'The first $count results. Type more to narrow it down.';
+  }
+
+  @override
+  String fmFree(String free, String size) {
+    return '$free of $size free';
+  }
+
+  @override
+  String get fmGoTo => 'Go to path';
+
+  @override
+  String get fmGroup => 'Group';
+
+  @override
+  String get fmHidden => 'Hidden files';
+
+  @override
+  String get fmHiddenHint => 'Names that start with a dot, also the backups of this app';
+
+  @override
+  String get fmInPlaceBody =>
+      'Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.';
+
+  @override
+  String get fmInPlaceDo => 'Write directly';
+
+  @override
+  String get fmInPlaceNoBackup =>
+      'You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.';
+
+  @override
+  String get fmInPlaceTitle => 'Write into the file directly?';
+
+  @override
+  String fmInterrupted(String amount) {
+    return 'Interrupted at $amount';
+  }
+
+  @override
+  String get fmKeepBoth => 'Keep both';
+
+  @override
+  String get fmKeepEditing => 'Keep editing';
+
+  @override
+  String get fmKindFile => 'File';
+
+  @override
+  String get fmKindFolder => 'Folder';
+
+  @override
+  String get fmKindLink => 'Link';
+
+  @override
+  String get fmKindSpecial => 'Device or socket';
+
+  @override
+  String get fmModified => 'Modified';
+
+  @override
+  String get fmMountsUnknown =>
+      'The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.';
+
+  @override
+  String get fmMove => 'Move';
+
+  @override
+  String get fmMoveByCopy =>
+      'A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.';
+
+  @override
+  String get fmMoveByCopyDo => 'Copy, then delete';
+
+  @override
+  String get fmMoveHere => 'Move here';
+
+  @override
+  String get fmMoveTo => 'Move to …';
+
+  @override
+  String get fmMoveWhere => 'open the folder to move to';
+
+  @override
+  String get fmNameInvalid => 'This name is not possible';
+
+  @override
+  String get fmNameTaken => 'This name already exists here';
+
+  @override
+  String get fmNewFile => 'New text file';
+
+  @override
+  String get fmNewFolder => 'New folder';
+
+  @override
+  String get fmNoHost => 'This SSH host no longer exists.';
+
+  @override
+  String get fmNoTransfers => 'No transfers';
+
+  @override
+  String get fmNoVersions => 'The app keeps the former version each time you save. There is none yet.';
+
+  @override
+  String get fmNotText => 'This is not a text file. You can download it.';
+
+  @override
+  String get fmNothingFound => 'Nothing found';
+
+  @override
+  String get fmOnlyHidden => 'There are only hidden files here. You can show them under “View”.';
+
+  @override
+  String get fmOpenFolder => 'Open';
+
+  @override
+  String get fmOpenText => 'Open as text';
+
+  @override
+  String get fmOthers => 'Others';
+
+  @override
+  String fmOverwrite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overwrite $count files',
+      one: 'Overwrite $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmOwner => 'Owner';
+
+  @override
+  String get fmPath => 'Path';
+
+  @override
+  String get fmPermissions => 'Permissions';
+
+  @override
+  String get fmPermissionsChange => 'Change permissions';
+
+  @override
+  String fmPermissionsOf(String name) {
+    return 'Permissions of $name';
+  }
+
+  @override
+  String fmProgressOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get fmRead => 'Read';
+
+  @override
+  String get fmReconnecting => 'Connection lost, trying again …';
+
+  @override
+  String get fmRedo => 'Redo';
+
+  @override
+  String get fmRename => 'Rename';
+
+  @override
+  String fmRenameTitle(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get fmSaveUnknown =>
+      'Connection lost. It is not certain whether the file was saved. Your text is still here; save again to find out.';
+
+  @override
+  String get fmSaved => 'Saved. The former version was kept.';
+
+  @override
+  String get fmSavedNoBackup => 'Saved, without a backup';
+
+  @override
+  String get fmSearch => 'Search';
+
+  @override
+  String get fmSearchBelow => 'Search subfolders too';
+
+  @override
+  String get fmSearchHint => 'Name';
+
+  @override
+  String get fmSelectAll => 'Select all';
+
+  @override
+  String fmSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count selected', one: '$count selected');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSkip => 'Leave out';
+
+  @override
+  String fmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count special files left out',
+      one: '$count special file left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSourceChanged => 'the original changed meanwhile';
+
+  @override
+  String fmTailHint(String size) {
+    return 'Files over $size are only shown, not edited. This is the end of the file.';
+  }
+
+  @override
+  String get fmTarget => 'Points to';
+
+  @override
+  String get fmTitle => 'Files';
+
+  @override
+  String fmTooLargeToSave(String size) {
+    return 'Only files up to $size can be edited here';
+  }
+
+  @override
+  String get fmTransfers => 'Transfers';
+
+  @override
+  String fmTransfersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers finished',
+      one: '$count transfer finished',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmTransfersFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count failed', one: '$count failed');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTransfersHint => 'Keep the app open while something is transferred.';
+
+  @override
+  String get fmTransfersOk => 'Without errors';
+
+  @override
+  String get fmType => 'Type';
+
+  @override
+  String get fmUndo => 'Undo';
+
+  @override
+  String get fmUnreadableName =>
+      'The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.';
+
+  @override
+  String get fmUnsaved => 'Not saved';
+
+  @override
+  String get fmUnsavedBody => 'Your changes to this file are not saved.';
+
+  @override
+  String get fmUnsavedTitle => 'Discard changes?';
+
+  @override
+  String get fmUpload => 'Upload from the phone';
+
+  @override
+  String get fmVersionLoaded => 'Loaded into the editor. Save to use it.';
+
+  @override
+  String get fmVersions => 'Former versions';
+
+  @override
+  String get fmVersionsHint => 'They lie as hidden files next to the original. The app never deletes them on its own.';
+
+  @override
+  String fmVersionsOf(String name) {
+    return 'Former versions of $name';
+  }
+
+  @override
+  String get fmView => 'View';
+
+  @override
+  String get fmWaiting => 'Waiting';
+
+  @override
+  String get fmWorldWritable => 'Every user of the system could change this.';
+
+  @override
+  String get fmWrite => 'Write';
+
+  @override
   String get forget => 'Forget';
 
   @override

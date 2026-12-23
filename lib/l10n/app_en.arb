@@ -1200,6 +1200,416 @@
   "firewall": "Firewall",
   "firewallHint": "Apply the Proxmox firewall rules to this interface",
   "firmware": "Firmware",
+  "fmActionsFor": "Actions for {name}",
+  "@fmActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmAdd": "Upload or create",
+  "fmAscending": "Ascending",
+  "fmBroken": "target missing",
+  "fmCancelTransfer": "Cancel {name}",
+  "@fmCancelTransfer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmCancelled": "Cancelled",
+  "fmChangedBody": "Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.",
+  "fmChangedDeleted": "This file no longer exists on the system. Saving creates it again.",
+  "fmChangedLoad": "Load again",
+  "fmChangedOverwrite": "Save anyway",
+  "fmClearTransfers": "Clear finished",
+  "fmConflictFolderHint": "Folders are never merged or overwritten.",
+  "fmConflictHint": "Overwriting replaces the files on the target for good.",
+  "fmConflictTitle": "{count, plural, =1{{count} name already exists} other{{count} names already exist}}",
+  "@fmConflictTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmCopyHere": "Copy here",
+  "fmCopyPath": "Copy path",
+  "fmCopyTo": "Copy to …",
+  "fmCopyWhere": "open the folder to copy to",
+  "fmCounting": "Looking at what is inside …",
+  "fmDeleteBody": "There is no trash on the system. This cannot be undone.",
+  "fmDeleteFolderBody": "This deletes {files} in {folders}. There is no trash on the system. This cannot be undone.",
+  "@fmDeleteFolderBody": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "String"
+      }
+    }
+  },
+  "fmDeleteMany": "{count, plural, =1{Delete {count} entry?} other{Delete {count} entries?}}",
+  "@fmDeleteMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmDeleteSize": "Size: {size}",
+  "@fmDeleteSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmDeleteTitle": "Delete {name}?",
+  "@fmDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmDeleted": "{count, plural, =1{{count} entry deleted} other{{count} entries deleted}}",
+  "@fmDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmDeleting": "Deleting …",
+  "fmDescending": "Descending",
+  "fmDiscard": "Discard",
+  "fmDone": "Done, {size}",
+  "@fmDone": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmDownload": "Download",
+  "fmEmpty": "This folder is empty",
+  "fmEnter": "Open",
+  "fmEntries": "{count, plural, =1{{count} entry} other{{count} entries}}",
+  "@fmEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmErrAttributes": "Owner or permissions cannot be kept",
+  "fmErrAttributesHint": "The signed-in user may not set them. Nothing was changed.",
+  "fmErrChanged": "Changed in the meantime",
+  "fmErrChangedHint": "{path} is no longer what you looked at. Nothing more was changed.",
+  "@fmErrChangedHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrCrossDevice": "On another file system",
+  "fmErrCrossDeviceHint": "It cannot simply be moved there.",
+  "fmErrDevice": "The phone cannot open this",
+  "fmErrDeviceFull": "No space left on the phone",
+  "fmErrDeviceHint": "Choose another place or file.",
+  "fmErrExists": "Already exists",
+  "fmErrExistsHint": "{name} already exists there. Nothing was overwritten.",
+  "@fmErrExistsHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrFailed": "The server refused this",
+  "fmErrIncomplete": "Not transferred completely",
+  "fmErrIncompleteHint": "What arrived does not match the original. The target was not replaced.",
+  "fmErrIntoItself": "A folder cannot be put into itself",
+  "fmErrLost": "Connection lost",
+  "fmErrLostHint": "It is not certain whether the last change took effect. Look at the folder again before you repeat it.",
+  "fmErrMount": "Something is mounted here",
+  "fmErrMountHint": "{path} is another file system, perhaps a disk or a share. It is not deleted from here.",
+  "@fmErrMountHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrNoSftp": "No file access",
+  "fmErrNoSftpHint": "The SSH server does not offer SFTP. The app changes nothing about that; the terminal still works.",
+  "fmErrNoSpace": "No space left",
+  "fmErrNoSpaceHint": "The file system of the server is full.",
+  "fmErrNotFound": "Not there any more",
+  "fmErrNotFoundHint": "{path} does not exist.",
+  "@fmErrNotFoundHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrPermission": "No permission",
+  "fmErrPermissionHint": "The signed-in user may not do this with {path}.",
+  "@fmErrPermissionHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrProtected": "Part of the system",
+  "fmErrProtectedHint": "Without {path} the system would not work. The app does not delete or move it.",
+  "@fmErrProtectedHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmErrReadOnly": "Read-only file system",
+  "fmErrTooMany": "Too large for here",
+  "fmErrTooManyHint": "The app handles at most {count} entries at once. Use the terminal for this.",
+  "@fmErrTooManyHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmErrUnsupported": "Not possible with this",
+  "fmExecute": "Run",
+  "fmFiles": "{count, plural, =1{{count} file} other{{count} files}}",
+  "@fmFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmFilesOf": "Files of {name}",
+  "@fmFilesOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmFolders": "{count, plural, =1{{count} folder} other{{count} folders}}",
+  "@fmFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmFound": "{count, plural, =1{{count} result below this folder} other{{count} results below this folder}}",
+  "@fmFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmFoundMany": "The first {count} results. Type more to narrow it down.",
+  "@fmFoundMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmFree": "{free} of {size} free",
+  "@fmFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmGoTo": "Go to path",
+  "fmGroup": "Group",
+  "fmHidden": "Hidden files",
+  "fmHiddenHint": "Names that start with a dot, also the backups of this app",
+  "fmInPlaceBody": "Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.",
+  "fmInPlaceDo": "Write directly",
+  "fmInPlaceNoBackup": "You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.",
+  "fmInPlaceTitle": "Write into the file directly?",
+  "fmInterrupted": "Interrupted at {amount}",
+  "@fmInterrupted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fmKeepBoth": "Keep both",
+  "fmKeepEditing": "Keep editing",
+  "fmKindFile": "File",
+  "fmKindFolder": "Folder",
+  "fmKindLink": "Link",
+  "fmKindSpecial": "Device or socket",
+  "fmModified": "Modified",
+  "fmMountsUnknown": "The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.",
+  "fmMove": "Move",
+  "fmMoveByCopy": "A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.",
+  "fmMoveByCopyDo": "Copy, then delete",
+  "fmMoveHere": "Move here",
+  "fmMoveTo": "Move to …",
+  "fmMoveWhere": "open the folder to move to",
+  "fmNameInvalid": "This name is not possible",
+  "fmNameTaken": "This name already exists here",
+  "fmNewFile": "New text file",
+  "fmNewFolder": "New folder",
+  "fmNoHost": "This SSH host no longer exists.",
+  "fmNoTransfers": "No transfers",
+  "fmNoVersions": "The app keeps the former version each time you save. There is none yet.",
+  "fmNotText": "This is not a text file. You can download it.",
+  "fmNothingFound": "Nothing found",
+  "fmOnlyHidden": "There are only hidden files here. You can show them under “View”.",
+  "fmOpenFolder": "Open",
+  "fmOpenText": "Open as text",
+  "fmOthers": "Others",
+  "fmOverwrite": "{count, plural, =1{Overwrite {count} file} other{Overwrite {count} files}}",
+  "@fmOverwrite": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmOwner": "Owner",
+  "fmPath": "Path",
+  "fmPermissions": "Permissions",
+  "fmPermissionsChange": "Change permissions",
+  "fmPermissionsOf": "Permissions of {name}",
+  "@fmPermissionsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmProgressOf": "{done} of {total}",
+  "@fmProgressOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fmRead": "Read",
+  "fmReconnecting": "Connection lost, trying again …",
+  "fmRedo": "Redo",
+  "fmRename": "Rename",
+  "fmRenameTitle": "Rename {name}",
+  "@fmRenameTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmSaveUnknown": "Connection lost. It is not certain whether the file was saved. Your text is still here; save again to find out.",
+  "fmSaved": "Saved. The former version was kept.",
+  "fmSavedNoBackup": "Saved, without a backup",
+  "fmSearch": "Search",
+  "fmSearchBelow": "Search subfolders too",
+  "fmSearchHint": "Name",
+  "fmSelectAll": "Select all",
+  "fmSelected": "{count, plural, =1{{count} selected} other{{count} selected}}",
+  "@fmSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmSkip": "Leave out",
+  "fmSkipped": "{count, plural, =1{{count} special file left out} other{{count} special files left out}}",
+  "@fmSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmSourceChanged": "the original changed meanwhile",
+  "fmTailHint": "Files over {size} are only shown, not edited. This is the end of the file.",
+  "@fmTailHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTarget": "Points to",
+  "fmTitle": "Files",
+  "fmTooLargeToSave": "Only files up to {size} can be edited here",
+  "@fmTooLargeToSave": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTransfers": "Transfers",
+  "fmTransfersDone": "{count, plural, =1{{count} transfer finished} other{{count} transfers finished}}",
+  "@fmTransfersDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmTransfersFailed": "{count, plural, =1{{count} failed} other{{count} failed}}",
+  "@fmTransfersFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmTransfersHint": "Keep the app open while something is transferred.",
+  "fmTransfersOk": "Without errors",
+  "fmType": "Type",
+  "fmUndo": "Undo",
+  "fmUnreadableName": "The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.",
+  "fmUnsaved": "Not saved",
+  "fmUnsavedBody": "Your changes to this file are not saved.",
+  "fmUnsavedTitle": "Discard changes?",
+  "fmUpload": "Upload from the phone",
+  "fmVersionLoaded": "Loaded into the editor. Save to use it.",
+  "fmVersions": "Former versions",
+  "fmVersionsHint": "They lie as hidden files next to the original. The app never deletes them on its own.",
+  "fmVersionsOf": "Former versions of {name}",
+  "@fmVersionsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmView": "View",
+  "fmWaiting": "Waiting",
+  "fmWorldWritable": "Every user of the system could change this.",
+  "fmWrite": "Write",
   "forget": "Forget",
   "forgetCertificateBody": "On the next connection you will be asked to review the certificate again.",
   "forgetCertificateTitle": "Forget certificate?",

@@ -2,20 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/maintenance/target.dart';
 import '../features/backups/backups_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/dashboard/tasks_page.dart';
 import '../features/docker/docker_area.dart';
+import '../features/files/files_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
-import '../data/maintenance/target.dart';
 import '../features/maintenance/areas.dart';
 import '../features/maintenance/maintenance_page.dart';
 import '../features/maintenance/system_page.dart';
 import '../features/manage/config_page.dart';
-import '../features/nodes/node_page.dart';
 import '../features/manage/snapshots_page.dart';
+import '../features/nodes/node_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/servers/add_server_page.dart';
 import '../features/servers/certificates_page.dart';
@@ -64,6 +65,9 @@ abstract final class Routes {
   static const diagnostics = '/settings/diagnostics';
   static const updates = '/settings/updates';
   static const vpn = '/settings/vpn';
+
+  /// Files of an SSH host, above the tabs as well.
+  static String files(String hostId) => '/files/${Uri.encodeComponent(hostId)}';
   static String vpnProfile(String id) => '$vpn/$id';
   static String editServer(String id) => '/settings/servers/$id';
 }
@@ -211,6 +215,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/files/:host',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => FilesPage(hostId: s.pathParameters['host'] ?? ''),
       ),
       GoRoute(
         path: Routes.settings,

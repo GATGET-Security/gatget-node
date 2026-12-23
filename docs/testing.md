@@ -9,10 +9,11 @@
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
 | Proxmox VE | Proxmox VE 9 and 8, each in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts, Docker inside a container | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
+| SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one that cannot replace files in one step: browse, edit, transfer, delete, full and read-only disks, cut connections | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
 
-`android.yml`, `vpn.yml`, `proxmox.yml` and `docker.yml` run when their files change, or by hand once
+`android.yml`, `vpn.yml`, `proxmox.yml`, `docker.yml` and `sftp.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
 Latest results: [STATUS.md](context/STATUS.md).
 
@@ -23,12 +24,14 @@ flutter test                                    # everything that needs no devic
 flutter test integration_test/app_test.dart -d emulator-5554   # wipes the app's data
 tool/docker/disposable_docker.sh gn-docker-29 29   # needs Docker, privileged containers
 GN_DOCKER=gn-docker-29 flutter test tool/docker/docker_e2e_test.dart
+tool/sftp/disposable_ssh.sh gn-ssh-a /tmp/gn-ssh-a   # needs Docker
+GN_SSH=gn-ssh-a GN_SSH_DIR=/tmp/gn-ssh-a flutter test tool/sftp/sftp_e2e_test.dart
 tool/pve/disposable_pve.sh /tmp/pve 9           # or 8; needs KVM, about 25 GB and 5 GB RAM
 GN_PVE_DIR=/tmp/pve flutter test tool/pve/live_e2e_test.dart
 ```
 
 The live tests refuse any server that `disposable_pve.sh` did not make, and any
-Docker that is not a container named `gn-docker-…`.
+Docker or SSH server that is not a container named `gn-docker-…` or `gn-ssh-…`.
 
 ## Before the first public release
 
@@ -50,5 +53,6 @@ These need a person, a phone or hardware. Use a server that may break.
 - [ ] Cluster with two nodes: console and updates of the second node; restart with high availability.
 - [ ] Proxmox Backup Server as backup storage.
 - [ ] Docker on a system that may break: look for updates with your own registries, update one Compose project and one single container, go back.
+- [ ] Files on a real phone: upload a photo, download a folder to the SD card or a cloud app, lock the screen or switch the network during a large transfer, edit a configuration file.
 - [ ] A certificate from a public authority, and an IPv6 address.
 - [ ] A look at the texts by native speakers (es, fr, id, pt, ru, zh).

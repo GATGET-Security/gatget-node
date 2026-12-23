@@ -1890,6 +1890,647 @@ class AppLocalizationsRu extends AppLocalizations {
   String get firmware => 'Прошивка';
 
   @override
+  String fmActionsFor(String name) {
+    return 'Действия: $name';
+  }
+
+  @override
+  String get fmAdd => 'Загрузить или создать';
+
+  @override
+  String get fmAscending => 'По возрастанию';
+
+  @override
+  String get fmBroken => 'цель отсутствует';
+
+  @override
+  String fmCancelTransfer(String name) {
+    return 'Отменить: $name';
+  }
+
+  @override
+  String get fmCancelled => 'Отменено';
+
+  @override
+  String get fmChangedBody =>
+      'Файл был изменён после того, как вы его открыли. Перезапись заменит эти изменения; версия в системе сохранится как копия. Загрузка отбросит ваши изменения.';
+
+  @override
+  String get fmChangedDeleted => 'Этого файла больше нет в системе. Сохранение создаст его заново.';
+
+  @override
+  String get fmChangedLoad => 'Загрузить заново';
+
+  @override
+  String get fmChangedOverwrite => 'Всё равно сохранить';
+
+  @override
+  String get fmClearTransfers => 'Убрать завершённые';
+
+  @override
+  String get fmConflictFolderHint => 'Папки никогда не объединяются и не перезаписываются.';
+
+  @override
+  String get fmConflictHint => 'Перезапись безвозвратно заменит файлы в месте назначения.';
+
+  @override
+  String fmConflictTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count имени уже занято',
+      many: '$count имён уже занято',
+      few: '$count имени уже заняты',
+      one: '$count имя уже занято',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmCopyHere => 'Копировать сюда';
+
+  @override
+  String get fmCopyPath => 'Скопировать путь';
+
+  @override
+  String get fmCopyTo => 'Копировать в …';
+
+  @override
+  String get fmCopyWhere => 'откройте папку для копирования';
+
+  @override
+  String get fmCounting => 'Просмотр содержимого …';
+
+  @override
+  String get fmDeleteBody => 'В системе нет корзины. Это нельзя отменить.';
+
+  @override
+  String fmDeleteFolderBody(String files, String folders) {
+    return 'Будет удалено: $files, $folders. В системе нет корзины. Это нельзя отменить.';
+  }
+
+  @override
+  String fmDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count объекта?',
+      many: 'Удалить $count объектов?',
+      few: 'Удалить $count объекта?',
+      one: 'Удалить $count объект?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmDeleteSize(String size) {
+    return 'Размер: $size';
+  }
+
+  @override
+  String fmDeleteTitle(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String fmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count объекта',
+      many: 'Удалено $count объектов',
+      few: 'Удалено $count объекта',
+      one: 'Удалён $count объект',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmDeleting => 'Удаление …';
+
+  @override
+  String get fmDescending => 'По убыванию';
+
+  @override
+  String get fmDiscard => 'Отбросить';
+
+  @override
+  String fmDone(String size) {
+    return 'Готово, $size';
+  }
+
+  @override
+  String get fmDownload => 'Скачать';
+
+  @override
+  String get fmEmpty => 'Папка пуста';
+
+  @override
+  String get fmEnter => 'Вход';
+
+  @override
+  String fmEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count объекта',
+      many: '$count объектов',
+      few: '$count объекта',
+      one: '$count объект',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmErrAttributes => 'Нельзя сохранить владельца или права';
+
+  @override
+  String get fmErrAttributesHint => 'Вошедший пользователь не может их задать. Ничего не изменено.';
+
+  @override
+  String get fmErrChanged => 'Изменено за это время';
+
+  @override
+  String fmErrChangedHint(String path) {
+    return '$path уже не то, что вы видели. Больше ничего не изменено.';
+  }
+
+  @override
+  String get fmErrCrossDevice => 'На другой файловой системе';
+
+  @override
+  String get fmErrCrossDeviceHint => 'Просто переместить туда нельзя.';
+
+  @override
+  String get fmErrDevice => 'Телефон не может это открыть';
+
+  @override
+  String get fmErrDeviceFull => 'На телефоне нет места';
+
+  @override
+  String get fmErrDeviceHint => 'Выберите другое место или файл.';
+
+  @override
+  String get fmErrExists => 'Уже существует';
+
+  @override
+  String fmErrExistsHint(String name) {
+    return '$name там уже есть. Ничего не перезаписано.';
+  }
+
+  @override
+  String get fmErrFailed => 'Сервер отклонил это';
+
+  @override
+  String get fmErrIncomplete => 'Передано не полностью';
+
+  @override
+  String get fmErrIncompleteHint => 'Полученное не совпадает с оригиналом. Цель не заменена.';
+
+  @override
+  String get fmErrIntoItself => 'Папку нельзя поместить в саму себя';
+
+  @override
+  String get fmErrLost => 'Соединение потеряно';
+
+  @override
+  String get fmErrLostHint => 'Неизвестно, применилось ли последнее изменение. Проверьте папку, прежде чем повторять.';
+
+  @override
+  String get fmErrMount => 'Здесь что-то смонтировано';
+
+  @override
+  String fmErrMountHint(String path) {
+    return '$path — другая файловая система, возможно диск или общая папка. Отсюда она не удаляется.';
+  }
+
+  @override
+  String get fmErrNoSftp => 'Нет доступа к файлам';
+
+  @override
+  String get fmErrNoSftpHint => 'SSH-сервер не предлагает SFTP. Приложение ничего в этом не меняет; терминал работает.';
+
+  @override
+  String get fmErrNoSpace => 'Нет места';
+
+  @override
+  String get fmErrNoSpaceHint => 'Файловая система сервера заполнена.';
+
+  @override
+  String get fmErrNotFound => 'Больше не существует';
+
+  @override
+  String fmErrNotFoundHint(String path) {
+    return '$path не существует.';
+  }
+
+  @override
+  String get fmErrPermission => 'Нет прав';
+
+  @override
+  String fmErrPermissionHint(String path) {
+    return 'Вошедшему пользователю это запрещено: $path.';
+  }
+
+  @override
+  String get fmErrProtected => 'Часть системы';
+
+  @override
+  String fmErrProtectedHint(String path) {
+    return 'Без $path система не будет работать. Приложение не удаляет и не перемещает это.';
+  }
+
+  @override
+  String get fmErrReadOnly => 'Файловая система только для чтения';
+
+  @override
+  String get fmErrTooMany => 'Слишком много для этого';
+
+  @override
+  String fmErrTooManyHint(int count) {
+    return 'Приложение обрабатывает не более $count объектов за раз. Используйте терминал.';
+  }
+
+  @override
+  String get fmErrUnsupported => 'С этим невозможно';
+
+  @override
+  String get fmExecute => 'Запуск';
+
+  @override
+  String fmFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файла',
+      many: '$count файлов',
+      few: '$count файла',
+      one: '$count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmFilesOf(String name) {
+    return 'Файлы: $name';
+  }
+
+  @override
+  String fmFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count папки',
+      many: '$count папок',
+      few: '$count папки',
+      one: '$count папка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count результата внутри этой папки',
+      many: '$count результатов внутри этой папки',
+      few: '$count результата внутри этой папки',
+      one: '$count результат внутри этой папки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmFoundMany(int count) {
+    return 'Первые $count результатов. Введите больше, чтобы уточнить.';
+  }
+
+  @override
+  String fmFree(String free, String size) {
+    return 'Свободно $free из $size';
+  }
+
+  @override
+  String get fmGoTo => 'Перейти к пути';
+
+  @override
+  String get fmGroup => 'Группа';
+
+  @override
+  String get fmHidden => 'Скрытые файлы';
+
+  @override
+  String get fmHiddenHint => 'Имена, начинающиеся с точки, в том числе копии этого приложения';
+
+  @override
+  String get fmInPlaceBody =>
+      'Замена одним шагом изменила бы владельца или права. Прямая запись их сохраняет. Сначала создаётся копия. Если соединение прервётся во время записи, файл может быть неполным.';
+
+  @override
+  String get fmInPlaceDo => 'Записать напрямую';
+
+  @override
+  String get fmInPlaceNoBackup =>
+      'В этой папке нельзя создавать файлы, поэтому не будет ни копии, ни замены одним шагом. Если соединение прервётся во время записи, файл может быть неполным.';
+
+  @override
+  String get fmInPlaceTitle => 'Записать прямо в файл?';
+
+  @override
+  String fmInterrupted(String amount) {
+    return 'Прервано на $amount';
+  }
+
+  @override
+  String get fmKeepBoth => 'Оставить оба';
+
+  @override
+  String get fmKeepEditing => 'Продолжить правку';
+
+  @override
+  String get fmKindFile => 'Файл';
+
+  @override
+  String get fmKindFolder => 'Папка';
+
+  @override
+  String get fmKindLink => 'Ссылка';
+
+  @override
+  String get fmKindSpecial => 'Устройство или сокет';
+
+  @override
+  String get fmModified => 'Изменён';
+
+  @override
+  String get fmMountsUnknown =>
+      'Сервер не сообщает, смонтированы ли внутри диск или общая папка. Тогда их содержимое тоже было бы удалено.';
+
+  @override
+  String get fmMove => 'Переместить';
+
+  @override
+  String get fmMoveByCopy =>
+      'Перемещение здесь означает: копирование через телефон, проверка, затем удаление оригинала. Расходуется трафик на весь объём. Если копия не удастся, ничего не удаляется.';
+
+  @override
+  String get fmMoveByCopyDo => 'Копировать, затем удалить';
+
+  @override
+  String get fmMoveHere => 'Переместить сюда';
+
+  @override
+  String get fmMoveTo => 'Переместить в …';
+
+  @override
+  String get fmMoveWhere => 'откройте папку для перемещения';
+
+  @override
+  String get fmNameInvalid => 'Такое имя невозможно';
+
+  @override
+  String get fmNameTaken => 'Такое имя здесь уже есть';
+
+  @override
+  String get fmNewFile => 'Новый текстовый файл';
+
+  @override
+  String get fmNewFolder => 'Новая папка';
+
+  @override
+  String get fmNoHost => 'Этого SSH-хоста больше нет.';
+
+  @override
+  String get fmNoTransfers => 'Нет передач';
+
+  @override
+  String get fmNoVersions => 'При каждом сохранении остаётся прежняя версия. Пока их нет.';
+
+  @override
+  String get fmNotText => 'Это не текстовый файл. Его можно скачать.';
+
+  @override
+  String get fmNothingFound => 'Ничего не найдено';
+
+  @override
+  String get fmOnlyHidden => 'Здесь только скрытые файлы. Их можно показать в разделе «Вид».';
+
+  @override
+  String get fmOpenFolder => 'Открыть';
+
+  @override
+  String get fmOpenText => 'Открыть как текст';
+
+  @override
+  String get fmOthers => 'Остальные';
+
+  @override
+  String fmOverwrite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Перезаписать $count файла',
+      many: 'Перезаписать $count файлов',
+      few: 'Перезаписать $count файла',
+      one: 'Перезаписать $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmOwner => 'Владелец';
+
+  @override
+  String get fmPath => 'Путь';
+
+  @override
+  String get fmPermissions => 'Права';
+
+  @override
+  String get fmPermissionsChange => 'Изменить права';
+
+  @override
+  String fmPermissionsOf(String name) {
+    return 'Права: $name';
+  }
+
+  @override
+  String fmProgressOf(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get fmRead => 'Чтение';
+
+  @override
+  String get fmReconnecting => 'Соединение потеряно, повтор …';
+
+  @override
+  String get fmRedo => 'Повторить';
+
+  @override
+  String get fmRename => 'Переименовать';
+
+  @override
+  String fmRenameTitle(String name) {
+    return 'Переименовать $name';
+  }
+
+  @override
+  String get fmSaveUnknown =>
+      'Соединение потеряно. Неизвестно, сохранён ли файл. Ваш текст на месте; сохраните ещё раз, чтобы проверить.';
+
+  @override
+  String get fmSaved => 'Сохранено. Прежняя версия осталась.';
+
+  @override
+  String get fmSavedNoBackup => 'Сохранено, без копии';
+
+  @override
+  String get fmSearch => 'Поиск';
+
+  @override
+  String get fmSearchBelow => 'Искать и во вложенных папках';
+
+  @override
+  String get fmSearchHint => 'Имя';
+
+  @override
+  String get fmSelectAll => 'Выбрать все';
+
+  @override
+  String fmSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count',
+      many: 'Выбрано $count',
+      few: 'Выбрано $count',
+      one: 'Выбран $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSkip => 'Пропустить';
+
+  @override
+  String fmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'пропущено $count специального файла',
+      many: 'пропущено $count специальных файлов',
+      few: 'пропущено $count специальных файла',
+      one: 'пропущен $count специальный файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmSourceChanged => 'оригинал за это время изменился';
+
+  @override
+  String fmTailHint(String size) {
+    return 'Файлы больше $size только показываются. Это конец файла.';
+  }
+
+  @override
+  String get fmTarget => 'Указывает на';
+
+  @override
+  String get fmTitle => 'Файлы';
+
+  @override
+  String fmTooLargeToSave(String size) {
+    return 'Здесь можно править файлы до $size';
+  }
+
+  @override
+  String get fmTransfers => 'Передачи';
+
+  @override
+  String fmTransfersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count передачи завершено',
+      many: '$count передач завершено',
+      few: '$count передачи завершены',
+      one: '$count передача завершена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fmTransfersFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ошибок: $count',
+      many: 'Ошибок: $count',
+      few: 'Ошибок: $count',
+      one: 'Ошибок: $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTransfersHint => 'Не закрывайте приложение во время передачи.';
+
+  @override
+  String get fmTransfersOk => 'Без ошибок';
+
+  @override
+  String get fmType => 'Тип';
+
+  @override
+  String get fmUndo => 'Отменить';
+
+  @override
+  String get fmUnreadableName =>
+      'Приложение не может точно отобразить это имя. Для безопасности оно ничего здесь не меняет; используйте терминал.';
+
+  @override
+  String get fmUnsaved => 'Не сохранено';
+
+  @override
+  String get fmUnsavedBody => 'Ваши изменения в этом файле не сохранены.';
+
+  @override
+  String get fmUnsavedTitle => 'Отбросить изменения?';
+
+  @override
+  String get fmUpload => 'Загрузить с телефона';
+
+  @override
+  String get fmVersionLoaded => 'Загружено в редактор. Сохраните, чтобы применить.';
+
+  @override
+  String get fmVersions => 'Прежние версии';
+
+  @override
+  String get fmVersionsHint => 'Они лежат скрытыми файлами рядом с оригиналом. Приложение само их не удаляет.';
+
+  @override
+  String fmVersionsOf(String name) {
+    return 'Прежние версии: $name';
+  }
+
+  @override
+  String get fmView => 'Вид';
+
+  @override
+  String get fmWaiting => 'Ожидает';
+
+  @override
+  String get fmWorldWritable => 'Любой пользователь системы сможет это изменить.';
+
+  @override
+  String get fmWrite => 'Запись';
+
+  @override
   String get forget => 'Забыть';
 
   @override

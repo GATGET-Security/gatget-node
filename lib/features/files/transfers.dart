@@ -1,0 +1,204 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/file_transfers.dart';
+import '../../core/files/files.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../ui/context_ext.dart';
+import '../../ui/widgets/app_sheet.dart';
+import '../../ui/widgets/async_view.dart';
+
+IconData _icon(TransferKind k) => switch (k) {
+  TransferKind.upload => LucideIcons.upload,
+  TransferKind.download => LucideIcons.download,
+  TransferKind.copy => LucideIcons.copy,
+  TransferKind.move => LucideIcons.folderInput,
+};
+
+String _status(BuildContext context, AppLocalizations l, Transfer t) {
+  final f = context.fmt;
+  final amount = t.total == null ? f.bytes(t.bytes) : f.bytesOf(t.bytes, t.total!);
+  return switch (t.status) {
+    TransferStatus.waiting => l.fmWaiting,
+    TransferStatus.running when t.error != null => l.fmReconnecting,
+    TransferStatus.running => t.speed > 0 ? '$amount · ${f.rate(t.speed)}' : amount,
+    TransferStatus.interrupted => l.fmInterrupted(amount),
+    TransferStatus.cancelled => l.fmCancelled,
+    TransferStatus.failed => () {
+      final d = describeError(context, t.error!);
+      return d.hint.isEmpty ? d.title : '${d.title}: ${d.hint}';
+    }(),
+    TransferStatus.done => [
+      l.fmDone(f.bytes(t.bytes)),
+      if (t.skipped > 0) l.fmSkipped(t.skipped),
+      if (t.sourceChanged) l.fmSourceChanged,
+    ].join(' · '),
+  };
+}
+
+/// One line at the bottom of the file manager while there are transfers.
+class TransferBar extends ConsumerWidget {
+  const TransferBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(fileTransfersProvider);
+    if (all.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final c = context.colors;
+    final open = all.where((t) => !t.status.isOver).toList();
+    final current = all.where((t) => t.status == TransferStatus.running).firstOrNull ?? open.firstOrNull ?? all.last;
+    final failed = all.where((t) => t.status == TransferStatus.failed).length;
+    return Material(
+      color: context.theme.colorScheme.surfaceContainerHigh,
+      child: InkWell(
+        onTap: () => showTransfersSheet(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LinearProgressIndicator(
+              minHeight: 3,
+              value: current.status == TransferStatus.running
+                  ? current.progress
+                  : open.isEmpty
+                  ? 1
+                  : current.progress ?? 0,
+              color: failed > 0 || current.status == TransferStatus.interrupted ? c.warning : null,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+              child: Row(
+                children: [
+                  Icon(_icon(current.kind), size: 19),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          open.isEmpty ? l.fmTransfersDone(all.length) : shown(current.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          open.isEmpty
+                              ? (failed > 0 ? l.fmTransfersFailed(failed) : l.fmTransfersOk)
+                              : _status(context, l, current),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodySmall?.copyWith(color: c.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (open.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('+${open.length - 1}', style: context.text.labelLarge),
+                    ),
+                  if (open.isEmpty)
+                    IconButton(
+                      tooltip: l.fmClearTransfers,
+                      icon: const Icon(LucideIcons.x, size: 20),
+                      onPressed: ref.read(fileTransfersProvider.notifier).clearFinished,
+                    )
+                  else
+                    Icon(LucideIcons.chevronUp, size: 20, color: c.textMuted),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showTransfersSheet(BuildContext context) =>
+    showAppSheet<void>(context: context, showDragHandle: true, builder: (_) => const _TransfersSheet());
+
+class _TransfersSheet extends ConsumerWidget {
+  const _TransfersSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final all = ref.watch(fileTransfersProvider);
+    final transfers = ref.read(fileTransfersProvider.notifier);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l.fmTransfers, style: context.text.titleLarge)),
+                  if (all.any((t) => t.status.isOver))
+                    TextButton(onPressed: transfers.clearFinished, child: Text(l.fmClearTransfers)),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                all.isEmpty ? l.fmNoTransfers : l.fmTransfersHint,
+                style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+              ),
+            ),
+            for (final t in all.reversed)
+              ListTile(
+                contentPadding: const EdgeInsets.only(left: 24, right: 12),
+                leading: Icon(
+                  _icon(t.kind),
+                  color: switch (t.status) {
+                    TransferStatus.done => context.colors.success,
+                    TransferStatus.failed => context.colors.danger,
+                    TransferStatus.interrupted => context.colors.warning,
+                    _ => null,
+                  },
+                ),
+                title: Text(shown((t.name)), maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${t.host.displayName}: ${shown(t.place)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (t.status == TransferStatus.running)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: LinearProgressIndicator(value: t.progress, minHeight: 3),
+                      ),
+                    Text(_status(context, l, t)),
+                  ],
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (t.status == TransferStatus.interrupted)
+                      IconButton(
+                        tooltip: l.actionResume,
+                        icon: const Icon(LucideIcons.play, size: 20),
+                        onPressed: () => transfers.resume(t),
+                      ),
+                    if (!t.status.isOver)
+                      IconButton(
+                        tooltip: l.fmCancelTransfer(shown(t.name)),
+                        icon: const Icon(LucideIcons.x, size: 20),
+                        onPressed: () => unawaited(transfers.cancel(t)),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}

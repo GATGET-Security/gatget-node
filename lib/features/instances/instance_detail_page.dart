@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
@@ -21,11 +20,13 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../docker/docker_page.dart';
+import '../files/files_row.dart';
 import '../maintenance/maintenance_page.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/manage_providers.dart';
 import '../session/session_gate.dart';
 import '../tasks/task_runner.dart';
+import '../vm_console/open_web_ui.dart';
 import 'power_actions.dart';
 
 class InstanceDetailPage extends ConsumerWidget {
@@ -340,6 +341,7 @@ class _SectionsCard extends ConsumerWidget {
         if (!guest.template)
           NavRow(icon: LucideIcons.camera, title: l.snapshots, onTap: () => context.go('$base/snapshots')),
         NavRow(icon: LucideIcons.archive, title: l.backups, onTap: () => context.go('$base/backups')),
+        FilesRow(targetKey: 'guest/${guest.vmid}'),
         NavRow(icon: LucideIcons.fileText, title: l.taskLog, onTap: () => context.go('$base/log')),
       ],
     );

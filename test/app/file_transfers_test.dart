@@ -1,0 +1,253 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/app.dart';
+import 'package:gatget_node/app/file_connections.dart';
+import 'package:gatget_node/app/file_transfers.dart';
+import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/core/files/files.dart';
+import 'package:gatget_node/data/demo/demo_files.dart';
+import 'package:gatget_node/data/files/device_files.dart';
+import 'package:gatget_node/data/files/file_connection.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
+import 'package:gatget_node/data/ssh/ssh_host.dart';
+
+import '../helpers/test_app.dart';
+
+/// Gives its content slowly, and remembers whether anyone still reads.
+final class _Phone implements DeviceFiles {
+  int reads = 0;
+  int? changedAt = 1;
+  final deleted = <(String, bool)>[];
+
+  /// Seconds the last piece takes to be followed by the end.
+  int tail = 0;
+  bool readOnly = false;
+
+  @override
+  Future<DeviceWriter> write(DevicePlace file) async {
+    if (readOnly) throw const RemoteFsException(FileFailure.device);
+    return _Sink();
+  }
+
+  @override
+  Stream<Uint8List> read(DeviceFile f, {int offset = 0}) async* {
+    for (var i = offset; i < f.size!; i += 1000) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      reads++;
+      yield Uint8List(1000);
+    }
+    if (tail > 0) await Future<void>.delayed(Duration(seconds: tail));
+  }
+
+  @override
+  Future<int?> modified(DeviceFile file) async => changedAt;
+  @override
+  Future<void> delete(DevicePlace file, {bool onlyEmpty = false}) async => deleted.add((file.ref, onlyEmpty));
+  @override
+  Future<void> keepAwake({required bool enabled}) async {}
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+final class _Sink implements DeviceWriter {
+  @override
+  Future<void> add(Uint8List bytes) async {}
+  @override
+  Future<void> close() async {}
+}
+
+final class _Connection implements FileConnection {
+  _Connection(this.files);
+  final DemoFiles files;
+  @override
+  bool isClosed = false;
+  final _sessions = <RemoteFs>[];
+  @override
+  Future<RemoteFs> open() async {
+    final fs = await files.open();
+    _sessions.add(fs);
+    return fs;
+  }
+
+  @override
+  Future<void> close() async {
+    isClosed = true;
+    for (final s in _sessions) {
+      await s.close();
+    }
+  }
+}
+
+SshHost _host(String address) =>
+    SshHost(id: 'h', name: 'h', host: address, port: 22, username: 'u', hostKeyFingerprint: 'k');
+
+void main() {
+  late _Phone phone;
+  late DemoFiles files;
+  late List<String> connected;
+  late List<_Connection> connections;
+
+  Future<ProviderContainer> start(WidgetTester tester) async {
+    phone = _Phone();
+    files = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
+    connected = [];
+    connections = [];
+    final app = await pumpApp(
+      tester,
+      overrides: [
+        deviceFilesProvider.overrideWithValue(phone),
+        fileConnectionsProvider.overrideWith((ref) {
+          ref.watch(activeServerProvider.select((s) => s?.id));
+          final all = FileConnections(
+            (host, _) async {
+              connected.add(host.host);
+              final c = _Connection(files);
+              connections.add(c);
+              return c;
+            },
+            (id) => ref.read(sshHostsProvider.notifier).byId(id),
+            store: ref.read(keyValueStoreProvider),
+          );
+          ref
+            ..listen(sshHostsProvider, (_, _) => all.recheck())
+            ..onDispose(all.dispose);
+          return all;
+        }),
+      ],
+    );
+    for (final id in ['b', 'a']) {
+      await app.read(serversProvider.notifier).save(ServerProfile(id: id, name: id, host: '$id.invalid'));
+    }
+    await app.read(sshHostsProvider.notifier).save(_host('one.invalid'), password: 'x');
+    await tester.pump(const Duration(milliseconds: 100));
+    return app;
+  }
+
+  Future<List<String>> names() async => [for (final f in await (await files.open()).list('/tmp')) f.name];
+  const file = DeviceFile(name: 'x', ref: 'x', size: 60000, modified: 1);
+
+  testWidgets('switching the server ends transfers although no page shows them', (tester) async {
+    final app = await start(tester);
+    expect(find.byType(GatgetApp), findsOneWidget);
+    app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x');
+    await tester.pump(const Duration(seconds: 1));
+    expect(phone.reads, greaterThan(3));
+    await app.read(serversProvider.notifier).setActive('b');
+    await tester.pump(const Duration(seconds: 1));
+    final read = phone.reads;
+    await tester.pump(const Duration(seconds: 10));
+    expect(phone.reads, lessThanOrEqualTo(read + 1));
+    expect(await names(), isNot(contains('x')));
+  });
+
+  testWidgets('a host that now is another system gets nothing of what was queued', (tester) async {
+    final app = await start(tester);
+    final transfers = app.read(fileTransfersProvider.notifier)
+      ..upload(_host('one.invalid'), file, '/tmp/x')
+      ..upload(_host('one.invalid'), file, '/tmp/y');
+    await tester.pump(const Duration(seconds: 1));
+    await app.read(sshHostsProvider.notifier).save(_host('two.invalid'), password: 'x');
+    await tester.pump(const Duration(seconds: 30));
+    expect(connected, ['one.invalid']);
+    expect(await names(), isNot(anyOf(contains('x'), contains('y'))));
+    expect(app.read(fileTransfersProvider).map((t) => t.status.isOver), everyElement(isTrue));
+    transfers.clearFinished();
+  });
+
+  testWidgets('a file on the phone that changed meanwhile is not patched together', (tester) async {
+    final app = await start(tester);
+    app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x');
+    await tester.pump(const Duration(seconds: 1));
+    phone.changedAt = 2;
+    files.breaksAfter = 0;
+    await tester.pump(const Duration(milliseconds: 300));
+    files.repair();
+    await tester.pump(const Duration(seconds: 20));
+    final t = app.read(fileTransfersProvider).single;
+    expect((t.error! as RemoteFsException).kind, FileFailure.changed);
+    expect(await names(), isNot(contains('x')));
+  });
+
+  testWidgets('a download that never began leaves a chosen file with content alone', (tester) async {
+    final app = await start(tester);
+    app
+        .read(fileTransfersProvider.notifier)
+        .download(
+          _host('one.invalid'),
+          const RemoteFile(path: '/tmp/missing', type: RemoteFileType.file, size: 5),
+          const DevicePlace('picked'),
+          folder: false,
+        );
+    await tester.pump(const Duration(seconds: 5));
+    expect(phone.deleted, [('picked', true)]);
+  });
+
+  Future<RemoteFile> put(String path, int size, int value) async {
+    final fs = await files.open();
+    final w = await fs.create(path);
+    await w.add(Uint8List(size)..fillRange(0, size, value));
+    await w.close();
+    return fs.stat(path);
+  }
+
+  testWidgets('a picked file that cannot be opened is only deleted if it is empty', (tester) async {
+    final app = await start(tester);
+    phone.readOnly = true;
+    final f = await put('/tmp/r', 5, 1);
+    app
+        .read(fileTransfersProvider.notifier)
+        .download(_host('one.invalid'), f, const DevicePlace('picked'), folder: false);
+    await tester.pump(const Duration(seconds: 5));
+    expect(phone.deleted, [('picked', true)]);
+  });
+
+  for (final tail in [0, 8]) {
+    testWidgets('the browser reconnecting first does not tidy away a running upload ($tail)', (tester) async {
+      final app = await start(tester);
+      phone.tail = tail;
+      await put('/tmp/x', 60000, 7);
+      app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x', overwrite: true);
+      for (var i = 0; i < (tail == 0 ? 30 : 70); i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await connections.last.close();
+      final browser = app.read(fileConnectionsProvider).open('h', prompter: null);
+      for (var i = 0; i < 300; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await browser;
+      expect(app.read(fileTransfersProvider).single.status, TransferStatus.done);
+      final content = [await for (final c in (await files.open()).read('/tmp/x')) ...c];
+      expect(content, List.filled(60000, 0));
+      expect((await names()).where((n) => n.contains('gatget')), isEmpty);
+    });
+  }
+
+  testWidgets('what the end of the app left is put in order at the next connection', (tester) async {
+    final app = await start(tester);
+    // Between the two steps of an exchange.
+    final fs = await files.open();
+    await fs.makeDirectory('/tmp/.f.1.gatget.tmp', private: true);
+    await put('/tmp/.f.1.gatget.tmp/former', 3, 65);
+    await put('/tmp/.f.1.gatget.tmp/data', 3, 66);
+    await app
+        .read(keyValueStoreProvider)
+        .setString(
+          FileConnections.leftoversKey('h'),
+          jsonEncode({
+            'host': _host('one.invalid').credentialBinding,
+            'paths': {'/tmp/.f.1.gatget.tmp': '/tmp/f'},
+          }),
+        );
+    await (await app.read(fileConnectionsProvider).open('h', prompter: null)).close();
+    expect(await names(), contains('f'));
+    expect((await names()).where((n) => n.contains('gatget')), isEmpty);
+    expect([await for (final c in fs.read('/tmp/f')) ...c], [65, 65, 65]);
+    expect(app.read(keyValueStoreProvider).getString(FileConnections.leftoversKey('h')), isNull);
+  });
+}
