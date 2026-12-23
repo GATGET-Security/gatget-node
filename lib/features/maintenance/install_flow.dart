@@ -47,6 +47,10 @@ Future<UpdateJob?> confirmAndInstall(BuildContext context, WidgetRef ref, Mainte
   if (serverId == null) return null;
   var report = ref.read(maintenanceViewProvider).reports[target.key];
   final open = ref.read(maintenanceViewProvider).openJobOf(target.key);
+  if (open != null && open.kind.isDocker) {
+    context.showSnack(context.l10n.dkActionBusy);
+    return null;
+  }
   if (open != null) return open;
 
   // What is missing for installing is asked for now, not before.
@@ -186,7 +190,7 @@ class _InstallSheet extends ConsumerWidget {
               target.kind == SystemKind.node ? l.mntInstallNodeNote : l.mntInstallServicesNote,
             ),
             line(LucideIcons.fileCog, l.mntInstallConfigNote),
-            if (backup != null) _BackupLine(status: backup, line: line),
+            if (backup != null) BackupLine(status: backup, line: line),
             if (noSpace) line(LucideIcons.triangleAlert, l.mntNoSpaceBlock, color: c.danger),
             if (broken) line(LucideIcons.triangleAlert, l.mntBrokenBlock, color: c.danger),
             const SizedBox(height: 20),
@@ -212,8 +216,9 @@ class _InstallSheet extends ConsumerWidget {
   }
 }
 
-class _BackupLine extends StatelessWidget {
-  const _BackupLine({required this.status, required this.line});
+/// How old the last backup of a guest is, before something is changed.
+class BackupLine extends StatelessWidget {
+  const BackupLine({super.key, required this.status, required this.line});
   final AsyncValue<GuestBackupStatus?> status;
   final Widget Function(IconData icon, String text, {Color? color}) line;
 

@@ -62,6 +62,7 @@ final class SystemReport {
     this.busyWith,
     this.macs = const [],
     this.jobs = const [],
+    this.docker = false,
   });
 
   /// Throws a [FormatException] on incomplete output: a truncated answer
@@ -112,6 +113,7 @@ final class SystemReport {
       ],
       busyWith: o['busy'],
       macs: [for (final m in o.section('macs')) m.trim().toLowerCase()],
+      docker: o['docker'] == '1',
       jobs: o.section('jobs').map((j) => j.trim()).where(isJobId).toList(),
     );
   }
@@ -128,6 +130,7 @@ final class SystemReport {
       product: ProxmoxProduct.parse(j['product'] as String?),
       kernel: j['kernel'] as String?,
       inContainer: j['ct'] as bool? ?? false,
+      docker: j['docker'] == true,
       updates: [
         for (final u in j['updates'] as List<dynamic>? ?? const [])
           PackageUpdate.fromJson((u as Map).cast<String, dynamic>()),
@@ -201,6 +204,9 @@ final class SystemReport {
   /// Update jobs of the app known to the system.
   final List<String> jobs;
 
+  /// Docker is installed. What it runs is asked separately.
+  final bool docker;
+
   /// The next release the app knows a way to. Proxmox products have their
   /// own upgrade instructions; the Debian steps would break them.
   UpgradePath? get upgradePath => product == null ? nextUpgrade(os) : null;
@@ -236,6 +242,7 @@ final class SystemReport {
     'product': ?product?.name,
     'kernel': ?kernel,
     if (inContainer) 'ct': true,
+    if (docker) 'docker': true,
     'updates': [for (final u in updates.take(400)) u.toJson()],
     if (keptBack.isNotEmpty) 'kept': keptBack,
     if (held.isNotEmpty) 'held': held,

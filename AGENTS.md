@@ -24,6 +24,7 @@ wins.
 lib/
   core/proxmox/   Pure Dart Proxmox API client, models, TLS pinning (NO Flutter imports)
   core/maintenance/  Pure Dart update engine: shell scripts, parsers, upgrade rules (NO Flutter imports)
+  core/docker/    Pure Dart Docker: scripts, models, update plans (NO Flutter imports)
   data/           Repository seam: live (API) + demo implementations, stores, profiles, settings
   app/            Riverpod providers, session state machine, router, app shell
   features/       Screens, one folder per feature (dashboard, instances, terminal, storage, settings, servers, …)
@@ -32,7 +33,7 @@ lib/
 test/             Unit + widget tests (demo data and mocked HTTP only)
 integration_test/ Flows a person would do; run as widget tests (test/e2e) and on emulators
 tool/             Screenshot renderer, icon generator, maintenance script tests in containers,
-                  disposable Proxmox VE, emulator scripts, release signing
+                  disposable Proxmox VE and Docker, emulator scripts, release signing
 docs/             Architecture, ADRs, research, design notes, living status
 ```
 
@@ -50,7 +51,7 @@ python3 tool/icons/generate_icons.py  # regenerates launcher icons
 ```
 
 `docs/testing.md` lists all tests and what is simulated.
-`android.yml`, `vpn.yml` (emulators) and `proxmox.yml` (disposable Proxmox VE) run when their files change.
+`android.yml`, `vpn.yml` (emulators), `proxmox.yml` (disposable Proxmox VE) and `docker.yml` (disposable Docker) run when their files change.
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
 analyze, test, and whether the release APK builds. Signed APKs come only from
@@ -74,6 +75,7 @@ analyze, test, and whether the release APK builds. Signed APKs come only from
   - German uses the informal "du".
   - Sizes use IEC units (GiB), as in the Proxmox UI.
 - **Maintenance scripts** (ADR 0015): no free text into a shell, no lock removal, no automatic restart, repair, source change or release upgrade, no retry of a write. A lost answer is *unknown*.
+- **Docker** (ADR 0028): never delete images, volumes, networks or data; local socket only; no installation; environment variables and commands of containers never leave the system.
 - Do not copy code from AGPL/GPL projects (including the official Proxmox app).
   - Protocol knowledge is fine.
   - Code is not. See ADR 0001/0002.

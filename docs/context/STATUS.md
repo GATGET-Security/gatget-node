@@ -3,48 +3,42 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 (tested; release as the first public beta under way)
+**Last updated:** 2026-12-23 · **Version:** 0.9.0 in development (0.8.0 is the first public beta)
 
 ## State
 
-0.8.0 adds remote access with a WireGuard tunnel of the app's own (ADR 0024)
-and VM consoles inside the app (ADR 0025). What is simulated and what is
-real: [testing.md](../testing.md).
-
-The owner used the 0.8.0 test build on a Samsung phone with a real FRITZ!Box:
-the built-in VPN and the WireGuard app as another VPN both work, terminal
-included. The owner also reports that the update center installed several
-hundred package updates in real operation (0.5.0). Which systems and ways were used is not recorded.
+0.8.0 is published. 0.9.0 is built in two blocks: **Docker and Compose**
+(this one, ADR 0028), then SFTP. Docker is part of the maintenance center: the
+same ways to a system, the same detached job, one number of systems that need
+work. No release yet. What is simulated and what is real:
+[testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
-| `flutter analyze`, `flutter test`, release APK builds | clean; all 692 pass, on GitHub as well |
-| Emulators (Android 7, 14, 16; en, ru, de; up to text ×1.3) | all 8 flows pass on each: 7 in demo mode, 1 against a local TLS server |
-| Release build on Android 15 | passes: tabs, terminal, deletion confirmed by typing, rotation, back key, killed process, app lock with the device PIN, nothing secret in the log |
-| Remote access, emulators (Android 10, 16) | the whole journey passes on both (run 51207423676): setup from a file and by hand, only this app uses the tunnel, terminal, VM console and SSH through it, coming home and leaving, a foreign Wi-Fi with the same addresses, other VPNs, permission taken away, VPN server down, two servers with the same address. No key in the log. The failures on the way there were mistakes of the test and its pretend server, not of the app |
-| Disposable Proxmox VE 9.3.1 | all 19 live tests pass, among them the VM console, backup/restore, updates of node and container, second factor, node restart |
-| Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents; 0.8: three, 29 findings. All confirmed ones fixed, most with tests; two are documented limits (ADR 0022, always-on VPN on Android 7–8.0). The last fixes were not reviewed again |
-| Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
-| Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
-| Release workflow | works without a tag made by hand, from a phone (ADR 0027). Signing scripts run with a throw-away key, `release.sh` against an imitation of GitHub (28 checks, every push). Approval, draft, and the tag made on publication are untested until the first real run |
-
-**Public since 2026-12-22** (ADR 0026). The caches and artifacts of the test key
-are deleted, the rules for `main` and the tags are active, and the environment
-`release` holds the signing secrets (set up and reported by the owner). Before
-that, history, workflow logs and screenshots were checked for secrets and
-private data: nothing found.
+| `flutter analyze`, `flutter test` | clean; all 729 pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
+| Real Docker 24, 28 and 29, Compose 2.29, 2.40 and 5.8 (disposable) | all 15 tests pass: inventory, actions, updates and ways back of projects and containers, everything that is refused, cut-off jobs, side effects of Compose |
+| Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
+| Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
+| Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
+| Emulators (Android 7, 14, 16) | all flows pass on each, with the new Docker one; the release build passes on Android 15 |
+| 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
 
-**Before the public release:** the "Must" list in
-[testing.md](../testing.md#before-the-first-public-release) and the owner's
-checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
+**Docker, before 0.9.0 is released** (all against real systems, never the production homelab):
+
+- Docker in a VM through the guest agent, and on a host of its own through SSH: the ways are tested, Docker behind them only with imitations
+- Private registries with a stored sign-in, rate limits of Docker Hub, multi-architecture images
+- Portainer, Dockge, Home Assistant, Swarm, Podman, rootless and snap Docker: recognised from their labels and names, never seen for real
+- GPU, macvlan, IPv6 and `network_mode: service:` setups; projects with dozens of containers
+- A power failure in the middle of a Compose update
+- A real phone: long lists, logs, TalkBack
 
 **Later, on real hardware or servers** (never against the production homelab):
 
 - **Remote access:** other routers and phones than the owner's, IPv6-only and DS-Lite lines, other VPN apps, vendor battery savers, permission forgotten by Android
 - VM console: Windows guests, French layout, tablets with keyboard and mouse
-- Proxmox VE 8: permissions of the guest agent, `pve8to9 --full`, restarts, backups
+- Proxmox VE 8: `pve8to9 --full` with real findings, permissions of the guest agent with a token
 - Cluster: second node through the SSH tunnel, HA guests, two-node restart
 - Pinned kernels: file names used by `proxmox-boot-tool kernel pin` are from memory, not from the source
 - Unusual root shells (other login shell, `/etc/motd`, own `.bashrc`); ticket renewal after two hours
@@ -68,7 +62,9 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 - **Security marking** depends on the source: Proxmox's own repositories and Alpine publish none per package.
 - **dnf:** listed, but installed in the console (ADR 0018). **zypper, pacman, Windows:** recognised and explained, not managed.
 - **Support dates** in the app are as of 2026-12-21 and need an update with each release (`core/maintenance/os_release.dart`).
-- **Docker/Compose** updates are evaluated, not implemented (research/update-management.md).
+- **Docker:** old images stay until the user removes them on the system. Going back does not bring data back. Projects whose files a tool keeps to itself are updated there. Podman and rootless Docker are not managed.
+- **Docker and side effects:** Compose says itself what it would touch (`--dry-run`); very old versions cannot, but do not replace networks either.
+- **Proxmox VE 8** shows pending updates of a node only with `Sys.Modify`; without it the app asks for access to the node.
 - **CPU temperature:** the Proxmox API has no endpoint for it, so the app shows none.
 - **Backup last run** is "not assignable" for schedules outside the supported calendar subset (date parts), for unknown node time zones and when two enabled jobs could have produced the same task. `/cluster/tasks` holds only recent history.
 - **Multi-guest backup failures** cannot be attributed to a single guest from the task list; they stay listed for 7 days unless the same guest later succeeds.
@@ -78,14 +74,13 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
-- **Test builds** cannot be updated to the first release; they need one reinstall (ADR 0026).
-- **Update check:** finds nothing until the first release is published.
 
 ## Next steps
 
-1. Release 0.8.0 ([release.md](../release.md#publishing-a-release)): start *Release* on `main`, approval by the owner, look at the draft, publication by the owner, *Release check* green.
-2. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
-3. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
+1. Review and merge the Docker block. No release.
+2. Second block of 0.9.0: SFTP.
+3. Docker debt above, reports from the public beta; then release 0.9.0 ([release.md](../release.md#publishing-a-release)).
+4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

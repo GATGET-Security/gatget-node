@@ -1,8 +1,22 @@
 import 'dart:convert';
 
+import '../../core/docker/docker.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../storage/stores.dart';
 import 'target.dart';
+
+/// What an [UpdateJob] works on.
+enum JobKind {
+  packages,
+
+  /// New images for a container or Compose project.
+  dockerUpdate,
+
+  /// Back to the images from before an update.
+  dockerRestore;
+
+  bool get isDocker => this != packages;
+}
 
 /// One update the app started. Stored before the request is sent, so it is
 /// found again after a lost connection or an app restart.
@@ -13,6 +27,8 @@ final class UpdateJob {
     required this.targetName,
     required this.startedAt,
     this.ident,
+    this.kind = JobKind.packages,
+    this.subject,
     this.packages = 0,
     this.security = 0,
     this.result = JobResult.unknown,
@@ -38,6 +54,8 @@ final class UpdateJob {
       targetName: '${j['name'] ?? ''}',
       startedAt: DateTime.fromMillisecondsSinceEpoch(at),
       ident: j['ident'] is String ? j['ident'] as String : null,
+      kind: JobKind.values.asNameMap()[j['kind']] ?? JobKind.packages,
+      subject: j['what'] is String ? j['what'] as String : null,
       packages: number('n'),
       security: number('s'),
       result: JobResult.values.where((r) => r.name == j['result']).firstOrNull ?? JobResult.unknown,
@@ -57,6 +75,12 @@ final class UpdateJob {
 
   /// Digest of the system the job was started on.
   final String? ident;
+  final JobKind kind;
+
+  /// Name of the container or project.
+  final String? subject;
+
+  /// Packages or containers that change.
   final int packages;
   final int security;
 
@@ -80,6 +104,7 @@ final class UpdateJob {
     remaining: remaining,
     failure: failure,
     reboot: reboot,
+    docker: kind.isDocker,
   );
 
   UpdateJob withStatus(JobStatus s) => UpdateJob(
@@ -88,6 +113,9 @@ final class UpdateJob {
     targetName: targetName,
     startedAt: startedAt,
     ident: ident,
+    // Started from another device: the system knows what it is.
+    kind: s.docker && !kind.isDocker ? JobKind.dockerUpdate : kind,
+    subject: subject,
     packages: packages,
     security: security,
     result: s.result,
@@ -104,6 +132,8 @@ final class UpdateJob {
     targetName: targetName,
     startedAt: startedAt,
     ident: ident,
+    kind: kind,
+    subject: subject,
     packages: packages,
     security: security,
     result: result ?? this.result,
@@ -120,6 +150,8 @@ final class UpdateJob {
     'name': targetName,
     'at': startedAt.millisecondsSinceEpoch,
     'ident': ?ident,
+    if (kind != JobKind.packages) 'kind': kind.name,
+    'what': ?subject,
     'n': packages,
     if (security > 0) 's': security,
     'result': result.name,
@@ -163,6 +195,7 @@ final class MaintenanceRecords {
     this.failures = const {},
     this.jobs = const [],
     this.links = const {},
+    this.docker = const {},
   });
 
   factory MaintenanceRecords.decode(String? raw) {
@@ -188,6 +221,10 @@ final class MaintenanceRecords {
           for (final e in (j['links'] as Map? ?? const {}).cast<String, dynamic>().entries)
             if (e.value is String) e.key: e.value as String,
         },
+        docker: {
+          for (final e in (j['docker'] as Map? ?? const {}).cast<String, dynamic>().entries)
+            e.key: ?DockerSummary.tryParse(e.value),
+        },
       );
     } on Object {
       return const MaintenanceRecords();
@@ -203,6 +240,9 @@ final class MaintenanceRecords {
   /// Target key → id of the SSH host that is this system.
   final Map<String, String> links;
 
+  /// Numbers about Docker, for systems that were asked about it.
+  final Map<String, DockerSummary> docker;
+
   /// Finished jobs kept per server. Open jobs are never dropped.
   static const historyLimit = 60;
 
@@ -215,11 +255,13 @@ final class MaintenanceRecords {
     Map<String, CheckFailure>? failures,
     List<UpdateJob>? jobs,
     Map<String, String>? links,
+    Map<String, DockerSummary>? docker,
   }) => MaintenanceRecords(
     reports: reports ?? this.reports,
     failures: failures ?? this.failures,
     jobs: jobs ?? this.jobs,
     links: links ?? this.links,
+    docker: docker ?? this.docker,
   );
 
   MaintenanceRecords putJob(UpdateJob job) {
@@ -240,6 +282,7 @@ final class MaintenanceRecords {
     'failures': {for (final e in failures.entries) e.key: e.value.toJson()},
     'jobs': [for (final j in jobs) j.toJson()],
     'links': links,
+    if (docker.isNotEmpty) 'docker': {for (final e in docker.entries) e.key: e.value.toJson()},
   });
 }
 

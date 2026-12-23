@@ -824,6 +824,281 @@
   "diskSize": "Disk size (GiB)",
   "diskUnknown": "Unknown",
   "disks": "Disks",
+  "dkActionBusy": "Something is already being changed on this system. Wait until it is done.",
+  "dkActionFailed": "Docker could not do that",
+  "dkActionUnknown": "No answer",
+  "dkActionUnknownHint": "It is unclear whether the action was carried out. The list shows the current state as soon as the system answers. Nothing is sent again.",
+  "dkActionsFor": "Actions for {name}",
+  "@dkActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkAllCurrent": "Images are up to date",
+  "dkAnonymous": "Unnamed",
+  "dkAreaHint": "Containers and Compose projects",
+  "dkAreaNone": "No system with Docker known yet",
+  "dkAskAuth": "The registry requires a sign-in, or the image no longer exists there",
+  "dkAskLimit": "The registry is limiting requests. Try again later.",
+  "dkAskMissing": "The registry no longer offers this tag",
+  "dkAskNetwork": "The registry did not answer",
+  "dkAskSkipped": "Not checked: it would have taken too long. Check again.",
+  "dkAskTool": "Checking needs curl or docker buildx on the system",
+  "dkAsking": "Asking the registries …",
+  "dkBlockAutoRemove": "This container deletes itself when it stops (--rm). It cannot be kept for going back.",
+  "dkBlockCompose": "This container belongs to a Compose project. Update the project.",
+  "dkBlockConfig": "Docker Compose cannot read the files of this project. Check them on the system.",
+  "dkBlockFilesDiffer": "The containers of this project were started with different Compose files. Start it once with one set of files.",
+  "dkBlockFilesMissing": "The Compose files are not where the project was started from. A management tool may keep them; then update the project there.",
+  "dkBlockGone": "This container or project no longer exists.",
+  "dkBlockKept": "The version before the last update is still kept. Remove it first if everything works.",
+  "dkBlockLeftover": "An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.",
+  "dkBlockManaged": "Another program looks after this container. Update it there.",
+  "dkBlockName": "The app cannot work with the name of this container or service.",
+  "dkBlockNetwork": "This container shares its network or processes with others. Replacing it alone could cut them off.",
+  "dkBlockNoCompose": "Docker Compose is missing on this system or too old.",
+  "dkBlockNoCurl": "This needs curl on the system. The app installs nothing on its own.",
+  "dkBlockNoPrevious": "There is no previous version to go back to.",
+  "dkBlockNothing": "Everything is up to date.",
+  "dkBlockPreview": "Compose cannot say beforehand what this update would change. Update this project on the system itself.",
+  "dkBlockResources": "A network or volume of this project is defined differently in the Compose files than when it was started. Compose would delete and recreate it. Look at this on the system first.",
+  "dkBlockSameImage": "Several services use the same image, but not in the same version. Going back would also give the others an older one.",
+  "dkBlockServiceGone": "A running service is no longer in the Compose files. Clean this up on the system first.",
+  "dkBlockSideEffects": "The update would also start or replace containers that are not running now. Look at this project on the system first.",
+  "dkBlockStopped": "It is not running. Start it first, so the app can tell whether the new version works.",
+  "dkBlockUntrusted": "The app cannot be sure where the Compose files of this project come from: a container could have changed them. It does not run them.",
+  "dkBlockVolumes": "This container uses an unnamed volume that cannot be carried over safely.",
+  "dkCheckUpdates": "Check for image updates",
+  "dkContainerId": "Container ID",
+  "dkContainers": "Containers",
+  "dkContainersCount": "{count, plural, =1{1 container} other{{count} containers}}",
+  "@dkContainersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkCpuLimit": "CPU limit",
+  "dkDenied": "The account used may not access Docker on this system. It needs root.",
+  "dkDown": "Docker is installed, but its service does not answer.",
+  "dkEmpty": "No containers",
+  "dkExited": "Ended with error {code}",
+  "@dkExited": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "dkFailDaemon": "Docker did not answer. Nothing was changed.",
+  "dkFailPull": "The new image could not be downloaded. The containers keep running unchanged.",
+  "dkFailRecreate": "Docker could not replace a container. The output shows why. Check which containers are running.",
+  "dkFailUndone": "The new container did not start. The previous one is in use again.",
+  "dkFailUnhealthy": "The containers were replaced, but at least one does not run properly. Look at its logs, or go back to the previous version.",
+  "dkFiles": "Compose files",
+  "dkImageId": "Image ID",
+  "dkImageUpdates": "{count, plural, =1{1 image update} other{{count} image updates}}",
+  "@dkImageUpdates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkImages": "Images",
+  "dkImgLocal": "Built or loaded on this system",
+  "dkImgPinned": "Pinned to one exact image",
+  "dkImgPulled": "Newer image already downloaded",
+  "dkInternal": "Internal only",
+  "dkJobGoBackHint": "Look at the logs, or go back to the previous version",
+  "dkJobPlanChanged": "Something changed in the meantime",
+  "dkJobPlanChangedHint": "The images, containers or Compose files are no longer the ones you confirmed. The running containers were not touched. Start again to see the current state.",
+  "dkJobRestoreFailed": "Going back failed",
+  "dkJobRestored": "Previous version is running again",
+  "dkJobRestoredHint": "The version you left is kept, so you can return to it.",
+  "dkJobRestoring": "Going back to the previous version",
+  "dkJobStillStarting": "A health check had not finished when the app stopped waiting. Look again in a few minutes.",
+  "dkJobUpdated": "Containers updated",
+  "dkJobUpdatedHint": "The new containers are running. The previous version is kept.",
+  "dkKept": "Previous version",
+  "dkKeptHint": "Kept, stopped, from before the last update",
+  "dkKeptImage": "kept for going back",
+  "dkLoading": "Looking at Docker …",
+  "dkLogs": "Logs",
+  "dkLogsEmpty": "This container has not written anything",
+  "dkLogsFollow": "Follow",
+  "dkLogsMore": "Show more",
+  "dkLook": "{count, plural, =1{Look for Docker on 1 system} other{Look for Docker on {count} systems}}",
+  "@dkLook": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkLookHint": "Looks on the systems that were not asked about Docker yet. Nothing is installed or changed.",
+  "dkManaged": "Managed by {name}",
+  "@dkManaged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkMemoryLimit": "Memory limit",
+  "dkMounts": "Data",
+  "dkNetworks": "Networks",
+  "dkNeverStarted": "Never started",
+  "dkNoCli": "Docker is running here, but the “docker” command is missing. The app needs it.",
+  "dkNone": "There is no Docker on this system. The app does not install it.",
+  "dkNotAsked": "Image updates not checked yet",
+  "dkNoteAlso": "Compose also replaces or restarts: {names}",
+  "@dkNoteAlso": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dkNoteData": "Volumes and data are left alone. Nothing is deleted.",
+  "dkNoteDowntime": "These containers are replaced and are briefly unavailable.",
+  "dkNoteDrift": "Changed in the Compose files since the last start, and applied along with it: {names}",
+  "@dkNoteDrift": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dkNoteKeepContainer": "The current container is kept, stopped, so you can go back.",
+  "dkNoteKeepImage": "The current images are kept, so you can go back.",
+  "dkNoteRelease": "The app cannot know whether a new version needs manual steps. When in doubt, read its release notes first.",
+  "dkNoteRestoreData": "Data does not go back with it. If the newer version converted its database, the older one may not start. Then a backup is the way back.",
+  "dkNoteRestoreSwap": "The version running now is kept, so you can return to it.",
+  "dkNoteSpace": "Only {free} free where Docker keeps its images",
+  "@dkNoteSpace": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "dkNothingDeleted": "The app never deletes images, volumes or networks",
+  "dkNothingHere": "Nothing here",
+  "dkPhaseReplacing": "Replacing containers",
+  "dkPlanLoading": "Checking what would change …",
+  "dkPodman": "Podman answers here instead of Docker. The app does not manage it.",
+  "dkPortInside": "Only between containers",
+  "dkPortLocal": "Only on the system itself",
+  "dkPortPublic": "Open to the network",
+  "dkPorts": "Ports",
+  "dkPrivileged": "This container runs with full rights over the system.",
+  "dkProblems": "{count, plural, =1{1 with a problem} other{{count} with problems}}",
+  "@dkProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkProject": "Compose project",
+  "dkProjectAsWhole": "A Compose project is updated as a whole.",
+  "dkReadOnly": "read-only",
+  "dkRemoveKept": "Remove",
+  "dkRemoveKeptHint": "You can no longer go back to it from here. Its image and volumes stay on the system.",
+  "dkRemoveKeptTitle": "Remove the previous version?",
+  "dkRestart": "Restart",
+  "dkRestartHint": "It is briefly unavailable.",
+  "dkRestartPolicy": "Restart policy",
+  "dkRestartTitle": "Restart {name}?",
+  "@dkRestartTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkRestarting": "Keeps restarting",
+  "dkRestarts": "Automatic restarts",
+  "dkRestore": "Previous version …",
+  "dkRestoreNow": "Go back now",
+  "dkRestoreTitle": "Go back to the previous version of {name}?",
+  "@dkRestoreTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkRunningOf": "{running} of {total} running",
+  "@dkRunningOf": {
+    "placeholders": {
+      "running": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dkSingle": "Standalone containers",
+  "dkSocket": "This container can control Docker, and with it the whole system.",
+  "dkStartedAt": "Started",
+  "dkStarting": "Starting",
+  "dkStop": "Stop",
+  "dkStopHint": "It stays off until you start it again. Data is kept.",
+  "dkStopTitle": "Stop {name}?",
+  "@dkStopTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkStoppedAt": "Stopped",
+  "dkSystems": "{count, plural, =1{1 system with Docker} other{{count} systems with Docker}}",
+  "@dkSystems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkUnavailable": "Docker is not available",
+  "dkUnchecked": "{count, plural, =1{1 could not be checked} other{{count} could not be checked}}",
+  "@dkUnchecked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dkUnhealthy": "Unhealthy",
+  "dkUnused": "Not in use",
+  "dkUpdate": "Update …",
+  "dkUpdateAvailable": "Update available",
+  "dkUpdateNamed": "Update {name} …",
+  "@dkUpdateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkUpdateNow": "Update now",
+  "dkUpdateShort": "Update",
+  "dkUpdateTitle": "Update {name}?",
+  "@dkUpdateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dkVolumes": "Volumes",
   "download": "Download",
   "downloadDone": "{file} downloaded",
   "@downloadDone": {

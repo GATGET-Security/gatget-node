@@ -10,5 +10,5 @@ export 'plan_parsers.dart';
 export 'readiness.dart';
 export 'report.dart';
 export 'restart.dart';
-export 'scripts.dart';
+export 'scripts.dart' hide buildJobScript, scriptCommon, scriptParam, wrapScript;
 export 'upgrade.dart';

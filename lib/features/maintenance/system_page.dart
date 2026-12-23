@@ -18,6 +18,7 @@ import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
+import '../docker/docker_page.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
 import '../terminal/console_guide.dart';
@@ -80,6 +81,10 @@ class _SystemBody extends ConsumerWidget {
           const SizedBox(height: 14),
           _ProblemCard(state: s),
         ],
+        if (s.hasDocker) ...[
+          const SizedBox(height: 14),
+          ListCard(children: [DockerRow(target: target)]),
+        ],
         if (report != null) ...[
           _Hints(state: s, report: report),
           if (report.updates.isNotEmpty) ...[const SizedBox(height: 14), _UpdatesCard(target: target, report: report)],
@@ -110,7 +115,7 @@ class JobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.jobResult(job.result, failure: job.failure);
+    final text = context.jobResult(job.result, failure: job.failure, kind: job.kind);
     return ListCard(
       children: [
         NavRow(
@@ -118,7 +123,7 @@ class JobCard extends StatelessWidget {
               ? const SizedBox.square(dimension: 21, child: CircularProgressIndicator(strokeWidth: 2.4))
               : Icon(jobIcon(job.result), size: 21, color: jobColor(context, job.result)),
           title: text.title,
-          subtitle: context.l10n.mntStartedAt(context.when(job.startedAt)),
+          subtitle: [?job.subject, context.l10n.mntStartedAt(context.when(job.startedAt))].join(' · '),
           onTap: () => unawaited(openJobPage(context, target, job)),
         ),
       ],
@@ -153,7 +158,8 @@ class _StatusCard extends ConsumerWidget {
         s.openJob == null &&
         s.status != MaintenanceStatus.stopped;
 
-    final (icon, color, title) = switch (s.status) {
+    // The containers have their own entry below.
+    final (icon, color, title) = switch (s.packageStatus) {
       _ when checking => (LucideIcons.refreshCw, context.theme.colorScheme.primary, l.mntChecking),
       MaintenanceStatus.updates || MaintenanceStatus.working when count > 0 => (
         LucideIcons.packagePlus,
@@ -708,12 +714,11 @@ class JobHistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final text = context.jobResult(job.result, failure: job.failure);
+    final text = context.jobResult(job.result, failure: job.failure, kind: job.kind);
     return NavRow(
       leading: Icon(jobIcon(job.result), size: 21, color: jobColor(context, job.result)),
       title: showName ? job.targetName : text.title,
-      subtitle: [if (showName) text.title, if (job.packages > 0) l.mntPackages(job.packages)].join(' · '),
+      subtitle: [if (showName) text.title, ?context.jobExtent(job)].join(' · '),
       value: context.when(job.startedAt),
       onTap: target == null ? null : () => unawaited(openJobPage(context, target!, job)),
     );

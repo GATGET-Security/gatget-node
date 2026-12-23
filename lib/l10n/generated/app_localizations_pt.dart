@@ -1121,6 +1121,531 @@ class AppLocalizationsPt extends AppLocalizations {
   String get disks => 'Discos';
 
   @override
+  String get dkActionBusy => 'Algo já está sendo alterado neste sistema. Aguarde até terminar.';
+
+  @override
+  String get dkActionFailed => 'O Docker não conseguiu fazer isso';
+
+  @override
+  String get dkActionUnknown => 'Sem resposta';
+
+  @override
+  String get dkActionUnknownHint =>
+      'Não está claro se a ação foi executada. A lista mostra o estado atual assim que o sistema responder. Nada é enviado novamente.';
+
+  @override
+  String dkActionsFor(String name) {
+    return 'Ações para $name';
+  }
+
+  @override
+  String get dkAllCurrent => 'As imagens estão atualizadas';
+
+  @override
+  String get dkAnonymous => 'Sem nome';
+
+  @override
+  String get dkAreaHint => 'Contêineres e projetos do Compose';
+
+  @override
+  String get dkAreaNone => 'Nenhum sistema com Docker conhecido ainda';
+
+  @override
+  String get dkAskAuth => 'O registro exige login ou a imagem não existe mais lá';
+
+  @override
+  String get dkAskLimit => 'O registro está limitando as consultas. Tente mais tarde.';
+
+  @override
+  String get dkAskMissing => 'O registro não oferece mais esta tag';
+
+  @override
+  String get dkAskNetwork => 'O registro não respondeu';
+
+  @override
+  String get dkAskSkipped => 'Não verificado: demoraria demais. Verifique novamente.';
+
+  @override
+  String get dkAskTool => 'Para verificar, o sistema precisa de curl ou docker buildx';
+
+  @override
+  String get dkAsking => 'Consultando os registros …';
+
+  @override
+  String get dkBlockAutoRemove => 'Este contêiner se apaga ao parar (--rm). Não pode ser guardado para voltar atrás.';
+
+  @override
+  String get dkBlockCompose => 'Este contêiner pertence a um projeto do Compose. Atualize o projeto.';
+
+  @override
+  String get dkBlockConfig => 'O Docker Compose não consegue ler os arquivos deste projeto. Verifique-os no sistema.';
+
+  @override
+  String get dkBlockFilesDiffer =>
+      'Os contêineres deste projeto foram iniciados com arquivos do Compose diferentes. Inicie-o uma vez com os mesmos arquivos.';
+
+  @override
+  String get dkBlockFilesMissing =>
+      'Os arquivos do Compose não estão onde o projeto foi iniciado. Talvez uma ferramenta de gestão os guarde; nesse caso, atualize o projeto por lá.';
+
+  @override
+  String get dkBlockGone => 'Este contêiner ou projeto não existe mais.';
+
+  @override
+  String get dkBlockKept =>
+      'A versão anterior à última atualização ainda está guardada. Se tudo funcionar, remova-a primeiro.';
+
+  @override
+  String get dkBlockLeftover =>
+      'Uma alteração anterior foi interrompida e deixou um segundo contêiner (nome terminado em .gatget-new ou .gatget-swap). Verifique-o primeiro no sistema.';
+
+  @override
+  String get dkBlockManaged => 'Outro programa cuida deste contêiner. Atualize-o por lá.';
+
+  @override
+  String get dkBlockName => 'O aplicativo não aceita o nome deste contêiner ou serviço.';
+
+  @override
+  String get dkBlockNetwork =>
+      'Este contêiner compartilha sua rede ou seus processos com outros. Substituí-lo sozinho poderia desconectá-los.';
+
+  @override
+  String get dkBlockNoCompose => 'O Docker Compose não existe neste sistema ou é antigo demais.';
+
+  @override
+  String get dkBlockNoCurl => 'Isso requer curl no sistema. O aplicativo não instala nada por conta própria.';
+
+  @override
+  String get dkBlockNoPrevious => 'Não há versão anterior para a qual voltar.';
+
+  @override
+  String get dkBlockNothing => 'Tudo está atualizado.';
+
+  @override
+  String get dkBlockPreview =>
+      'O Compose não consegue dizer antes o que esta atualização mudaria. Atualize este projeto diretamente no sistema.';
+
+  @override
+  String get dkBlockResources =>
+      'Uma rede ou um volume deste projeto está definido nos arquivos do Compose de forma diferente de quando foi iniciado. O Compose o excluiria e recriaria. Verifique isso primeiro no sistema.';
+
+  @override
+  String get dkBlockSameImage =>
+      'Vários serviços usam a mesma imagem, mas não na mesma versão. Voltar também daria aos outros uma versão mais antiga.';
+
+  @override
+  String get dkBlockServiceGone =>
+      'Um serviço em execução não está mais nos arquivos do Compose. Resolva isso primeiro no sistema.';
+
+  @override
+  String get dkBlockSideEffects =>
+      'A atualização também iniciaria ou substituiria contêineres que não estão em execução agora. Verifique primeiro este projeto no sistema.';
+
+  @override
+  String get dkBlockStopped =>
+      'Não está em execução. Inicie primeiro para que o aplicativo saiba se a nova versão funciona.';
+
+  @override
+  String get dkBlockUntrusted =>
+      'O aplicativo não tem certeza da origem dos arquivos do Compose deste projeto: um contêiner pode tê-los alterado. Ele não os executa.';
+
+  @override
+  String get dkBlockVolumes => 'Este contêiner usa um volume sem nome que não pode ser transferido com segurança.';
+
+  @override
+  String get dkCheckUpdates => 'Verificar atualizações de imagens';
+
+  @override
+  String get dkContainerId => 'ID do contêiner';
+
+  @override
+  String get dkContainers => 'Contêineres';
+
+  @override
+  String dkContainersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count contêineres', one: '1 contêiner');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkCpuLimit => 'Limite de CPU';
+
+  @override
+  String get dkDenied => 'A conta usada não pode acessar o Docker neste sistema. É preciso root.';
+
+  @override
+  String get dkDown => 'O Docker está instalado, mas o serviço não responde.';
+
+  @override
+  String get dkEmpty => 'Nenhum contêiner';
+
+  @override
+  String dkExited(int code) {
+    return 'Encerrado com erro $code';
+  }
+
+  @override
+  String get dkFailDaemon => 'O Docker não respondeu. Nada foi alterado.';
+
+  @override
+  String get dkFailPull => 'Não foi possível baixar a nova imagem. Os contêineres continuam sem alteração.';
+
+  @override
+  String get dkFailRecreate =>
+      'O Docker não conseguiu substituir um contêiner. A saída mostra o motivo. Verifique quais contêineres estão em execução.';
+
+  @override
+  String get dkFailUndone => 'O novo contêiner não iniciou. O anterior está em uso novamente.';
+
+  @override
+  String get dkFailUnhealthy =>
+      'Os contêineres foram substituídos, mas pelo menos um não funciona direito. Veja os logs ou volte à versão anterior.';
+
+  @override
+  String get dkFiles => 'Arquivos do Compose';
+
+  @override
+  String get dkImageId => 'ID da imagem';
+
+  @override
+  String dkImageUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações de imagem',
+      one: '1 atualização de imagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dkImages => 'Imagens';
+
+  @override
+  String get dkImgLocal => 'Criada ou carregada neste sistema';
+
+  @override
+  String get dkImgPinned => 'Fixada em uma imagem exata';
+
+  @override
+  String get dkImgPulled => 'Imagem mais nova já baixada';
+
+  @override
+  String get dkInternal => 'Somente interna';
+
+  @override
+  String get dkJobGoBackHint => 'Veja os logs ou volte à versão anterior';
+
+  @override
+  String get dkJobPlanChanged => 'Algo mudou nesse meio-tempo';
+
+  @override
+  String get dkJobPlanChangedHint =>
+      'As imagens, os contêineres ou os arquivos do Compose não são mais os que você confirmou. Os contêineres em execução não foram tocados. Comece de novo para ver o estado atual.';
+
+  @override
+  String get dkJobRestoreFailed => 'Falha ao voltar atrás';
+
+  @override
+  String get dkJobRestored => 'A versão anterior está em execução novamente';
+
+  @override
+  String get dkJobRestoredHint => 'A versão que você deixou fica guardada, caso queira voltar a ela.';
+
+  @override
+  String get dkJobRestoring => 'Voltando à versão anterior';
+
+  @override
+  String get dkJobStillStarting =>
+      'Uma verificação de saúde não tinha terminado ao fim da espera. Olhe de novo em alguns minutos.';
+
+  @override
+  String get dkJobUpdated => 'Contêineres atualizados';
+
+  @override
+  String get dkJobUpdatedHint => 'Os novos contêineres estão em execução. A versão anterior foi guardada.';
+
+  @override
+  String get dkKept => 'Versão anterior';
+
+  @override
+  String get dkKeptHint => 'Guardada e parada, de antes da última atualização';
+
+  @override
+  String get dkKeptImage => 'guardada para voltar atrás';
+
+  @override
+  String get dkLoading => 'Consultando o Docker …';
+
+  @override
+  String get dkLogs => 'Logs';
+
+  @override
+  String get dkLogsEmpty => 'Este contêiner não escreveu nada';
+
+  @override
+  String get dkLogsFollow => 'Acompanhar';
+
+  @override
+  String get dkLogsMore => 'Mostrar mais';
+
+  @override
+  String dkLook(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Procurar Docker em $count sistemas',
+      one: 'Procurar Docker em 1 sistema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dkLookHint => 'Verifica os sistemas ainda não consultados sobre o Docker. Nada é instalado ou alterado.';
+
+  @override
+  String dkManaged(String name) {
+    return 'Gerenciado por $name';
+  }
+
+  @override
+  String get dkMemoryLimit => 'Limite de memória';
+
+  @override
+  String get dkMounts => 'Dados';
+
+  @override
+  String get dkNetworks => 'Redes';
+
+  @override
+  String get dkNeverStarted => 'Nunca iniciado';
+
+  @override
+  String get dkNoCli => 'O Docker está em execução aqui, mas falta o comando “docker”. O aplicativo precisa dele.';
+
+  @override
+  String get dkNone => 'Não há Docker neste sistema. O aplicativo não o instala.';
+
+  @override
+  String get dkNotAsked => 'Atualizações de imagens ainda não verificadas';
+
+  @override
+  String dkNoteAlso(String names) {
+    return 'O Compose também substitui ou reinicia: $names';
+  }
+
+  @override
+  String get dkNoteData => 'Volumes e dados não são tocados. Nada é apagado.';
+
+  @override
+  String get dkNoteDowntime => 'Estes contêineres são substituídos e ficam indisponíveis por um momento.';
+
+  @override
+  String dkNoteDrift(String names) {
+    return 'Alterado nos arquivos do Compose desde o último início e aplicado junto: $names';
+  }
+
+  @override
+  String get dkNoteKeepContainer => 'O contêiner atual fica guardado e parado, para você poder voltar atrás.';
+
+  @override
+  String get dkNoteKeepImage => 'As imagens atuais ficam guardadas, para você poder voltar atrás.';
+
+  @override
+  String get dkNoteRelease =>
+      'O aplicativo não sabe se uma nova versão exige passos manuais. Na dúvida, leia antes as notas da versão.';
+
+  @override
+  String get dkNoteRestoreData =>
+      'Os dados não voltam junto. Se a versão nova converteu o banco de dados, a antiga pode não iniciar. Nesse caso, é preciso um backup.';
+
+  @override
+  String get dkNoteRestoreSwap => 'A versão em execução agora fica guardada, caso queira voltar a ela.';
+
+  @override
+  String dkNoteSpace(String free) {
+    return 'Só há $free livres onde o Docker guarda as imagens';
+  }
+
+  @override
+  String get dkNothingDeleted => 'O aplicativo nunca apaga imagens, volumes ou redes';
+
+  @override
+  String get dkNothingHere => 'Nada aqui';
+
+  @override
+  String get dkPhaseReplacing => 'Substituindo contêineres';
+
+  @override
+  String get dkPlanLoading => 'Verificando o que mudaria …';
+
+  @override
+  String get dkPodman => 'Aqui responde o Podman em vez do Docker. O aplicativo não o gerencia.';
+
+  @override
+  String get dkPortInside => 'Somente entre contêineres';
+
+  @override
+  String get dkPortLocal => 'Somente no próprio sistema';
+
+  @override
+  String get dkPortPublic => 'Acessível pela rede';
+
+  @override
+  String get dkPorts => 'Portas';
+
+  @override
+  String get dkPrivileged => 'Este contêiner tem plenos direitos sobre o sistema.';
+
+  @override
+  String dkProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count com problemas',
+      one: '1 com problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dkProject => 'Projeto do Compose';
+
+  @override
+  String get dkProjectAsWhole => 'Um projeto do Compose é atualizado por inteiro.';
+
+  @override
+  String get dkReadOnly => 'somente leitura';
+
+  @override
+  String get dkRemoveKept => 'Remover';
+
+  @override
+  String get dkRemoveKeptHint =>
+      'Você não poderá mais voltar a ela por aqui. A imagem e os volumes permanecem no sistema.';
+
+  @override
+  String get dkRemoveKeptTitle => 'Remover a versão anterior?';
+
+  @override
+  String get dkRestart => 'Reiniciar';
+
+  @override
+  String get dkRestartHint => 'Fica indisponível por um momento.';
+
+  @override
+  String get dkRestartPolicy => 'Política de reinício';
+
+  @override
+  String dkRestartTitle(String name) {
+    return 'Reiniciar $name?';
+  }
+
+  @override
+  String get dkRestarting => 'Reinicia sem parar';
+
+  @override
+  String get dkRestarts => 'Reinícios automáticos';
+
+  @override
+  String get dkRestore => 'Versão anterior …';
+
+  @override
+  String get dkRestoreNow => 'Voltar agora';
+
+  @override
+  String dkRestoreTitle(String name) {
+    return 'Voltar à versão anterior de $name?';
+  }
+
+  @override
+  String dkRunningOf(int running, int total) {
+    return '$running de $total em execução';
+  }
+
+  @override
+  String get dkSingle => 'Contêineres independentes';
+
+  @override
+  String get dkSocket => 'Este contêiner pode controlar o Docker e, com isso, todo o sistema.';
+
+  @override
+  String get dkStartedAt => 'Iniciado';
+
+  @override
+  String get dkStarting => 'Iniciando';
+
+  @override
+  String get dkStop => 'Parar';
+
+  @override
+  String get dkStopHint => 'Fica parado até você iniciá-lo novamente. Os dados são mantidos.';
+
+  @override
+  String dkStopTitle(String name) {
+    return 'Parar $name?';
+  }
+
+  @override
+  String get dkStoppedAt => 'Parado';
+
+  @override
+  String dkSystems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sistemas com Docker',
+      one: '1 sistema com Docker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnavailable => 'O Docker não está disponível';
+
+  @override
+  String dkUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count não puderam ser verificados',
+      one: '1 não pôde ser verificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnhealthy => 'Com falhas';
+
+  @override
+  String get dkUnused => 'Sem uso';
+
+  @override
+  String get dkUpdate => 'Atualizar …';
+
+  @override
+  String get dkUpdateAvailable => 'Atualização disponível';
+
+  @override
+  String dkUpdateNamed(String name) {
+    return 'Atualizar $name …';
+  }
+
+  @override
+  String get dkUpdateNow => 'Atualizar agora';
+
+  @override
+  String get dkUpdateShort => 'Nova';
+
+  @override
+  String dkUpdateTitle(String name) {
+    return 'Atualizar $name?';
+  }
+
+  @override
+  String get dkVolumes => 'Volumes';
+
+  @override
   String get download => 'Baixar';
 
   @override

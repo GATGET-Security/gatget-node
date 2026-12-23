@@ -89,7 +89,7 @@ String _visible(String line) {
 final class ScriptOutput {
   const ScriptOutput._(this.values, this.sections, {required this.complete});
 
-  factory ScriptOutput.parse(String raw) {
+  factory ScriptOutput.parse(String raw, {int maxLine = _maxLine}) {
     final values = <String, String>{};
     final sections = <String, List<String>>{};
     List<String>? current;
@@ -108,7 +108,7 @@ final class ScriptOutput {
       } else if (line.startsWith('|') && current != null) {
         // Longer lines carry nothing the app needs.
         final text = _visible(line.substring(1));
-        current.add(plainText(text.length > _maxLine ? text.substring(0, _maxLine) : text));
+        current.add(plainText(text.length > maxLine ? text.substring(0, maxLine) : text));
       }
     }
     return ScriptOutput._(values, sections, complete: complete && values['proto'] == '1');

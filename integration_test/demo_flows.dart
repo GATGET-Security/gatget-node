@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/docker_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
@@ -286,6 +287,52 @@ void demoFlows(Boot boot) {
     await r.tap(find.textContaining('24.04'));
     await r.see(l.mntUpgradeStart, seconds: 40);
     expect(r.enabled(l.mntUpgradeStart), isFalse);
+  });
+
+  flow('Docker: look, stop, update a project, a failure, go back', boot, (r) async {
+    final l = r.l;
+    await r.tab(l.navMaintenance);
+    await r.tap(find.textContaining(l.dkSystems(2)));
+    await r.tap('Fileserver');
+    await r.see('immich');
+    await r.see(l.dkImageUpdates(4), seconds: 30);
+
+    await r.tap('syncthing');
+    await r.press(l.dkStop);
+    await r.press(l.dkStop);
+    await r.see(l.stateStopped, seconds: 20);
+    await r.press(l.actionStart);
+    await r.see(l.stateRunning, seconds: 20);
+    await r.tap(l.dkLogs);
+    await r.see(find.textContaining('request finished'));
+    await r.back();
+    await r.back();
+
+    // The first project is updated and runs.
+    await r.press(l.dkUpdateNamed('immich'));
+    await r.see(l.dkUpdateTitle('immich'));
+    await r.press(l.dkUpdateNow);
+    await r.until('updated', () => find.text(l.dkJobUpdated).evaluate().isNotEmpty, seconds: 60);
+    await r.back();
+    await r.see(l.dkImageUpdates(2), seconds: 30);
+
+    // The next one does not run properly: said so, and the way back is there.
+    await r.press(l.dkUpdateNamed('paperless'));
+    await r.see(l.dkUpdateTitle('paperless'));
+    await r.press(l.dkUpdateNow);
+    await r.until('failure', () => find.text(l.dkFailUnhealthy).evaluate().isNotEmpty, seconds: 60);
+    await r.back();
+    // The list is read again after the job; an open menu would not change.
+    await r.until('the former version is known', () {
+      final docker = r.app.read(dockerProvider).values.map((v) => v.inventory).nonNulls;
+      return docker.any((i) => i.project('paperless') != null && i.restorable(i.project('paperless')!).isNotEmpty);
+    });
+    await r.tap(find.byTooltip(l.dkActionsFor('paperless')));
+    await r.tap(l.dkRestore);
+    await r.press(l.dkRestoreNow);
+    await r.until('back', () => find.text(l.dkJobRestored).evaluate().isNotEmpty, seconds: 60);
+    await r.back();
+    await r.settle(2500);
   });
 
   flow('restart of the node', boot, (r) async {

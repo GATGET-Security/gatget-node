@@ -12,6 +12,7 @@ import '../../app/router.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/docker_labels.dart';
 import '../../ui/labels.dart';
 import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
@@ -31,11 +32,12 @@ enum SystemFilter {
   security,
   restart,
   problems,
-  outdated;
+  outdated,
+  docker;
 
   bool matches(SystemState s, DateTime now) => switch (this) {
     all => true,
-    updates => s.updateCount > 0 && s.status != MaintenanceStatus.stopped,
+    updates => s.updateCount + s.imageUpdates > 0 && s.status != MaintenanceStatus.stopped,
     security => s.securityCount > 0,
     restart => s.needsRestart || s.suggestsRestart,
     problems =>
@@ -43,6 +45,7 @@ enum SystemFilter {
           s.status == MaintenanceStatus.problem ||
           s.status == MaintenanceStatus.working,
     outdated => const {SupportPhase.ended, SupportPhase.endingSoon}.contains(s.support(now)),
+    docker => s.hasDocker,
   };
 }
 
@@ -185,8 +188,17 @@ class _Areas extends ConsumerWidget {
     final l = context.l10n;
     final ended = summary.unsupportedReleases(DateTime.now());
     final last = ref.watch(maintenanceViewProvider.select((r) => r.jobs.firstOrNull));
+    final docker = summary.withDocker.length;
     return ListCard(
       children: [
+        NavRow(
+          icon: dockerIcon,
+          title: 'Docker',
+          subtitle: docker == 0
+              ? l.dkAreaHint
+              : [l.dkSystems(docker), if (summary.imageUpdates > 0) l.dkImageUpdates(summary.imageUpdates)].join(' · '),
+          onTap: () => context.go(Routes.docker),
+        ),
         NavRow(
           icon: LucideIcons.circleArrowUp,
           title: l.mntUpgrades,
@@ -228,6 +240,7 @@ String _filterLabel(BuildContext context, SystemFilter f) => switch (f) {
   SystemFilter.restart => context.l10n.mntFilterRestart,
   SystemFilter.problems => context.l10n.mntFilterProblems,
   SystemFilter.outdated => context.l10n.mntFilterOutdated,
+  SystemFilter.docker => 'Docker',
 };
 
 /// "3 systems with updates · 1 restart needed".
@@ -244,6 +257,7 @@ List<String> _maintenanceParts(BuildContext context, MaintenanceSummary s) {
     if (s.count(MaintenanceStatus.failed) case final n when n > 0) l.mntSumFailed(n),
     if (s.withUpdates > 0) l.mntSumUpdates(s.withUpdates),
     if (s.withSecurity > 0) l.mntSumSecurity(s.withSecurity),
+    if (s.imageUpdates > 0) l.dkImageUpdates(s.imageUpdates),
     if (s.restarts > 0) l.mntSumRestart(s.restarts),
   ];
 }
@@ -375,6 +389,7 @@ class SystemRow extends ConsumerWidget {
       else if (s.report != null)
         context.when(s.report!.checkedAt),
       if (s.securityCount > 0) l.mntSecurityCount(s.securityCount),
+      if (s.imageUpdates > 0 && s.updateCount > 0) l.dkImageUpdates(s.imageUpdates),
       if (s.needsRestart) l.mntStatusRestart,
       if (s.suggestsRestart) l.mntRestartRecommended,
       if (support == SupportPhase.ended) l.mntSupportEndedShort,
@@ -416,7 +431,10 @@ class MaintenanceRow extends ConsumerWidget {
               if (s.support(DateTime.now()) == SupportPhase.ended) l.mntSupportEndedShort,
             ].join(' · ')
           : null,
-      trailing: Pill(label: context.systemStatusLabel(s), tone: context.systemStatusTone(s)),
+      trailing: Pill(
+        label: context.systemStatusLabel(s, packagesOnly: true),
+        tone: context.systemStatusTone(s, packagesOnly: true),
+      ),
       onTap: onTap,
     );
     if (!s.needsRestart || s.openJob != null || s.status == MaintenanceStatus.stopped) return row;

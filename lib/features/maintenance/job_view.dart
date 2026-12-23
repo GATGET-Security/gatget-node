@@ -11,10 +11,12 @@ import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/records.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/docker_labels.dart';
 import '../../ui/labels.dart';
 import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
+import '../docker/docker_page.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
@@ -86,7 +88,7 @@ class _JobProgressState extends ConsumerState<JobProgress> {
     final view = ref.watch(jobWatchProvider(_key));
     final status = view.status;
     final result = status?.result ?? job.result;
-    final text = context.jobResult(result, failure: status?.failure ?? job.failure);
+    final text = context.jobResult(result, failure: status?.failure ?? job.failure, kind: job.kind);
     final running = !result.isFinal;
     if (!running && !job.seen) _markSeen();
     final log = status?.log ?? const <String>[];
@@ -127,7 +129,7 @@ class _JobProgressState extends ConsumerState<JobProgress> {
                   children: [
                     Expanded(
                       child: Text(
-                        [context.jobPhaseLabel(status.phase), ?status.currentPackage].join(' · '),
+                        [context.jobPhaseLabel(status.phase, kind: job.kind), ?status.currentPackage].join(' · '),
                         style: context.text.labelLarge,
                       ),
                     ),
@@ -141,11 +143,11 @@ class _JobProgressState extends ConsumerState<JobProgress> {
                   borderRadius: BorderRadius.circular(3),
                 ),
               ],
-              if (job.packages > 0) ...[
+              if (context.jobExtent(job) case final extent?) ...[
                 const SizedBox(height: 14),
                 Text(
                   [
-                    l.mntPackages(job.packages),
+                    extent,
                     l.mntStartedAt(context.when(job.startedAt)),
                     if (_duration(status, job) case final d?) l.mntDuration(d),
                   ].join(' · '),
@@ -174,7 +176,8 @@ class _JobProgressState extends ConsumerState<JobProgress> {
           const SizedBox(height: 8),
           TextButton(onPressed: () => unawaited(_giveUp()), child: Text(l.mntGiveUp)),
         ],
-        if (status != null && !running) _ResultDetails(target: widget.target, status: status, compact: widget.compact),
+        if (status != null && !running)
+          _ResultDetails(target: widget.target, job: job, status: status, compact: widget.compact),
         if (!running && status == null) ...[
           const SizedBox(height: 14),
           if (job.remaining != null && job.remaining! > 0) FormNotice(text: l.mntRemaining(job.remaining!)),
@@ -248,8 +251,9 @@ class _ConnectionCard extends StatelessWidget {
 }
 
 class _ResultDetails extends ConsumerWidget {
-  const _ResultDetails({required this.target, required this.status, required this.compact});
+  const _ResultDetails({required this.target, required this.job, required this.status, required this.compact});
   final MaintenanceTarget target;
+  final UpdateJob job;
   final JobStatus status;
   final bool compact;
 
@@ -257,6 +261,31 @@ class _ResultDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final s = status;
+    if (job.kind.isDocker) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (s.stillStarting) FormNotice(text: l.dkJobStillStarting),
+            if (!compact)
+              ListCard(
+                children: [
+                  NavRow(
+                    icon: dockerIcon,
+                    title: 'Docker',
+                    subtitle: s.failure == JobFailure.unhealthy ? l.dkJobGoBackHint : target.name,
+                    onTap: () => unawaited(
+                      Navigator.of(context)
+                          .pushReplacement(MaterialPageRoute<void>(builder: (_) => DockerPage(target: target))),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      );
+    }
     // A later check or restart knows better than the result of the job.
     final now = ref.watch(systemStateProvider(target));
     final ended = s.endedAt;

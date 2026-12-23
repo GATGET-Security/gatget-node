@@ -81,7 +81,29 @@ enum JobResult {
 }
 
 /// Known causes of a failed run, derived from the package manager's output.
-enum JobFailure { locked, noSpace, network, interruptedBefore, package }
+enum JobFailure {
+  locked,
+  noSpace,
+  network,
+  interruptedBefore,
+  package,
+
+  // Docker, as the job itself reported it.
+  /// The new image could not be downloaded; the containers were not touched.
+  imagePull,
+
+  /// Docker could not replace a container.
+  recreate,
+
+  /// The new container did not start, and the former one runs again.
+  undone,
+
+  /// Replaced, but a container does not run or reports to be unhealthy.
+  unhealthy,
+
+  /// Docker itself does not answer.
+  daemon,
+}
 
 final class JobStatus {
   const JobStatus({
@@ -99,6 +121,9 @@ final class JobStatus {
     this.remaining,
     this.reboot = RebootNeed.unknown,
     this.staleProcesses = const [],
+    this.units = const [],
+    this.stillStarting = false,
+    this.docker = false,
   });
 
   static const unknown = JobStatus(result: JobResult.unknown);
@@ -142,7 +167,11 @@ final class JobStatus {
       for (final l in o.section('log'))
         if (l.trim().isNotEmpty) l,
     ];
-    final (phase, percent, package) = _progress(state['phase'], o.section('progress').lastOrNull);
+    var (phase, percent, package) = _progress(state['phase'], o.section('progress').lastOrNull);
+    // "2/3 web": which of how many containers.
+    if (RegExp(r'^(\d+)/(\d+) (.*)$').firstMatch(state['item'] ?? '') case final m? when phase != JobPhase.checking) {
+      package = '${m[3]} (${m[1]}/${m[2]})';
+    }
     final audit = o.section('audit').where((l) => l.trim().isNotEmpty).join('\n').trim();
     return JobStatus(
       result: result,
@@ -153,7 +182,7 @@ final class JobStatus {
       startedAt: started,
       endedAt: ended,
       log: log,
-      failure: result == JobResult.failed ? classifyFailure(log) : null,
+      failure: result == JobResult.failed ? _reported(state, log) ?? classifyFailure(log) : null,
       keptConfigs: [
         for (final l in o.section('conffiles'))
           if (l.startsWith('/')) l,
@@ -165,8 +194,25 @@ final class JobStatus {
         for (final l in o.section('stale'))
           if (l.trim().isNotEmpty) l.trim(),
       ],
+      units: o.section('units'),
+      stillStarting: state['warn'] == 'starting',
+      docker: state['pm'] == 'docker',
     );
   }
+
+  /// The cause a Docker job wrote down itself.
+  static JobFailure? _reported(Map<String, String> state, List<String> log) => switch (state['cause']) {
+    // A full disk or a missing network says more than the failed step.
+    'pull' => switch (classifyFailure(log)) {
+      JobFailure.noSpace => JobFailure.noSpace,
+      _ => JobFailure.imagePull,
+    },
+    'recreate' => JobFailure.recreate,
+    'start' => state['undone'] == '1' ? JobFailure.undone : JobFailure.recreate,
+    'unhealthy' => JobFailure.unhealthy,
+    'daemon' => JobFailure.daemon,
+    _ => null,
+  };
 
   final JobResult result;
 
@@ -191,12 +237,25 @@ final class JobStatus {
   final RebootNeed reboot;
   final List<String> staleProcesses;
 
+  /// Docker: `name|state|health|exit code` of each container afterwards.
+  final List<String> units;
+
+  /// Docker: running, but a health check had not finished yet.
+  final bool stillStarting;
+
+  /// The job changes containers, not packages.
+  final bool docker;
+
   static (JobPhase, double?, String?) _progress(String? phase, String? line) {
     switch (phase) {
       case 'verify':
         return (JobPhase.verifying, null, null);
       case 'check':
         return (JobPhase.checking, null, null);
+      case 'pull':
+        return (JobPhase.downloading, null, null);
+      case 'recreate':
+        return (JobPhase.installing, null, null);
       case 'install':
         final f = line?.split(':') ?? const [];
         if (f.length >= 3) {

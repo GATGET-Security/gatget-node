@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/core/docker/docker.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 
 import 'fixtures.dart';
@@ -22,7 +23,27 @@ final scripts = <String, String>{
   'readiness': buildReadinessScript(),
   'checklist': buildProxmoxChecklistScript(),
   'boot': buildBootScript(),
+  for (final (kind, unit) in [('container', container), ('project', project)]) ...{
+    for (final action in DockerAction.values)
+      'docker-${action.name}-$kind': buildDockerActionScript(unit: unit, action: action, ident: digestA),
+    for (final restore in [false, true]) ...{
+      'docker-plan-$kind-$restore': buildDockerPlanScript(unit, restore: restore),
+      'docker-job-$kind-$restore': buildDockerJobScript(
+        unit: unit,
+        jobId: job,
+        ident: digestA,
+        planDigest: digestB,
+        restore: restore,
+      ),
+    },
+  },
+  'docker-inventory': buildDockerInventoryScript(updates: true),
+  'docker-stats': buildDockerStatsScript(),
+  'docker-logs': buildDockerLogsScript(digestA),
 };
+
+final container = DockerUnit.container(digestA);
+const project = DockerUnit.project('immich');
 
 void main() {
   test('parameters are validated, nothing free-form enters a script', () {
@@ -77,7 +98,7 @@ void main() {
         RegExp('--allow-(unauthenticated|downgrades|remove-essential|change-held)'),
         RegExp('--force-yes|--nogpgcheck|--allow-untrusted|trusted=yes'),
         RegExp(r'rm\s+-\w*r'),
-        RegExp(r'rm\b.*lock'),
+        RegExp(r'\brm\s.*lock'),
         RegExp(r'(>|sed -i|tee).*/etc/apt'),
         RegExp(r'\beval\b'),
         RegExp('do-release-upgrade( |\$)(?!>)', multiLine: true),
@@ -87,6 +108,68 @@ void main() {
         if (hit != null && code.contains('if has do-release-upgrade; then') && hit.startsWith('do-release')) continue;
         expect(hit, isNull, reason: '$name: $forbidden');
       }
+    }
+  });
+
+  test('Docker: names are validated, data is never deleted, nothing is opened or installed', () {
+    for (final bad in ['', 'a b', r'$(id)', "a'", 'a\nb', '-f', '../x', 'A', digestA.substring(1), '${digestA}0']) {
+      expect(() => buildDockerPlanScript(DockerUnit.container(bad)), throwsArgumentError, reason: bad);
+      expect(() => buildDockerLogsScript(bad), throwsArgumentError, reason: bad);
+      expect(
+        () => buildDockerActionScript(unit: container, action: DockerAction.stop, ident: bad),
+        throwsArgumentError,
+        reason: bad,
+      );
+    }
+    for (final bad in ['', 'a b', r'$(id)', "a'", 'a\nb', '-f', '../x', 'A']) {
+      expect(() => buildDockerPlanScript(DockerUnit.project(bad)), throwsArgumentError, reason: bad);
+    }
+    for (final MapEntry(key: name, value: s) in scripts.entries.where((e) => e.key.startsWith('docker'))) {
+      final code = s.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');
+      for (final forbidden in [
+        RegExp(r'\bprune\b'),
+        RegExp(r'(image|volume|network|system|builder) +(rm|remove|prune)'),
+        RegExp(r'\bdocker rmi\b'),
+        // `-v` would take the volumes along.
+        RegExp(r'docker rm (-\w*v|--volumes)'),
+        RegExp(r'compose [^\n]*\b(down|rm)\b'),
+        RegExp(r'\bdown\b(?! *[;|)])(?=.*-v)'),
+        RegExp('--(remove-orphans|renew-anon-volumes|build)(?!-)'),
+        RegExp(r'\?v=(1|true)|[?&]v=1'),
+        RegExp('tcp://|dockerd|daemon.json|systemctl (enable|start|edit)|get-docker|apt-get -y|apk add|dnf -y'),
+      ]) {
+        expect(forbidden.firstMatch(code)?.group(0), isNull, reason: '$name: $forbidden');
+      }
+      expect(code, contains(r'DOCKER_HOST=unix://$SOCK'), reason: name);
+    }
+    // What only looks never changes anything.
+    for (final name in ['inventory', 'stats', 'logs', 'plan-project-false', 'plan-container-true']) {
+      expect(
+        scripts['docker-$name'],
+        isNot(
+          matches(RegExp(r'docker (start|stop|restart|rm|rename|tag|pull|create|run|update)\b|(?<!--dry-run) up -d')),
+        ),
+        reason: name,
+      );
+    }
+  });
+
+  test('the longest script fits into one request to the guest agent', () {
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      expect(utf8.encode(s).length, lessThan(60 * 1024), reason: name);
+    }
+  });
+
+  test('no script uses what only some shells and tools know', () {
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      // BusyBox `flock` cannot wait: every update on Alpine would be refused.
+      final code = s.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');
+      expect(code.contains('flock -w'), isFalse, reason: name);
+      final odd = RegExp(
+        r'(^|[;&|(!] *)\[\[ |<<<|\$\{\w+\[|^ *function \w+',
+        multiLine: true,
+      ).firstMatch(code)?.group(0);
+      expect(odd, isNull, reason: name);
     }
   });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/docker/docker.dart';
 import '../core/maintenance/maintenance.dart';
 import '../core/proxmox/proxmox.dart';
 import '../data/demo/demo_maintenance.dart';
@@ -15,6 +16,7 @@ import '../data/servers/server_profile.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import 'data_providers.dart';
+import 'docker_providers.dart';
 import 'network_watch.dart';
 import 'providers.dart';
 import 'restart_providers.dart';
@@ -47,9 +49,9 @@ class RecordsController extends Notifier<MaintenanceRecords> {
   MaintenanceRecords build() {
     if (_persistent) return ref.read(maintenanceStoreProvider).load(scope);
     final repo = ref.read(sessionProvider);
-    return repo is SessionConnected && repo.repository is DemoProxmoxRepository
-        ? MaintenanceRecords(reports: DemoMaintenanceBackend(repo.repository as DemoProxmoxRepository).seedReports())
-        : const MaintenanceRecords();
+    if (repo is! SessionConnected || repo.repository is! DemoProxmoxRepository) return const MaintenanceRecords();
+    final demo = DemoMaintenanceBackend(repo.repository as DemoProxmoxRepository);
+    return MaintenanceRecords(reports: demo.seedReports(), docker: demo.seedDocker());
   }
 
   Future<void> change(MaintenanceRecords Function(MaintenanceRecords) f) async {
@@ -64,6 +66,7 @@ class RecordsController extends Notifier<MaintenanceRecords> {
       failures: {...r.failures}..remove(key),
       jobs: r.jobs.where((j) => j.targetKey != key).toList(),
       links: {...r.links}..removeWhere((k, host) => k == key || 'ssh/$host' == key),
+      docker: {...r.docker}..remove(key),
     ),
   );
 }
@@ -74,7 +77,8 @@ Future<void> deleteMaintenanceRecords(Ref ref, String scope) async {
   ref.invalidate(maintenanceRecordsProvider(scope));
 }
 
-String _scopeOf(String serverId, String key) => key.startsWith('ssh/') ? MaintenanceStore.sshScope : serverId;
+/// Where the records of a system are kept.
+String recordsScope(String serverId, String key) => key.startsWith('ssh/') ? MaintenanceStore.sshScope : serverId;
 
 /// Records of the active server and – with a real server – the SSH hosts.
 final maintenanceViewProvider = Provider<MaintenanceRecords>((ref) {
@@ -88,6 +92,7 @@ final maintenanceViewProvider = Provider<MaintenanceRecords>((ref) {
     failures: {...own.failures, ...ssh.failures},
     jobs: [...own.jobs, ...ssh.jobs]..sort((a, b) => b.startedAt.compareTo(a.startedAt)),
     links: own.links,
+    docker: {...own.docker, ...ssh.docker},
   );
 });
 
@@ -255,7 +260,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
   String get _serverId => ref.read(activeServerProvider)?.id ?? '';
 
   RecordsController _records(String serverId, String key) =>
-      ref.read(maintenanceRecordsProvider(_scopeOf(serverId, key)).notifier);
+      ref.read(maintenanceRecordsProvider(recordsScope(serverId, key)).notifier);
 
   void _set({Set<String>? checking, Set<String>? starting, BatchCheck? batch, bool clearBatch = false}) {
     if (!ref.mounted) return;
@@ -281,6 +286,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
         (r) => r.copyWith(reports: {...r.reports, target.key: report}, failures: {...r.failures}..remove(target.key)),
       );
       if (target.kind == SystemKind.node && ref.mounted) ref.invalidate(aptUpdatesProvider(target.node!));
+      if (ref.mounted) await _checkDocker(target, report, records, updates: refresh && !busy, prompter: prompter);
       return report;
     } on Object catch (e) {
       final failure = CheckFailure(
@@ -297,6 +303,30 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
         // The check may have found that a console gives no usable shell.
         if (target.node case final node?) ref.invalidate(nodeReachableProvider(node));
       }
+    }
+  }
+
+  /// Container images are part of a check where Docker runs. What goes
+  /// wrong there is shown with Docker and does not spoil the check.
+  Future<void> _checkDocker(
+    MaintenanceTarget target,
+    SystemReport report,
+    RecordsController records, {
+    required bool updates,
+    SshPrompter? prompter,
+  }) async {
+    if (report.docker) {
+      await ref.read(dockerProvider.notifier).load(target, updates: updates, prompter: prompter);
+    } else if (!report.viaApi) {
+      // The API of Proxmox says nothing about Docker, a script does.
+      await records.change(
+        (r) => r.copyWith(
+          docker: {
+            ...r.docker,
+            target.key: DockerSummary(at: DateTime.now(), state: DockerState.none),
+          },
+        ),
+      );
     }
   }
 
@@ -346,37 +376,78 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
     final digest = report.planDigest;
     if (serverId != _serverId) throw const UpdateNotStarted(NotStartedReason.serverChanged);
     if (digest == null || !report.packageManager.installable) throw const UpdateNotStarted(NotStartedReason.checkAgain);
-    final records = _records(serverId, target.key);
-    final current = ref.read(maintenanceRecordsProvider(records.scope));
-    final open = current.openJobOf(target.key);
-    if (open != null) return open;
-    if (state.isBusy(target.key) || ref.read(restartProvider.notifier).affects(target)) {
+    final backend = ref.read(maintenanceBackendProvider);
+    return _launch(
+      target,
+      UpdateJob(
+        id: newJobId(),
+        targetKey: target.key,
+        targetName: target.name,
+        startedAt: DateTime.now(),
+        ident: report.ident,
+        packages: report.updateCount,
+        security: report.securityCount,
+      ),
+      (jobId) => backend.start(target, jobId: jobId, ident: report.ident, planDigest: digest, prompter: prompter),
+    );
+  }
+
+  /// Starts updating a container or Compose project exactly as [plan] says,
+  /// or with [restore] going back. The same guarantees as [startUpdate].
+  Future<UpdateJob> startDocker(
+    MaintenanceTarget target,
+    DockerUnit unit,
+    DockerPlan plan, {
+    required String name,
+    required String serverId,
+    bool restore = false,
+    SshPrompter? prompter,
+  }) async {
+    if (serverId != _serverId) throw const UpdateNotStarted(NotStartedReason.serverChanged);
+    if (!plan.possible) throw const UpdateNotStarted(NotStartedReason.checkAgain);
+    final backend = ref.read(dockerBackendProvider);
+    return _launch(
+      target,
+      UpdateJob(
+        id: newJobId(),
+        targetKey: target.key,
+        targetName: target.name,
+        startedAt: DateTime.now(),
+        ident: plan.ident,
+        kind: restore ? JobKind.dockerRestore : JobKind.dockerUpdate,
+        subject: name,
+        packages: plan.changes.length,
+      ),
+      (jobId) => backend.start(target, unit, jobId: jobId, plan: plan, restore: restore, prompter: prompter),
+    );
+  }
+
+  Future<UpdateJob> _launch(
+    MaintenanceTarget target,
+    UpdateJob job,
+    Future<StartResult> Function(String jobId) send,
+  ) async {
+    final records = _records(_serverId, target.key);
+    final open = ref.read(maintenanceRecordsProvider(records.scope)).openJobOf(target.key);
+    // Whoever asks for packages must not be led to a container, and the
+    // other way round.
+    if (open != null) {
+      if (open.kind == job.kind && open.subject == job.subject) return open;
       throw const UpdateNotStarted(NotStartedReason.inProgress);
     }
-    final backend = ref.read(maintenanceBackendProvider);
+    if (state.isBusy(target.key) ||
+        ref.read(dockerProvider.notifier).isBusy(target) ||
+        ref.read(restartProvider.notifier).affects(target)) {
+      throw const UpdateNotStarted(NotStartedReason.inProgress);
+    }
 
     _set(starting: {...state.starting, target.key});
-    final job = UpdateJob(
-      id: newJobId(),
-      targetKey: target.key,
-      targetName: target.name,
-      startedAt: DateTime.now(),
-      ident: report.ident,
-      packages: report.updateCount,
-      security: report.securityCount,
-    );
     Future<void> discard() => records.change((r) => r.copyWith(jobs: r.jobs.where((j) => j.id != job.id).toList()));
     try {
       await records.change((r) => r.putJob(job));
       final StartResult result;
       try {
-        result = await backend.start(
-          target,
-          jobId: job.id,
-          ident: report.ident,
-          planDigest: digest,
-          prompter: prompter,
-        );
+        result = await send(job.id);
       } on Object {
         // Thrown only before the request was sent.
         await discard();
@@ -398,7 +469,7 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
             targetKey: target.key,
             targetName: target.name,
             startedAt: DateTime.now(),
-            ident: report.ident,
+            ident: job.ident,
             result: JobResult.running,
           );
           await records.change((r) => r.job(other.id) == null ? r.putJob(other) : r);
@@ -447,7 +518,13 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
       }
     }
     if (status.result != job.result) await records.change((r) => r.putJob(job.withStatus(status)));
-    if (job.isOpen && status.result.isFinal && ref.mounted) unawaited(check(target, refresh: false));
+    if (job.isOpen && status.result.isFinal && ref.mounted) {
+      unawaited(
+        job.kind.isDocker || status.docker
+            ? ref.read(dockerProvider.notifier).load(target, updates: true)
+            : check(target, refresh: false),
+      );
+    }
     return status;
   }
 

@@ -8,7 +8,7 @@
 ///   that breaks while the script is sent leaves an unfinished function: the
 ///   shell reports a syntax error and runs nothing.
 /// * Parameters are assigned at the top from values that passed a strict
-///   character check ([_param]); there is no free text.
+///   character check ([scriptParam]); there is no free text.
 /// * Scripts print a marker protocol ([ScriptOutput]) and end with a marker,
 ///   so truncated output is recognised instead of misread.
 /// * Reading scripts change nothing. Only [buildStartScript], the index
@@ -36,15 +36,15 @@ const jobDirectory = '/var/lib/gatget-node';
 final _token = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
 /// Only lower-case letters, digits and dashes may ever enter a script.
-String _param(String name, String value) {
+String scriptParam(String name, String value) {
   if (!_token.hasMatch(value)) throw ArgumentError.value(value, name, 'not allowed in a script');
   return "$name='$value'";
 }
 
-String _wrap(String params, String body) => 'gn_main() {\n$params\n$_common\n$body\n}\ngn_main </dev/null\n';
+String wrapScript(String params, String body) => 'gn_main() {\n$params\n$scriptCommon\n$body\n}\ngn_main </dev/null\n';
 
 /// Shared helpers. `kv`/`sec`/`out` implement the marker protocol.
-const _common = r'''
+const scriptCommon = r'''
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 LC_ALL=C; LANG=C; TERM=dumb
 export PATH LC_ALL LANG TERM
@@ -173,7 +173,7 @@ stale_services() {
 /// With [refresh] the package index is updated first (`apt-get update` and
 /// equivalents); this needs root and writes only the index.
 String buildCheckScript({required bool refresh, UpdateMode mode = UpdateMode.regular}) =>
-    _wrap('REFRESH=${refresh ? 1 : 0}\n${_param('MODE', mode.token)}', r'''
+    wrapScript('REFRESH=${refresh ? 1 : 0}\n${scriptParam('MODE', mode.token)}', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
@@ -186,6 +186,7 @@ kv pm "$P"
 kv product "$(product)"
 if [ -d /run/systemd/system ]; then kv init systemd; else kv init other; fi
 if in_container; then kv container 1; else kv container 0; fi
+if has docker || [ -S /var/run/docker.sock ]; then kv docker 1; fi
 sec os
 { cat /etc/os-release 2>/dev/null || cat /usr/lib/os-release 2>/dev/null; } | out
 sec space
@@ -292,53 +293,93 @@ String buildStartScript({
 }) {
   if (!isJobId(jobId)) throw ArgumentError.value(jobId, 'jobId');
   if (!isSha256(ident) || !isSha256(planDigest)) throw ArgumentError('invalid digest');
-  final params = [
-    _param('JOB', jobId),
-    _param('IDENT', ident),
-    _param('PLAN', planDigest),
-    _param('MODE', mode.token),
-  ].join('\n');
-  return _wrap(params, '''
-$_startHead
+  return buildJobScript(
+    jobId: jobId,
+    ident: ident,
+    params: [scriptParam('PLAN', planDigest), scriptParam('MODE', mode.token)],
+    supported: r'''
+P=$(pm)
+case "$P" in apt|apk) ;; *) kv start unsupported; sec end; return ;; esac
+''',
+    worker: _worker,
+  );
+}
+
+/// The part every detached job shares: it is refused on another system
+/// ([ident]), next to another job, or when [jobId] was used before.
+///
+/// [supported] sets `P` (what the job works with) or refuses. [worker] is the
+/// job itself and ends with `fin <result>`. [helpers] are available to both.
+String buildJobScript({
+  required String jobId,
+  required String ident,
+  required List<String> params,
+  required String supported,
+  required String worker,
+  String helpers = '',
+}) {
+  if (!isJobId(jobId)) throw ArgumentError.value(jobId, 'jobId');
+  if (!isSha256(ident)) throw ArgumentError('invalid digest');
+  final all = [scriptParam('JOB', jobId), scriptParam('IDENT', ident), ...params].join('\n');
+  return wrapScript(all, '''
+${helpers.trimRight()}
+$_startIdentity$supported$openJobHelper$_startLock
 cat >"\$J.sh" <<'GN_WORKER_EOF'
 #!/bin/sh
 # GATGET Node update job. State: *.state, output: *.log
-$params
-$_common
-${_worker.trimRight()}
+$all
+$scriptCommon
+${helpers.trimRight()}
+${_workerHead.trimRight()}
+${worker.trimRight()}
+# gn-worker-end
 GN_WORKER_EOF
 $_startTail
 ''');
 }
 
-const _startHead = r'''
+const _startIdentity = r'''
 kv proto 1
 umask 077
 if [ "$(id -u)" != 0 ]; then kv start not-root; sec end; return; fi
 if [ "$(ident)" != "$IDENT" ]; then kv start wrong-system; sec end; return; fi
-P=$(pm)
-case "$P" in apt|apk) ;; *) kv start unsupported; sec end; return ;; esac
+''';
+
+/// Prints the job that runs, or was started a moment ago and does not say
+/// so yet.
+const openJobHelper = r'''
+open_job() {
+  o=$(cat "$D/current" 2>/dev/null)
+  [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state" || return 1
+  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
+  t=$(sed -n 's/^boot=//p' "$D/$o.state" | tail -n 1)
+  s=$(sed -n 's/^start=//p' "$D/$o.state" | tail -n 1)
+  [ "$t" = "$(booted)" ] || return 1
+  if [ -n "$q" ]; then
+    grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null || return 1
+  else
+    [ "$(($(date +%s) - ${s:-0}))" -lt 60 ] || return 1
+  fi
+  printf '%s' "$o"
+}
+''';
+
+const _startLock = r'''
 has flock && mkdir -p "$D" && [ ! -L "$D" ] && [ "$(stat -c %u "$D")" = 0 ] && chmod 700 "$D" && printf '' >"$D/lock" ||
   { kv start no-state-dir; sec end; return; }
 # One request at a time, so two of them cannot both find the system idle.
 # The lock belongs to this script only; the package manager has its own.
 exec 9>"$D/lock"
-flock -w 10 9 || { kv start active; sec end; return; }
+# BusyBox (Alpine) has no `flock -w`.
+n=0
+until flock -n 9 2>/dev/null; do
+  n=$((n + 1))
+  if [ "$n" -gt 10 ]; then kv start active; sec end; return; fi
+  sleep 1
+done
 J="$D/$JOB"
 if [ -e "$J.state" ]; then kv start duplicate; sec end; return; fi
-o=$(cat "$D/current" 2>/dev/null)
-if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then
-  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
-  t=$(sed -n 's/^boot=//p' "$D/$o.state" | tail -n 1)
-  s=$(sed -n 's/^start=//p' "$D/$o.state" | tail -n 1)
-  if [ "$t" = "$(booted)" ] && if [ -n "$q" ]; then
-    grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null
-  else
-    [ "$(($(date +%s) - ${s:-0}))" -lt 60 ]
-  fi; then
-    kv start active; kv active "$o"; sec end; return
-  fi
-fi
+if o=$(open_job); then kv start active; kv active "$o"; sec end; return; fi
 ''';
 
 const _startTail = r'''
@@ -371,7 +412,7 @@ sec end
 ''';
 
 /// Runs detached on the managed system.
-const _worker = r'''
+const _workerHead = r'''
 umask 077
 J="$D/$JOB"
 st() { printf '%s=%s\n' "$1" "$2" >>"$J.state"; }
@@ -389,6 +430,10 @@ exec </dev/null >>"$J.log" 2>&1
 st pid "$$"
 st phase verify
 [ "$(ident)" = "$IDENT" ] || fin wrong-system
+''';
+
+/// Installs package updates.
+const _worker = r'''
 if [ "$(pm)" = apt ]; then
   # First wait for a running package manager, then look: what is compared
   # here must be what gets installed. From now on a copy of the package
@@ -443,13 +488,12 @@ st phase check
   stale_services
 } >"$J.result" 2>/dev/null
 if [ "$rc" = 0 ]; then fin ok; else fin failed; fi
-# gn-worker-end
 ''';
 
 /// Reads the state of job [jobId]. Changes nothing.
 String buildStatusScript(String jobId, {int logLines = 200}) {
   if (!isJobId(jobId)) throw ArgumentError.value(jobId, 'jobId');
-  return _wrap('${_param('JOB', jobId)}\nLINES_MAX=${logLines.clamp(10, 5000)}', r'''
+  return wrapScript('${scriptParam('JOB', jobId)}\nLINES_MAX=${logLines.clamp(10, 5000)}', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv ident "$(ident)"
@@ -476,7 +520,7 @@ sec end
 /// Changelog of one package, as the distribution publishes it.
 String buildChangelogScript(String package) {
   if (!isPackageName(package)) throw ArgumentError.value(package, 'package');
-  return _wrap("PKG='$package'", r'''
+  return wrapScript("PKG='$package'", r'''
 kv proto 1
 sec changelog
 case "$(pm)" in
@@ -491,7 +535,7 @@ sec end
 /// Proves which machine answers: machine identity, addresses and – on a
 /// Proxmox node – the fingerprint of its own certificate, which the app
 /// compares with what the API reports. Read-only.
-String buildIdentityScript() => _wrap('', r'''
+String buildIdentityScript() => wrapScript('', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
@@ -510,7 +554,7 @@ sec end
 /// Facts for a release upgrade of a Debian or Ubuntu system: package
 /// sources, foreign packages, space, services with their own upgrade steps.
 /// Read-only; prints no source URLs with credentials.
-String buildReadinessScript() => _wrap('MODE=system', r'''
+String buildReadinessScript() => wrapScript('MODE=system', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv ident "$(ident)"
@@ -549,7 +593,7 @@ sec end
 
 /// Runs the official Proxmox VE upgrade checklist (`pve8to9 --full`). It
 /// only reads; its name depends on the installed major release.
-String buildProxmoxChecklistScript() => _wrap('', r'''
+String buildProxmoxChecklistScript() => wrapScript('', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv ident "$(ident)"
@@ -566,7 +610,7 @@ sec end
 
 /// Reads which start of the system this is and what speaks against a
 /// restart right now. Read-only.
-String buildBootScript() => _wrap('', '$_restartChecks\nsec end\n');
+String buildBootScript() => wrapScript('', '$_restartChecks\nsec end\n');
 
 /// Restarts a system Proxmox cannot restart itself. Orderly, never forced:
 /// services are stopped the normal way.
@@ -578,7 +622,7 @@ String buildBootScript() => _wrap('', '$_restartChecks\nsec end\n');
 String buildRestartScript({required String ident, required String boot}) {
   if (!isSha256(ident)) throw ArgumentError.value(ident, 'ident');
   if (!isBootId(boot)) throw ArgumentError.value(boot, 'boot');
-  return _wrap("${_param('IDENT', ident)}\nBOOT='$boot'", '$_restartChecks\n$_restart');
+  return wrapScript("${scriptParam('IDENT', ident)}\nBOOT='$boot'", '$_restartChecks\n$_restart');
 }
 
 const _restartChecks = r'''

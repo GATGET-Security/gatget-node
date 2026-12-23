@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
+import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
 import '../../app/restart_providers.dart';
 import '../../app/router.dart';
@@ -19,6 +20,7 @@ import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart' show TaskRow;
 import '../dashboard/network_row.dart';
+import '../docker/docker_page.dart';
 import '../maintenance/maintenance_page.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/confirm_sheet.dart';
@@ -335,18 +337,20 @@ class _DisksSection extends ConsumerWidget {
 }
 
 /// Entry to the node's update page; the packages themselves are there.
-class _UpdatesSection extends StatelessWidget {
+class _UpdatesSection extends ConsumerWidget {
   const _UpdatesSection({required this.node});
   final String node;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionHeading(context.l10n.nodeUpdates),
       ListCard(
         children: [
           MaintenanceRow(target: MaintenanceTarget.node(node), onTap: () => context.go(Routes.nodeUpdates(node))),
+          if (ref.watch(systemStateProvider(MaintenanceTarget.node(node)).select((s) => s.hasDocker)))
+            DockerRow(target: MaintenanceTarget.node(node)),
         ],
       ),
     ],
