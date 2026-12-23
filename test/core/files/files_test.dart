@@ -108,13 +108,11 @@ void main() {
     test('wherever the connection breaks while saving, the file is whole', () async {
       final original = await text('/etc/hosts');
       var completed = false;
-      for (var n = 0; n < 60 && !completed; n++) {
+      for (var n = 0; n < 300 && !completed; n++) {
         final d = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
-        final left = <String>{};
-        FileOperations on(RemoteFs fs) => FileOperations(
-          fs,
-          onTemporary: (path, _, {required exists}) => exists ? left.add(path) : left.remove(path),
-        );
+        final left = <HiddenFiles>{};
+        FileOperations on(RemoteFs fs) =>
+            FileOperations(fs, onHidden: (h, {required exists}) => exists ? left.add(h) : left.remove(h));
         final o = on(await d.open());
         final opened = await o.openText('/etc/hosts');
         d.breaksAfter = n;
@@ -127,8 +125,8 @@ void main() {
         d.repair();
         // What the app does with the next connection.
         final again = on(await d.open());
-        for (final path in left.toList()) {
-          await again.discard(path, '/etc/hosts');
+        for (final h in left.toList()) {
+          await again.discard(h);
         }
         expect(left, isEmpty);
         final now = utf8.decode((await again.openText('/etc/hosts')).bytes);
@@ -194,7 +192,7 @@ void main() {
         }
       }
 
-      PartialFile? temporary;
+      HiddenFiles? temporary;
       demo.breaksAfter = 16;
       await expectLater(
         ops.writeFile(target: '/tmp/up', open: open, size: content.length, onStarted: (t) => temporary = t),

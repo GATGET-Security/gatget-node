@@ -124,8 +124,8 @@ abstract interface class RemoteFs {
   Future<String> readLink(String path);
   Future<FileSystemInfo?> fileSystem(String path);
 
-  /// With [private] only for the signed-in user (0700) from the start.
-  Future<void> makeDirectory(String path, {bool private = false});
+  /// With [mode] it has these permissions from the start.
+  Future<void> makeDirectory(String path, {int? mode});
   Future<void> makeLink(String path, String target);
 
   /// Fails with [FileFailure.exists] if there is something at [to].

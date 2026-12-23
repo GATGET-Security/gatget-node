@@ -180,7 +180,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
       if (!mounted) return;
       final picked = await showVersionsSheet(context, shown(RemotePath.name(widget.path)), versions);
       if (picked == null || !mounted) return;
-      final file = TextFile.decode((await _browser.run((ops) => ops.openText(picked.path))).bytes);
+      final file = TextFile.decode((await _browser.run((ops) => ops.openText(picked.path, chosen: picked))).bytes);
       if (!mounted) return;
       if (file == null) return context.showSnack(l.fmNotText, error: true);
       // Only into the editor: saving it is up to the user, and undo works.

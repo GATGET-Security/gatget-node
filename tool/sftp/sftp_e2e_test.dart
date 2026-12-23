@@ -85,14 +85,14 @@ void main() {
   late RemoteFs fs;
   late FileOperations ops;
   late String base;
-  final temporary = <String>{};
+  final temporary = <HiddenFiles>{};
   var n = 0;
 
   Future<void> use(SftpConnection c) async {
     addTearDown(c.close);
     fs = await c.open();
     temporary.clear();
-    ops = FileOperations(fs, onTemporary: (p, _, {required exists}) => exists ? temporary.add(p) : temporary.remove(p));
+    ops = FileOperations(fs, onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h));
   }
 
   Future<void> asUser({int server = 2222}) async => use(await _connect(server: server));
@@ -481,15 +481,15 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       final d = data(300000);
       await _sh('''
 cd $base; truncate -s ${5 * gib} big; printf end >>big; chown tester big
-install -d -o tester -g tester -m 700 .up.1.gatget.tmp; truncate -s ${5 * gib} .up.1.gatget.tmp/data
-chown tester:tester .up.1.gatget.tmp/data; chmod 600 .up.1.gatget.tmp/data
+install -d -o tester -g tester -m 700 .up.1.gatget.tmp; truncate -s ${5 * gib} .up.1.gatget.tmp/k.data
+chown tester:tester .up.1.gatget.tmp/k.data; chmod 600 .up.1.gatget.tmp/k.data
 ''');
       final end = await fs.read('$base/big', offset: 5 * gib - 1).expand((c) => c).toList();
       expect(end, [0, ..._bytes('end')]);
       await ops.writeFile(
         target: '$base/up',
         size: 5 * gib + d.length,
-        resume: PartialFile('$base/.up.1.gatget.tmp', uid: 3000, isDirectory: true),
+        resume: HiddenFiles(path: '$base/.up.1.gatget.tmp', target: '$base/up', key: 'k', isDirectory: true, uid: 3000),
         open: (offset) => source(d)(offset - 5 * gib),
       );
       expect(
@@ -510,12 +510,11 @@ chown tester:tester .up.1.gatget.tmp/data; chmod 600 .up.1.gatget.tmp/data
         unawaited(b.cast<List<int>>().pipe(a).then((_) {}, onError: (Object _) {}));
       });
       await use(await _connect(port: proxy.port));
-      String? hidden;
-      PartialFile? part;
+      HiddenFiles? part;
       final upload = ops.writeFile(
         target: '$base/f',
         size: d.length,
-        onStarted: (t) => hidden = (part = t).path,
+        onStarted: (h) => part = h,
         open: (offset) async* {
           yield Uint8List.sublistView(d, 0, 3 * 1024 * 1024);
           for (final s in sockets) {
@@ -525,8 +524,8 @@ chown tester:tester .up.1.gatget.tmp/data; chmod 600 .up.1.gatget.tmp/data
         },
       );
       await expectLater(upload, _throws(FileFailure.lost));
-      expect(temporary, {hidden});
-      expect(await names(), [RemotePath.name(hidden!)]);
+      expect(temporary, {part});
+      expect(await names(), [RemotePath.name(part!.path)]);
       await expectLater(fs.list(base), _throws(FileFailure.lost));
 
       await asUser();
@@ -603,7 +602,7 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
 echo secret0 >$base/f; chmod 600 $base/f; chown root:root $base/f; chmod 1777 $base
 cat >$base/a.pl <<'P'
 my \$d=shift; my \$end=time+6; chdir \$d;
-while(time<\$end){ for(glob ".*gatget.tmp .*gatget.tmp/data .*.bak"){ next if -d \$_; if(open my \$h,"<",\$_){ select undef,undef,undef,0.3; my \$x=<\$h>; open O,">>","$base/leak"; print O "\$_\\n"; close O; } } }
+while(time<\$end){ for(glob ".*gatget.tmp .*gatget.tmp/* .*.bak"){ next if -d \$_; if(open my \$h,"<",\$_){ select undef,undef,undef,0.3; my \$x=<\$h>; open O,">>","$base/leak"; print O "\$_\\n"; close O; } } }
 P
 setsid su other -c "perl $base/a.pl $base" >/dev/null 2>&1 &
 ''');
@@ -627,19 +626,25 @@ setsid su other -c "perl $base/a.pl $base" >/dev/null 2>&1 &
       await asRoot();
       final d = _bytes('B' * 50);
       await _sh('''
-cd $base; echo victim >v; ln -s v .f.1.gatget.tmp; mkdir -m 700 .g.1.gatget.tmp .h.1.gatget.tmp
-ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.gatget.tmp
+cd $base; echo victim >v; ln -s v .f.1.gatget.tmp; mkdir -m 700 .g.1.gatget.tmp
+ln -s ../v .g.1.gatget.tmp/k.data
 ''');
-      for (final n in ['f', 'g', 'h']) {
+      for (final n in ['f', 'g']) {
         await ops.writeFile(
           target: '$base/$n',
           size: 50,
-          resume: PartialFile('$base/.$n.1.gatget.tmp', uid: 0, isDirectory: n != 'f'),
+          resume: HiddenFiles(
+            path: '$base/.$n.1.gatget.tmp',
+            target: '$base/$n',
+            key: 'k',
+            isDirectory: n != 'f',
+            uid: 0,
+          ),
           open: (o) => Stream.value(Uint8List.sublistView(d, o)),
         );
         expect(await _sh('cat $base/$n'), 'B' * 50);
       }
-      expect(await _sh('cat $base/v; ls -A $base'), 'victim\nf\ng\nh\nv');
+      expect(await _sh('cat $base/v; ls -A $base'), 'victim\nf\ng\nv');
     });
 
     test('a copy ends when its destination is swapped for a link', () async {
@@ -678,7 +683,7 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
       final d = _bytes('A' * 200000);
       for (final kind in ['directory', 'file']) {
         await asRoot();
-        PartialFile? part;
+        HiddenFiles? part;
         final target = '$base/$kind';
         await expectLater(
           ops.writeFile(
@@ -706,6 +711,105 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
         );
         expect(await _sh('head -c 4 $target; stat -c " %U %s" $target'), 'AAAA root 200000');
       }
+    });
+
+    test('a file swapped for a link to a secret is not kept as a former version', () async {
+      await asRoot();
+      await _sh('echo TOPSECRET >$base-s; chmod 600 $base-s; echo mine >$base/note; chown tester $base/note');
+      for (final force in [false, true]) {
+        final opened = await ops.openText('$base/note');
+        var reads = 0;
+        final hooked = _HookedFs(fs);
+        hooked
+          ..before = (step, path) async {
+            if (step == #read && path == '$base/note' && ++reads == 1) {
+              await _sh('cd $base; mv note aside; ln -s $base-s note');
+            }
+          }
+          ..after = (step, path) async {
+            if (step == #read && path == '$base/note' && reads == 1) await _sh('cd $base; rm note; mv aside note');
+          };
+        final o = FileOperations(hooked);
+        final attempt = force
+            ? o.saveText(opened, _bytes('up'), force: true)
+            : o.writeFile(target: '$base/note', open: (_) => Stream.value(_bytes('up')), size: 2, overwrite: true);
+        await expectLater(attempt, _throws(FileFailure.changed));
+        expect(reads, 1);
+        await _sh('cd $base; if [ -e aside ]; then rm note; mv aside note; fi');
+        expect(await names(), ['note']);
+        expect(await _sh('cat $base/note'), 'mine');
+      }
+    });
+
+    test('a forged directory leads nowhere', () async {
+      await asRoot();
+      await _sh('echo TOPSECRET >$base-s; chmod 600 $base-s; echo mine >$base/note; chown tester $base/note');
+      var swapped = false;
+      final hooked = _HookedFs(fs)
+        ..before = (step, path) async {
+          if (step != #openForWriting || path != '$base/note' || swapped) return;
+          swapped = true;
+          await _sh('''
+su tester -c 'cd $base; t=\$(ls -d .note.*.gatget.tmp); mv \$t aside; mkdir -m 700 \$t; printf %064d 0 >note
+printf %065d 0 >\$t/ready; ln -s $base-s \$t/former; ln -s $base-s \$t/data'
+''');
+        };
+      await expectLater(
+        FileOperations(hooked)
+            .writeFile(target: '$base/note', open: (_) => Stream.value(_bytes('up')), size: 2, overwrite: true),
+        throwsA(isA<RemoteFsException>()),
+      );
+      expect(swapped, isTrue);
+      expect(await _sh('cat $base/note; grep -r TOPSECRET $base --exclude-dir=aside || true'), '0' * 64);
+      expect(await _sh('cat $base-s'), 'TOPSECRET');
+    });
+
+    test('content never goes through a directory that is not private', () async {
+      await asRoot();
+      await _sh('''
+echo TOPSECRET >$base/f; chmod 600 $base/f
+cat >$base/a.pl <<'P'
+my \$d=shift; my \$end=time+8; chdir \$d; my (%h, %o); my \$i=0;
+while(time<\$end){
+  opendir D,"."; my @n=grep {/gatget.*tmp\$/} readdir D; closedir D;
+  for my \$t (@n){
+    my @s=lstat \$t or next;
+    if(-d _ && \$s[4]==0){ rename \$t,"st".\$i; mkdir \$t,(\$i++ % 2 ? 0755 : 0700); }
+    if(-d \$t){ opendir E,\$t or next; for my \$n (grep {!/^\\./} readdir E){ my \$p="\$t/\$n"; \$h{\$p}=\$_ if !\$h{\$p} && open(\$_,"<",\$p); undef \$_ } closedir E; }
+    elsif(!\$h{\$t} && open(my \$f,"<",\$t)){ \$h{\$t}=\$f }
+  }
+  for(keys %h){ my \$f=\$h{\$_}; seek \$f,0,0; my \$x=<\$f>; if(defined \$x && length \$x){ open O,">>","leak"; print O "\$_ \$x\\n"; close O; delete \$h{\$_}; } }
+}
+P
+setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
+''');
+      var hindered = 0;
+      for (final end = DateTime.now().add(const Duration(seconds: 8)); DateTime.now().isBefore(end);) {
+        try {
+          await ops.saveText(await ops.openText('$base/f'), _bytes('TOPSECRET ${Random().nextInt(9)}'));
+        } on RemoteFsException {
+          hindered++;
+        }
+      }
+      expect(hindered, greaterThan(5));
+      expect(await names(), isNot(contains('leak')));
+    });
+
+    test('a copied directory swapped for a link: owner and permissions stay where they are', () async {
+      await asRoot();
+      final victim = '$base-victim';
+      await _sh('mkdir -m 711 $victim; cd $base; mkdir src; echo a >src/a; chown -R tester src');
+      final s = await scan(['$base/src']);
+      var swapped = false;
+      final hooked = _HookedFs(fs)
+        ..before = (step, path) async {
+          if (step != #openForAttributes || path != '$base/dst') return;
+          swapped = true;
+          await _sh('cd $base; mv dst gone; ln -s $victim dst');
+        };
+      await FileOperations(hooked).copy(s.roots.single, s, '$base/dst', keepAccess: true);
+      expect(swapped, isTrue);
+      expect(await _sh('stat -c "%U %a" $victim $base/gone'), 'root 711\nroot 1700');
     });
 
     test('changing permissions does not reach a file that took the name', () async {
@@ -736,7 +840,7 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
         _throws(FileFailure.cancelled),
       );
       during = await _sh('stat -c %a $base/c');
-      expect(during, '700');
+      expect(during, '1700');
       await ops.copy(s.roots.single, s, '$base/c2', keepAccess: true);
       expect(await _sh('stat -c %a $base/c2 $base/c2/a'), '750\n644');
     });
@@ -892,14 +996,11 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
       addTearDown(connection.close);
       final hooked = _HookedFs(await connection.open())
         ..before = (step, _) async {
-          if (++steps == n) await connection.close();
+          if (step != #stat && ++steps == n) await connection.close();
         };
       try {
         await action(
-          FileOperations(
-            hooked,
-            onTemporary: (p, _, {required exists}) => exists ? temporary.add(p) : temporary.remove(p),
-          ),
+          FileOperations(hooked, onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h)),
         );
         return false;
       } on RemoteFsException catch (e) {
@@ -929,11 +1030,12 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
           // Another connection, as after the app was started again.
           final left = await _content(fs, '$base/f');
           if (left != old && left != fresh) torn++;
-          for (final t in temporary.toList()) {
-            await ops.discard(t, '$base/f', undo: undo);
+          for (final h in temporary.toList()) {
+            await ops.discard(h, undo: undo);
           }
           final now = await _content(fs, '$base/f');
           expect(now == old || now == fresh, isTrue, reason: 'step $n');
+          if (undo) expect(now == old || await ops.versions('$base/f').then((v) => v.isNotEmpty), isTrue);
           if (left != old && left != fresh) expect(now, undo ? old : fresh, reason: 'step $n');
           expect(await _sh('getfacl -np $base/f; stat -c %i $base/f'), list);
           expect((await names()).where((f) => f.endsWith('.tmp')), isEmpty, reason: 'step $n');
@@ -951,9 +1053,9 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
       for (var n = 1; ; n++) {
         await _sh('cd $base; rm -rf f .f.*; seq 40000 >f; setfacl -m u:1:--- f');
         final list = await _sh('getfacl -np $base/f; stat -c %i $base/f');
-        PartialFile? part;
+        HiddenFiles? part;
         RemoteFile? written;
-        Future<void> upload(FileOperations o, [PartialFile? resume]) => o.writeFile(
+        Future<void> upload(FileOperations o, [HiddenFiles? resume]) => o.writeFile(
           target: '$base/f',
           open: (offset) => Stream.value(Uint8List.sublistView(d, offset)),
           size: d.length,
@@ -963,13 +1065,13 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
           onFinishing: (w) => written = w,
         );
         if (!await cutAt(n, upload)) break;
-        if (part != null && !await ops.isGone(part!.path)) {
+        if (part != null && !await ops.isGone(part!)) {
           await upload(ops, part);
         } else if (part == null) {
           continue;
         } else {
           expect(FileOperations.isSame(await fs.stat('$base/f'), written!), isTrue);
-          await ops.discard(part!.path, '$base/f');
+          await ops.discard(part!);
         }
         expect(await _content(fs, '$base/f'), utf8.decode(d), reason: 'step $n');
         expect(await _sh('getfacl -np $base/f; stat -c %i $base/f'), list);
@@ -981,9 +1083,11 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
       await asRoot();
       await _sh('''
 cd $base; mkdir -m 700 .f.1.gatget.tmp; umask 077; cd .f.1.gatget.tmp
-printf 'new new new' >ready; printf 'old old old' >former; printf 'new new new, and more' >../f
+printf 'new new new' >k.ready; printf 'old old old' >k.former; printf 'new new new, and more' >../f
 ''');
-      await ops.discard('$base/.f.1.gatget.tmp', '$base/f');
+      await ops.discard(
+        HiddenFiles(path: '$base/.f.1.gatget.tmp', target: '$base/f', key: 'k', isDirectory: true, uid: 0),
+      );
       expect(await _content(fs, '$base/f'), 'new new new, and more');
       expect(await _content(fs, (await ops.versions('$base/f')).single.path), 'old old old');
       expect((await names()).where((n) => n.endsWith('.tmp')), isEmpty);
@@ -995,8 +1099,98 @@ printf 'new new new' >ready; printf 'old old old' >former; printf 'new new new, 
 cd $base; printf 'new old old' >f; mkdir -m 700 .f.1.gatget.tmp; umask 077
 printf 'new evil !!' >.f.1.gatget.tmp/ready; printf 'old old old' >.f.1.gatget.tmp/former; chown -R tester .f.1.gatget.tmp
 ''');
-      await ops.discard('$base/.f.1.gatget.tmp', '$base/f');
+      await ops.discard(
+        HiddenFiles(path: '$base/.f.1.gatget.tmp', target: '$base/f', key: 'k', isDirectory: true, uid: 0),
+      );
       expect(await _content(fs, '$base/f'), 'new old old');
+    });
+
+    test('undoing breaks off as well, and is still undone', () async {
+      await asRoot();
+      final old = 'old line\n' * 20000;
+      final fresh = 'a new line\n' * 12000;
+      for (final atOnce in [true, false]) {
+        await _sh('cd $base; rm -f f .f.*.bak');
+        await fs.create('$base/f').then((w) async {
+          await w.add(_bytes(old));
+          await w.close();
+        });
+        temporary.clear();
+        final connection = await _connect(root: true);
+        final hooked = _HookedFs(await connection.open());
+        var n = 0;
+        hooked.before = (step, path) async {
+          if (step != #write || path != '$base/f') return;
+          n++;
+          if (n == 4 && !atOnce) await connection.close();
+          if (n == 4) throw RemoteFsException(FileFailure.noSpace, path);
+          if (n == 6) await connection.close();
+        };
+        final o = FileOperations(
+          hooked,
+          onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h),
+        );
+        await expectLater(o.saveText(await ops.openText('$base/f'), _bytes(fresh)), throwsA(isA<RemoteFsException>()));
+        if (!atOnce) {
+          // The user gives up, and the undoing breaks off three pieces later.
+          final second = await _connect(root: true);
+          var pieces = 0;
+          final again = _HookedFs(await second.open())
+            ..before = (step, path) async {
+              if (step == #write && ++pieces == 3) await second.close();
+            };
+          await FileOperations(again).discard(temporary.single, undo: true);
+        }
+        final torn = await _content(fs, '$base/f');
+        expect(torn == old || torn == fresh, isFalse);
+        // As it is kept on the phone.
+        final h = temporary.single;
+        await ops.discard(HiddenFiles.fromJson(h.path, jsonDecode(jsonEncode(h)) as Map<String, Object?>));
+        expect(await _content(fs, '$base/f') == old, isTrue);
+        expect(await names(), ['f']);
+      }
+    });
+
+    test('what is added meanwhile is not cut off', () async {
+      await asRoot();
+      await _sh('seq 1000 >$base/log');
+      final hooked = _HookedFs(fs)
+        ..after = (step, path) async {
+          if (step == #write && path == '$base/log') await _sh('grep -q ADDED $base/log || echo ADDED >>$base/log');
+        };
+      await expectLater(
+        FileOperations(hooked).saveText(await ops.openText('$base/log'), _bytes('short\n')),
+        _throws(FileFailure.changed),
+      );
+      expect(await _sh('cmp $base/log <(seq 1000; echo ADDED) && ls -A $base'), 'log');
+    });
+
+    test('special permissions come back with the rest', () async {
+      await asUser();
+      await _sh('seq 40000 >$base/f; chown tester:tester $base/f; chmod 6755 $base/f');
+      final connection = await _connect();
+      var n = 0;
+      final hooked = _HookedFs(await connection.open())
+        ..before = (step, path) async {
+          if (step == #write && path == '$base/f' && ++n == 3) await connection.close();
+        };
+      final o = FileOperations(
+        hooked,
+        onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h),
+      );
+      await expectLater(o.saveText(await ops.openText('$base/f'), _bytes('x' * 100000)), _throws(FileFailure.lost));
+      expect(await _sh('stat -c %a $base/f'), '755');
+      await ops.discard(temporary.single);
+      expect(await _sh('stat -c "%a %s" $base/f'), '6755 100000');
+    });
+
+    test('switches of the kernel', () async {
+      await asRoot();
+      final p = '/proc/${await _sh(r'setsid sleep 60 >/dev/null 2>&1 & echo $!')}/oom_score_adj';
+      final opened = await ops.openText(p);
+      await expectLater(ops.saveText(opened, _bytes('5\n')), throwsA(isA<RemoteFsException>()));
+      await ops.saveText(opened, _bytes('5\n'), backup: false);
+      expect(await _sh('cat $p'), '5');
     });
 
     test('no room while writing: the old content comes back', () async {
@@ -1133,14 +1327,15 @@ final class _HookedFs implements RemoteFs {
   @override
   Future<List<RemoteFile>> list(String path) => _fs.list(path);
   @override
-  Future<RemoteFile> stat(String path, {bool followLinks = true}) => _fs.stat(path, followLinks: followLinks);
+  Future<RemoteFile> stat(String path, {bool followLinks = true}) =>
+      _step(#stat, path, () => _fs.stat(path, followLinks: followLinks));
   @override
   Future<String> readLink(String path) => _fs.readLink(path);
   @override
   Future<FileSystemInfo?> fileSystem(String path) => _fs.fileSystem(path);
   @override
-  Future<void> makeDirectory(String path, {bool private = false}) =>
-      _step(#makeDirectory, path, () => _fs.makeDirectory(path, private: private));
+  Future<void> makeDirectory(String path, {int? mode}) =>
+      _step(#makeDirectory, path, () => _fs.makeDirectory(path, mode: mode));
   @override
   Future<void> makeLink(String path, String target) => _fs.makeLink(path, target);
   @override
@@ -1157,7 +1352,14 @@ final class _HookedFs implements RemoteFs {
   Future<void> setModified(String path, DateTime modified) => _fs.setModified(path, modified);
   @override
   Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect}) =>
-      _fs.read(path, offset: offset, length: length, expect: expect);
+      _read(path, () => _fs.read(path, offset: offset, length: length, expect: expect));
+
+  Stream<Uint8List> _read(String path, Stream<Uint8List> Function() read) async* {
+    await before?.call(#read, path);
+    yield* read();
+    await after?.call(#read, path);
+  }
+
   @override
   Future<RemoteWriter> openForAttributes(String path) =>
       _step(#openForAttributes, path, () => _fs.openForAttributes(path));

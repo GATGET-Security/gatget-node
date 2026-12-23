@@ -83,7 +83,7 @@ abstract class _Job {
 
   /// Removes what an ended attempt left on the phone.
   Future<void> discard(DeviceFiles device) async {}
-  String? get temporary => null;
+  HiddenFiles? get hidden => null;
 
   /// Told about each hidden file as soon as it is there: until the transfer
   /// is over, nobody else may tidy it away.
@@ -96,13 +96,11 @@ final class _Upload extends _Job {
   final String target;
   final bool overwrite;
 
-  PartialFile? _part;
+  @override
+  HiddenFiles? hidden;
 
   /// The complete file, once it was about to take its place.
   RemoteFile? _written;
-
-  @override
-  String? get temporary => _part?.path;
 
   /// Without a size nobody could tell whether the rest fits.
   @override
@@ -111,15 +109,15 @@ final class _Upload extends _Job {
   @override
   Future<void> run(FileOperations ops, DeviceFiles device, Transfer t, void Function() changed) async {
     t.total = file.size;
-    if (temporary != null && await device.modified(file) != file.modified) {
+    if (hidden != null && await device.modified(file) != file.modified) {
       throw RemoteFsException(FileFailure.changed, file.name);
     }
-    if (temporary case final path? when await ops.isGone(path)) {
+    if (hidden case final left? when await ops.isGone(left)) {
       // Did it take its place, and just the answer was lost? Size alone
       // would not tell it from the old file.
       final written = _written;
       if (written != null && FileOperations.isSame(await ops.fs.stat(target, followLinks: false), written)) {
-        return await ops.discard(path, target);
+        return await ops.discard(left);
       }
       throw RemoteFsException(FileFailure.changed, target);
     }
@@ -128,10 +126,10 @@ final class _Upload extends _Job {
       open: (offset) => device.read(file, offset: offset),
       size: file.size,
       overwrite: overwrite,
-      resume: _part,
-      onStarted: (part) {
-        onTemporary?.call(temporary, part.path);
-        _part = part;
+      resume: hidden,
+      onStarted: (now) {
+        onTemporary?.call(hidden?.path, now.path);
+        hidden = now;
       },
       onFinishing: (written) => _written = written,
       onProgress: (n) {
@@ -443,7 +441,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
         if (t._cancel.isCancelled || e is RemoteFsException && e.kind == FileFailure.cancelled) {
           t.status = TransferStatus.cancelled;
           await _discard(t, device);
-          _settle(t, connections);
+          _giveUp(t, connections);
           return;
         }
         final lost =
@@ -473,7 +471,17 @@ class FileTransfers extends Notifier<List<Transfer>> {
 
   void _settle(Transfer t, FileConnections connections) {
     t.speed = 0;
-    if (t._job.temporary case final path?) connections.forget(path);
+    if (t._job.hidden case final hidden?) connections.forget(hidden.path);
+  }
+
+  /// After the user cancelled. What is still on the server goes now, or with
+  /// the next connection.
+  void _giveUp(Transfer t, FileConnections connections) {
+    _settle(t, connections);
+    final hidden = t._job.hidden;
+    if (hidden != null && connections.giveUp(t.host.id, hidden)) {
+      unawaited(_removeRemote(connections, t.host, hidden));
+    }
   }
 
   Future<void> _discard(Transfer t, DeviceFiles device) async {
@@ -497,22 +505,19 @@ class FileTransfers extends Notifier<List<Transfer>> {
     if (t.status == TransferStatus.waiting || t.status == TransferStatus.interrupted) {
       t.status = TransferStatus.cancelled;
       await _discard(t, _device);
-      _settle(t, _connections);
-      final path = t._job.temporary;
-      if (path != null) unawaited(_removeRemote(t.host, path, (t._job as _Upload).target));
+      _giveUp(t, _connections);
     }
     _emit();
   }
 
   /// The hidden half of an upload the user gave up. If the host is out of
   /// reach, it goes with the next connection.
-  Future<void> _removeRemote(SshHost host, String path, String target) async {
-    final connections = _connections;
+  Future<void> _removeRemote(FileConnections connections, SshHost host, HiddenFiles hidden) async {
     connections.hold(host.id);
     try {
       final fs = await connections.open(host.id, prompter: null, binding: host.credentialBinding);
       try {
-        await connections.operations(host.id, fs).discard(path, target, undo: true);
+        await connections.operations(host.id, fs).discard(hidden, undo: true);
       } finally {
         unawaited(fs.close());
       }

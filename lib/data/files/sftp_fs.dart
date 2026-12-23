@@ -286,9 +286,9 @@ final class SftpFs implements RemoteFs {
   // --- Changing ---------------------------------------------------------------
 
   @override
-  Future<void> makeDirectory(String path, {bool private = false}) => _change(
+  Future<void> makeDirectory(String path, {int? mode}) => _change(
     path,
-    () => _sftp.mkdir(path, private ? SftpFileAttrs(mode: SftpFileMode.value(0x1c0)) : null),
+    () => _sftp.mkdir(path, mode == null ? null : SftpFileAttrs(mode: SftpFileMode.value(mode))),
     mayExist: true,
   );
 

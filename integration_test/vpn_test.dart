@@ -230,7 +230,7 @@ Future<void> _journey(Robot r) async {
   final folder = '/tmp/gatget-vpn-${DateTime.now().microsecondsSinceEpoch}';
   await ops.fs.makeDirectory(folder);
   final content = Uint8List.fromList(List.generate(6 << 20, (i) => i * 31 >> 3 & 0xff));
-  PartialFile? part;
+  HiddenFiles? part;
   await expectLater(
     ops.writeFile(
       target: '$folder/up',
@@ -248,7 +248,7 @@ Future<void> _journey(Robot r) async {
   await r.path(ServerPath.tunnel, seconds: 90);
   await r.connected('home');
   ops = await files();
-  expect(await ops.isGone(part!.path), isFalse);
+  expect(await ops.isGone(part!), isFalse);
   await ops.writeFile(
     target: '$folder/up',
     size: content.length,

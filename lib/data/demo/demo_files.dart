@@ -312,10 +312,10 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
-  Future<void> makeDirectory(String path, {bool private = false}) async {
+  Future<void> makeDirectory(String path, {int? mode}) async {
     await _answer(path);
     final node = _Node.directory(_stamp);
-    if (private) node.mode = 0x1c0;
+    if (mode != null) node.mode = mode;
     _free(path).children![RemotePath.name(path)] = node;
   }
 

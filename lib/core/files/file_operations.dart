@@ -82,7 +82,7 @@ enum OnConflict { overwrite, keepBoth, skip }
 /// * no write is repeated on its own. After [FileFailure.lost] only the
 ///   server knows whether the last step took effect.
 final class FileOperations {
-  FileOperations(this.fs, {Random? random, DateTime Function()? clock, this.onTemporary, this.beforeOverwrite})
+  FileOperations(this.fs, {Random? random, DateTime Function()? clock, this.onHidden, this.remember})
     : _random = random ?? Random.secure(),
       _clock = clock ?? DateTime.now;
 
@@ -90,15 +90,15 @@ final class FileOperations {
   final Random _random;
   final DateTime Function() _clock;
 
-  /// Told about every hidden file of this class: `true` before it is
-  /// created, `false` when it is gone. After a broken connection the caller
-  /// knows what to clean up.
-  final void Function(String temporary, String target, {required bool exists})? onTemporary;
+  /// Told about all [HiddenFiles] of this class: `true` before they are
+  /// created, `false` when they are gone. After a broken connection the
+  /// caller knows what to clean up.
+  final void Function(HiddenFiles hidden, {required bool exists})? onHidden;
 
-  /// Awaited before the first byte of an existing file is overwritten. If
-  /// the app ends before the last one, only what was written down here leads
-  /// back to what is needed to finish.
-  final Future<void> Function(String temporary)? beforeOverwrite;
+  /// Awaited before the first byte of an existing file is overwritten, and
+  /// before that is undone. If the app ends before the last one, only what
+  /// was written down here leads back to what is needed to finish.
+  final Future<void> Function(HiddenFiles hidden)? remember;
 
   /// Larger files are not overwritten: writing takes too long to trust the
   /// connection, and a second copy of both contents is needed.
@@ -110,18 +110,21 @@ final class FileOperations {
   // --- Text files -----------------------------------------------------------
 
   /// Reads a file for the editor. Throws [FileFailure.tooMany] if it is
-  /// larger than [TextFile.maxSize].
-  Future<OpenedText> openText(String path) async {
-    final real = await fs.resolve(path);
-    final file = await fs.stat(real);
+  /// larger than [TextFile.maxSize]. With [chosen], only if it still is that
+  /// file from a list.
+  Future<OpenedText> openText(String path, {RemoteFile? chosen}) async {
+    final real = chosen == null ? await fs.resolve(path) : path;
+    final file = chosen ?? await fs.stat(real);
     if (file.type != RemoteFileType.file) throw RemoteFsException(FileFailure.unsupported, path);
-    return OpenedText(path: path, realPath: real, file: file, bytes: await _readSmall(real));
+    return OpenedText(path: path, realPath: real, file: file, bytes: await _readSmall(real, file));
   }
 
-  Future<Uint8List> _readSmall(String path, {int limit = TextFile.maxSize}) async {
+  /// The content of [path], if it still is the file [seen]. Whoever may
+  /// write to the directory could have put a link to something secret there.
+  Future<Uint8List> _readSmall(String path, RemoteFile seen, {int limit = TextFile.maxSize}) async {
     final out = BytesBuilder(copy: false);
     // Not the reported size: files below /proc claim to be empty.
-    await for (final chunk in fs.read(path)) {
+    await for (final chunk in fs.read(path, expect: seen)) {
       out.add(chunk);
       if (out.length > limit) throw RemoteFsException(FileFailure.tooMany, path);
     }
@@ -160,7 +163,7 @@ final class FileOperations {
     try {
       now = await fs.stat(path, followLinks: false);
       if (now.type != RemoteFileType.file) throw RemoteFsException(FileFailure.changed, path);
-      current = await _readSmall(path);
+      current = await _readSmall(path, now);
     } on RemoteFsException catch (e) {
       if (e.kind == FileFailure.tooMany) throw RemoteFsException(FileFailure.changed, path);
       if (e.kind != FileFailure.notFound) rethrow;
@@ -179,12 +182,12 @@ final class FileOperations {
     }
     // May it be written at all? Before anything is created.
     await (await fs.openForWriting(path)).abort();
-    await _staged(path, (stage) async {
-      await _put(stage, stage.data, content);
-      await _put(stage, stage.former, current, owner: now);
-      await _overwrite(stage, path, content, former: current, was: now);
-      await _keepVersion(stage.former, path);
-      await fs.removeFile(stage.ready);
+    await _staged(path, (hidden) async {
+      await _put(hidden, hidden.data, content);
+      await _put(hidden, hidden.former, current, owner: now);
+      await _overwrite(hidden, content, former: current, was: now);
+      await _keepVersion(hidden.former, path);
+      await fs.removeFile(hidden.ready);
     });
     return _reopen(opened, content, () async {});
   }
@@ -208,75 +211,110 @@ final class FileOperations {
 
   /// In the place of a deleted file. Whether that one had an access list is
   /// not known any more, so only its owner may open the new one.
-  Future<void> _createLike(String path, Uint8List content, RemoteFile like) => _staged(path, (stage) async {
-    await _put(stage, stage.data, content, owner: like);
-    await fs.rename(stage.data, path);
+  Future<void> _createLike(String path, Uint8List content, RemoteFile like) => _staged(path, (hidden) async {
+    await _put(hidden, hidden.data, content, owner: like);
+    await fs.rename(hidden.data, path);
   });
 
   // --- Hidden files ---------------------------------------------------------
 
   /// Runs [action] with a place for new content next to [target], and
   /// removes what is left of it.
-  Future<void> _staged(String target, Future<void> Function(_Stage stage) action) async {
-    final temporary = temporaryFor(target);
+  Future<void> _staged(String target, Future<void> Function(HiddenFiles hidden) action) async {
+    final hidden = hiddenFor(target);
     try {
-      final stage = await _stage(temporary, target);
-      await action(stage);
-      await _clear(stage);
+      await _prepare(hidden, private: true);
+      await action(hidden);
+      await _clear(hidden);
     } on Object catch (e) {
-      if (!_isLost(e)) await discard(temporary, target, undo: true);
-      if (e is RemoteFsException && e.kind == FileFailure.permission && RemotePath.isWithin(e.path ?? '', temporary)) {
+      if (!_isLost(e)) await discard(hidden, undo: true);
+      if (e is RemoteFsException &&
+          e.kind == FileFailure.permission &&
+          RemotePath.isWithin(e.path ?? '', hidden.path)) {
         throw RemoteFsException(FileFailure.attributes, RemotePath.parent(target), 'directory');
       }
       rethrow;
     }
-    onTemporary?.call(temporary, target, exists: false);
+    onHidden?.call(hidden, exists: false);
   }
 
   bool _isLost(Object e) => fs.isClosed || e is RemoteFsException && e.kind == FileFailure.lost;
 
+  static const _onlyOwner = 0x1c0;
+
   /// A directory only the signed-in user can enter, from its first moment
-  /// on: nobody else can read new content early, or put a link in its
-  /// place. Where that is not possible (/etc/pve chooses the permissions
-  /// itself), a private file has to do.
-  Future<_Stage> _stage(String temporary, String target) async {
-    onTemporary?.call(temporary, target, exists: true);
+  /// on: nobody else can read new content early, or put a link in its place.
+  ///
+  /// Some file systems choose the permissions themselves (/etc/pve): there,
+  /// hidden files have to do. Anywhere else a directory that is not private
+  /// is not the one that was made, and nothing [private] goes there.
+  Future<void> _prepare(HiddenFiles hidden, {required bool private}) async {
+    onHidden?.call(hidden, exists: true);
     try {
-      await fs.makeDirectory(temporary, private: true);
+      await fs.makeDirectory(hidden.path, mode: _onlyOwner);
+      final made = await fs.stat(hidden.path, followLinks: false);
+      if (made.type == RemoteFileType.directory && (made.mode ?? 0) & 0x1ff == _onlyOwner) {
+        hidden
+          ..isDirectory = true
+          ..uid = made.uid;
+        return;
+      }
+      await fs.removeDirectory(hidden.path);
     } on RemoteFsException catch (e) {
       if (e.kind != FileFailure.failed && e.kind != FileFailure.unsupported) rethrow;
-      return _Stage.file(temporary);
     }
-    final made = await fs.stat(temporary, followLinks: false);
-    if (made.type == RemoteFileType.directory && (made.mode ?? 0) & 0x1ff == 0x1c0) {
-      return _Stage.directory(temporary, made.uid);
+    if (private && await _keepsModes(hidden.path)) {
+      throw RemoteFsException(FileFailure.attributes, RemotePath.parent(hidden.path), 'directory');
     }
-    await fs.removeDirectory(temporary);
-    return _Stage.file(temporary);
+    hidden.isDirectory = false;
   }
 
-  /// The place an interrupted attempt left, `null` if it is gone.
-  Future<_Stage?> _restage(String temporary) async {
-    final f = await _look(temporary);
-    if (f == null) {
-      final file = _Stage.file(temporary);
-      return await _look(file.ready) == null ? null : file;
+  /// Whether files at [path], where nothing is yet, get the permissions
+  /// they are given.
+  Future<bool> _keepsModes(String path) async {
+    final file = await fs.create(path);
+    try {
+      final mode = (await file.stat()).mode;
+      if (mode == null) return false;
+      await _tolerate(() => file.setMode(mode == 0x180 ? 0x100 : 0x180));
+      return (await file.stat()).mode != mode;
+    } finally {
+      await file.abort();
+      await fs.removeFile(path);
     }
-    return f.type == RemoteFileType.directory ? _Stage.directory(temporary, f.uid) : _Stage.file(temporary);
   }
 
-  /// Creates [path] in [stage], after making sure that nobody put another
-  /// directory in its place: a file belongs to the one who created it.
-  Future<(RemoteWriter, RemoteFile)> _create(_Stage stage, String path, {bool private = true}) async {
+  /// Creates [path], one of the [hidden] files. If [private], it is empty
+  /// until it is certain that nobody else could open it.
+  Future<(RemoteWriter, RemoteFile)> _create(HiddenFiles hidden, String path, {bool private = true}) async {
     final writer = await fs.create(path, private: private);
     try {
       final made = await writer.stat();
-      if (stage.isDirectory && made.uid != stage.uid) throw RemoteFsException(FileFailure.changed, stage.path);
+      if (hidden.isDirectory!) {
+        final ours = made.uid == hidden.uid && (!private || await _isInside(hidden, path));
+        if (!ours) throw RemoteFsException(FileFailure.changed, hidden.path);
+      }
       return (writer, made);
     } on Object {
       await writer.abort();
       rethrow;
     }
+  }
+
+  /// Whether [path] was created in the private directory, and not in another
+  /// one that had its name for a moment. SFTP cannot ask both at once; so
+  /// often in turn, that nobody can swap them in time.
+  Future<bool> _isInside(HiddenFiles hidden, String path) async {
+    final looks = await Future.wait([
+      for (var i = 0; i < 16; i++) ...[_look(hidden.path), _look(path)],
+    ]);
+    for (final (i, f) in looks.indexed) {
+      final right = i.isEven
+          ? f?.type == RemoteFileType.directory && (f!.mode ?? 0) & 0x1ff == _onlyOwner
+          : f?.type == RemoteFileType.file;
+      if (!right || f!.uid != hidden.uid) return false;
+    }
+    return true;
   }
 
   Future<RemoteFile?> _look(String path) async {
@@ -290,50 +328,46 @@ final class FileOperations {
 
   /// After success only the empty directory is left. That it goes is not
   /// part of the success.
-  Future<void> _clear(_Stage stage) async {
-    if (stage.isDirectory) await _tolerate(() => fs.removeDirectory(stage.path));
+  Future<void> _clear(HiddenFiles hidden) async {
+    if (hidden.isDirectory!) await _tolerate(() => fs.removeDirectory(hidden.path));
   }
 
   /// Removes the hidden files of an attempt that ended. A file that was
   /// overwritten only in part becomes whole first: with the new content, or
-  /// with [undo] the old one.
-  Future<void> discard(String temporary, String target, {bool undo = false}) async {
+  /// with [undo] (now or when it was asked for before) the old one.
+  Future<void> discard(HiddenFiles hidden, {bool undo = false}) async {
+    if (undo) hidden.undo = true;
     try {
-      final stage = await _restage(temporary) ?? _Stage.file(temporary);
-      if (await _look(stage.ready) != null) await _recover(stage, target, undo: undo);
-      for (final f in [stage.former, stage.ready, stage.data]) {
+      final top = await _look(hidden.path);
+      hidden.isDirectory ??= top?.type == RemoteFileType.directory;
+      if (await _look(hidden.ready) != null) await _recover(hidden);
+      for (final f in [hidden.former, hidden.ready, hidden.data]) {
         if (await _look(f) != null) await fs.removeFile(f);
       }
-      if (stage.isDirectory) await fs.removeDirectory(stage.path);
+      if (hidden.isDirectory! && top != null) await fs.removeDirectory(hidden.path);
     } on RemoteFsException {
       // The caller still knows of it.
       return;
     }
-    onTemporary?.call(temporary, target, exists: false);
+    onHidden?.call(hidden, exists: false);
   }
 
   /// Whether the content of an interrupted attempt is no longer in its
   /// hidden place. Only the last step takes it away.
-  Future<bool> isGone(String temporary) async {
-    final stage = await _restage(temporary);
-    return stage == null || await _look(stage.data) == null && await _look(stage.ready) == null;
+  Future<bool> isGone(HiddenFiles hidden) async =>
+      await _look(hidden.data) == null && await _look(hidden.ready) == null;
+
+  /// Whether the interrupted attempt [hidden] can go on: what is there must
+  /// surely be what this app left. In a directory its name says so.
+  Future<bool> _isOurs(HiddenFiles hidden) async {
+    final data = await _look(hidden.data) ?? await _look(hidden.ready);
+    return data != null && data.type == RemoteFileType.file && data.uid == hidden.uid;
   }
 
-  /// Whether [stage] is surely what this app left as [part], and not
-  /// something another user put there.
-  Future<bool> _isOurs(_Stage stage, PartialFile part) async {
-    if (stage.isDirectory != part.isDirectory) return false;
-    final data = await _look(stage.data) ?? await _look(stage.ready);
-    if (data == null || data.type != RemoteFileType.file || data.uid != part.uid) return false;
-    if (!stage.isDirectory) return true;
-    final directory = await fs.stat(stage.path, followLinks: false);
-    return (directory.mode ?? 0) & 0x1ff == 0x1c0 && directory.uid == part.uid;
-  }
-
-  /// Writes [content] into the new private file [path] of [stage]. It may
+  /// Writes [content] into the new private file [path] of [hidden]. It may
   /// get the owner of [owner], but never its permissions.
-  Future<void> _put(_Stage stage, String path, Uint8List content, {RemoteFile? owner}) async {
-    final (writer, made) = await _create(stage, path);
+  Future<void> _put(HiddenFiles hidden, String path, Uint8List content, {RemoteFile? owner}) async {
+    final (writer, made) = await _create(hidden, path);
     try {
       await _send(writer, content);
       if (!sameBytes(await writer.read(content.length + 1), content)) {
@@ -362,7 +396,10 @@ final class FileOperations {
   /// room even for what replaces something.
   Future<void> _checkRoom(String path, int size) async {
     final room = await fs.fileSystem(RemotePath.parent(path));
-    if (room != null && room.free < size + 2 * chunkSize) throw RemoteFsException(FileFailure.noSpace, path);
+    // The files of the kernel need none and have none.
+    if (room != null && room.total > 0 && room.free < size + 2 * chunkSize) {
+      throw RemoteFsException(FileFailure.noSpace, path);
+    }
   }
 
   /// The existing file [path], if [size] bytes may be written into it.
@@ -374,30 +411,40 @@ final class FileOperations {
     return old;
   }
 
-  /// Writes [content], which is complete in [stage], into the file [target].
-  /// From the first byte on, the name `ready` says that this has begun.
+  /// Writes [content], which is complete in [hidden], into the file it is
+  /// for. From the first byte on, the name `ready` says that this has begun.
   Future<RemoteFile> _overwrite(
-    _Stage stage,
-    String target,
+    HiddenFiles hidden,
     Uint8List content, {
     required Uint8List former,
     required RemoteFile was,
   }) async {
-    await _checkRoom(target, content.length);
-    await fs.rename(stage.data, stage.ready);
-    await beforeOverwrite?.call(stage.path);
-    return _writeInto(target, content, former: former, was: was);
+    await _checkRoom(hidden.target, content.length);
+    hidden.was = was;
+    await fs.rename(hidden.data, hidden.ready);
+    try {
+      await remember?.call(hidden);
+      return await _writeInto(hidden.target, content, former: former, was: was, hidden: hidden);
+    } on Object catch (e) {
+      // Nothing to recover if the file is as it was.
+      if (!_isLost(e) && !hidden._torn) await fs.rename(hidden.ready, hidden.data);
+      rethrow;
+    }
   }
 
   /// Writes [content] into the existing file [path], if that really is the
   /// file [was] with the content [former]: its name may lead somewhere else
-  /// by now. Any error but a lost connection is undone.
+  /// by now. Any error but a lost connection is undone, except if that
+  /// [recovers] an earlier attempt: then the next connection tries again.
   Future<RemoteFile> _writeInto(
     String path,
     Uint8List content, {
     required Uint8List former,
     required RemoteFile was,
+    HiddenFiles? hidden,
+    HiddenFiles? recovers,
   }) async {
+    final original = recovers?.was ?? was;
     final file = await fs.openForWriting(path, readable: true);
     try {
       final open = await file.stat();
@@ -406,26 +453,41 @@ final class FileOperations {
           !sameBytes(await file.read(former.length + 1), former)) {
         throw RemoteFsException(FileFailure.changed, path);
       }
+      if (open.size != former.length) {
+        // A switch of the kernel: takes what is written as a whole.
+        await _send(file, content);
+        await file.close();
+        return open;
+      }
+      hidden?._torn = true;
       try {
         await _send(file, content);
         // Last: until then it is known what is still missing.
-        if (content.length < former.length) await file.setSize(content.length);
-        if (!sameBytes(await file.read(content.length + 1), content)) {
+        if (content.length < former.length) {
+          // Cutting would take away what someone else added meanwhile.
+          if ((await file.stat()).size != former.length) throw RemoteFsException(FileFailure.changed, path);
+          await file.setSize(content.length);
+        }
+        if (!sameBytes(await file.read(content.length), content)) {
           throw RemoteFsException(FileFailure.incomplete, path);
         }
       } on RemoteFsException catch (e) {
-        if (_isLost(e)) rethrow;
+        if (_isLost(e) || recovers != null) rethrow;
         await file.restart();
+        if (hidden != null) {
+          hidden.undo = true;
+          await remember?.call(hidden);
+        }
         await _send(file, former);
-        if (content.length > former.length) await file.setSize(former.length);
+        if (content.length > former.length && (await file.stat()).size <= content.length) {
+          await file.setSize(former.length);
+        }
+        await _restoreMode(file, original);
+        hidden?._torn = false;
         rethrow;
       }
-      var now = await file.stat();
-      if (was.mode != null && now.mode != was.mode) {
-        // Writing takes the special permissions of programs away.
-        await _tolerate(() => file.setMode(was.mode!));
-        now = await file.stat();
-      }
+      final now = await _restoreMode(file, original);
+      hidden?._torn = false;
       await file.close();
       return now;
     } on Object {
@@ -434,75 +496,75 @@ final class FileOperations {
     }
   }
 
-  /// Makes [target] whole after an attempt that broke off while writing.
-  /// Returns whether it has the new content.
+  /// Writing takes the special permissions of programs away. They come back
+  /// if nothing else was changed.
+  Future<RemoteFile> _restoreMode(RemoteWriter file, RemoteFile was) async {
+    final now = await file.stat();
+    final mode = was.mode;
+    if (mode == null || now.mode == null || now.mode == mode) return now;
+    if (now.uid != was.uid || now.gid != was.gid || now.mode! & 0x1ff != mode & 0x1ff) return now;
+    await _tolerate(() => file.setMode(mode));
+    return file.stat();
+  }
+
+  /// Makes the file [hidden] belongs to whole after an attempt that broke
+  /// off while writing. Returns whether it has the new content.
   ///
-  /// Only a file in exactly the state such an attempt leaves is touched. If
-  /// someone else changed it meanwhile, theirs stays, and what was there
-  /// before is kept as a former version.
-  Future<bool> _recover(_Stage stage, String target, {bool undo = false, bool resuming = false}) async {
-    if (!await _isMine(stage, target)) throw RemoteFsException(FileFailure.changed, stage.path);
-    final content = await _readSmall(stage.ready, limit: maxOverwrite);
-    final former = await _look(stage.former) == null ? null : await _readSmall(stage.former, limit: maxOverwrite);
-    final now = await _look(target);
-    Uint8List? there;
-    if (now != null && now.type == RemoteFileType.file && now.size <= maxOverwrite) {
-      there = await _readSmall(target, limit: maxOverwrite);
+  /// Only a file in exactly the state such an attempt leaves is touched; what
+  /// was added at its end since stays there. If someone else changed it,
+  /// theirs stays, and what was there before is kept as a former version.
+  Future<bool> _recover(HiddenFiles hidden, {bool resuming = false}) async {
+    final target = hidden.target;
+    Future<(RemoteFile, Uint8List)?> read(String path) async {
+      final f = await _look(path);
+      if (f == null || f.type != RemoteFileType.file || f.size > maxOverwrite) return null;
+      return (f, await _readSmall(path, f, limit: maxOverwrite));
     }
-    if (there != null && sameBytes(there, content)) {
-      if (former != null && !resuming) await _keepVersion(stage.former, target);
-      return true;
-    }
-    if (former == null) return false;
-    if (there != null) {
+
+    final content = (await read(hidden.ready))?.$2;
+    if (content == null) throw RemoteFsException(FileFailure.changed, hidden.path);
+    final former = (await read(hidden.former))?.$2;
+    final now = await read(target);
+    final there = now?.$2;
+    // Without the old content the attempt was over, or had not begun.
+    if (former == null) return there != null && sameBytes(there, content);
+    final wanted = hidden.undo ? former : content;
+    if (there != null && sameBytes(there, former) && !(resuming && !hidden.undo)) return false;
+    var whole = there != null && sameBytes(there, wanted);
+    if (there != null && !whole) {
       final untouched = sameBytes(there, former);
-      if (untouched && !resuming) return false;
-      if (untouched || isPartlyWritten(there, content, former)) {
-        await _writeInto(target, undo ? former : content, former: there, was: now!);
-        if (!undo && !resuming) await _keepVersion(stage.former, target);
-        return !undo;
+      if (untouched || isPartlyWritten(there, content, former, undoing: hidden.undo)) {
+        final all = BytesBuilder()..add(wanted);
+        final longer = max(content.length, former.length);
+        if (there.length > longer) all.add(Uint8List.sublistView(there, longer));
+        await _writeInto(target, all.takeBytes(), former: there, was: now!.$1, recovers: hidden);
+        whole = true;
       }
     }
-    if (!resuming) await _keepVersion(stage.former, target);
-    return false;
+    if (whole && hidden.undo) return false;
+    if (!resuming) await _keepVersion(hidden.former, target);
+    return whole;
   }
 
   /// Whether [there] is what is left if writing [content] over [former]
-  /// stops somewhere: the beginning of one, then the rest of the other.
-  static bool isPartlyWritten(Uint8List there, Uint8List content, Uint8List former) {
-    if (there.length < former.length) return false;
-    var n = 0;
-    while (n < there.length && n < content.length && there[n] == content[n]) {
-      n++;
+  /// stops somewhere, or if [undoing] that does: every part is from one of
+  /// them. What was added at the end since does not count.
+  static bool isPartlyWritten(Uint8List there, Uint8List content, Uint8List former, {bool undoing = false}) {
+    if (there.length < (undoing ? min(content.length, former.length) : former.length)) return false;
+    var begun = false;
+    var isNew = true;
+    for (var i = 0; i < there.length && i < max(content.length, former.length); i++) {
+      // Each part is written as a whole, or its beginning is.
+      if (i % chunkSize == 0) isNew = true;
+      final fromNew = i < content.length && there[i] == content[i];
+      // Behind the old end there is nothing yet.
+      final fromOld = there[i] == (i < former.length ? former[i] : 0);
+      if (!fromNew && !fromOld) return false;
+      if (!fromNew) isNew = false;
+      if (!fromOld && !isNew && !undoing) return false;
+      begun = begun || !fromOld || i >= former.length;
     }
-    if (n == 0) return false;
-    if (there.length > former.length) return n == there.length;
-    for (var i = n; i < there.length; i++) {
-      if (there[i] != former[i]) return false;
-    }
-    return true;
-  }
-
-  /// Whether the signed-in user made [stage]. In a directory of someone else
-  /// it could be theirs, and its content would end up in [target].
-  Future<bool> _isMine(_Stage stage, String target) async {
-    final ready = await fs.stat(stage.ready, followLinks: false);
-    final probe = await _stage(temporaryFor(target), target);
-    final int? me;
-    if (probe.isDirectory) {
-      me = probe.uid;
-    } else {
-      final (writer, made) = await _create(probe, probe.data);
-      await writer.abort();
-      me = made.uid;
-      await fs.removeFile(probe.data);
-    }
-    await _clear(probe);
-    onTemporary?.call(probe.path, target, exists: false);
-    if (ready.type != RemoteFileType.file || ready.uid != me) return false;
-    if (!stage.isDirectory) return true;
-    final directory = await fs.stat(stage.path, followLinks: false);
-    return directory.uid == me && (directory.mode ?? 0) & 0x1ff == 0x1c0;
+    return begun || undoing;
   }
 
   /// Works on the open file, not on its name: in a directory of another
@@ -566,10 +628,14 @@ final class FileOperations {
 
   static const chunkSize = 32 * 1024;
 
-  /// A hidden name next to [path] that nothing else uses.
-  String temporaryFor(String path) {
-    final id = List.generate(4, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    return RemotePath.join(RemotePath.parent(path), '.${_short(RemotePath.name(path))}.$id.gatget.tmp');
+  /// Hidden names next to [path] that nothing else uses.
+  HiddenFiles hiddenFor(String path) {
+    String id(int bytes) => List.generate(bytes, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    return HiddenFiles(
+      path: RemotePath.join(RemotePath.parent(path), '.${_short(RemotePath.name(path))}.${id(4)}.gatget.tmp'),
+      target: path,
+      key: id(16),
+    );
   }
 
   /// Leaves room for what is added to a name.
@@ -606,14 +672,14 @@ final class FileOperations {
     bool overwrite = false,
     RemoteFile? like,
     bool keepAccess = false,
-    PartialFile? resume,
-    void Function(PartialFile part)? onStarted,
+    HiddenFiles? resume,
+    void Function(HiddenFiles hidden)? onStarted,
     void Function(RemoteFile written)? onFinishing,
     Future<void> Function()? stay,
     void Function(int bytes)? onProgress,
     CancelToken? cancel,
   }) async {
-    final temporary = resume?.path ?? temporaryFor(target);
+    final hidden = resume ?? hiddenFor(target);
     var sent = 0;
     RemoteWriter? writer;
     try {
@@ -625,19 +691,22 @@ final class FileOperations {
       } else {
         await stay();
       }
-      final _Stage stage;
       if (overwrite && resume == null) await _checkOverwrite(target, size);
       if (resume == null) {
-        stage = await _stage(temporary, target);
+        final private = overwrite || like != null;
+        await _prepare(hidden, private: private);
         await stay();
         // In a directory of its own the permissions may be the usual ones.
         final RemoteFile made;
-        (writer, made) = await _create(stage, stage.data, private: overwrite || like != null);
-        onStarted?.call(PartialFile(temporary, uid: made.uid, isDirectory: stage.isDirectory));
+        (writer, made) = await _create(hidden, hidden.data, private: private);
+        hidden.uid = made.uid;
+        onStarted?.call(hidden);
       } else {
-        stage = await _restage(temporary) ?? (throw RemoteFsException(FileFailure.changed, target));
-        if (!await _isOurs(stage, resume)) {
-          await discard(temporary, target);
+        if (await _look(hidden.path) == null && await isGone(hidden)) {
+          throw RemoteFsException(FileFailure.changed, target);
+        }
+        if (!await _isOurs(hidden)) {
+          await discard(hidden);
           return await writeFile(
             target: target,
             open: open,
@@ -652,16 +721,18 @@ final class FileOperations {
             cancel: cancel,
           );
         }
-        if (overwrite && await _look(stage.ready) != null) {
-          // Everything had arrived; only writing it into the file broke off.
-          if (!await _recover(stage, target, resuming: true)) throw RemoteFsException(FileFailure.changed, target);
-          return await _finishOverwrite(stage, target, await fs.stat(target, followLinks: false), onFinishing);
+        if (overwrite && await _look(hidden.ready) != null) {
+          // Everything had arrived; only writing it into the file broke off,
+          // or taking it back after an error.
+          final whole = await _recover(hidden, resuming: true);
+          if (!whole) throw RemoteFsException(hidden.undo ? FileFailure.failed : FileFailure.changed, target);
+          return await _finishOverwrite(hidden, await fs.stat(target, followLinks: false), onFinishing);
         }
         // The server writes in order, so what is there is complete.
-        final there = await fs.stat(stage.data, followLinks: false);
+        final there = await fs.stat(hidden.data, followLinks: false);
         sent = there.size;
         if (size != null && sent > size) throw RemoteFsException(FileFailure.incomplete, target);
-        writer = await fs.openForWriting(stage.data, offset: sent, readable: overwrite);
+        writer = await fs.openForWriting(hidden.data, offset: sent, readable: overwrite);
         // Really that file, and not where someone let its name lead.
         if (!isSame(await writer.stat(), there)) throw RemoteFsException(FileFailure.changed, target);
       }
@@ -687,12 +758,12 @@ final class FileOperations {
         writer = null;
         await stay();
         cancel?.check();
-        final former = await _readSmall(target, limit: maxOverwrite);
+        final former = await _readSmall(target, old, limit: maxOverwrite);
         // An attempt before this one may have begun with it.
-        if (await _look(stage.former) != null) await fs.removeFile(stage.former);
-        await _put(stage, stage.former, former, owner: old);
-        final now = await _overwrite(stage, target, content, former: former, was: old);
-        return await _finishOverwrite(stage, target, now, onFinishing);
+        if (await _look(hidden.former) != null) await fs.removeFile(hidden.former);
+        await _put(hidden, hidden.former, former, owner: old);
+        final now = await _overwrite(hidden, content, former: former, was: old);
+        return await _finishOverwrite(hidden, now, onFinishing);
       }
       if (like != null) await _copyAttributes(writer, like, keepAccess: keepAccess);
       onFinishing?.call(await writer.stat());
@@ -700,31 +771,30 @@ final class FileOperations {
       writer = null;
       await stay();
       cancel?.check();
-      await fs.rename(stage.data, target);
-      await _clear(stage);
+      await fs.rename(hidden.data, target);
+      await _clear(hidden);
     } on Object catch (e) {
       await writer?.abort();
-      if (!_isLost(e)) await discard(temporary, target, undo: true);
+      if (!_isLost(e)) await discard(hidden, undo: true);
       rethrow;
     }
-    onTemporary?.call(temporary, target, exists: false);
+    onHidden?.call(hidden, exists: false);
   }
 
   Future<void> _finishOverwrite(
-    _Stage stage,
-    String target,
+    HiddenFiles hidden,
     RemoteFile now,
     void Function(RemoteFile written)? onFinishing,
   ) async {
     onFinishing?.call(now);
-    if (await _look(stage.former) != null) await fs.removeFile(stage.former);
-    await fs.removeFile(stage.ready);
-    await _clear(stage);
-    onTemporary?.call(stage.path, target, exists: false);
+    if (await _look(hidden.former) != null) await fs.removeFile(hidden.former);
+    await fs.removeFile(hidden.ready);
+    await _clear(hidden);
+    onHidden?.call(hidden, exists: false);
   }
 
   /// What the owner may do, and nobody else.
-  static int _privateMode(int mode) => mode & 0x1c0;
+  static int _privateMode(int mode) => mode & _onlyOwner;
 
   /// Like `cp -p`: owner if allowed, special permissions only with it. But
   /// without [keepAccess] only for the owner: an access list of the original
@@ -746,28 +816,29 @@ final class FileOperations {
     if (await fs.resolve(directory) != real) throw RemoteFsException(FileFailure.changed, directory);
   }
 
-  /// The same for a directory this app made. SFTP can only name it, so the
-  /// caller checks just before that it is still that one.
+  /// The same for a directory this app made, with the permissions
+  /// [_ownDirectory]. No other directory has those: whatever took its name
+  /// keeps its attributes. Where it cannot be told, it stays private.
   Future<void> _copyDirectoryAttributes(String path, RemoteFile like, {required bool keepAccess}) async {
-    final now = await fs.stat(path, followLinks: false);
-    if (now.type != RemoteFileType.directory) throw RemoteFsException(FileFailure.changed, path);
-    var own = now.uid == like.uid && now.gid == like.gid;
-    if (!own && like.uid != null) {
-      await _tolerate(() async {
-        await fs.setOwner(path, like.uid!, like.gid!);
-        own = true;
-      });
+    final RemoteWriter directory;
+    try {
+      directory = await fs.openForAttributes(path);
+    } on RemoteFsException catch (e) {
+      if (e.kind == FileFailure.lost) rethrow;
+      return;
     }
-    if (like.mode case final mode?) {
-      final wanted = !keepAccess
-          ? _privateMode(mode)
-          : own
-          ? mode
-          : mode & 0x1ff;
-      await _tolerate(() => fs.setMode(path, wanted));
+    try {
+      final now = await directory.stat();
+      // A directory may hand on its group (02000).
+      if (now.type != RemoteFileType.directory || (now.mode ?? 0) & ~0x400 != _ownDirectory) return;
+      await _copyAttributes(directory, like, keepAccess: keepAccess);
+    } finally {
+      await directory.abort();
     }
-    if (like.modified case final at?) await _tolerate(() => fs.setModified(path, at));
   }
+
+  /// Private, and with a bit nobody sets for that.
+  static const _ownDirectory = 0x3c0;
 
   Future<void> _tolerate(Future<void> Function() change) async {
     try {
@@ -938,7 +1009,7 @@ final class FileOperations {
         case RemoteFileType.directory:
           // Private until everything is in it.
           await stay();
-          await fs.makeDirectory(target, private: true);
+          await fs.makeDirectory(target, mode: _ownDirectory);
           real[target] = RemotePath.join(real[directory]!, RemotePath.name(target));
           directories.add((target, f));
         case RemoteFileType.link:
@@ -1028,31 +1099,80 @@ final class FileOperations {
   static const maxSearched = 200000;
 }
 
-/// Where content is until it is in its place: in a private directory, or in
-/// hidden files.
-final class _Stage {
-  const _Stage.directory(this.path, this.uid) : isDirectory = true;
-  const _Stage.file(this.path) : isDirectory = false, uid = null;
+/// What this app put next to a file it writes, and how to know it again:
+/// new and old content in a private directory, or in hidden files.
+///
+/// The names in the directory are random. Nobody else can look into it, so
+/// what has these names is surely from this app, whoever may have put another
+/// directory in its place.
+final class HiddenFiles {
+  HiddenFiles({
+    required this.path,
+    required this.target,
+    required this.key,
+    this.isDirectory,
+    this.uid,
+    this.was,
+    this.undo = false,
+  });
+
+  factory HiddenFiles.fromJson(String path, Map<String, Object?> json) => HiddenFiles(
+    path: path,
+    target: json['target']! as String,
+    key: json['key']! as String,
+    isDirectory: json['directory'] as bool?,
+    uid: json['uid'] as int?,
+    undo: json['undo'] == true,
+    was: switch (json['was']) {
+      [final int? mode, final int? uid, final int? gid] => RemoteFile(
+        path: json['target']! as String,
+        type: RemoteFileType.file,
+        mode: mode,
+        uid: uid,
+        gid: gid,
+      ),
+      _ => null,
+    },
+  );
+
+  Map<String, Object?> toJson() => {
+    'target': target,
+    'key': key,
+    'directory': isDirectory,
+    'uid': uid,
+    if (undo) 'undo': true,
+    if (was case final f?) 'was': [f.mode, f.uid, f.gid],
+  };
+
   final String path;
 
-  /// Who made the directory, as far as the server tells.
-  final int? uid;
-  final bool isDirectory;
+  /// The file they are for.
+  final String target;
+  final String key;
 
-  String get data => isDirectory ? '$path/data' : path;
+  /// `null` until the server was asked.
+  bool? isDirectory;
 
-  /// The same once it is complete and being written into the existing file.
-  String get ready => isDirectory ? '$path/ready' : '${path.substring(0, path.length - 4)}.ready.tmp';
+  /// Who made them, as far as the server tells.
+  int? uid;
 
-  /// What was in the existing file.
-  String get former => isDirectory ? '$path/former' : '${path.substring(0, path.length - 4)}.former.tmp';
-}
+  /// Attributes of the [target] before it was overwritten.
+  RemoteFile? was;
 
-/// What an interrupted [FileOperations.writeFile] left, and how to know it
-/// again.
-final class PartialFile {
-  const PartialFile(this.path, {required this.uid, required this.isDirectory});
-  final String path;
-  final int? uid;
-  final bool isDirectory;
+  /// Whether a broken overwriting is to be taken back instead of finished.
+  bool undo;
+
+  /// Whether the [target] may be neither the old nor the new one.
+  bool _torn = false;
+
+  String _name(String what) =>
+      isDirectory ?? true ? '$path/$key.$what' : '${path.substring(0, path.length - 4)}.$what.tmp';
+
+  String get data => isDirectory ?? true ? _name('data') : path;
+
+  /// The same once it is complete and being written into the target.
+  String get ready => _name('ready');
+
+  /// What was in the target.
+  String get former => _name('former');
 }

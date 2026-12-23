@@ -232,18 +232,20 @@ void main() {
     final app = await start(tester);
     // After the first byte was overwritten.
     final fs = await files.open();
-    await fs.makeDirectory('/tmp/.f.1.gatget.tmp', private: true);
-    await put('/tmp/.f.1.gatget.tmp/former', 3, 65);
+    await fs.makeDirectory('/tmp/.f.1.gatget.tmp', mode: 0x1c0);
+    await put('/tmp/.f.1.gatget.tmp/k.former', 3, 65);
     await put('/tmp/f', 3, 65);
     await (await fs.openForWriting('/tmp/f')).add(Uint8List.fromList([66]));
-    await put('/tmp/.f.1.gatget.tmp/ready', 3, 66);
+    await put('/tmp/.f.1.gatget.tmp/k.ready', 3, 66);
     await app
         .read(keyValueStoreProvider)
         .setString(
           FileConnections.leftoversKey('h'),
           jsonEncode({
             'host': _host('one.invalid').credentialBinding,
-            'paths': {'/tmp/.f.1.gatget.tmp': '/tmp/f'},
+            'hidden': {
+              '/tmp/.f.1.gatget.tmp': {'target': '/tmp/f', 'key': 'k', 'directory': true},
+            },
           }),
         );
     await (await app.read(fileConnectionsProvider).open('h', prompter: null)).close();
@@ -254,6 +256,49 @@ void main() {
     expect([await for (final c in fs.read(former.path)) ...c], [65, 65, 65]);
     expect(app.read(keyValueStoreProvider).getString(FileConnections.leftoversKey('h')), isNull);
   });
+
+  for (final pausing in [true, false]) {
+    testWidgets('cancelled while ${pausing ? 'waiting to try again' : 'interrupted'}: the old content is back', (
+      tester,
+    ) async {
+      Future<List<int>> now() async => [await for (final c in (await files.open()).read('/tmp/x')) ...c];
+      var torn = false;
+      for (var n = 100; n < 250 && !torn; n++) {
+        final app = await start(tester);
+        await put('/tmp/x', 90000, 65);
+        final transfers = app.read(fileTransfersProvider.notifier);
+        transfers.upload(_host('one.invalid'), file, '/tmp/x', overwrite: true);
+        await tester.pump(const Duration(milliseconds: 100));
+        files.breaksAfter = n;
+        Future<void> pump(int steps, {bool Function()? until}) async {
+          for (var i = 0; i < steps && !(until?.call() ?? false); i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
+
+        await pump(200, until: () => files.isClosed);
+        expect(files.isClosed, isTrue);
+        for (final c in connections) {
+          c.isClosed = true;
+        }
+        final t = app.read(fileTransfersProvider).single;
+        if (!pausing) await pump(400, until: () => t.status == TransferStatus.interrupted);
+        await pump(2);
+        files.repair();
+        final left = await now();
+        torn = left.contains(0) && left.contains(65);
+        if (!torn) continue;
+        expect(t.status, pausing ? TransferStatus.running : TransferStatus.interrupted);
+        await transfers.cancel(t);
+        await pump(20);
+        expect(t.status, TransferStatus.cancelled);
+        expect(await now(), List.filled(90000, 65));
+        expect((await names()).where((n) => n.contains('gatget')), isEmpty);
+      }
+      expect(torn, isTrue);
+      await tester.pump(const Duration(minutes: 1));
+    });
+  }
 
   testWidgets('before a file is overwritten, the way back is written down', (tester) async {
     final app = await start(tester);
