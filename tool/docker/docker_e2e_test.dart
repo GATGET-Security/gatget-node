@@ -655,7 +655,8 @@ echo 'PW=Hunter$Secret99word' >/srv/chain/.env; publish chain 2.$(date +%s)''');
     expect((await _backend.start(_target, unit, jobId: id, plan: plan)).outcome, StartOutcome.started);
     expect((await _follow(id)).result, JobResult.succeeded, reason: 'loop failed before as well');
     final after = await _container('chain-dep-1');
-    expect((after.id == before.id, after.startedAt == before.startedAt), (true, false));
+    // Older versions of Compose make it anew instead of restarting it.
+    expect(after.startedAt, isNot(before.startedAt));
     expect(await _sh('grep -c Secret99word /var/lib/gatget-node/$id.log || true'), '0');
     await _sh('cd /srv/chain && docker compose down 2>&1');
   });
@@ -673,15 +674,20 @@ docker run -d --name crowd-1 --expose 20000-22500 $_r/crowd; docker run -d --nam
     await _sh('''
 printf 'sleep 60\\n' >/var/lib/gatget-node/0fake.sh; (sh /var/lib/gatget-node/0fake.sh >/dev/null 2>&1 &)
 adduser -D -G "\$(stat -c %G /var/run/docker.sock)" plain 2>/dev/null || true''');
-    final script = buildDockerActionScript(
-      unit: DockerUnit.container(inv.containers.firstWhere((c) => c.name == 'crowd-2').id),
-      action: DockerAction.restart,
-      ident: inv.ident,
-    );
-    final p = await Process.start('docker', ['exec', '-i', '-u', 'plain', _name, '/bin/sh', '-s']);
-    p.stdin.add(utf8.encode(script));
-    await p.stdin.close();
-    expect(await p.stdout.transform(utf8.decoder).join(), contains('busy'));
-    await _sh('pkill -f 0fake.sh; rm /var/lib/gatget-node/0fake.sh; docker rm -f crowd-1 crowd-2');
+    Future<String> plain(String script) async {
+      final p = await Process.start('docker', ['exec', '-i', '-u', 'plain', _name, '/bin/sh', '-s']);
+      p.stdin.add(utf8.encode(script));
+      await p.stdin.close();
+      return p.stdout.transform(utf8.decoder).join();
+    }
+
+    // Without root, a system may be known by something else.
+    final unit = DockerUnit.container(inv.containers.firstWhere((c) => c.name == 'crowd-2').id);
+    final ident = RegExp('@ident=([0-9a-f]+)').firstMatch(await plain(buildDockerPlanScript(unit)))![1]!;
+    final script = buildDockerActionScript(unit: unit, action: DockerAction.restart, ident: ident);
+    expect(await plain(script), contains('@action=busy'));
+    await _sh('pkill -f 0fake.sh; rm /var/lib/gatget-node/0fake.sh');
+    expect(await plain(script), contains('@action=ok'));
+    await _sh('docker rm -f crowd-1 crowd-2');
   });
 }
