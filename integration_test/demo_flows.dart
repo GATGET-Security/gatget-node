@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/docker_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
@@ -321,6 +322,11 @@ void demoFlows(Boot boot) {
     await r.press(l.dkUpdateNow);
     await r.until('failure', () => find.text(l.dkFailUnhealthy).evaluate().isNotEmpty, seconds: 60);
     await r.back();
+    // The list is read again after the job; an open menu would not change.
+    await r.until('the former version is known', () {
+      final docker = r.app.read(dockerProvider).values.map((v) => v.inventory).nonNulls;
+      return docker.any((i) => i.project('paperless') != null && i.restorable(i.project('paperless')!).isNotEmpty);
+    });
     await r.tap(find.byTooltip(l.dkActionsFor('paperless')));
     await r.tap(l.dkRestore);
     await r.press(l.dkRestoreNow);
