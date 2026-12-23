@@ -3,7 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-22 · **Version:** 0.8.0 (being prepared as the first public release)
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 (tested; release as the first public beta under way)
 
 ## State
 
@@ -18,10 +18,10 @@ hundred package updates in real operation (0.5.0). Which systems and ways were u
 
 | Check | Result |
 |---|---|
-| `flutter analyze`, `flutter test` | clean; all 692 pass (locally; the last commits had no CI yet, see below) |
+| `flutter analyze`, `flutter test`, release APK builds | clean; all 692 pass, on GitHub as well |
 | Emulators (Android 7, 14, 16; en, ru, de; up to text ×1.3) | all 8 flows pass on each: 7 in demo mode, 1 against a local TLS server |
-| Release build on Android 15 | tabs, terminal, deletion confirmed by typing, rotation, back key, killed process pass. The step "app lock with the device PIN" and the log check after it passed for 0.7, **not yet for 0.8**: twice the script stopped there, first because it typed too early, then probably because the row it looks for is now below the fold. Both changed, not run again |
-| **Remote access, emulators (Android 10, 16)** | **not finished.** Passed on both: import from a file, Android's question, certificate, sign-in through the tunnel in 1 s; no key in the log. Failed since: two races in the first setup, fixed and covered by a widget test as far as Dart goes, but **not run on Android again**. Never reached: only this app uses the tunnel (the rules looked right, the check was too strict), terminal/VM console/SSH through it, coming home, foreign Wi-Fi, other VPN, permission revoked, switching servers. These pass only against a simulated phone |
+| Release build on Android 15 | passes: tabs, terminal, deletion confirmed by typing, rotation, back key, killed process, app lock with the device PIN, nothing secret in the log |
+| Remote access, emulators (Android 10, 16) | the whole journey passes on both (run 51207423676): setup from a file and by hand, only this app uses the tunnel, terminal, VM console and SSH through it, coming home and leaving, a foreign Wi-Fi with the same addresses, other VPNs, permission taken away, VPN server down, two servers with the same address. No key in the log. The failures on the way there were mistakes of the test and its pretend server, not of the app |
 | Disposable Proxmox VE 9.3.1 | all 19 live tests pass, among them the VM console, backup/restore, updates of node and container, second factor, node restart |
 | Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents; 0.8: three, 29 findings. All confirmed ones fixed, most with tests; two are documented limits (ADR 0022, always-on VPN on Android 7–8.0). The last fixes were not reviewed again |
 | Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
@@ -83,10 +83,9 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
 ## Next steps
 
-1. Run *CI*, *Android* and *Remote access* on GitHub until they are green, the whole journey in `integration_test/vpn_test.dart` included. *Proxmox VE* is green for the present code (run 51089874224): nothing it tests has changed since.
-2. Release v0.8.0: signed draft, final approval by the owner.
-3. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
-4. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
+1. Release v0.8.0: approval of the run by the owner, signed draft, check of the draft, publication by the owner.
+2. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
+3. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

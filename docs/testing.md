@@ -13,7 +13,7 @@
 
 `android.yml`, `vpn.yml` and `proxmox.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
-The remote access journey has not passed as a whole yet: see [STATUS.md](context/STATUS.md).
+Latest results: [STATUS.md](context/STATUS.md).
 
 ## Run them
 
