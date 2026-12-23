@@ -20,7 +20,7 @@ import 'job_view.dart';
 
 /// Whether the app itself can install this system's updates right now.
 bool canUpdateInOrder(SystemState s) =>
-    s.status == MaintenanceStatus.updates &&
+    s.packageStatus == MaintenanceStatus.updates &&
     (s.known == null || s.needsSetup) &&
     (s.report?.packageManager.installable ?? false);
 
@@ -143,7 +143,7 @@ class _GuidedMaintenancePageState extends ConsumerState<GuidedMaintenancePage> {
                   ),
                   title: t.name,
                   subtitle: j != null
-                      ? context.jobResult(j.result, failure: j.failure).title
+                      ? context.jobResult(j.result, failure: j.failure, kind: j.kind).title
                       : skipped
                       ? l.mntGuidedSkipped
                       : context.systemCode(t),

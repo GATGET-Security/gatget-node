@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/docker/docker.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../maintenance/backend.dart';
@@ -34,7 +35,14 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
       key: _repository.systems[key]!.report(_now.subtract(age)),
   };
 
-  Future<DemoSystem> _system(MaintenanceTarget target, {double delay = 1}) async {
+  /// What an earlier look at Docker found, for the same systems.
+  Map<String, DockerSummary> seedDocker() => {
+    for (final (key, age) in [('guest/100', const Duration(hours: 2)), ('guest/103', const Duration(days: 9))])
+      if (_repository.systems[key] case DemoSystem(:final docker?, :final ident))
+        key: docker.summary(ident, _now.subtract(age)),
+  };
+
+  Future<DemoSystem> system(MaintenanceTarget target, {double delay = 1}) async {
     await _repository.simulateDelay(delay);
     if (offline) throw const SshException(SshFailure.timeout);
     if (target.isGuest) {
@@ -62,6 +70,10 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
       if (_now.isBefore(end)) continue;
       job.finishedAt = end;
       if (job.planChanged) continue;
+      if (job.docker case final docker?) {
+        docker.apply(end);
+        continue;
+      }
       if (job.fails) {
         s
           ..broken =
@@ -80,7 +92,7 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<SystemReport> check(MaintenanceTarget target, {required bool refresh, SshPrompter? prompter}) async =>
-      (await _system(target, delay: refresh ? 4 : 2)).report(_now, refreshed: refresh);
+      (await system(target, delay: refresh ? 4 : 2)).report(_now, refreshed: refresh);
 
   @override
   Future<StartResult> start(
@@ -90,7 +102,7 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
     required String planDigest,
     SshPrompter? prompter,
   }) async {
-    final s = await _system(target);
+    final s = await system(target);
     if (ident != s.ident) return const StartResult(StartOutcome.wrongSystem);
     if (s.jobs.containsKey(jobId)) return const StartResult(StartOutcome.duplicate);
     final active = s.jobs.values.where((j) => j.finishedAt == null).firstOrNull;
@@ -107,18 +119,24 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<JobStatus> status(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) async {
-    final s = await _system(target);
+    final s = await system(target);
     final job = s.jobs[jobId];
     if (job == null) return const JobStatus(result: JobResult.notStarted);
     final elapsed = _now.difference(job.startedAt);
     final progress = jobDuration == Duration.zero
         ? 1.0
         : (elapsed.inMilliseconds / jobDuration.inMilliseconds).clamp(0.0, 1.0);
+    if (job.finishedAt case final end? when job.planChanged) {
+      return JobStatus(
+        result: JobResult.planChanged,
+        startedAt: job.startedAt,
+        endedAt: end,
+        docker: job.docker != null,
+      );
+    }
+    if (job.docker case final docker?) return docker.status(job, progress);
     final log = _log(s, job, progress);
     if (job.finishedAt case final end?) {
-      if (job.planChanged) {
-        return JobStatus(result: JobResult.planChanged, startedAt: job.startedAt, endedAt: end);
-      }
       return JobStatus(
         result: job.fails ? JobResult.failed : JobResult.succeeded,
         phase: JobPhase.checking,
@@ -179,18 +197,18 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<ReadinessFacts> readiness(MaintenanceTarget target, {SshPrompter? prompter}) async =>
-      (await _system(target, delay: 3)).readiness();
+      (await system(target, delay: 3)).readiness();
 
   @override
   Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final s = await _system(target, delay: 3);
+    final s = await system(target, delay: 3);
     // The demo node already runs the current release: no checklist exists.
     return ProxmoxChecklist(ident: s.ident, pveVersion: s.os.version, finished: true);
   }
 
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final s = await _system(target);
+    final s = await system(target);
     final busy = s.jobs.values.any((j) => j.finishedAt == null);
     return BootState(ident: s.ident, boot: s.bootId, busyWith: busy ? 'gatget-node' : null);
   }

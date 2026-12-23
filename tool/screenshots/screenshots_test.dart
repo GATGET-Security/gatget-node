@@ -3,6 +3,7 @@
 //   flutter test tool/screenshots/screenshots_test.dart --update-goldens
 //
 // Output: tool/screenshots/out/*.png (git-ignored). Not part of CI.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/features/docker/docker_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
 import 'package:gatget_node/features/vpn/vpn_import.dart';
@@ -165,6 +167,67 @@ void main() {
       await tester.tap(find.byTooltip('Einstellungen'));
       await shot('07_settings');
 
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
+    testWidgets('docker $mode', (tester) async {
+      debugDisableShadows = false;
+      late DemoMaintenanceBackend backend;
+      final container = await pumpApp(
+        tester,
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        overrides: [
+          maintenanceBackendProvider.overrideWith(
+            (ref) => backend = DemoMaintenanceBackend(
+              ref.watch(repositoryProvider) as DemoProxmoxRepository,
+              jobDuration: const Duration(seconds: 2),
+            ),
+          ),
+        ],
+      );
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      final router = container.read(routerProvider);
+      await container.read(serversProvider.notifier).addDemo();
+      await settle(tester);
+      router.go(Routes.docker);
+      await shot('30_docker_area');
+      final targets = container.listen(maintenanceTargetsProvider, (_, _) {});
+      await settle(tester);
+      final target = targets.read().value!.firstWhere((t) => t.key == 'guest/100');
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => DockerPage(target: target))));
+      await shot('31_docker');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+      await shot('32_docker_more');
+      await tester.tap(find.text('uptime-kuma'));
+      await shot('33_container');
+      await tester.tap(find.text('Logs'));
+      await shot('34_logs');
+      nav.pop();
+      nav.pop();
+      await settle(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+      await settle(tester);
+      await tester.tap(find.text('Images'));
+      await shot('35_images');
+      await tester.tap(find.text('Container'));
+      await settle(tester);
+      await tester.tap(find.text('Aktualisieren …').first);
+      await shot('36_update');
+      await tester.tap(find.text('Jetzt aktualisieren'));
+      await shot('37_progress');
+      backend.jobDuration = Duration.zero;
+      await tester.pump(const Duration(seconds: 6));
+      await shot('38_result');
+      nav.popUntil((r) => r.isFirst);
+      router.go(Routes.maintenance);
+      await shot('39_maintenance');
+      targets.close();
       await unmountApp(tester);
       debugDisableShadows = true;
     });

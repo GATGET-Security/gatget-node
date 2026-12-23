@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
+import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
@@ -19,6 +20,7 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
+import '../docker/docker_page.dart';
 import '../maintenance/maintenance_page.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/manage_providers.dart';
@@ -312,21 +314,21 @@ class _HistoryRow extends StatelessWidget {
   );
 }
 
-class _SectionsCard extends StatelessWidget {
+class _SectionsCard extends ConsumerWidget {
   const _SectionsCard({required this.guest});
   final Guest guest;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final base = Routes.instance(guest.vmid);
+    final target = MaintenanceTarget.guest(guest);
     return ListCard(
       children: [
         if (!guest.template)
-          MaintenanceRow(
-            target: MaintenanceTarget.guest(guest),
-            onTap: () => context.go(Routes.instanceUpdates(guest.vmid)),
-          ),
+          MaintenanceRow(target: target, onTap: () => context.go(Routes.instanceUpdates(guest.vmid))),
+        if (!guest.template && ref.watch(systemStateProvider(target).select((s) => s.hasDocker)))
+          DockerRow(target: target),
         NavRow(icon: LucideIcons.cpu, title: l.hardware, onTap: () => context.go('$base/hardware')),
         NavRow(icon: LucideIcons.network, title: l.network, onTap: () => context.go('$base/network')),
         NavRow(

@@ -1,0 +1,54 @@
+name: Docker
+
+# The Docker scripts of the app against real, disposable Docker daemons: each
+# runs in a container of its own with its own registry (docs/testing.md).
+# Runs when the files change; before a release, start it by hand.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'lib/core/docker/**'
+      - 'lib/core/maintenance/scripts.dart'
+      - 'lib/data/docker/**'
+      - 'tool/docker/**'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  docker:
+    name: Real Docker ${{ matrix.docker }} (disposable)
+    strategy:
+      fail-fast: false
+      matrix:
+        docker: [24, 28, 29]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Start Docker in a container
+        run: tool/docker/disposable_docker.sh gn-docker-${{ matrix.docker }} ${{ matrix.docker }}
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_DOCKER=gn-docker-${{ matrix.docker }} flutter test tool/docker/docker_e2e_test.dart --reporter expanded

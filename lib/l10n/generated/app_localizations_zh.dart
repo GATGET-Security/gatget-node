@@ -1067,6 +1067,461 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disks => '磁盘';
 
   @override
+  String get dkActionBusy => '此系统上已有更改正在进行。请等待其完成。';
+
+  @override
+  String get dkActionFailed => 'Docker 无法执行此操作';
+
+  @override
+  String get dkActionUnknown => '没有响应';
+
+  @override
+  String get dkActionUnknownHint => '不确定该操作是否已执行。系统响应后，列表会显示当前状态。不会重复发送。';
+
+  @override
+  String dkActionsFor(String name) {
+    return '$name 的操作';
+  }
+
+  @override
+  String get dkAllCurrent => '镜像均为最新';
+
+  @override
+  String get dkAnonymous => '未命名';
+
+  @override
+  String get dkAreaHint => '容器和 Compose 项目';
+
+  @override
+  String get dkAreaNone => '尚未发现装有 Docker 的系统';
+
+  @override
+  String get dkAskAuth => '镜像仓库要求登录，或该镜像已不存在';
+
+  @override
+  String get dkAskLimit => '镜像仓库正在限制请求。请稍后重试。';
+
+  @override
+  String get dkAskMissing => '镜像仓库不再提供此标签';
+
+  @override
+  String get dkAskNetwork => '镜像仓库没有响应';
+
+  @override
+  String get dkAskSkipped => '未检查：耗时过长。请重新检查。';
+
+  @override
+  String get dkAskTool => '检查需要系统上有 curl 或 docker buildx';
+
+  @override
+  String get dkAsking => '正在查询镜像仓库 …';
+
+  @override
+  String get dkBlockAutoRemove => '此容器停止时会自动删除（--rm），无法保留以便回退。';
+
+  @override
+  String get dkBlockCompose => '此容器属于 Compose 项目。请更新该项目。';
+
+  @override
+  String get dkBlockConfig => 'Docker Compose 无法读取此项目的文件。请在系统上检查。';
+
+  @override
+  String get dkBlockFilesDiffer => '此项目的容器使用了不同的 Compose 文件启动。请先用同一组文件启动一次。';
+
+  @override
+  String get dkBlockFilesMissing => 'Compose 文件不在项目启动时的位置。可能由某个管理工具保存；请在该工具中更新项目。';
+
+  @override
+  String get dkBlockGone => '此容器或项目已不存在。';
+
+  @override
+  String get dkBlockKept => '上次更新前的版本仍被保留。如果一切正常，请先移除它。';
+
+  @override
+  String get dkBlockManaged => '此容器由其他程序管理。请在该程序中更新。';
+
+  @override
+  String get dkBlockName => '应用无法处理此容器或服务的名称。';
+
+  @override
+  String get dkBlockNetwork => '此容器通过网络与其他容器相连。单独替换可能使它们断开。';
+
+  @override
+  String get dkBlockNoCompose => '此系统缺少 Docker Compose 或版本过旧。';
+
+  @override
+  String get dkBlockNoCurl => '这需要系统上有 curl。应用不会自行安装任何内容。';
+
+  @override
+  String get dkBlockNoPrevious => '没有可回退的先前版本。';
+
+  @override
+  String get dkBlockNothing => '一切均为最新。';
+
+  @override
+  String get dkBlockServiceGone => '某个正在运行的服务已不在 Compose 文件中。请先在系统上处理。';
+
+  @override
+  String get dkBlockStopped => '当前未运行。请先启动，以便应用判断新版本是否正常。';
+
+  @override
+  String get dkBlockUntrusted => '应用无法确定此项目的 Compose 文件来源：它们可能被某个容器修改过。应用不会执行这些文件。';
+
+  @override
+  String get dkBlockVolumes => '此容器使用了无法安全沿用的未命名卷。';
+
+  @override
+  String get dkCheckUpdates => '检查镜像更新';
+
+  @override
+  String get dkContainerId => '容器 ID';
+
+  @override
+  String get dkContainers => '容器';
+
+  @override
+  String dkContainersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个容器');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkCpuLimit => 'CPU 限制';
+
+  @override
+  String get dkDenied => '所用账户无权访问此系统上的 Docker。需要 root。';
+
+  @override
+  String get dkDown => 'Docker 已安装，但其服务没有响应。';
+
+  @override
+  String get dkEmpty => '没有容器';
+
+  @override
+  String dkExited(int code) {
+    return '以错误 $code 退出';
+  }
+
+  @override
+  String get dkFailDaemon => 'Docker 没有响应。未做任何更改。';
+
+  @override
+  String get dkFailPull => '无法下载新镜像。容器保持不变并继续运行。';
+
+  @override
+  String get dkFailRecreate => 'Docker 无法替换某个容器。输出中有原因。请检查哪些容器正在运行。';
+
+  @override
+  String get dkFailUndone => '新容器未能启动。已恢复使用先前的容器。';
+
+  @override
+  String get dkFailUnhealthy => '容器已替换，但至少有一个运行不正常。请查看其日志，或回退到先前版本。';
+
+  @override
+  String get dkFiles => 'Compose 文件';
+
+  @override
+  String get dkImageId => '镜像 ID';
+
+  @override
+  String dkImageUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个镜像更新');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkImages => '镜像';
+
+  @override
+  String get dkImgLocal => '在此系统上构建或载入';
+
+  @override
+  String get dkImgPinned => '固定到特定镜像';
+
+  @override
+  String get dkImgPulled => '较新的镜像已下载';
+
+  @override
+  String get dkInternal => '仅内部';
+
+  @override
+  String get dkJobGoBackHint => '查看日志，或回退到先前版本';
+
+  @override
+  String get dkJobPlanChanged => '期间发生了变化';
+
+  @override
+  String get dkJobPlanChangedHint => '镜像、容器或 Compose 文件已不是您确认时的状态。正在运行的容器未受影响。请重新开始以查看当前状态。';
+
+  @override
+  String get dkJobRestoreFailed => '回退失败';
+
+  @override
+  String get dkJobRestored => '先前版本已重新运行';
+
+  @override
+  String get dkJobRestoredHint => '您离开的版本会保留，以便再次切换回去。';
+
+  @override
+  String get dkJobRestoring => '正在回退到先前版本';
+
+  @override
+  String get dkJobStillStarting => '等待结束时健康检查尚未完成。请几分钟后再查看。';
+
+  @override
+  String get dkJobUpdated => '容器已更新';
+
+  @override
+  String get dkJobUpdatedHint => '新容器正在运行。先前版本已保留。';
+
+  @override
+  String get dkKept => '先前版本';
+
+  @override
+  String get dkKeptHint => '上次更新前的版本，已停止并保留';
+
+  @override
+  String get dkKeptImage => '保留以便回退';
+
+  @override
+  String get dkLoading => '正在读取 Docker …';
+
+  @override
+  String get dkLogs => '日志';
+
+  @override
+  String get dkLogsEmpty => '此容器没有任何输出';
+
+  @override
+  String get dkLogsFollow => '跟踪';
+
+  @override
+  String get dkLogsMore => '显示更多';
+
+  @override
+  String dkLook(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '在 $count 个系统上查找 Docker');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkLookHint => '检查尚未查询过 Docker 的系统。不会安装或更改任何内容。';
+
+  @override
+  String dkManaged(String name) {
+    return '由 $name 管理';
+  }
+
+  @override
+  String get dkMemoryLimit => '内存限制';
+
+  @override
+  String get dkMounts => '数据';
+
+  @override
+  String get dkNetworks => '网络';
+
+  @override
+  String get dkNeverStarted => '从未启动';
+
+  @override
+  String get dkNoCli => 'Docker 正在此处运行，但缺少“docker”命令。应用需要该命令。';
+
+  @override
+  String get dkNone => '此系统上没有 Docker。应用不会安装它。';
+
+  @override
+  String get dkNotAsked => '尚未检查镜像更新';
+
+  @override
+  String get dkNoteData => '卷和数据保持不变。不会删除任何内容。';
+
+  @override
+  String get dkNoteDowntime => '这些容器会被替换，期间短暂不可用。';
+
+  @override
+  String dkNoteDrift(String names) {
+    return '自上次启动后 Compose 文件中有更改，将一并应用：$names';
+  }
+
+  @override
+  String get dkNoteKeepContainer => '当前容器会停止并保留，以便回退。';
+
+  @override
+  String get dkNoteKeepImage => '当前镜像会保留，以便回退。';
+
+  @override
+  String get dkNoteRelease => '应用无法得知新版本是否需要手动步骤。如有疑问，请先阅读其发行说明。';
+
+  @override
+  String get dkNoteRestoreData => '数据不会随之回退。如果新版本转换了数据库，旧版本可能无法启动。此时需要使用备份恢复。';
+
+  @override
+  String get dkNoteRestoreSwap => '当前运行的版本会保留，以便再次切换回来。';
+
+  @override
+  String dkNoteSpace(String free) {
+    return 'Docker 存放镜像的位置仅剩 $free';
+  }
+
+  @override
+  String get dkNothingDeleted => '应用绝不会删除镜像、卷或网络';
+
+  @override
+  String get dkNothingHere => '这里没有内容';
+
+  @override
+  String get dkPhaseReplacing => '正在替换容器';
+
+  @override
+  String get dkPlanLoading => '正在检查会有哪些更改 …';
+
+  @override
+  String get dkPodman => '此处响应的是 Podman 而非 Docker。应用不对其进行管理。';
+
+  @override
+  String get dkPortInside => '仅容器之间';
+
+  @override
+  String get dkPortLocal => '仅系统本机';
+
+  @override
+  String get dkPortPublic => '可从网络访问';
+
+  @override
+  String get dkPorts => '端口';
+
+  @override
+  String get dkPrivileged => '此容器对系统拥有完全权限。';
+
+  @override
+  String dkProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个有问题');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkProject => 'Compose 项目';
+
+  @override
+  String get dkProjectAsWhole => 'Compose 项目会作为整体更新。';
+
+  @override
+  String get dkReadOnly => '只读';
+
+  @override
+  String get dkRemoveKept => '移除';
+
+  @override
+  String get dkRemoveKeptHint => '之后将无法从这里回退到该版本。其镜像和卷仍保留在系统上。';
+
+  @override
+  String get dkRemoveKeptTitle => '移除先前版本？';
+
+  @override
+  String get dkRestart => '重启';
+
+  @override
+  String get dkRestartHint => '期间会短暂不可用。';
+
+  @override
+  String get dkRestartPolicy => '重启策略';
+
+  @override
+  String dkRestartTitle(String name) {
+    return '重启 $name？';
+  }
+
+  @override
+  String get dkRestarting => '反复重启';
+
+  @override
+  String get dkRestarts => '自动重启次数';
+
+  @override
+  String get dkRestore => '先前版本 …';
+
+  @override
+  String get dkRestoreNow => '立即回退';
+
+  @override
+  String dkRestoreTitle(String name) {
+    return '回退到 $name 的先前版本？';
+  }
+
+  @override
+  String dkRunningOf(int running, int total) {
+    return '$running/$total 正在运行';
+  }
+
+  @override
+  String get dkSingle => '独立容器';
+
+  @override
+  String get dkSocket => '此容器可以控制 Docker，从而控制整个系统。';
+
+  @override
+  String get dkStartedAt => '启动时间';
+
+  @override
+  String get dkStarting => '正在启动';
+
+  @override
+  String get dkStop => '停止';
+
+  @override
+  String get dkStopHint => '将保持停止，直到您再次启动。数据会保留。';
+
+  @override
+  String dkStopTitle(String name) {
+    return '停止 $name？';
+  }
+
+  @override
+  String get dkStoppedAt => '停止时间';
+
+  @override
+  String dkSystems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统装有 Docker');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnavailable => 'Docker 不可用';
+
+  @override
+  String dkUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个无法检查');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnhealthy => '不健康';
+
+  @override
+  String get dkUnused => '未使用';
+
+  @override
+  String get dkUpdate => '更新 …';
+
+  @override
+  String get dkUpdateAvailable => '有可用更新';
+
+  @override
+  String get dkUpdateNow => '立即更新';
+
+  @override
+  String get dkUpdateShort => '更新';
+
+  @override
+  String dkUpdateTitle(String name) {
+    return '更新 $name？';
+  }
+
+  @override
+  String get dkVolumes => '卷';
+
+  @override
   String get download => '下载';
 
   @override

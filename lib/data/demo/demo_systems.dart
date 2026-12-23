@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 
 import '../../core/maintenance/maintenance.dart';
 import '../maintenance/target.dart';
+import 'demo_docker.dart';
 
 const _gib = 1024 * 1024 * 1024;
 
@@ -31,6 +32,7 @@ final class DemoSystem {
     this.busyChecks = 0,
     this.downloadSize = 0,
     this.lastRefresh,
+    this.docker,
   });
 
   final String key;
@@ -57,6 +59,7 @@ final class DemoSystem {
   int busyChecks;
   final int downloadSize;
   DateTime? lastRefresh;
+  DemoDocker? docker;
   bool rebootFlag = false;
   String? broken;
   DateTime? restartedAt;
@@ -101,6 +104,7 @@ final class DemoSystem {
       problems: {if (busy) CheckProblem.busy, if (broken != null) CheckProblem.brokenPackages},
       busyWith: busy ? 'unattended-upgr' : null,
       jobs: jobs.keys.toList(),
+      docker: docker != null,
     );
   }
 
@@ -190,6 +194,7 @@ final class DemoJob {
     required this.packages,
     required this.fails,
     this.planChanged = false,
+    this.docker,
   });
   final String id;
   final DateTime startedAt;
@@ -198,6 +203,9 @@ final class DemoJob {
 
   /// The confirmed plan was no longer the current one: nothing is installed.
   final bool planChanged;
+
+  /// Set when the job changes containers instead of packages.
+  final DemoDockerJob? docker;
   DateTime? finishedAt;
 }
 
@@ -465,5 +473,6 @@ Map<String, DemoSystem> demoSystems(DateTime now) {
       inContainer: false,
     ),
   ];
-  return {for (final s in systems) s.key: s};
+  final docker = demoDocker();
+  return {for (final s in systems) s.key: s..docker = docker[s.key]};
 }

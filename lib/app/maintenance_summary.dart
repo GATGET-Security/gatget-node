@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/docker/docker.dart';
 import '../core/maintenance/maintenance.dart';
 import '../core/proxmox/proxmox.dart';
 import '../data/maintenance/records.dart';
@@ -45,6 +46,7 @@ final class SystemState {
     this.known,
     this.apiUpdates,
     this.restartedSince = false,
+    this.docker,
   });
 
   final MaintenanceTarget target;
@@ -64,9 +66,18 @@ final class SystemState {
   /// about a restart is outdated.
   final bool restartedSince;
 
+  /// Docker as last seen; `null` when nobody looked yet.
+  final DockerSummary? docker;
+
   UpdateJob? get openJob => lastJob?.isOpen ?? false ? lastJob : null;
   int get updateCount => report?.updateCount ?? apiUpdates ?? 0;
   int get securityCount => report?.securityCount ?? 0;
+
+  bool get hasDocker => docker?.isPresent ?? false;
+
+  /// Containers with a newer image. Nothing can be done about them while
+  /// the system is switched off.
+  int get imageUpdates => known == AccessProblem.guestStopped ? 0 : docker?.updates ?? 0;
 
   /// Whether [updateCount] says something: "0" without a check does not.
   bool get updatesKnown => report != null || apiUpdates != null;
@@ -105,11 +116,21 @@ final class SystemState {
   /// merely cannot be checked, or is switched off, does not count.
   bool get needsAttention => switch (status) {
     MaintenanceStatus.failed || MaintenanceStatus.updates || MaintenanceStatus.restart => true,
-    MaintenanceStatus.problem => updateCount > 0 || needsRestart || _outcomeLost,
+    MaintenanceStatus.problem => updateCount > 0 || imageUpdates > 0 || needsRestart || _outcomeLost,
     _ => false,
   };
 
-  MaintenanceStatus get status {
+  /// Packages and containers together. A restart that is due comes first: it
+  /// completes updates that are installed already.
+  MaintenanceStatus get status => switch (packageStatus) {
+    MaintenanceStatus.upToDate ||
+    MaintenanceStatus.unsupported ||
+    MaintenanceStatus.notChecked when imageUpdates > 0 => MaintenanceStatus.updates,
+    final s => s,
+  };
+
+  /// Without the containers, for the page about packages.
+  MaintenanceStatus get packageStatus {
     if (openJob != null) return MaintenanceStatus.working;
     if (problem == AccessProblem.guestStopped) return MaintenanceStatus.stopped;
     final job = lastJob;
@@ -146,6 +167,7 @@ SystemState systemState(
     known: known,
     apiUpdates: report == null ? apiUpdates : null,
     restartedSince: report != null && bootedAt != null && bootedAt.isAfter(report.checkedAt),
+    docker: records.docker[target.key],
   );
 }
 
@@ -201,6 +223,11 @@ final class MaintenanceSummary {
   int get suggestedRestarts => systems.where((s) => s.suggestsRestart && s.status != MaintenanceStatus.stopped).length;
   int get checked => systems.where((s) => s.report != null).length;
   int unsupportedReleases(DateTime now) => systems.where((s) => s.support(now) == SupportPhase.ended).length;
+
+  /// Systems with Docker, and the containers with newer images on them.
+  Iterable<SystemState> get withDocker => systems.where((s) => s.hasDocker);
+  int get imageUpdates => systems.fold(0, (n, s) => n + s.imageUpdates);
+
   int get upgradable => systems.where((s) => s.target.kind != SystemKind.node && s.report?.upgradePath != null).length;
 
   /// The most recent check of any system.

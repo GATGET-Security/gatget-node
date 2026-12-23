@@ -1922,6 +1922,840 @@ abstract class AppLocalizations {
   /// **'Disks'**
   String get disks;
 
+  /// No description provided for @dkActionBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is already being changed on this system. Wait until it is done.'**
+  String get dkActionBusy;
+
+  /// No description provided for @dkActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker could not do that'**
+  String get dkActionFailed;
+
+  /// No description provided for @dkActionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get dkActionUnknown;
+
+  /// No description provided for @dkActionUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is unclear whether the action was carried out. The list shows the current state as soon as the system answers. Nothing is sent again.'**
+  String get dkActionUnknownHint;
+
+  /// No description provided for @dkActionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String dkActionsFor(String name);
+
+  /// No description provided for @dkAllCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Images are up to date'**
+  String get dkAllCurrent;
+
+  /// No description provided for @dkAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get dkAnonymous;
+
+  /// No description provided for @dkAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers and Compose projects'**
+  String get dkAreaHint;
+
+  /// No description provided for @dkAreaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No system with Docker known yet'**
+  String get dkAreaNone;
+
+  /// No description provided for @dkAskAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'The registry requires a sign-in, or the image no longer exists there'**
+  String get dkAskAuth;
+
+  /// No description provided for @dkAskLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The registry is limiting requests. Try again later.'**
+  String get dkAskLimit;
+
+  /// No description provided for @dkAskMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The registry no longer offers this tag'**
+  String get dkAskMissing;
+
+  /// No description provided for @dkAskNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The registry did not answer'**
+  String get dkAskNetwork;
+
+  /// No description provided for @dkAskSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked: it would have taken too long. Check again.'**
+  String get dkAskSkipped;
+
+  /// No description provided for @dkAskTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking needs curl or docker buildx on the system'**
+  String get dkAskTool;
+
+  /// No description provided for @dkAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the registries …'**
+  String get dkAsking;
+
+  /// No description provided for @dkBlockAutoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'This container deletes itself when it stops (--rm). It cannot be kept for going back.'**
+  String get dkBlockAutoRemove;
+
+  /// No description provided for @dkBlockCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'This container belongs to a Compose project. Update the project.'**
+  String get dkBlockCompose;
+
+  /// No description provided for @dkBlockConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker Compose cannot read the files of this project. Check them on the system.'**
+  String get dkBlockConfig;
+
+  /// No description provided for @dkBlockFilesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The containers of this project were started with different Compose files. Start it once with one set of files.'**
+  String get dkBlockFilesDiffer;
+
+  /// No description provided for @dkBlockFilesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The Compose files are not where the project was started from. A management tool may keep them; then update the project there.'**
+  String get dkBlockFilesMissing;
+
+  /// No description provided for @dkBlockGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This container or project no longer exists.'**
+  String get dkBlockGone;
+
+  /// No description provided for @dkBlockKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The version before the last update is still kept. Remove it first if everything works.'**
+  String get dkBlockKept;
+
+  /// No description provided for @dkBlockManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program looks after this container. Update it there.'**
+  String get dkBlockManaged;
+
+  /// No description provided for @dkBlockName.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot work with the name of this container or service.'**
+  String get dkBlockName;
+
+  /// No description provided for @dkBlockNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This container is linked to others through its network. Replacing it alone could cut them off.'**
+  String get dkBlockNetwork;
+
+  /// No description provided for @dkBlockNoCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker Compose is missing on this system or too old.'**
+  String get dkBlockNoCompose;
+
+  /// No description provided for @dkBlockNoCurl.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs curl on the system. The app installs nothing on its own.'**
+  String get dkBlockNoCurl;
+
+  /// No description provided for @dkBlockNoPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no previous version to go back to.'**
+  String get dkBlockNoPrevious;
+
+  /// No description provided for @dkBlockNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date.'**
+  String get dkBlockNothing;
+
+  /// No description provided for @dkBlockServiceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A running service is no longer in the Compose files. Clean this up on the system first.'**
+  String get dkBlockServiceGone;
+
+  /// No description provided for @dkBlockStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not running. Start it first, so the app can tell whether the new version works.'**
+  String get dkBlockStopped;
+
+  /// No description provided for @dkBlockUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot be sure where the Compose files of this project come from: a container could have changed them. It does not run them.'**
+  String get dkBlockUntrusted;
+
+  /// No description provided for @dkBlockVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'This container uses an unnamed volume that cannot be carried over safely.'**
+  String get dkBlockVolumes;
+
+  /// No description provided for @dkCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for image updates'**
+  String get dkCheckUpdates;
+
+  /// No description provided for @dkContainerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Container ID'**
+  String get dkContainerId;
+
+  /// No description provided for @dkContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers'**
+  String get dkContainers;
+
+  /// No description provided for @dkContainersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 container} other{{count} containers}}'**
+  String dkContainersCount(int count);
+
+  /// No description provided for @dkCpuLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU limit'**
+  String get dkCpuLimit;
+
+  /// No description provided for @dkDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The account used may not access Docker on this system. It needs root.'**
+  String get dkDenied;
+
+  /// No description provided for @dkDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker is installed, but its service does not answer.'**
+  String get dkDown;
+
+  /// No description provided for @dkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No containers'**
+  String get dkEmpty;
+
+  /// No description provided for @dkExited.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended with error {code}'**
+  String dkExited(int code);
+
+  /// No description provided for @dkFailDaemon.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker did not answer. Nothing was changed.'**
+  String get dkFailDaemon;
+
+  /// No description provided for @dkFailPull.
+  ///
+  /// In en, this message translates to:
+  /// **'The new image could not be downloaded. The containers keep running unchanged.'**
+  String get dkFailPull;
+
+  /// No description provided for @dkFailRecreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker could not replace a container. The output shows why. Check which containers are running.'**
+  String get dkFailRecreate;
+
+  /// No description provided for @dkFailUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'The new container did not start. The previous one is in use again.'**
+  String get dkFailUndone;
+
+  /// No description provided for @dkFailUnhealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'The containers were replaced, but at least one does not run properly. Look at its logs, or go back to the previous version.'**
+  String get dkFailUnhealthy;
+
+  /// No description provided for @dkFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose files'**
+  String get dkFiles;
+
+  /// No description provided for @dkImageId.
+  ///
+  /// In en, this message translates to:
+  /// **'Image ID'**
+  String get dkImageId;
+
+  /// No description provided for @dkImageUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image update} other{{count} image updates}}'**
+  String dkImageUpdates(int count);
+
+  /// No description provided for @dkImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get dkImages;
+
+  /// No description provided for @dkImgLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Built or loaded on this system'**
+  String get dkImgLocal;
+
+  /// No description provided for @dkImgPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned to one exact image'**
+  String get dkImgPinned;
+
+  /// No description provided for @dkImgPulled.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer image already downloaded'**
+  String get dkImgPulled;
+
+  /// No description provided for @dkInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal only'**
+  String get dkInternal;
+
+  /// No description provided for @dkJobGoBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the logs, or go back to the previous version'**
+  String get dkJobGoBackHint;
+
+  /// No description provided for @dkJobPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something changed in the meantime'**
+  String get dkJobPlanChanged;
+
+  /// No description provided for @dkJobPlanChangedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The images, containers or Compose files are no longer the ones you confirmed. The running containers were not touched. Start again to see the current state.'**
+  String get dkJobPlanChangedHint;
+
+  /// No description provided for @dkJobRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Going back failed'**
+  String get dkJobRestoreFailed;
+
+  /// No description provided for @dkJobRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous version is running again'**
+  String get dkJobRestored;
+
+  /// No description provided for @dkJobRestoredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The version you left is kept, so you can return to it.'**
+  String get dkJobRestoredHint;
+
+  /// No description provided for @dkJobRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Going back to the previous version'**
+  String get dkJobRestoring;
+
+  /// No description provided for @dkJobStillStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'A health check had not finished when the app stopped waiting. Look again in a few minutes.'**
+  String get dkJobStillStarting;
+
+  /// No description provided for @dkJobUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers updated'**
+  String get dkJobUpdated;
+
+  /// No description provided for @dkJobUpdatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The new containers are running. The previous version is kept.'**
+  String get dkJobUpdatedHint;
+
+  /// No description provided for @dkKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous version'**
+  String get dkKept;
+
+  /// No description provided for @dkKeptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept, stopped, from before the last update'**
+  String get dkKeptHint;
+
+  /// No description provided for @dkKeptImage.
+  ///
+  /// In en, this message translates to:
+  /// **'kept for going back'**
+  String get dkKeptImage;
+
+  /// No description provided for @dkLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at Docker …'**
+  String get dkLoading;
+
+  /// No description provided for @dkLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get dkLogs;
+
+  /// No description provided for @dkLogsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This container has not written anything'**
+  String get dkLogsEmpty;
+
+  /// No description provided for @dkLogsFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get dkLogsFollow;
+
+  /// No description provided for @dkLogsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get dkLogsMore;
+
+  /// No description provided for @dkLook.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Look for Docker on 1 system} other{Look for Docker on {count} systems}}'**
+  String dkLook(int count);
+
+  /// No description provided for @dkLookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks on the systems that were not asked about Docker yet. Nothing is installed or changed.'**
+  String get dkLookHint;
+
+  /// No description provided for @dkManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by {name}'**
+  String dkManaged(String name);
+
+  /// No description provided for @dkMemoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit'**
+  String get dkMemoryLimit;
+
+  /// No description provided for @dkMounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dkMounts;
+
+  /// No description provided for @dkNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks'**
+  String get dkNetworks;
+
+  /// No description provided for @dkNeverStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Never started'**
+  String get dkNeverStarted;
+
+  /// No description provided for @dkNoCli.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker is running here, but the “docker” command is missing. The app needs it.'**
+  String get dkNoCli;
+
+  /// No description provided for @dkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Docker on this system. The app does not install it.'**
+  String get dkNone;
+
+  /// No description provided for @dkNotAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Image updates not checked yet'**
+  String get dkNotAsked;
+
+  /// No description provided for @dkNoteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes and data are left alone. Nothing is deleted.'**
+  String get dkNoteData;
+
+  /// No description provided for @dkNoteDowntime.
+  ///
+  /// In en, this message translates to:
+  /// **'These containers are replaced and are briefly unavailable.'**
+  String get dkNoteDowntime;
+
+  /// No description provided for @dkNoteDrift.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed in the Compose files since the last start, and applied along with it: {names}'**
+  String dkNoteDrift(String names);
+
+  /// No description provided for @dkNoteKeepContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'The current container is kept, stopped, so you can go back.'**
+  String get dkNoteKeepContainer;
+
+  /// No description provided for @dkNoteKeepImage.
+  ///
+  /// In en, this message translates to:
+  /// **'The current images are kept, so you can go back.'**
+  String get dkNoteKeepImage;
+
+  /// No description provided for @dkNoteRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot know whether a new version needs manual steps. When in doubt, read its release notes first.'**
+  String get dkNoteRelease;
+
+  /// No description provided for @dkNoteRestoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data does not go back with it. If the newer version converted its database, the older one may not start. Then a backup is the way back.'**
+  String get dkNoteRestoreData;
+
+  /// No description provided for @dkNoteRestoreSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'The version running now is kept, so you can return to it.'**
+  String get dkNoteRestoreSwap;
+
+  /// No description provided for @dkNoteSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {free} free where Docker keeps its images'**
+  String dkNoteSpace(String free);
+
+  /// No description provided for @dkNothingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The app never deletes images, volumes or networks'**
+  String get dkNothingDeleted;
+
+  /// No description provided for @dkNothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get dkNothingHere;
+
+  /// No description provided for @dkPhaseReplacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing containers'**
+  String get dkPhaseReplacing;
+
+  /// No description provided for @dkPlanLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking what would change …'**
+  String get dkPlanLoading;
+
+  /// No description provided for @dkPodman.
+  ///
+  /// In en, this message translates to:
+  /// **'Podman answers here instead of Docker. The app does not manage it.'**
+  String get dkPodman;
+
+  /// No description provided for @dkPortInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Only between containers'**
+  String get dkPortInside;
+
+  /// No description provided for @dkPortLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on the system itself'**
+  String get dkPortLocal;
+
+  /// No description provided for @dkPortPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to the network'**
+  String get dkPortPublic;
+
+  /// No description provided for @dkPorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ports'**
+  String get dkPorts;
+
+  /// No description provided for @dkPrivileged.
+  ///
+  /// In en, this message translates to:
+  /// **'This container runs with full rights over the system.'**
+  String get dkPrivileged;
+
+  /// No description provided for @dkProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 with a problem} other{{count} with problems}}'**
+  String dkProblems(int count);
+
+  /// No description provided for @dkProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose project'**
+  String get dkProject;
+
+  /// No description provided for @dkProjectAsWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'A Compose project is updated as a whole.'**
+  String get dkProjectAsWhole;
+
+  /// No description provided for @dkReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'read-only'**
+  String get dkReadOnly;
+
+  /// No description provided for @dkRemoveKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dkRemoveKept;
+
+  /// No description provided for @dkRemoveKeptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer go back to it from here. Its image and volumes stay on the system.'**
+  String get dkRemoveKeptHint;
+
+  /// No description provided for @dkRemoveKeptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the previous version?'**
+  String get dkRemoveKeptTitle;
+
+  /// No description provided for @dkRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get dkRestart;
+
+  /// No description provided for @dkRestartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is briefly unavailable.'**
+  String get dkRestartHint;
+
+  /// No description provided for @dkRestartPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart policy'**
+  String get dkRestartPolicy;
+
+  /// No description provided for @dkRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart {name}?'**
+  String dkRestartTitle(String name);
+
+  /// No description provided for @dkRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps restarting'**
+  String get dkRestarting;
+
+  /// No description provided for @dkRestarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic restarts'**
+  String get dkRestarts;
+
+  /// No description provided for @dkRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous version …'**
+  String get dkRestore;
+
+  /// No description provided for @dkRestoreNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back now'**
+  String get dkRestoreNow;
+
+  /// No description provided for @dkRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the previous version of {name}?'**
+  String dkRestoreTitle(String name);
+
+  /// No description provided for @dkRunningOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{running} of {total} running'**
+  String dkRunningOf(int running, int total);
+
+  /// No description provided for @dkSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone containers'**
+  String get dkSingle;
+
+  /// No description provided for @dkSocket.
+  ///
+  /// In en, this message translates to:
+  /// **'This container can control Docker, and with it the whole system.'**
+  String get dkSocket;
+
+  /// No description provided for @dkStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get dkStartedAt;
+
+  /// No description provided for @dkStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get dkStarting;
+
+  /// No description provided for @dkStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get dkStop;
+
+  /// No description provided for @dkStopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays off until you start it again. Data is kept.'**
+  String get dkStopHint;
+
+  /// No description provided for @dkStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {name}?'**
+  String dkStopTitle(String name);
+
+  /// No description provided for @dkStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get dkStoppedAt;
+
+  /// No description provided for @dkSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system with Docker} other{{count} systems with Docker}}'**
+  String dkSystems(int count);
+
+  /// No description provided for @dkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker is not available'**
+  String get dkUnavailable;
+
+  /// No description provided for @dkUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 could not be checked} other{{count} could not be checked}}'**
+  String dkUnchecked(int count);
+
+  /// No description provided for @dkUnhealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhealthy'**
+  String get dkUnhealthy;
+
+  /// No description provided for @dkUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in use'**
+  String get dkUnused;
+
+  /// No description provided for @dkUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update …'**
+  String get dkUpdate;
+
+  /// No description provided for @dkUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get dkUpdateAvailable;
+
+  /// No description provided for @dkUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get dkUpdateNow;
+
+  /// No description provided for @dkUpdateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get dkUpdateShort;
+
+  /// No description provided for @dkUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {name}?'**
+  String dkUpdateTitle(String name);
+
+  /// No description provided for @dkVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes'**
+  String get dkVolumes;
+
   /// No description provided for @download.
   ///
   /// In en, this message translates to:

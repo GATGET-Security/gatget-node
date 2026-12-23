@@ -61,12 +61,14 @@ extension MaintenanceLabels on BuildContext {
     SystemKind.ssh => l10n.mntKindSsh,
   };
 
-  /// "4 updates", "3 security updates", "Up to date" …
-  String systemStatusLabel(SystemState s) {
+  /// "4 updates", "2 image updates", "Up to date" … With [packagesOnly]
+  /// without the containers, which have their own entry.
+  String systemStatusLabel(SystemState s, {bool packagesOnly = false}) {
     final l = l10n;
-    return switch (s.status) {
+    return switch (packagesOnly ? s.packageStatus : s.status) {
       MaintenanceStatus.working => s.openJob!.result == JobResult.running ? l.mntStatusRunning : l.mntStatusUnknownJob,
       MaintenanceStatus.failed => l.mntStatusFailed,
+      MaintenanceStatus.updates when s.updateCount == 0 => l.dkImageUpdates(s.imageUpdates),
       MaintenanceStatus.updates => l.updatesCount(s.updateCount),
       MaintenanceStatus.restart => l.mntStatusRestart,
       MaintenanceStatus.problem => l.mntStatusProblem,
@@ -77,14 +79,15 @@ extension MaintenanceLabels on BuildContext {
     };
   }
 
-  PillTone systemStatusTone(SystemState s) => switch (s.status) {
-    MaintenanceStatus.working => PillTone.info,
-    MaintenanceStatus.failed => PillTone.danger,
-    MaintenanceStatus.updates => s.securityCount > 0 ? PillTone.warning : PillTone.info,
-    MaintenanceStatus.restart || MaintenanceStatus.problem => PillTone.warning,
-    MaintenanceStatus.upToDate => PillTone.success,
-    MaintenanceStatus.notChecked || MaintenanceStatus.unsupported || MaintenanceStatus.stopped => PillTone.neutral,
-  };
+  PillTone systemStatusTone(SystemState s, {bool packagesOnly = false}) =>
+      switch (packagesOnly ? s.packageStatus : s.status) {
+        MaintenanceStatus.working => PillTone.info,
+        MaintenanceStatus.failed => PillTone.danger,
+        MaintenanceStatus.updates => s.securityCount > 0 ? PillTone.warning : PillTone.info,
+        MaintenanceStatus.restart || MaintenanceStatus.problem => PillTone.warning,
+        MaintenanceStatus.upToDate => PillTone.success,
+        MaintenanceStatus.notChecked || MaintenanceStatus.unsupported || MaintenanceStatus.stopped => PillTone.neutral,
+      };
 
   /// Whether a restart is needed: confirmed, recommended, not, or unknown.
   String restartText(RebootNeed r) => switch (r.advice) {
@@ -102,17 +105,26 @@ extension MaintenanceLabels on BuildContext {
     RebootNeed.none || RebootNeed.unknown => null,
   };
 
-  String jobPhaseLabel(JobPhase p) => switch (p) {
+  String jobPhaseLabel(JobPhase p, {JobKind kind = JobKind.packages}) => switch (p) {
     JobPhase.starting => l10n.mntPhaseStarting,
     JobPhase.verifying => l10n.mntPhaseVerifying,
     JobPhase.downloading => l10n.mntPhaseDownloading,
-    JobPhase.installing => l10n.mntPhaseInstalling,
+    JobPhase.installing => kind.isDocker ? l10n.dkPhaseReplacing : l10n.mntPhaseInstalling,
     JobPhase.checking => l10n.mntPhaseChecking,
   };
 
-  ({String title, String hint}) jobResult(JobResult r, {JobFailure? failure}) {
+  ({String title, String hint}) jobResult(JobResult r, {JobFailure? failure, JobKind kind = JobKind.packages}) {
     final l = l10n;
+    final restore = kind == JobKind.dockerRestore;
     return switch (r) {
+      JobResult.running when restore => (title: l.dkJobRestoring, hint: l.mntJobRunningHint),
+      JobResult.succeeded when restore => (title: l.dkJobRestored, hint: l.dkJobRestoredHint),
+      JobResult.succeeded when kind.isDocker => (title: l.dkJobUpdated, hint: l.dkJobUpdatedHint),
+      JobResult.failed when kind.isDocker => (
+        title: restore ? l.dkJobRestoreFailed : l.mntStatusFailed,
+        hint: jobFailure(failure),
+      ),
+      JobResult.planChanged when kind.isDocker => (title: l.dkJobPlanChanged, hint: l.dkJobPlanChangedHint),
       JobResult.running => (title: l.mntJobRunning, hint: l.mntJobRunningHint),
       JobResult.succeeded => (title: l.mntJobSucceeded, hint: l.mntJobSucceededHint),
       JobResult.failed => (title: l.mntJobFailed, hint: jobFailure(failure)),
@@ -130,15 +142,24 @@ extension MaintenanceLabels on BuildContext {
     JobFailure.noSpace => l10n.mntFailNoSpace,
     JobFailure.network => l10n.mntFailNetwork,
     JobFailure.interruptedBefore => l10n.mntFailInterruptedBefore,
+    JobFailure.imagePull => l10n.dkFailPull,
+    JobFailure.recreate => l10n.dkFailRecreate,
+    JobFailure.undone => l10n.dkFailUndone,
+    JobFailure.unhealthy => l10n.dkFailUnhealthy,
+    JobFailure.daemon => l10n.dkFailDaemon,
     JobFailure.package || null => l10n.mntFailPackage,
   };
 
+  /// "8 packages", "immich · 2 containers".
+  String? jobExtent(UpdateJob j) => j.kind.isDocker
+      ? [?j.subject, if (j.packages > 0) l10n.dkContainersCount(j.packages)].join(' · ')
+      : j.packages > 0
+      ? l10n.mntPackages(j.packages)
+      : null;
+
   /// "8 packages · 2 minutes ago".
-  String jobSubtitle(UpdateJob j) => [
-    jobResult(j.result, failure: j.failure).title,
-    if (j.packages > 0) l10n.mntPackages(j.packages),
-    when(j.startedAt),
-  ].join(' · ');
+  String jobSubtitle(UpdateJob j) =>
+      [jobResult(j.result, failure: j.failure, kind: j.kind).title, ?jobExtent(j), when(j.startedAt)].join(' · ');
 
   ({String text, PillTone tone})? supportLabel(OsRelease os, DateTime now) {
     final l = l10n;

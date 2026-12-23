@@ -6,6 +6,22 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
+First part of 0.9.0: Docker.
+
+### Added
+
+- **Docker and Docker Compose** on nodes, containers, VMs and SSH hosts, over the access the app already uses. Nothing is installed or opened on the server.
+- **Containers, images, volumes and networks** of a system, sorted into Compose projects and single containers, with state, health, CPU, memory, ports, data and logs. Start, stop and restart, for a container or a whole project.
+- **Image updates in the maintenance center:** the check also looks for newer images, asked by your server, not by the app. They count in the overview, have a filter of their own and an area "Docker" with all systems.
+- **Updating with a way back:** the app shows exactly what changes, asks, and then checks that the new containers run properly. The update goes on when the phone loses the connection. The former version is kept, and "Previous version" returns to it. A container that does not start is undone at once.
+- **Nothing is deleted:** no images, volumes, networks or data.
+- **Demo mode** with Docker and Compose systems, including an update that fails.
+
+### Fixed
+
+- **Proxmox VE 8:** without the permission `Sys.Modify`, looking for updates of a node ended with an unexplained error. The app now offers the setup of the access.
+- **Updates on Alpine** were always refused with "another update is running" when the system had only BusyBox, not `util-linux`.
+
 ## [0.8.0] – 2026-12-23
 
 The first public version (beta). Reach the server from anywhere, without

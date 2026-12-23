@@ -1093,6 +1093,475 @@ class AppLocalizationsId extends AppLocalizations {
   String get disks => 'Disk';
 
   @override
+  String get dkActionBusy => 'Sistem ini sedang diubah. Tunggu sampai selesai.';
+
+  @override
+  String get dkActionFailed => 'Docker tidak dapat melakukannya';
+
+  @override
+  String get dkActionUnknown => 'Tidak ada jawaban';
+
+  @override
+  String get dkActionUnknownHint =>
+      'Tidak jelas apakah tindakan itu dijalankan. Daftar menampilkan status terkini begitu sistem menjawab. Tidak ada yang dikirim ulang.';
+
+  @override
+  String dkActionsFor(String name) {
+    return 'Tindakan untuk $name';
+  }
+
+  @override
+  String get dkAllCurrent => 'Image sudah terbaru';
+
+  @override
+  String get dkAnonymous => 'Tanpa nama';
+
+  @override
+  String get dkAreaHint => 'Kontainer dan proyek Compose';
+
+  @override
+  String get dkAreaNone => 'Belum ada sistem dengan Docker yang diketahui';
+
+  @override
+  String get dkAskAuth => 'Registry meminta login, atau image tidak ada lagi di sana';
+
+  @override
+  String get dkAskLimit => 'Registry sedang membatasi permintaan. Coba lagi nanti.';
+
+  @override
+  String get dkAskMissing => 'Registry tidak lagi menyediakan tag ini';
+
+  @override
+  String get dkAskNetwork => 'Registry tidak menjawab';
+
+  @override
+  String get dkAskSkipped => 'Tidak diperiksa: akan terlalu lama. Periksa lagi.';
+
+  @override
+  String get dkAskTool => 'Pemeriksaan memerlukan curl atau docker buildx di sistem';
+
+  @override
+  String get dkAsking => 'Menanyakan registry …';
+
+  @override
+  String get dkBlockAutoRemove =>
+      'Kontainer ini menghapus dirinya saat berhenti (--rm). Tidak dapat disimpan untuk kembali.';
+
+  @override
+  String get dkBlockCompose => 'Kontainer ini milik proyek Compose. Perbarui proyeknya.';
+
+  @override
+  String get dkBlockConfig => 'Docker Compose tidak dapat membaca berkas proyek ini. Periksa di sistem.';
+
+  @override
+  String get dkBlockFilesDiffer =>
+      'Kontainer proyek ini dijalankan dengan berkas Compose yang berbeda. Jalankan sekali dengan berkas yang sama.';
+
+  @override
+  String get dkBlockFilesMissing =>
+      'Berkas Compose tidak ada di tempat proyek dijalankan. Mungkin disimpan oleh alat pengelola; perbarui proyek di sana.';
+
+  @override
+  String get dkBlockGone => 'Kontainer atau proyek ini tidak ada lagi.';
+
+  @override
+  String get dkBlockKept =>
+      'Versi sebelum pembaruan terakhir masih disimpan. Hapus dahulu jika semuanya berjalan baik.';
+
+  @override
+  String get dkBlockManaged => 'Program lain mengelola kontainer ini. Perbarui di sana.';
+
+  @override
+  String get dkBlockName => 'Aplikasi tidak dapat menangani nama kontainer atau layanan ini.';
+
+  @override
+  String get dkBlockNetwork =>
+      'Kontainer ini terhubung dengan yang lain lewat jaringannya. Menggantinya sendiri dapat memutus mereka.';
+
+  @override
+  String get dkBlockNoCompose => 'Docker Compose tidak ada di sistem ini atau terlalu lama.';
+
+  @override
+  String get dkBlockNoCurl => 'Ini memerlukan curl di sistem. Aplikasi tidak menginstal apa pun sendiri.';
+
+  @override
+  String get dkBlockNoPrevious => 'Tidak ada versi sebelumnya untuk dikembalikan.';
+
+  @override
+  String get dkBlockNothing => 'Semuanya sudah terbaru.';
+
+  @override
+  String get dkBlockServiceGone => 'Layanan yang berjalan tidak ada lagi di berkas Compose. Bereskan dahulu di sistem.';
+
+  @override
+  String get dkBlockStopped => 'Tidak sedang berjalan. Jalankan dahulu agar aplikasi tahu apakah versi baru berfungsi.';
+
+  @override
+  String get dkBlockUntrusted =>
+      'Aplikasi tidak dapat memastikan asal berkas Compose proyek ini: kontainer mungkin mengubahnya. Aplikasi tidak menjalankannya.';
+
+  @override
+  String get dkBlockVolumes => 'Kontainer ini memakai volume tanpa nama yang tidak dapat dipindahkan dengan aman.';
+
+  @override
+  String get dkCheckUpdates => 'Periksa pembaruan image';
+
+  @override
+  String get dkContainerId => 'ID kontainer';
+
+  @override
+  String get dkContainers => 'Kontainer';
+
+  @override
+  String dkContainersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kontainer');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkCpuLimit => 'Batas CPU';
+
+  @override
+  String get dkDenied => 'Akun yang dipakai tidak boleh mengakses Docker di sistem ini. Diperlukan root.';
+
+  @override
+  String get dkDown => 'Docker terinstal, tetapi layanannya tidak menjawab.';
+
+  @override
+  String get dkEmpty => 'Tidak ada kontainer';
+
+  @override
+  String dkExited(int code) {
+    return 'Berhenti dengan galat $code';
+  }
+
+  @override
+  String get dkFailDaemon => 'Docker tidak menjawab. Tidak ada yang diubah.';
+
+  @override
+  String get dkFailPull => 'Image baru tidak dapat diunduh. Kontainer tetap berjalan tanpa perubahan.';
+
+  @override
+  String get dkFailRecreate =>
+      'Docker tidak dapat mengganti kontainer. Keluaran menunjukkan alasannya. Periksa kontainer mana yang berjalan.';
+
+  @override
+  String get dkFailUndone => 'Kontainer baru tidak mau berjalan. Yang sebelumnya dipakai kembali.';
+
+  @override
+  String get dkFailUnhealthy =>
+      'Kontainer telah diganti, tetapi setidaknya satu tidak berjalan dengan benar. Lihat lognya atau kembali ke versi sebelumnya.';
+
+  @override
+  String get dkFiles => 'Berkas Compose';
+
+  @override
+  String get dkImageId => 'ID image';
+
+  @override
+  String dkImageUpdates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pembaruan image');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkImages => 'Image';
+
+  @override
+  String get dkImgLocal => 'Dibuat atau dimuat di sistem ini';
+
+  @override
+  String get dkImgPinned => 'Dikunci ke satu image tertentu';
+
+  @override
+  String get dkImgPulled => 'Image yang lebih baru sudah diunduh';
+
+  @override
+  String get dkInternal => 'Hanya internal';
+
+  @override
+  String get dkJobGoBackHint => 'Lihat log atau kembali ke versi sebelumnya';
+
+  @override
+  String get dkJobPlanChanged => 'Ada yang berubah sementara itu';
+
+  @override
+  String get dkJobPlanChangedHint =>
+      'Image, kontainer, atau berkas Compose bukan lagi yang Anda konfirmasi. Kontainer yang berjalan tidak disentuh. Mulai lagi untuk melihat keadaan terkini.';
+
+  @override
+  String get dkJobRestoreFailed => 'Gagal kembali';
+
+  @override
+  String get dkJobRestored => 'Versi sebelumnya berjalan lagi';
+
+  @override
+  String get dkJobRestoredHint => 'Versi yang ditinggalkan tetap disimpan sehingga Anda dapat kembali.';
+
+  @override
+  String get dkJobRestoring => 'Kembali ke versi sebelumnya';
+
+  @override
+  String get dkJobStillStarting =>
+      'Pemeriksaan kesehatan belum selesai saat waktu tunggu berakhir. Lihat lagi beberapa menit lagi.';
+
+  @override
+  String get dkJobUpdated => 'Kontainer diperbarui';
+
+  @override
+  String get dkJobUpdatedHint => 'Kontainer baru berjalan. Versi sebelumnya disimpan.';
+
+  @override
+  String get dkKept => 'Versi sebelumnya';
+
+  @override
+  String get dkKeptHint => 'Disimpan dalam keadaan berhenti, dari sebelum pembaruan terakhir';
+
+  @override
+  String get dkKeptImage => 'disimpan untuk kembali';
+
+  @override
+  String get dkLoading => 'Membaca Docker …';
+
+  @override
+  String get dkLogs => 'Log';
+
+  @override
+  String get dkLogsEmpty => 'Kontainer ini belum menulis apa pun';
+
+  @override
+  String get dkLogsFollow => 'Ikuti';
+
+  @override
+  String get dkLogsMore => 'Tampilkan lagi';
+
+  @override
+  String dkLook(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Cari Docker di $count sistem');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkLookHint => 'Memeriksa sistem yang belum ditanya tentang Docker. Tidak ada yang diinstal atau diubah.';
+
+  @override
+  String dkManaged(String name) {
+    return 'Dikelola oleh $name';
+  }
+
+  @override
+  String get dkMemoryLimit => 'Batas memori';
+
+  @override
+  String get dkMounts => 'Data';
+
+  @override
+  String get dkNetworks => 'Jaringan';
+
+  @override
+  String get dkNeverStarted => 'Belum pernah dijalankan';
+
+  @override
+  String get dkNoCli => 'Docker berjalan di sini, tetapi perintah “docker” tidak ada. Aplikasi memerlukannya.';
+
+  @override
+  String get dkNone => 'Tidak ada Docker di sistem ini. Aplikasi tidak menginstalnya.';
+
+  @override
+  String get dkNotAsked => 'Pembaruan image belum diperiksa';
+
+  @override
+  String get dkNoteData => 'Volume dan data tidak disentuh. Tidak ada yang dihapus.';
+
+  @override
+  String get dkNoteDowntime => 'Kontainer ini diganti dan sebentar tidak tersedia.';
+
+  @override
+  String dkNoteDrift(String names) {
+    return 'Berubah di berkas Compose sejak terakhir dijalankan dan ikut diterapkan: $names';
+  }
+
+  @override
+  String get dkNoteKeepContainer => 'Kontainer saat ini disimpan dalam keadaan berhenti agar Anda dapat kembali.';
+
+  @override
+  String get dkNoteKeepImage => 'Image saat ini disimpan agar Anda dapat kembali.';
+
+  @override
+  String get dkNoteRelease =>
+      'Aplikasi tidak tahu apakah versi baru memerlukan langkah manual. Jika ragu, baca catatan rilisnya dahulu.';
+
+  @override
+  String get dkNoteRestoreData =>
+      'Data tidak ikut kembali. Jika versi baru mengubah basis datanya, versi lama mungkin tidak mau berjalan. Saat itu diperlukan backup.';
+
+  @override
+  String get dkNoteRestoreSwap => 'Versi yang berjalan sekarang disimpan sehingga Anda dapat kembali.';
+
+  @override
+  String dkNoteSpace(String free) {
+    return 'Hanya $free tersisa di tempat Docker menyimpan image';
+  }
+
+  @override
+  String get dkNothingDeleted => 'Aplikasi tidak pernah menghapus image, volume, atau jaringan';
+
+  @override
+  String get dkNothingHere => 'Tidak ada apa-apa di sini';
+
+  @override
+  String get dkPhaseReplacing => 'Mengganti kontainer';
+
+  @override
+  String get dkPlanLoading => 'Memeriksa apa yang akan berubah …';
+
+  @override
+  String get dkPodman => 'Di sini Podman yang menjawab, bukan Docker. Aplikasi tidak mengelolanya.';
+
+  @override
+  String get dkPortInside => 'Hanya antarkontainer';
+
+  @override
+  String get dkPortLocal => 'Hanya di sistem itu sendiri';
+
+  @override
+  String get dkPortPublic => 'Terbuka ke jaringan';
+
+  @override
+  String get dkPorts => 'Port';
+
+  @override
+  String get dkPrivileged => 'Kontainer ini memiliki hak penuh atas sistem.';
+
+  @override
+  String dkProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count bermasalah');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkProject => 'Proyek Compose';
+
+  @override
+  String get dkProjectAsWhole => 'Proyek Compose diperbarui secara keseluruhan.';
+
+  @override
+  String get dkReadOnly => 'hanya baca';
+
+  @override
+  String get dkRemoveKept => 'Hapus';
+
+  @override
+  String get dkRemoveKeptHint =>
+      'Anda tidak dapat lagi kembali ke versi itu dari sini. Image dan volumenya tetap di sistem.';
+
+  @override
+  String get dkRemoveKeptTitle => 'Hapus versi sebelumnya?';
+
+  @override
+  String get dkRestart => 'Mulai ulang';
+
+  @override
+  String get dkRestartHint => 'Sebentar tidak tersedia.';
+
+  @override
+  String get dkRestartPolicy => 'Kebijakan mulai ulang';
+
+  @override
+  String dkRestartTitle(String name) {
+    return 'Mulai ulang $name?';
+  }
+
+  @override
+  String get dkRestarting => 'Terus dimulai ulang';
+
+  @override
+  String get dkRestarts => 'Mulai ulang otomatis';
+
+  @override
+  String get dkRestore => 'Versi sebelumnya …';
+
+  @override
+  String get dkRestoreNow => 'Kembali sekarang';
+
+  @override
+  String dkRestoreTitle(String name) {
+    return 'Kembali ke versi sebelumnya dari $name?';
+  }
+
+  @override
+  String dkRunningOf(int running, int total) {
+    return '$running dari $total berjalan';
+  }
+
+  @override
+  String get dkSingle => 'Kontainer mandiri';
+
+  @override
+  String get dkSocket => 'Kontainer ini dapat mengendalikan Docker, dan dengan itu seluruh sistem.';
+
+  @override
+  String get dkStartedAt => 'Dimulai';
+
+  @override
+  String get dkStarting => 'Memulai';
+
+  @override
+  String get dkStop => 'Hentikan';
+
+  @override
+  String get dkStopHint => 'Tetap mati sampai Anda menjalankannya lagi. Data tetap ada.';
+
+  @override
+  String dkStopTitle(String name) {
+    return 'Hentikan $name?';
+  }
+
+  @override
+  String get dkStoppedAt => 'Dihentikan';
+
+  @override
+  String dkSystems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sistem dengan Docker');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnavailable => 'Docker tidak tersedia';
+
+  @override
+  String dkUnchecked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tidak dapat diperiksa');
+    return '$_temp0';
+  }
+
+  @override
+  String get dkUnhealthy => 'Tidak sehat';
+
+  @override
+  String get dkUnused => 'Tidak dipakai';
+
+  @override
+  String get dkUpdate => 'Perbarui …';
+
+  @override
+  String get dkUpdateAvailable => 'Pembaruan tersedia';
+
+  @override
+  String get dkUpdateNow => 'Perbarui sekarang';
+
+  @override
+  String get dkUpdateShort => 'Baru';
+
+  @override
+  String dkUpdateTitle(String name) {
+    return 'Perbarui $name?';
+  }
+
+  @override
+  String get dkVolumes => 'Volume';
+
+  @override
   String get download => 'Unduh';
 
   @override

@@ -12,10 +12,12 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/data_providers.dart';
+import 'package:gatget_node/app/docker_providers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/restart_providers.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/core/docker/docker.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/core/vnc/vnc.dart';
@@ -37,6 +39,9 @@ late final Map<String, String> _env;
 late final int _port;
 late final String _password;
 late final String _pin;
+
+/// Major version of the server, 8 or 9.
+late final int _pve;
 
 /// What a person would see on the machine itself.
 Future<String> _onNode(String command) async {
@@ -200,6 +205,7 @@ void main() {
     expect(real.split('=').last.replaceAll(':', '').toLowerCase(), seen.sha256.replaceAll(':', '').toLowerCase());
     expect(seen.systemTrusted, isFalse);
     _pin = seen.sha256;
+    _pve = int.parse(RegExp(r'pve-manager/(\d+)').firstMatch(await _onNode('pveversion'))![1]!);
   });
 
   group('connection', () {
@@ -269,7 +275,12 @@ void main() {
       await read('nodeStatus', () => r.nodeStatus(_node));
       await read('nodeRrd', () => r.nodeRrd(_node, RrdTimeframe.hour));
       expect((await read('nodeNetwork', () => r.nodeNetwork(_node))).map((i) => i.iface), contains('vmbr0'));
-      await read('aptUpdates', () => r.aptUpdates(_node));
+      // Before version 9 only for those who may change the node.
+      if (_pve >= 9) {
+        await read('aptUpdates', () => r.aptUpdates(_node));
+      } else {
+        await expectLater(r.aptUpdates(_node), throwsA(isA<ProxmoxPermissionException>()));
+      }
       expect((await read('aptRepositories', () => r.aptRepositories(_node))).toString(), isNotEmpty);
       expect((await read('nodePackages', () => r.nodePackages(_node))).toString(), isNotEmpty);
       expect(await read('hasSubscription', () => r.hasSubscription(_node)), isFalse);
@@ -419,9 +430,9 @@ void main() {
       await app.ok(r.restoreBackup(over(110)));
       await named(110, 'made-by-app');
       // Proxmox VE 9 itself refuses to put it over another guest.
-      final refused = await waitForTask(r, _node, await r.restoreBackup(over(111)));
-      expect(refused.outcome, TaskOutcome.failed);
-      expect((await app.guest(111)).name, 'copy');
+      final another = await waitForTask(r, _node, await r.restoreBackup(over(111)));
+      expect(another.outcome, _pve >= 9 ? TaskOutcome.failed : TaskOutcome.ok);
+      await named(111, _pve >= 9 ? 'copy' : 'made-by-app');
 
       // Prune does what the preview said.
       await app.ok(r.createBackup(g.ref, storage: 'local'));
@@ -609,8 +620,13 @@ void main() {
       expect(await app.maintenance.check(ct), isNull);
       expect(app.c.read(maintenanceViewProvider).failures[ct.key]?.problem, AccessProblem.nodeNotLinked);
       final report = await app.maintenance.check(_nodeTarget);
-      expect(report!.viaApi, isTrue);
-      expect(report.planDigest, isNull);
+      if (_pve >= 9) {
+        expect(report!.viaApi, isTrue);
+        expect(report.planDigest, isNull);
+      } else {
+        expect(report, isNull);
+        expect(app.c.read(maintenanceViewProvider).failures[_nodeTarget.key]?.problem, AccessProblem.nodeNotLinked);
+      }
     });
 
     test('node: check, changelog and one update through the root session', () async {
@@ -682,6 +698,77 @@ void main() {
       expect(await app.maintenance.check(ct, refresh: false), isNull);
       expect(prompter.keys, 1);
     }, timeout: const Timeout(Duration(minutes: 4)));
+
+    test('Docker in a container: look, act, update, go back', () async {
+      // What Proxmox needs for Docker in a container; made by a person, not
+      // by the app. The AppArmor line is for runc in an unprivileged one.
+      printOnFailure(
+        await _onNode(r"""
+pct shutdown 100 --timeout 60 --forceStop 1
+pct set 100 --features nesting=1,keyctl=1 --memory 1024
+printf 'lxc.apparmor.profile: unconfined\nlxc.mount.entry: /dev/null sys/module/apparmor/parameters/enabled none bind 0 0\n' \
+  >>/etc/pve/lxc/100.conf
+pct start 100; sleep 8
+pct exec 100 -- sh -c 'export DEBIAN_FRONTEND=noninteractive; apt-get -q update; apt-get -qy install docker.io curl' 2>&1 | tail -n 3
+pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busybox:1.37; docker rmi busybox:1.36
+  docker run -d --name web -v web-data:/data -e SECRET=never-shown --restart unless-stopped busybox:1.37 sh -c "trap exit TERM; echo started; while :; do sleep 1; done"' 2>&1
+"""),
+      );
+      final app = await _asRoot();
+      app.c
+        ..listen(maintenanceViewProvider, (_, _) {})
+        ..listen(dockerProvider, (_, _) {});
+      final ct = MaintenanceTarget.guest(await app.guest(100));
+      final docker = app.c.read(dockerProvider.notifier);
+      Future<DockerInventory> look({bool updates = false}) async {
+        await docker.load(ct, updates: updates);
+        final view = app.c.read(dockerViewProvider(ct.key));
+        expect(view.error, isNull);
+        return view.inventory!;
+      }
+
+      DockerContainer web(DockerInventory i) => i.containers.firstWhere((c) => c.name == 'web');
+
+      var i = await look(updates: true);
+      // ignore: avoid_print
+      print('Docker ${i.version}, ${i.driver}, Compose ${i.composeVersion}');
+      final before = web(i);
+      expect(before.isRunning, isTrue);
+      expect(before.check?.state, ImageState.update, reason: '${before.check?.problem}');
+      expect((await app.maintenance.check(ct, refresh: false))!.docker, isTrue);
+      final backend = app.c.read(dockerBackendProvider);
+      expect((await backend.logs(ct, before.id)).join(), contains('started'));
+      expect((await backend.stats(ct))[before.id]!.memory, greaterThan(0));
+
+      final r = await docker.act(ct, DockerUnit.container(before.id), DockerAction.restart, serverId: 'root');
+      expect(r.outcome, DockerActionOutcome.ok, reason: r.output.join('\n'));
+      await _onNode('pct exec 100 -- docker exec web sh -c "echo mine >/data/file"');
+
+      Future<JobStatus> change({bool restore = false}) async {
+        final unit = DockerUnit.container(web(await look()).id);
+        final plan = await backend.plan(ct, unit, restore: restore);
+        expect(plan.blocks, isEmpty);
+        final job = await app.maintenance.startDocker(ct, unit, plan, name: 'web', serverId: 'root', restore: restore);
+        // Goes on without the phone.
+        app.repo.resetConnections();
+        return _follow(app, ct, job.id);
+      }
+
+      expect((await change()).result, JobResult.succeeded);
+      i = await look();
+      final after = web(i);
+      expect(after.isRunning, isTrue);
+      expect(after.imageId, isNot(before.imageId));
+      expect(i.keptOf(after)!.id, before.id);
+      expect(await _onNode('pct exec 100 -- docker exec web cat /data/file'), 'mine');
+      expect(await _onNode("pct exec 100 -- docker exec web sh -c 'echo \$SECRET'"), 'never-shown');
+
+      expect((await change(restore: true)).result, JobResult.succeeded);
+      expect(web(await look()).imageId, before.imageId);
+      expect(await _onNode('pct exec 100 -- docker exec web cat /data/file'), 'mine');
+      expect(await _onNode('pct exec 100 -- docker volume ls -q'), 'web-data');
+      expect(await _onNode('pct exec 100 -- grep -rl never-shown /var/lib/gatget-node'), isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 20)));
 
     test('VM through the guest agent: check, update, restart', () async {
       final app = await _asRoot();

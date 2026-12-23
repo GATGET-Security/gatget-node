@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/backups/backups_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/dashboard/tasks_page.dart';
+import '../features/docker/docker_area.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
@@ -44,6 +45,7 @@ abstract final class Routes {
   static const nodeCertificates = '/maintenance/certificates';
   static const templates = '/maintenance/templates';
   static const updateHistory = '/maintenance/history';
+  static const docker = '/maintenance/docker';
 
   /// [key] as in `MaintenanceTarget.key`, e.g. `guest/100`.
   static String maintenanceOf(String key) => '$maintenance/${key.split('/').map(Uri.encodeComponent).join('/')}';
@@ -179,6 +181,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(path: 'upgrades', builder: (_, _) => const UpgradesPage()),
                   GoRoute(path: 'certificates', builder: (_, _) => const NodeCertificatesPage()),
                   GoRoute(path: 'templates', builder: (_, _) => const TemplatesPage()),
+                  GoRoute(path: 'docker', builder: (_, _) => const DockerAreaPage()),
                   GoRoute(path: 'history', builder: (_, _) => const UpdateHistoryPage()),
                   GoRoute(
                     path: ':kind/:id',

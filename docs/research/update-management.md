@@ -102,24 +102,22 @@ updates".
 
 ## Docker and Compose
 
-Useful in the long run, but not as a button in this version.
+Since 0.9.0 (decision and reasons: [ADR 0028](../adr/0028-docker.md)).
 
-- A container image has no update in the sense of a package manager. A new
-  image means a new container; whether data survives depends on volumes the
-  app cannot judge.
-- The source of truth is the Compose file (or Portainer, a Git repository,
-  Ansible …). An update that bypasses it is undone or breaks later.
-- Finding out whether a newer image exists needs requests to registries,
-  with rate limits and possibly credentials. The app itself must not make
-  them (privacy); the managed host would have to.
-- Tags such as `latest` say nothing about breaking changes.
+| | Compose project | Container on its own |
+|---|---|---|
+| Source of truth | the files it was started with | the container's own settings |
+| Newer image? | the system asks the registry for the digest of the tag | the same |
+| Update | pull, `up -d` for the running services | pull, make a new container with the same settings, swap names |
+| Way back | former image under a second name | former container, stopped |
+| Not possible | files missing, writable by a container, or unreadable; service gone | `--rm`, links, shared or macvlan network, no `curl`, a former version still kept |
 
-A sensible first step would be **read-only**: list Compose projects
-(`docker compose ls`), their images and age, over the same SSH way. A later
-step could be a guided console with `docker compose pull && docker compose
-up -d` in the project's own directory, after a backup of the guest. Both fit
-the existing engine as another script and another list; nothing in it has to
-change.
+Facts that shaped it:
+
+- A tag such as `latest` says nothing about breaking changes, and data may be converted on the first start. So a person decides, and a backup is offered.
+- Docker Hub limits downloads per address, not questions about a digest. Too many questions are still refused at times; the app then says "try later" instead of "up to date".
+- Since Docker 29 images live in the containerd store by default. Ids and digests differ from the old store, so the scripts compare digests in both ways.
+- `docker compose up` alone would pick up every change of the files. The plan shows it by comparing the hashes of the services.
 
 ## App-specific updates
 

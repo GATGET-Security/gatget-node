@@ -7,11 +7,12 @@
 | Flows, emulator | Android 7, 14 and 16 (debug build), key store, keyboard, storage; TLS with a self-signed and a changed certificate | server (demo mode; a small local server for TLS) | `integration_test/`, `tool/emulator/flows.sh` | `android.yml` |
 | Remote access, emulator | Android 10 and 16: the VPN service, Android's questions, WireGuard servers of the Linux kernel, two homes and a foreign Wi-Fi with the same addresses, the VPN of another app, SSH through the tunnel | Proxmox (a small server with TLS, terminal and VM screen), mobile data (the emulator's) | `integration_test/vpn_test.dart`, `tool/emulator/vpn/` | `vpn.yml` |
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
-| Proxmox VE | Proxmox VE 9 in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
+| Proxmox VE | Proxmox VE 9 and 8, each in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts, Docker inside a container | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
+| Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
 
-`android.yml`, `vpn.yml` and `proxmox.yml` run when their files change, or by hand once
+`android.yml`, `vpn.yml`, `proxmox.yml` and `docker.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
 Latest results: [STATUS.md](context/STATUS.md).
 
@@ -20,11 +21,14 @@ Latest results: [STATUS.md](context/STATUS.md).
 ```bash
 flutter test                                    # everything that needs no device
 flutter test integration_test/app_test.dart -d emulator-5554   # wipes the app's data
-tool/pve/disposable_pve.sh /tmp/pve             # needs KVM, about 25 GB and 5 GB RAM
+tool/docker/disposable_docker.sh gn-docker-29 29   # needs Docker, privileged containers
+GN_DOCKER=gn-docker-29 flutter test tool/docker/docker_e2e_test.dart
+tool/pve/disposable_pve.sh /tmp/pve 9           # or 8; needs KVM, about 25 GB and 5 GB RAM
 GN_PVE_DIR=/tmp/pve flutter test tool/pve/live_e2e_test.dart
 ```
 
-The live tests refuse any server that `disposable_pve.sh` did not make.
+The live tests refuse any server that `disposable_pve.sh` did not make, and any
+Docker that is not a container named `gn-docker-…`.
 
 ## Before the first public release
 
@@ -44,6 +48,7 @@ These need a person, a phone or hardware. Use a server that may break.
 
 - [ ] Restart a real node (not the only one you need) from the app and watch it come back.
 - [ ] Cluster with two nodes: console and updates of the second node; restart with high availability.
-- [ ] Proxmox VE 8, and Proxmox Backup Server as backup storage.
+- [ ] Proxmox Backup Server as backup storage.
+- [ ] Docker on a system that may break: look for updates with your own registries, update one Compose project and one single container, go back.
 - [ ] A certificate from a public authority, and an IPv6 address.
 - [ ] A look at the texts by native speakers (es, fr, id, pt, ru, zh).

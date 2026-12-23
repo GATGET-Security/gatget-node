@@ -19,6 +19,7 @@
 │ live/TermProxySession (WebSocket)               demo/DemoShellSession       │
 │ ssh/SshTerminalSession, SshExec (dartssh2) · ssh/SshHost (no secrets)       │
 │ maintenance/MaintenanceBackend: live (SSH, pct exec, guest agent) + demo    │
+│ docker/DockerBackend: over the same ways + demo                             │
 │ storage/ (KeyValueStore, SecretStore) · servers/ServerProfile · settings/   │
 │ connection/ServerConnector (creates clients/repositories; fake in tests)    │
 └───────────────▲─────────────────────────────────────────────────────────────┘
@@ -30,6 +31,8 @@
 ├──────────────────────── core/maintenance/ (pure Dart) ──────────────────────┤
 │ scripts · marker protocol · plan parsers · job state · OS support data ·    │
 │ upgrade readiness rules (knows neither SSH nor the API nor the UI)          │
+├────────────────────────── core/docker/ (pure Dart) ─────────────────────────┤
+│ scripts and models for containers, Compose projects, plans of updates       │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -133,6 +136,16 @@ storage (shared storages once, unreadable ones flagged).
 - **Several systems:** a guided run goes through the selected systems one after the other, asks for each plan and stops at the first problem.
 - **Release upgrades:** `upgrade_providers.dart` collects facts from the system, the node and the backup overview; `assessUpgrade` (pure) turns them into checks with the levels ok, info, warning and blocker. The console guide bar (`features/terminal/console_guide.dart`) types one step at a time.
 - **Areas** (`areas.dart`): system upgrades (from stored reports), node certificates, container templates and the update history. They open the same pages as nodes and instances do.
+
+## Docker
+
+`core/docker/`, `data/docker/`, `app/docker_providers.dart`,
+`features/docker/`. Reasons: [ADR 0028](adr/0028-docker.md).
+
+- **Ways:** `LiveDockerBackend` gets a `ScriptRunner` from `LiveMaintenanceBackend.runner`, so finding and proving a system is the same code.
+- **Look:** script → `DockerInventory`, kept in memory only (`dockerProvider`). Numbers (`DockerSummary`) are stored with the records and feed `SystemState`, badge and overview.
+- **Update or go back:** `changeDockerUnit` (`docker_flow.dart`) is the only way in: `DockerPlan` → confirmation → `startDocker` → the same detached job, `JobStatus` and `JobPage` as for packages (`JobKind`).
+- **Start, stop, restart:** `DockerController.act`, sent once, refused while a job is open; the state is read again whatever the answer was.
 
 ## Node page
 
@@ -262,6 +275,7 @@ and sends touches and keys.
 | Flows | What a person does, from the first start to a node restart: as widget tests on a small phone with large text, and on Android emulators | `integration_test/`, `test/e2e/` |
 | Release build | The shrunk APK used from the outside: touch, back key, rotation, killed process, device PIN | `tool/emulator/smoke.py` |
 | Real Proxmox VE | The live code against a disposable installation | `tool/pve/` |
+| Real Docker | The Docker scripts against disposable daemons with a registry of their own | `tool/docker/` |
 | Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 

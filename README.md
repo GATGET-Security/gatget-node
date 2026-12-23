@@ -24,7 +24,7 @@ GitHub for the latest release without any account or token.
 
 > **Status: 0.8.0, first public version (beta).** The main flows are
 > tested automatically: in demo mode and with VPN servers made for the test on
-> Android emulators, and against a real but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
+> Android emulators, and against a real but disposable Proxmox VE 9 and 8. The app has seen few phones and few real homelabs yet,
 > and no cluster. Keep backups, and try updates on a system you can restore
 > first. See [Known limitations](#known-limitations) and
 > [what has been tested](docs/testing.md).
@@ -64,6 +64,11 @@ GitHub for the latest release without any account or token.
   - several systems one after the other, each with its own confirmation
   - release upgrades (Debian, Ubuntu): checks, backup first, then a guided console. Proxmox VE: readiness check with the official checklist
   - nothing is restarted, repaired or upgraded to a new release automatically
+- **Docker and Compose** on nodes, containers, VMs and SSH hosts, without opening the Docker API:
+  - containers by Compose project, images, volumes and networks; state, health, load, ports, logs
+  - start, stop and restart, one container or a whole project
+  - newer images are found by your server and show up in the maintenance center
+  - updates with a look at what changes, a check afterwards and the former version kept for going back; nothing is ever deleted
 - **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
 - **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages.
 - **Backup management:** jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
@@ -158,7 +163,9 @@ or VM you chose. All functions and permissions:
 - **Network configuration** of a node is read-only on purpose.
 - **CPU temperature** is not shown: the Proxmox API does not provide it.
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
-- **Not tested yet:** Proxmox VE 8, clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
+- **Proxmox VE 8** shows the pending updates of a node only to users with `Sys.Modify`. Without it the app asks for access to the node instead.
+- **Docker:** projects whose Compose files are kept inside a tool such as Portainer are updated there. Podman and rootless Docker are not managed. Going back to the former version does not bring data back.
+- **Not tested yet:** clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
 - **Translations** other than English and German were machine-assisted.
 - **iOS** is planned; there is no build yet.
 
