@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds a DISPOSABLE, real Proxmox VE 9 in a virtual machine on this
+# Builds a DISPOSABLE, real Proxmox VE 9 (or 8) in a virtual machine on this
 # computer (needs KVM) and prepares guests for live_e2e_test.dart.
 #
-#   disposable_pve.sh <empty working directory>
+#   disposable_pve.sh <empty working directory> [9|8]
 #
 # Used by .github/workflows/proxmox.yml; the runner is thrown away afterwards.
 # Listens on 127.0.0.1 only: 18006 (web interface), 10022 (SSH). Every
@@ -12,12 +12,17 @@
 set -euo pipefail
 
 dir=${1:?working directory}
+case "${2:-9}" in
+  9) suite=trixie debian=13 ;;
+  8) suite=bookworm debian=12 ;;
+  *) echo "unsupported: Proxmox VE $2" >&2; exit 1 ;;
+esac
 mkdir -p "$dir"
 cd "$dir"
 [ -z "$(ls -A .)" ] || { echo "$dir is not empty" >&2; exit 1; }
 umask 077
 
-image=https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
+image=https://cloud.debian.org/images/cloud/$suite/latest/debian-$debian-genericcloud-amd64.qcow2
 mac=52:54:00:67:6e:01
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
@@ -70,12 +75,12 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 echo '127.0.0.1 localhost
 10.0.2.15 pve.example.invalid pve' >/etc/hosts
-curl -fsSL --retry 4 -o /usr/share/keyrings/proxmox-archive-keyring.gpg \
-  https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+case $suite in trixie) k=proxmox-archive-keyring-trixie ;; *) k=proxmox-release-$suite ;; esac
+curl -fsSL --retry 4 -o /usr/share/keyrings/proxmox-archive-keyring.gpg "https://enterprise.proxmox.com/debian/\$k.gpg"
 cat >/etc/apt/sources.list.d/proxmox.sources <<S
 Types: deb
 URIs: http://download.proxmox.com/debian/pve
-Suites: trixie
+Suites: $suite
 Components: pve-no-subscription
 Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
 S
@@ -85,7 +90,7 @@ grub-pc grub-pc/install_devices multiselect /dev/vda' | debconf-set-selections
 apt-get -q update
 apt-get -qy full-upgrade
 apt-get -qy install proxmox-default-kernel ifupdown2
-apt-get -qy purge cloud-init netplan.io 'linux-image-cloud-amd64' 'linux-image-*+deb13-cloud-amd64' || true
+apt-get -qy purge cloud-init netplan.io 'linux-image-cloud-amd64' 'linux-image-*-cloud-amd64' || true
 printf '[Match]\nMACAddress=$mac\nDriver=virtio_net\n[Link]\nName=nic0\n' >/etc/systemd/network/10-nic0.link
 rm -f /etc/systemd/network/*.network /etc/netplan/*
 systemctl disable systemd-networkd systemd-networkd.socket || true
@@ -116,7 +121,7 @@ pve bash -s <<'EOF'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get -qy install proxmox-ve postfix open-iscsi chrony >/root/install.log 2>&1 || { tail -50 /root/install.log; exit 1; }
-rm -f /etc/apt/sources.list.d/pve-enterprise.sources /etc/apt/sources.list.d/ceph.sources
+rm -f /etc/apt/sources.list.d/pve-enterprise.* /etc/apt/sources.list.d/ceph.*
 pveversion
 pvesm set local --content images,rootdir,vztmpl,backup,iso,snippets,import
 # Storage with snapshots (LVM-thin on a file; disposable).
@@ -137,7 +142,7 @@ WantedBy=multi-user.target
 U
 systemctl enable thin-loop.service
 pveam update >/dev/null
-t=$(pveam available --section system | awk '/debian-13-standard.*_amd64/{print $2}' | tail -1)
+t=$(pveam available --section system | grep -o "debian-$(. /etc/os-release; echo "$VERSION_ID")-standard[^ ]*_amd64[^ ]*" | tail -1)
 pveam download local "$t" >/dev/null
 echo "$t" >/root/template
 EOF
