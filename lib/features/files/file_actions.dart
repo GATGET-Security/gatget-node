@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,7 +203,7 @@ final class FileActions {
           return (file: f, name: name);
         }(),
     ];
-    final placed = await _place(at, [for (final i in items) (name: i.name, isFile: true)]);
+    final placed = await _place(at, [for (final i in items) (name: i.name, isFile: true, size: i.file.size)]);
     if (placed == null) return;
     for (final (i, p) in placed.indexed) {
       if (p != null) _transfers.upload(host, items[i].file, RemotePath.join(at, p.name), overwrite: p.overwrite);
@@ -236,24 +237,30 @@ final class FileActions {
         if (!clip.move || RemotePath.parent(f.path) != at) f,
     ];
     if (files.isEmpty) return _browser.dropClipboard();
-    final placed = await _place(at, [for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file)]);
-    if (placed == null) return;
+    final placed = await _place(at, [
+      for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size),
+    ], move: clip.move);
+    if (placed == null || !context.mounted) return;
+    if (!clip.move) {
+      final copies = [
+        for (final (i, p) in placed.indexed)
+          if (p != null) (files[i], RemotePath.join(at, p.name), p.overwrite),
+      ];
+      if (await _copy(copies)) _browser.dropClipboard();
+      return;
+    }
     _browser.dropClipboard();
     var moved = 0;
     final elsewhere = <(RemoteFile, String, bool)>[];
     for (final (i, p) in placed.indexed) {
       if (p == null) continue;
       final to = RemotePath.join(at, p.name);
-      if (!clip.move) {
-        _transfers.copy(host, files[i], to, overwrite: p.overwrite);
-        continue;
-      }
       try {
-        await _browser.run((ops) => ops.move(files[i].path, to, overwrite: p.overwrite));
+        await _browser.run((ops) => ops.move(files[i].path, to));
         moved++;
       } on RemoteFsException catch (e) {
         if (e.kind == FileFailure.crossDevice) {
-          elsewhere.add((files[i], to, p.overwrite));
+          elsewhere.add((files[i], to, false));
           continue;
         }
         _fail(e);
@@ -273,20 +280,34 @@ final class FileActions {
       bullets: [for (final (f, _, _) in elsewhere.take(6)) shown(f.path)],
       target: host.displayName,
       confirmLabel: l.fmMoveByCopyDo,
-      destructive: true,
     );
-    if (!ok) return;
-    for (final (f, to, overwrite) in elsewhere) {
-      _transfers.copy(host, f, to, overwrite: overwrite, move: true);
+    if (ok && context.mounted) await _copy(elsewhere);
+  }
+
+  /// Copies, after asking who may open the copies if that is a question.
+  /// Returns whether they were started.
+  Future<bool> _copy(List<(RemoteFile, String, bool overwrite)> files) async {
+    // What nobody else may open anyway, or gets the rights of what is there.
+    bool isPrivate(RemoteFile f) => f.type == RemoteFileType.file && f.mode != null && f.mode! & 0x3f == 0;
+    var keepAccess = false;
+    if (files.any((f) => !f.$3 && f.$1.type != RemoteFileType.link && !isPrivate(f.$1))) {
+      final answer = await askCopyAccess(context);
+      if (answer == null) return false;
+      keepAccess = answer;
     }
+    for (final (f, to, overwrite) in files) {
+      _transfers.copy(host, f, to, overwrite: overwrite, keepAccess: keepAccess);
+    }
+    return true;
   }
 
   /// Names for [items] in [directory], after asking about those that exist.
   /// `null` for the whole answer: cancelled; for an entry: left out.
   Future<List<({String name, bool overwrite})?>?> _place(
     String directory,
-    List<({String name, bool isFile})> items,
-  ) async {
+    List<({String name, bool isFile, int? size})> items, {
+    bool move = false,
+  }) async {
     final Map<String, RemoteFile> there;
     try {
       there = {for (final f in await _browser.run((ops) => ops.fs.list(directory))) f.name: f};
@@ -301,7 +322,13 @@ final class FileActions {
       final asked = await askConflict(
         context,
         names: [for (final c in conflicts) shown(c.name)],
-        onlyFiles: conflicts.every((c) => c.isFile && there[c.name]!.type == RemoteFileType.file),
+        overwrite: move
+            ? Overwriting.notByMoving
+            : !conflicts.every((c) => c.isFile && there[c.name]!.type == RemoteFileType.file)
+            ? Overwriting.notFolders
+            : conflicts.any((c) => max(c.size ?? 0, there[c.name]!.size) > FileOperations.maxOverwrite)
+            ? Overwriting.tooLarge
+            : Overwriting.possible,
       );
       if (asked == null) return null;
       answer = asked;

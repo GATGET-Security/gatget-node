@@ -127,7 +127,7 @@ final class FileConnections {
       exists ? paths[path] = target : paths.remove(path);
       if (!exists && _written.contains(path)) unawaited(_remember(hostId));
     },
-    beforeAside: (_) => _remember(hostId),
+    beforeOverwrite: (_) => _remember(hostId),
   );
 
   /// An upload depends on [temporary]: nothing tidies it away.

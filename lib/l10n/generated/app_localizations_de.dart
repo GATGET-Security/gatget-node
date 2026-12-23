@@ -1841,7 +1841,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jemand oder etwas hat diese Datei geändert, nachdem du sie geöffnet hast. Überschreiben ersetzt diese Änderungen; die Version auf dem System bleibt als Sicherung erhalten. Neu laden verwirft deine Änderungen.';
 
   @override
-  String get fmChangedDeleted => 'Diese Datei gibt es auf dem System nicht mehr. Speichern legt sie neu an.';
+  String get fmChangedDeleted =>
+      'Diese Datei gibt es auf dem System nicht mehr. Speichern legt sie neu an. Öffnen darf sie dann nur ihr Eigentümer.';
 
   @override
   String get fmChangedLoad => 'Neu laden';
@@ -1856,7 +1857,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fmConflictFolderHint => 'Ordner werden nie zusammengeführt oder überschrieben.';
 
   @override
-  String get fmConflictHint => 'Überschreiben ersetzt die Dateien am Ziel endgültig.';
+  String get fmConflictHint =>
+      'Überschreiben schreibt den neuen Inhalt endgültig in die vorhandenen Dateien. Deren Eigentümer, Berechtigungen und Zugriffslisten bleiben.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'Dateien über $mib MiB überschreibt die App nicht: Bei einem Abbruch könnte eine halbe Datei zurückbleiben. Behalte beide, oder lösche die alte vorher.';
+  }
+
+  @override
+  String get fmConflictMoveHint => 'Verschieben ersetzt nie etwas. Behalte beide, oder lösche das Vorhandene vorher.';
 
   @override
   String fmConflictTitle(int count) {
@@ -1868,6 +1878,19 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'Die App kann nicht erkennen, ob ein Original durch eine Zugriffsliste (ACL) geschützt ist. Mit denselben Berechtigungen könnten dann mehr Nutzer die Kopie lesen als das Original.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Nur der Eigentümer';
+
+  @override
+  String get fmCopyAccessSame => 'Berechtigungen wie beim Original';
+
+  @override
+  String get fmCopyAccessTitle => 'Wer darf die Kopien öffnen?';
 
   @override
   String get fmCopyHere => 'Hierher kopieren';
@@ -2067,6 +2090,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Lässt sich nicht sicher überschreiben';
+
+  @override
   String get fmErrUnsupported => 'Damit nicht möglich';
 
   @override
@@ -2117,21 +2143,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fmGroup => 'Gruppe';
 
   @override
+  String get fmGroupAclHint =>
+      'Hat der Eintrag eine Zugriffsliste (ACL), gelten Rechte der Gruppe auch für die Nutzer und Gruppen darin.';
+
+  @override
   String get fmHidden => 'Versteckte Dateien';
 
   @override
   String get fmHiddenHint => 'Namen mit Punkt am Anfang, auch die Sicherungen dieser App';
 
   @override
-  String get fmInPlaceBody =>
-      'Ein Austausch in einem Schritt würde Eigentümer oder Berechtigungen ändern. Direktes Schreiben erhält sie. Vorher wird eine Sicherung angelegt. Bricht die Verbindung dabei ab, kann die Datei unvollständig sein.';
-
-  @override
   String get fmInPlaceDo => 'Direkt schreiben';
 
   @override
   String get fmInPlaceNoBackup =>
-      'In diesem Ordner darfst du keine Dateien anlegen. Deshalb gibt es keine Sicherung und keinen Austausch in einem Schritt. Bricht die Verbindung beim Schreiben ab, kann die Datei unvollständig sein.';
+      'In diesem Ordner darfst du keine Dateien anlegen. Deshalb gibt es keine Sicherung. Bricht die Verbindung beim Schreiben ab, kann die Datei unvollständig bleiben.';
 
   @override
   String get fmInPlaceTitle => 'Direkt in die Datei schreiben?';
@@ -2171,10 +2197,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'Verschieben heißt hier: über das Handy kopieren, prüfen, dann das Original löschen. Das verbraucht Datenvolumen für die ganze Größe. Schlägt die Kopie fehl, wird nichts gelöscht.';
+      'Dorthin kann die App nur kopieren, über das Handy und mit Datenverbrauch. Zugriffslisten und besondere Attribute kommen dabei nicht mit. Deshalb bleibt das Original. Lösche es selbst, wenn du die Kopie geprüft hast.';
 
   @override
-  String get fmMoveByCopyDo => 'Kopieren, dann löschen';
+  String get fmMoveByCopyDo => 'Stattdessen kopieren';
 
   @override
   String get fmMoveHere => 'Hierher verschieben';
@@ -2401,7 +2427,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fmVersionsHint =>
-      'Sie liegen als versteckte Dateien neben dem Original. Die App löscht sie nie von selbst.';
+      'Sie liegen als versteckte Dateien neben dem Original und sind nur für dessen Eigentümer lesbar. Die App löscht sie nie von selbst.';
 
   @override
   String fmVersionsOf(String name) {

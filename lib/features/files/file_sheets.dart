@@ -245,12 +245,14 @@ class _NameDialogState extends State<_NameDialog> {
   );
 }
 
-/// What to do with names that exist at the destination. [onlyFiles]:
-/// replacing is offered, because only files can be replaced.
+/// Whether overwriting is offered, and why not.
+enum Overwriting { possible, notFolders, notByMoving, tooLarge }
+
+/// What to do with names that exist at the destination.
 Future<OnConflict?> askConflict(
   BuildContext context, {
   required List<String> names,
-  required bool onlyFiles,
+  required Overwriting overwrite,
 }) => showAppSheet<OnConflict>(
   context: context,
   showDragHandle: true,
@@ -268,14 +270,16 @@ Future<OnConflict?> askConflict(
             for (final n in names.take(5)) Text('• $n', style: context.text.bodyMedium),
             if (names.length > 5) Text(l.andMore(names.length - 5), style: context.text.bodyMedium),
             const SizedBox(height: 12),
-            Text(
-              onlyFiles ? l.fmConflictHint : l.fmConflictFolderHint,
-              style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
-            ),
+            Text(switch (overwrite) {
+              Overwriting.possible => l.fmConflictHint,
+              Overwriting.notFolders => l.fmConflictFolderHint,
+              Overwriting.notByMoving => l.fmConflictMoveHint,
+              Overwriting.tooLarge => l.fmConflictLargeHint(FileOperations.maxOverwrite ~/ (1 << 20)),
+            }, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
             const SizedBox(height: 16),
             FilledButton(onPressed: () => Navigator.of(context).pop(OnConflict.keepBoth), child: Text(l.fmKeepBoth)),
             const SizedBox(height: 8),
-            if (onlyFiles) ...[
+            if (overwrite == Overwriting.possible) ...[
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: context.colors.danger, foregroundColor: Colors.white),
                 onPressed: () => Navigator.of(context).pop(OnConflict.overwrite),
@@ -284,6 +288,34 @@ Future<OnConflict?> askConflict(
               const SizedBox(height: 8),
             ],
             OutlinedButton(onPressed: () => Navigator.of(context).pop(OnConflict.skip), child: Text(l.fmSkip)),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+/// Who may open copies: `false` only their owner, `true` everyone the
+/// permissions of the original name, `null` cancelled.
+Future<bool?> askCopyAccess(BuildContext context) => showAppSheet<bool>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l = context.l10n;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.fmCopyAccessTitle, style: context.text.titleLarge),
+            const SizedBox(height: 8),
+            Text(l.fmCopyAccessBody, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.fmCopyAccessPrivate)),
+            const SizedBox(height: 8),
+            OutlinedButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.fmCopyAccessSame)),
           ],
         ),
       ),
@@ -344,6 +376,10 @@ class _PermissionsSheetState extends State<_PermissionsSheet> {
                     ),
                 ],
               ),
+            ],
+            if (_bits & ~f.mode! & 0x38 != 0) ...[
+              const SizedBox(height: 12),
+              Text(l.fmGroupAclHint, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
             ],
             if (_bits & 2 != 0) ...[
               const SizedBox(height: 12),

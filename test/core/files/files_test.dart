@@ -92,7 +92,7 @@ void main() {
       expect((now.file.uid, now.file.gid, now.file.mode), (before.uid, before.gid, before.mode));
       final versions = await ops.versions('/opt/homepage/.env');
       expect(await text(versions.single.path), 'TZ=Europe/Berlin\n');
-      expect(versions.single.mode, before.mode, reason: 'secrets stay private');
+      expect(versions.single.octal, '0600', reason: 'nobody knows who could read the original');
       expect((await names('/opt/homepage')).where((n) => n.endsWith('.tmp')), isEmpty);
     });
 
@@ -110,7 +110,12 @@ void main() {
       var completed = false;
       for (var n = 0; n < 60 && !completed; n++) {
         final d = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
-        final o = FileOperations(await d.open());
+        final left = <String>{};
+        FileOperations on(RemoteFs fs) => FileOperations(
+          fs,
+          onTemporary: (path, _, {required exists}) => exists ? left.add(path) : left.remove(path),
+        );
+        final o = on(await d.open());
         final opened = await o.openText('/etc/hosts');
         d.breaksAfter = n;
         try {
@@ -120,7 +125,12 @@ void main() {
           expect(e.kind, FileFailure.lost);
         }
         d.repair();
-        final again = FileOperations(await d.open());
+        // What the app does with the next connection.
+        final again = on(await d.open());
+        for (final path in left.toList()) {
+          await again.discard(path, '/etc/hosts');
+        }
+        expect(left, isEmpty);
         final now = utf8.decode((await again.openText('/etc/hosts')).bytes);
         expect(now, anyOf(original, 'new\n'), reason: 'step $n');
         // A former version is whole, or not there.
@@ -164,12 +174,15 @@ void main() {
       expect(await names('/opt'), {'start'});
     });
 
-    test('copy to another file system and removal of the original', () async {
+    test('copies are private unless the user wants it otherwise', () async {
       final root = await fs.stat('/opt/homepage', followLinks: false);
-      final scan = await ops.scan([root], forDeletion: true);
+      final scan = await ops.scan([root]);
       await ops.copy(root, scan, '/mnt/pve/nas/homepage');
-      await ops.deleteCopied(scan);
-      expect(await names('/opt'), isEmpty);
+      expect((await fs.stat('/mnt/pve/nas/homepage')).octal, '0700');
+      expect((await fs.stat('/mnt/pve/nas/homepage/compose.yaml')).octal, '0600');
+      await ops.copy(root, scan, '/tmp/same', keepAccess: true);
+      expect((await fs.stat('/tmp/same')).mode, root.mode);
+      expect((await fs.stat('/tmp/same/compose.yaml')).mode, (await fs.stat('/opt/homepage/compose.yaml')).mode);
       expect(await text('/mnt/pve/nas/homepage/config/settings.yaml'), contains('Homelab'));
     });
 
@@ -194,6 +207,15 @@ void main() {
       expect((await ops.openText('/tmp/up')).bytes, content);
       expect(await names('/tmp'), {'up'});
       await expectLater(ops.writeFile(target: '/tmp/up', open: open, size: content.length), _fails(FileFailure.exists));
+    });
+
+    test('what a broken attempt leaves is told from what others wrote', () {
+      bool partly(String there) => FileOperations.isPartlyWritten(_bytes(there), _bytes('NEW'), _bytes('older'));
+      expect(['Nlder', 'NEder', 'NEWer'].every(partly), isTrue);
+      expect(['older', 'NEW', 'NEWex', 'NElderly', 'xEder', ''].any(partly), isFalse);
+      bool longer(String there) => FileOperations.isPartlyWritten(_bytes(there), _bytes('NEWER!'), _bytes('old'));
+      expect(['Nld', 'NEW', 'NEWE'].every(longer), isTrue);
+      expect(['old', 'oldNEW', 'NEWx', 'NE'].any(longer), isFalse);
     });
 
     test('search finds below, hides hidden ones and can be stopped', () async {

@@ -230,11 +230,13 @@ void main() {
 
   testWidgets('what the end of the app left is put in order at the next connection', (tester) async {
     final app = await start(tester);
-    // Between the two steps of an exchange.
+    // After the first byte was overwritten.
     final fs = await files.open();
     await fs.makeDirectory('/tmp/.f.1.gatget.tmp', private: true);
     await put('/tmp/.f.1.gatget.tmp/former', 3, 65);
-    await put('/tmp/.f.1.gatget.tmp/data', 3, 66);
+    await put('/tmp/f', 3, 65);
+    await (await fs.openForWriting('/tmp/f')).add(Uint8List.fromList([66]));
+    await put('/tmp/.f.1.gatget.tmp/ready', 3, 66);
     await app
         .read(keyValueStoreProvider)
         .setString(
@@ -246,8 +248,41 @@ void main() {
         );
     await (await app.read(fileConnectionsProvider).open('h', prompter: null)).close();
     expect(await names(), contains('f'));
-    expect((await names()).where((n) => n.contains('gatget')), isEmpty);
-    expect([await for (final c in fs.read('/tmp/f')) ...c], [65, 65, 65]);
+    expect((await names()).where((n) => n.endsWith('.gatget.tmp')), isEmpty);
+    expect([await for (final c in fs.read('/tmp/f')) ...c], [66, 66, 66]);
+    final former = (await FileOperations(fs).versions('/tmp/f')).single;
+    expect([await for (final c in fs.read(former.path)) ...c], [65, 65, 65]);
     expect(app.read(keyValueStoreProvider).getString(FileConnections.leftoversKey('h')), isNull);
+  });
+
+  testWidgets('before a file is overwritten, the way back is written down', (tester) async {
+    final app = await start(tester);
+    final all = app.read(fileConnectionsProvider);
+    final old = Uint8List(100000);
+    final fresh = Uint8List(100000)..fillRange(0, 100000, 9);
+    var torn = 0;
+    for (var n = 0; n < 200; n++) {
+      final fs = await all.open('h', prompter: null);
+      await put('/tmp/f$n', old.length, 0);
+      final ops = all.operations('h', fs);
+      final opened = await ops.openText('/tmp/f$n');
+      files.breaksAfter = n;
+      var lost = false;
+      try {
+        await ops.saveText(opened, fresh);
+      } on RemoteFsException {
+        lost = true;
+      }
+      files.repair();
+      if (!lost) break;
+      final now = [await for (final c in (await files.open()).read('/tmp/f$n')) ...c];
+      if (now.first == 9 && now.last == 0) {
+        torn++;
+        final saved = app.read(keyValueStoreProvider).getString(FileConnections.leftoversKey('h'));
+        expect(saved, contains('"/tmp/f$n"'));
+      }
+      await connections.last.close();
+    }
+    expect(torn, greaterThan(1));
   });
 }

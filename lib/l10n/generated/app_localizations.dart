@@ -3119,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @fmChangedDeleted.
   ///
   /// In en, this message translates to:
-  /// **'This file no longer exists on the system. Saving creates it again.'**
+  /// **'This file no longer exists on the system. Saving creates it again. Then only its owner may open it.'**
   String get fmChangedDeleted;
 
   /// No description provided for @fmChangedLoad.
@@ -3149,14 +3149,50 @@ abstract class AppLocalizations {
   /// No description provided for @fmConflictHint.
   ///
   /// In en, this message translates to:
-  /// **'Overwriting replaces the files on the target for good.'**
+  /// **'Overwriting writes the new content into the existing files for good. Their owner, permissions and access lists stay.'**
   String get fmConflictHint;
+
+  /// No description provided for @fmConflictLargeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not overwrite files over {mib} MiB: a lost connection could leave half of one. Keep both, or delete the old one first.'**
+  String fmConflictLargeHint(int mib);
+
+  /// No description provided for @fmConflictMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving never replaces anything. Keep both, or delete what is there first.'**
+  String get fmConflictMoveHint;
 
   /// No description provided for @fmConflictTitle.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} name already exists} other{{count} names already exist}}'**
   String fmConflictTitle(int count);
+
+  /// No description provided for @fmCopyAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.'**
+  String get fmCopyAccessBody;
+
+  /// No description provided for @fmCopyAccessPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner'**
+  String get fmCopyAccessPrivate;
+
+  /// No description provided for @fmCopyAccessSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same permissions as the original'**
+  String get fmCopyAccessSame;
+
+  /// No description provided for @fmCopyAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may open the copies?'**
+  String get fmCopyAccessTitle;
 
   /// No description provided for @fmCopyHere.
   ///
@@ -3464,6 +3500,12 @@ abstract class AppLocalizations {
   /// **'The app handles at most {count} entries at once. Use the terminal for this.'**
   String fmErrTooManyHint(int count);
 
+  /// No description provided for @fmErrUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be overwritten safely'**
+  String get fmErrUnsafe;
+
   /// No description provided for @fmErrUnsupported.
   ///
   /// In en, this message translates to:
@@ -3524,6 +3566,12 @@ abstract class AppLocalizations {
   /// **'Group'**
   String get fmGroup;
 
+  /// No description provided for @fmGroupAclHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If this entry has an access list (ACL), group permissions also apply to the users and groups in it.'**
+  String get fmGroupAclHint;
+
   /// No description provided for @fmHidden.
   ///
   /// In en, this message translates to:
@@ -3536,12 +3584,6 @@ abstract class AppLocalizations {
   /// **'Names that start with a dot, also the backups of this app'**
   String get fmHiddenHint;
 
-  /// No description provided for @fmInPlaceBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.'**
-  String get fmInPlaceBody;
-
   /// No description provided for @fmInPlaceDo.
   ///
   /// In en, this message translates to:
@@ -3551,7 +3593,7 @@ abstract class AppLocalizations {
   /// No description provided for @fmInPlaceNoBackup.
   ///
   /// In en, this message translates to:
-  /// **'You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.'**
+  /// **'You may not create files in this folder, so there is no backup. If the connection breaks while writing, the file may stay incomplete.'**
   String get fmInPlaceNoBackup;
 
   /// No description provided for @fmInPlaceTitle.
@@ -3623,13 +3665,13 @@ abstract class AppLocalizations {
   /// No description provided for @fmMoveByCopy.
   ///
   /// In en, this message translates to:
-  /// **'A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.'**
+  /// **'The app can only copy it there, over the phone and using data. Access lists and special attributes are not copied. So the original stays. Delete it yourself once you have checked the copy.'**
   String get fmMoveByCopy;
 
   /// No description provided for @fmMoveByCopyDo.
   ///
   /// In en, this message translates to:
-  /// **'Copy, then delete'**
+  /// **'Copy instead'**
   String get fmMoveByCopyDo;
 
   /// No description provided for @fmMoveHere.
@@ -3977,7 +4019,7 @@ abstract class AppLocalizations {
   /// No description provided for @fmVersionsHint.
   ///
   /// In en, this message translates to:
-  /// **'They lie as hidden files next to the original. The app never deletes them on its own.'**
+  /// **'They lie as hidden files next to the original, and only its owner can read them. The app never deletes them on its own.'**
   String get fmVersionsHint;
 
   /// No description provided for @fmVersionsOf.

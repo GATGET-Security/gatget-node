@@ -1828,7 +1828,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.';
 
   @override
-  String get fmChangedDeleted => 'This file no longer exists on the system. Saving creates it again.';
+  String get fmChangedDeleted =>
+      'This file no longer exists on the system. Saving creates it again. Then only its owner may open it.';
 
   @override
   String get fmChangedLoad => 'Load again';
@@ -1843,7 +1844,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmConflictFolderHint => 'Folders are never merged or overwritten.';
 
   @override
-  String get fmConflictHint => 'Overwriting replaces the files on the target for good.';
+  String get fmConflictHint =>
+      'Overwriting writes the new content into the existing files for good. Their owner, permissions and access lists stay.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'The app does not overwrite files over $mib MiB: a lost connection could leave half of one. Keep both, or delete the old one first.';
+  }
+
+  @override
+  String get fmConflictMoveHint => 'Moving never replaces anything. Keep both, or delete what is there first.';
 
   @override
   String fmConflictTitle(int count) {
@@ -1855,6 +1865,19 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Only the owner';
+
+  @override
+  String get fmCopyAccessSame => 'Same permissions as the original';
+
+  @override
+  String get fmCopyAccessTitle => 'Who may open the copies?';
 
   @override
   String get fmCopyHere => 'Copy here';
@@ -2053,6 +2076,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Cannot be overwritten safely';
+
+  @override
   String get fmErrUnsupported => 'Not possible with this';
 
   @override
@@ -2103,21 +2129,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmGroup => 'Group';
 
   @override
+  String get fmGroupAclHint =>
+      'If this entry has an access list (ACL), group permissions also apply to the users and groups in it.';
+
+  @override
   String get fmHidden => 'Hidden files';
 
   @override
   String get fmHiddenHint => 'Names that start with a dot, also the backups of this app';
 
   @override
-  String get fmInPlaceBody =>
-      'Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.';
-
-  @override
   String get fmInPlaceDo => 'Write directly';
 
   @override
   String get fmInPlaceNoBackup =>
-      'You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.';
+      'You may not create files in this folder, so there is no backup. If the connection breaks while writing, the file may stay incomplete.';
 
   @override
   String get fmInPlaceTitle => 'Write into the file directly?';
@@ -2157,10 +2183,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.';
+      'The app can only copy it there, over the phone and using data. Access lists and special attributes are not copied. So the original stays. Delete it yourself once you have checked the copy.';
 
   @override
-  String get fmMoveByCopyDo => 'Copy, then delete';
+  String get fmMoveByCopyDo => 'Copy instead';
 
   @override
   String get fmMoveHere => 'Move here';
@@ -2376,7 +2402,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmVersions => 'Former versions';
 
   @override
-  String get fmVersionsHint => 'They lie as hidden files next to the original. The app never deletes them on its own.';
+  String get fmVersionsHint =>
+      'They lie as hidden files next to the original, and only its owner can read them. The app never deletes them on its own.';
 
   @override
   String fmVersionsOf(String name) {

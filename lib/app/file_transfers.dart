@@ -15,7 +15,7 @@ final deviceFilesProvider = Provider<DeviceFiles>(
   (ref) => ref.watch(demoModeProvider) ? const DemoDeviceFiles() : const PlatformDeviceFiles(),
 );
 
-enum TransferKind { upload, download, copy, move }
+enum TransferKind { upload, download, copy }
 
 enum TransferStatus {
   waiting,
@@ -274,20 +274,18 @@ final class _Download extends _Job {
 }
 
 final class _Copy extends _Job {
-  _Copy(this.root, this.to, {required this.overwrite, required this.move});
+  _Copy(this.root, this.to, {required this.overwrite, required this.keepAccess});
   final RemoteFile root;
   final String to;
   final bool overwrite;
-
-  /// To another file system: the originals go once everything has arrived.
-  final bool move;
+  final bool keepAccess;
 
   @override
   bool get resumable => false;
 
   @override
   Future<void> run(FileOperations ops, DeviceFiles device, Transfer t, void Function() changed) async {
-    final scan = await ops.scan([root], forDeletion: move, cancel: t._cancel);
+    final scan = await ops.scan([root], cancel: t._cancel);
     t.total = scan.bytes;
     changed();
     t.skipped = await ops.copy(
@@ -295,17 +293,13 @@ final class _Copy extends _Job {
       scan,
       to,
       overwrite: overwrite,
+      keepAccess: keepAccess,
       cancel: t._cancel,
       onProgress: (n) {
         t._advance(n);
         changed();
       },
     );
-    if (!move) return;
-    // Something was left out: then the originals are not all copied.
-    if (t.skipped > 0) throw RemoteFsException(FileFailure.unsupported, root.path);
-    t._cancel.check();
-    await ops.deleteCopied(scan);
   }
 }
 
@@ -385,12 +379,12 @@ class FileTransfers extends Notifier<List<Transfer>> {
     total: file.isDirectory ? null : file.size,
   );
 
-  void copy(SshHost host, RemoteFile file, String to, {bool overwrite = false, bool move = false}) => _add(
+  void copy(SshHost host, RemoteFile file, String to, {bool overwrite = false, bool keepAccess = false}) => _add(
     host,
-    move ? TransferKind.move : TransferKind.copy,
+    TransferKind.copy,
     RemotePath.name(to),
     RemotePath.parent(to),
-    _Copy(file, to, overwrite: overwrite, move: move),
+    _Copy(file, to, overwrite: overwrite, keepAccess: keepAccess),
     total: file.isDirectory ? null : file.size,
   );
 
@@ -518,7 +512,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
     try {
       final fs = await connections.open(host.id, prompter: null, binding: host.credentialBinding);
       try {
-        await connections.operations(host.id, fs).discard(path, target);
+        await connections.operations(host.id, fs).discard(path, target, undo: true);
       } finally {
         unawaited(fs.close());
       }

@@ -12,6 +12,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/core/docker/docker.dart';
@@ -404,6 +405,65 @@ docker run -d --name built ownimage''');
       anyOf(ImageState.unknown, ImageState.local, ImageState.current, ImageState.update),
     );
     await _sh('docker rm -f pinned built');
+  });
+
+  test('a private registry: the sign-in of the system is used, and its absence is said', () async {
+    String random(int bytes) =>
+        List.generate(bytes, (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    final password = random(12);
+    // Registries only take bcrypt, which the crypt() of Linux knows.
+    final salt = '\$2b\$05\$${random(11)}';
+    final hash = '${(await Process.run('perl', ['-e', r'print crypt($ARGV[0], $ARGV[1])', password, salt])).stdout}';
+    expect(hash, startsWith(r'$2b$05$'));
+    const r = 'localhost:5001';
+    Future<void> offer(String version) => _sh('''
+publish private-source $version
+docker pull -q $_r/private-source
+docker tag $_r/private-source $r/staging:$version
+docker push -q $r/staging:$version
+docker buildx imagetools create -t $r/app:latest $r/staging:$version 2>&1
+''');
+    Future<void> signIn() => _sh("printf %s '$password' | docker login -u someone --password-stdin $r 2>&1");
+    await _sh('''
+mkdir -p /srv/registry
+printf '%s\\n' 'someone:$hash' >/srv/registry/users
+docker run -d --name private-registry -p 127.0.0.1:5001:5000 -v /srv/registry:/auth:ro -e REGISTRY_AUTH=htpasswd -e REGISTRY_AUTH_HTPASSWD_REALM=test -e REGISTRY_AUTH_HTPASSWD_PATH=/auth/users registry:2
+sleep 2
+''');
+    await signIn();
+    await offer('1.0');
+    await project('private', '''
+services:
+  app: {image: $r/app}
+''');
+    Future<ImageCheck> check() async =>
+        (await _backend.inventory(_target, updates: true)).project('private')!.containers.single.check!;
+    expect((await check()).state, ImageState.current);
+    await offer('2.0');
+    expect((await check()).state, ImageState.update);
+    await _sh('docker logout $r');
+    final without = await check();
+    expect((without.state, without.problem), (ImageState.unknown, ImageProblem.auth));
+    await signIn();
+    expect((await _change(const DockerUnit.project('private'))).result, JobResult.succeeded);
+    expect(await _sh(r"docker exec private-app-1 sh -c 'echo $APP_VERSION'"), '2.0');
+    expect(await _run(buildDockerInventoryScript(updates: true)), isNot(contains(password)));
+    await _sh('docker logout $r; docker stop -t 1 private-app-1 private-registry');
+  });
+
+  test('an image for several processors: a change of the whole is one update', () async {
+    Future<void> offer(String version) => _sh('''
+for a in amd64 arm64; do
+  printf 'FROM scratch\\nENV APP_VERSION=$version\\nCMD ["/none"]\\n' | docker build -q --platform linux/\$a -t $_r/multi-\$a:$version -
+  docker push -q $_r/multi-\$a:$version
+done
+docker buildx imagetools create -t $_r/multi:latest $_r/multi-amd64:$version $_r/multi-arm64:$version 2>&1
+''');
+    await offer('1');
+    await _sh('docker create --name multi $_r/multi 2>&1');
+    expect((await _container('multi', updates: true)).check!.state, ImageState.current);
+    await offer('2');
+    expect((await _container('multi', updates: true)).check!.state, ImageState.update);
   });
 
   test('container of its own: settings, data and way back', () async {

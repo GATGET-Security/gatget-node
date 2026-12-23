@@ -29,6 +29,7 @@ import 'context_ext.dart';
     FileFailure.protected => (title: l.fmErrProtected, hint: l.fmErrProtectedHint(path)),
     FileFailure.intoItself => (title: l.fmErrIntoItself, hint: path),
     FileFailure.attributes => (title: l.fmErrAttributes, hint: l.fmErrAttributesHint),
+    FileFailure.unsafe => (title: l.fmErrUnsafe, hint: l.fmConflictLargeHint(FileOperations.maxOverwrite ~/ (1 << 20))),
     FileFailure.incomplete => (title: l.fmErrIncomplete, hint: l.fmErrIncompleteHint),
     FileFailure.tooMany => (title: l.fmErrTooMany, hint: l.fmErrTooManyHint(FileOperations.maxEntries)),
     FileFailure.device => (title: l.fmErrDevice, hint: l.fmErrDeviceHint),

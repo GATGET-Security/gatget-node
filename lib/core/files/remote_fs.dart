@@ -35,8 +35,12 @@ enum FileFailure {
   /// A directory into itself, or a file onto itself.
   intoItself,
 
-  /// Owner or permissions could not be kept.
+  /// Owner or permissions could not be kept, or nothing can be created in
+  /// the directory.
   attributes,
+
+  /// Too large to be overwritten: a lost connection could leave half of it.
+  unsafe,
 
   /// What arrived is not what was sent.
   incomplete,
@@ -79,6 +83,13 @@ abstract interface class RemoteWriter {
   /// Waits until the server has everything.
   Future<void> flush();
 
+  /// Goes back to the start of the file, also after an error.
+  Future<void> restart();
+
+  /// Up to [length] bytes from the start of the file, if it was opened for
+  /// that. Waits for what was sent before.
+  Future<Uint8List> read(int length);
+
   /// These work on the open file, whatever its name leads to by now.
   Future<RemoteFile> stat();
   Future<void> setMode(int mode);
@@ -120,10 +131,6 @@ abstract interface class RemoteFs {
   /// Fails with [FileFailure.exists] if there is something at [to].
   Future<void> rename(String from, String to);
 
-  /// Puts the file [from] in the place of the file [to] in one step.
-  /// [FileFailure.unsupported] if the server cannot.
-  Future<void> replace(String from, String to);
-
   Future<void> removeFile(String path);
 
   /// Only an empty directory.
@@ -140,13 +147,13 @@ abstract interface class RemoteFs {
   /// Opens a file only to look at it and to change its attributes.
   Future<RemoteWriter> openForAttributes(String path);
 
-  /// Creates [path]; fails with [FileFailure.exists] if it is there. The
+  /// Creates [path], also to be read; fails with [FileFailure.exists] if it is there. The
   /// new file is private (0600) before the first byte is written if
   /// [private].
   Future<RemoteWriter> create(String path, {bool private = false});
 
   /// Writes into the existing file, starting at [offset]. Nothing is cut.
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0});
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false});
 
   bool get isClosed;
   Future<void> close();

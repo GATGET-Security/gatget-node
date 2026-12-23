@@ -106,7 +106,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     _saved = format.text;
   }
 
-  Future<void> _save({bool force = false, bool inPlace = false, bool backup = true}) async {
+  Future<void> _save({bool force = false, bool backup = true}) async {
     final opened = _opened;
     if (opened == null || _saving) return;
     final l = context.l10n;
@@ -118,9 +118,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     setState(() => _saving = true);
     Object? error;
     try {
-      final now = await _browser.run(
-        (ops) => ops.saveText(opened, content, force: force, inPlace: inPlace, backup: backup),
-      );
+      final now = await _browser.run((ops) => ops.saveText(opened, content, force: force, backup: backup));
       if (!mounted) return;
       _opened = now;
       _saved = edited;
@@ -133,22 +131,19 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     }
     if (error == null || !mounted) return;
     if (error is RemoteFsException && error.kind == FileFailure.changed) {
-      return _resolveChange(deleted: error.detail == 'deleted', inPlace: inPlace, backup: backup);
+      return _resolveChange(deleted: error.detail == 'deleted', backup: backup);
     }
-    if (error is RemoteFsException &&
-        error.kind == FileFailure.attributes &&
-        (!inPlace || error.detail == 'directory')) {
-      final noBackup = error.detail == 'directory';
+    if (error is RemoteFsException && error.kind == FileFailure.attributes && error.detail == 'directory' && backup) {
       final ok = await showConfirmSheet(
         context,
         icon: LucideIcons.triangleAlert,
         title: l.fmInPlaceTitle,
-        body: noBackup ? l.fmInPlaceNoBackup : l.fmInPlaceBody,
+        body: l.fmInPlaceNoBackup,
         target: '${widget.host.displayName} · ${shown(opened.realPath)}',
         confirmLabel: l.fmInPlaceDo,
-        destructive: noBackup,
+        destructive: true,
       );
-      if (ok) await _save(force: force, inPlace: true, backup: !noBackup);
+      if (ok) await _save(force: force, backup: false);
       return;
     }
     if (error is RemoteFsException && error.kind == FileFailure.lost) {
@@ -158,7 +153,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     context.showSnack('${d.title}: ${d.hint}', error: true);
   }
 
-  Future<void> _resolveChange({required bool deleted, required bool inPlace, required bool backup}) async {
+  Future<void> _resolveChange({required bool deleted, required bool backup}) async {
     final l = context.l10n;
     final answer = await showDialog<bool>(
       context: context,
@@ -175,7 +170,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
       ),
     );
     if (answer == null || !mounted) return;
-    await (answer ? _save(force: true, inPlace: inPlace && !deleted, backup: backup) : _load());
+    await (answer ? _save(force: true, backup: backup) : _load());
   }
 
   Future<void> _versions() async {

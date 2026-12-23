@@ -343,12 +343,6 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
-  Future<void> replace(String from, String to) async {
-    await _answer(from);
-    _move(from, to);
-  }
-
-  @override
   Future<void> removeFile(String path) async {
     await _answer(path);
     if (_demo._node(path).children != null) throw RemoteFsException(FileFailure.failed, path);
@@ -424,7 +418,7 @@ final class _DemoFs implements RemoteFs {
   Future<RemoteWriter> openForAttributes(String path) => openForWriting(path);
 
   @override
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0}) async {
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) async {
     await _answer(path);
     return _DemoWriter(this, path, _demo._node(path, followLinks: true), offset);
   }
@@ -462,6 +456,16 @@ final class _DemoWriter implements RemoteWriter {
 
   @override
   Future<void> flush() => _fs._answer(_path);
+
+  @override
+  Future<void> restart() async => _offset = 0;
+
+  @override
+  Future<Uint8List> read(int length) async {
+    await _fs._answer(_path);
+    final size = min(length, _node.size);
+    return Uint8List.fromList(_node.bytes?.sublist(0, size) ?? _DemoFs._filler(size));
+  }
 
   @override
   Future<RemoteFile> stat() async {

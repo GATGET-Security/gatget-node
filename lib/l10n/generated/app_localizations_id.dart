@@ -1777,7 +1777,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Seseorang atau sesuatu mengubah file ini setelah Anda membukanya. Menimpa akan mengganti perubahan itu; versi di sistem disimpan sebagai cadangan. Memuat ulang membuang perubahan Anda.';
 
   @override
-  String get fmChangedDeleted => 'File ini sudah tidak ada di sistem. Menyimpan akan membuatnya lagi.';
+  String get fmChangedDeleted =>
+      'File ini sudah tidak ada di sistem. Menyimpan akan membuatnya lagi. Setelah itu hanya pemiliknya yang boleh membukanya.';
 
   @override
   String get fmChangedLoad => 'Muat ulang';
@@ -1792,13 +1793,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmConflictFolderHint => 'Folder tidak pernah digabung atau ditimpa.';
 
   @override
-  String get fmConflictHint => 'Menimpa akan mengganti file di tujuan secara permanen.';
+  String get fmConflictHint =>
+      'Menimpa akan menulis isi baru secara permanen ke file yang ada. Pemilik, izin, dan daftar aksesnya tetap.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'Aplikasi tidak menimpa file di atas $mib MiB: koneksi yang putus bisa menyisakan file setengah jadi. Simpan keduanya, atau hapus yang lama dulu.';
+  }
+
+  @override
+  String get fmConflictMoveHint =>
+      'Memindahkan tidak pernah mengganti apa pun. Simpan keduanya, atau hapus dulu yang sudah ada.';
 
   @override
   String fmConflictTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count nama sudah ada');
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'Aplikasi tidak bisa mengetahui apakah aslinya dilindungi daftar akses (ACL). Dengan izin yang sama, lebih banyak pengguna mungkin bisa membaca salinan daripada aslinya.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Hanya pemilik';
+
+  @override
+  String get fmCopyAccessSame => 'Izin sama seperti aslinya';
+
+  @override
+  String get fmCopyAccessTitle => 'Siapa yang boleh membuka salinannya?';
 
   @override
   String get fmCopyHere => 'Salin ke sini';
@@ -1987,6 +2011,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Tidak bisa ditimpa dengan aman';
+
+  @override
   String get fmErrUnsupported => 'Tidak bisa dilakukan pada ini';
 
   @override
@@ -2032,21 +2059,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmGroup => 'Grup';
 
   @override
+  String get fmGroupAclHint =>
+      'Jika entri ini punya daftar akses (ACL), izin grup juga berlaku bagi pengguna dan grup di dalamnya.';
+
+  @override
   String get fmHidden => 'File tersembunyi';
 
   @override
   String get fmHiddenHint => 'Nama yang diawali titik, termasuk cadangan aplikasi ini';
 
   @override
-  String get fmInPlaceBody =>
-      'Menggantinya sekaligus akan mengubah pemilik atau izinnya. Menulis langsung mempertahankannya. Cadangan dibuat dulu. Jika koneksi putus saat menulis, file mungkin tidak lengkap.';
-
-  @override
   String get fmInPlaceDo => 'Tulis langsung';
 
   @override
   String get fmInPlaceNoBackup =>
-      'Anda tidak boleh membuat file di folder ini, jadi tidak ada cadangan dan penggantian sekaligus. Jika koneksi putus saat menulis, file mungkin tidak lengkap.';
+      'Anda tidak boleh membuat file di folder ini, jadi tidak ada cadangan. Jika koneksi putus saat menulis, file mungkin tetap tidak lengkap.';
 
   @override
   String get fmInPlaceTitle => 'Tulis langsung ke file?';
@@ -2086,10 +2113,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'Memindahkan ke sana berarti menyalin lewat ponsel, memeriksa, lalu menghapus aslinya. Ini memakai data sebesar ukuran penuh. Tidak ada yang dihapus jika salinan gagal.';
+      'Aplikasi hanya bisa menyalinnya ke sana, lewat ponsel dan memakai data. Daftar akses dan atribut khusus tidak ikut disalin. Karena itu aslinya tetap ada. Hapus sendiri setelah Anda memeriksa salinannya.';
 
   @override
-  String get fmMoveByCopyDo => 'Salin, lalu hapus';
+  String get fmMoveByCopyDo => 'Salin saja';
 
   @override
   String get fmMoveHere => 'Pindahkan ke sini';
@@ -2291,7 +2318,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmVersionsHint =>
-      'Tersimpan sebagai file tersembunyi di samping aslinya. Aplikasi tidak pernah menghapusnya sendiri.';
+      'Tersimpan sebagai file tersembunyi di samping aslinya dan hanya bisa dibaca pemiliknya. Aplikasi tidak pernah menghapusnya sendiri.';
 
   @override
   String fmVersionsOf(String name) {

@@ -109,7 +109,7 @@ class Lab:
         os.makedirs('/run/sshd', exist_ok=True)
         with open(f'{self.dir}/sshd_config', 'w') as f:
             f.write(f'ListenAddress {PVE}:22\nHostKey {self.dir}/ssh_host\nPidFile none\nUsePAM no\n'
-                    f'PasswordAuthentication no\nPermitRootLogin prohibit-password\nStrictModes no\n'
+                    f'Subsystem sftp internal-sftp\nPasswordAuthentication no\nPermitRootLogin prohibit-password\nStrictModes no\n'
                     f'AuthorizedKeysFile {self.dir}/ssh_user.pub\n')
         self.processes.append(subprocess.Popen(
             ['ip', 'netns', 'exec', 'home', '/usr/sbin/sshd', '-D', '-f', f'{self.dir}/sshd_config']))

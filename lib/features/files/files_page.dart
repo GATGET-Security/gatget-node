@@ -57,7 +57,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     _arrived = _transfers.arrived.stream.listen((t) {
       if (!mounted || t.host.id != widget.hostId) return;
       final s = ref.read(fileBrowserProvider(widget.hostId));
-      if (s.path == t.place || t.kind == TransferKind.move) unawaited(_browser.changed());
+      if (s.path == t.place) unawaited(_browser.changed());
     });
   }
 
