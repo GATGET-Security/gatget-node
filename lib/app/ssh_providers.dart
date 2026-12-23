@@ -13,6 +13,7 @@ import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'file_browser.dart' show FileFavorites;
+import 'file_connections.dart' show FileConnections;
 import 'maintenance_providers.dart' show maintenanceRecordsProvider;
 import 'providers.dart';
 
@@ -103,6 +104,7 @@ class SshHostsController extends Notifier<List<SshHost>> {
     }
     await _persist(_saved..removeWhere((h) => h.id == id));
     await ref.read(keyValueStoreProvider).remove(FileFavorites.keyOf(id));
+    await ref.read(keyValueStoreProvider).remove(FileConnections.leftoversKey(id));
     await ref.read(maintenanceRecordsProvider(MaintenanceStore.sshScope).notifier).forget('ssh/$id');
   }
 

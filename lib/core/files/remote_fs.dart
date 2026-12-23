@@ -132,7 +132,13 @@ abstract interface class RemoteFs {
   Future<void> setOwner(String path, int uid, int gid);
   Future<void> setModified(String path, DateTime modified);
 
-  Stream<Uint8List> read(String path, {int offset = 0, int? length});
+  /// With [expect] only if it still is a file with that owner and those
+  /// permissions, and not one that took its name: else
+  /// [FileFailure.changed].
+  Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect});
+
+  /// Opens a file only to look at it and to change its attributes.
+  Future<RemoteWriter> openForAttributes(String path);
 
   /// Creates [path]; fails with [FileFailure.exists] if it is there. The
   /// new file is private (0600) before the first byte is written if
@@ -144,4 +150,12 @@ abstract interface class RemoteFs {
 
   bool get isClosed;
   Future<void> close();
+}
+
+/// See [RemoteFs.read].
+void checkExpected(RemoteFile? expect, RemoteFile now) {
+  if (expect == null) return;
+  if (now.type != expect.type || now.uid != expect.uid || now.gid != expect.gid || now.mode != expect.mode) {
+    throw RemoteFsException(FileFailure.changed, now.path);
+  }
 }

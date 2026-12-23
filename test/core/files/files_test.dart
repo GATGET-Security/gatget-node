@@ -181,8 +181,8 @@ void main() {
         }
       }
 
-      String? temporary;
-      demo.breaksAfter = 11;
+      PartialFile? temporary;
+      demo.breaksAfter = 16;
       await expectLater(
         ops.writeFile(target: '/tmp/up', open: open, size: content.length, onStarted: (t) => temporary = t),
         _fails(FileFailure.lost),

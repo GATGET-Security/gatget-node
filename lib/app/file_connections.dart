@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,7 @@ import '../core/files/files.dart';
 import '../data/files/file_connection.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import '../data/storage/stores.dart';
 import 'providers.dart';
 import 'ssh_providers.dart';
 
@@ -16,6 +18,7 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
   final connections = FileConnections(
     (host, prompter) => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
     (id) => ref.read(sshHostsProvider.notifier).byId(id),
+    store: ref.read(keyValueStoreProvider),
   );
   // An edited or deleted host never keeps its old connection.
   ref
@@ -27,11 +30,15 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
 /// One connection per host, shared by the list, the editor and the
 /// transfers, closed when none of them needs it any more.
 final class FileConnections {
-  FileConnections(this._connect, this._host, {this.idle = const Duration(seconds: 45)});
+  FileConnections(this._connect, this._host, {this.store, this.idle = const Duration(seconds: 45)});
 
   final Future<FileConnection> Function(SshHost host, SshPrompter? prompter) _connect;
   final SshHost? Function(String id) _host;
   final Duration idle;
+
+  /// Remembers [_leftovers] when the app ends.
+  final KeyValueStore? store;
+  static String leftoversKey(String hostId) => 'files.leftovers.$hostId';
 
   final _open = <String, ({String identity, FileConnection connection})>{};
   final _opening = <String, Future<FileConnection>>{};
@@ -99,6 +106,7 @@ final class FileConnections {
         unawaited(connection.close());
         throw const RemoteFsException(FileFailure.lost);
       }
+      _recall(now);
       _open[hostId] = (identity: _identity(now), connection: connection);
       await _tidy(hostId, connection);
       return connection;
@@ -117,14 +125,55 @@ final class FileConnections {
     onTemporary: (path, target, {required exists}) {
       final paths = _leftovers.putIfAbsent(hostId, () => {});
       exists ? paths[path] = target : paths.remove(path);
+      if (!exists && _written.contains(path)) unawaited(_remember(hostId));
     },
+    beforeAside: (_) => _remember(hostId),
   );
 
-  void need(String temporary) => _needed.add(temporary);
+  /// An upload depends on [temporary]: nothing tidies it away.
+  void need(String hostId, String temporary) {
+    if (_needed.add(temporary)) unawaited(_remember(hostId));
+  }
+
   void forget(String temporary) => _needed.remove(temporary);
 
-  /// Removes what a broken connection left. Only paths this app created in
-  /// this session, with random names.
+  /// Paths of [_leftovers] that are in the [store].
+  final _written = <String>{};
+
+  Future<void> _remember(String hostId) async {
+    final host = _known[hostId];
+    if (host == null || host.demo) return;
+    final paths = _leftovers[hostId] ?? const {};
+    _written.addAll(paths.keys);
+    if (paths.isEmpty) return await store?.remove(leftoversKey(hostId));
+    await store?.setString(leftoversKey(hostId), jsonEncode({'host': host.credentialBinding, 'paths': paths}));
+  }
+
+  /// What an earlier run of the app left on [host], if it is still that one.
+  void _recall(SshHost host) {
+    if (_known.containsKey(host.id)) return;
+    _known[host.id] = host;
+    try {
+      final raw = store?.getString(leftoversKey(host.id));
+      if (raw == null || host.demo) return;
+      final saved = jsonDecode(raw) as Map<String, Object?>;
+      if (saved['host'] != host.credentialBinding) return;
+      final paths = saved['paths']! as Map<String, Object?>;
+      final known = _leftovers.putIfAbsent(host.id, () => {});
+      for (final MapEntry(:key, :value) in paths.entries) {
+        if (value is String && key.endsWith('.gatget.tmp')) known.putIfAbsent(key, () => value);
+      }
+      _written.addAll(paths.keys);
+    } on Object {
+      // Nothing that could be used.
+    }
+  }
+
+  /// Hosts there was a connection to, as they were then.
+  final _known = <String, SshHost>{};
+
+  /// Removes what a broken connection left. Only paths this app created,
+  /// with random names.
   Future<void> _tidy(String hostId, FileConnection connection) async {
     final paths = [
       for (final e in _leftovers[hostId]?.entries ?? const <MapEntry<String, String>>[])
@@ -150,6 +199,7 @@ final class FileConnections {
       if (host == null || _identity(host) != value.identity) {
         _drop(key);
         _leftovers.remove(key);
+        _known.remove(key);
       }
     }
   }
@@ -162,6 +212,9 @@ final class FileConnections {
 
   void dispose() {
     _disposed = true;
+    for (final MapEntry(:key, :value) in _leftovers.entries) {
+      if (value.isNotEmpty) unawaited(_remember(key));
+    }
     for (final id in _open.keys.toList()) {
       _drop(id);
     }

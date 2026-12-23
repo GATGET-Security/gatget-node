@@ -206,7 +206,7 @@ void main() {
       await shot('42_file');
       await tester.tap(find.text('Als Text öffnen'));
       await shot('43_editor');
-      await tester.binding.handlePopRoute();
+      await systemBack(tester);
       await settle(tester);
       browser.selectAll(container.read(fileViewProvider));
       await shot('44_selection');

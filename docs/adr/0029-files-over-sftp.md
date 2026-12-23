@@ -52,7 +52,7 @@ someone who swaps names while root works in it.
 
 - Owner, permissions and time of a file are set on the open file, never on its name.
 - New content and copied folders are private from the first moment; final permissions come last.
-- Before deleting, each directory must still be where it was when it was counted. Going on with an upload needs the hidden file to be a plain file of the same user.
+- Before deleting and at every step of a copy, each directory must still be where it was at the start. What a copy reads must still have the owner and permissions that were counted. Going on with an upload needs the hidden directory and file of the user who made them.
 - Names are shown with control characters, invisible characters and changes of the reading direction written out.
 - A host that was edited to be another system gets nothing that was queued for the old one.
 
@@ -76,6 +76,6 @@ instead).
 - Exchanging a file gives it a new inode: hard links to it, ACLs and extended attributes are not kept. A file whose ACL is stricter than its permissions can become readable for more users, and SFTP does not even tell that there is an ACL. Also, a container that mounts this single file sees the old one until it restarts.
 - The app acts with the rights of the SSH user. There is no `sudo`.
 - Names that are not valid UTF-8 are shown but not changed.
-- Servers without `posix-rename` need two steps for the exchange; if the connection breaks between them, the old content lies next to it in the hidden directory. The app puts it back when it connects the next time.
-- SFTP has no way to delete or to change a directory other than by name. Between the check and the step, a user with write access there has a few milliseconds to swap it. The same is true of `sftp` and `scp`.
+- Servers without `posix-rename` need two steps for the exchange; if the connection breaks between them, the old content lies next to it in the hidden directory. The app remembers that place, also when it is closed, and puts the old file back when it connects the next time. If something else took the name meanwhile, the old file is kept as a former version.
+- SFTP has no way to delete, to rename or to change a directory other than by name. Between the check and the step, a user with write access there has a few milliseconds to swap it. The same is true of `sftp` and `scp`.
 - Mounted file systems are told apart by what `statvfs` says. Bind mounts of the same file system are not recognised, and servers without `statvfs` are named in the question before deleting.

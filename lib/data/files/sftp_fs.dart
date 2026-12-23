@@ -266,9 +266,10 @@ final class SftpFs implements RemoteFs {
   }
 
   @override
-  Stream<Uint8List> read(String path, {int offset = 0, int? length}) async* {
+  Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect}) async* {
     final file = await _do(path, () => _sftp.open(path));
     try {
+      if (expect != null) checkExpected(expect, await _do(path, () async => _file(path, await file.stat())));
       if (length == 0) return;
       final chunks = StreamIterator(
         file.read(offset: offset, length: length, chunkSize: _chunk, maxPendingRequests: _window),
@@ -380,6 +381,10 @@ final class SftpFs implements RemoteFs {
     }
     return _SftpWriter(this, file, path, 0);
   }
+
+  @override
+  Future<RemoteWriter> openForAttributes(String path) async =>
+      _SftpWriter(this, await _do(path, () => _sftp.open(path)), path, 0);
 
   @override
   Future<RemoteWriter> openForWriting(String path, {int offset = 0}) async =>

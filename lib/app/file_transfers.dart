@@ -84,6 +84,10 @@ abstract class _Job {
   /// Removes what an ended attempt left on the phone.
   Future<void> discard(DeviceFiles device) async {}
   String? get temporary => null;
+
+  /// Told about each hidden file as soon as it is there: until the transfer
+  /// is over, nobody else may tidy it away.
+  void Function(String? former, String now)? onTemporary;
 }
 
 final class _Upload extends _Job {
@@ -92,8 +96,13 @@ final class _Upload extends _Job {
   final String target;
   final bool overwrite;
 
+  PartialFile? _part;
+
+  /// The complete file, once it was about to take its place.
+  RemoteFile? _written;
+
   @override
-  String? temporary;
+  String? get temporary => _part?.path;
 
   /// Without a size nobody could tell whether the rest fits.
   @override
@@ -106,9 +115,10 @@ final class _Upload extends _Job {
       throw RemoteFsException(FileFailure.changed, file.name);
     }
     if (temporary case final path? when await ops.isGone(path)) {
-      // If everything had been sent, the last step took effect and just the
-      // answer was lost.
-      if (t.bytes == file.size && (await ops.fs.stat(target, followLinks: false)).size == file.size) {
+      // Did it take its place, and just the answer was lost? Size alone
+      // would not tell it from the old file.
+      final written = _written;
+      if (written != null && FileOperations.isSame(await ops.fs.stat(target, followLinks: false), written)) {
         return await ops.discard(path, target);
       }
       throw RemoteFsException(FileFailure.changed, target);
@@ -118,8 +128,12 @@ final class _Upload extends _Job {
       open: (offset) => device.read(file, offset: offset),
       size: file.size,
       overwrite: overwrite,
-      resume: temporary,
-      onStarted: (path) => temporary = path,
+      resume: _part,
+      onStarted: (part) {
+        onTemporary?.call(temporary, part.path);
+        _part = part;
+      },
+      onFinishing: (written) => _written = written,
       onProgress: (n) {
         t._advance(n);
         changed();
@@ -143,6 +157,9 @@ final class _Download extends _Job {
   int _offset = 0;
   DevicePlace? _file;
   DeviceWriter? _writer;
+
+  /// Whether the file on the phone was emptied for this download.
+  bool _opened = false;
   final _folders = <String, DevicePlace>{};
 
   @override
@@ -192,12 +209,18 @@ final class _Download extends _Job {
     void Function() changed,
   ) async {
     final fs = ops.fs;
-    if (_offset > 0) {
-      final now = await fs.stat(f.path);
-      if (now.size != f.size || now.modified != f.modified) throw RemoteFsException(FileFailure.changed, f.path);
+    if (_offset > 0 && _offset < f.size && !await _isStill(fs, f)) {
+      throw RemoteFsException(FileFailure.changed, f.path);
     }
     // Opening empties the file on the phone: only once there is content.
-    Future<DeviceWriter> writer() async => _writer ??= await device.write(_file ??= await create());
+    Future<DeviceWriter> writer() async {
+      if (_writer case final w?) return w;
+      final file = _file ??= await create();
+      final w = await device.write(file);
+      _opened = true;
+      return _writer = w;
+    }
+
     // Files of the kernel claim to be empty: those are read to their end.
     final rest = f.size == 0 ? null : f.size - _offset;
     if (rest != 0) {
@@ -210,13 +233,25 @@ final class _Download extends _Job {
       }
     }
     if (_offset < f.size) throw RemoteFsException(FileFailure.incomplete, f.path);
+    // Everything is here. That the original is gone by now, as with rotated
+    // logs, is no reason to give it up.
+    if (!await _isStill(fs, f)) t.sourceChanged = true;
     await (await writer()).close();
-    final after = await fs.stat(f.path);
-    if (after.size != f.size && f.size > 0 || after.modified != f.modified) t.sourceChanged = true;
     _before += _offset;
     _offset = 0;
     _file = null;
     _writer = null;
+    _opened = false;
+  }
+
+  Future<bool> _isStill(RemoteFs fs, RemoteFile f) async {
+    try {
+      final now = await fs.stat(f.path);
+      return (now.size == f.size || f.size == 0) && now.modified == f.modified;
+    } on RemoteFsException catch (e) {
+      if (e.kind == FileFailure.lost) rethrow;
+      return false;
+    }
   }
 
   @override
@@ -227,7 +262,7 @@ final class _Download extends _Job {
       // It is deleted anyway.
     }
     if (_file case final file?) {
-      await device.delete(file);
+      await device.delete(file, onlyEmpty: !_opened);
     } else if (!folder && _index == 0) {
       // Made by the picker. If the user picked an existing one, it keeps
       // its content.
@@ -399,6 +434,10 @@ class FileTransfers extends Notifier<List<Transfer>> {
           prompter: attempt == 0 ? prompter : null,
           binding: t.host.credentialBinding,
         );
+        t._job.onTemporary = (former, now) {
+          if (former != null) connections.forget(former);
+          connections.need(t.host.id, now);
+        };
         await t._job.run(connections.operations(t.host.id, fs), device, t, _progress);
         t.status = TransferStatus.done;
         if (t.total != null) t.bytes = t.total!;
@@ -424,7 +463,6 @@ class FileTransfers extends Notifier<List<Transfer>> {
           _settle(t, connections);
           return;
         }
-        if (t._job.temporary case final path?) connections.need(path);
         if (t.bytes > before) attempt = 0;
         if (attempt >= retries.length || e is SshException && e.kind == SshFailure.authFailed) {
           t.status = TransferStatus.interrupted;

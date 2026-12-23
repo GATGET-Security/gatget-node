@@ -471,10 +471,11 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       });
       await use(await _connect(port: proxy.port));
       String? hidden;
+      PartialFile? part;
       final upload = ops.writeFile(
         target: '$base/f',
         size: d.length,
-        onStarted: (t) => hidden = t,
+        onStarted: (t) => hidden = (part = t).path,
         open: (offset) async* {
           yield Uint8List.sublistView(d, 0, 3 * 1024 * 1024);
           for (final s in sockets) {
@@ -488,7 +489,6 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       expect(await names(), [RemotePath.name(hidden!)]);
       await expectLater(fs.list(base), _throws(FileFailure.lost));
 
-      final part = hidden!;
       await asUser();
       int? from;
       await ops.writeFile(
@@ -594,12 +594,90 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
         await ops.writeFile(
           target: '$base/$n',
           size: 50,
-          resume: '$base/.$n.1.gatget.tmp',
+          resume: PartialFile('$base/.$n.1.gatget.tmp', uid: 0, isDirectory: n != 'f'),
           open: (o) => Stream.value(Uint8List.sublistView(d, o)),
         );
         expect(await _sh('cat $base/$n'), 'B' * 50);
       }
       expect(await _sh('cat $base/v; ls -A $base'), 'victim\nf\ng\nh\nv');
+    });
+
+    test('a copy ends when its destination is swapped for a link', () async {
+      await asRoot();
+      final victim = '$base-victim';
+      await _sh('mkdir -p $victim; mkdir -m 700 $victim/sub');
+      await _sh(
+        'cd $base; mkdir -p src/sub; echo a >src/a; echo evil >src/evil; chown -R tester src; chmod 777 src/sub',
+      );
+      final s = await scan(['$base/src']);
+      var swapped = false;
+      final hooked = _HookedFs(fs)
+        ..after = (step, _) async {
+          if (step != #rename || swapped) return;
+          swapped = true;
+          await _sh('cd $base; mv dst gone; ln -s $victim dst');
+        };
+      await expectLater(FileOperations(hooked).copy(s.roots.single, s, '$base/dst'), _throws(FileFailure.changed));
+      expect(swapped, isTrue);
+      expect(await _sh('ls -A $victim; stat -c "%U %a" $victim/sub'), 'sub\nroot 700');
+    });
+
+    test('a copy does not read what took the place of a file', () async {
+      await asRoot();
+      await _sh(
+        'cd $base; echo TOPSECRET-0123456789 >/root/secret; chmod 600 /root/secret; mkdir src; echo 1234567 >src/a',
+      );
+      await _sh('chown -R tester $base/src');
+      final s = await scan(['$base/src']);
+      await _sh('ln -sf /root/secret $base/src/a');
+      await expectLater(ops.copy(s.roots.single, s, '$base/dst'), _throws(FileFailure.changed));
+      expect(await _sh('cat $base/dst/* 2>/dev/null || true'), isEmpty);
+    });
+
+    test('going on never uses what another user put in place of the hidden file', () async {
+      final d = _bytes('A' * 200000);
+      for (final kind in ['directory', 'file']) {
+        await asRoot();
+        PartialFile? part;
+        final target = '$base/$kind';
+        await expectLater(
+          ops.writeFile(
+            target: target,
+            size: d.length,
+            onStarted: (p) => part = p,
+            open: (_) async* {
+              yield Uint8List.sublistView(d, 0, 50000);
+              await Future<void>.delayed(const Duration(milliseconds: 300));
+              await fs.close();
+              yield Uint8List.sublistView(d, 50000);
+            },
+          ),
+          _throws(FileFailure.lost),
+        );
+        final p = part!.path;
+        final fake = kind == 'file' ? 'printf XXXX >$p' : 'mkdir -m 700 $p; printf XXXX >$p/data';
+        await _sh('mv $p $base/aside-$kind; su tester -c "$fake"');
+        await asRoot();
+        await ops.writeFile(
+          target: target,
+          size: d.length,
+          resume: part,
+          open: (o) => Stream.value(Uint8List.sublistView(d, o)),
+        );
+        expect(await _sh('head -c 4 $target; stat -c " %U %s" $target'), 'AAAA root 200000');
+      }
+    });
+
+    test('changing permissions does not reach a file that took the name', () async {
+      await asRoot();
+      await _sh('echo s >$base-s; chmod 600 $base-s; echo x >$base/f; chown tester $base/f');
+      final file = await fs.stat('$base/f');
+      final hooked = _HookedFs(fs)
+        ..before = (step, _) async {
+          if (step == #openForAttributes) await _sh('ln -sf $base-s $base/f');
+        };
+      await expectLater(FileOperations(hooked).changeMode(file, 0x1b6), _throws(FileFailure.changed));
+      expect(await _sh('stat -c %a $base-s'), '600');
     });
 
     test('a private directory is private while it is copied', () async {
@@ -644,7 +722,7 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
       target: '$base/f',
       size: d.length,
       overwrite: true,
-      resume: '$base/.f.1.gatget.tmp',
+      resume: PartialFile('$base/.f.1.gatget.tmp', uid: 0, isDirectory: true),
       open: (o) => Stream.value(Uint8List.sublistView(d, o)),
     );
     await resume();
@@ -655,6 +733,25 @@ ln -s ../v .g.1.gatget.tmp/data; ln v .h.1.gatget.tmp/data; chown tester .h.1.ga
     );
     await ops.discard('$base/.f.1.gatget.tmp', '$base/f');
     expect(await _sh('cd $base; cat f; ls -A'), 'old\nf');
+  });
+
+  test('without the exchange in one step, a file that appears in between costs neither', () async {
+    await asUser(server: 2225);
+    await _sh('echo old >$base/f; chown tester:tester $base/f');
+    var done = false;
+    final hooked = _HookedFs(fs)
+      ..after = (step, path) async {
+        if (step != #rename || path != '$base/f' || done) return;
+        done = true;
+        await _sh('echo daemon >$base/f');
+      };
+    await expectLater(
+      FileOperations(hooked)
+          .writeFile(target: '$base/f', overwrite: true, size: 4, open: (_) => Stream.value(_bytes('new\n'))),
+      _throws(FileFailure.exists),
+    );
+    expect(await _sh('cat $base/f'), 'daemon');
+    expect(await _sh('cat "${(await ops.versions('$base/f')).single.path}"'), 'old');
   });
 
   group('trees', () {
@@ -760,4 +857,64 @@ chown -R other:team src; chmod 700 src/sub; chmod 4755 src/a; chmod 555 src/sub/
       'my.conf',
     ]);
   });
+}
+
+/// Lets something happen on the server right before or after a step.
+final class _HookedFs implements RemoteFs {
+  _HookedFs(this._fs);
+  final RemoteFs _fs;
+  Future<void> Function(Symbol step, String path)? before;
+  Future<void> Function(Symbol step, String path)? after;
+
+  Future<T> _step<T>(Symbol step, String path, Future<T> Function() action) async {
+    await before?.call(step, path);
+    final result = await action();
+    await after?.call(step, path);
+    return result;
+  }
+
+  @override
+  bool get isClosed => _fs.isClosed;
+  @override
+  Future<void> close() => _fs.close();
+  @override
+  Future<String> home() => _fs.home();
+  @override
+  Future<String> resolve(String path) => _fs.resolve(path);
+  @override
+  Future<List<RemoteFile>> list(String path) => _fs.list(path);
+  @override
+  Future<RemoteFile> stat(String path, {bool followLinks = true}) => _fs.stat(path, followLinks: followLinks);
+  @override
+  Future<String> readLink(String path) => _fs.readLink(path);
+  @override
+  Future<FileSystemInfo?> fileSystem(String path) => _fs.fileSystem(path);
+  @override
+  Future<void> makeDirectory(String path, {bool private = false}) => _fs.makeDirectory(path, private: private);
+  @override
+  Future<void> makeLink(String path, String target) => _fs.makeLink(path, target);
+  @override
+  Future<void> rename(String from, String to) => _step(#rename, from, () => _fs.rename(from, to));
+  @override
+  Future<void> replace(String from, String to) => _fs.replace(from, to);
+  @override
+  Future<void> removeFile(String path) => _fs.removeFile(path);
+  @override
+  Future<void> removeDirectory(String path) => _fs.removeDirectory(path);
+  @override
+  Future<void> setMode(String path, int mode) => _fs.setMode(path, mode);
+  @override
+  Future<void> setOwner(String path, int uid, int gid) => _fs.setOwner(path, uid, gid);
+  @override
+  Future<void> setModified(String path, DateTime modified) => _fs.setModified(path, modified);
+  @override
+  Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect}) =>
+      _fs.read(path, offset: offset, length: length, expect: expect);
+  @override
+  Future<RemoteWriter> openForAttributes(String path) =>
+      _step(#openForAttributes, path, () => _fs.openForAttributes(path));
+  @override
+  Future<RemoteWriter> create(String path, {bool private = false}) => _fs.create(path, private: private);
+  @override
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0}) => _fs.openForWriting(path, offset: offset);
 }

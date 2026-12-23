@@ -393,10 +393,11 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
-  Stream<Uint8List> read(String path, {int offset = 0, int? length}) async* {
+  Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect}) async* {
     await _answer(path);
     final n = _demo._node(path, followLinks: true);
     if (n.type != RemoteFileType.file) throw RemoteFsException(FileFailure.failed, path);
+    checkExpected(expect, _demo._describe(path, n));
     final end = length == null ? n.size : min(n.size, offset + length);
     for (var at = offset; at < end; at += _step) {
       final stop = min(at + _step, end);
@@ -418,6 +419,9 @@ final class _DemoFs implements RemoteFs {
     _free(path).children![RemotePath.name(path)] = node;
     return _DemoWriter(this, path, node, 0);
   }
+
+  @override
+  Future<RemoteWriter> openForAttributes(String path) => openForWriting(path);
 
   @override
   Future<RemoteWriter> openForWriting(String path, {int offset = 0}) async {
