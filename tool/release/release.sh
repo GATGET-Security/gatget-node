@@ -36,6 +36,10 @@ no_tag() {
 # Published ones and drafts; drafts only with write access.
 releases() { gh api "$api/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | $1"; }
 
+# Versions 0.x and those with a label (1.0.0-beta.1) are betas: pre-releases on
+# GitHub. The update check of the app offers them to users of a beta (ADR 0030).
+case "$version" in 0.* | *-*) beta=true ;; *) beta=false ;; esac
+
 changes() { awk -v v="## [$version]" 'index($0, "## [") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md; }
 
 case "$command" in
@@ -91,16 +95,17 @@ case "$command" in
     } > "$notes"
     options=(--repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --notes-file "$notes")
     title="GATGET Node $version"
-    case "$version" in 0.*) title+=" (beta)" ;; esac
-    # The update check of the app does not see pre-releases.
-    case "$version" in *-*) options+=(--prerelease) ;; esac
+    if $beta; then
+      title+=" (beta)"
+      options+=(--prerelease)
+    fi
     no_tag
     gh release create "$tag" "$name.apk" "$name.apk.sha256" --title "$title" "${options[@]}"
 
     # What did GitHub make of it? The list may lag behind a little.
-    expected="true $GITHUB_SHA $name.apk=sha256:$sum $name.apk.sha256=sha256:$(sha256sum "$name.apk.sha256" | cut -d' ' -f1)"
+    expected="true $beta $GITHUB_SHA $name.apk=sha256:$sum $name.apk.sha256=sha256:$(sha256sum "$name.apk.sha256" | cut -d' ' -f1)"
     for _ in $(seq 10); do
-      actual=$(releases '"\(.draft) \(.target_commitish) \([.assets | sort_by(.name)[] | "\(.name)=\(.digest)"] | join(" "))"')
+      actual=$(releases '"\(.draft) \(.prerelease) \(.target_commitish) \([.assets | sort_by(.name)[] | "\(.name)=\(.digest)"] | join(" "))"')
       [ "$actual" = "$expected" ] && break
       sleep "${RETRY_SECONDS:-3}"
     done
@@ -111,13 +116,15 @@ case "$command" in
       echo "- Tag \`$tag\` will be made at \`$GITHUB_SHA\` when you publish. It does not exist yet."
       echo "- SHA-256 (APK): \`$sum\`, versionCode $VERSION_CODE"
       echo
-      echo "[Releases](${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY/releases) → pencil → look at it, leave tag and target as they are → **Publish release**."
+      echo "[Releases](${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY/releases) → pencil → look at it, leave tag, target and the box \"pre-release\" as they are → **Publish release**."
     } >> "$summary"
     ;;
 
   published)
     commit=$(gh api "$api/commits/$tag" --jq .sha)
     [ "$(gh api "$api/releases/tags/$tag" --jq .draft)" = false ] || fail "$tag is not published."
+    [ "$(gh api "$api/releases/tags/$tag" --jq .prerelease)" = "$beta" ] ||
+      fail "$tag must$($beta || echo ' not') be marked as a pre-release. Edit the release and change that box."
     runs=$(gh api "$api/actions/workflows/release.yml/runs?branch=$main&event=workflow_dispatch&status=success&head_sha=$commit" --jq .total_count)
     [ "$runs" -gt 0 ] || fail "$tag points to $commit, and no successful release run on $main belongs to it. Withdraw the release."
     dir=$(mktemp -d)

@@ -25,13 +25,14 @@ class UpdateService {
   Future<UpdateCheck> check(SemVer installed) async {
     final client = _newClient()..connectionTimeout = _timeout;
     try {
-      final uri = Uri.https('api.github.com', '/repos/$releaseRepository/releases/latest');
+      // Not `releases/latest`: that leaves out pre-releases, and with them
+      // every beta.
+      final uri = Uri.https('api.github.com', '/repos/$releaseRepository/releases', {'per_page': '30'});
       final response = await _get(client, uri, accept: 'application/vnd.github+json');
       final body = await utf8.decodeStream(response).timeout(_timeout);
       switch (response.statusCode) {
         case 200:
-          final release = GithubRelease.fromJson(jsonDecode(body) as Map<String, dynamic>);
-          return evaluateRelease(release, installed);
+          return evaluateRelease(newestFor(installed, jsonDecode(body) as List<dynamic>), installed);
         case 404:
           return const NoPublicRelease();
         case 403 || 429:

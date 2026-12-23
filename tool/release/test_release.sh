@@ -18,10 +18,10 @@ sum() { sha256sum "$1" | cut -d' ' -f1; }
 [ ! -e "$STATE/down" ] || { echo "HTTP 502" >&2; exit 1; }
 if [ "$1 $2" = "release create" ]; then
   tag=$3; shift 3
-  files=() target= draft=false title= notes=
+  files=() target= draft=false pre=false title= notes=
   while [ $# -gt 0 ]; do
     case "$1" in
-      --draft) draft=true ;; --prerelease) ;;
+      --draft) draft=true ;; --prerelease) pre=true ;;
       --repo) shift ;; --target) target=$2; shift ;; --title) title=$2; shift ;; --notes-file) notes=$2; shift ;;
       -*) echo "unknown $1" >&2; exit 1 ;;
       *) files+=("$1") ;;
@@ -30,13 +30,14 @@ if [ "$1 $2" = "release create" ]; then
   done
   cp "$notes" "$STATE/notes"
   [ ! -e "$STATE/wrong-target" ] || target=main
+  [ ! -e "$STATE/no-pre" ] || pre=false
   assets='[]'
   for f in "${files[@]}"; do
     cp "$f" "$STATE/assets/"
     assets=$(jq -c --arg n "$f" --arg d "sha256:$(sum "$f")" '. + [{name: $n, digest: $d}]' <<< "$assets")
   done
-  jq -c --arg t "$tag" --arg c "$target" --arg n "$title" --argjson d $draft --argjson a "$assets" \
-    '. + [{tag_name: $t, target_commitish: $c, name: $n, draft: $d, assets: $a}]' "$STATE/releases.json" > "$STATE/r" && mv "$STATE/r" "$STATE/releases.json"
+  jq -c --arg t "$tag" --arg c "$target" --arg n "$title" --argjson d $draft --argjson p $pre --argjson a "$assets" \
+    '. + [{tag_name: $t, target_commitish: $c, name: $n, draft: $d, prerelease: $p, assets: $a}]' "$STATE/releases.json" > "$STATE/r" && mv "$STATE/r" "$STATE/releases.json"
   exit
 fi
 if [ "$1 $2" = "release download" ]; then cp "$STATE"/assets/* "$7/"; exit; fi
@@ -112,7 +113,7 @@ refuses "changed workflows" "Start a new one" release ready 0.8.0
 
 fresh
 passes "the draft" release draft 0.8.0
-passes "names the commit" jq -e --arg c "$GITHUB_SHA" '.[0] | .draft and .target_commitish == $c and .name == "GATGET Node 0.8.0 (beta)"' "$STATE/releases.json"
+passes "names the commit" jq -e --arg c "$GITHUB_SHA" '.[0] | .draft and .prerelease and .target_commitish == $c and .name == "GATGET Node 0.8.0 (beta)"' "$STATE/releases.json"
 passes "and makes no tag" test ! -s "$STATE/tags"
 passes "with the changes of this version" grep -q "New things" "$STATE/notes"
 refuses "older changes in it" "" grep "Old things" "$STATE/notes"
@@ -122,6 +123,10 @@ refuses "an unpublished release as published" "" release published 0.8.0
 publish "$GITHUB_SHA"; echo "$GITHUB_SHA" > "$STATE/runs"
 passes "the published release" release published v0.8.0
 refuses "to release it again" "exists already" release ready 0.8.0
+cp "$STATE/releases.json" "$STATE/keep"
+jq -c 'map(.prerelease = false)' "$STATE/keep" > "$STATE/releases.json"
+refuses "a beta that is not marked as one" "must be marked as a pre-release" release published 0.8.0
+cp "$STATE/keep" "$STATE/releases.json"
 echo "$pin" | tr a b > "$STATE/signer"
 refuses "a foreign signature" "does not match" release published 0.8.0
 echo "$pin" > "$STATE/signer"; echo other > "$STATE/assets/gatget-node-0.8.0.apk"
@@ -133,4 +138,11 @@ refuses "a tag at another commit" "no successful release run" release published 
 
 fresh; touch "$STATE/wrong-target"
 refuses "a draft that GitHub made differently" "Do not publish it" release draft 0.8.0
+fresh; touch "$STATE/no-pre"
+refuses "a draft that is not marked as a beta" "Do not publish it" release draft 0.8.0
+
+fresh
+sed -i 's/0\.8\.0+1/1.0.0+2/' pubspec.yaml; sed -i 's/\[0\.8\.0\]/[1.0.0]/' CHANGELOG.md
+passes "the draft of a final version" release draft 1.0.0
+passes "which is no pre-release" jq -e '.[0] | .draft and (.prerelease | not) and .name == "GATGET Node 1.0.0"' "$STATE/releases.json"
 echo "All $n checks passed."
