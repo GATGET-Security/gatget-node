@@ -20,7 +20,7 @@ work. No release yet. What is simulated and what is real:
 | Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. The fixes were not reviewed again |
-| Emulators (Android 7, 14, 16) | all flows, with the new Docker one, pass on Android 16 and in the release build check on 15; 7 and 14: see the Android run of the pull request |
+| Emulators (Android 7, 14, 16) | all flows pass on each, with the new Docker one; the release build passes on Android 15 |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
