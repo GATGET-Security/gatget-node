@@ -26,7 +26,15 @@ system itself, whatever it is and whatever file system it is on.
 1. New and old content are first written completely into a directory only the signed-in user can enter, next to the file, and checked.
 2. There must be room for the new content, and the open file must be the one that was looked at, with the content that was read.
 3. The app writes down where that directory is, then writes into the file, cuts it to size and reads it back.
-4. An error is undone at once with the old content. After a cut connection, or if the app was ended, the next connection looks at the file: the beginning of the new content followed by the rest of the old one is what a broken write leaves, and exactly that is finished (or undone, if the user cancelled). Anything else was written by someone else and stays; the old content is then kept as a former version.
+4. An error is undone at once with the old content; that this has begun is written down before. After a cut connection, or if the app was ended, the next connection looks at the file: the beginning of the new content followed by the rest of the old one is what a broken write leaves, and exactly that is finished (or undone, if the user cancelled or undoing had begun). Anything else was written by someone else and stays; the old content is then kept as a former version.
+
+**Another user may own the directory** while root works in it, and swap every
+name in the moment between two steps. Therefore:
+
+- The files in the private directory have random names only the app knows. A forged directory does not have them, so nothing from it is ever used.
+- Before content goes into one of them, the app makes sure that it was created in the private directory. A directory that is not private is refused, except on file systems that choose the permissions themselves (`/etc/pve`).
+- What is read to be kept comes from the open file, and only if that has the owner and permissions of the file looked at before.
+- Copied directories get owner and permissions through an open handle, and only if they still have the unusual permissions the app made them with.
 
 **Files over 8 MiB are not overwritten.** Writing takes too long, and both
 contents have to fit twice. The app says so and offers to keep both.
@@ -58,5 +66,6 @@ Rejected:
 - Whoever may not write to the file cannot save it, also if they own the directory. Before, that replaced the file.
 - A program that is running cannot be overwritten; the system refuses it.
 - Linux takes file capabilities away when a file is written, as with every other program. That only takes rights away. The special permission bits are set again.
+- Cutting a file that became shorter would take away a line another program adds in that moment. The app looks right before and then takes the change back; one round trip of the connection remains.
 - In a directory where nothing can be created there is no protection. The user has to agree to that first, as before.
 - Permissions for the group also apply to everyone on an ACL. The page for changing them says so.

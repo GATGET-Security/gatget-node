@@ -427,6 +427,7 @@ docker buildx imagetools create -t $r/app:latest $r/staging:$version 2>&1
     await _sh('''
 mkdir -p /srv/registry
 printf '%s\\n' 'someone:$hash' >/srv/registry/users
+docker rm private-registry 2>/dev/null || true
 docker run -d --name private-registry -p 127.0.0.1:5001:5000 -v /srv/registry:/auth:ro -e REGISTRY_AUTH=htpasswd -e REGISTRY_AUTH_HTPASSWD_REALM=test -e REGISTRY_AUTH_HTPASSWD_PATH=/auth/users registry:2
 sleep 2
 ''');

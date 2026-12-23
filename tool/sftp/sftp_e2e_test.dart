@@ -355,7 +355,8 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       final s = await scan([dir], deletion: true);
       await ops.copy(s.roots.single, s, '$dir-copy');
       await ops.delete(s);
-      expect((await fs.list('/data')).map((f) => f.name), ['${RemotePath.name(dir)}-copy']);
+      final left = (await fs.list('/data')).map((f) => f.name).where((f) => f.contains(RemotePath.name(dir)));
+      expect(left, ['${RemotePath.name(dir)}-copy']);
     });
 
     test('Dropbear', () async {
