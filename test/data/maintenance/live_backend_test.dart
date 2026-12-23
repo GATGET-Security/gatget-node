@@ -270,6 +270,16 @@ void main() {
     expect(execs, isEmpty);
   });
 
+  test('Proxmox VE 8 hides the list from readers: the access is missing, not "an error"', () async {
+    final (backend, _, _) = await setup(
+      ssh: machine,
+      api: (r) => r.url.path.endsWith('/apt/update')
+          ? http.Response('{"data":null}', 403, reasonPhrase: 'Permission check failed (/nodes/pve, Sys.Modify)')
+          : json(null),
+    );
+    await expectLater(backend.check(node, refresh: false), problem(AccessProblem.nodeNotLinked));
+  });
+
   test('sudo is used only if it needs no password, and no password is ever sent', () async {
     final inputs = <String>[];
     SshExecResult user(String command, String input) {

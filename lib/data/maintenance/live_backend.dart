@@ -66,7 +66,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     if (target.kind == SystemKind.node && !canReachNode(target.node!)) return _nodeViaApi(target.node!, refresh);
     final ScriptRunner run;
     try {
-      run = await _runner(target, prompter);
+      run = await runner(target, prompter);
     } on MaintenanceException catch (e) {
       // Without a shell the API still knows the updates.
       if (target.kind != SystemKind.node || e.problem != AccessProblem.nodeNotLinked) rethrow;
@@ -90,13 +90,13 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     final script = buildStartScript(jobId: jobId, ident: ident, planDigest: planDigest, mode: target.updateMode);
     // Everything up to here can fail without any effect. From the moment
     // the script is sent, a lost answer means "unknown".
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     try {
       return StartResult.fromOutput(ScriptOutput.parse(await run(script, timeout: const Duration(seconds: 60))));
     } on MaintenanceException catch (e) {
       // The script certainly did not run – except when the guest agent only
       // failed to answer in time: the command may have reached the guest.
-      if (_isTimeout(e.detail)) return const StartResult(StartOutcome.unknown);
+      if (isTimeout(e.detail)) return const StartResult(StartOutcome.unknown);
       rethrow;
     } on Object {
       return const StartResult(StartOutcome.unknown);
@@ -105,7 +105,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<JobStatus> status(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) async {
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     return JobStatus.fromOutput(_parse(await run(buildStatusScript(jobId), timeout: const Duration(seconds: 45))));
   }
 
@@ -114,20 +114,20 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     if (target.kind == SystemKind.node) {
       return (await repository.aptChangelog(target.node!, update.name, version: update.to)).split('\n');
     }
-    final run = await _runner(target, null);
+    final run = await runner(target, null);
     final out = _parse(await run(buildChangelogScript(update.name), timeout: const Duration(seconds: 60)));
     return out.section('changelog');
   }
 
   @override
   Future<ReadinessFacts> readiness(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     return ReadinessFacts.fromOutput(_parse(await run(buildReadinessScript(), timeout: const Duration(minutes: 2))));
   }
 
   @override
   Future<ProxmoxChecklist> checklist(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     return ProxmoxChecklist.fromOutput(
       _parse(await run(buildProxmoxChecklistScript(), timeout: const Duration(minutes: 4))),
     );
@@ -146,7 +146,9 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   // --- Ways to a system -----------------------------------------------------
 
-  Future<ScriptRunner> _runner(MaintenanceTarget target, SshPrompter? prompter) async {
+  /// The way to [target], after the machine proved to be it. Also used for
+  /// Docker.
+  Future<ScriptRunner> runner(MaintenanceTarget target, SshPrompter? prompter) async {
     if (_disposed) throw const ProxmoxConnectionException('server was switched');
     switch (target.kind) {
       case SystemKind.node:
@@ -158,7 +160,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         await _prove(connection, nodeTarget);
         final root = connection.root!;
         if (root == _Root.none) throw const MaintenanceException(AccessProblem.notRoot);
-        final again = host == null ? () => _runner(target, prompter) : null;
+        final again = host == null ? () => runner(target, prompter) : null;
         if (target.kind == SystemKind.node) return _ssh(connection, (_) => '${root.prefix}/bin/sh -s', again: again);
         final vmid = target.vmid!;
         if (vmid < 100 || vmid > 999999999) throw ArgumentError.value(vmid, 'vmid');
@@ -260,13 +262,14 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     }
   };
 
-  static bool _isTimeout(String? text) => text != null && text.toLowerCase().contains('timeout');
+  /// Whether the guest agent only failed to answer in time.
+  static bool isTimeout(String? text) => text != null && text.toLowerCase().contains('timeout');
 
   static MaintenanceException? _agentProblem(ProxmoxApiException e) {
     final text = e.message.toLowerCase();
     final problem = text.contains('no qemu guest agent configured')
         ? AccessProblem.agentDisabled
-        : text.contains('guest agent is not running') || _isTimeout(text)
+        : text.contains('guest agent is not running') || isTimeout(text)
         ? AccessProblem.agentNotRunning
         : text.contains('has been disabled') || text.contains('not allowed') || text.contains('commandnotfound')
         ? AccessProblem.agentExecDisabled
@@ -352,7 +355,14 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         refreshFailed = true;
       }
     }
-    final updates = await repository.aptUpdates(node);
+    final List<AptUpdate> updates;
+    try {
+      updates = await repository.aptUpdates(node);
+    } on ProxmoxPermissionException {
+      // Proxmox VE 8 shows the list only to those who may change the node
+      // (`Sys.Modify`), version 9 also to readers. The root shell is the way.
+      throw const MaintenanceException(AccessProblem.nodeNotLinked);
+    }
     NodePackages? packages;
     try {
       packages = await repository.nodePackages(node);
@@ -388,7 +398,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     return BootState.fromOutput(_parse(await run(buildBootScript(), timeout: const Duration(seconds: 30))));
   }
 
@@ -398,7 +408,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     final script = buildRestartScript(ident: state.ident, boot: state.boot);
     // Up to here nothing can have happened; afterwards no answer means
     // "unknown", and only the system itself can tell.
-    final run = await _runner(target, prompter);
+    final run = await runner(target, prompter);
     try {
       return RestartOutcome.fromOutput(_parse(await run(script, timeout: const Duration(seconds: 30))));
     } on Object {
