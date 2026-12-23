@@ -4,8 +4,9 @@ Reasons: [ADR 0010](adr/0010-release-signing.md) (version codes, release
 workflow), [ADR 0012](adr/0012-permanent-release-key.md) (the permanent
 release key), [ADR 0013](adr/0013-protected-release-path.md) (release
 signing only on a separate, protected path),
-[ADR 0026](adr/0026-going-public.md) (order of going public) and
-[ADR 0027](adr/0027-release-without-a-tag.md) (no tag made by hand).
+[ADR 0026](adr/0026-going-public.md) (order of going public),
+[ADR 0027](adr/0027-release-without-a-tag.md) (no tag made by hand) and
+[ADR 0030](adr/0030-betas-are-pre-releases.md) (betas are pre-releases).
 
 ## Version codes
 
@@ -113,9 +114,8 @@ run: a wrong key is refused before the build, the right one signs the APK, the
 certificate is verified, and no key file is left behind. The scripts for the
 protections and the secrets, and `release.sh` with every reason to stop, run
 against an imitation of GitHub's API, the last one with every push
-(`tool/release/test_release.sh`). The parts only GitHub can show are untested
-until the first release: the approval of the environment, the draft, and the tag
-that its publication makes.
+(`tool/release/test_release.sh`). The approval of the environment, the draft and
+the tag that its publication makes were first used for 0.8.0.
 
 ### If something goes wrong
 
@@ -143,7 +143,7 @@ made by hand ([ADR 0027](adr/0027-release-without-a-tag.md)).
 4. **Approve:** after about 10 minutes of checks the run waits for you (notification, or the page of the run): *Review deployments* → tick `release` → *Approve and deploy*. The GitHub app can do this too. Only now the key is used.
 5. **Look at the draft:** Releases → *GATGET Node …* with the label *Draft* → pencil. Compare the certificate fingerprint in the text with the one you noted when you made the key. **Leave tag, target and the box "pre-release" as they are.**
 6. **Publish:** *Publish release*. GitHub now makes the tag `v…` at the checked commit, in your name.
-7. **Check:** Actions → *Release check* must turn green. It proves that the tag is at the commit that was checked and signed, and that files, checksum and signature fit. If it did not start by itself, start it by hand with the version.
+7. **Check:** Actions → *Release check* must turn green. It proves that the tag is at the commit that was checked and signed, that files, checksum and signature fit, and that a beta is marked as a pre-release. If it did not start by itself, start it by hand with the version.
 
 **What stops a run:** another branch than `main`; a version other than the one in
 `pubspec.yaml`; no section in the changelog; a tag, a draft or a release of this
@@ -158,8 +158,9 @@ Nothing else has to be cleaned up, as there is no tag yet.
 version and release again. Do not reuse a version that somebody may have
 installed.
 
-A version such as `0.9.0-beta.1` becomes a pre-release, which the update check in
-the app does not see. Versions 0.x have "(beta)" in their title.
+Versions 0.x and versions such as `1.0.0-beta.1` are betas: they have "(beta)" in
+their title and are marked as pre-releases. The app tells users of a beta about
+them (ADR 0030), except 0.8.0, which does not see pre-releases yet.
 
 Optional: Settings → General → *Releases* → immutable releases. GitHub then lets
 nobody change the files and the tag of a published release.
@@ -168,7 +169,7 @@ nobody change the files and the tag of a published release.
 
 Settings → Updates. Off by default.
 
-- It sends one anonymous request to `api.github.com/repos/GATGET-Security/gatget-node/releases/latest`. Pre-releases and drafts are not considered.
+- It sends one anonymous request to `api.github.com/repos/GATGET-Security/gatget-node/releases`. An installed beta (0.x or with a label) is told about pre-releases and final versions, a final version only about final ones. Drafts are never considered.
 - While the repository is private, GitHub answers with 404 and the app says that no public release is visible. No credentials are ever stored in the app.
 - Before offering an installation, the app checks:
   - the SHA-256 against `<apk>.sha256`,

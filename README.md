@@ -9,7 +9,7 @@ on Android, with iOS planned.
 **No cloud, no account, no telemetry, no ads.** The app talks directly to your
 Proxmox server over HTTPS. Credentials stay encrypted on your device. The only
 other connection is the optional update check, which is off by default and asks
-GitHub for the latest release without any account or token.
+GitHub for new releases without any account or token.
 
 <p>
   <img src="docs/images/overview.png" width="240" alt="Overview with alerts and load (dark)">
@@ -18,6 +18,9 @@ GitHub for the latest release without any account or token.
   <img src="docs/images/maintenance.png" width="240" alt="Updates of all systems (light)">
   <img src="docs/images/terminal.png" width="240" alt="Shell of a node (dark)">
   <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
+  <img src="docs/images/docker.png" width="240" alt="Docker containers by Compose project (dark)">
+  <img src="docs/images/compose.png" width="240" alt="What an update of a Compose project changes (light)">
+  <img src="docs/images/files.png" width="240" alt="File manager over SFTP (light)">
 </p>
 
 <sub>Demo mode, simulated data.</sub>
@@ -94,7 +97,8 @@ You need Android 7.0 or newer and Proxmox VE 8 or 9.
 
 1. Download `gatget-node-<version>.apk` from the
    [releases page](https://github.com/GATGET-Security/gatget-node/releases).
-   (No release there yet? Then it is still being tested.)
+   All versions so far are betas, marked as *Pre-release* from 0.9.0 on.
+   Take the newest, also if GitHub shows "Latest" at an older one.
 2. Optional, on a computer: put the file `gatget-node-<version>.apk.sha256`
    next to it and run `sha256sum -c gatget-node-<version>.apk.sha256`.
 3. Open the APK on your phone. Android asks once whether your browser or file
@@ -105,7 +109,10 @@ You need Android 7.0 or newer and Proxmox VE 8 or 9.
 **Updating:** install the newer APK over the old one; servers and settings
 stay. Or switch on Settings → Updates: the app then asks GitHub for new
 releases and offers an APK only if its checksum, app ID, version and signing
-certificate are right.
+certificate are right. As long as you use a beta, that includes betas.
+
+**From 0.8.0 to 0.9.0** you have to install the APK by hand once: the update
+check of 0.8.0 does not see pre-releases.
 
 **"App not installed"?** The installed app was signed with another key, for
 example a test build. Uninstall it once, then install the release. You have to
@@ -169,8 +176,8 @@ or VM you chose. All functions and permissions:
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
 - **Proxmox VE 8** shows the pending updates of a node only to users with `Sys.Modify`. Without it the app asks for access to the node instead.
 - **Docker:** projects whose Compose files are kept inside a tool such as Portainer are updated there. Podman and rootless Docker are not managed. Going back to the former version does not bring data back.
-- **Files:** transfers need the app open; copies on a server go through the phone; the app has the rights of the SSH user (no `sudo`).
-- **Not tested yet:** clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
+- **Files:** transfers need the app open; copies on a server go through the phone; the app has the rights of the SSH user (no `sudo`). Saving a file does not keep access control lists (ACLs) and extended attributes; a file with a strict ACL can become readable for more users.
+- **Not tested yet:** the file manager on a real phone, over the VPN and with NAS systems; Docker in a VM through the guest agent and private registries; clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
 - **Translations** other than English and German were machine-assisted.
 - **iOS** is planned; there is no build yet.
 
