@@ -6,7 +6,7 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
-## [0.8.0] – 2026-12-22
+## [0.8.0] – 2026-12-23
 
 The first public version (beta). Reach the server from anywhere, without
 opening a VPN app first. Tested with a real FRITZ!Box and a Samsung phone, and

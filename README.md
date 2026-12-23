@@ -23,8 +23,8 @@ GitHub for the latest release without any account or token.
 <sub>Demo mode, simulated data.</sub>
 
 > **Status: 0.8.0, first public version (beta).** The main flows are
-> tested automatically: in demo mode on Android emulators, and against a real
-> but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
+> tested automatically: in demo mode and with VPN servers made for the test on
+> Android emulators, and against a real but disposable Proxmox VE 9. The app has seen few phones and few real homelabs yet,
 > and no cluster. Keep backups, and try updates on a system you can restore
 > first. See [Known limitations](#known-limitations) and
 > [what has been tested](docs/testing.md).
