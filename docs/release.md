@@ -3,8 +3,9 @@
 Reasons: [ADR 0010](adr/0010-release-signing.md) (version codes, release
 workflow), [ADR 0012](adr/0012-permanent-release-key.md) (the permanent
 release key), [ADR 0013](adr/0013-protected-release-path.md) (release
-signing only on a separate, protected path) and
-[ADR 0026](adr/0026-going-public.md) (order of going public).
+signing only on a separate, protected path),
+[ADR 0026](adr/0026-going-public.md) (order of going public) and
+[ADR 0027](adr/0027-release-without-a-tag.md) (no tag made by hand).
 
 ## Version codes
 
@@ -18,8 +19,8 @@ installs over it. The application ID `dev.gatget.node` never changes.
   - started by hand (`workflow_dispatch`), never by a push or a tag;
   - running in the GitHub environment **`release`**, whose secrets no other workflow can read. Every run waits for the owner's approval before the key is exposed;
   - in two jobs: the checks run without secrets or write access; the job with the key then builds exactly the checked commit, without caches. All actions are pinned to a commit;
-  - only for a tag that matches `pubspec.yaml` and lies on the default branch, confirmed by typing the tag twice;
-  - the result is a **draft** release; the owner publishes it.
+  - only for the commit `main` has at the start, with the version from `pubspec.yaml` entered by hand;
+  - the result is a **draft** release without a tag. When the owner publishes it, GitHub makes the tag at that commit.
 - `tool/release/build_signed_apk.sh` decodes the key into a private temporary directory only inside that step, deletes it afterwards (also on failure), checks the key against the pin in `android/release-cert.sha256` before building and verifies the APK's certificate after building.
 - Releases contain only the APK and its `.sha256` file.
 - **CI** (`ci.yml`) builds an APK for every push to prove that it builds, with a key made up for that run, and offers it to nobody.
@@ -75,7 +76,7 @@ You need:
    - `main`: only pull requests with a green check, no force push; tags `v*`: only administrators
 7. **Store the signing secrets:** `tool/release/set_github_secrets.sh`. It asks for the password once, checks it against the keystore, shows the fingerprint and asks before uploading. It refuses an unprotected environment.
 8. **Tests:** the workflows *CI*, *Android*, *Remote access* and *Proxmox VE* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
-9. **Publish the release** (section "Publishing a release"). Use a plain tag such as `v0.8.0`. **Do not tick "pre-release"**: the update check in the app does not see pre-releases.
+9. **Publish the release** (section "Publishing a release"), from here on in a browser.
 10. Install the APK from the release page on a phone (uninstall a test build first), then check Settings → Updates.
 11. **Tidy up:** delete the clone and working copies of the keystore you do not need.
 
@@ -110,9 +111,11 @@ commands. Clear the clipboard afterwards.
 The scripts run in the workflow *Android* with a throw-away key made for that
 run: a wrong key is refused before the build, the right one signs the APK, the
 certificate is verified, and no key file is left behind. The scripts for the
-protections and the secrets ran against an imitation of GitHub's API. The parts
-only GitHub can show are untested until the first run: the protections, the
-approval of the environment and the draft release.
+protections and the secrets, and `release.sh` with every reason to stop, run
+against an imitation of GitHub's API, the last one with every push
+(`tool/release/test_release.sh`). The parts only GitHub can show are untested
+until the first release: the approval of the environment, the draft, and the tag
+that its publication makes.
 
 ### If something goes wrong
 
@@ -126,12 +129,40 @@ approval of the environment and the draft release.
 
 ## Publishing a release
 
-1. Set `version:` in `pubspec.yaml` (e.g. `0.8.0+1`) and update `CHANGELOG.md` on the default branch; its section becomes the text of the release.
-2. The tests are green for this code (step 8 above).
-3. Tag that commit of `main` and push the tag: `git tag v0.8.0 && git push origin v0.8.0`. Nothing runs yet.
-4. Actions → *Release* → *Run workflow*: enter the tag twice. Approve the run when GitHub asks (required reviewers).
-5. The workflow builds **only if** the tag matches `pubspec.yaml` and is on the default branch, format, analysis and tests pass, the secrets hold the key pinned in `android/release-cert.sha256`, and `apksigner` verifies a non-debug signature matching the pin.
-6. It creates a **draft** release with `gatget-node-<version>.apk` and its `.sha256`; the notes list the APK checksum, the certificate fingerprint, the versionCode and the changes. Review it, then publish it yourself. Tags containing `-` become pre-releases.
+Works in the browser of a phone, on github.com. No git, no command line, no tag
+made by hand ([ADR 0027](adr/0027-release-without-a-tag.md)).
+
+**Before**
+
+1. `version:` in `pubspec.yaml` (e.g. `0.8.0+1`) and the section in `CHANGELOG.md`, which becomes the text of the release, are on `main`.
+2. *CI*, *Android*, *Remote access* and *Proxmox VE* are green for this code (step 8 above).
+
+**The release**
+
+3. **Start:** Actions → *Release* → *Run workflow*. Leave the branch at `main`, enter the version (e.g. `0.8.0`), *Run workflow*. The run is from now on about the commit `main` has at this moment; its page shows it.
+4. **Approve:** after about 10 minutes of checks the run waits for you (notification, or the page of the run): *Review deployments* → tick `release` → *Approve and deploy*. The GitHub app can do this too. Only now the key is used.
+5. **Look at the draft:** Releases → *GATGET Node …* with the label *Draft* → pencil. Compare the certificate fingerprint in the text with the one you noted when you made the key. **Leave tag, target and the box "pre-release" as they are.**
+6. **Publish:** *Publish release*. GitHub now makes the tag `v…` at the checked commit, in your name.
+7. **Check:** Actions → *Release check* must turn green. It proves that the tag is at the commit that was checked and signed, and that files, checksum and signature fit. If it did not start by itself, start it by hand with the version.
+
+**What stops a run:** another branch than `main`; a version other than the one in
+`pubspec.yaml`; no section in the changelog; a tag, a draft or a release of this
+version that exists already; failing checks or tests; workflows on `main` that
+changed since the start; a key other than the one pinned in
+`android/release-cert.sha256`; an APK whose certificate does not match.
+
+**Not happy with the draft?** Delete it on the page Releases and start again.
+Nothing else has to be cleaned up, as there is no tag yet.
+
+**Something is wrong after publishing?** Delete the release and its tag, raise the
+version and release again. Do not reuse a version that somebody may have
+installed.
+
+A version such as `0.9.0-beta.1` becomes a pre-release, which the update check in
+the app does not see. Versions 0.x have "(beta)" in their title.
+
+Optional: Settings → General → *Releases* → immutable releases. GitHub then lets
+nobody change the files and the tag of a published release.
 
 ## In-app update check
 

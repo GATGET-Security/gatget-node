@@ -4,9 +4,10 @@ name: Release
 # release key, and attaches it to a *draft* GitHub release. Nothing is
 # published automatically: the owner reviews the draft and publishes it.
 #
-# Protection (ADR 0013):
-#   * Manual start only (workflow_dispatch). Pushing a tag does nothing, and
-#     a dispatch needs this file on the default branch.
+# Protection (ADR 0013, 0027):
+#   * Manual start only (workflow_dispatch) from the default branch. The run
+#     is about the commit that branch had at the start (github.sha), in both
+#     jobs. The version typed in must be the one in pubspec.yaml.
 #   * The checks run first, in a job without secrets or write access. The
 #     job with the key uses no third-party cache and builds the exact commit
 #     that was checked. All actions are pinned to a commit.
@@ -15,22 +16,21 @@ name: Release
 #     pull requests – can read them. Configure the environment with required
 #     reviewers and restrict it to the default branch and v* tags: every run
 #     then waits for an explicit approval before any secret is exposed.
-#   * The run must target the tag that matches pubspec.yaml, the tag must
-#     point at a commit on the default branch, and the confirmation input
-#     must repeat that tag.
+#   * No tag is needed or made here, and an existing one stops the run. The
+#     draft names the commit; GitHub makes the tag there when the owner
+#     publishes. Only administrators may make v* tags (rulesets).
 #   * The APK must be signed with the key whose certificate fingerprint is
 #     committed in android/release-cert.sha256 (never a debug key).
-# See docs/release.md.
+#   * The only token is the one GitHub makes for the run and ends with it.
+# Everything works in the browser of a phone. See docs/release.md.
+
+run-name: Release ${{ inputs.version }}
 
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Release tag, e.g. v0.8.0 (must match pubspec.yaml)'
-        required: true
-        type: string
-      confirm:
-        description: 'Type the tag again to confirm a signed release build'
+      version:
+        description: 'Version to release, e.g. 0.8.0 (as in pubspec.yaml)'
         required: true
         type: string
 
@@ -43,50 +43,24 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.50.3'
+  VERSION: ${{ inputs.version }}
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      commit: ${{ steps.tag.outputs.commit }}
     steps:
-      - name: Inputs
-        env:
-          TAG: ${{ inputs.tag }}
-          CONFIRM: ${{ inputs.confirm }}
-        run: |
-          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
-            echo "::error::Tag must look like v1.2.3 or v1.2.3-beta.1."; exit 1
-          fi
-          if [ "$TAG" != "$CONFIRM" ]; then
-            echo "::error::Confirmation does not match the tag."; exit 1
-          fi
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.tag }}
-          fetch-depth: 0
+          ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Tag, version and release key
-        id: tag
+      - name: Version, branch and tag
         env:
-          TAG: ${{ inputs.tag }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          if [ "v$version" != "$TAG" ]; then
-            echo "::error::Tag $TAG does not match pubspec version $version."; exit 1
-          fi
-          if ! git merge-base --is-ancestor "$(git rev-parse HEAD)" "origin/$DEFAULT_BRANCH"; then
-            echo "::error::$TAG is not on $DEFAULT_BRANCH."; exit 1
-          fi
-          if [ ! -s android/release-cert.sha256 ]; then
-            echo "::error::android/release-cert.sha256 is missing. Create the release key first (docs/release.md)."; exit 1
-          fi
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+        run: tool/release/release.sh check "$VERSION"
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
@@ -116,8 +90,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.check.outputs.commit }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Is the way free?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tool/release/release.sh ready "$VERSION"
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -145,35 +124,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: tool/release/build_signed_apk.sh android/release-cert.sha256
 
+      # Visible only to people with write access until the owner publishes it.
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
-          COMMIT: ${{ needs.check.outputs.commit }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" != "$COMMIT" ]; then
-            echo "::error::$TAG was moved while this run was in progress."; exit 1
-          fi
-          name="gatget-node-${TAG#v}"
-          cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
-          sha256sum "$name.apk" > "$name.apk.sha256"
-          cert=$(tr -d '\n' < android/release-cert.sha256)
-          notes=$(mktemp)
-          {
-            echo "**Download:** \`$name.apk\` · checksum in \`$name.apk.sha256\`"
-            echo
-            echo "- SHA-256 (APK): \`$(cut -d' ' -f1 "$name.apk.sha256")\`"
-            echo "- Signing certificate SHA-256: \`$cert\`"
-            echo "- versionCode: $VERSION_CODE"
-            echo
-            echo "Verify: \`sha256sum -c $name.apk.sha256\`"
-            echo
-            # What changed, from the changelog of this version.
-            awk -v v="## [${TAG#v}]" 'index($0, "## [") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md
-          } > "$notes"
-          prerelease=""
-          case "$TAG" in *-*) prerelease="--prerelease";; esac
-          # A draft is visible only to people with write access until the
-          # owner publishes it.
-          gh release create "$TAG" "$name.apk" "$name.apk.sha256" --draft --verify-tag \
-            --title "GATGET Node ${TAG#v}" --notes-file "$notes" $prerelease
+        run: tool/release/release.sh draft "$VERSION"
