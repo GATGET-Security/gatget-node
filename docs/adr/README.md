@@ -31,5 +31,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0024](0024-remote-access.md) | Remote access with a WireGuard tunnel of the app's own | Accepted |
 | [0025](0025-vm-console-in-the-app.md) | VM consoles inside the app | Accepted |
 | [0026](0026-going-public.md) | Going public: order of the steps, end of the test key | Accepted |
+| [0027](0027-release-without-a-tag.md) | Releases without a tag made by hand | Accepted |
 
 Template: Context → Decision → Consequences.

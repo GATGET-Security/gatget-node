@@ -26,7 +26,7 @@ hundred package updates in real operation (0.5.0). Which systems and ways were u
 | Security reviews | 0.4: 12 findings; 0.5: 12; 0.6: 7; 0.7: two reviews by independent agents; 0.8: three, 29 findings. All confirmed ones fixed, most with tests; two are documented limits (ADR 0022, always-on VPN on Android 7–8.0). The last fixes were not reviewed again |
 | Secrets in the history | gitleaks over all commits: none; authors and addresses checked by hand |
 | Dependencies | permissive licenses only (BSD, MIT, Apache-2.0) |
-| Release workflow | signing scripts run with a throw-away key; approval and draft release untested until the first real run |
+| Release workflow | works without a tag made by hand, from a phone (ADR 0027). Signing scripts run with a throw-away key, `release.sh` against an imitation of GitHub (28 checks, every push). Approval, draft, and the tag made on publication are untested until the first real run |
 
 **Public since 2026-12-22** (ADR 0026). The caches and artifacts of the test key
 are deleted, the rules for `main` and the tags are active, and the environment
@@ -83,7 +83,7 @@ checklist in [release.md](../release.md#going-public-checklist-for-the-owner).
 
 ## Next steps
 
-1. Release v0.8.0: approval of the run by the owner, signed draft, check of the draft, publication by the owner.
+1. Release 0.8.0 ([release.md](../release.md#publishing-a-release)): start *Release* on `main`, approval by the owner, look at the draft, publication by the owner, *Release check* green.
 2. After the beta: reports from real servers; Proxmox VE 8 as a second disposable server.
 3. Later, optional: automatic single upgrade paths (needs an ADR), Compose projects (read-only), SFTP, widgets, F-Droid metadata.
 
