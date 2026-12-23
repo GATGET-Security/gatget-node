@@ -146,7 +146,9 @@ void main() {
     for (final name in ['inventory', 'stats', 'logs', 'plan-project-false', 'plan-container-true']) {
       expect(
         scripts['docker-$name'],
-        isNot(matches(RegExp(r'docker (start|stop|restart|rm|rename|tag|pull|create|run|update)\b|(?<!--dry-run) up -d'))),
+        isNot(
+          matches(RegExp(r'docker (start|stop|restart|rm|rename|tag|pull|create|run|update)\b|(?<!--dry-run) up -d')),
+        ),
         reason: name,
       );
     }
