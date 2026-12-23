@@ -186,7 +186,7 @@ Future<void> checkMaintenanceLayout(WidgetTester tester, LayoutConfig c) async {
       }
       push(DockerPage(target: target('guest/100')));
       await w.settle();
-      final update = find.text(l.dkUpdate);
+      final update = find.text(l.dkUpdateNamed('immich'));
       await reach(update);
       await w.settle(steps: 2);
       await tester.tap(update.first);

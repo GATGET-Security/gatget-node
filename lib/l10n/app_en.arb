@@ -854,14 +854,17 @@
   "dkBlockFilesMissing": "The Compose files are not where the project was started from. A management tool may keep them; then update the project there.",
   "dkBlockGone": "This container or project no longer exists.",
   "dkBlockKept": "The version before the last update is still kept. Remove it first if everything works.",
+  "dkBlockLeftover": "An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.",
   "dkBlockManaged": "Another program looks after this container. Update it there.",
   "dkBlockName": "The app cannot work with the name of this container or service.",
-  "dkBlockNetwork": "This container is linked to others through its network. Replacing it alone could cut them off.",
+  "dkBlockNetwork": "This container shares its network or processes with others. Replacing it alone could cut them off.",
   "dkBlockNoCompose": "Docker Compose is missing on this system or too old.",
   "dkBlockNoCurl": "This needs curl on the system. The app installs nothing on its own.",
   "dkBlockNoPrevious": "There is no previous version to go back to.",
   "dkBlockNothing": "Everything is up to date.",
+  "dkBlockResources": "A network or volume of this project is defined differently in the Compose files than when it was started. Compose would delete and recreate it. Look at this on the system first.",
   "dkBlockServiceGone": "A running service is no longer in the Compose files. Clean this up on the system first.",
+  "dkBlockSideEffects": "The update would also start or replace containers that are not running now. Look at this project on the system first.",
   "dkBlockStopped": "It is not running. Start it first, so the app can tell whether the new version works.",
   "dkBlockUntrusted": "The app cannot be sure where the Compose files of this project come from: a container could have changed them. It does not run them.",
   "dkBlockVolumes": "This container uses an unnamed volume that cannot be carried over safely.",
@@ -950,6 +953,14 @@
   "dkNoCli": "Docker is running here, but the “docker” command is missing. The app needs it.",
   "dkNone": "There is no Docker on this system. The app does not install it.",
   "dkNotAsked": "Image updates not checked yet",
+  "dkNoteAlso": "Compose also replaces or restarts: {names}",
+  "@dkNoteAlso": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "dkNoteData": "Volumes and data are left alone. Nothing is deleted.",
   "dkNoteDowntime": "These containers are replaced and are briefly unavailable.",
   "dkNoteDrift": "Changed in the Compose files since the last start, and applied along with it: {names}",
@@ -1067,6 +1078,14 @@
   "dkUnused": "Not in use",
   "dkUpdate": "Update …",
   "dkUpdateAvailable": "Update available",
+  "dkUpdateNamed": "Update {name} …",
+  "@dkUpdateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dkUpdateNow": "Update now",
   "dkUpdateShort": "Update",
   "dkUpdateTitle": "Update {name}?",

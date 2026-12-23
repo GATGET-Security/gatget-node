@@ -167,7 +167,7 @@ class _DockerPageState extends ConsumerState<DockerPage> {
     return [
       for (final p in i.projects) ...[
         const SizedBox(height: 8),
-        _ProjectCard(target: _target, inventory: i, project: p, stats: stats, busy: view.busy.contains(p.unit)),
+        _ProjectCard(page: this, inventory: i, project: p, stats: stats, busy: view.busy.contains(p.unit)),
       ],
       if (single.isNotEmpty) ...[
         const SizedBox(height: 14),
@@ -334,29 +334,33 @@ class _StatusCard extends ConsumerWidget {
   }
 }
 
-class _ProjectCard extends ConsumerWidget {
+class _ProjectCard extends StatelessWidget {
   const _ProjectCard({
-    required this.target,
+    required this.page,
     required this.inventory,
     required this.project,
     required this.stats,
     required this.busy,
   });
-  final MaintenanceTarget target;
+
+  /// Actions take longer than a card lasts, which goes when it is scrolled
+  /// away. They belong to the page.
+  final _DockerPageState page;
   final DockerInventory inventory;
   final DockerProject project;
   final Map<String, DockerStats>? stats;
   final bool busy;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final p = project;
+    final target = page._target;
     final running = p.running;
     final restorable = inventory.restorable(p).isNotEmpty;
-    void act(DockerAction a) => unawaited(runDockerAction(context, ref, target, p.unit, a, name: p.name));
+    void act(DockerAction a) => unawaited(runDockerAction(page.context, page.ref, target, p.unit, a, name: p.name));
     void change({bool restore = false}) =>
-        unawaited(changeDockerUnit(context, ref, target, p.unit, name: p.name, restore: restore));
+        unawaited(changeDockerUnit(page.context, page.ref, target, p.unit, name: p.name, restore: restore));
     return ListCard(
       title: p.name,
       icon: LucideIcons.boxes,
@@ -393,7 +397,7 @@ class _ProjectCard extends ConsumerWidget {
             child: FilledButton.icon(
               onPressed: change,
               icon: const Icon(LucideIcons.packageCheck, size: 18),
-              label: Text(l.dkUpdate),
+              label: Text(l.dkUpdateNamed(p.name), maxLines: 2, overflow: TextOverflow.ellipsis),
             ),
           ),
       ],

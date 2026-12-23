@@ -63,7 +63,10 @@ sec end
 /// Starts, stops or restarts a container or project, or removes the kept
 /// former version of a container.
 String buildDockerActionScript({required DockerUnit unit, required DockerAction action, required String ident}) =>
-    wrapScript('${_unit(unit)}\n${scriptParam('ACT', action.token)}\n${_ident(ident)}\n$_env', _action);
+    wrapScript(
+      '${_unit(unit)}\n${scriptParam('ACT', action.token)}\n${_ident(ident)}\n$_env',
+      '$openJobHelper$_action',
+    );
 
 /// What an update of [unit] – or, with [restore], going back – would do.
 /// Read-only; the digest stands for exactly this plan.
@@ -94,11 +97,13 @@ const _env = r'''
 SOCK=/var/run/docker.sock
 PATH=$PATH:/snap/bin
 unset DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH DOCKER_DEFAULT_PLATFORM DOCKER_API_VERSION
-unset COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES COMPOSE_ENV_FILES COMPOSE_REMOVE_ORPHANS
+unset COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES COMPOSE_ENV_FILES
 DOCKER_HOST=unix://$SOCK; DOCKER_CLI_HINTS=false; COMPOSE_PROGRESS=plain; COMPOSE_MENU=false
+# Set, not unset: otherwise the .env of a project decides.
+COMPOSE_REMOVE_ORPHANS=false
 # Sign-ins for private registries lie there; a detached job has no HOME.
 HOME=${HOME:-/root}
-export PATH DOCKER_HOST DOCKER_CLI_HINTS COMPOSE_PROGRESS COMPOSE_MENU HOME
+export PATH DOCKER_HOST DOCKER_CLI_HINTS COMPOSE_PROGRESS COMPOSE_MENU COMPOSE_REMOVE_ORPHANS HOME
 docker_state() {
   if ! has docker; then
     if [ -S "$SOCK" ]; then echo no-cli; else echo none; fi
@@ -203,7 +208,7 @@ rows() { grep '^{' | head -n "$1" | out; }
 ids=$(docker ps -aq --no-trunc 2>/dev/null | head -n 400)
 each() { [ -n "$ids" ] && docker inspect --type container --format "$1" $ids 2>/dev/null; }
 sec containers
-each '{"id":{{json .ID}},"name":{{json .Name}},"ref":{{json .Config.Image}},"image":{{json .Image}},"state":{{json .State.Status}},"health":{{if .State.Health}}{{json .State.Health.Status}}{{else}}null{{end}},"exit":{{json .State.ExitCode}},"oom":{{json .State.OOMKilled}},"error":{{json (printf "%.300s" .State.Error)}},"created":{{json .Created}},"started":{{json .State.StartedAt}},"finished":{{json .State.FinishedAt}},"restarts":{{json .RestartCount}},"policy":{{json .HostConfig.RestartPolicy.Name}},"net":{{json .HostConfig.NetworkMode}},"privileged":{{json .HostConfig.Privileged}},"autoremove":{{json .HostConfig.AutoRemove}},"mem":{{json .HostConfig.Memory}},"cpus":{{json .HostConfig.NanoCPUs}},"project":{{json (index .Config.Labels "com.docker.compose.project")}},"service":{{json (index .Config.Labels "com.docker.compose.service")}},"oneoff":{{json (index .Config.Labels "com.docker.compose.oneoff")}},"files":{{json (printf "%.900s" (index .Config.Labels "com.docker.compose.project.config_files"))}},"swarm":{{json (index .Config.Labels "com.docker.swarm.service.name")}},"hass":{{json (index .Config.Labels "io.hass.type")}}}' | rows 400
+each '{"id":{{json .ID}},"name":{{json .Name}},"ref":{{json .Config.Image}},"image":{{json .Image}},"state":{{json .State.Status}},"health":{{if .State.Health}}{{json .State.Health.Status}}{{else}}null{{end}},"exit":{{json .State.ExitCode}},"oom":{{json .State.OOMKilled}},"error":{{json (printf "%.300s" .State.Error)}},"created":{{json .Created}},"started":{{json .State.StartedAt}},"finished":{{json .State.FinishedAt}},"restarts":{{json .RestartCount}},"policy":{{json .HostConfig.RestartPolicy.Name}},"net":{{json .HostConfig.NetworkMode}},"privileged":{{json .HostConfig.Privileged}},"autoremove":{{json .HostConfig.AutoRemove}},"mem":{{json .HostConfig.Memory}},"cpus":{{json .HostConfig.NanoCPUs}},"project":{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.project"))}},"service":{{json (printf "%.200s" (index .Config.Labels "com.docker.compose.service"))}},"oneoff":{{json (printf "%.10s" (index .Config.Labels "com.docker.compose.oneoff"))}},"files":{{json (printf "%.900s" (index .Config.Labels "com.docker.compose.project.config_files"))}},"swarm":{{json (printf "%.200s" (index .Config.Labels "com.docker.swarm.service.name"))}},"hass":{{json (printf "%.60s" (index .Config.Labels "io.hass.type"))}}}' | rows 400
 sec ports
 each '{{$c := .ID}}{{range $p, $b := .NetworkSettings.Ports}}{{if $b}}{{range $b}}{"c":{{json $c}},"port":{{json $p}},"ip":{{json .HostIP}},"host":{{json .HostPort}}}{{println}}{{end}}{{else}}{"c":{{json $c}},"port":{{json $p}}}{{println}}{{end}}{{end}}' | rows 2000
 sec mounts
@@ -233,11 +238,15 @@ const _action = r'''
 kv proto 1
 kv docker "$(docker_state)"
 if [ "$(ident)" != "$IDENT" ]; then kv action wrong-system; sec end; return; fi
-o=$(cat "$D/current" 2>/dev/null)
-if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then
-  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
-  if [ -n "$q" ] && grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null; then kv action busy; sec end; return; fi
+# As long as this runs, no update starts, and the other way round.
+if [ "$(id -u)" = 0 ] && has flock; then
+  umask 077
+  if mkdir -p "$D" && [ ! -L "$D" ] && [ "$(stat -c %u "$D")" = 0 ] && chmod 700 "$D" && printf '' >"$D/lock"; then
+    exec 9>"$D/lock"
+    flock -n 9 2>/dev/null || { kv action busy; sec end; return; }
+  fi
 fi
+if open_job >/dev/null; then kv action busy; sec end; return; fi
 cd /
 case "$KIND $ACT" in
   'container start'|'container stop'|'container restart')
@@ -270,6 +279,8 @@ sec end
 /// * `ITEMS`: `service|container|state|image name|image|S|R` per container,
 /// * `BLOCKS`: reasons that rule it out,
 /// * `DRIFT`: services whose definition changed since they were started,
+/// * `ALSO`: further running services Compose would replace or restart,
+/// * `FIXED`: digest of everything that must stay as it is until the change,
 /// * `TEXT`: everything the user's confirmation covers.
 const _plan = r'''
 block() { case " $BLOCKS " in *" $1 "*) ;; *) BLOCKS="$BLOCKS $1" ;; esac; }
@@ -284,8 +295,31 @@ dc() (
   for f in $FILES; do set -- "$@" -f "$f"; done
   IFS=' '
   while [ "$n" -gt 0 ]; do set -- "$@" "$1"; shift; n=$((n - 1)); done
-  exec docker compose -p "$UNIT" --project-directory "$WD" "$@"
+  exec ${LIMIT:+timeout $LIMIT} docker compose -p "$UNIT" --project-directory "$WD" "$@"
 )
+# As many of each service as there are now.
+scales() {
+  for v in $UP; do
+    c=$(printf '%s' "$ITEMS" | awk -F'|' -v s="$v" '$1 == s' | grep -c .)
+    [ "$c" -le 1 ] || printf ' --scale %s=%s' "$v" "$c"
+  done
+}
+# Lets Compose itself say what it would touch; $1 is an option for `up`.
+# Compose without --dry-run does not replace networks or volumes either.
+preview() {
+  ALSO= SIDE=
+  # It may wait forever for a service that only runs once.
+  a=$(LIMIT=30; dc --dry-run up -d --no-build --pull never $1 $(scales) $UP </dev/null 2>&1)
+  case $? in 0) ;; 124|137|143) SIDE=1; return ;; *) return ;; esac
+  case "$a" in *"exists but doesn't match"*) block resources ;; esac
+  printf '%s\n' "$a" | grep -qE 'Network .* (Remov|Recreat|Stopp)' && block resources
+  ch="$DRIFT $(printf '%s' "$ITEMS" | awk -F'|' '$6 == "update" || $6 == "pulled" || $6 == "restore" { print $1 }' | tr '\n' ' ') "
+  for w in $(printf '%s\n' "$a" | sed -nE 's/^.*Container ([a-zA-Z0-9][a-zA-Z0-9_.-]*) +(Recreate|Creat|Start|Stopping|Restarting|Remov).*$/\1/p' | sort -u); do
+    w=$(label com.docker.compose.service "$w" | grep . || label com.docker.compose.service "$(printf '%s' "$w" | sed 's/^[0-9a-f]\{12\}_//')")
+    case "$ch" in *" ${w:-?} "*) continue ;; esac
+    case " $UP " in *" ${w:-?} "*) case " $ALSO " in *" $w "*) ;; *) ALSO="$ALSO $w" ;; esac ;; *) SIDE=1 ;; esac
+  done
+}
 plan_project() {
   ids=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$UNIT" --filter label=com.docker.compose.oneoff=False 2>/dev/null)
   if [ -z "$ids" ]; then block gone; return; fi
@@ -314,18 +348,27 @@ plan_project() {
   [ -z "$BLOCKS" ] || return
   [ -f "$WD/.env" ] && TEXT="$TEXT${nl}env $(sha256sum <"$WD/.env" 2>/dev/null)"
   hashes=$(dc --profile '*' config --hash '*' 2>/dev/null) || hashes=$(dc config --hash '*' 2>/dev/null) || { block config; return; }
-  UP=
+  UP= OFF= MOVED=
+  # By now the name stands for another image here, e.g. one built again.
+  # Compose would use it; such a service is left alone.
+  moved() { p=$(image_id "$1"); [ -n "$p" ] && [ "$p" != "$img" ] && MOVED="$MOVED $svc"; }
   for i in $ids; do
     v=$(docker inspect --type container --format '{{.State.Status}}|{{index .Config.Labels "com.docker.compose.service"}}|{{index .Config.Labels "com.docker.compose.config-hash"}}|{{.Image}}|{{.Config.Image}}' "$i" 2>/dev/null)
     s=${v%%|*}; v=${v#*|}; svc=${v%%|*}; v=${v#*|}; h=${v%%|*}; v=${v#*|}; img=${v%%|*}; ref=${v#*|}
     case "$svc" in ''|[!a-zA-Z0-9]*|*[!a-zA-Z0-9._-]*) block name; return ;; esac
     if [ "$ACT" = restore ]; then
       p=$(image_id "$(prev_image "$svc")")
-      if [ -n "$p" ] && [ "$p" != "$img" ]; then S=restore; R=$p; else S=current; R=; fi
+      if [ -n "$p" ] && [ "$p" != "$img" ]; then S=restore; R=$p
+      else
+        S=current; R=
+        # Going back must not bring something newer to another service.
+        moved "$ref" && continue
+      fi
       case "$s $S" in running*|restarting*|*' restore') ;; *) continue ;; esac
     else
-      case "$s" in running|restarting) ;; *) continue ;; esac
+      case "$s" in running|restarting) ;; *) OFF="$OFF $svc"; continue ;; esac
       image_state "$ref" "$img"
+      case "$S" in update|pulled) ;; *) moved "$FULL" && continue ;; esac
     fi
     n=$(printf '%s\n' "$hashes" | awk -v s="$svc" '$1 == s { print $2; exit }')
     if [ -z "$n" ]; then block service-gone
@@ -335,6 +378,20 @@ plan_project() {
     TEXT="$TEXT${nl}hash $svc $h $n"
   done
   [ -n "$ITEMS" ] || block stopped
+  # Some of several alike are stopped: Compose would start or remove them.
+  for v in $OFF; do case " $UP " in *" $v "*) block stopped ;; esac; done
+  for v in $MOVED; do case " $UP " in *" $v "*) block side-effects ;; esac; done
+  [ -z "$BLOCKS" ] || return
+  # Dependencies stay as they are. Older versions of Compose then see a
+  # changed definition; for them it is the other way round.
+  NODEPS=--no-deps
+  preview "$NODEPS"
+  [ -z "$BLOCKS" ] || return
+  if [ -n "$ALSO$SIDE" ]; then
+    NODEPS=; preview
+    if [ -n "$SIDE" ]; then NODEPS=--no-deps; preview "$NODEPS"; fi
+  fi
+  [ -z "$SIDE" ] || block side-effects
 }
 plan_container() {
   v=$(docker inspect --type container --format '{{.State.Status}}|{{.Name}}|{{.Image}}|{{.HostConfig.AutoRemove}}|{{.HostConfig.NetworkMode}}|{{len .HostConfig.Links}}|{{len .NetworkSettings.Networks}}|{{.Config.Image}}' "$UNIT" 2>/dev/null)
@@ -347,6 +404,13 @@ plan_container() {
     [ -z "$(label "$k" "$UNIT")" ] || { block managed; return; }
   done
   PREV=$(docker inspect --type container --format '{{.ID}}' "$NAME.gatget-previous" 2>/dev/null)
+  # Left by a change that was cut off. One that never ran holds nothing.
+  for k in new swap; do
+    case "$(docker inspect --type container --format '{{.State.StartedAt}}' "$NAME.gatget-$k" 2>/dev/null)" in
+      ''|0001-*) ;;
+      *) block leftover ;;
+    esac
+  done
   if [ "$ACT" = restore ]; then
     [ -n "$PREV" ] || { block nothing; return; }
     S=restore; R=$(docker inspect --type container --format '{{.Image}}' "$PREV")
@@ -356,10 +420,11 @@ plan_container() {
     has curl || block no-curl
     [ "$rm" = false ] || block autoremove
     [ "$links" = 0 ] || block links
-    case "$net" in container:*) block shared-network ;; esac
-    # Containers that use the network of this one would lose it.
+    modes='{{.HostConfig.NetworkMode}}{{println}}{{.HostConfig.PidMode}}{{println}}{{.HostConfig.IpcMode}}'
+    docker inspect --type container --format "$modes" "$UNIT" | grep -q '^container:' && block shared-network
+    # Containers that use the network or processes of this one would lose them.
     all=$(docker ps -aq --no-trunc)
-    docker inspect --type container --format '{{.HostConfig.NetworkMode}}' $all 2>/dev/null |
+    docker inspect --type container --format "$modes" $all 2>/dev/null |
       grep -qxE "container:($UNIT|$(printf '%s' "$NAME" | sed 's/[.]/[.]/g'))" && block shared-network
     api=$(docker version --format '{{.Server.APIVersion}}' 2>/dev/null); api=${api#1.}
     [ "$nets" -le 1 ] || [ "${api%%.*}" -ge 44 ] || block networks
@@ -374,10 +439,11 @@ plan_container() {
   ITEMS="$NAME|$UNIT|$s|$ref|$img|$S|$R$nl"
 }
 plan() {
-  ITEMS= BLOCKS= DRIFT= TEXT="$ACT $KIND $UNIT"
+  ITEMS= BLOCKS= DRIFT= ALSO= TEXT="$ACT $KIND $UNIT"
   plan_"$KIND"
   if [ -n "$ITEMS" ] && ! printf '%s' "$ITEMS" | grep -qE '\|(update|pulled|restore)\|[^|]*$'; then block nothing; fi
-  DIGEST=$(printf '%s\n%s\n' "$TEXT" "$ITEMS" | sort | sha256sum | cut -c1-64)
+  DIGEST=$(printf '%s\n%s\n%s\n' "$TEXT" "$ITEMS" "$ALSO" | sort | sha256sum | cut -c1-64)
+  FIXED=$({ printf '%s\n' "$TEXT"; printf '%s' "$ITEMS" | awk -F'|' '{ print $1, $2, $5, ($6 == "update" || $6 == "pulled" || $6 == "restore") }'; } | sort | sha256sum | cut -c1-64)
 }
 ''';
 
@@ -396,6 +462,8 @@ sec blocks
 for i in $BLOCKS; do echo "$i"; done | out
 sec drift
 for i in $DRIFT; do echo "$i"; done | out
+sec also
+for i in $ALSO; do echo "$i"; done | out
 sec files
 printf '%s\n' "$FILES" | tr ',' '\n' | grep . | out
 sec space
@@ -418,8 +486,10 @@ report() {
   { sec units; [ -n "$now" ] && docker inspect --type container --format '{{.Name}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.ExitCode}}' $now | sed 's/^\///' | out; } >"$J.result" 2>/dev/null
 }
 bad() { st cause "$1"; report; fin failed; }
+looks() { docker inspect --type container --format '{{.ID}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}} {{.RestartCount}}' "$1" 2>/dev/null; }
 # Waits until the given containers run – and say so, if they have a health
-# check. Sets BAD and WAIT.
+# check. Those of a project that were not touched count as they were before.
+# Sets BAD and WAIT.
 settle() {
   st phase check
   b=$(date +%s)
@@ -427,8 +497,12 @@ settle() {
     sleep 3
     BAD=0 WAIT=0 e=$(($(date +%s) - b))
     for i in $(settled_ids); do
-      case "$(docker inspect --type container --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}} {{.RestartCount}}' "$i" 2>/dev/null)" in
-        'running healthy '*|'running - 0') ;;
+      l=$(looks "$i")
+      r=$(printf '%s\n' "$BEFORE" | awk -v i="$i" '$1 == i { print $4 }')
+      [ "$KIND" = container ] || case "$nl$BEFORE$nl" in *"$nl$l$nl"*) continue ;; esac
+      case "${l#* }" in
+        'running healthy '*) ;;
+        'running - '*) [ "${l##* }" -le "${r:-0}" ] || BAD=1 ;;
         'running starting '*) WAIT=1 ;;
         *) BAD=1 ;;
       esac
@@ -469,6 +543,10 @@ if [ "$ACT" = update ]; then
   done <"$J.progress"
 fi
 rm -f "/var/lib/gatget-node/${JOB:?}.progress"
+# The download may have taken long. Files and containers must still be the
+# ones the user confirmed.
+[ "$(plan >/dev/null; [ -n "$BLOCKS" ] || echo "$FIXED")" = "$FIXED" ] || fin plan-changed
+BEFORE=$(for i in $(printf '%s' "$ITEMS" | cut -d'|' -f2) $PREV; do looks "$i"; done)
 
 if [ "$KIND" = project ]; then
   st phase recreate
@@ -481,27 +559,45 @@ if [ "$KIND" = project ]; then
     docker tag "$img" "$(prev_image "$svc")" || bad recreate
   done <"$J.progress"
   rm -f "/var/lib/gatget-node/${JOB:?}.progress"
-  set --
-  for v in $UP; do
-    c=$(printf '%s' "$ITEMS" | awk -F'|' -v s="$v" '$1 == s' | grep -c .)
-    [ "$c" -gt 1 ] && set -- "$@" --scale "$v=$c"
-  done
   st item "$total/$total $UNIT"
-  dc up -d --no-build --pull never "$@" $UP || bad recreate
+  dc up -d --no-build --pull never $NODEPS $(scales) $UP || bad recreate
   finish
 fi
 
 settled_ids() { docker inspect --type container --format '{{.ID}}' "$NAME"; }
 st item "1/1 $NAME"
+policy=$(docker inspect --type container --format '{{.HostConfig.RestartPolicy.Name}}{{if .HostConfig.RestartPolicy.MaximumRetryCount}}:{{.HostConfig.RestartPolicy.MaximumRetryCount}}{{end}}' "$UNIT")
+for k in new swap; do
+  case "$(docker inspect --type container --format '{{.State.StartedAt}}' "$NAME.gatget-$k" 2>/dev/null)" in 0001-*) docker rm "$NAME.gatget-$k" ;; esac
+done
+# Whatever step was reached: the container that ran before runs again under
+# its name. $new is the other one.
+undo() {
+  trap '' TERM INT
+  echo 'Going back to the previous container'
+  {
+    docker stop "$new"; docker update --restart no "$new"
+    docker rename "$UNIT" "$NAME.gatget-swap"
+    if [ "$ACT" = restore ]; then docker rename "$new" "$NAME.gatget-previous"; else docker rm "$new"; fi
+    docker rename "$UNIT" "$NAME"
+    docker update --restart "${policy:-no}" "$UNIT"
+  } >/dev/null 2>&1
+  docker start "$UNIT" && [ "$(docker inspect --type container --format '{{.Name}}' "$UNIT")" = "/$NAME" ] && st undone 1
+  bad start
+}
+# Exchanges the two. Only one of them ever starts on its own.
+swap() {
+  trap undo TERM INT
+  docker stop "$UNIT" && docker rename "$UNIT" "$NAME.gatget-swap" && docker rename "$new" "$NAME" &&
+    docker rename "$UNIT" "$NAME.gatget-previous" && docker update --restart no "$UNIT" &&
+    docker update --restart "${policy:-no}" "$new" && docker start "$new" || undo
+  trap 'fin interrupted' TERM INT
+  finish
+}
 if [ "$ACT" = restore ]; then
   st phase recreate
-  policy=$(docker inspect --type container --format '{{.HostConfig.RestartPolicy.Name}}{{if .HostConfig.RestartPolicy.MaximumRetryCount}}:{{.HostConfig.RestartPolicy.MaximumRetryCount}}{{end}}' "$UNIT")
-  docker stop "$UNIT" || bad recreate
-  docker rename "$UNIT" "$NAME.gatget-swap" && docker rename "$PREV" "$NAME" && docker rename "$UNIT" "$NAME.gatget-previous" || bad recreate
-  docker update --restart no "$UNIT"
-  docker update --restart "${policy:-no}" "$PREV"
-  docker start "$PREV" || bad start
-  finish
+  new=$PREV
+  swap
 fi
 
 # A container of its own: made anew with the same settings from the new
@@ -512,11 +608,21 @@ g() { docker image inspect --format "$1" "$img"; }
 q() { printf '%s' "$1" | tr '\n' ',' | sed 's/,*$//;s/^,*//'; }
 # Lines of $1 that are not in $2: what was set for the container, not by
 # the old image. The rest comes from the new image.
-own() { printf '%s\n' "$1" | grep . | while IFS= read -r x; do printf '%s\n' "$2" | grep -qxF -e "$x" || printf '%s\n' "$x"; done; }
+# Without another program: its arguments could be read by every user.
+own() { printf '%s\n' "$1" | while IFS= read -r x; do case "$nl$nl$2$nl" in *"$nl$x$nl"*) ;; *) printf '%s\n' "$x" ;; esac; done; }
 field() { x=$(f "{{json .Config.$1}}"); y=$(g "{{json .Config.$1}}" 2>/dev/null); [ "$x" = "$y" ] || BODY="$BODY,\"$1\":$x"; }
 case "${ref##*/}" in *:*) FULL=$ref ;; *) FULL=$ref:latest ;; esac
 BODY="{\"Image\":\"$FULL\""
-for x in Cmd Entrypoint User WorkingDir StopSignal; do field "$x"; done
+# Docker resolves these two together: without a command of its own, the one
+# of the image counts only with the entrypoint of the image.
+pair() { a=$("$1" "{{json .Config.$2}}" 2>/dev/null); case "$a" in null|'[]') a= ;; esac; printf '%s' "$a"; }
+x=$(pair f Entrypoint); y=$(pair f Cmd); w=$(pair g Cmd)
+if [ "$x" != "$(pair g Entrypoint)" ] || { [ -z "$y" ] && [ -n "$w" ]; }; then
+  # One empty word stands for "none"; null would mean the one of the image.
+  if [ -z "$x" ]; then x='[""]'; fi
+  BODY="$BODY,\"Entrypoint\":$x,\"Cmd\":${y:-null}"
+elif [ "$y" != "$w" ]; then BODY="$BODY,\"Cmd\":$y"; fi
+for x in User WorkingDir StopSignal; do field "$x"; done
 for x in Domainname Tty OpenStdin StdinOnce; do BODY="$BODY,\"$x\":$(f "{{json .Config.$x}}")"; done
 x=$(f '{{if .Config.StopTimeout}}{{json .Config.StopTimeout}}{{end}}'); [ -n "$x" ] && BODY="$BODY,\"StopTimeout\":$x"
 x=$(f '{{if .Config.Healthcheck}}{{json .Config.Healthcheck}}{{end}}')
@@ -535,31 +641,29 @@ done
 # new container would start with empty ones.
 host=$(f '{{json .HostConfig}}'); binds=$(f '{{json .HostConfig.Binds}}')
 case "$host" in "{\"Binds\":$binds,"*) ;; *) echo 'unexpected settings'; bad recreate ;; esac
-known=$(f '{{range .HostConfig.Binds}}{{println .}}{{end}}' | cut -d: -f2; f '{{range .HostConfig.Mounts}}{{println .Target}}{{end}}')
-more=$(f '{{range .Mounts}}{{if eq (printf "%s" .Type) "volume"}}{{.Destination}}|{{json (printf "%s:%s" .Name .Destination)}}{{println}}{{end}}{{end}}' | while IFS= read -r x; do
+known=$({ f '{{range .HostConfig.Binds}}{{println .}}{{end}}' | cut -d: -f2; f '{{range .HostConfig.Mounts}}{{println .Target}}{{end}}'; } | sed 's#\(.\)//*$#\1#')
+more=$(f '{{range .Mounts}}{{if eq (printf "%s" .Type) "volume"}}{{.Destination}}|{{if .RW}}{{json (printf "%s:%s" .Name .Destination)}}{{else}}{{json (printf "%s:%s:ro" .Name .Destination)}}{{end}}{{println}}{{end}}{{end}}' | while IFS= read -r x; do
   [ -n "$x" ] && { printf '%s\n' "$known" | grep -qxF -e "${x%%|*}" || printf '%s\n' "${x#*|}"; }
 done)
 binds=$(q "$(f '{{range .HostConfig.Binds}}{{println (json .)}}{{end}}' | grep .; printf '%s\n' "$more")")
 old=$(f '{{json .HostConfig.Binds}}')
 BODY="$BODY,\"HostConfig\":{\"Binds\":[$binds]${host#"{\"Binds\":$old"}"
-t='{{$id := slice .ID 0 12}}{{range $n, $e := .NetworkSettings.Networks}}{{json $n}}:{"IPAMConfig":{{json $e.IPAMConfig}},"DriverOpts":{{json $e.DriverOpts}},"Aliases":[{{range $e.Aliases}}{{if ne . $id}}{{json .}},{{end}}{{end}}]}{{println}}{{end}}'
-BODY="$BODY,\"NetworkingConfig\":{\"EndpointsConfig\":{$(q "$(f "$t" | sed 's/,\]}$/]}/')")}}}"
+t='{{$id := slice .ID 0 12}}{{range $n, $e := .NetworkSettings.Networks}}{{json $n}}:{"IPAMConfig":{{json $e.IPAMConfig}},"DriverOpts":{{json $e.DriverOpts}},"Aliases":[{{range $e.Aliases}}{{if ne . $id}}{{json .}},{{end}}{{end}}],"Links":{{json $e.Links}}@X@}{{println}}{{end}}'
+api=$(docker version --format '{{.Server.APIVersion}}' 2>/dev/null); api=${api#1.}; api=${api%%.*}
+more=
+[ "$api" -ge 48 ] && f '{{range .NetworkSettings.Networks}}{{.GwPriority}}{{end}}' >/dev/null 2>&1 && more=',"GwPriority":{{json $e.GwPriority}}'
+# An address set by hand is kept. Newer versions do not tell it from one
+# made by Docker; the other container is stopped, so both can be kept.
+if m=$(f '{{.Config.MacAddress}}' 2>/dev/null); then
+  if [ -n "$m" ] && [ "$api" -lt 44 ]; then BODY="$BODY,\"MacAddress\":\"$m\""; fi
+else m=any; fi
+if [ -n "$m" ] && [ "$api" -ge 44 ]; then more="$more"',"MacAddress":{{json $e.MacAddress}}'; fi
+t="${t%@X@*}$more${t#*@X@}"
+BODY="$BODY,\"NetworkingConfig\":{\"EndpointsConfig\":{$(q "$(f "$t" | sed 's/,\],"Links"/],"Links"/')")}}}"
 a=$(printf '%s' "$BODY" | curl -q -sS --noproxy '*' --unix-socket "$SOCK" -H 'Content-Type: application/json' --data-binary @- "http://localhost/containers/create?name=$NAME.gatget-new" 2>&1)
 BODY= host=
 new=$(printf '%s' "$a" | sed -n 's/.*"Id":"\([0-9a-f]\{64\}\)".*/\1/p')
 if [ -z "$new" ]; then printf '%s\n' "$a" | head -c 2000; echo; bad recreate; fi
 # Up to here nothing changed for the running container.
-undo() {
-  echo 'Going back to the previous container'
-  docker rename "$new" "$NAME.gatget-new"
-  docker rename "$UNIT" "$NAME"
-  docker start "$UNIT" && docker rm "$new"
-  st undone 1
-  bad start
-}
-if ! docker stop "$UNIT"; then docker rm "$new"; bad recreate; fi
-docker rename "$UNIT" "$NAME.gatget-previous" && docker rename "$new" "$NAME" && docker start "$new" || undo
-# The kept container must not come back on its own after a restart.
-docker update --restart no "$UNIT"
-finish
+swap
 ''';

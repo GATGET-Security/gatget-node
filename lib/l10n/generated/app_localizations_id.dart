@@ -1169,6 +1169,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Versi sebelum pembaruan terakhir masih disimpan. Hapus dahulu jika semuanya berjalan baik.';
 
   @override
+  String get dkBlockLeftover =>
+      'Perubahan sebelumnya terputus dan meninggalkan kontainer kedua (nama berakhiran .gatget-new atau .gatget-swap). Periksa dulu di sistem.';
+
+  @override
   String get dkBlockManaged => 'Program lain mengelola kontainer ini. Perbarui di sana.';
 
   @override
@@ -1176,7 +1180,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dkBlockNetwork =>
-      'Kontainer ini terhubung dengan yang lain lewat jaringannya. Menggantinya sendiri dapat memutus mereka.';
+      'Kontainer ini berbagi jaringan atau proses dengan yang lain. Menggantinya sendiri dapat memutus mereka.';
 
   @override
   String get dkBlockNoCompose => 'Docker Compose tidak ada di sistem ini atau terlalu lama.';
@@ -1191,7 +1195,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get dkBlockNothing => 'Semuanya sudah terbaru.';
 
   @override
+  String get dkBlockResources =>
+      'Jaringan atau volume proyek ini didefinisikan berbeda di berkas Compose dibanding saat dijalankan. Compose akan menghapus dan membuatnya ulang. Periksa dulu di sistem.';
+
+  @override
   String get dkBlockServiceGone => 'Layanan yang berjalan tidak ada lagi di berkas Compose. Bereskan dahulu di sistem.';
+
+  @override
+  String get dkBlockSideEffects =>
+      'Pembaruan juga akan menjalankan atau mengganti kontainer yang saat ini tidak berjalan. Periksa dulu proyek ini di sistem.';
 
   @override
   String get dkBlockStopped => 'Tidak sedang berjalan. Jalankan dahulu agar aplikasi tahu apakah versi baru berfungsi.';
@@ -1371,6 +1383,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get dkNotAsked => 'Pembaruan image belum diperiksa';
 
   @override
+  String dkNoteAlso(String names) {
+    return 'Compose juga mengganti atau memulai ulang: $names';
+  }
+
+  @override
   String get dkNoteData => 'Volume dan data tidak disentuh. Tidak ada yang dihapus.';
 
   @override
@@ -1546,6 +1563,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dkUpdateAvailable => 'Pembaruan tersedia';
+
+  @override
+  String dkUpdateNamed(String name) {
+    return 'Perbarui $name …';
+  }
 
   @override
   String get dkUpdateNow => 'Perbarui sekarang';

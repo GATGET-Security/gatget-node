@@ -62,14 +62,23 @@ class _ContainerPageState extends ConsumerState<ContainerPage> {
               ),
             )
           : SessionGate(
-              child: _Body(target: target, inventory: i, container: c, view: view),
+              child: _Body(page: this, target: target, inventory: i, container: c, view: view),
             ),
     );
   }
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.target, required this.inventory, required this.container, required this.view});
+  const _Body({
+    required this.page,
+    required this.target,
+    required this.inventory,
+    required this.container,
+    required this.view,
+  });
+
+  /// What an action goes on with, also when this body was exchanged.
+  final _ContainerPageState page;
   final MaintenanceTarget target;
   final DockerInventory inventory;
   final DockerContainer container;
@@ -94,9 +103,9 @@ class _Body extends ConsumerWidget {
     final state = context.containerState(c);
     final updateUnit = project?.unit ?? unit;
     final updateName = project?.name ?? c.name;
-    void act(DockerAction a) => unawaited(runDockerAction(context, ref, target, unit, a, name: c.name));
+    void act(DockerAction a) => unawaited(runDockerAction(page.context, page.ref, target, unit, a, name: c.name));
     void change({required bool restore}) =>
-        unawaited(changeDockerUnit(context, ref, target, updateUnit, name: updateName, restore: restore));
+        unawaited(changeDockerUnit(page.context, page.ref, target, updateUnit, name: updateName, restore: restore));
 
     return PageList(
       onRefresh: () => lookAtDocker(context, ref, target),
@@ -172,7 +181,11 @@ class _Body extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: locked ? null : () => change(restore: false),
                   icon: const Icon(LucideIcons.packageCheck, size: 18),
-                  label: Text(l.dkUpdate),
+                  label: Text(
+                    project == null ? l.dkUpdate : l.dkUpdateNamed(project.name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ],
@@ -201,8 +214,8 @@ class _Body extends ConsumerWidget {
                           ? null
                           : () => unawaited(
                               runDockerAction(
-                                context,
-                                ref,
+                                page.context,
+                                page.ref,
                                 target,
                                 DockerUnit.container(kept.id),
                                 DockerAction.removeKept,

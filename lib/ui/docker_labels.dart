@@ -90,4 +90,7 @@ String describeBlock(AppLocalizations l, DockerBlock b) => switch (b) {
   DockerBlock.autoRemove => l.dkBlockAutoRemove,
   DockerBlock.links || DockerBlock.sharedNetwork || DockerBlock.networks => l.dkBlockNetwork,
   DockerBlock.volumes => l.dkBlockVolumes,
+  DockerBlock.resources => l.dkBlockResources,
+  DockerBlock.sideEffects => l.dkBlockSideEffects,
+  DockerBlock.leftover => l.dkBlockLeftover,
 };

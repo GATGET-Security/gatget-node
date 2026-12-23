@@ -122,6 +122,9 @@ class DockerController extends Notifier<Map<String, DockerView>> {
 
   /// Starts, stops or restarts [unit], or removes a kept container. Sent
   /// once. Afterwards the state is read again, whatever the answer was.
+  /// Whether containers there are being started, stopped or removed.
+  bool isBusy(MaintenanceTarget target) => _view(target.key).busy.isNotEmpty;
+
   Future<DockerActionResult> act(
     MaintenanceTarget target,
     DockerUnit unit,

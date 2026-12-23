@@ -1138,13 +1138,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkBlockKept => '上次更新前的版本仍被保留。如果一切正常，请先移除它。';
 
   @override
+  String get dkBlockLeftover => '先前的更改被中断，留下了第二个容器（名称以 .gatget-new 或 .gatget-swap 结尾）。请先在系统上检查。';
+
+  @override
   String get dkBlockManaged => '此容器由其他程序管理。请在该程序中更新。';
 
   @override
   String get dkBlockName => '应用无法处理此容器或服务的名称。';
 
   @override
-  String get dkBlockNetwork => '此容器通过网络与其他容器相连。单独替换可能使它们断开。';
+  String get dkBlockNetwork => '此容器与其他容器共享网络或进程。单独替换可能使它们断开。';
 
   @override
   String get dkBlockNoCompose => '此系统缺少 Docker Compose 或版本过旧。';
@@ -1159,7 +1162,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkBlockNothing => '一切均为最新。';
 
   @override
+  String get dkBlockResources => '此项目的某个网络或卷在 Compose 文件中的定义与启动时不同。Compose 会删除并重新创建它。请先在系统上检查。';
+
+  @override
   String get dkBlockServiceGone => '某个正在运行的服务已不在 Compose 文件中。请先在系统上处理。';
+
+  @override
+  String get dkBlockSideEffects => '此次更新还会启动或替换当前未运行的容器。请先在系统上检查此项目。';
 
   @override
   String get dkBlockStopped => '当前未运行。请先启动，以便应用判断新版本是否正常。';
@@ -1334,6 +1343,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkNotAsked => '尚未检查镜像更新';
 
   @override
+  String dkNoteAlso(String names) {
+    return 'Compose 还会替换或重启：$names';
+  }
+
+  @override
   String get dkNoteData => '卷和数据保持不变。不会删除任何内容。';
 
   @override
@@ -1506,6 +1520,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dkUpdateAvailable => '有可用更新';
+
+  @override
+  String dkUpdateNamed(String name) {
+    return '更新 $name …';
+  }
 
   @override
   String get dkUpdateNow => '立即更新';

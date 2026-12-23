@@ -323,7 +323,7 @@ String buildJobScript({
   final all = [scriptParam('JOB', jobId), scriptParam('IDENT', ident), ...params].join('\n');
   return wrapScript(all, '''
 ${helpers.trimRight()}
-$_startIdentity$supported$_startLock
+$_startIdentity$supported$openJobHelper$_startLock
 cat >"\$J.sh" <<'GN_WORKER_EOF'
 #!/bin/sh
 # GATGET Node update job. State: *.state, output: *.log
@@ -345,6 +345,25 @@ if [ "$(id -u)" != 0 ]; then kv start not-root; sec end; return; fi
 if [ "$(ident)" != "$IDENT" ]; then kv start wrong-system; sec end; return; fi
 ''';
 
+/// Prints the job that runs, or was started a moment ago and does not say
+/// so yet.
+const openJobHelper = r'''
+open_job() {
+  o=$(cat "$D/current" 2>/dev/null)
+  [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state" || return 1
+  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
+  t=$(sed -n 's/^boot=//p' "$D/$o.state" | tail -n 1)
+  s=$(sed -n 's/^start=//p' "$D/$o.state" | tail -n 1)
+  [ "$t" = "$(booted)" ] || return 1
+  if [ -n "$q" ]; then
+    grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null || return 1
+  else
+    [ "$(($(date +%s) - ${s:-0}))" -lt 60 ] || return 1
+  fi
+  printf '%s' "$o"
+}
+''';
+
 const _startLock = r'''
 has flock && mkdir -p "$D" && [ ! -L "$D" ] && [ "$(stat -c %u "$D")" = 0 ] && chmod 700 "$D" && printf '' >"$D/lock" ||
   { kv start no-state-dir; sec end; return; }
@@ -360,19 +379,7 @@ until flock -n 9 2>/dev/null; do
 done
 J="$D/$JOB"
 if [ -e "$J.state" ]; then kv start duplicate; sec end; return; fi
-o=$(cat "$D/current" 2>/dev/null)
-if [ -n "$o" ] && [ -r "$D/$o.state" ] && ! grep -q '^end=' "$D/$o.state"; then
-  q=$(sed -n 's/^pid=//p' "$D/$o.state" | tail -n 1)
-  t=$(sed -n 's/^boot=//p' "$D/$o.state" | tail -n 1)
-  s=$(sed -n 's/^start=//p' "$D/$o.state" | tail -n 1)
-  if [ "$t" = "$(booted)" ] && if [ -n "$q" ]; then
-    grep -qa "$o" "/proc/$q/cmdline" 2>/dev/null
-  else
-    [ "$(($(date +%s) - ${s:-0}))" -lt 60 ]
-  fi; then
-    kv start active; kv active "$o"; sec end; return
-  fi
-fi
+if o=$(open_job); then kv start active; kv active "$o"; sec end; return; fi
 ''';
 
 const _startTail = r'''

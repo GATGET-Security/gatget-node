@@ -146,9 +146,15 @@ void main() {
     for (final name in ['inventory', 'stats', 'logs', 'plan-project-false', 'plan-container-true']) {
       expect(
         scripts['docker-$name'],
-        isNot(matches(RegExp(r'docker (start|stop|restart|rm|rename|tag|pull|create|run|update)\b| up -d'))),
+        isNot(matches(RegExp(r'docker (start|stop|restart|rm|rename|tag|pull|create|run|update)\b|(?<!--dry-run) up -d'))),
         reason: name,
       );
+    }
+  });
+
+  test('the longest script fits into one request to the guest agent', () {
+    for (final MapEntry(key: name, value: s) in scripts.entries) {
+      expect(utf8.encode(s).length, lessThan(60 * 1024), reason: name);
     }
   });
 

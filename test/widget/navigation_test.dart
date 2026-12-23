@@ -174,6 +174,7 @@ void main() {
               for (final key in r.reports.keys)
                 key: r.reports.values.firstWhere((v) => v.updates.isEmpty && v.reboot == RebootNeed.none),
             },
+            docker: const {},
             jobs: const [],
           ),
         );

@@ -217,7 +217,7 @@ void main() {
       await shot('35_images');
       await tester.tap(find.text('Container'));
       await settle(tester);
-      await tester.tap(find.text('Aktualisieren …').first);
+      await tester.tap(find.text('immich aktualisieren …'));
       await shot('36_update');
       await tester.tap(find.text('Jetzt aktualisieren'));
       await shot('37_progress');

@@ -435,7 +435,9 @@ class MaintenanceController extends Notifier<MaintenanceActivity> {
       if (open.kind == job.kind && open.subject == job.subject) return open;
       throw const UpdateNotStarted(NotStartedReason.inProgress);
     }
-    if (state.isBusy(target.key) || ref.read(restartProvider.notifier).affects(target)) {
+    if (state.isBusy(target.key) ||
+        ref.read(dockerProvider.notifier).isBusy(target) ||
+        ref.read(restartProvider.notifier).affects(target)) {
       throw const UpdateNotStarted(NotStartedReason.inProgress);
     }
 

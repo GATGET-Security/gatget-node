@@ -493,8 +493,8 @@ final class DockerInventory {
     required Map<String, String> networks,
     required ImageCheck? check,
   }) {
-    final hass = _some(j['hass']);
-    final swarm = _some(j['swarm']);
+    final hass = _label(j['hass']);
+    final swarm = _label(j['swarm']);
     final name = _text(j['name']);
     return DockerContainer(
       id: _text(j['id']),
@@ -515,8 +515,8 @@ final class DockerInventory {
       privileged: j['privileged'] == true,
       memoryLimit: _int(j['mem']),
       cpuLimit: _int(j['cpus']) / 1e9,
-      project: _some(j['project']),
-      service: _some(j['service']),
+      project: _label(j['project']),
+      service: _label(j['service']),
       oneOff: '${j['oneoff']}'.toLowerCase() == 'true',
       composeFiles: _text(j['files']).split(',').where((f) => f.isNotEmpty).toList(),
       manager: hass != null
@@ -804,7 +804,16 @@ enum DockerBlock {
   links('links'),
   sharedNetwork('shared-network'),
   networks('networks'),
-  volumes('volumes');
+  volumes('volumes'),
+
+  /// Compose would delete and recreate networks or volumes.
+  resources('resources'),
+
+  /// Compose would also touch containers that are not part of the plan.
+  sideEffects('side-effects'),
+
+  /// An interrupted change left a container behind.
+  leftover('leftover');
 
   const DockerBlock(this.token);
   final String token;
@@ -844,6 +853,7 @@ final class DockerPlan {
     this.items = const [],
     this.blocks = const [],
     this.drift = const [],
+    this.also = const [],
     this.files = const [],
     this.space,
   });
@@ -883,6 +893,10 @@ final class DockerPlan {
         for (final d in o.section('drift'))
           if (d.isNotEmpty) d,
       ],
+      also: [
+        for (final d in o.section('also'))
+          if (d.isNotEmpty) d,
+      ],
       files: [
         for (final f in o.section('files'))
           if (f.isNotEmpty) f,
@@ -902,6 +916,9 @@ final class DockerPlan {
 
   /// Services whose definition in the files changed since they started.
   final List<String> drift;
+
+  /// Further running services Compose replaces or restarts.
+  final List<String> also;
   final List<String> files;
   final FreeSpace? space;
 
@@ -974,8 +991,13 @@ Map<String, dynamic>? _object(String line) {
   }
 }
 
-String _text(Object? v) => v == null ? '' : '$v';
-String? _some(Object? v) => v == null || '$v'.isEmpty ? null : '$v';
+/// Escapes in JSON turn into real characters only here. Names must neither
+/// start a line nor turn the text around.
+String _text(Object? v) => v == null ? '' : plainText('$v').replaceAll(RegExp(r'[\r\n\t\u2028\u2029]+'), ' ');
+String? _some(Object? v) {
+  final t = _text(v);
+  return t.isEmpty ? null : t;
+}
 
 /// Go prints `%!s(<nil>)` for a label that is not there.
 String? _label(Object? v) => '$v'.startsWith('%!') ? null : _some(v);

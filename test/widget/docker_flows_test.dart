@@ -82,8 +82,8 @@ void main() {
     expect(t.docker.asked, [false, true]);
     expect(find.text('4 image updates'), findsOneWidget);
 
-    await scrollTo(tester, find.text('Update …'));
-    await tester.tap(find.text('Update …').first);
+    await scrollTo(tester, find.text('Update immich …'));
+    await tester.tap(find.text('Update immich …').first);
     await settle(tester);
     expect(find.text('Update immich?'), findsOneWidget);
     expect(find.text('ghcr.io/example/immich-server:release'), findsWidgets);
@@ -168,8 +168,8 @@ void main() {
         DockerPlan(ident: p.ident, at: p.at, digest: p.digest, items: p.items, blocks: const [DockerBlock.untrusted]);
     await tapText(tester, 'Fileserver');
     await settle(tester);
-    await scrollTo(tester, find.text('Update …'));
-    await tester.tap(find.text('Update …').first);
+    await scrollTo(tester, find.text('Update immich …'));
+    await tester.tap(find.text('Update immich …').first);
     await settle(tester);
     expect(find.textContaining('a container could have changed them'), findsOneWidget);
     expect(find.text('Update now'), findsNothing);

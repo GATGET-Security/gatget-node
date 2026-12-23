@@ -272,6 +272,115 @@ docker run -d --name evil2 --label com.docker.compose.project=evil2 --label com.
     await _sh('docker rm -f evil2');
   });
 
+  test('Compose touches nothing beyond the plan', () async {
+    await _sh(r'''
+publish calm 1.0; printf 'FROM busybox:1.37\nCMD ["sleep","999"]\nLABEL n=1\n' | docker build -q -t ownpart -''');
+    String yaml(String init) =>
+        '''
+services:
+  a: {image: $_r/calm, scale: 2, stop_grace_period: 1s, depends_on: {init: {condition: service_completed_successfully}}}
+  part: {image: ownpart, stop_grace_period: 1s, networks: [other]}
+  flaky:
+    image: busybox:1.37
+    restart: always
+    volumes: ["data:/data"]
+    command: sh -c "[ -e /data/x ] || { touch /data/x; exit 1; }; sleep 999"
+    stop_grace_period: 1s
+  init: {image: busybox:1.37, command: "true $init"}
+volumes: {data: }
+networks: {other: }''';
+    await project('calm', yaml('1'));
+    // The project itself asks to remove what is not in its files.
+    await _sh('''
+echo COMPOSE_REMOVE_ORPHANS=1 >/srv/calm/.env
+docker create --name calm-orphan --label com.docker.compose.project=calm --label com.docker.compose.oneoff=False \\
+  --label com.docker.compose.service=orphan --label com.docker.compose.project.config_files=/srv/calm/compose.yml \\
+  --label com.docker.compose.project.working_dir=/srv/calm busybox:1.37''');
+    await _sh(r'''
+publish calm 2.0; printf 'FROM busybox:1.37\nCMD ["sleep","999"]\nLABEL n=2\n' | docker build -q -t ownpart -''');
+    await _sh("cat >/srv/calm/compose.yml <<'Y'\n${yaml('2')}\nY");
+    const unit = DockerUnit.project('calm');
+    final before = (await _backend.inventory(_target)).project('calm')!.containers;
+    expect(before.firstWhere((c) => c.service == 'flaky').restarts, 1);
+
+    final plan = await _backend.plan(_target, unit);
+    expect(plan.blocks, isEmpty);
+    expect(plan.items.map((i) => i.name), unorderedEquals(['a', 'a', 'flaky']));
+    final s = await _change(unit);
+    expect(s.result, JobResult.succeeded, reason: 'a restart weeks ago is no failure');
+    final now = (await _backend.inventory(_target)).project('calm')!;
+    for (final name in ['init', 'flaky', 'orphan', 'part']) {
+      final (old, c) = (
+        before.firstWhere((c) => c.service == name),
+        now.containers.firstWhere((c) => c.service == name),
+      );
+      expect((c.id, c.startedAt), (old.id, old.startedAt), reason: name);
+    }
+    expect((await _backend.inventory(_target)).restorable(now), ['a']);
+
+    await _sh('publish calm 3.0; docker stop calm-a-2');
+    expect((await _backend.plan(_target, unit)).blocks, contains(DockerBlock.stopped));
+    await _sh('docker start calm-a-2; docker rm calm-orphan calm-init-1');
+    expect((await _backend.plan(_target, unit)).blocks, isEmpty);
+
+    // Only newer versions of Compose replace networks and volumes.
+    final compose = (await _backend.inventory(_target)).composeVersion!.split('.').map(int.tryParse).toList();
+    if (compose[0]! > 2 || compose[1]! >= 40) {
+      await _sh(r"sed -i 's/^networks: .*/networks: {other: , default: {labels: {x: y}}}/' /srv/calm/compose.yml");
+      expect((await _backend.plan(_target, unit)).blocks, [DockerBlock.resources]);
+      await _sh(
+        r"sed -i 's/^networks: .*/networks: {other: }/; s/^volumes: .*/volumes: {data: {labels: {x: y}}}/' /srv/calm/compose.yml",
+      );
+      expect((await _backend.plan(_target, unit)).blocks, [DockerBlock.resources]);
+    }
+    await _sh('cd /srv/calm && docker compose down -v 2>&1');
+  });
+
+  test('a file that changes during the download is not run', () async {
+    await _sh('publish late 1.0');
+    await project('late', 'services:\n  app: {image: $_r/late, stop_grace_period: 1s}');
+    const unit = DockerUnit.project('late');
+    await _sh(r'''
+publish late 2.0
+cat >/usr/local/sbin/docker <<'W'
+#!/bin/sh
+/usr/local/bin/docker "$@"; r=$?
+[ "$1" = pull ] && echo '    privileged: true' >>/srv/late/more.yml && sed -i 's/1s}/1s, privileged: true}/' /srv/late/compose.yml
+exit $r
+W
+chmod +x /usr/local/sbin/docker''');
+    try {
+      expect((await _change(unit)).result, JobResult.planChanged);
+    } finally {
+      await _sh('rm /usr/local/sbin/docker');
+    }
+    expect(await _sh('docker exec late-app-1 printenv APP_VERSION'), '1.0');
+    await _sh('docker rm -f late-app-1');
+  });
+
+  test('one change at a time: an action waits for a job, and the other way round', () async {
+    await _sh('publish turn 1.0; docker run -d --name turn --stop-timeout 1 $_r/turn');
+    final c = await _container('turn');
+    final ident = (await _backend.inventory(_target)).ident;
+    Future<DockerActionOutcome> restart() async =>
+        (await _backend.act(_target, DockerUnit.container(c.id), DockerAction.restart, ident: ident)).outcome;
+    // A job that was requested and has not written its process yet.
+    final id = newJobId();
+    await _sh(
+      '''
+mkdir -p /var/lib/gatget-node; cd /var/lib/gatget-node
+printf 'start=%s\nboot=%s\nphase=starting\n' "\$(date +%s)" "\$(cat /proc/sys/kernel/random/boot_id)-\$(sed 's/^.*) //' /proc/1/stat | cut -d' ' -f20)" >$id.state; printf %s $id >current''',
+    );
+    expect(await restart(), DockerActionOutcome.busy);
+    await _sh('echo end=1 >>/var/lib/gatget-node/$id.state');
+    // An action of another device holds the lock.
+    await _sh('(flock 9; sleep 4) 9>/var/lib/gatget-node/lock >/dev/null 2>&1 & sleep 1');
+    expect(await restart(), DockerActionOutcome.busy);
+    await _sh('sleep 4');
+    expect(await restart(), DockerActionOutcome.ok);
+    await _sh('docker rm -f turn');
+  });
+
   test('images built here and pinned ones have no update', () async {
     await _sh(r'''
 publish pin 1.0
@@ -286,7 +395,8 @@ docker run -d --name built ownimage''');
     expect(state('built'), ImageState.local);
     expect(
       i.containers.firstWhere((c) => c.name == 'registry').check!.state,
-      anyOf(ImageState.unknown, ImageState.local),
+      // Depends on whether the real registry can be reached.
+      anyOf(ImageState.unknown, ImageState.local, ImageState.current, ImageState.update),
     );
     await _sh('docker rm -f pinned built');
   });
@@ -359,12 +469,92 @@ docker exec solo sh -c 'echo kept >/data/f; echo kept >/state/f'
     await _sh('docker rm -f nostart');
   });
 
+  test('unusual settings are carried over exactly', () async {
+    await _sh(r'''
+publish exact 1.0 'ENTRYPOINT ["/bin/busybox"]' 'CMD ["sleep","999"]'
+docker pull -q localhost:5000/exact
+docker run -d --name exact-none --stop-timeout 1 --entrypoint "" -e "TOKEN=topsecret-env" localhost:5000/exact sleep 998
+docker run -d --name exact-same --stop-timeout 1 --entrypoint /bin/busybox localhost:5000/exact sleep 999
+docker create --name exact-from -v exactro:/ro busybox:1.37
+docker run -d --name exact-more --stop-timeout 1 --volumes-from exact-from:ro -v exactdata:/slash/ --mac-address 02:42:0a:63:00:aa localhost:5000/exact
+publish exact 2.0 'ENTRYPOINT ["/bin/busybox"]' 'CMD ["sleep","999"]'
+cat >/usr/local/sbin/grep <<'W'
+#!/bin/sh
+printf '%s\n' "$*" >>/tmp/grep.args
+exec /bin/grep "$@"
+W
+chmod +x /usr/local/sbin/grep''');
+    const facts = r'''{{.Path}} {{json .Args}} {{range .Mounts}}{{.Destination}}={{.RW}} {{end}}''';
+    try {
+      for (final name in ['exact-none', 'exact-same', 'exact-more']) {
+        final before = await _sh("docker inspect --format '$facts' $name");
+        final s = await _change(DockerUnit.container((await _container(name)).id));
+        expect(s.result, JobResult.succeeded, reason: '$name ${s.log.join('\n')}');
+        expect(
+          (await _sh("docker inspect --format '$facts' $name")).split(' ')..sort(),
+          before.split(' ')..sort(),
+          reason: name,
+        );
+      }
+      expect(await _sh('cat /tmp/grep.args'), isNot(contains('topsecret')), reason: 'arguments are public');
+    } finally {
+      await _sh('rm -f /usr/local/sbin/grep /tmp/grep.args');
+    }
+    expect(await _sh('docker exec exact-more cat /sys/class/net/eth0/address'), '02:42:0a:63:00:aa');
+    await _sh('docker rm -f \$(docker ps -aq --filter name=exact-)');
+  });
+
+  test('going back that fails, and a job that is cut off, leave the container running', () async {
+    await _sh(r'''
+publish safe 1.0; docker network create safenet
+docker run -d --name safe --stop-timeout 1 --restart always --network safenet localhost:5000/safe
+publish safe 2.0
+docker create --name safe.gatget-new busybox:1.37''');
+    // What an earlier job never started is no obstacle.
+    expect((await _change(DockerUnit.container((await _container('safe')).id))).result, JobResult.succeeded);
+    final now = await _container('safe');
+    // The kept one refers to a network that no longer exists.
+    await _sh(
+      'docker network disconnect safenet safe; docker network rm safenet; docker network create safenet; docker network connect safenet safe',
+    );
+    final s = await _change(DockerUnit.container(now.id), restore: true);
+    expect((s.result, s.failure), (JobResult.failed, JobFailure.undone));
+    var c = await _container('safe');
+    expect((c.id, c.isRunning, c.restartPolicy), (now.id, true, 'always'));
+    expect((await _container('safe.gatget-previous')).restartPolicy, 'no');
+    await _sh('docker rm safe.gatget-previous; docker rm -f safe');
+
+    // The system shuts down while the old container is being stopped.
+    await _sh('''
+publish safe 3.0; docker pull -q $_r/safe
+docker run -d --name safe --stop-timeout 5 --restart always $_r/safe sh -c 'trap "" TERM; while :; do sleep 1; done'
+publish safe 4.0''');
+    c = await _container('safe');
+    final unit = DockerUnit.container(c.id);
+    final plan = await _backend.plan(_target, unit);
+    expect(plan.blocks, isEmpty);
+    final id = newJobId();
+    await _backend.start(_target, unit, jobId: id, plan: plan);
+    await _sh('''
+cd /var/lib/gatget-node; for i in \$(seq 100); do docker inspect safe.gatget-new >/dev/null 2>&1 && break; sleep 0.2; done
+sleep 1; kill -TERM "\$(sed -n 's/^pid=//p' $id.state)"''');
+    expect((await _follow(id)).failure, JobFailure.undone);
+    final after = await _container('safe');
+    expect((after.id, after.isRunning, after.restartPolicy), (c.id, true, 'always'));
+    expect(await _sh('docker ps -aq --filter name=safe | wc -l'), '1');
+
+    await _sh('docker run -d --name safe.gatget-swap busybox:1.37 sleep 99');
+    expect((await _backend.plan(_target, unit)).blocks, [DockerBlock.leftover]);
+    await _sh('docker rm -f safe safe.gatget-swap; docker network rm safenet');
+  });
+
   test('what cannot be made anew safely is refused', () async {
     await _sh('''
 publish odd 1.0; docker pull -q $_r/odd
 docker run -d --name odd-rm --rm $_r/odd
 docker run -d --name odd-host $_r/odd
 docker run -d --name odd-guest --network container:odd-host $_r/odd
+docker run -d --name odd-pid --pid container:odd-guest $_r/odd
 docker run -d --name odd-off $_r/odd; docker stop odd-off
 docker run -d --name odd-vol --mount type=volume,dst=/x $_r/odd
 publish odd 2.0''');
@@ -373,8 +563,9 @@ publish odd 2.0''');
     expect(await blocks('odd-rm'), [DockerBlock.autoRemove]);
     expect(await blocks('odd-host'), [DockerBlock.sharedNetwork]);
     expect(await blocks('odd-guest'), [DockerBlock.sharedNetwork]);
+    expect(await blocks('odd-pid'), [DockerBlock.sharedNetwork]);
     expect(await blocks('odd-off'), [DockerBlock.stopped]);
     expect(await blocks('odd-vol'), [DockerBlock.volumes]);
-    await _sh('docker rm -f odd-rm odd-host odd-guest odd-off odd-vol');
+    await _sh('docker rm -f odd-rm odd-host odd-guest odd-pid odd-off odd-vol');
   });
 }

@@ -2060,6 +2060,12 @@ abstract class AppLocalizations {
   /// **'The version before the last update is still kept. Remove it first if everything works.'**
   String get dkBlockKept;
 
+  /// No description provided for @dkBlockLeftover.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.'**
+  String get dkBlockLeftover;
+
   /// No description provided for @dkBlockManaged.
   ///
   /// In en, this message translates to:
@@ -2075,7 +2081,7 @@ abstract class AppLocalizations {
   /// No description provided for @dkBlockNetwork.
   ///
   /// In en, this message translates to:
-  /// **'This container is linked to others through its network. Replacing it alone could cut them off.'**
+  /// **'This container shares its network or processes with others. Replacing it alone could cut them off.'**
   String get dkBlockNetwork;
 
   /// No description provided for @dkBlockNoCompose.
@@ -2102,11 +2108,23 @@ abstract class AppLocalizations {
   /// **'Everything is up to date.'**
   String get dkBlockNothing;
 
+  /// No description provided for @dkBlockResources.
+  ///
+  /// In en, this message translates to:
+  /// **'A network or volume of this project is defined differently in the Compose files than when it was started. Compose would delete and recreate it. Look at this on the system first.'**
+  String get dkBlockResources;
+
   /// No description provided for @dkBlockServiceGone.
   ///
   /// In en, this message translates to:
   /// **'A running service is no longer in the Compose files. Clean this up on the system first.'**
   String get dkBlockServiceGone;
+
+  /// No description provided for @dkBlockSideEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'The update would also start or replace containers that are not running now. Look at this project on the system first.'**
+  String get dkBlockSideEffects;
 
   /// No description provided for @dkBlockStopped.
   ///
@@ -2426,6 +2444,12 @@ abstract class AppLocalizations {
   /// **'Image updates not checked yet'**
   String get dkNotAsked;
 
+  /// No description provided for @dkNoteAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose also replaces or restarts: {names}'**
+  String dkNoteAlso(String names);
+
   /// No description provided for @dkNoteData.
   ///
   /// In en, this message translates to:
@@ -2731,6 +2755,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update available'**
   String get dkUpdateAvailable;
+
+  /// No description provided for @dkUpdateNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {name} …'**
+  String dkUpdateNamed(String name);
 
   /// No description provided for @dkUpdateNow.
   ///

@@ -1252,6 +1252,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dkBlockKept => 'Версия до последнего обновления ещё сохранена. Если всё работает, сначала удалите её.';
 
   @override
+  String get dkBlockLeftover =>
+      'Предыдущее изменение было прервано и оставило второй контейнер (имя оканчивается на .gatget-new или .gatget-swap). Сначала проверьте его в системе.';
+
+  @override
   String get dkBlockManaged => 'Этим контейнером управляет другая программа. Обновите его там.';
 
   @override
@@ -1259,7 +1263,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dkBlockNetwork =>
-      'Этот контейнер связан с другими через свою сеть. Замена только его могла бы нарушить их связь.';
+      'Этот контейнер делит сеть или процессы с другими. Замена только его могла бы нарушить их связь.';
 
   @override
   String get dkBlockNoCompose => 'Docker Compose в этой системе отсутствует или слишком старый.';
@@ -1274,7 +1278,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dkBlockNothing => 'Всё актуально.';
 
   @override
+  String get dkBlockResources =>
+      'Сеть или том этого проекта описаны в файлах Compose иначе, чем при запуске. Compose удалил бы их и создал заново. Сначала проверьте это в системе.';
+
+  @override
   String get dkBlockServiceGone => 'Работающего сервиса больше нет в файлах Compose. Сначала исправьте это в системе.';
+
+  @override
+  String get dkBlockSideEffects =>
+      'Обновление также запустило бы или заменило контейнеры, которые сейчас не работают. Сначала проверьте этот проект в системе.';
 
   @override
   String get dkBlockStopped => 'Сейчас не работает. Сначала запустите, чтобы приложение могло проверить новую версию.';
@@ -1476,6 +1488,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dkNotAsked => 'Обновления образов ещё не проверены';
 
   @override
+  String dkNoteAlso(String names) {
+    return 'Compose также заменит или перезапустит: $names';
+  }
+
+  @override
   String get dkNoteData => 'Тома и данные не затрагиваются. Ничего не удаляется.';
 
   @override
@@ -1671,6 +1688,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dkUpdateAvailable => 'Доступно обновление';
+
+  @override
+  String dkUpdateNamed(String name) {
+    return 'Обновить $name …';
+  }
 
   @override
   String get dkUpdateNow => 'Обновить сейчас';

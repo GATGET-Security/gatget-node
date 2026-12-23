@@ -35,30 +35,38 @@ pinned to a digest and images built on the system are left alone.
 **An update** is planned anew when the user opens it, shown, and confirmed.
 The job makes the plan again and compares the digest, which covers images,
 containers and the content of the Compose files. It pulls first and checks
-that it got exactly the image that was confirmed; only then it touches
-containers. In the end the containers have to run, and be healthy where they
+that it got exactly the image that was confirmed. A download can take long, so
+files and containers are compared once more; only then it touches containers. In the end the containers have to run, and be healthy where they
 say so. Otherwise the result is a failure.
 
-- *Compose:* `up -d --no-build --pull never` with exactly the files the
-  project was started with, for the running services. Changes in the files
+- *Compose:* `up -d --no-build --pull never --no-deps` with exactly the files
+  the project was started with, for the running services. Before, Compose says
+  itself what it would touch (`--dry-run`). Further running services are shown.
+  A network or volume it would replace, or a container that is not running,
+  rules the update out. A service whose image was built again on the system is
+  left alone. Changes in the files
   since the last start are shown before. Files that a container could have
   written, or that an image names in its labels, are refused, because they
   would decide what root runs.
 - *A container on its own* is made again through the API on the local socket
   with its settings. What came from the old image comes from the new one.
-  Settings that cannot be carried over safely (`--rm`, links, shared or
-  macvlan networks, unnamed volumes requested by mount) rule an update out.
+  Settings that cannot be carried over safely (`--rm`, links, networks or
+  processes shared with others, macvlan networks, unnamed volumes requested by mount) rule an update out.
 
 **The way back is part of every update.** Compose: the replaced image gets a
 second name, `gatget-node/previous-compose:<project>.<service>`. On its own:
 the old container stays, stopped, as `<name>.gatget-previous`. If the new one
-does not even start, the old one is used again at once; nobody wants a
-container that cannot run. If it runs badly, the user decides. Going back is
+does not even start, or the system shuts down in between, the old one is used
+again at once, also when going back; nobody wants a container that cannot run.
+Only one of the two ever starts on its own. If it runs badly, the user decides. Going back is
 a job like an update, and keeps the version it leaves. It does not bring data
 back; the app says so and offers a backup of the guest before.
 
+**Start, stop and restart** use the lock of the jobs, so they never run next
+to an update.
+
 **Nothing is deleted.** No image, volume, network or data, and no
-`--remove-orphans`. `docker rm` is used for a container the job made that
+`--remove-orphans`, also when the `.env` of a project asks for it. `docker rm` is used for a container the job made that
 never ran, and for a kept former version when the user removes exactly that.
 
 **Secrets stay there.** Environment variables and commands of containers are
@@ -80,4 +88,7 @@ update.
 - Projects whose files are kept inside a tool (Portainer, Dockge in a volume) are shown and started or stopped, but updated there.
 - Swarm services, Home Assistant and Kubernetes containers are shown as managed by their program.
 - Podman and rootless Docker are recognised at most, not managed.
+- A job that is cut off in the middle of a Compose project (power failure, shutdown) leaves the state Compose left. Compose itself continues from there; the app says "interrupted" and shows what runs.
+- From Docker 29 on, a fixed MAC address cannot be told from a generated one. Both are carried over; the former container is stopped by then.
+- An independent review before the first release found 16 weaknesses, most shown on a real Docker (networks replaced unseen, files changed during the download, failed ways back). All are fixed, with tests against Docker 24, 28 and 29.
 - A container with `curl` missing on its system cannot be updated on its own; Compose projects can.

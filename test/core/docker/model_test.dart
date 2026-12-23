@@ -230,4 +230,20 @@ void main() {
     expect(parse('@action=new\n@@end').outcome, DockerActionOutcome.unknown);
     expect(parse('@action=failed\n@@output\n|No such container\n|\n@@end').output, ['No such container']);
   });
+
+  test('names cannot start a line or turn the text around', () {
+    final i = DockerInventory.fromOutput(
+      ScriptOutput.parse(
+        _output(
+          containers: [
+            _service(1, 'server', 1, {'service': 'a\u202eb\nHarmless: yes\u001b[2J'}),
+            _c(2, 'kuma', 'x', 4, {'project': '%!s(<nil>)', 'hass': '%!s(<nil>)', 'swarm': ''}),
+          ],
+        ),
+      ),
+    );
+    expect(i.project('immich')!.containers.single.service, 'ab Harmless: yes');
+    final kuma = i.containers.firstWhere((c) => c.name == 'kuma');
+    expect((kuma.project, kuma.manager), (null, null));
+  });
 }

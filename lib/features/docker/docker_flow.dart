@@ -292,6 +292,7 @@ class _PlanSheet extends ConsumerWidget {
         ),
         if (p.drift.isNotEmpty)
           _line(context, LucideIcons.fileCog, l.dkNoteDrift(p.drift.join(', ')), color: c.warning),
+        if (p.also.isNotEmpty) _line(context, LucideIcons.fileCog, l.dkNoteAlso(p.also.join(', ')), color: c.warning),
         _line(context, LucideIcons.rotateCw, l.dkNoteDowntime),
         if (restore) ...[
           _line(context, LucideIcons.triangleAlert, l.dkNoteRestoreData, color: c.warning),

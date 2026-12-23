@@ -1208,13 +1208,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'La version précédant la dernière mise à jour est encore conservée. Si tout fonctionne, supprimez-la d’abord.';
 
   @override
+  String get dkBlockLeftover =>
+      'Une modification précédente a été interrompue et a laissé un second conteneur (nom se terminant par .gatget-new ou .gatget-swap). Vérifiez-le d’abord sur le système.';
+
+  @override
   String get dkBlockManaged => 'Un autre programme gère ce conteneur. Mettez-le à jour dans ce programme.';
 
   @override
   String get dkBlockName => 'L’application ne prend pas en charge le nom de ce conteneur ou service.';
 
   @override
-  String get dkBlockNetwork => 'Ce conteneur est lié à d’autres par son réseau. Le remplacer seul pourrait les couper.';
+  String get dkBlockNetwork =>
+      'Ce conteneur partage son réseau ou ses processus avec d’autres. Le remplacer seul pourrait les couper.';
 
   @override
   String get dkBlockNoCompose => 'Docker Compose est absent de ce système ou trop ancien.';
@@ -1229,8 +1234,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dkBlockNothing => 'Tout est à jour.';
 
   @override
+  String get dkBlockResources =>
+      'Un réseau ou un volume de ce projet est défini autrement dans les fichiers Compose qu’au démarrage. Compose le supprimerait et le recréerait. Vérifiez-le d’abord sur le système.';
+
+  @override
   String get dkBlockServiceGone =>
       'Un service en marche ne figure plus dans les fichiers Compose. Réglez cela d’abord sur le système.';
+
+  @override
+  String get dkBlockSideEffects =>
+      'La mise à jour démarrerait ou remplacerait aussi des conteneurs qui ne tournent pas actuellement. Vérifiez d’abord ce projet sur le système.';
 
   @override
   String get dkBlockStopped =>
@@ -1427,6 +1440,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dkNotAsked => 'Mises à jour d’images pas encore vérifiées';
 
   @override
+  String dkNoteAlso(String names) {
+    return 'Compose remplace ou redémarre aussi : $names';
+  }
+
+  @override
   String get dkNoteData => 'Les volumes et les données ne sont pas touchés. Rien n’est supprimé.';
 
   @override
@@ -1617,6 +1635,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dkUpdateAvailable => 'Mise à jour disponible';
+
+  @override
+  String dkUpdateNamed(String name) {
+    return 'Mettre à jour $name …';
+  }
 
   @override
   String get dkUpdateNow => 'Mettre à jour maintenant';

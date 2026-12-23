@@ -60,6 +60,8 @@ void main() {
     expect(find.text('Console'), findsOneWidget);
     expect(find.text('Resources'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Hardware'));
+    await settle(tester);
     await tester.tap(find.text('Hardware'));
     await settle(tester);
     expect(find.text('General'), findsOneWidget);
