@@ -133,7 +133,8 @@ class Lab:
         """The VPN of another app: `all` swallows everything, `some` leads
         elsewhere and leaves the rest alone, `off` ends it."""
         adb('shell', 'appops', 'set', OTHER, 'ACTIVATE_VPN', 'allow')
-        out = adb('shell', 'am', 'start', '-W', '-n', f'{OTHER}/.Main', '--es', 'mode', mode)
+        # Not -W: the window is gone at once, and Android may wait for it forever.
+        out = adb('shell', 'am', 'start', '-n', f'{OTHER}/.Main', '--es', 'mode', mode)
         for _ in range(30):
             if self.vpns() == (['other'] if mode != 'off' else []):
                 break
@@ -242,6 +243,12 @@ class Lab:
             case '/state':
                 app = self.uid(APP)
                 return {'vpns': self.vpns(), 'uids': self.vpn_uids(), 'app': app}
+            case '/why':
+                # How the phone would send a packet of the app to `host`.
+                uid = self.uid(APP)
+                return '\n'.join(adb('shell', c) for c in (
+                    'ip rule', f'ip route get {one("host")} uid {uid}', 'ip -4 route show table all | grep -v "^local\\|^broadcast"',
+                    'dumpsys connectivity | grep -m 12 "NetworkAgentInfo{"'))
             case '/outside':
                 return self.outside(one('host'), one('port'))
             case '/requests':

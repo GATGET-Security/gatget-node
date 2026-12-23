@@ -87,6 +87,16 @@ extension on Robot {
       for (final e in log.skip(log.length > 15 ? log.length - 15 : 0)) {
         debugPrint('  ${e.time.toIso8601String()} ${e.message}');
       }
+      for (var i = 0; i < 3; i++) {
+        final tried = Stopwatch()..start();
+        final how = await Socket.connect(_server, 8006, timeout: const Duration(seconds: 3)).then((s) {
+          s.destroy();
+          return 'answers';
+        }, onError: (Object e) => '$e');
+        debugPrint('  direct attempt, ${tried.elapsedMilliseconds} ms: $how');
+        await tester.pump(const Duration(seconds: 1));
+      }
+      debugPrint('${await _lab('/why', {'host': _server})}');
     }
     await until('path ${path.name} ${problem?.name ?? ''}', there, seconds: 1);
     debugPrint('  ${path.name} after ${watch.elapsed.inSeconds} s');
