@@ -43,6 +43,9 @@ final class SemVer implements Comparable<SemVer> {
   /// Pre-release label (`beta.1`); empty for a final release.
   final String pre;
 
+  /// Versions 0.x and those with a label such as `1.0.0-beta.1`.
+  bool get isBeta => major == 0 || pre.isNotEmpty;
+
   @override
   int compareTo(SemVer o) {
     for (final (a, b) in [(major, o.major), (minor, o.minor), (patch, o.patch)]) {
@@ -97,9 +100,10 @@ final class GithubRelease {
     required this.publishedAt,
     required this.apk,
     required this.checksum,
+    this.prerelease = false,
   });
 
-  /// Parses `GET /repos/{owner}/{repo}/releases/latest`. Returns null for
+  /// Parses one release as GitHub's API describes it. Returns null for
   /// drafts, unparsable tags or foreign links.
   static GithubRelease? fromJson(Map<String, dynamic> j) {
     if (j['draft'] == true) return null;
@@ -125,6 +129,7 @@ final class GithubRelease {
       publishedAt: DateTime.tryParse(j['published_at'] as String? ?? ''),
       apk: apk,
       checksum: checksum,
+      prerelease: j['prerelease'] == true,
     );
   }
 
@@ -136,6 +141,9 @@ final class GithubRelease {
 
   /// `<apk>.sha256` as written by the release workflow.
   final ReleaseAsset? checksum;
+
+  /// Marked as a pre-release on GitHub.
+  final bool prerelease;
 }
 
 /// Result of asking GitHub for the latest release.
@@ -167,6 +175,19 @@ final class UpdateRateLimited extends UpdateCheck {
 final class UpdateCheckFailed extends UpdateCheck {
   const UpdateCheckFailed(this.error);
   final Object error;
+}
+
+/// The newest release that is meant for [installed], from GitHub's list
+/// (ADR 0030). Whoever uses a beta gets the next beta or the final version;
+/// whoever uses a final version only gets final ones.
+GithubRelease? newestFor(SemVer installed, List<dynamic> releases) {
+  GithubRelease? newest;
+  for (final j in releases) {
+    final r = j is Map<String, dynamic> ? GithubRelease.fromJson(j) : null;
+    if (r == null || !installed.isBeta && (r.prerelease || r.version.isBeta)) continue;
+    if (newest == null || r.version > newest.version) newest = r;
+  }
+  return newest;
 }
 
 UpdateCheck evaluateRelease(GithubRelease? release, SemVer installed) {

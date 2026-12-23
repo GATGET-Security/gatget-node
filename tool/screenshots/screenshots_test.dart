@@ -6,7 +6,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
 import 'package:gatget_node/app/file_transfers.dart';
@@ -60,6 +62,45 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// Roboto has no arrow. Phones take it from another font by themselves; here
+/// it has to be told.
+void _showArrows(WidgetTester tester) {
+  InlineSpan mark(InlineSpan span) {
+    if (span is! TextSpan) return span;
+    final parts = span.text?.split('→') ?? const <String>[];
+    return TextSpan(
+      style: span.style,
+      children: [
+        for (final (i, part) in parts.indexed) ...[
+          if (i > 0)
+            const TextSpan(
+              text: '→',
+              style: TextStyle(fontFamily: 'monospace'),
+            ),
+          TextSpan(text: part),
+        ],
+        for (final child in span.children ?? const <InlineSpan>[]) mark(child),
+      ],
+    );
+  }
+
+  for (final p in tester.allRenderObjects.whereType<RenderParagraph>()) {
+    if (p.text.toPlainText().contains('→')) p.text = mark(p.text);
+  }
+}
+
+/// The Docker page of the demo container with several Compose projects.
+Future<void> _openDocker(WidgetTester tester, ProviderContainer container) async {
+  container.read(routerProvider).go(Routes.docker);
+  final targets = container.listen(maintenanceTargetsProvider, (_, _) {});
+  await settle(tester);
+  final target = targets.read().value!.firstWhere((t) => t.key == 'guest/100');
+  targets.close();
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => DockerPage(target: target))));
+  await settle(tester);
+}
+
 void main() {
   setUpAll(() async {
     final fonts = '${_flutterRoot()}/bin/cache/artifacts/material_fonts';
@@ -85,6 +126,8 @@ void main() {
       final container = await pumpApp(tester, prefs: {'settings': '{"theme":"$theme","lang":"en","refresh":0}'});
       Future<void> shot(String name) async {
         await settle(tester);
+        _showArrows(tester);
+        await tester.pump();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/readme_$name.png'));
       }
 
@@ -105,6 +148,8 @@ void main() {
           await settle(tester);
         }
         await shot('terminal');
+        await _openDocker(tester, container);
+        await shot('docker');
       } else {
         router.go(Routes.instances);
         await shot('instances');
@@ -118,6 +163,22 @@ void main() {
         await settle(tester);
         await tester.tap(find.text('New container'));
         await shot('create');
+        await systemBack(tester);
+        await settle(tester);
+        await _openDocker(tester, container);
+        await tester.tap(find.text('Update immich …'));
+        await shot('compose');
+        tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+        await settle(tester);
+        final id = SshHost.demoHost.id;
+        await container.read(fileFavoritesProvider(id).notifier).toggle('/opt/homepage');
+        await container.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/dump');
+        unawaited(router.push(Routes.files(id)));
+        await settle(tester);
+        await tester.tap(find.byType(FilledButton).last);
+        await settle(tester);
+        unawaited(container.read(fileBrowserProvider(id).notifier).open('/etc'));
+        await shot('files');
       }
       await unmountApp(tester);
       debugDisableShadows = true;

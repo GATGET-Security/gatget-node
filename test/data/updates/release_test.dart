@@ -4,9 +4,15 @@ import 'package:gatget_node/data/updates/release.dart';
 const _a = 'aa11';
 const _b = 'bb22';
 
-Map<String, dynamic> _releaseJson({String tag = 'v0.2.2', bool draft = false, List<Map<String, dynamic>>? assets}) => {
+Map<String, dynamic> _releaseJson({
+  String tag = 'v0.2.2',
+  bool draft = false,
+  bool prerelease = false,
+  List<Map<String, dynamic>>? assets,
+}) => {
   'tag_name': tag,
   'draft': draft,
+  'prerelease': prerelease,
   'html_url': 'https://github.com/$releaseRepository/releases/tag/$tag',
   'published_at': '2026-12-20T10:00:00Z',
   'assets':
@@ -79,6 +85,35 @@ void main() {
       expect(evaluateRelease(r, SemVer.tryParse('0.2.1')!), isA<UpdateAvailable>());
       expect(evaluateRelease(r, SemVer.tryParse('0.2.2')!), isA<UpToDate>());
       expect(evaluateRelease(null, SemVer.tryParse('0.2.1')!), isA<NoPublicRelease>());
+    });
+  });
+
+  group('which release is meant for the installed version', () {
+    String? pick(String installed, List<Map<String, dynamic>> releases) =>
+        newestFor(SemVer.tryParse(installed)!, releases)?.version.toString();
+    final beta = _releaseJson(tag: 'v0.9.0', prerelease: true);
+
+    test('a beta sees pre-releases and final versions, in any order', () {
+      expect(pick('0.8.0', [_releaseJson(tag: 'v0.8.0'), beta]), '0.9.0');
+      expect(
+        pick('0.9.0', [_releaseJson(tag: 'v1.0.0'), _releaseJson(tag: 'v1.0.0-rc.1', prerelease: true), beta]),
+        '1.0.0',
+      );
+      expect(pick('1.0.0-beta.1', [_releaseJson(tag: 'v1.0.0-beta.2', prerelease: true)]), '1.0.0-beta.2');
+    });
+
+    test('a final version sees only final versions', () {
+      final next = _releaseJson(tag: 'v1.1.0', prerelease: true);
+      expect(pick('1.0.0', [next, _releaseJson(tag: 'v1.0.1'), _releaseJson(tag: 'v1.2.0-beta.1')]), '1.0.1');
+      expect(pick('1.0.0', [next]), isNull);
+    });
+
+    test('drafts, odd tags and rubbish are passed over', () {
+      expect(
+        pick('0.8.0', [_releaseJson(tag: 'v0.9.9', draft: true), _releaseJson(tag: 'nightly'), {}, beta]),
+        '0.9.0',
+      );
+      expect(pick('0.8.0', []), isNull);
     });
   });
 

@@ -261,8 +261,9 @@ and sends touches and keys.
   - Errors are recorded with `describeError()`: the error type plus explicitly allowed technical fields (HTTP status, OS error number, timeout, pinned/self-signed, SSH failure kind). Free-form messages, which can carry server replies, names or shell output, are never stored.
   - Every remaining message also goes through `sanitize()`, which removes secrets, URLs, addresses, user IDs, UUIDs, random strings and host names, then every server, node, guest and SSH host name the app knows.
   - Terminal content never reaches the log.
-- **Update check** (`data/updates/`, `app/updates.dart`, ADR 0011):
+- **Update check** (`data/updates/`, `app/updates.dart`, ADR 0011 and 0030):
   - `UpdateService` makes anonymous GitHub requests with a host allow-list checked on every redirect, a size limit and streaming SHA-256.
+  - `newestFor()` picks the release: pre-releases only for an installed beta.
   - `verifyApk()` is pure logic. It checks the checksum, app ID, versionCode and signer, or a v3 lineage.
   - `PlatformBridge` (method channel `dev.gatget.node/platform`, `MainActivity.kt`) reads package facts, hands the APK to the system installer through a `FileProvider`, and opens the share sheet.
 - **Silent LXC consoles** (`core/proxmox/console_diagnosis.dart`, `features/terminal/quiet_console.dart`):

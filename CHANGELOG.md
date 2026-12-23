@@ -6,9 +6,14 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
-## [0.9.0] – not published yet
+## [0.9.0] – 2026-12-23
 
-Docker, Docker Compose and a file manager.
+Docker, Docker Compose and a file manager. This is a beta: try updates and file
+changes on a system you can restore first.
+
+**Coming from 0.8.0:** its update check does not show this version, because it
+leaves out pre-releases. Download the APK here once and install it over the old
+one; servers and settings stay. From 0.9.0 on the check finds betas.
 
 ### Added
 
@@ -24,10 +29,23 @@ Docker, Docker Compose and a file manager.
   - Nothing is overwritten or deleted without asking; system folders and mounted disks are refused. No storage permission is needed.
 - **Demo mode** with Docker and Compose systems, including an update that fails, and with files to try everything on.
 
+### Changed
+
+- **Update check:** a beta is now told about newer betas and final versions, a final version only about final ones. The switch is still off by default.
+- Betas are marked as pre-releases on GitHub.
+
 ### Fixed
 
 - **Proxmox VE 8:** without the permission `Sys.Modify`, looking for updates of a node ended with an unexplained error. The app now offers the setup of the access.
 - **Updates on Alpine** were always refused with "another update is running" when the system had only BusyBox, not `util-linux`.
+
+### Known limitations
+
+- **Files:** saving a file does not keep access control lists (ACLs) and extended attributes, so a file with a strict ACL can become readable for more users of the server. Transfers need the app open, copies on a server go through the phone, and the app has the rights of the SSH user (no `sudo`).
+- **Files, a rare case:** SFTP can only name what it deletes or renames. If another user of the server may write to the same directory, they have a few milliseconds to exchange it. The same is true of other SFTP programs.
+- **Docker:** going back does not bring data back. Projects whose Compose files a tool such as Portainer keeps to itself are updated there. Podman and rootless Docker are not managed. Old images stay until you remove them.
+- **Not tested yet:** the file manager on a real phone (file pickers, SD card, cloud folders, lock screen or a change of network during large transfers), over the built-in VPN and with NAS systems; Docker in a VM through the guest agent, private registries with a sign-in; clusters, high availability and Proxmox Backup Server.
+- Tested automatically with disposable Proxmox VE 8 and 9, Docker 24, 28 and 29, and SSH servers, and on Android emulators from 7 to 16. Everything: docs/testing.md and docs/context/STATUS.md.
 
 ## [0.8.0] – 2026-12-23
 

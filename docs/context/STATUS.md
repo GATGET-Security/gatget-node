@@ -3,19 +3,19 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-23 · **Version:** 0.9.0 in development (0.8.0 is the first public beta)
+**Last updated:** 2026-12-23 · **Version:** 0.9.0, prepared for release (0.8.0 is the first public beta)
 
 ## State
 
 0.8.0 is published. 0.9.0 is built in two blocks: **Docker and Compose**
-(ADR 0028, merged) and the **file manager over SFTP** (ADR 0029, branch
-`claude/sftp-file-manager`). Together they are the release candidate: version
-and changelog are prepared, nothing is published. What is simulated and what is real:
+(ADR 0028, merged) and the **file manager over SFTP** (ADR 0029, merged).
+0.9.0 is prepared as a pre-release (ADR 0030): the release workflow makes a
+signed draft, the owner approves and publishes it. What is simulated and what is real:
 [testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
-| `flutter analyze`, `flutter test` | clean; all 783 pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
+| `flutter analyze`, `flutter test` | clean; all pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
 | Real Docker 24, 28 and 29, Compose 2.29, 2.40 and 5.8 (disposable) | all 15 tests pass: inventory, actions, updates and ways back of projects and containers, everything that is refused, cut-off jobs, side effects of Compose |
 | Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
@@ -27,7 +27,7 @@ and changelog are prepared, nothing is published. What is simulated and what is 
 
 ## Validation debt
 
-**Docker, before 0.9.0 is released** (all against real systems, never the production homelab):
+**Docker** (open when 0.9.0 was prepared, named in its release notes; all against real systems, never the production homelab):
 
 - Docker in a VM through the guest agent, and on a host of its own through SSH: the ways are tested, Docker behind them only with imitations
 - Private registries with a stored sign-in, rate limits of Docker Hub, multi-architecture images
@@ -36,7 +36,7 @@ and changelog are prepared, nothing is published. What is simulated and what is 
 - A power failure in the middle of a Compose update
 - A real phone: long lists, logs, TalkBack
 
-**Files, before 0.9.0 is released:**
+**Files** (likewise):
 
 - A real phone: the system's file pickers, SD card, cloud folders, very large files, TalkBack
 - Lock screen, change of network and vendor battery savers during a large transfer; SFTP through the app's VPN
@@ -87,8 +87,8 @@ and changelog are prepared, nothing is published. What is simulated and what is 
 
 ## Next steps
 
-1. Review and merge the SFTP block. No release.
-2. Docker and SFTP debt above, reports from the public beta; then release 0.9.0 ([release.md](../release.md#publishing-a-release)).
+1. Owner: approve the release run, look at the draft, publish 0.9.0. Then install it over 0.8.0 on a phone and use the lists above; the update check finds betas only from 0.9.0 on.
+2. Docker and SFTP debt above, reports from the public beta; then the next version ([release.md](../release.md#publishing-a-release)).
 3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
