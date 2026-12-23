@@ -8,10 +8,14 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/file_browser.dart';
+import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
@@ -167,6 +171,61 @@ void main() {
       await tester.tap(find.byTooltip('Einstellungen'));
       await shot('07_settings');
 
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
+    testWidgets('files $mode', (tester) async {
+      debugDisableShadows = false;
+      final container = await pumpApp(
+        tester,
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        overrides: [demoFilesProvider.overrideWithValue(DemoFiles(latency: Duration.zero, bytesPerSecond: 6 << 20))],
+      );
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      final router = container.read(routerProvider);
+      await container.read(serversProvider.notifier).addDemo();
+      await settle(tester);
+      router.go(Routes.terminal);
+      await shot('40_terminal_files');
+      final id = SshHost.demoHost.id;
+      await container.read(fileFavoritesProvider(id).notifier).toggle('/opt/homepage');
+      await container.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/dump');
+      unawaited(router.push(Routes.files(id)));
+      await settle(tester);
+      await tester.tap(find.byType(FilledButton).last);
+      await settle(tester);
+      final browser = container.read(fileBrowserProvider(id).notifier);
+      unawaited(browser.open('/opt/homepage'));
+      await shot('41_files');
+      await tester.tap(find.byTooltip('Aktionen für compose.yaml'));
+      await shot('42_file');
+      await tester.tap(find.text('Als Text öffnen'));
+      await shot('43_editor');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      browser.selectAll(container.read(fileViewProvider));
+      await shot('44_selection');
+      browser.clearSelection();
+      await settle(tester);
+      await tester.tap(find.byTooltip('Aktionen für config'));
+      await settle(tester);
+      await tester.ensureVisible(find.text('Löschen'));
+      await tester.tap(find.text('Löschen'));
+      await shot('45_delete');
+      await tester.tap(find.text('Abbrechen'));
+      await settle(tester);
+      for (final f in await container.read(deviceFilesProvider).pickFiles()) {
+        container.read(fileTransfersProvider.notifier).upload(SshHost.demoHost, f, '/opt/homepage/${f.name}');
+      }
+      await shot('46_transfer');
+      await tester.tap(find.textContaining('rack-video').last);
+      await shot('47_transfers');
+      await tester.pump(const Duration(seconds: 20));
       await unmountApp(tester);
       debugDisableShadows = true;
     });

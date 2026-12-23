@@ -3074,6 +3074,942 @@ abstract class AppLocalizations {
   /// **'Firmware'**
   String get firmware;
 
+  /// No description provided for @fmActionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String fmActionsFor(String name);
+
+  /// No description provided for @fmAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload or create'**
+  String get fmAdd;
+
+  /// No description provided for @fmAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get fmAscending;
+
+  /// No description provided for @fmBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'target missing'**
+  String get fmBroken;
+
+  /// No description provided for @fmCancelTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {name}'**
+  String fmCancelTransfer(String name);
+
+  /// No description provided for @fmCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get fmCancelled;
+
+  /// No description provided for @fmChangedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.'**
+  String get fmChangedBody;
+
+  /// No description provided for @fmChangedDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This file no longer exists on the system. Saving creates it again.'**
+  String get fmChangedDeleted;
+
+  /// No description provided for @fmChangedLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load again'**
+  String get fmChangedLoad;
+
+  /// No description provided for @fmChangedOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get fmChangedOverwrite;
+
+  /// No description provided for @fmClearTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear finished'**
+  String get fmClearTransfers;
+
+  /// No description provided for @fmConflictFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders are never merged or overwritten.'**
+  String get fmConflictFolderHint;
+
+  /// No description provided for @fmConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwriting replaces the files on the target for good.'**
+  String get fmConflictHint;
+
+  /// No description provided for @fmConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} name already exists} other{{count} names already exist}}'**
+  String fmConflictTitle(int count);
+
+  /// No description provided for @fmCopyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy here'**
+  String get fmCopyHere;
+
+  /// No description provided for @fmCopyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get fmCopyPath;
+
+  /// No description provided for @fmCopyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to …'**
+  String get fmCopyTo;
+
+  /// No description provided for @fmCopyWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'open the folder to copy to'**
+  String get fmCopyWhere;
+
+  /// No description provided for @fmCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at what is inside …'**
+  String get fmCounting;
+
+  /// No description provided for @fmDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no trash on the system. This cannot be undone.'**
+  String get fmDeleteBody;
+
+  /// No description provided for @fmDeleteFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes {files} in {folders}. There is no trash on the system. This cannot be undone.'**
+  String fmDeleteFolderBody(String files, String folders);
+
+  /// No description provided for @fmDeleteMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete {count} entry?} other{Delete {count} entries?}}'**
+  String fmDeleteMany(int count);
+
+  /// No description provided for @fmDeleteSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {size}'**
+  String fmDeleteSize(String size);
+
+  /// No description provided for @fmDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String fmDeleteTitle(String name);
+
+  /// No description provided for @fmDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} entry deleted} other{{count} entries deleted}}'**
+  String fmDeleted(int count);
+
+  /// No description provided for @fmDeleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting …'**
+  String get fmDeleting;
+
+  /// No description provided for @fmDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get fmDescending;
+
+  /// No description provided for @fmDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get fmDiscard;
+
+  /// No description provided for @fmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, {size}'**
+  String fmDone(String size);
+
+  /// No description provided for @fmDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get fmDownload;
+
+  /// No description provided for @fmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get fmEmpty;
+
+  /// No description provided for @fmEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get fmEnter;
+
+  /// No description provided for @fmEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} entry} other{{count} entries}}'**
+  String fmEntries(int count);
+
+  /// No description provided for @fmErrAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner or permissions cannot be kept'**
+  String get fmErrAttributes;
+
+  /// No description provided for @fmErrAttributesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed-in user may not set them. Nothing was changed.'**
+  String get fmErrAttributesHint;
+
+  /// No description provided for @fmErrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed in the meantime'**
+  String get fmErrChanged;
+
+  /// No description provided for @fmErrChangedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is no longer what you looked at. Nothing more was changed.'**
+  String fmErrChangedHint(String path);
+
+  /// No description provided for @fmErrCrossDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On another file system'**
+  String get fmErrCrossDevice;
+
+  /// No description provided for @fmErrCrossDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot simply be moved there.'**
+  String get fmErrCrossDeviceHint;
+
+  /// No description provided for @fmErrDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone cannot open this'**
+  String get fmErrDevice;
+
+  /// No description provided for @fmErrDeviceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No space left on the phone'**
+  String get fmErrDeviceFull;
+
+  /// No description provided for @fmErrDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another place or file.'**
+  String get fmErrDeviceHint;
+
+  /// No description provided for @fmErrExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Already exists'**
+  String get fmErrExists;
+
+  /// No description provided for @fmErrExistsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already exists there. Nothing was overwritten.'**
+  String fmErrExistsHint(String name);
+
+  /// No description provided for @fmErrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this'**
+  String get fmErrFailed;
+
+  /// No description provided for @fmErrIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Not transferred completely'**
+  String get fmErrIncomplete;
+
+  /// No description provided for @fmErrIncompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What arrived does not match the original. The target was not replaced.'**
+  String get fmErrIncompleteHint;
+
+  /// No description provided for @fmErrIntoItself.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder cannot be put into itself'**
+  String get fmErrIntoItself;
+
+  /// No description provided for @fmErrLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get fmErrLost;
+
+  /// No description provided for @fmErrLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not certain whether the last change took effect. Look at the folder again before you repeat it.'**
+  String get fmErrLostHint;
+
+  /// No description provided for @fmErrMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is mounted here'**
+  String get fmErrMount;
+
+  /// No description provided for @fmErrMountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is another file system, perhaps a disk or a share. It is not deleted from here.'**
+  String fmErrMountHint(String path);
+
+  /// No description provided for @fmErrNoSftp.
+  ///
+  /// In en, this message translates to:
+  /// **'No file access'**
+  String get fmErrNoSftp;
+
+  /// No description provided for @fmErrNoSftpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH server does not offer SFTP. The app changes nothing about that; the terminal still works.'**
+  String get fmErrNoSftpHint;
+
+  /// No description provided for @fmErrNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'No space left'**
+  String get fmErrNoSpace;
+
+  /// No description provided for @fmErrNoSpaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file system of the server is full.'**
+  String get fmErrNoSpaceHint;
+
+  /// No description provided for @fmErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not there any more'**
+  String get fmErrNotFound;
+
+  /// No description provided for @fmErrNotFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} does not exist.'**
+  String fmErrNotFoundHint(String path);
+
+  /// No description provided for @fmErrPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission'**
+  String get fmErrPermission;
+
+  /// No description provided for @fmErrPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed-in user may not do this with {path}.'**
+  String fmErrPermissionHint(String path);
+
+  /// No description provided for @fmErrProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the system'**
+  String get fmErrProtected;
+
+  /// No description provided for @fmErrProtectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without {path} the system would not work. The app does not delete or move it.'**
+  String fmErrProtectedHint(String path);
+
+  /// No description provided for @fmErrReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only file system'**
+  String get fmErrReadOnly;
+
+  /// No description provided for @fmErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large for here'**
+  String get fmErrTooMany;
+
+  /// No description provided for @fmErrTooManyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app handles at most {count} entries at once. Use the terminal for this.'**
+  String fmErrTooManyHint(int count);
+
+  /// No description provided for @fmErrUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible with this'**
+  String get fmErrUnsupported;
+
+  /// No description provided for @fmExecute.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get fmExecute;
+
+  /// No description provided for @fmFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file} other{{count} files}}'**
+  String fmFiles(int count);
+
+  /// No description provided for @fmFilesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Files of {name}'**
+  String fmFilesOf(String name);
+
+  /// No description provided for @fmFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} folder} other{{count} folders}}'**
+  String fmFolders(int count);
+
+  /// No description provided for @fmFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} result below this folder} other{{count} results below this folder}}'**
+  String fmFound(int count);
+
+  /// No description provided for @fmFoundMany.
+  ///
+  /// In en, this message translates to:
+  /// **'The first {count} results. Type more to narrow it down.'**
+  String fmFoundMany(int count);
+
+  /// No description provided for @fmFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} of {size} free'**
+  String fmFree(String free, String size);
+
+  /// No description provided for @fmGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to path'**
+  String get fmGoTo;
+
+  /// No description provided for @fmGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get fmGroup;
+
+  /// No description provided for @fmHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden files'**
+  String get fmHidden;
+
+  /// No description provided for @fmHiddenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Names that start with a dot, also the backups of this app'**
+  String get fmHiddenHint;
+
+  /// No description provided for @fmInPlaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.'**
+  String get fmInPlaceBody;
+
+  /// No description provided for @fmInPlaceDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Write directly'**
+  String get fmInPlaceDo;
+
+  /// No description provided for @fmInPlaceNoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.'**
+  String get fmInPlaceNoBackup;
+
+  /// No description provided for @fmInPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write into the file directly?'**
+  String get fmInPlaceTitle;
+
+  /// No description provided for @fmInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted at {amount}'**
+  String fmInterrupted(String amount);
+
+  /// No description provided for @fmKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get fmKeepBoth;
+
+  /// No description provided for @fmKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get fmKeepEditing;
+
+  /// No description provided for @fmKindFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get fmKindFile;
+
+  /// No description provided for @fmKindFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get fmKindFolder;
+
+  /// No description provided for @fmKindLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get fmKindLink;
+
+  /// No description provided for @fmKindSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Device or socket'**
+  String get fmKindSpecial;
+
+  /// No description provided for @fmModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get fmModified;
+
+  /// No description provided for @fmMountsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.'**
+  String get fmMountsUnknown;
+
+  /// No description provided for @fmMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get fmMove;
+
+  /// No description provided for @fmMoveByCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.'**
+  String get fmMoveByCopy;
+
+  /// No description provided for @fmMoveByCopyDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy, then delete'**
+  String get fmMoveByCopyDo;
+
+  /// No description provided for @fmMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move here'**
+  String get fmMoveHere;
+
+  /// No description provided for @fmMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to …'**
+  String get fmMoveTo;
+
+  /// No description provided for @fmMoveWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'open the folder to move to'**
+  String get fmMoveWhere;
+
+  /// No description provided for @fmNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is not possible'**
+  String get fmNameInvalid;
+
+  /// No description provided for @fmNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This name already exists here'**
+  String get fmNameTaken;
+
+  /// No description provided for @fmNewFile.
+  ///
+  /// In en, this message translates to:
+  /// **'New text file'**
+  String get fmNewFile;
+
+  /// No description provided for @fmNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get fmNewFolder;
+
+  /// No description provided for @fmNoHost.
+  ///
+  /// In en, this message translates to:
+  /// **'This SSH host no longer exists.'**
+  String get fmNoHost;
+
+  /// No description provided for @fmNoTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'No transfers'**
+  String get fmNoTransfers;
+
+  /// No description provided for @fmNoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'The app keeps the former version each time you save. There is none yet.'**
+  String get fmNoVersions;
+
+  /// No description provided for @fmNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a text file. You can download it.'**
+  String get fmNotText;
+
+  /// No description provided for @fmNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get fmNothingFound;
+
+  /// No description provided for @fmOnlyHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'There are only hidden files here. You can show them under “View”.'**
+  String get fmOnlyHidden;
+
+  /// No description provided for @fmOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get fmOpenFolder;
+
+  /// No description provided for @fmOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as text'**
+  String get fmOpenText;
+
+  /// No description provided for @fmOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get fmOthers;
+
+  /// No description provided for @fmOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overwrite {count} file} other{Overwrite {count} files}}'**
+  String fmOverwrite(int count);
+
+  /// No description provided for @fmOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get fmOwner;
+
+  /// No description provided for @fmPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get fmPath;
+
+  /// No description provided for @fmPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get fmPermissions;
+
+  /// No description provided for @fmPermissionsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change permissions'**
+  String get fmPermissionsChange;
+
+  /// No description provided for @fmPermissionsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions of {name}'**
+  String fmPermissionsOf(String name);
+
+  /// No description provided for @fmProgressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String fmProgressOf(int done, int total);
+
+  /// No description provided for @fmRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get fmRead;
+
+  /// No description provided for @fmReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost, trying again …'**
+  String get fmReconnecting;
+
+  /// No description provided for @fmRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get fmRedo;
+
+  /// No description provided for @fmRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get fmRename;
+
+  /// No description provided for @fmRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String fmRenameTitle(String name);
+
+  /// No description provided for @fmSaveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. It is not certain whether the file was saved. Your text is still here; save again to find out.'**
+  String get fmSaveUnknown;
+
+  /// No description provided for @fmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The former version was kept.'**
+  String get fmSaved;
+
+  /// No description provided for @fmSavedNoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, without a backup'**
+  String get fmSavedNoBackup;
+
+  /// No description provided for @fmSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get fmSearch;
+
+  /// No description provided for @fmSearchBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Search subfolders too'**
+  String get fmSearchBelow;
+
+  /// No description provided for @fmSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fmSearchHint;
+
+  /// No description provided for @fmSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get fmSelectAll;
+
+  /// No description provided for @fmSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} selected} other{{count} selected}}'**
+  String fmSelected(int count);
+
+  /// No description provided for @fmSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get fmSkip;
+
+  /// No description provided for @fmSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} special file left out} other{{count} special files left out}}'**
+  String fmSkipped(int count);
+
+  /// No description provided for @fmSourceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'the original changed meanwhile'**
+  String get fmSourceChanged;
+
+  /// No description provided for @fmTailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files over {size} are only shown, not edited. This is the end of the file.'**
+  String fmTailHint(String size);
+
+  /// No description provided for @fmTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Points to'**
+  String get fmTarget;
+
+  /// No description provided for @fmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get fmTitle;
+
+  /// No description provided for @fmTooLargeToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Only files up to {size} can be edited here'**
+  String fmTooLargeToSave(String size);
+
+  /// No description provided for @fmTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get fmTransfers;
+
+  /// No description provided for @fmTransfersDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} transfer finished} other{{count} transfers finished}}'**
+  String fmTransfersDone(int count);
+
+  /// No description provided for @fmTransfersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} failed} other{{count} failed}}'**
+  String fmTransfersFailed(int count);
+
+  /// No description provided for @fmTransfersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the app open while something is transferred.'**
+  String get fmTransfersHint;
+
+  /// No description provided for @fmTransfersOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Without errors'**
+  String get fmTransfersOk;
+
+  /// No description provided for @fmType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fmType;
+
+  /// No description provided for @fmUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get fmUndo;
+
+  /// No description provided for @fmUnreadableName.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.'**
+  String get fmUnreadableName;
+
+  /// No description provided for @fmUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get fmUnsaved;
+
+  /// No description provided for @fmUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this file are not saved.'**
+  String get fmUnsavedBody;
+
+  /// No description provided for @fmUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get fmUnsavedTitle;
+
+  /// No description provided for @fmUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload from the phone'**
+  String get fmUpload;
+
+  /// No description provided for @fmVersionLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded into the editor. Save to use it.'**
+  String get fmVersionLoaded;
+
+  /// No description provided for @fmVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Former versions'**
+  String get fmVersions;
+
+  /// No description provided for @fmVersionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They lie as hidden files next to the original. The app never deletes them on its own.'**
+  String get fmVersionsHint;
+
+  /// No description provided for @fmVersionsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Former versions of {name}'**
+  String fmVersionsOf(String name);
+
+  /// No description provided for @fmView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get fmView;
+
+  /// No description provided for @fmWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get fmWaiting;
+
+  /// No description provided for @fmWorldWritable.
+  ///
+  /// In en, this message translates to:
+  /// **'Every user of the system could change this.'**
+  String get fmWorldWritable;
+
+  /// No description provided for @fmWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get fmWrite;
+
   /// No description provided for @forget.
   ///
   /// In en, this message translates to:

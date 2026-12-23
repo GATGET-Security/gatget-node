@@ -1,0 +1,93 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/files/files.dart';
+import '../data/files/sftp_fs.dart';
+import '../l10n/generated/app_localizations.dart';
+import 'context_ext.dart';
+
+/// What went wrong with files, and what the user can do. `null` if [error]
+/// is none of the file manager.
+({String title, String hint})? describeFileError(AppLocalizations l, Object error) {
+  if (error is! RemoteFsException) return null;
+  final path = shown(error.path ?? '');
+  return switch (error.kind) {
+    FileFailure.notFound => (title: l.fmErrNotFound, hint: l.fmErrNotFoundHint(path)),
+    FileFailure.permission => (title: l.fmErrPermission, hint: l.fmErrPermissionHint(path)),
+    FileFailure.exists => (title: l.fmErrExists, hint: l.fmErrExistsHint(RemotePath.name(path))),
+    FileFailure.noSpace => (title: l.fmErrNoSpace, hint: l.fmErrNoSpaceHint),
+    FileFailure.readOnly => (title: l.fmErrReadOnly, hint: path),
+    FileFailure.unsupported when error.detail == SftpConnection.noSftp => (
+      title: l.fmErrNoSftp,
+      hint: l.fmErrNoSftpHint,
+    ),
+    FileFailure.unsupported => (title: l.fmErrUnsupported, hint: path),
+    FileFailure.lost => (title: l.fmErrLost, hint: l.fmErrLostHint),
+    FileFailure.changed => (title: l.fmErrChanged, hint: l.fmErrChangedHint(path)),
+    FileFailure.crossDevice => (title: l.fmErrCrossDevice, hint: l.fmErrCrossDeviceHint),
+    FileFailure.mountPoint => (title: l.fmErrMount, hint: l.fmErrMountHint(path)),
+    FileFailure.protected => (title: l.fmErrProtected, hint: l.fmErrProtectedHint(path)),
+    FileFailure.intoItself => (title: l.fmErrIntoItself, hint: path),
+    FileFailure.attributes => (title: l.fmErrAttributes, hint: l.fmErrAttributesHint),
+    FileFailure.incomplete => (title: l.fmErrIncomplete, hint: l.fmErrIncompleteHint),
+    FileFailure.tooMany => (title: l.fmErrTooMany, hint: l.fmErrTooManyHint(FileOperations.maxEntries)),
+    FileFailure.device => (title: l.fmErrDevice, hint: l.fmErrDeviceHint),
+    FileFailure.deviceFull => (title: l.fmErrDeviceFull, hint: l.fmErrDeviceHint),
+    FileFailure.cancelled => (title: l.fmCancelled, hint: ''),
+    FileFailure.failed => (title: l.fmErrFailed, hint: path),
+  };
+}
+
+IconData fileErrorIcon(FileFailure kind) => switch (kind) {
+  FileFailure.lost => LucideIcons.wifiOff,
+  FileFailure.permission || FileFailure.protected || FileFailure.readOnly => LucideIcons.lock,
+  FileFailure.notFound => LucideIcons.fileQuestionMark,
+  _ => LucideIcons.circleAlert,
+};
+
+const _config = {'conf', 'cfg', 'ini', 'yaml', 'yml', 'json', 'toml', 'env', 'list', 'sources', 'service', 'xml'};
+const _text = {'txt', 'md', 'log', 'sh', 'py', 'pl', 'js', 'ts', 'css', 'html', 'csv', 'sql', 'php', 'bak'};
+const _archive = {'zip', 'gz', 'tgz', 'xz', 'zst', 'bz2', 'tar', '7z', 'rar', 'deb', 'lzo', 'vma'};
+const _picture = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'heic', 'ico'};
+const _disk = {'iso', 'img', 'qcow2', 'raw', 'vmdk'};
+
+IconData fileIcon(RemoteFile f) {
+  if (f.isDirectory) return f.type == RemoteFileType.link ? LucideIcons.folderSymlink : LucideIcons.folder;
+  if (f.type == RemoteFileType.special) return LucideIcons.plug;
+  if (!f.isFile) return LucideIcons.fileQuestionMark;
+  if (f.type == RemoteFileType.link) return LucideIcons.fileSymlink;
+  final ending = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : '';
+  if (_config.contains(ending)) return LucideIcons.fileCog;
+  if (_text.contains(ending)) return LucideIcons.fileText;
+  if (_archive.contains(ending)) return LucideIcons.fileArchive;
+  if (_picture.contains(ending)) return LucideIcons.fileImage;
+  if (_disk.contains(ending)) return LucideIcons.disc3;
+  return LucideIcons.file;
+}
+
+/// Worth trying to open as text: everything except what surely is not.
+bool mayBeText(RemoteFile f) {
+  final ending = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : '';
+  return f.isFile &&
+      !_archive.contains(ending) &&
+      !_disk.contains(ending) &&
+      (!_picture.contains(ending) || ending == 'svg');
+}
+
+String fileKind(AppLocalizations l, RemoteFile f) => switch (f.type) {
+  RemoteFileType.directory => l.fmKindFolder,
+  RemoteFileType.file => l.fmKindFile,
+  RemoteFileType.link => l.fmKindLink,
+  RemoteFileType.special => l.fmKindSpecial,
+};
+
+String sortLabel(AppLocalizations l, FileSort s) => switch (s) {
+  FileSort.name => l.name,
+  FileSort.size => l.size,
+  FileSort.modified => l.fmModified,
+  FileSort.type => l.fmType,
+};
+
+/// Paths and permissions, in the letters of a terminal.
+TextStyle monoStyle(BuildContext context) =>
+    (context.text.bodySmall ?? const TextStyle()).copyWith(fontFamily: 'monospace', color: context.colors.textMuted);

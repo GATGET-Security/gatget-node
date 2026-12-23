@@ -20,6 +20,7 @@
 │ ssh/SshTerminalSession, SshExec (dartssh2) · ssh/SshHost (no secrets)       │
 │ maintenance/MaintenanceBackend: live (SSH, pct exec, guest agent) + demo    │
 │ docker/DockerBackend: over the same ways + demo                             │
+│ files/SftpConnection (SFTP over dartssh2), DeviceFiles (pickers) + demo     │
 │ storage/ (KeyValueStore, SecretStore) · servers/ServerProfile · settings/   │
 │ connection/ServerConnector (creates clients/repositories; fake in tests)    │
 └───────────────▲─────────────────────────────────────────────────────────────┘
@@ -33,6 +34,8 @@
 │ upgrade readiness rules (knows neither SSH nor the API nor the UI)          │
 ├────────────────────────── core/docker/ (pure Dart) ─────────────────────────┤
 │ scripts and models for containers, Compose projects, plans of updates       │
+├────────────────────────── core/files/ (pure Dart) ──────────────────────────┤
+│ paths, text files, safe saving, deleting, copying (knows no SSH)            │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -146,6 +149,18 @@ storage (shared storages once, unreadable ones flagged).
 - **Look:** script → `DockerInventory`, kept in memory only (`dockerProvider`). Numbers (`DockerSummary`) are stored with the records and feed `SystemState`, badge and overview.
 - **Update or go back:** `changeDockerUnit` (`docker_flow.dart`) is the only way in: `DockerPlan` → confirmation → `startDocker` → the same detached job, `JobStatus` and `JobPage` as for packages (`JobKind`).
 - **Start, stop, restart:** `DockerController.act`, sent once, refused while a job is open; the state is read again whatever the answer was.
+
+## Files
+
+`core/files/`, `data/files/`, `app/file_*.dart`, `features/files/`. Reasons:
+[ADR 0029](adr/0029-files-over-sftp.md).
+
+- **`RemoteFs`** is the small set of steps SFTP offers; `SftpFs` and `DemoFiles` implement it. All rules (no overwriting, counting before deleting, saving in one step, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
+- **Connections:** `FileConnections` keeps one per host while a page or transfer holds it, and closes it 45 s later. They end with a switch of the server or the removal of the host.
+- **Browser:** `fileBrowserProvider(hostId)` holds path, list, filter, selection and clipboard; `run` executes an operation and never repeats one.
+- **Transfers:** `fileTransfersProvider` works through a queue, independent of pages. A `_Job` knows whether and where it can go on.
+- **Phone:** `DeviceFiles` → `FilesBridge.kt`, Android's pickers and content URIs only.
+- **Screens** call `FileActions`, where every question is asked.
 
 ## Node page
 
@@ -276,6 +291,7 @@ and sends touches and keys.
 | Release build | The shrunk APK used from the outside: touch, back key, rotation, killed process, device PIN | `tool/emulator/smoke.py` |
 | Real Proxmox VE | The live code against a disposable installation | `tool/pve/` |
 | Real Docker | The Docker scripts against disposable daemons with a registry of their own | `tool/docker/` |
+| Real SSH servers | The file manager against disposable OpenSSH and Dropbear servers | `tool/sftp/` |
 | Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 

@@ -6,7 +6,9 @@ All notable user-visible changes. Format based on
 
 ## [Unreleased]
 
-First part of 0.9.0: Docker.
+## [0.9.0] – not published yet
+
+Docker, Docker Compose and a file manager.
 
 ### Added
 
@@ -15,7 +17,12 @@ First part of 0.9.0: Docker.
 - **Image updates in the maintenance center:** the check also looks for newer images, asked by your server, not by the app. They count in the overview, have a filter of their own and an area "Docker" with all systems.
 - **Updating with a way back:** the app shows exactly what changes, asks, and then checks that the new containers run properly. The update goes on when the phone loses the connection. The former version is kept, and "Previous version" returns to it. A container that does not start is undone at once.
 - **Nothing is deleted:** no images, volumes, networks or data.
-- **Demo mode** with Docker and Compose systems, including an update that fails.
+- **Files:** a file manager over SFTP for your saved SSH hosts, with the same host key check, credentials and VPN. You find it at each SSH host in the terminal, in the menu of an open SSH session and on nodes and guests with an assigned SSH host.
+  - Browse, sort, search (also below a folder), favorites, hidden files, owner and permissions, free space.
+  - Upload, download, rename, move, copy, delete, new folders and files, several at once. Transfers show progress and continue after a lost connection.
+  - Edit text and configuration files. Saving exchanges the file in one step, keeps owner and permissions, and keeps the former version, which you can load again. If someone else changed the file meanwhile, the app asks.
+  - Nothing is overwritten or deleted without asking; system folders and mounted disks are refused. No storage permission is needed.
+- **Demo mode** with Docker and Compose systems, including an update that fails, and with files to try everything on.
 
 ### Fixed
 

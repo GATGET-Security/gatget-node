@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
+import dev.gatget.node.files.FilesBridge
 import dev.gatget.node.vpn.VpnBridge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -20,6 +21,7 @@ import java.security.MessageDigest
 // FragmentActivity is required by local_auth (BiometricPrompt).
 class MainActivity : FlutterFragmentActivity() {
     private var vpn: VpnBridge? = null
+    private var files: FilesBridge? = null
     private var privacyScreen = false
     private var secretScreen = false
 
@@ -60,6 +62,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         vpn = VpnBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        files = FilesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
@@ -88,12 +91,15 @@ class MainActivity : FlutterFragmentActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         vpn?.dispose()
         vpn = null
+        files?.dispose()
+        files = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    @Deprecated("The VPN consent and the file picker still answer here.")
+    @Deprecated("The VPN consent and the file pickers still answer here.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (vpn?.onActivityResult(requestCode, resultCode, data) == true) return
+        if (files?.onActivityResult(requestCode, resultCode, data) == true) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }

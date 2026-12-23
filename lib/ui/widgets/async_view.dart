@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/remote_access.dart';
+import '../../core/files/files.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
+import '../file_labels.dart';
 import '../labels.dart';
 import '../maintenance_labels.dart';
 import '../vpn_labels.dart';
@@ -16,6 +18,7 @@ import '../vpn_labels.dart';
 ({String title, String hint}) describeError(BuildContext context, Object error) {
   final l = context.l10n;
   if (describeMaintenanceError(l, error) case final d?) return d;
+  if (describeFileError(l, error) case final d?) return d;
   return switch (error) {
     ServerPathException(:final problem) => describePathProblem(l, problem),
     ProxmoxConnectionException(isTimeout: true) => (title: l.errorTimeoutTitle, hint: l.errorConnectionHint),
@@ -49,6 +52,7 @@ import '../vpn_labels.dart';
 }
 
 IconData errorIcon(Object error) => switch (error) {
+  RemoteFsException(:final kind) => fileErrorIcon(kind),
   ServerPathException(problem: PathProblem.otherVpn || PathProblem.displaced) => LucideIcons.shieldAlert,
   ServerPathException(problem: null || PathProblem.offline) => LucideIcons.wifiOff,
   ServerPathException() => LucideIcons.shieldOff,

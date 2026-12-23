@@ -8,9 +8,9 @@ Finished items move to CHANGELOG.md.*
 ## State
 
 0.8.0 is published. 0.9.0 is built in two blocks: **Docker and Compose**
-(this one, ADR 0028), then SFTP. Docker is part of the maintenance center: the
-same ways to a system, the same detached job, one number of systems that need
-work. No release yet. What is simulated and what is real:
+(ADR 0028, merged) and the **file manager over SFTP** (ADR 0029, branch
+`claude/sftp-file-manager`). Together they are the release candidate: version
+and changelog are prepared, nothing is published. What is simulated and what is real:
 [testing.md](../testing.md).
 
 | Check | Result |
@@ -33,6 +33,13 @@ work. No release yet. What is simulated and what is real:
 - GPU, macvlan, IPv6 and `network_mode: service:` setups; projects with dozens of containers
 - A power failure in the middle of a Compose update
 - A real phone: long lists, logs, TalkBack
+
+**Files, before 0.9.0 is released:**
+
+- A real phone: the system's file pickers, SD card, cloud folders, very large files, TalkBack
+- Lock screen, change of network and vendor battery savers during a large transfer; SFTP through the app's VPN
+- Servers other than OpenSSH and Dropbear (NAS systems, chroot-only SFTP, restricted shells), `/etc/pve` on a real node
+- Files with ACLs, SELinux labels, immutable files
 
 **Later, on real hardware or servers** (never against the production homelab):
 
@@ -70,17 +77,17 @@ work. No release yet. What is simulated and what is real:
 - **Multi-guest backup failures** cannot be attributed to a single guest from the task list; they stay listed for 7 days unless the same guest later succeeds.
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
-- **SSH:** no port forwarding, agent forwarding or SFTP.
+- **SSH:** no port forwarding or agent forwarding.
+- **Files:** with the rights of the SSH user, no `sudo`. Saving a file does not keep ACLs and extended attributes, and copies on the server go through the phone. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
 
 ## Next steps
 
-1. Review and merge the Docker block. No release.
-2. Second block of 0.9.0: SFTP.
-3. Docker debt above, reports from the public beta; then release 0.9.0 ([release.md](../release.md#publishing-a-release)).
-4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
+1. Review and merge the SFTP block. No release.
+2. Docker and SFTP debt above, reports from the public beta; then release 0.9.0 ([release.md](../release.md#publishing-a-release)).
+3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

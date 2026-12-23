@@ -3,12 +3,16 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/demo/demo_files.dart';
 import '../data/demo/demo_shell.dart';
+import '../data/files/file_connection.dart';
+import '../data/files/sftp_fs.dart';
 import '../data/maintenance/records.dart' show MaintenanceStore;
 import '../data/repository.dart';
-import '../data/storage/stores.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import '../data/storage/stores.dart';
+import 'file_browser.dart' show FileFavorites;
 import 'maintenance_providers.dart' show maintenanceRecordsProvider;
 import 'providers.dart';
 
@@ -98,6 +102,7 @@ class SshHostsController extends Notifier<List<SshHost>> {
       await secrets.delete(host.secretKey(kind));
     }
     await _persist(_saved..removeWhere((h) => h.id == id));
+    await ref.read(keyValueStoreProvider).remove(FileFavorites.keyOf(id));
     await ref.read(maintenanceRecordsProvider(MaintenanceStore.sshScope).notifier).forget('ssh/$id');
   }
 
@@ -127,6 +132,12 @@ class SshHostsController extends Notifier<List<SshHost>> {
     await _persist([for (final h in _saved) h.id == id ? cleared : h]);
   }
 }
+
+/// The files of the demo host. They keep changes until the server is switched.
+final demoFilesProvider = Provider<DemoFiles>((ref) {
+  ref.watch(activeServerProvider.select((s) => s?.id));
+  return DemoFiles();
+});
 
 /// Opens SSH sessions: resolves secrets, asks the user where needed and
 /// pins accepted host keys.
@@ -169,6 +180,21 @@ final class SshConnector {
       prompter,
       (credentials, prompter, onPin) =>
           SshExecConnection.connect(host: host, credentials: credentials, prompter: prompter, onPin: onPin),
+    );
+  }
+
+  /// Connects for files. The demo host has files of its own.
+  Future<FileConnection> openFiles(SshHost stale, {required SshPrompter? prompter}) async {
+    final host = _current(stale);
+    if (host.demo) {
+      await _verifyDemo(host, prompter);
+      return _ref.read(demoFilesProvider);
+    }
+    return _withCredentials(
+      host,
+      prompter,
+      (credentials, prompter, onPin) =>
+          SftpConnection.connect(host: host, credentials: credentials, prompter: prompter, onPin: onPin),
     );
   }
 
@@ -222,7 +248,7 @@ final class SshConnector {
   /// Detail of an [SshFailure.authFailed] that only means "not stored".
   static const passwordRequired = 'password required';
 
-  Future<TerminalSession> _openDemo(SshHost host, SshPrompter? prompter) async {
+  Future<void> _verifyDemo(SshHost host, SshPrompter? prompter) async {
     switch (decideHostKey(host, demoHostKey)) {
       case HostKeyDecision.accept:
         break;
@@ -233,6 +259,10 @@ final class SshConnector {
         if (!ok) throw const SshException(SshFailure.hostKeyRejected);
         await _ref.read(sshHostsProvider.notifier).pin(host.id, demoHostKey);
     }
+  }
+
+  Future<TerminalSession> _openDemo(SshHost host, SshPrompter? prompter) async {
+    await _verifyDemo(host, prompter);
     final repo = _ref.read(repositoryProvider);
     final overview = await repo.overview();
     return DemoShellSession(hostname: 'pve', isNode: true, guests: () => overview.guests);

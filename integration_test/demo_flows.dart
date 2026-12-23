@@ -5,6 +5,7 @@ import 'package:gatget_node/app/docker_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
+import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/settings/settings_button.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -333,6 +334,42 @@ void demoFlows(Boot boot) {
     await r.until('back', () => find.text(l.dkJobRestored).evaluate().isNotEmpty, seconds: 60);
     await r.back();
     await r.settle(2500);
+  });
+
+  flow('files: look, edit, copy, upload, delete', boot, (r) async {
+    final l = r.l;
+    await r.tab(l.navTerminal);
+    await r.tap(find.byTooltip(l.fmFilesOf(SshHost.demoHost.displayName)));
+    await r.until('host key', () => find.byType(AlertDialog).evaluate().isNotEmpty);
+    await r.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await r.see('notes.md', seconds: 20);
+
+    await r.tap('notes.md');
+    await r.until('editor', () => find.byTooltip(l.save).evaluate().isNotEmpty);
+    await r.settle(1000);
+    await r.tester.enterText(find.byType(TextField), 'changed on the phone');
+    await r.settle(500);
+    await r.tap(find.byTooltip(l.save));
+    await r.see(l.fmSaved);
+    await r.back();
+
+    await r.tap(find.byTooltip(l.fmActionsFor('notes.md')));
+    await r.tap(l.fmCopyTo);
+    await r.press(l.fmCopyHere);
+    await r.tap(l.fmKeepBoth);
+    await r.see(l.fmTransfersDone(1), seconds: 30);
+
+    await r.tap(find.byTooltip(l.fmAdd));
+    await r.tap(l.fmUpload);
+    await r.see(l.fmTransfersDone(3), seconds: 60);
+    await r.see('whoami.yaml');
+
+    await r.tap(find.byTooltip(l.fmActionsFor('whoami.yaml')));
+    await r.tap(l.delete);
+    await r.see(l.fmDeleteTitle('whoami.yaml'));
+    await r.press(l.deletePermanently);
+    await r.until('gone', () => find.text('whoami.yaml').evaluate().isEmpty);
+    await r.back();
   });
 
   flow('restart of the node', boot, (r) async {
