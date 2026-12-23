@@ -12,7 +12,12 @@ import '../../../test/helpers/fake_rfb.dart';
 
 const _token = 'PVEAPIToken=app@pve!phone=00000000-1111-2222-3333-444444444444';
 
-Future<void> main(List<String> args) async {
+// Android cuts connections when a VPN starts, also in the middle of a
+// handshake or a console. That must not end the server.
+void main(List<String> args) =>
+    runZonedGuarded(() => serve(args), (e, _) => stdout.writeln('dropped: ${e.runtimeType}'));
+
+Future<void> serve(List<String> args) async {
   final [name, address, dir] = args;
   final key = '$dir/$name-tls.key', crt = '$dir/$name-tls.crt';
   final made = await Process.run('openssl', [
@@ -110,7 +115,7 @@ Future<void> main(List<String> args) async {
     ..usePrivateKey(key);
   final http = await HttpServer.bindSecure(address, 8006, tls);
   stdout.writeln('$name listens');
-  await for (final r in http) {
+  await for (final r in http.handleError((Object e) => stdout.writeln('cut off: ${e.runtimeType}'))) {
     final path = r.uri.path.replaceFirst('/api2/json', '');
     final known = r.headers.value('authorization') == _token;
     // No secret in the log, only whether one came.

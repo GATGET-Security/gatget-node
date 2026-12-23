@@ -330,14 +330,19 @@ Future<void> _journey(Robot r) async {
 
   step('back and forth between both');
   for (final (server, name) in [(home, 'home'), (office, 'office'), (home, 'home')]) {
-    await _requests('home', clear: true);
-    await _requests('office', clear: true);
+    final other = name == 'home' ? 'office' : 'home';
+    await _requests(name, clear: true);
     await r.app.read(serversProvider.notifier).setActive(server.id);
     await r.until('left', () => r.access.serverId == server.id);
     await r.path(ServerPath.tunnel);
+    // Until here it may still have answered what the dashboard had asked.
+    await _requests(other, clear: true);
     await r.connected(name);
-    expect(await _requests(name), everyElement(endsWith(' known')));
-    expect(await _requests(name == 'home' ? 'office' : 'home'), isEmpty);
+    await r.settle(3000);
+    final got = await _requests(name);
+    expect(got, isNotEmpty);
+    expect(got, everyElement(allOf(endsWith(' known'), isNot(contains('/nodes/$other/')))));
+    expect(await _requests(other), isEmpty);
   }
 
   step('home again: no VPN is left');
