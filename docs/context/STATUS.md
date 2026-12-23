@@ -20,7 +20,7 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 | Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
-| Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, without `posix-rename`) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory |
+| Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031) |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, one limitation documented (ACLs). The last fixes were not reviewed again |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
@@ -30,7 +30,7 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 **Docker** (open when 0.9.0 was prepared, named in its release notes; all against real systems, never the production homelab):
 
 - Docker in a VM through the guest agent, and on a host of its own through SSH: the ways are tested, Docker behind them only with imitations
-- Private registries with a stored sign-in, rate limits of Docker Hub, multi-architecture images
+- Rate limits of Docker Hub
 - Portainer, Dockge, Home Assistant, Swarm, Podman, rootless and snap Docker: recognised from their labels and names, never seen for real
 - GPU, macvlan, IPv6 and `network_mode: service:` setups; projects with dozens of containers
 - A power failure in the middle of a Compose update
@@ -39,9 +39,9 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 **Files** (likewise):
 
 - A real phone: the system's file pickers, SD card, cloud folders, very large files, TalkBack
-- Lock screen, change of network and vendor battery savers during a large transfer; SFTP through the app's VPN
-- Servers other than OpenSSH and Dropbear (NAS systems, chroot-only SFTP, restricted shells), `/etc/pve` on a real node
-- Files with ACLs, SELinux labels, immutable files
+- Lock screen and vendor battery savers during a large transfer
+- Servers other than OpenSSH and Dropbear (real NAS systems and their NFSv4 or Windows ACLs), `/etc/pve` on a real node
+- SELinux labels, immutable files (writing into the file should keep or refuse them; never seen)
 
 **Later, on real hardware or servers** (never against the production homelab):
 

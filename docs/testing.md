@@ -9,7 +9,7 @@
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
 | Proxmox VE | Proxmox VE 9 and 8, each in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts, Docker inside a container | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
-| SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one that cannot replace files in one step: browse, edit, transfer, delete, full and read-only disks, cut connections | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
+| SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one with nothing else, locked into a directory: browse, edit, transfer, delete, full and read-only disks, connections cut at every step of a save and an upload; real access lists, extended attributes, hard links and capabilities | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
 

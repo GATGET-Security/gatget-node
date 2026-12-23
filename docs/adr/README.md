@@ -33,7 +33,8 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0026](0026-going-public.md) | Going public: order of the steps, end of the test key | Accepted |
 | [0027](0027-release-without-a-tag.md) | Releases without a tag made by hand | Accepted, mark of betas superseded by 0030 |
 | [0028](0028-docker.md) | Docker and Compose through the maintenance center | Accepted |
-| [0029](0029-files-over-sftp.md) | Files over SFTP | Accepted |
+| [0029](0029-files-over-sftp.md) | Files over SFTP | Accepted, saving, overwriting and copying superseded by 0031 |
 | [0030](0030-betas-are-pre-releases.md) | Betas are pre-releases, and the update check finds them | Accepted |
+| [0031](0031-write-into-existing-files.md) | Write into existing files instead of exchanging them | Accepted |
 
 Template: Context → Decision → Consequences.

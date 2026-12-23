@@ -153,9 +153,9 @@ storage (shared storages once, unreadable ones flagged).
 ## Files
 
 `core/files/`, `data/files/`, `app/file_*.dart`, `features/files/`. Reasons:
-[ADR 0029](adr/0029-files-over-sftp.md).
+[ADR 0029](adr/0029-files-over-sftp.md) and [ADR 0031](adr/0031-write-into-existing-files.md).
 
-- **`RemoteFs`** is the small set of steps SFTP offers; `SftpFs` and `DemoFiles` implement it. All rules (no overwriting, counting before deleting, saving in one step, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
+- **`RemoteFs`** is the small set of steps SFTP offers; `SftpFs` and `DemoFiles` implement it. All rules (no overwriting unasked, counting before deleting, writing into existing files with a way back, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
 - **Connections:** `FileConnections` keeps one per host while a page or transfer holds it, and closes it 45 s later. They end with a switch of the server or the removal of the host.
 - **Browser:** `fileBrowserProvider(hostId)` holds path, list, filter, selection and clipboard; `run` executes an operation and never repeats one.
 - **Transfers:** `fileTransfersProvider` works through a queue, independent of pages. A `_Job` knows whether and where it can go on.
