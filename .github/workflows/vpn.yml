@@ -16,12 +16,14 @@ on:
       - 'android/app/src/main/kotlin/dev/gatget/node/vpn/**'
       - '.github/workflows/vpn.yml'
   workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: vpn-${{ github.ref }}
+  group: vpn-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

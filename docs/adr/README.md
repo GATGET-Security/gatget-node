@@ -17,7 +17,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0010](0010-release-signing.md) | Release signing, version codes and the release workflow | Accepted, partly superseded by 0011 |
 | [0011](0011-update-check-and-key-continuity.md) | Optional update check and test-key continuity | Accepted, signing parts superseded by 0012 |
 | [0012](0012-permanent-release-key.md) | One permanent release key for every APK | Accepted, CI signing superseded by 0013 |
-| [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted |
+| [0013](0013-protected-release-path.md) | Release signing only on a separate, protected path | Accepted, approval and manual start superseded by 0033 |
 | [0014](0014-identity-bound-secrets-and-guarded-writes.md) | Identity-bound secrets, strict pinning and guarded writes | Accepted, amended by 0023 |
 | [0015](0015-maintenance-engine.md) | Update management without an agent on the managed systems | Accepted, amended by 0018 and 0019 |
 | [0016](0016-guided-release-upgrades.md) | Release upgrades are prepared and guided, not executed | Accepted |
@@ -31,11 +31,12 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0024](0024-remote-access.md) | Remote access with a WireGuard tunnel of the app's own | Accepted |
 | [0025](0025-vm-console-in-the-app.md) | VM consoles inside the app | Accepted |
 | [0026](0026-going-public.md) | Going public: order of the steps, end of the test key | Accepted |
-| [0027](0027-release-without-a-tag.md) | Releases without a tag made by hand | Accepted, mark of betas superseded by 0030 |
+| [0027](0027-release-without-a-tag.md) | Releases without a tag made by hand | Accepted, mark of betas superseded by 0030, manual start and publication by 0033 |
 | [0028](0028-docker.md) | Docker and Compose through the maintenance center | Accepted |
 | [0029](0029-files-over-sftp.md) | Files over SFTP | Accepted, saving, overwriting and copying superseded by 0031, places in the app by 0032 |
 | [0030](0030-betas-are-pre-releases.md) | Betas are pre-releases, and the update check finds them | Accepted |
 | [0031](0031-write-into-existing-files.md) | Write into existing files instead of exchanging them | Accepted |
 | [0032](0032-files-as-main-view.md) | Files as a main view, storage in the overview | Accepted |
+| [0033](0033-automatic-releases.md) | Releases without a manual approval | Accepted |
 
 Template: Context → Decision → Consequences.

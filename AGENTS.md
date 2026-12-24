@@ -56,7 +56,7 @@ python3 tool/icons/generate_icons.py  # regenerates launcher icons
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
 analyze, test, and whether the release APK builds. Signed APKs come only from
-`release.yml`, started and approved by the owner (`docs/release.md`).
+`release.yml`, which releases each new version on `main` (`docs/release.md`).
 
 ## Hard rules
 
@@ -94,6 +94,28 @@ analyze, test, and whether the release APK builds. Signed APKs come only from
   - Everything that was not validated goes in the *Validation debt* list in `docs/context/STATUS.md`.
   - Pay the debt before a release.
 - Prefer a working demo path over mocks in UI tests. The demo repository is the fixture.
+
+## Working on your own: from the change to the release
+
+The owner decided on 2026-12-24 (ADR 0033): work without asking up to the
+publication. Ask only about a real blocker or a decision that concerns security.
+
+1. **Finish a block:** test it, commit it, push it to a branch, open a pull request.
+2. **Merge it yourself** when the required checks and all others that ran are green. Never around a check, never with a test skipped or weakened to get there. Not on your own: pull requests from outside, which are the owner's to decide.
+3. **Release relevant changes of the product:** raise `version:` in `pubspec.yaml` (with the build number), date the section in `CHANGELOG.md`, update `STATUS.md`. The merge starts `release.yml`, which tests, builds, signs and publishes. Changes of docs, tests or tools alone need no release.
+4. **See it through:** watch the run until the release is public. Correct failures yourself: run a job again only if the cause lies outside, otherwise fix it.
+5. **Betas only.** Every version is a pre-release until the owner explicitly allows a final one (`tool/release/channel`).
+6. **Published is published:** never change, replace, delete or move a release or its tag. A mistake gets a new version.
+
+These stay with the owner. Never do them, even if a tool would let you:
+
+- approve a deployment (environment `release-process`), or get around the check *Release process*
+- change settings, rules, environments, secrets or permissions on GitHub
+- make, read, move or replace the signing key or its pin
+
+Changes of the release process (`.github/`, `tool/release/`,
+`android/release-cert.sha256`) go into a pull request of their own, say what they
+mean for the key, and wait for the owner's approval.
 
 ## Context lifecycle
 

@@ -1,38 +1,38 @@
 name: Release
 
-# Builds an explicitly approved release APK signed with the permanent
-# release key, and attaches it to a *draft* GitHub release. Nothing is
-# published automatically: the owner reviews the draft and publishes it.
+# Builds, signs and publishes the version in pubspec.yaml, without anybody's
+# help, as soon as main has a version that is not released yet (ADR 0033).
 #
-# Protection (ADR 0013, 0027):
-#   * Manual start only (workflow_dispatch) from the default branch. The run
-#     is about the commit that branch had at the start (github.sha), in both
-#     jobs. The version typed in must be the one in pubspec.yaml.
-#   * The checks run first, in a job without secrets or write access. The
-#     job with the key uses no third-party cache and builds the exact commit
-#     that was checked. All actions are pinned to a commit.
-#   * That job runs in the GitHub environment "release". Its signing secrets
-#     are environment secrets, so no other workflow – CI, agent branches,
-#     pull requests – can read them. Configure the environment with required
-#     reviewers and restrict it to the default branch and v* tags: every run
-#     then waits for an explicit approval before any secret is exposed.
-#   * No tag is needed or made here, and an existing one stops the run. The
-#     draft names the commit; GitHub makes the tag there when the owner
-#     publishes. Only administrators may make v* tags (rulesets).
-#   * The APK must be signed with the key whose certificate fingerprint is
-#     committed in android/release-cert.sha256 (never a debug key).
+#   plan     Is there something to release, and do the protections of the
+#            repository stand? Otherwise nothing else runs.
+#   tests    All workflows with tests, for exactly this commit.
+#   build    The APK, with Flutter, Gradle and all packages. No secrets.
+#   release  The only job with the key and with the right to write. It runs
+#            our scripts, keytool and apksigner, nothing else. Signs, checks,
+#            uploads as a draft, checks again, publishes.
+#   verify   Looks from outside at what is public now.
+#
+# Protection:
+#   * Only from main, which takes changes only through pull requests with
+#     green checks. All jobs use the commit the run was started for.
+#   * The key consists of secrets of the environment "release", which GitHub
+#     gives to runs of main only: not to other branches, tags or pull
+#     requests, least of all those from outside. check_workflows.sh sees to it
+#     that no other workflow uses them.
+#   * Changes of this file or of the scripts wait for the owner
+#     (release-process.yml).
+#   * An existing tag or release is never touched. A mistake gets a new version.
 #   * The only token is the one GitHub makes for the run and ends with it.
-# Everything works in the browser of a phone. See docs/release.md.
+# See docs/release.md.
 
-run-name: Release ${{ inputs.version }}
+run-name: Release (${{ github.event_name == 'push' && 'new version on main' || 'started by hand' }})
 
 on:
+  push:
+    branches: [main]
+    paths: [pubspec.yaml]
+  # After a failure whose correction does not touch pubspec.yaml.
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release, e.g. 0.8.0 (as in pubspec.yaml)'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -43,50 +43,122 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.50.3'
-  VERSION: ${{ inputs.version }}
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
-  check:
-    name: Check
+  plan:
+    name: Something to release?
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Version, branch and tag
+      - run: tool/release/check_workflows.sh
+
+      - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tool/release/release.sh check "$VERSION"
+        run: tool/release/release.sh plan
 
+  ci:
+    name: CI
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/ci.yml
+
+  android:
+    name: Android
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/android.yml
+
+  vpn:
+    name: Remote access
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/vpn.yml
+
+  proxmox:
+    name: Proxmox VE
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/proxmox.yml
+
+  docker:
+    name: Docker
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/docker.yml
+
+  sftp:
+    name: SFTP
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/sftp.yml
+
+  build:
+    name: Build
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+      version_code: ${{ steps.build.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # No caches: nothing from other runs gets into the APK.
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
-      - name: Checks and tests
-        run: |
-          flutter pub get
-          flutter gen-l10n
-          git diff --exit-code -- lib/l10n/generated pubspec.lock
-          dart format --output=none --set-exit-if-changed lib test integration_test tool
-          flutter analyze --no-fatal-infos
-          flutter test
+      - run: flutter pub get --enforce-lockfile
+
+      - id: build
+        run: tool/release/build_apk.sh
+
+      # Signed with a debug key made up for this run. Android refuses it as an
+      # update of the app.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: apk-before-signing
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 1
+          if-no-files-found: error
 
   release:
-    name: Build, sign, draft
-    needs: check
+    name: Sign and publish
+    needs: [plan, ci, android, vpn, proxmox, docker, sftp, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # Required reviewers on this environment approve each run; its secrets
-    # exist nowhere else.
+    timeout-minutes: 20
+    # Its secrets exist nowhere else, and only runs of main get them.
     environment: release
     permissions:
       contents: write
+      actions: read
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      APK_SHA256: ${{ needs.build.outputs.sha256 }}
+      VERSION_CODE: ${{ needs.build.outputs.version_code }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -98,34 +170,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tool/release/release.sh ready "$VERSION"
 
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: false
-
-      - name: Dependencies
-        run: flutter pub get --enforce-lockfile
+      - name: The APK of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name apk-before-signing --dir in
+          tool/release/release.sh apk "$VERSION"
 
       # The key exists only inside this step, in a private temporary
-      # directory; it is checked against android/release-cert.sha256 before
-      # the build, and the APK's certificate is verified after it. Nothing
-      # secret is printed or uploaded.
-      - name: Build and verify (release key)
+      # directory. Nothing secret is printed or uploaded.
+      - name: Sign
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: tool/release/build_signed_apk.sh android/release-cert.sha256
+        run: tool/release/sign_apk.sh in/app-release.apk android/release-cert.sha256 "gatget-node-$VERSION.apk"
 
-      # Visible only to people with write access until the owner publishes it.
-      - name: Draft release
+      - name: Draft, look at it, publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tool/release/release.sh draft "$VERSION"
+        run: tool/release/release.sh publish "$VERSION"
+
+  # GitHub does not start release-check.yml for what a workflow published.
+  verify:
+    name: Look from outside
+    needs: [plan, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: tool/release/release.sh published "$VERSION"

@@ -45,7 +45,7 @@ These need a person, a phone or hardware. Use a server that may break.
 - [ ] VM console: typing with the phone's keyboard, zoom, a login with a password that has special characters.
 - [ ] Terminal with the phone's own keyboard: typing, swipe input, Ctrl keys, pasting; switch between Wi-Fi and mobile data while it is open.
 - [ ] Start an update of a test container, switch the phone's network off, reopen the app: the result must be found again.
-- [ ] The release path once from end to end: approval, draft, checksum, installation, then the update check in the app with a second release.
+- [ ] The installation of a release over the one before, and the update check in the app.
 
 **Should**
 

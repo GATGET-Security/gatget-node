@@ -5,8 +5,9 @@ workflow), [ADR 0012](adr/0012-permanent-release-key.md) (the permanent
 release key), [ADR 0013](adr/0013-protected-release-path.md) (release
 signing only on a separate, protected path),
 [ADR 0026](adr/0026-going-public.md) (order of going public),
-[ADR 0027](adr/0027-release-without-a-tag.md) (no tag made by hand) and
-[ADR 0030](adr/0030-betas-are-pre-releases.md) (betas are pre-releases).
+[ADR 0027](adr/0027-release-without-a-tag.md) (no tag made by hand),
+[ADR 0030](adr/0030-betas-are-pre-releases.md) (betas are pre-releases) and
+[ADR 0033](adr/0033-automatic-releases.md) (releases without an approval).
 
 ## Version codes
 
@@ -17,12 +18,11 @@ installs over it. The application ID `dev.gatget.node` never changes.
 ## Signing at a glance
 
 - **Public releases** are signed with the **permanent release key** (RSA 4096, PKCS12, alias `gatget`), and only by `release.yml`:
-  - started by hand (`workflow_dispatch`), never by a push or a tag;
-  - running in the GitHub environment **`release`**, whose secrets no other workflow can read. Every run waits for the owner's approval before the key is exposed;
-  - in two jobs: the checks run without secrets or write access; the job with the key then builds exactly the checked commit, without caches. All actions are pinned to a commit;
-  - only for the commit `main` has at the start, with the version from `pubspec.yaml` entered by hand;
-  - the result is a **draft** release without a tag. When the owner publishes it, GitHub makes the tag at that commit.
-- `tool/release/build_signed_apk.sh` decodes the key into a private temporary directory only inside that step, deletes it afterwards (also on failure), checks the key against the pin in `android/release-cert.sha256` before building and verifies the APK's certificate after building.
+  - started by a new version in `pubspec.yaml` on `main`, or by hand on `main`; never by a tag, another branch or a pull request;
+  - for exactly the commit of that push, after all workflows with tests have passed for it in the same run;
+  - in separate jobs: the build runs Flutter, Gradle and all packages and has no secrets; the job with the key runs only our scripts, `keytool` and `apksigner`, in the GitHub environment **`release`**, whose secrets GitHub gives to runs of `main` only. No caches, all actions are pinned to a commit;
+  - the result is checked as a draft and then published. GitHub makes the tag at that commit.
+- `tool/release/sign_apk.sh` decodes the key into a private temporary directory only inside that step, deletes it afterwards (also on failure), checks the key against the pin in `android/release-cert.sha256` before signing and verifies the APK's certificate after signing.
 - Releases contain only the APK and its `.sha256` file.
 - **CI** (`ci.yml`) builds an APK for every push to prove that it builds, with a key made up for that run, and offers it to nobody.
 - **Test builds up to 0.8.0** were signed with a test key that is no longer used ([ADR 0026](adr/0026-going-public.md)). A phone with one needs one reinstall for the first release.
@@ -70,11 +70,7 @@ You need:
 
 **Right afterwards**
 
-6. **Turn on the protections:** `tool/release/protect_repository.sh`. It sets and then checks:
-   - the environment `release`: every run needs your approval; only `main` and tags `v*`
-   - Actions: read-only token; workflows of people from outside wait for approval
-   - private vulnerability reports (`SECURITY.md` points there), secret scanning with push protection, Dependabot alerts
-   - `main`: only pull requests with a green check, no force push; tags `v*`: only administrators
+6. **Turn on the protections:** `tool/release/protect_repository.sh`. What it sets, and how to do the same in the browser, is in [Settings on GitHub](#settings-on-github).
 7. **Store the signing secrets:** `tool/release/set_github_secrets.sh`. It asks for the password once, checks it against the keystore, shows the fingerprint and asks before uploading. It refuses an unprotected environment.
 8. **Tests:** the workflows *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
 9. **Publish the release** (section "Publishing a release"), from here on in a browser.
@@ -101,21 +97,19 @@ commands. Clear the clipboard afterwards.
 ### What protects the key
 
 - **Repository:** `.gitignore` excludes keystores, `key.properties` and base64 files. The scripts refuse to write into a git repository.
-- **Separation:** the secrets live only in the `release` environment. `ci.yml`, pull requests and agent branches never reference them, and the environment's branch rules refuse runs from other refs. You approve each release run.
+- **Separation:** the secrets live only in the `release` environment. `ci.yml`, pull requests and agent branches never reference them, and the environment's branch rules refuse runs from other refs. `check_workflows.sh` refuses a workflow that tries. The build, which runs foreign code, never sees them.
 - **Logs:** GitHub masks secret values. The scripts print only the public fingerprint, the certificate DN and the versionCode.
-- **Artifacts:** only the APK and its checksum are uploaded. There is no key export.
-- **CI runner:** the key exists only within the build step, in a directory with mode 0700, and is removed by a trap. Passwords reach Gradle only through the environment of that step.
+- **Artifacts:** the release gets only the APK and its checksum. Between the jobs lies the APK with a debug signature, for one day; Android refuses it as an update. There is no key export.
+- **CI runner:** the key exists only within the signing step, in a directory with mode 0700, and is removed by a trap. Passwords reach `keytool` and `apksigner` only through the environment of that step.
 - **Leaked key:** others could sign APKs that install as updates. Create a new key, publish the new fingerprint, and rotate (APK Signature Scheme v3, `apksigner rotate`) or ask users to reinstall.
 
 ### What has been tested
 
 The scripts run in the workflow *Android* with a throw-away key made for that
-run: a wrong key is refused before the build, the right one signs the APK, the
-certificate is verified, and no key file is left behind. The scripts for the
-protections and the secrets, and `release.sh` with every reason to stop, run
-against an imitation of GitHub's API, the last one with every push
-(`tool/release/test_release.sh`). The approval of the environment, the draft and
-the tag that its publication makes were first used for 0.8.0.
+run: a wrong key is refused, the right one signs the APK, the certificate is
+verified, no key file is left behind, and the app starts on an emulator.
+`release.sh` with every reason to stop, and `check_workflows.sh`, run against an
+imitation of GitHub with every push (`tool/release/test_release.sh`).
 
 ### If something goes wrong
 
@@ -125,48 +119,68 @@ the tag that its publication makes were first used for 0.8.0.
 | `Cannot open the release key` | Wrong password or alias in the secrets. Run step 7 again. |
 | `The key in the secrets … is not the one pinned` | Pin and secrets belong to different keys. Compare the fingerprints. |
 | `APK certificate … does not match` | Should not happen. Nothing is uploaded. Report it. |
+| `The repository is not protected as it has to be` | A setting on GitHub is missing or was loosened; the message names it. See [Settings on GitHub](#settings-on-github), then *Re-run all jobs*. |
+| Check *Release process* waits | The pull request changes the release process. The owner looks at it and approves: *Review deployments* → `release-process`. |
 | Phone: "App not installed" | A build signed with the other key is installed. Uninstall it first. |
+
+## Settings on GitHub
+
+The automatic releases rely on settings that no workflow and no agent changes.
+Each release run looks at them first and stops if one is missing (except those
+marked with *, which a run may not read).
+
+With the command line, on a computer where `gh` is logged in as the owner:
+
+```bash
+gh repo clone GATGET-Security/gatget-node && cd gatget-node
+tool/release/protect_repository.sh
+```
+
+Or in the browser, also on a phone, under
+[Settings](https://github.com/GATGET-Security/gatget-node/settings), in this order:
+
+1. *Environments* → `release` → *Deployment branches and tags*: *Selected branches and tags*, with the branch `main` only. Remove the entry `v*`.
+2. Same page: untick *Required reviewers* → *Save protection rules*.
+3. *Environments* → *New environment* → name `release-process` → tick *Required reviewers*, enter your account → *Save protection rules*. Leave *Prevent self-review* off. No secrets here.
+4. *Rules* → *Rulesets* → `release tags`: empty the *Bypass list*\*, untick *Restrict creations*, leave *Restrict updates* and *Restrict deletions* on → *Save changes*.
+5. *Rules* → *Rulesets* → `main` → *Require status checks to pass* → *Add checks* → `Release process` (source: GitHub Actions) → *Save changes*. The bypass list stays empty\*.
+6. *General* → *Releases* → tick *Enable release immutability*\*.
+
+`tool/release/protect_repository.sh --check` shows the state of all of them,
+with those for Actions (read-only token, approval of workflows from outside),
+private reports and secret scanning.
 
 ## Publishing a release
 
-Works in the browser of a phone, on github.com. No git, no command line, no tag
-made by hand ([ADR 0027](adr/0027-release-without-a-tag.md)).
+Nobody has to do anything on GitHub ([ADR 0033](adr/0033-automatic-releases.md)).
 
-**Before**
+1. A pull request raises `version:` in `pubspec.yaml` (e.g. `0.9.1+3`; the number after `+` grows too) and puts the version and the date over the section in `CHANGELOG.md`, which becomes the text of the release.
+2. When it is merged, *Release* starts by itself for that commit of `main`: settings, all tests, build, signature, draft, publication, a look from outside. It takes about 45 minutes. Without a new version it does nothing.
+3. The release is public when the run is green.
 
-1. `version:` in `pubspec.yaml` (e.g. `0.8.0+1`) and the section in `CHANGELOG.md`, which becomes the text of the release, are on `main`. Put the date into the title of the section.
-2. *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* are green for this code (step 8 above).
+**What stops a run:** a missing setting; a tag or release of this version, or a
+newer one; no section in the changelog; any failing test; workflows on `main`
+that changed since the start; an APK that is not the one that was built, or has
+another ID, version or versionCode; a key other than the pinned one; a draft
+that GitHub made differently.
 
-**The release**
+**After a failure:** if the cause was outside (a download, an emulator), run the
+failed jobs again. Otherwise merge the correction and start *Release* by hand on
+`main`. The version stays the same as long as it was not published; the draft of
+the failed run is replaced.
 
-3. **Start:** Actions → *Release* → *Run workflow*. Leave the branch at `main`, enter the version (e.g. `0.8.0`), *Run workflow*. The run is from now on about the commit `main` has at this moment; its page shows it.
-4. **Approve:** after about 10 minutes of checks the run waits for you (notification, or the page of the run): *Review deployments* → tick `release` → *Approve and deploy*. The GitHub app can do this too. Only now the key is used.
-5. **Look at the draft:** Releases → *GATGET Node …* with the label *Draft* → pencil. Compare the certificate fingerprint in the text with the one you noted when you made the key. **Leave tag, target and the box "pre-release" as they are.**
-6. **Publish:** *Publish release*. GitHub now makes the tag `v…` at the checked commit, in your name.
-7. **Check:** Actions → *Release check* must turn green. It proves that the tag is at the commit that was checked and signed, that files, checksum and signature fit, and that a beta is marked as a pre-release. If it did not start by itself, start it by hand with the version.
+**Something is wrong after publishing?** A published version is never changed,
+deleted or published again. Correct it and release the next version.
 
-**What stops a run:** another branch than `main`; a version other than the one in
-`pubspec.yaml`; no section in the changelog; a tag, a draft or a release of this
-version that exists already; failing checks or tests; workflows on `main` that
-changed since the start; a key other than the one pinned in
-`android/release-cert.sha256`; an APK whose certificate does not match.
+**Betas and final versions.** Versions 0.x and versions such as `1.0.0-beta.1`
+are betas: they have "(beta)" in their title and are marked as pre-releases. The
+app tells users of a beta about them (ADR 0030), except 0.8.0, which does not see
+pre-releases. A final version is refused until `tool/release/channel` says
+`stable`. Only the owner decides that, and the check *Release process* asks.
 
-**Not happy with the draft?** Merge the correction, delete the draft on the page
-Releases (pencil or bin; it has no tag, so nothing else has to be cleaned up) and
-start again with the same version. A run refuses to continue while the old draft
-is there, so the two cannot be mixed up. The new APK has a higher versionCode
-and installs over the old one, if you tried that.
-
-**Something is wrong after publishing?** Delete the release and its tag, raise the
-version and release again. Do not reuse a version that somebody may have
-installed.
-
-Versions 0.x and versions such as `1.0.0-beta.1` are betas: they have "(beta)" in
-their title and are marked as pre-releases. The app tells users of a beta about
-them (ADR 0030), except 0.8.0, which does not see pre-releases yet.
-
-Optional: Settings → General → *Releases* → immutable releases. GitHub then lets
-nobody change the files and the tag of a published release.
+**Changes of the release process** (`.github/`, `tool/release/`,
+`android/release-cert.sha256`) wait in their pull request for the owner's
+approval in the environment `release-process`.
 
 ## In-app update check
 

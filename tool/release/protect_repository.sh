@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Step 6 of going public (docs/release.md): sets the protections that GitHub
-# Free only offers for public repositories, and shows the result. Needs the
+# Sets the protections the automatic releases rely on (docs/release.md,
+# ADR 0033) and shows the result. Only the owner runs this. Needs the
 # GitHub CLI (gh), logged in with admin rights. Run it from a clone.
 #
 #   tool/release/protect_repository.sh           # set, then check
@@ -34,17 +34,28 @@ fi
 ruleset_id() { gh api "$api/rulesets" --jq ".[] | select(.name == \"$1\") | .id"; }
 
 if [ "${1:-}" != --check ]; then
-  echo "Environment 'release': your approval for every run, only main and v* tags"
-  me=$(gh api user --jq .id)
-  gh api -X PUT "$api/environments/release" --input - >/dev/null <<JSON
-{"wait_timer": 0, "prevent_self_review": false, "reviewers": [{"type": "User", "id": $me}],
- "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
-JSON
-  have=$(gh api "$api/environments/release/deployment-branch-policies" --jq '.branch_policies[] | "\(.type) \(.name)"')
-  for policy in 'branch main' 'tag v*'; do
-    grep -qxF "$policy" <<< "$have" ||
-      gh api -X POST "$api/environments/release/deployment-branch-policies" -f type="${policy%% *}" -f name="${policy#* }" >/dev/null
+  echo "Environment 'release': only runs of main get the key"
+  # First the branches, then the approval: at no time is there neither.
+  current=$(gh api "$api/environments/release" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[] | {type, id: .reviewer.id}]' 2>/dev/null) || current='[]'
+  environment() { # <name> <reviewers> <branch policy>
+    gh api -X PUT "$api/environments/$1" --input - >/dev/null <<< "{\"reviewers\": $2, \"deployment_branch_policy\": $3}"
+  }
+  selected='{"protected_branches": false, "custom_branch_policies": true}'
+  environment release "$current" "$selected"
+  policies="$api/environments/release/deployment-branch-policies"
+  gh api "$policies" --jq '.branch_policies[] | "\(.id) \(.type) \(.name)"' | while read -r id policy; do
+    [ "$policy" = 'branch main' ] || gh api -X DELETE "$policies/$id" >/dev/null
   done
+  gh api "$policies" --jq '.branch_policies[] | "\(.type) \(.name)"' | grep -qxF 'branch main' ||
+    gh api -X POST "$policies" -f type=branch -f name=main >/dev/null
+  environment release '[]' "$selected"
+
+  echo "Environment 'release-process': your approval for changes of the release process"
+  me=$(gh api user --jq .id)
+  environment release-process "[{\"type\": \"User\", \"id\": $me}]" null
+
+  echo "Releases: nobody changes the files or the tag of a published one"
+  gh api -X PUT "$api/immutable-releases" >/dev/null
 
   echo "Actions: read-only token, approval for everybody from outside"
   gh api -X PUT "$api/actions/permissions/workflow" -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false >/dev/null
@@ -78,12 +89,17 @@ check() { # <what> <expected> <gh api arguments…>
   if [ "$actual" = "$expected" ]; then echo "  ok       $what"; else echo "  MISSING  $what (found: ${actual:-nothing})"; bad=1; fi
 }
 echo "State of $repo:"
-check "release: needs an approval" 1 "$api/environments/release" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length'
-check "release: only main and v* tags" 'branch main,tag v*' "$api/environments/release/deployment-branch-policies" --jq '.branch_policies[] | "\(.type) \(.name)"'
+check "release: only main, no tags" 'branch main' "$api/environments/release/deployment-branch-policies" --jq '.branch_policies[] | "\(.type) \(.name)"'
+check "release: runs without an approval" 0 "$api/environments/release" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length'
+check "release-process: needs an approval" 1 "$api/environments/release-process" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length'
+check "published releases cannot be changed" true "$api/immutable-releases" --jq .enabled
 check "token of workflows: read" read "$api/actions/permissions/workflow" --jq .default_workflow_permissions
 check "workflows from outside: need approval" all_external_contributors "$api/actions/permissions/fork-pr-contributor-approval" --jq .approval_policy
 check "private vulnerability reports" true "$api/private-vulnerability-reporting" --jq .enabled
 check "secret scanning, push protection" enabled,enabled "$api" --jq '.security_and_analysis | .secret_scanning.status, .secret_scanning_push_protection.status'
 check "rules: main, release tags" 'active main,active release tags' "$api/rulesets" --jq '.[] | "\(.enforcement) \(.name)"'
+check "main: required checks" 'Format · Analyze · Test,Release process' "$api/rules/branches/main" --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'
+tags=$(ruleset_id "release tags")
+check "tags v*: cannot be moved or deleted, by nobody" 'bypass 0,deletion,update' "$api/rulesets/${tags:-0}" --jq '"bypass \(.bypass_actors | length)", .rules[].type'
 [ "$bad" = 0 ] || { echo "Something is missing. Run this again, or set it by hand (docs/release.md)." >&2; exit 1; }
 echo "All protections are in place."

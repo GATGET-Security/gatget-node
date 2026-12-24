@@ -1,0 +1,73 @@
+name: Release process
+
+# Whoever changes the way to the release key could get at it with the next
+# release. So a pull request that touches the workflows or the release
+# scripts waits for one tap of the owner in the environment
+# "release-process", which holds no secrets. All others pass at once.
+# The check is required for main. See docs/release.md, ADR 0033.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-process-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      protected: ${{ steps.files.outputs.protected }}
+    steps:
+      - name: Does it touch the release process?
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API: repos/${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          total=$(gh api "$API/pulls/$NUMBER" --jq .changed_files)
+          files=$(gh api --paginate "$API/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          touched=$(grep -E '^(\.github/|tool/release/|android/release-cert\.sha256$)' <<< "$files" || true)
+          # GitHub lists 3000 files at most.
+          if [ "$total" -ge 3000 ]; then touched="too many files to tell"; fi
+          if [ -z "$touched" ]; then echo "protected=false" >> "$GITHUB_OUTPUT"; exit; fi
+          { echo "Part of the release process:"; echo '```'; echo "$touched"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          # GitHub makes up an environment that does not exist, without rules.
+          reviewers=$(gh api "$API/environments/release-process" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length' || echo 0)
+          [ "$reviewers" -gt 0 ] || { echo "::error::The environment release-process has no reviewer (docs/release.md)."; exit 1; }
+          echo "protected=true" >> "$GITHUB_OUTPUT"
+
+  approve:
+    name: Wait for the owner
+    needs: look
+    if: needs.look.outputs.protected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-process
+    steps:
+      - run: echo "Approved by the owner."
+
+  result:
+    name: Release process
+    needs: [look, approve]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.look.result }} ${{ needs.look.outputs.protected }} ${{ needs.approve.result }}
+        run: |
+          echo "$RESULT"
+          case "$RESULT" in 'success false skipped' | 'success true success') ;; *) exit 1 ;; esac
