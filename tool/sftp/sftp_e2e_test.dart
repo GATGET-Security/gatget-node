@@ -1585,7 +1585,10 @@ ln -s /etc/shadow s/abs; mkfifo s/pipe; for i in $(seq 40); do echo $i >s/a/f$i;
       expect(u.mountsUnknown, isFalse);
       expect(u.skipped.map((s) => s.path), containsAll(['/proc', '/sys', '/dev', '/small', '/elsewhere', '/readonly']));
       expect(u.largest.map((f) => f.path), isNot(contains('/elsewhere/big')));
-      final du = int.parse(await _sh(r"find / -xdev -type f -printf '%s\n' | awk '{s+=$1} END {print s}'"));
+      // Without a format, mawk of Ubuntu 22.04 writes 1.11081e+10.
+      final du = int.parse(
+        await _sh(r"""find / -xdev -type f -printf '%s\n' | awk '{s+=$1} END {printf "%.0f", s}'"""),
+      );
       expect(u.bytes / du, closeTo(1, 0.02));
       expect(watch.elapsed, lessThan(const Duration(seconds: 60)));
     });
