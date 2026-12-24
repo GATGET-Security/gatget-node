@@ -737,6 +737,13 @@ final class FileOperations {
           if (!whole) throw RemoteFsException(hidden.undo ? FileFailure.failed : FileFailure.changed, target);
           return await _finishOverwrite(hidden, await fs.stat(target, followLinks: false), onFinishing);
         }
+        if (hidden.hasBegun) {
+          // It had not come to that after all, and begins anew.
+          hidden
+            ..was = null
+            ..directory = null;
+          await remember?.call(hidden);
+        }
         // The server writes in order, so what is there is complete.
         final there = await fs.stat(hidden.data, followLinks: false);
         sent = there.size;

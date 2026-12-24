@@ -806,6 +806,48 @@ mkdir -m 755 $victim; echo SYSTEM >$victim/environment; cd $base; mkdir d; echo 
       }
     });
 
+    test('nor names learned while going on with an upload', () async {
+      await asRoot();
+      final victim = '$base-victim';
+      await _sh('''
+mkdir -m 755 $victim; echo SYSTEM >$victim/environment; cd $base; mkdir d; echo mine >d/environment; chown tester d
+''');
+      final first = await _connect(root: true);
+      final cut = _HookedFs(await first.open())
+        ..before = (step, path) async {
+          if (step == #rename && path.endsWith('.data')) await first.close();
+        };
+      HiddenFiles? part;
+      Future<void> upload(RemoteFs fs) => FileOperations(fs).writeFile(
+        target: '$base/d/environment',
+        open: (offset) => Stream.value(Uint8List.sublistView(_bytes('up'), offset)),
+        size: 2,
+        overwrite: true,
+        resume: part,
+        onStarted: (h) => part = h,
+      );
+      await expectLater(upload(cut), _throws(FileFailure.lost));
+      expect(part!.hasBegun, isTrue);
+      var swapped = false;
+      final hooked = _HookedFs(fs);
+      hooked
+        ..before = (step, path) async {
+          if (step == #create) {
+            await _sh('su tester -c "cd $base/d; mv ${part!.path} aside; mkdir -m 777 ${part!.path}"');
+          }
+        }
+        ..after = (step, path) async {
+          if (step == #create) {
+            swapped = true;
+            await _sh('su tester -c "echo SYSTEM >${part!.ready}"; rm $path; su tester -c "echo EVIL!! >$path"');
+          }
+          if (step == #read && path.endsWith('.former')) await _sh('cd $base; mv d gone; ln -s $victim d');
+        };
+      await expectLater(upload(hooked), _throws(FileFailure.changed));
+      expect(swapped, isTrue);
+      expect(await _sh('cat $victim/environment $base/d/environment'), 'SYSTEM\nmine');
+    });
+
     test('content never goes through a directory that is not private', () async {
       await asRoot();
       await _sh('''
