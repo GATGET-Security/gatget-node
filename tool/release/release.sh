@@ -138,9 +138,12 @@ case "$command" in
     [ "$(ls -A "$dir")" = app-release.apk ] && [ -f "$dir/app-release.apk" ] && [ ! -L "$dir/app-release.apk" ] ||
       fail "The build must leave one APK and nothing else: $(ls -A "$dir" | paste -sd' ')"
     [ "$(sha256sum "$dir/app-release.apk" | cut -d' ' -f1)" = "${APK_SHA256:?}" ] || fail "This is not the APK that was built."
+    # The build made up this number; too high a one would end all updates.
+    [[ ${VERSION_CODE:?} =~ ^[0-9]{1,10}$ ]] && [ "$VERSION_CODE" -le $((($(date -u +%s) - 1767225600) / 60)) ] ||
+      fail "The versionCode is not the minute of the build."
     aapt=${AAPT2:-$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2}
     badging=$("$aapt" dump badging "$dir/app-release.apk")
-    grep -q "^package: name='dev.gatget.node' versionCode='${VERSION_CODE:?}' versionName='$version'" <<< "$badging" ||
+    grep -q "^package: name='dev.gatget.node' versionCode='$VERSION_CODE' versionName='$version'" <<< "$badging" ||
       fail "The APK is not GATGET Node $version ($VERSION_CODE): $(head -1 <<< "$badging")"
     ! grep -q '^application-debuggable' <<< "$badging" || fail "The APK can be debugged."
     echo "The APK is GATGET Node $version ($VERSION_CODE)."
@@ -210,7 +213,7 @@ case "$command" in
     # job had another name before 0.9.1.
     signed=0
     for run in $(gh api "$api/actions/workflows/release.yml/runs?branch=$main&head_sha=$commit" --jq '.workflow_runs[].id'); do
-      signed=$((signed + $(gh api "$api/actions/runs/$run/jobs?per_page=100" \
+      signed=$((signed + $(gh api "$api/actions/runs/$run/jobs?per_page=100&filter=all" \
         --jq '[.jobs[] | select((.name == "Sign and publish" or .name == "Build, sign, draft") and .conclusion == "success")] | length')))
     done
     [ "$signed" -gt 0 ] || fail "$tag points to $commit, and no release run on $main has signed it. Do not install it, and release a new version."

@@ -23,6 +23,20 @@ SIGNING = [
     'tool/release/sign_apk.sh "$APK_DIR/app-release.apk" android/release-cert.sha256 "$APK_DIR/gatget-node-$VERSION.apk"',
     'tool/release/release.sh publish "$VERSION"',
 ]
+# The job itself, without its steps.
+SIGNING_JOB = {
+    "name": "Sign and publish",
+    "needs": ["plan", "ci", "android", "vpn", "proxmox", "docker", "sftp", "build"],
+    "runs-on": "ubuntu-latest",
+    "timeout-minutes": 20,
+    "environment": "release",
+    "permissions": {"contents": "write", "actions": "read"},
+    "env": {
+        "VERSION": "${{ needs.plan.outputs.version }}",
+        "APK_SHA256": "${{ needs.build.outputs.sha256 }}",
+        "VERSION_CODE": "${{ needs.build.outputs.version_code }}",
+    },
+}
 EVENTS = {"push", "pull_request", "workflow_dispatch", "workflow_call"}
 TOP = {"name", "run-name", "on", "permissions", "concurrency", "env", "jobs"}
 JOB = {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "outputs", "strategy", "env", "steps", "uses", "environment"}
@@ -90,6 +104,8 @@ def check(path):
         complain(f"{file}: must begin with the permission 'contents: read'")
     rights(file, flow.get("permissions"), set())
 
+    keys(f"{file}, env", flow.get("env") or {}, {"FLUTTER_VERSION", "DEFAULT_BRANCH"})
+
     signing = None
     for name, job in (flow.get("jobs") or {}).items():
         where = f"{file}, job {name}"
@@ -119,17 +135,21 @@ def check(path):
     if file == "release.yml":
         steps = (signing or {}).get("steps") or [{}]
         first, rest = steps[0], steps[1:]
-        if not str(first.get("uses", "")).startswith("actions/checkout@") or any("uses" in s for s in rest):
-            complain("release.yml: the job with the key uses GitHub's checkout and no other action")
+        if {k: v for k, v in (signing or {}).items() if k != "steps"} != SIGNING_JOB:
+            complain("release.yml: the job with the key differs from what it has to be")
+        checkout = {"ref": "${{ github.sha }}", "persist-credentials": False}
+        if not str(first.get("uses", "")).startswith("actions/checkout@") or first.get("with") != checkout or any("uses" in s for s in rest):
+            complain("release.yml: the job with the key uses GitHub's checkout of this commit and no other action")
         if [str(s.get("run", "")).strip() for s in rest] != SIGNING[:1] + [DOWNLOAD] + SIGNING[2:]:
             complain("release.yml: the job with the key runs something else than it has to")
         expected = {name: "${{ secrets.%s }}" % name for name in SECRETS}
+        token = {"GH_TOKEN": "${{ github.token }}"}
         for step in rest:
-            if step.get("name") == "Sign" and step.get("env") == expected:
+            wanted = expected if step.get("name") == "Sign" else token
+            if step.get("env") != wanted or step.keys() - {"name", "env", "run"}:
+                complain(f"release.yml: the step '{step.get('name')}' next to the key has other variables or conditions")
+            elif wanted is expected:
                 step["env"] = {}
-                break
-        else:
-            complain("release.yml: the four secrets belong to the step Sign")
     # What is left must not talk about them, however it is written.
     if any("secret" in s.lower() for s in strings(flow)):
         complain(f"{file}: secrets do not belong here")

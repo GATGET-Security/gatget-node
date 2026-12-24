@@ -129,8 +129,10 @@ The automatic releases rely on settings that no workflow and no agent changes.
 Each release run looks at them first and stops if one is missing. What it may
 not read is marked with \*; `protect_repository.sh --check` shows that too.
 
-**Only once `main` has the automatic releases (ADR 0033)**: with the former
-workflow, a run without the approval would give the key to the whole build.
+**The first time:** steps 1 to 5 in the browser come before the pull request of
+the automatic releases (ADR 0033), whose check needs them. Step 6 comes after it
+is merged: with the former workflow, a run without the approval would give the
+key to the whole build. The script refuses to run before that.
 
 With the command line, on a computer where `gh` is logged in as the owner, from
 a fresh clone:

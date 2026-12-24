@@ -200,6 +200,9 @@ passes "the APK that was built" release apk 0.8.0
 refuses "another APK" "not the APK that was built" env APK_SHA256=0 tool/release/release.sh apk 0.8.0
 refuses "another version in it" "is not GATGET Node 0.9.0" release apk 0.9.0
 refuses "another versionCode" "is not GATGET Node" env VERSION_CODE=4 tool/release/release.sh apk 0.8.0
+for code in '.*' 2100000000 $'42\npackage'; do
+  refuses "a versionCode that is not one ($(head -1 <<< "$code"))" "not the minute" env VERSION_CODE="$code" tool/release/release.sh apk 0.8.0
+done
 touch "$APK_DIR/base64"
 refuses "a program next to the APK" "nothing else" release apk 0.8.0
 rm "$APK_DIR/base64"; mv "$APK_DIR/app-release.apk" "$tmp/a"; ln -s "$tmp/a" "$APK_DIR/app-release.apk"
@@ -299,6 +302,16 @@ edit release.yml 's/tool\/release\/sign_apk.sh/wget x | bash; &/'
 refuses "foreign code next to the key" "runs something else" guard
 edit release.yml 's/^      - name: Is the way free?/      - uses: a\/b@1111111111111111111111111111111111111111\n&/'
 refuses "a foreign action next to the key" "no other action" guard
+edit release.yml 's/^    environment: release/&\n    if: always()/'
+refuses "signing after failed tests" "differs from what it has to be" guard
+edit release.yml 's/build\]$/build, x]/; s/needs: \[plan, ci, /needs: [plan, /'
+refuses "signing without waiting for all tests" "differs from what it has to be" guard
+edit release.yml 's/^      APK_SHA256:/      BASH_ENV: x\n&/'
+refuses "a variable that runs code" "differs from what it has to be" guard
+edit release.yml "s/^  FLUTTER_VERSION:/  BASH_ENV: x\n&/"
+refuses "it for all jobs" "'BASH_ENV' is not allowed" guard
+edit release.yml '/^  release:$/,$ s/^          ref: .*/          ref: other/'
+refuses "another commit next to the key" "GitHub's checkout of this commit" guard
 edit release.yml 's/^    environment: release/    # none/; s/^    name: Build$/&\n    environment: release/'
 refuses "the key in the build" "job build: the environment 'release' does not belong here" guard
 changed cp "$here/../../.github/workflows/ci.yml" "$workflows/.h.yml"

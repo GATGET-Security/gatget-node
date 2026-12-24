@@ -30,7 +30,7 @@ Found while looking at it:
 - **Only runs of `main` get the key,** not tags, not other branches, not pull requests. `main` takes changes only through pull requests with green checks, without exceptions.
 - **The run checks these settings itself** before it signs, twice. If somebody loosens them, releases stop.
 - **Changes of the release process wait for the owner:** a pull request that touches `.github/`, `tool/release/` or the pinned certificate needs a tap in the environment `release-process`, which has no secrets. The check is required for `main`.
-- **`check_workflows.py` runs with every push** and allows only what it lists: events, rights, environments, pinned actions, and exactly the commands of the job with the key.
+- **`check_workflows.py` runs with every push** and allows only what it lists: events, rights, environments, pinned actions, and the job with the key exactly as it is.
 - **Published releases are never changed.** Tags `v*` can be moved or deleted by nobody, and immutable releases lock the files. A mistake gets a new version. Making a tag is no longer forbidden: it gives access to nothing any more, and a tag that exists stops the release.
 - **Betas only,** until the owner changes `tool/release/channel` to `stable`, which is part of the release process.
 - **No new token.** One job may write contents, with the token of the run, as before.
