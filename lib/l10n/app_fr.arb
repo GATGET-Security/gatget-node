@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, one{{count} élément} other{{count} éléments}}",
   "fmErrAttributes": "Propriétaire ou droits impossibles à conserver",
   "fmErrAttributesHint": "L’utilisateur connecté ne peut pas les définir. Rien n’a été modifié.",
+  "fmErrAttributesCopied": "Tout a été copié, mais seul leur propriétaire peut ouvrir certains dossiers.",
   "fmErrChanged": "Modifié entre-temps",
   "fmErrChangedHint": "{path} n’est plus ce que vous aviez vu. Rien d’autre n’a été modifié.",
   "fmErrCrossDevice": "Sur un autre système de fichiers",

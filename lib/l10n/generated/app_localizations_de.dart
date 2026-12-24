@@ -1983,6 +1983,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fmErrAttributesHint => 'Der angemeldete Benutzer darf sie nicht setzen. Es wurde nichts geändert.';
 
   @override
+  String get fmErrAttributesCopied => 'Es wurde alles kopiert, aber manche Ordner darf nur ihr Eigentümer öffnen.';
+
+  @override
   String get fmErrChanged => 'Inzwischen geändert';
 
   @override

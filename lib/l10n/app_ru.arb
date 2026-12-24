@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, one{{count} объект} few{{count} объекта} many{{count} объектов} other{{count} объекта}}",
   "fmErrAttributes": "Нельзя сохранить владельца или права",
   "fmErrAttributesHint": "Вошедший пользователь не может их задать. Ничего не изменено.",
+  "fmErrAttributesCopied": "Всё скопировано, но некоторые папки может открыть только их владелец.",
   "fmErrChanged": "Изменено за это время",
   "fmErrChangedHint": "{path} уже не то, что вы видели. Больше ничего не изменено.",
   "fmErrCrossDevice": "На другой файловой системе",

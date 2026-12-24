@@ -86,15 +86,25 @@ final class _Connection implements FileConnection {
 SshHost _host(String address) =>
     SshHost(id: 'h', name: 'h', host: address, port: 22, username: 'u', hostKeyFingerprint: 'k');
 
+/// Lets time pass until [result] is there.
+Future<T> waitFor<T>(WidgetTester tester, Future<T> result) async {
+  var done = false;
+  unawaited(result.whenComplete(() => done = true));
+  for (var i = 0; i < 1000 && !done; i++) {
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+  return result;
+}
+
 void main() {
   late _Phone phone;
   late DemoFiles files;
   late List<String> connected;
   late List<_Connection> connections;
 
-  Future<ProviderContainer> start(WidgetTester tester) async {
+  Future<ProviderContainer> start(WidgetTester tester, {Duration latency = Duration.zero}) async {
     phone = _Phone();
-    files = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
+    files = DemoFiles(latency: latency, bytesPerSecond: 0);
     connected = [];
     connections = [];
     final app = await pumpApp(
@@ -244,7 +254,13 @@ void main() {
           jsonEncode({
             'host': _host('one.invalid').credentialBinding,
             'hidden': {
-              '/tmp/.f.1.gatget.tmp': {'target': '/tmp/f', 'key': 'k', 'directory': true},
+              '/tmp/.f.1.gatget.tmp': {
+                'target': '/tmp/f',
+                'key': 'k',
+                'directory': true,
+                'in': '/tmp',
+                'was': [0x1a4, 0, 0],
+              },
             },
           }),
         );
@@ -299,6 +315,54 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
     });
   }
+
+  testWidgets('a cancelled copy is taken back as well', (tester) async {
+    Future<List<int>> now() async => [await for (final c in (await files.open()).read('/tmp/x')) ...c];
+    var torn = false;
+    for (var n = 20; n < 200 && !torn; n++) {
+      final app = await start(tester, latency: const Duration(milliseconds: 1));
+      final ready = Future.wait([put('/tmp/x', 90000, 65), put('/tmp/source', 80000, 66)]);
+      await tester.pump(const Duration(milliseconds: 1));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+      await ready;
+      final transfers = app.read(fileTransfersProvider.notifier);
+      files.breaksAfter = n;
+      final source = RemoteFile(
+        path: '/tmp/source',
+        type: RemoteFileType.file,
+        size: 80000,
+        mode: 0x1a4,
+        uid: 0,
+        gid: 0,
+      );
+      transfers.copy(_host('one.invalid'), source, '/tmp/x', overwrite: true);
+      final t = app.read(fileTransfersProvider).single;
+      // The user cancels while the last answer does not come.
+      for (var i = 0; i < 400 && files.breaksAfter! > 0; i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+      expect(files.breaksAfter, lessThanOrEqualTo(0));
+      await transfers.cancel(t);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      for (final c in connections) {
+        c.isClosed = true;
+      }
+      files.repair();
+      final left = await waitFor(tester, now());
+      torn = left.contains(66) && left.contains(65) && t.status == TransferStatus.cancelled;
+      if (!torn) continue;
+      final session = await waitFor(tester, app.read(fileConnectionsProvider).open('h', prompter: null));
+      await session.close();
+      expect(await waitFor(tester, now()), List.filled(90000, 65));
+      expect((await waitFor(tester, names())).where((n) => n.contains('gatget')), isEmpty);
+    }
+    expect(torn, isTrue);
+    await tester.pump(const Duration(minutes: 1));
+  });
 
   testWidgets('before a file is overwritten, the way back is written down', (tester) async {
     final app = await start(tester);

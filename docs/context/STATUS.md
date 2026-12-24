@@ -23,6 +23,7 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
 | Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031) |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
+| Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 

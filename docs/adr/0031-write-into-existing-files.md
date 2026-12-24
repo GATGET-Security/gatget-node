@@ -31,7 +31,7 @@ system itself, whatever it is and whatever file system it is on.
 **Another user may own the directory** while root works in it, and swap every
 name in the moment between two steps. Therefore:
 
-- The files in the private directory have random names only the app knows. A forged directory does not have them, so nothing from it is ever used.
+- The files in the private directory have random names only the app knows. A forged directory does not have them, so nothing from it is ever used. Only an attempt that had begun to overwrite is recovered, and only if the directory is still the same and the file has the same owner: names seen before that help nobody.
 - Before content goes into one of them, the app makes sure that it was created in the private directory. A directory that is not private is refused, except on file systems that choose the permissions themselves (`/etc/pve`).
 - What is read to be kept comes from the open file, and only if that has the owner and permissions of the file looked at before.
 - Copied directories get owner and permissions through an open handle, and only if they still have the unusual permissions the app made them with.
@@ -66,6 +66,7 @@ Rejected:
 - Whoever may not write to the file cannot save it, also if they own the directory. Before, that replaced the file.
 - A program that is running cannot be overwritten; the system refuses it.
 - Linux takes file capabilities away when a file is written, as with every other program. That only takes rights away. The special permission bits are set again.
+- Copied folders stay private where the server cannot open a folder to set its permissions. If the user asked for the permissions of the original, the app says so.
 - Cutting a file that became shorter would take away a line another program adds in that moment. The app looks right before and then takes the change back; one round trip of the connection remains.
 - In a directory where nothing can be created there is no protection. The user has to agree to that first, as before.
 - Permissions for the group also apply to everyone on an ACL. The page for changing them says so.

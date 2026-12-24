@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, =1{{count} elemento} other{{count} elementos}}",
   "fmErrAttributes": "No se pueden conservar propietario o permisos",
   "fmErrAttributesHint": "El usuario conectado no puede establecerlos. No se cambió nada.",
+  "fmErrAttributesCopied": "Se ha copiado todo, pero algunas carpetas solo las puede abrir su propietario.",
   "fmErrChanged": "Cambiado entretanto",
   "fmErrChangedHint": "{path} ya no es lo que viste. No se cambió nada más.",
   "fmErrCrossDevice": "En otro sistema de archivos",

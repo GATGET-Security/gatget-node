@@ -2000,6 +2000,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmErrAttributesHint => 'L’utilisateur connecté ne peut pas les définir. Rien n’a été modifié.';
 
   @override
+  String get fmErrAttributesCopied => 'Tout a été copié, mais seul leur propriétaire peut ouvrir certains dossiers.';
+
+  @override
   String get fmErrChanged => 'Modifié entre-temps';
 
   @override

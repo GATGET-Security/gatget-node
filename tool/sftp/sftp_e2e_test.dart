@@ -765,6 +765,47 @@ printf %065d 0 >\$t/ready; ln -s $base-s \$t/former; ln -s $base-s \$t/data'
       expect(await _sh('cat $base-s'), 'TOPSECRET');
     });
 
+    test('names learned from a swapped directory do not help either', () async {
+      await asRoot();
+      final victim = '$base-victim';
+      await _sh('''
+mkdir -m 755 $victim; echo SYSTEM >$victim/environment; cd $base; mkdir d; echo mine >d/environment; chown -R tester d
+''');
+      for (final upload in [true, false]) {
+        var swapped = false;
+        final hooked = _HookedFs(fs);
+        hooked
+          ..before = (step, path) async {
+            if (step == #create && !swapped) {
+              await _sh(
+                'su tester -c "cd $base/d; mv ${RemotePath.parent(path)} aside; mkdir -m 777 ${RemotePath.parent(path)}"',
+              );
+            }
+          }
+          ..after = (step, path) async {
+            if (step == #create && !swapped) {
+              swapped = true;
+              final name = path.substring(0, path.length - '.data'.length);
+              await _sh('su tester -c "cd $base/d; echo SYSTEM >$name.ready; echo EVIL!! >$name.former"');
+            }
+            if (step == #read && path.endsWith('.former')) await _sh('cd $base; mv d gone; ln -s $victim d');
+          };
+        final o = FileOperations(hooked);
+        final attempt = upload
+            ? o.writeFile(
+                target: '$base/d/environment',
+                open: (_) => Stream.value(_bytes('up')),
+                size: 2,
+                overwrite: true,
+              )
+            : o.saveText(await ops.openText('$base/d/environment'), _bytes('up'));
+        await expectLater(attempt, _throws(FileFailure.changed));
+        expect(swapped, isTrue);
+        expect(await _sh('cat $victim/environment $base/d/environment'), 'SYSTEM\nmine');
+        await _sh('mv $base/d/aside $base/aside-$upload');
+      }
+    });
+
     test('content never goes through a directory that is not private', () async {
       await asRoot();
       await _sh('''
@@ -808,7 +849,10 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
           swapped = true;
           await _sh('cd $base; mv dst gone; ln -s $victim dst');
         };
-      await FileOperations(hooked).copy(s.roots.single, s, '$base/dst', keepAccess: true);
+      await expectLater(
+        FileOperations(hooked).copy(s.roots.single, s, '$base/dst', keepAccess: true),
+        _throws(FileFailure.attributes),
+      );
       expect(swapped, isTrue);
       expect(await _sh('stat -c "%U %a" $victim $base/gone'), 'root 711\nroot 1700');
     });
@@ -1087,7 +1131,15 @@ cd $base; mkdir -m 700 .f.1.gatget.tmp; umask 077; cd .f.1.gatget.tmp
 printf 'new new new' >k.ready; printf 'old old old' >k.former; printf 'new new new, and more' >../f
 ''');
       await ops.discard(
-        HiddenFiles(path: '$base/.f.1.gatget.tmp', target: '$base/f', key: 'k', isDirectory: true, uid: 0),
+        HiddenFiles(
+          path: '$base/.f.1.gatget.tmp',
+          target: '$base/f',
+          key: 'k',
+          isDirectory: true,
+          uid: 0,
+          directory: base,
+          was: await fs.stat('$base/f'),
+        ),
       );
       expect(await _content(fs, '$base/f'), 'new new new, and more');
       expect(await _content(fs, (await ops.versions('$base/f')).single.path), 'old old old');
@@ -1101,7 +1153,15 @@ cd $base; printf 'new old old' >f; mkdir -m 700 .f.1.gatget.tmp; umask 077
 printf 'new evil !!' >.f.1.gatget.tmp/ready; printf 'old old old' >.f.1.gatget.tmp/former; chown -R tester .f.1.gatget.tmp
 ''');
       await ops.discard(
-        HiddenFiles(path: '$base/.f.1.gatget.tmp', target: '$base/f', key: 'k', isDirectory: true, uid: 0),
+        HiddenFiles(
+          path: '$base/.f.1.gatget.tmp',
+          target: '$base/f',
+          key: 'k',
+          isDirectory: true,
+          uid: 0,
+          directory: base,
+          was: await fs.stat('$base/f'),
+        ),
       );
       expect(await _content(fs, '$base/f'), 'new old old');
     });
@@ -1149,6 +1209,40 @@ printf 'new evil !!' >.f.1.gatget.tmp/ready; printf 'old old old' >.f.1.gatget.t
         await ops.discard(HiddenFiles.fromJson(h.path, jsonDecode(jsonEncode(h)) as Map<String, Object?>));
         expect(await _content(fs, '$base/f') == old, isTrue);
         expect(await names(), ['f']);
+      }
+    });
+
+    test('an error that only shows on closing: the old content comes back', () async {
+      await asRoot();
+      final old = 'old line\n' * 20000;
+      for (final again in [false, true]) {
+        await _sh('cd $base; rm -f f .f.*.bak');
+        await fs.create('$base/f').then((w) async {
+          await w.add(_bytes(old));
+          await w.close();
+        });
+        temporary.clear();
+        var closed = 0;
+        final hooked = _HookedFs(fs)
+          ..before = (step, path) async {
+            // Part of it never reached the disk, neither at once nor when it was undone.
+            if (step != #close || path != '$base/f' || ++closed > (again ? 2 : 1)) return;
+            await _sh('truncate -s 5000 $base/f');
+            throw RemoteFsException(FileFailure.failed, path);
+          };
+        final o = FileOperations(
+          hooked,
+          onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h),
+        );
+        await expectLater(
+          o.saveText(await ops.openText('$base/f'), _bytes('new\n' * 20000)),
+          _throws(FileFailure.failed),
+        );
+        final contents = [
+          await _content(fs, '$base/f'),
+          for (final v in await ops.versions('$base/f')) await _content(fs, v.path),
+        ];
+        expect(contents.contains(old), isTrue, reason: 'again: $again');
       }
     });
 
@@ -1404,7 +1498,7 @@ final class _HookedWriter implements RemoteWriter {
   @override
   Future<void> setSize(int size) => _fs._step(#setSize, _path, () => _to.setSize(size));
   @override
-  Future<void> close() => _to.close();
+  Future<void> close() => _fs._step(#close, _path, _to.close);
   @override
   Future<void> abort() => _to.abort();
 }

@@ -2072,6 +2072,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmErrAttributesHint => 'Вошедший пользователь не может их задать. Ничего не изменено.';
 
   @override
+  String get fmErrAttributesCopied => 'Всё скопировано, но некоторые папки может открыть только их владелец.';
+
+  @override
   String get fmErrChanged => 'Изменено за это время';
 
   @override

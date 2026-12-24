@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, =1{{count} item} other{{count} itens}}",
   "fmErrAttributes": "Não é possível manter proprietário ou permissões",
   "fmErrAttributesHint": "O usuário conectado não pode defini-los. Nada foi alterado.",
+  "fmErrAttributesCopied": "Tudo foi copiado, mas algumas pastas só podem ser abertas pelo proprietário.",
   "fmErrChanged": "Alterado nesse meio-tempo",
   "fmErrChangedHint": "{path} não é mais o que você viu. Nada mais foi alterado.",
   "fmErrCrossDevice": "Em outro sistema de arquivos",

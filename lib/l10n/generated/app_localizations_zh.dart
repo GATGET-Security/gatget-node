@@ -1850,6 +1850,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmErrAttributesHint => '当前用户无权设置。未更改任何内容。';
 
   @override
+  String get fmErrAttributesCopied => '所有内容均已复制，但部分文件夹只有其所有者可以打开。';
+
+  @override
   String get fmErrChanged => '期间已被更改';
 
   @override

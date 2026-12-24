@@ -1321,6 +1321,7 @@
   },
   "fmErrAttributes": "Owner or permissions cannot be kept",
   "fmErrAttributesHint": "The signed-in user may not set them. Nothing was changed.",
+  "fmErrAttributesCopied": "Everything was copied, but only their owner may open some of the folders.",
   "fmErrChanged": "Changed in the meantime",
   "fmErrChangedHint": "{path} is no longer what you looked at. Nothing more was changed.",
   "@fmErrChangedHint": {

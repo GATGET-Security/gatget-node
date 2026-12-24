@@ -1905,6 +1905,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmErrAttributesHint => 'Pengguna yang masuk tidak boleh mengaturnya. Tidak ada yang diubah.';
 
   @override
+  String get fmErrAttributesCopied =>
+      'Semuanya sudah disalin, tetapi beberapa folder hanya dapat dibuka oleh pemiliknya.';
+
+  @override
   String get fmErrChanged => 'Berubah sementara itu';
 
   @override

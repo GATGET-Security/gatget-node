@@ -28,7 +28,10 @@ import 'context_ext.dart';
     FileFailure.mountPoint => (title: l.fmErrMount, hint: l.fmErrMountHint(path)),
     FileFailure.protected => (title: l.fmErrProtected, hint: l.fmErrProtectedHint(path)),
     FileFailure.intoItself => (title: l.fmErrIntoItself, hint: path),
-    FileFailure.attributes => (title: l.fmErrAttributes, hint: l.fmErrAttributesHint),
+    FileFailure.attributes => (
+      title: l.fmErrAttributes,
+      hint: error.detail == 'copied' ? l.fmErrAttributesCopied : l.fmErrAttributesHint,
+    ),
     FileFailure.unsafe => (title: l.fmErrUnsafe, hint: l.fmConflictLargeHint(FileOperations.maxOverwrite ~/ (1 << 20))),
     FileFailure.incomplete => (title: l.fmErrIncomplete, hint: l.fmErrIncompleteHint),
     FileFailure.tooMany => (title: l.fmErrTooMany, hint: l.fmErrTooManyHint(FileOperations.maxEntries)),

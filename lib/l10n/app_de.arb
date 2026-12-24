@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, =1{{count} Eintrag} other{{count} Einträge}}",
   "fmErrAttributes": "Eigentümer oder Berechtigungen lassen sich nicht erhalten",
   "fmErrAttributesHint": "Der angemeldete Benutzer darf sie nicht setzen. Es wurde nichts geändert.",
+  "fmErrAttributesCopied": "Es wurde alles kopiert, aber manche Ordner darf nur ihr Eigentümer öffnen.",
   "fmErrChanged": "Inzwischen geändert",
   "fmErrChangedHint": "{path} ist nicht mehr das, was du gesehen hast. Es wurde nichts weiter geändert.",
   "fmErrCrossDevice": "Auf einem anderen Dateisystem",

@@ -1970,6 +1970,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmErrAttributesHint => 'The signed-in user may not set them. Nothing was changed.';
 
   @override
+  String get fmErrAttributesCopied => 'Everything was copied, but only their owner may open some of the folders.';
+
+  @override
   String get fmErrChanged => 'Changed in the meantime';
 
   @override

@@ -340,7 +340,7 @@ final class FileOperations {
     try {
       final top = await _look(hidden.path);
       hidden.isDirectory ??= top?.type == RemoteFileType.directory;
-      if (await _look(hidden.ready) != null) await _recover(hidden);
+      if (hidden.hasBegun && await _look(hidden.ready) != null) await _recover(hidden);
       for (final f in [hidden.former, hidden.ready, hidden.data]) {
         if (await _look(f) != null) await fs.removeFile(f);
       }
@@ -420,7 +420,9 @@ final class FileOperations {
     required RemoteFile was,
   }) async {
     await _checkRoom(hidden.target, content.length);
-    hidden.was = was;
+    hidden
+      ..directory = await fs.resolve(RemotePath.parent(hidden.target))
+      ..was = was;
     await fs.rename(hidden.data, hidden.ready);
     try {
       await remember?.call(hidden);
@@ -483,12 +485,15 @@ final class FileOperations {
           await file.setSize(former.length);
         }
         await _restoreMode(file, original);
+        if (!sameBytes(await file.read(former.length), former)) throw RemoteFsException(FileFailure.incomplete, path);
+        await file.close();
         hidden?._torn = false;
         rethrow;
       }
       final now = await _restoreMode(file, original);
-      hidden?._torn = false;
+      // Network drives and quotas may tell only now that something is missing.
       await file.close();
+      hidden?._torn = false;
       return now;
     } on Object {
       await file.abort();
@@ -510,11 +515,15 @@ final class FileOperations {
   /// Makes the file [hidden] belongs to whole after an attempt that broke
   /// off while writing. Returns whether it has the new content.
   ///
-  /// Only a file in exactly the state such an attempt leaves is touched; what
+  /// Only for an attempt that had begun: before that, somebody else could
+  /// have learned the names of the [hidden] files. Only the same file is
+  /// touched, in exactly the state such an attempt leaves; what
   /// was added at its end since stays there. If someone else changed it,
   /// theirs stays, and what was there before is kept as a former version.
   Future<bool> _recover(HiddenFiles hidden, {bool resuming = false}) async {
     final target = hidden.target;
+    final was = hidden.was!;
+    await _stays(RemotePath.parent(target), hidden.directory!);
     Future<(RemoteFile, Uint8List)?> read(String path) async {
       final f = await _look(path);
       if (f == null || f.type != RemoteFileType.file || f.size > maxOverwrite) return null;
@@ -525,7 +534,7 @@ final class FileOperations {
     if (content == null) throw RemoteFsException(FileFailure.changed, hidden.path);
     final former = (await read(hidden.former))?.$2;
     final now = await read(target);
-    final there = now?.$2;
+    final there = now?.$1.uid == was.uid && now?.$1.gid == was.gid ? now?.$2 : null;
     // Without the old content the attempt was over, or had not begun.
     if (former == null) return there != null && sameBytes(there, content);
     final wanted = hidden.undo ? former : content;
@@ -721,7 +730,7 @@ final class FileOperations {
             cancel: cancel,
           );
         }
-        if (overwrite && await _look(hidden.ready) != null) {
+        if (overwrite && hidden.hasBegun && await _look(hidden.ready) != null) {
           // Everything had arrived; only writing it into the file broke off,
           // or taking it back after an error.
           final whole = await _recover(hidden, resuming: true);
@@ -818,20 +827,22 @@ final class FileOperations {
 
   /// The same for a directory this app made, with the permissions
   /// [_ownDirectory]. No other directory has those: whatever took its name
-  /// keeps its attributes. Where it cannot be told, it stays private.
-  Future<void> _copyDirectoryAttributes(String path, RemoteFile like, {required bool keepAccess}) async {
+  /// keeps its attributes. Where it cannot be told, it stays private and the
+  /// answer is `false`.
+  Future<bool> _copyDirectoryAttributes(String path, RemoteFile like, {required bool keepAccess}) async {
     final RemoteWriter directory;
     try {
       directory = await fs.openForAttributes(path);
     } on RemoteFsException catch (e) {
       if (e.kind == FileFailure.lost) rethrow;
-      return;
+      return false;
     }
     try {
       final now = await directory.stat();
       // A directory may hand on its group (02000).
-      if (now.type != RemoteFileType.directory || (now.mode ?? 0) & ~0x400 != _ownDirectory) return;
+      if (now.type != RemoteFileType.directory || (now.mode ?? 0) & ~0x400 != _ownDirectory) return false;
       await _copyAttributes(directory, like, keepAccess: keepAccess);
+      return true;
     } finally {
       await directory.abort();
     }
@@ -987,6 +998,7 @@ final class FileOperations {
     bool overwrite = false,
     bool keepAccess = false,
     CancelToken? cancel,
+    void Function(HiddenFiles hidden)? onStarted,
     void Function(int bytes)? onProgress,
   }) async {
     final parent = await fs.resolve(RemotePath.parent(to));
@@ -1026,17 +1038,21 @@ final class FileOperations {
             like: f,
             keepAccess: keepAccess,
             stay: stay,
+            onStarted: onStarted,
             onProgress: (n) => onProgress?.call(before + n),
             cancel: cancel,
           );
           before += f.size;
       }
     }
+    var same = true;
     // Last, because a read-only directory would refuse its own content.
     for (final (path, like) in directories.reversed) {
       await _stays(path, real[path]!);
-      await _copyDirectoryAttributes(path, like, keepAccess: keepAccess);
+      if (!await _copyDirectoryAttributes(path, like, keepAccess: keepAccess)) same = false;
     }
+    // Everything is there, but not as it was asked for.
+    if (keepAccess && !same) throw RemoteFsException(FileFailure.attributes, to, 'copied');
     return skipped;
   }
 
@@ -1113,6 +1129,7 @@ final class HiddenFiles {
     this.isDirectory,
     this.uid,
     this.was,
+    this.directory,
     this.undo = false,
   });
 
@@ -1122,6 +1139,7 @@ final class HiddenFiles {
     key: json['key']! as String,
     isDirectory: json['directory'] as bool?,
     uid: json['uid'] as int?,
+    directory: json['in'] as String?,
     undo: json['undo'] == true,
     was: switch (json['was']) {
       [final int? mode, final int? uid, final int? gid] => RemoteFile(
@@ -1141,6 +1159,7 @@ final class HiddenFiles {
     'directory': isDirectory,
     'uid': uid,
     if (undo) 'undo': true,
+    if (directory != null) 'in': directory,
     if (was case final f?) 'was': [f.mode, f.uid, f.gid],
   };
 
@@ -1158,6 +1177,12 @@ final class HiddenFiles {
 
   /// Attributes of the [target] before it was overwritten.
   RemoteFile? was;
+
+  /// Where the directory of the [target] really was then.
+  String? directory;
+
+  /// Whether this attempt came so far that the [target] may be written.
+  bool get hasBegun => was != null && directory != null;
 
   /// Whether a broken overwriting is to be taken back instead of finished.
   bool undo;

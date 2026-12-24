@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, other{{count} 个项目}}",
   "fmErrAttributes": "无法保留所有者或权限",
   "fmErrAttributesHint": "当前用户无权设置。未更改任何内容。",
+  "fmErrAttributesCopied": "所有内容均已复制，但部分文件夹只有其所有者可以打开。",
   "fmErrChanged": "期间已被更改",
   "fmErrChangedHint": "{path} 已不是你之前看到的内容。未再更改其他内容。",
   "fmErrCrossDevice": "位于其他文件系统",

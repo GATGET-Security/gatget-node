@@ -1978,6 +1978,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmErrAttributesHint => 'O usuário conectado não pode defini-los. Nada foi alterado.';
 
   @override
+  String get fmErrAttributesCopied => 'Tudo foi copiado, mas algumas pastas só podem ser abertas pelo proprietário.';
+
+  @override
   String get fmErrChanged => 'Alterado nesse meio-tempo';
 
   @override

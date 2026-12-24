@@ -3320,6 +3320,12 @@ abstract class AppLocalizations {
   /// **'The signed-in user may not set them. Nothing was changed.'**
   String get fmErrAttributesHint;
 
+  /// No description provided for @fmErrAttributesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything was copied, but only their owner may open some of the folders.'**
+  String get fmErrAttributesCopied;
+
   /// No description provided for @fmErrChanged.
   ///
   /// In en, this message translates to:

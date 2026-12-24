@@ -536,6 +536,7 @@
   "fmEntries": "{count, plural, other{{count} entri}}",
   "fmErrAttributes": "Pemilik atau izin tidak bisa dipertahankan",
   "fmErrAttributesHint": "Pengguna yang masuk tidak boleh mengaturnya. Tidak ada yang diubah.",
+  "fmErrAttributesCopied": "Semuanya sudah disalin, tetapi beberapa folder hanya dapat dibuka oleh pemiliknya.",
   "fmErrChanged": "Berubah sementara itu",
   "fmErrChangedHint": "{path} bukan lagi yang Anda lihat. Tidak ada lagi yang diubah.",
   "fmErrCrossDevice": "Di sistem file lain",

@@ -83,7 +83,9 @@ abstract class _Job {
 
   /// Removes what an ended attempt left on the phone.
   Future<void> discard(DeviceFiles device) async {}
-  HiddenFiles? get hidden => null;
+
+  /// What the running attempt has on the server.
+  HiddenFiles? hidden;
 
   /// Told about each hidden file as soon as it is there: until the transfer
   /// is over, nobody else may tidy it away.
@@ -95,9 +97,6 @@ final class _Upload extends _Job {
   final DeviceFile file;
   final String target;
   final bool overwrite;
-
-  @override
-  HiddenFiles? hidden;
 
   /// The complete file, once it was about to take its place.
   RemoteFile? _written;
@@ -293,6 +292,7 @@ final class _Copy extends _Job {
       overwrite: overwrite,
       keepAccess: keepAccess,
       cancel: t._cancel,
+      onStarted: (now) => hidden = now,
       onProgress: (n) {
         t._advance(n);
         changed();

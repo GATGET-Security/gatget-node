@@ -1987,6 +1987,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmErrAttributesHint => 'El usuario conectado no puede establecerlos. No se cambió nada.';
 
   @override
+  String get fmErrAttributesCopied => 'Se ha copiado todo, pero algunas carpetas solo las puede abrir su propietario.';
+
+  @override
   String get fmErrChanged => 'Cambiado entretanto';
 
   @override
