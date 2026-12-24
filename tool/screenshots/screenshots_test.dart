@@ -194,8 +194,12 @@ void main() {
         await settle(tester);
         await tester.tap(find.byType(FilledButton).last);
         await settle(tester);
-        final homepage = await (await container.read(demoFilesProvider).open()).stat('/opt/homepage');
-        container.read(fileClipboardProvider.notifier).take(SshHost.demoHost, [homepage], move: false);
+        // The demo takes its time, and only the settling lets it pass.
+        unawaited(() async {
+          final homepage = await (await container.read(demoFilesProvider).open()).stat('/opt/homepage');
+          container.read(fileClipboardProvider.notifier).take(SshHost.demoHost, [homepage], move: false);
+        }());
+        await settle(tester);
         await shot('files_tabs');
         unawaited(openSpacePage(tester.element(find.byType(Scaffold).last), SshHost.demoHost, '/'));
         await shot('files_space');

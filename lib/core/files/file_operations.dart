@@ -318,15 +318,21 @@ final class FileOperations {
   /// Whether [path] was created in the private directory, and not in another
   /// one that had its name for a moment. SFTP cannot ask both at once; so
   /// often in turn, that nobody can swap them in time.
-  Future<bool> isInside(HiddenFiles hidden, String path) async {
+  /// Unless it is [given] away already, it belongs to whoever made it.
+  Future<bool> isInside(
+    HiddenFiles hidden,
+    String path, {
+    RemoteFileType type = RemoteFileType.file,
+    bool given = false,
+  }) async {
     final looks = await Future.wait([
       for (var i = 0; i < 16; i++) ...[look(hidden.path), look(path)],
     ]);
     for (final (i, f) in looks.indexed) {
       final right = i.isEven
           ? f?.type == RemoteFileType.directory && (f!.mode ?? 0) & 0x1ff == onlyOwner
-          : f?.type == RemoteFileType.file;
-      if (!right || f!.uid != hidden.uid) return false;
+          : f?.type == type;
+      if (!right || f!.uid != hidden.uid && (i.isEven || !given)) return false;
     }
     return true;
   }
@@ -377,7 +383,7 @@ final class FileOperations {
   Future<void> _discardTree(HiddenFiles hidden) async {
     final top = await look(hidden.path);
     if (top == null || top.type != RemoteFileType.directory) return;
-    if (hidden.uid == null) {
+    if (hidden.uid == null && top.uid != null) {
       // It ended before it was known whose it is, and before anything was in it.
       return tolerate(() => fs.removeDirectory(hidden.path));
     }

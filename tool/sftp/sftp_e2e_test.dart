@@ -1629,7 +1629,7 @@ ln -s /etc/shadow s/abs; mkfifo s/pipe; for i in $(seq 40); do echo $i >s/a/f$i;
       expect(await _sh('stat -c "%U %a" /elsewhere/.Trash-3000'), 'tester 700');
       expect((await Trash(ops).list()).map((i) => i.original), contains('/elsewhere/$n/f'));
       final all = await Trash(ops).list();
-      await Trash(ops).purge(all, await Trash(ops).scan(all));
+      await Trash(ops).purge(await Trash(ops).scan(all));
       expect(await Trash(ops).list(), isEmpty);
       await _sh('chmod 777 /elsewhere; echo x >/elsewhere/$n/g');
       await expectLater(

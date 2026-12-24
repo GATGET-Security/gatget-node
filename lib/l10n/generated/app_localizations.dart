@@ -4958,6 +4958,12 @@ abstract class AppLocalizations {
   /// **'{name} is back in {folder}'**
   String fmTrashRestored(String folder, String name);
 
+  /// No description provided for @fmTrashStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays, cannot be deleted from here: {count}'**
+  String fmTrashStays(int count);
+
   /// No description provided for @fmTrashed.
   ///
   /// In en, this message translates to:

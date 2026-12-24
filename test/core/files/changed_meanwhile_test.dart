@@ -17,6 +17,7 @@ final class _Hooked implements RemoteFs {
   _Hooked(this._fs);
   final RemoteFs _fs;
   Future<void> Function(String path)? beforeCreate;
+  Future<RemoteWriter> Function(String path, Future<RemoteWriter> Function() open)? aroundReopening;
 
   @override
   Future<RemoteWriter> create(String path, {bool private = false}) async {
@@ -60,8 +61,11 @@ final class _Hooked implements RemoteFs {
   @override
   Future<RemoteWriter> openForAttributes(String path) => _fs.openForAttributes(path);
   @override
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) =>
-      _fs.openForWriting(path, offset: offset, readable: readable);
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) {
+    Future<RemoteWriter> open() => _fs.openForWriting(path, offset: offset, readable: readable);
+    return aroundReopening?.call(path, open) ?? open();
+  }
+
   @override
   bool get isClosed => _fs.isClosed;
   @override
@@ -311,7 +315,7 @@ void main() {
     expect(await fs.readLink('/srv/l'), '/etc/hosts');
     await trash.put(await listed());
     final items = await trash.list();
-    await trash.purge(items, await trash.scan(items));
+    await trash.purge(await trash.scan(items));
     expect(await trash.list(), isEmpty);
     expect((await fs.stat('/etc/hosts')).size, greaterThan(0));
   });
@@ -324,10 +328,116 @@ void main() {
     final scan = await trash.scan(items);
     expect((scan.files, scan.directories), (3, 2));
     await FileOperations(fs).createText('${items.single.file.path}/new', _bytes('x'));
-    await expectLater(trash.purge(items, scan), throwsA(isA<RemoteFsException>()));
+    await expectLater(trash.purge(scan), throwsA(isA<RemoteFsException>()));
     final left = await trash.list();
     expect(left.single.original, '/opt/homepage', reason: 'its note stays with it');
     expect((await fs.list(left.single.file.path)).map((f) => f.name), ['new']);
+  });
+
+  test('what took the place of something in the trash after the question stays', () async {
+    final fs = await _host().open();
+    final ops = FileOperations(fs), trash = Trash(FileOperations(fs));
+    await ops.createText('/srv/a', _bytes('old'));
+    await trash.put(await fs.stat('/srv/a'));
+    final items = await trash.list();
+    final scan = await trash.scan(items);
+    await trash.restore(items.single, to: '/srv/b');
+    await ops.createText('/srv/a', _bytes('other'));
+    await trash.put(await fs.stat('/srv/a'));
+    await expectLater(trash.purge(scan), _fails(FileFailure.changed));
+    expect((await trash.list()).single.file.size, 5);
+  });
+
+  test('what cannot be deleted does not hold up the rest of the trash', () async {
+    final fs = await _host().open();
+    final ops = FileOperations(fs), trash = Trash(FileOperations(fs));
+    for (final n in ['a', 'b']) {
+      await ops.createText('/srv/$n', _bytes(n));
+      await trash.put(await fs.stat('/srv/$n'));
+    }
+    final items = await trash.list();
+    final one = items.firstWhere((i) => i.name == 'a').file.path;
+    await fs.setModified(one, DateTime.utc(2001));
+    final scan = await trash.scan(items);
+    expect(scan.left.single.$1.name, 'a');
+    await trash.purge(scan);
+    expect((await trash.list()).single.name, 'a');
+  });
+
+  test('a file that broke off is never continued in a file of somebody else', () async {
+    // While it is opened again, the name leads to a file of the system.
+    for (final system in ['/etc/passwd', '/etc/secret']) {
+      var broke = 0;
+      for (var n = 8; n < 60; n++) {
+        final demo = _host();
+        final raw = await demo.open();
+        await raw.makeDirectory('/srv/theirs');
+        await raw.setOwner('/srv/theirs', 1000, 1000);
+        await FileOperations(raw).createText('/etc/secret', _bytes('of the system'));
+        await raw.setMode('/etc/secret', 0x180);
+        if (await FileOperations(raw).look('/etc/passwd') == null) {
+          await FileOperations(raw).createText('/etc/passwd', _bytes('root:x:0:0'));
+        }
+        final before = await _content(raw, system);
+        final name = RemotePath.name(system);
+        await raw.makeDirectory('/opt/d');
+        await FileOperations(raw).createText('/opt/d/$name', Uint8List(3 << 20));
+        final scan = await FileOperations(raw).scan([await raw.stat('/opt/d')]);
+        final copy = TreeCopy(scan, '/srv/theirs/d');
+        demo.breaksAfter = n;
+        try {
+          await copy.run(await demo.open(), FileOperations(await demo.open()));
+          break;
+        } on RemoteFsException {
+          broke++;
+        }
+        demo.repair();
+        final later = await demo.open();
+        final fs = _Hooked(later);
+        fs.aroundReopening = (path, open) async {
+          final hidden = RemotePath.parent(path);
+          await later.rename(hidden, '/srv/theirs/away');
+          await later.makeLink(hidden, '/etc');
+          final writer = await open();
+          await later.removeFile(hidden);
+          await later.rename('/srv/theirs/away', hidden);
+          return writer;
+        };
+        try {
+          await copy.run(await demo.open(), FileOperations(fs));
+        } on RemoteFsException {
+          // Refused or complete, both are fine.
+        }
+        expect(await _content(await demo.open(), system), before, reason: 'step $n');
+      }
+      expect(broke, greaterThan(5));
+    }
+  });
+
+  test('into a directory of another user a copy goes on after any break', () async {
+    var broke = 0;
+    for (var n = 8; n < 200; n++) {
+      final demo = _host();
+      final raw = await demo.open();
+      await raw.makeDirectory('/srv/theirs');
+      await raw.setOwner('/srv/theirs', 1000, 1000);
+      await raw.setMode('/opt/homepage/compose.yaml', 0x124); // 0444
+      final scan = await FileOperations(raw).scan([await raw.stat('/opt/homepage')]);
+      final copy = TreeCopy(scan, '/srv/theirs/d', keepAccess: true, verify: true);
+      demo.breaksAfter = n;
+      try {
+        await copy.run(await demo.open(), FileOperations(await demo.open()));
+        break;
+      } on RemoteFsException {
+        broke++;
+      }
+      demo.repair();
+      await copy.run(await demo.open(), FileOperations(await demo.open()));
+      final fs = await demo.open();
+      expect((await fs.stat('/srv/theirs/d/compose.yaml')).octal, '0444', reason: 'step $n');
+      expect(await _content(fs, '/srv/theirs/d/.env'), await _content(fs, '/opt/homepage/.env'));
+    }
+    expect(broke, greaterThan(40));
   });
 
   test('a directory exchanged by its owner gets no content', () async {

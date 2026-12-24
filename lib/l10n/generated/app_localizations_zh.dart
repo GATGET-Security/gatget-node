@@ -2799,6 +2799,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return '保留，无法从这里删除：$count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已将 $count 项移到回收站');
     return '$_temp0';

@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Se borra definitivamente y no se puede deshacer.",
   "fmTrashRestore": "Restaurar",
   "fmTrashRestored": "{name} vuelve a estar en {folder}",
+  "fmTrashStays": "Se queda, no se puede eliminar desde aquí: {count}",
   "fmTrashed": "{count, plural, =1{{count} entrada movida a la papelera} other{{count} entradas movidas a la papelera}}",
   "fmTwoPanes": "Dos ventanas",
   "fmType": "Tipo",

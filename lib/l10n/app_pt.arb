@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Isto exclui permanentemente e não pode ser desfeito.",
   "fmTrashRestore": "Restaurar",
   "fmTrashRestored": "{name} está de volta em {folder}",
+  "fmTrashStays": "Permanece, não pode ser excluído daqui: {count}",
   "fmTrashed": "{count, plural, =1{{count} entrada movida para a lixeira} other{{count} entradas movidas para a lixeira}}",
   "fmTwoPanes": "Duas janelas",
   "fmType": "Tipo",

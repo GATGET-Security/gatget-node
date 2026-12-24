@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Das löscht endgültig und lässt sich nicht rückgängig machen.",
   "fmTrashRestore": "Wiederherstellen",
   "fmTrashRestored": "{name} liegt wieder in {folder}",
+  "fmTrashStays": "Bleibt liegen, von hier nicht löschbar: {count}",
   "fmTrashed": "{count, plural, =1{{count} Eintrag in den Papierkorb gelegt} other{{count} Einträge in den Papierkorb gelegt}}",
   "fmTwoPanes": "Zwei Fenster",
   "fmType": "Typ",

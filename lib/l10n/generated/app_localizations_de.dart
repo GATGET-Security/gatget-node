@@ -3018,6 +3018,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Bleibt liegen, von hier nicht löschbar: $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

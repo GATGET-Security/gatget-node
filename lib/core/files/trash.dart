@@ -284,41 +284,61 @@ final class Trash {
     await ops.tolerate(() => _fs.removeFile(item.info));
   }
 
-  /// Counts what [items] hold, to be shown before [purge].
-  Future<TreeScan> scan(List<TrashItem> items, {CancelToken? cancel, void Function(int entries)? onProgress}) async {
-    final there = <RemoteFile>[];
+  /// Counts what [items] hold, to be shown before [purge]. What cannot be
+  /// deleted does not hold up the others.
+  Future<TrashScan> scan(List<TrashItem> items, {CancelToken? cancel, void Function(int entries)? onProgress}) async {
+    final out = TrashScan();
     for (final item in items) {
       cancel?.check();
+      try {
+        final now = await ops.look(item.file.path);
+        // Someone else emptied it.
+        if (now == null) continue;
+        if (!FileOperations.isSame(now, item.file)) throw RemoteFsException(FileFailure.changed, item.file.path);
+        final before = out.entries;
+        final found = await ops.scan(
+          [now],
+          forDeletion: true,
+          cancel: cancel,
+          onProgress: (n) => onProgress?.call(before + n),
+        );
+        out.found.add((item, found));
+      } on RemoteFsException catch (e) {
+        if (e.kind == FileFailure.lost || e.kind == FileFailure.cancelled) rethrow;
+        out.left.add((item, e));
+      }
+    }
+    return out;
+  }
+
+  /// Deletes for good exactly what [scan] found, which the user has agreed
+  /// to. What was added or took its place since stays.
+  Future<void> purge(TrashScan scan, {CancelToken? cancel, void Function(int done)? onProgress}) async {
+    var done = 0;
+    for (final (item, found) in scan.found) {
+      cancel?.check();
       final now = await ops.look(item.file.path);
-      // Someone else emptied it.
-      if (now == null) continue;
-      if (!FileOperations.isSame(now, item.file)) throw RemoteFsException(FileFailure.changed, item.file.path);
-      there.add(now);
+      if (now != null) {
+        if (!FileOperations.isSame(now, item.file)) throw RemoteFsException(FileFailure.changed, item.file.path);
+        final before = done;
+        await ops.delete(found, cancel: cancel, onProgress: (n) => onProgress?.call(before + n));
+      }
+      done += found.entries.length;
+      await ops.tolerate(() => _fs.removeFile(item.info));
     }
-    return ops.scan(there, forDeletion: true, cancel: cancel, onProgress: onProgress);
   }
+}
 
-  /// Deletes [items] for good: exactly what [scan] found, which the user has
-  /// agreed to. What was added since stays.
-  Future<void> purge(
-    List<TrashItem> items,
-    TreeScan scan, {
-    CancelToken? cancel,
-    void Function(int done)? onProgress,
-  }) async {
-    try {
-      await ops.delete(scan, cancel: cancel, onProgress: onProgress);
-    } on RemoteFsException catch (e) {
-      if (e.kind != FileFailure.lost) await ops.tolerate(() => _forget(items));
-      rethrow;
-    }
-    await _forget(items);
-  }
+/// What emptying the trash would delete.
+final class TrashScan {
+  final found = <(TrashItem, TreeScan)>[];
 
-  /// Removes the notes about what is gone.
-  Future<void> _forget(List<TrashItem> items) async {
-    for (final item in items) {
-      if (await ops.look(item.file.path) == null) await ops.tolerate(() => _fs.removeFile(item.info));
-    }
-  }
+  /// What stays, and why.
+  final left = <(TrashItem, RemoteFsException)>[];
+
+  int get files => found.fold(0, (n, f) => n + f.$2.files);
+  int get directories => found.fold(0, (n, f) => n + f.$2.directories);
+  int get entries => files + directories;
+  int get bytes => found.fold(0, (n, f) => n + f.$2.bytes);
+  bool get mountsUnknown => found.any((f) => f.$2.mountsUnknown);
 }

@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Удаление окончательное, отменить его нельзя.",
   "fmTrashRestore": "Восстановить",
   "fmTrashRestored": "{name} снова в {folder}",
+  "fmTrashStays": "Останется, отсюда удалить нельзя: {count}",
   "fmTrashed": "{count, plural, one{{count} запись перемещена в корзину} few{{count} записи перемещены в корзину} many{{count} записей перемещено в корзину} other{{count} записи перемещено в корзину}}",
   "fmTwoPanes": "Два окна",
   "fmType": "Тип",

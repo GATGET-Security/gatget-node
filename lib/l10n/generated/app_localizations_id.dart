@@ -2886,6 +2886,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Tetap ada, tidak dapat dihapus dari sini: $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

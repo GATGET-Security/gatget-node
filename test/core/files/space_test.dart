@@ -103,7 +103,7 @@ void main() {
       await trash.put(await fs.stat('/opt/homepage', followLinks: false));
       final shown = await trash.list();
       await trash.put(await fs.stat('/etc/motd', followLinks: false));
-      await trash.purge(shown, await trash.scan(shown));
+      await trash.purge(await trash.scan(shown));
       expect((await trash.list()).single.original, '/etc/motd');
     });
 

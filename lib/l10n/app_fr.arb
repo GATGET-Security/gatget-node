@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Suppression définitive, impossible à annuler.",
   "fmTrashRestore": "Restaurer",
   "fmTrashRestored": "{name} est de retour dans {folder}",
+  "fmTrashStays": "Restent, impossibles à supprimer d’ici : {count}",
   "fmTrashed": "{count, plural, one{{count} élément mis à la corbeille} other{{count} éléments mis à la corbeille}}",
   "fmTwoPanes": "Deux fenêtres",
   "fmType": "Type",

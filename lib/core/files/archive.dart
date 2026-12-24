@@ -500,11 +500,12 @@ final class ByteReader {
   ByteReader(Stream<Uint8List> source) : _source = StreamIterator(source);
   final StreamIterator<Uint8List> _source;
   Uint8List _chunk = Uint8List(0);
+  bool _ended = false;
   int _at = 0;
 
   Future<bool> _more() async {
     while (_at >= _chunk.length) {
-      if (!await _source.moveNext()) return false;
+      if (_ended || !await _source.moveNext()) return !(_ended = true);
       _chunk = _source.current;
       _at = 0;
     }
@@ -557,7 +558,9 @@ final class ByteReader {
     }
   }
 
-  Future<void> cancel() => _source.cancel();
+  Future<void> cancel() async {
+    if (!_ended) await _source.cancel();
+  }
 }
 
 /// Text of an archive: UTF-8, or the characters of old Windows systems.

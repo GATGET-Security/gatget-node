@@ -5,6 +5,7 @@ import 'file_operations.dart';
 import 'remote_file.dart';
 import 'remote_fs.dart';
 import 'remote_path.dart';
+import 'text_file.dart';
 
 /// A directory this app builds: a copy, or an unpacked archive.
 ///
@@ -171,6 +172,9 @@ final class NewTree {
       final there = await ops.look(_path(inside));
       if (there?.type != RemoteFileType.link || await ops.fs.readLink(_path(inside)) != to) rethrow;
     }
+    if (!await _isWhereItBelongs(ops, _path(inside), type: RemoteFileType.link)) {
+      throw RemoteFsException(FileFailure.changed, _path(inside));
+    }
   }
 
   /// Adds a file; several may be added at once. [open] gives its content from a position on; if it
@@ -201,21 +205,21 @@ final class NewTree {
       if (_partial.contains(inside)) {
         final there = await ops.look(path);
         if (there != null) {
-          // Nobody else can enter the directory, so it is ours.
           if (there.type != RemoteFileType.file) throw RemoteFsException(FileFailure.changed, path);
-          if (resumable && there.size <= size) {
+          if (resumable && there.size <= size) writer = await _reopen(ops, there, open);
+          if (writer != null) {
             sent = there.size;
+          } else {
+            // It may have got its owner already.
+            if (!await _isWhereItBelongs(ops, path, given: true)) throw RemoteFsException(FileFailure.changed, path);
+            await fs.removeFile(path);
           }
-          writer = await fs.openForWriting(path, offset: sent);
         }
       }
       _partial.add(inside);
       writer ??= await fs.create(path, private: true);
       // Before the first byte: its name may have led somewhere else.
-      if (_exposed && _hasModes && !await ops.isInside(_hidden!, path)) {
-        throw RemoteFsException(FileFailure.changed, path);
-      }
-      if (sent == 0) await writer.setSize(0);
+      if (!await _isWhereItBelongs(ops, path)) throw RemoteFsException(FileFailure.changed, path);
       onProgress?.call(sent);
       await hash?.addStart(open, sent, cancel);
       if (sent < size) {
@@ -239,6 +243,53 @@ final class NewTree {
       await writer?.abort();
       rethrow;
     }
+  }
+
+  Future<bool> _isWhereItBelongs(
+    FileOperations ops,
+    String path, {
+    RemoteFileType type = RemoteFileType.file,
+    bool given = false,
+  }) async => !_exposed || !_hasModes || await ops.isInside(_hidden!, path, type: type, given: given);
+
+  /// Opens the file [there] that broke off, to go on with it. `null` if that
+  /// is not possible, or if another user could have put something else in its
+  /// place: writing into a file that is not ours would destroy it.
+  Future<RemoteWriter?> _reopen(FileOperations ops, RemoteFile there, Stream<Uint8List> Function(int) open) async {
+    // It was private, and gets other attributes only at the end.
+    if (_exposed && (there.uid != _hidden!.uid || (there.mode ?? 0) & 0xfff != 0x180)) return null;
+    final RemoteWriter writer;
+    try {
+      writer = await ops.fs.openForWriting(there.path, offset: there.size, readable: _exposed);
+    } on RemoteFsException catch (e) {
+      // It may be read-only already, like the original.
+      if (e.kind == FileFailure.permission) return null;
+      rethrow;
+    }
+    try {
+      // The open file itself, whatever its name leads to by now.
+      if (FileOperations.isSame(await writer.stat(), there) &&
+          (!_exposed || there.size > 0 && await _beginsLike(writer, there.size, open))) {
+        return writer;
+      }
+    } on Object {
+      await writer.abort();
+      rethrow;
+    }
+    await writer.abort();
+    return null;
+  }
+
+  static Future<bool> _beginsLike(RemoteWriter writer, int size, Stream<Uint8List> Function(int) open) async {
+    final length = size < 0x10000 ? size : 0x10000;
+    final start = BytesBuilder();
+    await for (final chunk in open(0)) {
+      start.add(chunk);
+      if (start.length >= length) break;
+    }
+    if (start.length < length) return false;
+    final want = Uint8List.sublistView(start.takeBytes(), 0, length);
+    return sameBytes(await writer.read(length), want);
   }
 
   /// Where a file that was added is until [finish].

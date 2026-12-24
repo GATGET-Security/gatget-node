@@ -2985,6 +2985,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Stays, cannot be deleted from here: $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

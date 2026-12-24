@@ -3004,6 +3004,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Permanece, não pode ser excluído daqui: $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -66,7 +66,9 @@ often lack, and every path in a command line is a risk.
     can check, so the user is asked.
 15. **Where another user could exchange a directory on the way** (their own, or one others
     may write to), the app looks where a new file ended up before its first byte. SFTP cannot
-    ask both at once: an empty file may stay behind elsewhere, never content.
+    ask both at once: an empty file may stay behind elsewhere, never content, and a link of
+    a copied folder may end up there. A file that broke off is only continued if the open
+    file is private and begins with the same content.
 
 **Room for more:** SMB and WebDAV need another `FileConnection`, other systems another
 `SystemKind`. Everything above works with `RemoteFs`. A Proxmox server is still needed to

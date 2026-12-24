@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "将永久删除，无法撤销。",
   "fmTrashRestore": "恢复",
   "fmTrashRestored": "{name} 已恢复到 {folder}",
+  "fmTrashStays": "保留，无法从这里删除：{count}",
   "fmTrashed": "{count, plural, other{已将 {count} 项移到回收站}}",
   "fmTwoPanes": "双窗口",
   "fmType": "类型",

@@ -3140,6 +3140,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Останется, отсюда удалить нельзя: $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

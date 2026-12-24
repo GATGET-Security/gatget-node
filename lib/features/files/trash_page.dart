@@ -121,7 +121,7 @@ class _TrashPageState extends ConsumerState<TrashPage> {
 
   Future<void> _purge(List<TrashItem> items, {required bool all}) async {
     final l = context.l10n;
-    final TreeScan? scan;
+    final TrashScan? scan;
     try {
       scan = await runWithProgress(
         context,
@@ -133,7 +133,11 @@ class _TrashPageState extends ConsumerState<TrashPage> {
       return _load();
     }
     if (scan == null || !mounted) return;
-    final found = scan, count = scan.entries.length;
+    if (scan.found.isEmpty) {
+      if (scan.left.firstOrNull case (_, final why)?) _fail(why);
+      return _load();
+    }
+    final found = scan, count = scan.entries, going = [for (final (i, _) in scan.found) i];
     final ok = await showConfirmSheet(
       context,
       icon: LucideIcons.trash2,
@@ -142,8 +146,9 @@ class _TrashPageState extends ConsumerState<TrashPage> {
           ? l.fmTrashPurgeBody
           : l.fmDeleteFolderBody(l.fmFiles(found.files), l.fmFolders(found.directories)),
       bullets: [
-        for (final i in items.take(5)) shown(i.name),
-        if (items.length > 5) l.andMore(items.length - 5),
+        for (final i in going.take(5)) shown(i.name),
+        if (going.length > 5) l.andMore(going.length - 5),
+        if (found.left.isNotEmpty) l.fmTrashStays(found.left.length),
         if (found.mountsUnknown) l.fmMountsUnknown,
         if (found.bytes > 0) l.fmDeleteSize(context.fmt.bytes(found.bytes)),
       ],
@@ -155,7 +160,7 @@ class _TrashPageState extends ConsumerState<TrashPage> {
     if (!ok || !mounted) return;
     try {
       await runWithProgress<bool>(context, l.fmDeleting, (cancel, report) async {
-        await _run((t) => t.purge(items, found, cancel: cancel, onProgress: (n) => report(l.fmProgressOf(n, count))));
+        await _run((t) => t.purge(found, cancel: cancel, onProgress: (n) => report(l.fmProgressOf(n, count))));
         return true;
       });
     } on Object catch (e) {

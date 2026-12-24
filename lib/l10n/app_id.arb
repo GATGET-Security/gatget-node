@@ -809,6 +809,7 @@
   "fmTrashPurgeBody": "Ini menghapus permanen dan tidak dapat dibatalkan.",
   "fmTrashRestore": "Pulihkan",
   "fmTrashRestored": "{name} kembali di {folder}",
+  "fmTrashStays": "Tetap ada, tidak dapat dihapus dari sini: {count}",
   "fmTrashed": "{count, plural, other{{count} entri dipindahkan ke tempat sampah}}",
   "fmTwoPanes": "Dua jendela",
   "fmType": "Jenis",

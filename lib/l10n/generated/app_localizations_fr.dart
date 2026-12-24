@@ -3030,6 +3030,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String fmTrashStays(int count) {
+    return 'Restent, impossibles à supprimer d’ici : $count';
+  }
+
+  @override
   String fmTrashed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

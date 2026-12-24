@@ -2048,6 +2048,14 @@
       }
     }
   },
+  "fmTrashStays": "Stays, cannot be deleted from here: {count}",
+  "@fmTrashStays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmTrashed": "{count, plural, =1{{count} entry moved to the trash} other{{count} entries moved to the trash}}",
   "@fmTrashed": {
     "placeholders": {
