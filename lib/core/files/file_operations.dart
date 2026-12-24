@@ -305,7 +305,7 @@ final class FileOperations {
     try {
       final made = await writer.stat();
       if (hidden.isDirectory!) {
-        final ours = made.uid == hidden.uid && (!private || await _isInside(hidden, path));
+        final ours = made.uid == hidden.uid && (!private || await isInside(hidden, path));
         if (!ours) throw RemoteFsException(FileFailure.changed, hidden.path);
       }
       return (writer, made);
@@ -318,7 +318,7 @@ final class FileOperations {
   /// Whether [path] was created in the private directory, and not in another
   /// one that had its name for a moment. SFTP cannot ask both at once; so
   /// often in turn, that nobody can swap them in time.
-  Future<bool> _isInside(HiddenFiles hidden, String path) async {
+  Future<bool> isInside(HiddenFiles hidden, String path) async {
     final looks = await Future.wait([
       for (var i = 0; i < 16; i++) ...[look(hidden.path), look(path)],
     ]);
@@ -376,7 +376,12 @@ final class FileOperations {
   /// this app made; nothing is followed out of it.
   Future<void> _discardTree(HiddenFiles hidden) async {
     final top = await look(hidden.path);
-    if (top == null || top.type != RemoteFileType.directory || top.uid != hidden.uid) return;
+    if (top == null || top.type != RemoteFileType.directory) return;
+    if (hidden.uid == null) {
+      // It ended before it was known whose it is, and before anything was in it.
+      return tolerate(() => fs.removeDirectory(hidden.path));
+    }
+    if (top.uid != hidden.uid) return;
     final found = await scan([top], forDeletion: true);
     for (final d in found.entries.where((f) => f.type == RemoteFileType.directory)) {
       // A read-only directory keeps its content from being deleted.
@@ -627,7 +632,14 @@ final class FileOperations {
 
   /// Whether two looks at a file show the same state of the same file.
   static bool isSame(RemoteFile a, RemoteFile b) =>
-      a.size == b.size && a.modified == b.modified && a.mode == b.mode && a.uid == b.uid && a.gid == b.gid;
+      a.type == b.type &&
+      // A list tells the size of what a link leads to. The link itself cannot
+      // be changed, only replaced by a newer one.
+      (a.size == b.size || a.type == RemoteFileType.link) &&
+      a.modified == b.modified &&
+      a.mode == b.mode &&
+      a.uid == b.uid &&
+      a.gid == b.gid;
 
   // --- Former versions ------------------------------------------------------
 

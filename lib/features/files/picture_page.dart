@@ -32,7 +32,7 @@ class PicturePage extends ConsumerStatefulWidget {
   final FilesAt at;
 
   static const maxBytes = 32 * 1024 * 1024;
-  static const maxPixels = 120 * 1000 * 1000;
+  static const maxPixels = 40 * 1000 * 1000;
   static const _side = 2560;
 
   /// `null` if it is no picture, or too large to unpack.

@@ -3155,8 +3155,8 @@ abstract class AppLocalizations {
   /// No description provided for @fmArchiveHolds.
   ///
   /// In en, this message translates to:
-  /// **'{files}, {folders}, {size} unpacked'**
-  String fmArchiveHolds(String files, String folders, String size);
+  /// **'{files}, {size} unpacked'**
+  String fmArchiveHolds(String files, String size);
 
   /// No description provided for @fmArchiveHostile.
   ///
@@ -3818,12 +3818,6 @@ abstract class AppLocalizations {
   /// **'Otherwise only the signed-in user may open the files. Others may never write.'**
   String get fmExtractKeepHint;
 
-  /// No description provided for @fmExtractTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpack {name}'**
-  String fmExtractTitle(String name);
-
   /// No description provided for @fmFiles.
   ///
   /// In en, this message translates to:
@@ -4064,6 +4058,12 @@ abstract class AppLocalizations {
   /// **'Move to …'**
   String get fmMoveTo;
 
+  /// No description provided for @fmMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving …'**
+  String get fmMoving;
+
   /// No description provided for @fmNameInvalid.
   ///
   /// In en, this message translates to:
@@ -4166,6 +4166,18 @@ abstract class AppLocalizations {
   /// **'Open as text'**
   String get fmOpenText;
 
+  /// No description provided for @fmOtherServerOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, open'**
+  String get fmOtherServerOpen;
+
+  /// No description provided for @fmOtherServerUnproven.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not connected to {server} right now, so nobody can check it. Is {address} still {name}? Otherwise you would change files on the wrong system.'**
+  String fmOtherServerUnproven(String server, String address, String name);
+
   /// No description provided for @fmOthers.
   ///
   /// In en, this message translates to:
@@ -4177,6 +4189,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Overwrite {count} file} other{Overwrite {count} files}}'**
   String fmOverwrite(int count);
+
+  /// No description provided for @fmOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite {name}?'**
+  String fmOverwriteTitle(String name);
 
   /// No description provided for @fmOwner.
   ///

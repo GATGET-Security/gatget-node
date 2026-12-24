@@ -284,18 +284,41 @@ final class Trash {
     await ops.tolerate(() => _fs.removeFile(item.info));
   }
 
-  /// Deletes [items] for good. They must have been shown to the user.
-  Future<void> purge(List<TrashItem> items, {CancelToken? cancel, void Function(int done)? onProgress}) async {
-    var done = 0;
+  /// Counts what [items] hold, to be shown before [purge].
+  Future<TreeScan> scan(List<TrashItem> items, {CancelToken? cancel, void Function(int entries)? onProgress}) async {
+    final there = <RemoteFile>[];
     for (final item in items) {
       cancel?.check();
       final now = await ops.look(item.file.path);
-      if (now != null) {
-        if (!FileOperations.isSame(now, item.file)) throw RemoteFsException(FileFailure.changed, item.file.path);
-        await ops.delete(await ops.scan([now], forDeletion: true, cancel: cancel), cancel: cancel);
-      }
-      await ops.tolerate(() => _fs.removeFile(item.info));
-      onProgress?.call(++done);
+      // Someone else emptied it.
+      if (now == null) continue;
+      if (!FileOperations.isSame(now, item.file)) throw RemoteFsException(FileFailure.changed, item.file.path);
+      there.add(now);
+    }
+    return ops.scan(there, forDeletion: true, cancel: cancel, onProgress: onProgress);
+  }
+
+  /// Deletes [items] for good: exactly what [scan] found, which the user has
+  /// agreed to. What was added since stays.
+  Future<void> purge(
+    List<TrashItem> items,
+    TreeScan scan, {
+    CancelToken? cancel,
+    void Function(int done)? onProgress,
+  }) async {
+    try {
+      await ops.delete(scan, cancel: cancel, onProgress: onProgress);
+    } on RemoteFsException catch (e) {
+      if (e.kind != FileFailure.lost) await ops.tolerate(() => _forget(items));
+      rethrow;
+    }
+    await _forget(items);
+  }
+
+  /// Removes the notes about what is gone.
+  Future<void> _forget(List<TrashItem> items) async {
+    for (final item in items) {
+      if (await ops.look(item.file.path) == null) await ops.tolerate(() => _fs.removeFile(item.info));
     }
   }
 }

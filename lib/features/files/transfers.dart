@@ -12,6 +12,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
+import '../manage/confirm_sheet.dart';
 
 IconData _icon(TransferKind k) => switch (k) {
   TransferKind.upload => LucideIcons.upload,
@@ -176,6 +177,26 @@ class TransferTile extends ConsumerWidget {
   const TransferTile({super.key, required this.transfer});
   final Transfer transfer;
 
+  /// Once more. Whoever agreed to replace a file did so for what was there then.
+  Future<void> _retry(BuildContext context, FileTransfers transfers) async {
+    final l = context.l10n;
+    final t = transfer;
+    if (t.overwrites) {
+      final ok = await showConfirmSheet(
+        context,
+        icon: LucideIcons.fileWarning,
+        title: l.fmOverwriteTitle(shown(t.name)),
+        body: l.fmConflictHint,
+        bullets: [shown(RemotePath.join(t.place, t.name))],
+        target: '${t.host.displayName} · ${t.host.address}',
+        confirmLabel: l.fmOverwrite(1),
+        destructive: true,
+      );
+      if (!ok) return;
+    }
+    transfers.retry(t);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -222,7 +243,7 @@ class TransferTile extends ConsumerWidget {
             IconButton(
               tooltip: l.fmRetryTransfer(shown(t.name)),
               icon: const Icon(LucideIcons.rotateCcw, size: 20),
-              onPressed: () => transfers.retry(t),
+              onPressed: () => unawaited(_retry(context, transfers)),
             ),
           if (!t.status.isOver)
             IconButton(

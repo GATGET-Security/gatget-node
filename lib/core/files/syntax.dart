@@ -56,6 +56,9 @@ enum Syntax {
     // All patterns as one: the first that fits at a place wins.
     var at = 0;
     final next = [for (final (r, _) in rules) _Lookup(r)];
+    // In endless lines the search for the other end of something would take
+    // endless as well. They stay without colors.
+    text = _withoutEndlessLines(text);
     while (at < text.length) {
       Match? best;
       var which = 0;
@@ -86,6 +89,24 @@ enum Syntax {
   ];
 
   static const _number = r'((?<![\w.-])-?\d+(?:\.\d+)?(?![\w.-]))';
+
+  static String _withoutEndlessLines(String text) {
+    const longest = 1000;
+    StringBuffer? out;
+    var copied = 0;
+    for (var start = 0; start < text.length;) {
+      final found = text.indexOf('\n', start);
+      final end = found < 0 ? text.length : found;
+      if (end - start > longest) {
+        (out ??= StringBuffer())
+          ..write(text.substring(copied, start))
+          ..write(' ' * (end - start));
+        copied = end;
+      }
+      start = end + 1;
+    }
+    return out == null ? text : (out..write(text.substring(copied))).toString();
+  }
 
   static final _ini = _all({
     r'(^[ \t]*[#;].*$)': [SyntaxKind.comment],
@@ -119,7 +140,8 @@ enum Syntax {
   });
   static final _shell = _all({
     r'(^[ \t]*#.*$)': [SyntaxKind.comment],
-    r'''("(?:[^"\\]|\\[\s\S])*")''': [SyntaxKind.string],
+    // Without its end it goes on to the end of the text.
+    r'''("(?:[^"\\]|\\[\s\S])*(?:"|\\?$(?![\s\S])))''': [SyntaxKind.string],
     r"('[^']*')": [SyntaxKind.string],
     r'([ \t]#.*$)': [SyntaxKind.comment],
     r'(^[ \t]*(?:export[ \t]+)?[A-Za-z_]\w*)(=)': [SyntaxKind.key, null],

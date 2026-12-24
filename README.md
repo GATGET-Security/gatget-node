@@ -20,8 +20,10 @@ GitHub for new releases without any account or token.
   <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
   <img src="docs/images/docker.png" width="240" alt="Docker containers by Compose project (dark)">
   <img src="docs/images/compose.png" width="240" alt="What an update of a Compose project changes (light)">
-  <img src="docs/images/files_home.png" width="240" alt="Start of the files: connections, quick access, favorites (light)">
+  <img src="docs/images/files_home.png" width="240" alt="Start of the files: all systems, quick access (light)">
   <img src="docs/images/files.png" width="240" alt="File manager over SFTP (light)">
+  <img src="docs/images/files_tabs.png" width="240" alt="Copying a folder from one system to another (light)">
+  <img src="docs/images/files_space.png" width="240" alt="What takes the space (light)">
 </p>
 
 <sub>Demo mode, simulated data.</sub>
@@ -74,11 +76,14 @@ GitHub for new releases without any account or token.
   - newer images are found by your server and show up in the maintenance center
   - updates with a look at what changes, a check afterwards and the former version kept for going back; nothing is ever deleted
 - **Files over SFTP**, a main view of its own that uses the SSH hosts of the terminal:
-  - connections, quick access to important folders, favorites, files opened last and running transfers on one page
+  - all nodes, VMs, containers and other SSH servers on one page, with quick access to important folders, files opened last and running transfers
+  - several folders and servers in tabs, on tablets two next to each other
+  - copy files and folders from one system to another through the phone, compared at the end, continued after a break; the original stays
+  - storage analysis, trash, ZIP and TAR archives, pictures
   - straight from a node, VM or container to its files; the app checks that the SSH host really is that system
   - the history holds only places, stays on the phone, and can be cleared or switched off
   - browse, search, sort, favorites; upload, download, rename, move, copy, several at once, with progress and resuming
-  - edit text and configuration files: owner, permissions, access lists (ACLs) and attributes stay, the former version is kept, changes by others are noticed
+  - edit text and configuration files with syntax colours, search and replace and a look at the changes: owner, permissions, access lists (ACLs) and attributes stay, the former version is kept, changes by others are noticed
   - owner and permissions; nothing is deleted or overwritten without asking
 - **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
 - **Storage**, from the overview: ZFS pool health, physical disks with SMART wear and temperature, storages.

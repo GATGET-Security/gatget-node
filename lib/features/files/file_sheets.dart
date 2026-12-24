@@ -281,6 +281,8 @@ enum Overwriting { possible, notFolders, notByMoving, tooLarge }
 /// What to do with names that exist at the destination.
 Future<OnConflict?> askConflict(
   BuildContext context, {
+  required SshHost host,
+  required String directory,
   required List<String> names,
   required Overwriting overwrite,
 }) => showAppSheet<OnConflict>(
@@ -296,7 +298,9 @@ Future<OnConflict?> askConflict(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.fmConflictTitle(names.length), style: context.text.titleLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            HostLine(host, path: directory),
+            const SizedBox(height: 12),
             for (final n in names.take(5)) Text('• $n', style: context.text.bodyMedium),
             if (names.length > 5) Text(l.andMore(names.length - 5), style: context.text.bodyMedium),
             const SizedBox(height: 12),

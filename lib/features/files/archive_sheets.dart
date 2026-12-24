@@ -2,8 +2,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/files/files.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
+import 'file_sheets.dart';
 
 typedef CompressWish = ({ArchiveFormat format, String name});
 
@@ -138,10 +140,11 @@ Future<ExtractWish?> showExtractPage(
   ArchiveListing listing, {
   required String directory,
   required String folder,
+  required SshHost host,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => ExtractPage(name: name, listing: listing, directory: directory, folder: folder),
+    builder: (_) => ExtractPage(name: name, listing: listing, directory: directory, folder: folder, host: host),
   ),
 );
 
@@ -152,11 +155,15 @@ class ExtractPage extends StatefulWidget {
     required this.listing,
     required this.directory,
     required this.folder,
+    required this.host,
   });
   final String name;
   final ArchiveListing listing;
   final String directory;
   final String folder;
+
+  /// Where it is unpacked.
+  final SshHost host;
 
   @override
   State<ExtractPage> createState() => _ExtractPageState();
@@ -227,15 +234,30 @@ class _ExtractPageState extends State<ExtractPage> {
         final badName = folder.isNotEmpty && !RemotePath.isValidName(folder);
         final ready = at.isNotEmpty && folder.isNotEmpty && !badPath && !badName && a.files + a.directories > 0;
         return Scaffold(
-          appBar: AppBar(title: Text(l.fmExtractTitle(widget.name), maxLines: 2, overflow: TextOverflow.ellipsis)),
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.fmExtract),
+                Text(
+                  widget.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                ),
+              ],
+            ),
+          ),
           body: CustomScrollView(
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                 sliver: SliverList.list(
                   children: [
+                    HostLine(widget.host),
+                    const SizedBox(height: 14),
                     Text(
-                      l.fmArchiveHolds(l.fmFiles(a.files), l.fmFolders(a.directories), context.fmt.bytes(a.bytes)),
+                      l.fmArchiveHolds(l.fmFiles(a.files), context.fmt.bytes(a.bytes)),
                       style: context.text.titleMedium,
                     ),
                     if (a.refused > 0) ...[

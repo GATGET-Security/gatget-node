@@ -195,6 +195,80 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('for good out of the trash: with numbers, and exactly what was counted', (tester) async {
+    final t = await _open(tester, '/opt');
+    final fs = await t.node.open();
+    final ops = FileOperations(fs);
+    await fs.makeDirectory('/opt/many');
+    for (var i = 0; i < 120; i++) {
+      await ops.createText('/opt/many/$i', utf8.encode('x' * 100));
+    }
+    await Trash(ops).put(await fs.stat('/opt/many', followLinks: false));
+    await _tap(tester, find.byTooltip('More'));
+    await _tap(tester, find.text('Trash'));
+    await _tap(tester, find.text('Empty trash'));
+    expect(find.textContaining('120 files in 1 folder'), findsOneWidget);
+    expect(find.textContaining('${_node.displayName} · ${_node.address}'), findsOneWidget);
+    await tester.ensureVisible(find.text('Delete permanently').last);
+    await tester.tap(find.text('Delete permanently').last, warnIfMissed: false);
+    await settle(tester);
+    expect(await Trash(ops).list(), hasLength(1), reason: 'the number was not typed');
+    await tester.enterText(find.byType(TextField).last, '121');
+    await settle(tester);
+    await _tap(tester, find.text('Delete permanently'));
+    expect(await Trash(ops).list(), isEmpty);
+    await unmountApp(tester);
+  });
+
+  testWidgets('replacing a file once more takes a new yes', (tester) async {
+    final t = await _open(tester, '/etc');
+    final fs = await t.node.open();
+    final transfers = t.app.read(fileTransfersProvider.notifier);
+    t.node.breaksAfter = 6;
+    transfers.copy(_node, await fs.stat('/etc/hosts'), '/etc/motd', overwrite: true);
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    t.node.repair();
+    await transfers.cancel(t.app.read(fileTransfersProvider).single);
+    await settle(tester);
+    // Somebody writes something new into it.
+    final now = await t.node.open();
+    await now.removeFile('/etc/motd');
+    await FileOperations(now).createText('/etc/motd', utf8.encode('new'));
+    t.app.read(routerProvider).go(Routes.files);
+    await settle(tester);
+    await _tap(tester, find.byTooltip('Transfer motd again'));
+    expect(find.text('Overwrite motd?'), findsOneWidget);
+    await _tap(tester, find.text('Cancel'));
+    expect(await _text(t.node, '/etc/motd'), 'new');
+    await _tap(tester, find.byTooltip('Transfer motd again'));
+    await _tap(tester, find.text('Overwrite 1 file'));
+    await _transfers(tester, t.app);
+    expect(await _text(t.node, '/etc/motd'), await _text(t.node, '/etc/hosts'));
+    await unmountApp(tester);
+  });
+
+  testWidgets('a move that stops halfway keeps the rest at hand', (tester) async {
+    final t = await _open(tester, '/tmp');
+    final fs = await t.node.open();
+    final ops = FileOperations(fs);
+    await fs.makeDirectory('/srv/in');
+    for (final n in ['a', 'b', 'c']) {
+      await ops.createText('/srv/in/$n', utf8.encode(n));
+    }
+    final files = await fs.list('/srv/in');
+    t.app.read(fileClipboardProvider.notifier).take(_node, files, move: true);
+    await settle(tester);
+    // Somebody else took the second one away.
+    await fs.removeFile('/srv/in/b');
+    await _tap(tester, find.text('Move here'));
+    expect(await _names(t.node, '/tmp'), {'a'});
+    expect(await _names(t.node, '/srv/in'), {'c'});
+    expect(t.app.read(fileClipboardProvider)!.files.map((f) => f.name), ['b', 'c']);
+    await unmountApp(tester);
+  });
+
   testWidgets('what takes the space, and from there to the folder', (tester) async {
     final t = await _open(tester, '/');
     await _tap(tester, find.byTooltip('More'));
@@ -203,7 +277,7 @@ void main() {
     expect(find.byType(SpacePage), findsOneWidget);
     // Shares, other disks and what the kernel makes up do not count.
     await tester.scrollUntilVisible(find.text('Not counted'), 200, scrollable: find.byType(Scrollable).last);
-    expect(find.textContaining('/mnt/backup'), findsWidgets);
+    await tester.scrollUntilVisible(find.textContaining('/mnt/backup'), 100, scrollable: find.byType(Scrollable).last);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
     await settle(tester);
     await _tap(tester, find.text('Largest files'));
@@ -277,6 +351,24 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('all are replaced, also those that are not marked', (tester) async {
+    final t = await _open(tester, '/opt/homepage/config');
+    final ops = FileOperations(await t.node.open());
+    await ops.createText('/opt/homepage/config/a.txt', utf8.encode('ab\n' * 6000));
+    await t.app.read(fileBrowserProvider((host: _node.id, tab: 1)).notifier).changed();
+    await settle(tester);
+    await _tap(tester, find.text('a.txt'));
+    await _tap(tester, find.byTooltip('Find'));
+    await tester.enterText(find.widgetWithText(TextField, 'Find'), 'b');
+    await tester.enterText(find.widgetWithText(TextField, 'Replace with'), r'$1');
+    await settle(tester, steps: 2);
+    await _tap(tester, find.byTooltip('Replace all'));
+    await _tap(tester, find.byTooltip('Save'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
+    expect(await _text(t.node, '/opt/homepage/config/a.txt'), 'a\$1\n' * 6000);
+    await unmountApp(tester);
+  });
+
   testWidgets('the terminal starts in the folder, and leads back to it', (tester) async {
     final t = await _open(tester, '/etc/network');
     await _tap(tester, find.byTooltip('More'));
@@ -286,6 +378,10 @@ void main() {
     final tab = t.app.read(terminalSessionsProvider).active!;
     expect(tab.target.key, 'ssh:${_node.id}/etc/network');
     expect(tab.session, isNotNull);
+    // The first one may be anywhere by now.
+    t.app.read(routerProvider).go(Routes.sshTerminal(_node.id, directory: '/etc/network'));
+    await settle(tester);
+    expect(t.app.read(terminalSessionsProvider).tabs, hasLength(2));
     await unmountApp(tester);
   });
 

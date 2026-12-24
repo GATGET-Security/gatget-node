@@ -814,11 +814,13 @@ class _SelectionActions extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: danger ? context.colors.danger : null),
               const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.labelMedium?.copyWith(color: danger ? context.colors.danger : null),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: context.text.labelMedium?.copyWith(color: danger ? context.colors.danger : null),
+                ),
               ),
             ],
           ),

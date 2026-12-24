@@ -37,6 +37,22 @@ class ServerGroup extends ConsumerStatefulWidget {
 class _ServerGroupState extends ConsumerState<ServerGroup> {
   bool _showRest = false;
 
+  /// [host], if it still is [system]. Numbers of guests and addresses are
+  /// used again: when nobody can tell, the user decides.
+  Future<SshHost?> _check(KnownSystem system, SshHost host) async {
+    if (widget.server.isDemo) return host;
+    if (widget.active) return confirmFileHost(context, ref, system.target, host);
+    final l = context.l10n;
+    final ok = await showConfirmSheet(
+      context,
+      icon: LucideIcons.shieldQuestionMark,
+      title: l.fmAccessUnprovenTitle(system.target.name),
+      body: l.fmOtherServerUnproven(widget.server.name, host.address, system.target.name),
+      confirmLabel: l.fmOtherServerOpen,
+    );
+    return ok ? host : null;
+  }
+
   /// Opens the files of [system], over [host] or one to be chosen.
   Future<void> _open(KnownSystem system, SshHost? host) async {
     final l = context.l10n;
@@ -53,14 +69,7 @@ class _ServerGroupState extends ConsumerState<ServerGroup> {
       if (ok) await ref.read(serversProvider.notifier).setActive(widget.server.id);
       return;
     }
-    var found = host;
-    if (host == null) {
-      found = await chooseFileHost(context, ref, system.target);
-    } else if (widget.active && !demo && ref.read(sessionConnectedProvider)) {
-      // Whether it still is this system. Without the Proxmox server nobody
-      // can tell, and the files show which SSH host they are of.
-      found = await confirmFileHost(context, ref, system.target, host);
-    }
+    final found = host == null ? await chooseFileHost(context, ref, system.target) : await _check(system, host);
     if (found != null && mounted) context.go(Routes.filesOf(found.id));
   }
 
@@ -104,6 +113,7 @@ class _ServerGroupState extends ConsumerState<ServerGroup> {
         connected: online,
         host: host,
         onTap: () => unawaited(_open(s, host)),
+        check: host == null ? null : () => _check(s, host),
         onChange: widget.active && !widget.server.isDemo
             ? () => unawaited(chooseFileHost(context, ref, s.target))
             : null,
@@ -242,6 +252,7 @@ class SystemRow extends ConsumerWidget {
     required this.connected,
     required this.host,
     required this.onTap,
+    this.check,
     this.onChange,
   });
   final Widget icon;
@@ -251,8 +262,17 @@ class SystemRow extends ConsumerWidget {
   final SshHost? host;
   final VoidCallback onTap;
 
+  /// Whether [host] still is the system of this row, before anything is
+  /// opened under its name. Returns the host to use.
+  final Future<SshHost?> Function()? check;
+
   /// Chooses another SSH connection for the system.
   final VoidCallback? onChange;
+
+  Future<void> _checked(BuildContext context, SshHost host, FutureOr<void> Function(SshHost) open) async {
+    final found = check == null ? host : await check!();
+    if (found != null && context.mounted) await open(found);
+  }
 
   Future<void> _places(BuildContext context, SshHost host) async {
     final path = await showPlacesSheet(context, host);
@@ -306,9 +326,21 @@ class SystemRow extends ConsumerWidget {
               tooltip: l.fmActionsFor(title),
               icon: Icon(Icons.more_vert_rounded, color: context.colors.textMuted),
               itemBuilder: (_) => [
-                item(LucideIcons.folderHeart, l.fmPlaces, () => unawaited(_places(context, h))),
-                item(LucideIcons.squareTerminal, l.fmTerminalOf(title), () => context.go(Routes.sshTerminal(h.id))),
-                item(LucideIcons.chartPie, l.fmFindSpace, () => unawaited(_space(context, h))),
+                item(
+                  LucideIcons.folderHeart,
+                  l.fmPlaces,
+                  () => unawaited(_checked(context, h, (h) => _places(context, h))),
+                ),
+                item(
+                  LucideIcons.squareTerminal,
+                  l.fmTerminalOf(title),
+                  () => unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id)))),
+                ),
+                item(
+                  LucideIcons.chartPie,
+                  l.fmFindSpace,
+                  () => unawaited(_checked(context, h, (h) => _space(context, h))),
+                ),
                 item(
                   pinned ? LucideIcons.pinOff : LucideIcons.pin,
                   pinned ? l.fmUnpin : l.fmPin,

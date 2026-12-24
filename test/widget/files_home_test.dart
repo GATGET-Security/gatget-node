@@ -23,6 +23,8 @@ import 'package:gatget_node/features/files/file_access.dart';
 import 'package:gatget_node/features/files/file_editor_page.dart';
 import 'package:gatget_node/features/files/files_home_page.dart';
 import 'package:gatget_node/features/files/files_page.dart';
+import 'package:gatget_node/features/files/space_page.dart';
+import 'package:gatget_node/features/files/system_groups.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -46,9 +48,11 @@ final class _Backend extends FaultyBackend {
   _Backend(super.inner);
   Object? error;
   Future<void>? gate;
+  int checksOfHosts = 0;
 
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
+    checksOfHosts++;
     await gate;
     if (error case final e?) throw e;
   }
@@ -365,6 +369,56 @@ void main() {
       await _tap(tester, row);
       expect(files, findsNothing);
       expect(find.textContaining('has changed since this connection was chosen'), findsOneWidget);
+      await unmountApp(tester);
+    });
+
+    testWidgets('on the first page every way to a system asks whether it still is that one', (tester) async {
+      const nas = SshHost(
+        id: 'nas',
+        name: 'NAS',
+        host: 'nas.invalid',
+        username: 'files',
+        hostKeyFingerprint: 'SHA256:a',
+      );
+      final t = await _real(tester, hosts: [nas]);
+      await openNode(tester, t.app);
+      await _tap(tester, find.text('NAS'));
+      final router = t.app.read(routerProvider)..go(Routes.files);
+      await settle(tester);
+      expect(find.byType(FilesHomePage), findsOneWidget);
+      t.app.read(fileTabsProvider.notifier).close(t.app.read(fileTabsProvider).all.firstOrNull?.id ?? 0);
+
+      t.backend.error = const MaintenanceException(AccessProblem.wrongMachine, 'other');
+      final row = find.widgetWithText(SystemRow, 'pve');
+      Future<void> refused(String? entry) async {
+        await _show(tester, row);
+        if (entry == null) {
+          await _tap(tester, find.descendant(of: row, matching: find.text('pve')));
+        } else {
+          await _tap(tester, find.byTooltip('Actions for pve'));
+          await _tap(tester, find.text(entry));
+        }
+        final checks = t.backend.checksOfHosts;
+        expect(checks, greaterThan(0), reason: entry);
+        t.backend.checksOfHosts = 0;
+        // The error, then the choice of another host.
+        await systemBack(tester);
+        await settle(tester);
+        await systemBack(tester);
+        await settle(tester);
+        expect(router.state.uri.path, Routes.files, reason: entry);
+        expect(find.byType(FilePane), findsNothing);
+        expect(find.byType(SpacePage), findsNothing);
+      }
+
+      t.backend.checksOfHosts = 0;
+      for (final entry in [null, 'Quick access', 'Terminal of pve', 'What takes the space?']) {
+        await refused(entry);
+      }
+      t.backend.error = null;
+      await _tap(tester, find.byTooltip('Actions for pve'));
+      await _tap(tester, find.text('What takes the space?'));
+      expect(find.byType(SpacePage), findsOneWidget);
       await unmountApp(tester);
     });
 

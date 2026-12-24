@@ -280,12 +280,12 @@ final class DemoFiles implements FileConnection {
 
   static const _names = {0: 'root', 33: 'www-data', 1000: 'admin'};
 
-  RemoteFile _describe(String path, _Node n) {
+  RemoteFile _describe(String path, _Node n, {int? size}) {
     final target = n.target == null ? null : _find(_real(path));
     return RemoteFile(
       path: path,
       type: n.type,
-      size: target?.size ?? n.size,
+      size: size ?? target?.size ?? n.size,
       mode: n.type == RemoteFileType.link ? 0x1ff : n.mode,
       uid: n.uid,
       gid: n.gid,
@@ -429,7 +429,9 @@ final class _DemoFs implements RemoteFs {
   @override
   Future<RemoteFile> stat(String path, {bool followLinks = true}) async {
     await _answer(path);
-    return _demo._describe(path, _demo._node(path, followLinks: followLinks));
+    final n = _demo._node(path, followLinks: followLinks);
+    // As with SFTP the link itself is as long as what it says.
+    return _demo._describe(path, n, size: n.type == RemoteFileType.link ? n.target!.length : null);
   }
 
   @override

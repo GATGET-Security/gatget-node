@@ -60,11 +60,13 @@ final class SshTarget extends TerminalTarget {
 
   /// Whether a path can be put into a command without any doubt: absolute,
   /// without control characters, characters that could not be read, and
-  /// backslashes, which not all shells take literally in quotes.
+  /// what not all shells take literally in quotes: backslashes, and in csh
+  /// exclamation marks. `cmd` of Windows knows no such quotes at all.
   static bool canStartIn(String path) =>
       path.startsWith('/') &&
       path.length <= 4096 &&
-      !path.runes.any((r) => r < 0x20 || r >= 0x7f && r < 0xa0 || r == 0x5c || r == 0xfffd);
+      !RegExp('^/[A-Za-z]:').hasMatch(path) &&
+      !path.runes.any((r) => r < 0x20 || r >= 0x7f && r < 0xa0 || r == 0x21 || r == 0x5c || r == 0xfffd);
 
   @override
   String get node => host.host;

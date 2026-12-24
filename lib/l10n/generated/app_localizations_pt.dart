@@ -1859,8 +1859,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmArchiveDuplicate => 'aparece duas vezes';
 
   @override
-  String fmArchiveHolds(String files, String folders, String size) {
-    return '$files, $folders, $size extraídos';
+  String fmArchiveHolds(String files, String size) {
+    return '$files, $size extraídos';
   }
 
   @override
@@ -2274,11 +2274,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Caso contrário, só o usuário conectado pode abrir os arquivos. Os outros nunca podem gravar.';
 
   @override
-  String fmExtractTitle(String name) {
-    return 'Extrair $name';
-  }
-
-  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arquivos', one: '$count arquivo');
     return '$_temp0';
@@ -2444,6 +2439,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmMoveTo => 'Mover para …';
 
   @override
+  String get fmMoving => 'Movendo …';
+
+  @override
   String get fmNameInvalid => 'Este nome não é possível';
 
   @override
@@ -2503,6 +2501,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmOpenText => 'Abrir como texto';
 
   @override
+  String get fmOtherServerOpen => 'Sim, abrir';
+
+  @override
+  String fmOtherServerUnproven(String server, String address, String name) {
+    return 'O app não está conectado a $server agora, então não pode verificar. $address ainda é $name? Se não for, você alteraria arquivos no sistema errado.';
+  }
+
+  @override
   String get fmOthers => 'Outros';
 
   @override
@@ -2514,6 +2520,11 @@ class AppLocalizationsPt extends AppLocalizations {
       one: 'Sobrescrever $count arquivo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String fmOverwriteTitle(String name) {
+    return 'Substituir $name?';
   }
 
   @override

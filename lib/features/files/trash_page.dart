@@ -15,6 +15,7 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../manage/confirm_sheet.dart';
 import '../terminal/ssh_prompts.dart';
+import 'file_actions.dart';
 import 'file_progress.dart';
 
 Future<void> openTrashPage(BuildContext context, SshHost host) =>
@@ -120,20 +121,41 @@ class _TrashPageState extends ConsumerState<TrashPage> {
 
   Future<void> _purge(List<TrashItem> items, {required bool all}) async {
     final l = context.l10n;
+    final TreeScan? scan;
+    try {
+      scan = await runWithProgress(
+        context,
+        l.fmCounting,
+        (cancel, report) => _run((t) => t.scan(items, cancel: cancel, onProgress: (n) => report(l.fmEntries(n)))),
+      );
+    } on Object catch (e) {
+      _fail(e);
+      return _load();
+    }
+    if (scan == null || !mounted) return;
+    final found = scan, count = scan.entries.length;
     final ok = await showConfirmSheet(
       context,
       icon: LucideIcons.trash2,
       title: all ? l.fmTrashEmptyTitle : l.fmDeleteTitle(shown(items.single.name)),
-      body: l.fmTrashPurgeBody,
-      bullets: [for (final i in items.take(5)) shown(i.name), if (items.length > 5) l.andMore(items.length - 5)],
-      target: widget.host.displayName,
+      body: found.directories == 0
+          ? l.fmTrashPurgeBody
+          : l.fmDeleteFolderBody(l.fmFiles(found.files), l.fmFolders(found.directories)),
+      bullets: [
+        for (final i in items.take(5)) shown(i.name),
+        if (items.length > 5) l.andMore(items.length - 5),
+        if (found.mountsUnknown) l.fmMountsUnknown,
+        if (found.bytes > 0) l.fmDeleteSize(context.fmt.bytes(found.bytes)),
+      ],
+      target: '${widget.host.displayName} · ${widget.host.address}',
       confirmLabel: l.deletePermanently,
       destructive: true,
+      typeToConfirm: count > FileActions.manyEntries ? '$count' : null,
     );
     if (!ok || !mounted) return;
     try {
       await runWithProgress<bool>(context, l.fmDeleting, (cancel, report) async {
-        await _run((t) => t.purge(items, cancel: cancel, onProgress: (n) => report(l.fmProgressOf(n, items.length))));
+        await _run((t) => t.purge(items, found, cancel: cancel, onProgress: (n) => report(l.fmProgressOf(n, count))));
         return true;
       });
     } on Object catch (e) {

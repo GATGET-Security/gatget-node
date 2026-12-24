@@ -76,6 +76,10 @@ final class Transfer {
   /// Reading back is what goes on right now.
   bool verifying = false;
 
+  /// Another attempt would replace a file that may have changed since the
+  /// user agreed to that: it takes a new answer.
+  bool get overwrites => _job.overwrites;
+
   /// Whether the same can be asked for once more after it failed.
   bool get canRetry =>
       status == TransferStatus.failed || status == TransferStatus.cancelled ? _job.again() != null : false;
@@ -132,6 +136,9 @@ abstract class _Job {
   bool get verifies => false;
   Future<void> run(_Run r);
 
+  /// Replaces a file that exists, as the user agreed for this attempt.
+  bool get overwrites => false;
+
   /// The same from the start, if that is possible.
   _Job? again() => null;
 
@@ -163,6 +170,9 @@ final class _Upload extends _Job {
   /// Without a size nobody could tell whether the rest fits.
   @override
   bool get resumable => file.size != null;
+
+  @override
+  bool get overwrites => overwrite;
 
   @override
   _Job again() => _Upload(file, target, overwrite: overwrite);
@@ -348,6 +358,8 @@ final class _Copy extends _Job {
   bool get resumable => true;
   @override
   bool get verifies => verify;
+  @override
+  bool get overwrites => overwrite;
 
   @override
   _Job again() => _Copy(root, to, overwrite: overwrite, keepAccess: keepAccess, verify: verify);

@@ -4,6 +4,45 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.10.0] – 2026-12-24
+
+A file manager for all your systems. This is a beta: try file changes on a
+system you can restore first. The update check of 0.9.0 and 0.9.1 finds this
+version; servers, SSH hosts, VPN profiles, favorites and settings stay.
+
+### Added
+
+- **All systems on one page:** nodes, VMs and containers of each server, foldable and searchable, with SSH hosts of your own below. You see which ones have an SSH connection and which are connected. Pin what you need often. The app connects to nothing by itself.
+- **Setting up SSH** starts with the question what you want to connect to: Proxmox host, VM, container or another server. Name and address are filled in; with several addresses you choose. Saved hosts are offered again, and still checked. The same in the terminal.
+- **Clear reasons when SSH fails:** no SSH service, wrong port, unknown name, no way to the address, no answer, each with what to do.
+- **Tabs:** several folders and servers open at once. Each keeps its place and selection. On tablets and in landscape two of them next to each other.
+- **Copy from one system to another,** files and whole folders. Everything runs encrypted through your phone without being stored on it, is read back and compared, and continues after a lost connection. The original always stays. Source and target are named at every step.
+- **Quick access** with understandable names and the path below, only for folders that exist on the system. Add, rename, sort and remove your own.
+- **Storage analysis:** what takes the space, by folder and by file, without other disks, shares and system folders. Also straight from the alert about a full storage. Nothing is deleted by itself.
+- **Archives:** pack and unpack ZIP, TAR and TAR.GZ. You see the content first; it always goes into a new folder. Dangerous paths and links are left out, and archives that swell to an enormous size are refused.
+- **Trash:** delete into the trash of the server, restore, empty it yourself. Where no safe trash is possible, the app says so.
+- **Editor:** colours for common formats, line numbers, search and replace, undo and redo, a look at your changes before saving, comparison with a former version, and a note when the file changed meanwhile. Large files open in parts.
+- **Pictures** (PNG, JPEG, GIF, WebP, BMP) open in the app.
+- **Shortcuts:** a terminal in the current folder and back, from Docker Compose projects to their files, and from failed updates to the system logs.
+- **Transfers:** remaining time, source and target, and "again" after an error.
+
+### Changed
+
+- Deleting now asks first whether to move to the trash or delete permanently.
+- A copied folder appears only when it is complete.
+
+### Fixed
+
+- A server that answers with something else than SSH was reported as a wrong password.
+
+### Known limitations
+
+- Copies between systems, packing and unpacking run through the phone and cost data. Owners and access lists (ACLs) are not carried over to another system. Moving between systems is not offered.
+- **Not shown:** PDF files (download them). Other archive formats, encrypted ZIP files.
+- Transfers need the app to stay open. Tabs are not kept after closing it.
+- You still need a Proxmox server to use the app.
+- **Not tested yet:** the new pages on a real phone or tablet, and copies between real servers over mobile data. The limitations of 0.9.1 still apply.
+
 ## [0.9.1] – 2026-12-24
 
 The file manager gets a tab of its own. This is a beta: try file changes on a

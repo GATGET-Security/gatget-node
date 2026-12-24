@@ -62,6 +62,8 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
   bool _matchCase = false;
   List<TextRange> _matches = const [];
   int _match = -1;
+
+  /// So many are marked; more would only slow down typing.
   static const _maxMatches = 5000;
 
   bool _loading = true;
@@ -152,7 +154,12 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
         return ops.readPart(path, math.max(0, from), length: _partSize);
       });
       if (!mounted) return;
-      setState(() => (_loading = false, _part = part));
+      setState(() {
+        _loading = false;
+        _part = part;
+        // Grown too large since it was opened: nothing to save any more.
+        _opened = null;
+      });
       if (_scroll.hasClients) _scroll.jumpTo(0);
       _remember();
     } on Object catch (e) {
@@ -178,17 +185,15 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     if (_finding && _text.text != _searched) _search(keep: true);
   }
 
+  RegExp _pattern(String query) => RegExp(RegExp.escape(query), caseSensitive: _matchCase, unicode: true);
+
   void _search({bool keep = false}) {
     final text = _searched = _text.text;
     final query = _find.text;
-    final found = <TextRange>[];
-    if (query.isNotEmpty) {
-      final pattern = RegExp(RegExp.escape(query), caseSensitive: _matchCase, unicode: true);
-      for (final m in pattern.allMatches(text)) {
-        found.add(TextRange(start: m.start, end: m.end));
-        if (found.length == _maxMatches) break;
-      }
-    }
+    final found = [
+      if (query.isNotEmpty)
+        for (final m in _pattern(query).allMatches(text).take(_maxMatches)) TextRange(start: m.start, end: m.end),
+    ];
     final from = _text.selection.isValid ? _text.selection.start : 0;
     final next = found.indexWhere((m) => m.start >= from);
     setState(() {
@@ -242,16 +247,9 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
 
   void _replaceAll() {
     if (_matches.isEmpty) return;
-    final out = StringBuffer();
-    var at = 0;
-    for (final m in _matches) {
-      out
-        ..write(_text.text.substring(at, m.start))
-        ..write(_replace.text);
-      at = m.end;
-    }
-    out.write(_text.text.substring(at));
-    _text.value = TextEditingValue(text: out.toString(), selection: const TextSelection.collapsed(offset: 0));
+    // Everywhere, not only where [_maxMatches] are marked.
+    final text = _text.text.replaceAllMapped(_pattern(_find.text), (_) => _replace.text);
+    _text.value = TextEditingValue(text: text, selection: const TextSelection.collapsed(offset: 0));
   }
 
   // --- Saving ------------------------------------------------------------------

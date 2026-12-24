@@ -60,6 +60,9 @@ final class TreeCopy {
   int _before = 0;
   final _done = <String>{};
 
+  /// Files an earlier attempt may have begun.
+  final _begun = <String>{};
+
   /// So many small files are on their way at once: each takes several
   /// answers of both servers.
   static const _together = 6;
@@ -134,7 +137,11 @@ final class TreeCopy {
     final f = root;
     await target.writeFile(
       target: to,
-      open: (offset) => source.read(f.path, offset: offset, length: f.size - offset, expect: f),
+      open: (offset) async* {
+        // The rest of another version would make a mixture of both.
+        if (offset > 0 && !await _isUnchanged(source, f)) throw RemoteFsException(FileFailure.changed, f.path);
+        yield* source.read(f.path, offset: offset, length: f.size - offset, expect: f);
+      },
       size: f.size,
       overwrite: overwrite,
       like: _like(f),
@@ -156,14 +163,17 @@ final class TreeCopy {
   /// That a file changed is no reason to give up the copy, as with logs; the
   /// user should know.
   Future<void> _checkSource(RemoteFs source, RemoteFile f) async {
-    if (!verify && !betweenSystems) return;
     try {
-      final now = await source.stat(f.path, followLinks: false);
-      if (now.size != f.size || now.modified != f.modified) changed++;
+      if (!await _isUnchanged(source, f)) changed++;
     } on RemoteFsException {
       // The copy is complete.
       changed++;
     }
+  }
+
+  Future<bool> _isUnchanged(RemoteFs source, RemoteFile f) async {
+    final now = await source.stat(f.path, followLinks: false);
+    return now.size == f.size && now.modified == f.modified;
   }
 
   Future<void> _directory(
@@ -184,6 +194,8 @@ final class TreeCopy {
     Future<void> add(RemoteFile f) async {
       final inside = _inside(f);
       if (!_done.contains(inside)) {
+        // A file that changed since is sent anew, not continued.
+        final resumable = _begun.add(inside) || await _isUnchanged(source, f);
         await tree.file(
           target,
           inside,
@@ -191,6 +203,7 @@ final class TreeCopy {
           size: f.size,
           like: _like(f),
           keepAccess: keepAccess,
+          resumable: resumable,
           verify: verify,
           onProgress: (n) {
             running[inside] = n;
@@ -249,6 +262,7 @@ final class TreeCopy {
           }
           _next = end;
           _done.clear();
+          _begun.clear();
           running.clear();
           progress();
           if (verify) onVerify?.call(_before);
@@ -260,7 +274,7 @@ final class TreeCopy {
     }
   }
 
-  String _inside(RemoteFile f) => f.path.substring(root.path.length + 1);
+  String _inside(RemoteFile f) => f.path.substring(root.path == RemotePath.root ? 1 : root.path.length + 1);
 
   /// Whether a link at [inside] surely leads to something in the same tree:
   /// first up, then only down. What lies on the way down may be another link,

@@ -1799,8 +1799,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmArchiveDuplicate => 'muncul dua kali';
 
   @override
-  String fmArchiveHolds(String files, String folders, String size) {
-    return '$files, $folders, $size setelah diekstrak';
+  String fmArchiveHolds(String files, String size) {
+    return '$files, $size setelah diekstrak';
   }
 
   @override
@@ -2201,11 +2201,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Jika tidak, hanya pengguna yang masuk yang boleh membuka berkas. Pengguna lain tidak pernah boleh menulis.';
 
   @override
-  String fmExtractTitle(String name) {
-    return 'Ekstrak $name';
-  }
-
-  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count file');
     return '$_temp0';
@@ -2360,6 +2355,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmMoveTo => 'Pindahkan ke …';
 
   @override
+  String get fmMoving => 'Memindahkan …';
+
+  @override
   String get fmNameInvalid => 'Nama ini tidak bisa dipakai';
 
   @override
@@ -2414,12 +2412,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmOpenText => 'Buka sebagai teks';
 
   @override
+  String get fmOtherServerOpen => 'Ya, buka';
+
+  @override
+  String fmOtherServerUnproven(String server, String address, String name) {
+    return 'Aplikasi sedang tidak terhubung ke $server, jadi tidak dapat memeriksanya. Apakah $address masih $name? Jika tidak, kamu akan mengubah file di sistem yang salah.';
+  }
+
+  @override
   String get fmOthers => 'Lainnya';
 
   @override
   String fmOverwrite(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Timpa $count file');
     return '$_temp0';
+  }
+
+  @override
+  String fmOverwriteTitle(String name) {
+    return 'Timpa $name?';
   }
 
   @override

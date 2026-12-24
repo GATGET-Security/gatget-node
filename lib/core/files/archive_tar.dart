@@ -56,6 +56,9 @@ final class TarReader {
   static const _block = 512;
   static const _jump = 4 * 1024 * 1024;
 
+  /// Empty blocks fill up a tape, some megabytes at most.
+  static const _maxPadding = 64 * 1024 * 1024;
+
   /// Names and attributes never need more.
   static const _maxExtension = 1024 * 1024;
 
@@ -72,7 +75,11 @@ final class TarReader {
         at += _block;
         // An archive ends with empty blocks; without them something is missing.
         if (header == null) throw const ArchiveException(ArchiveFault.incomplete);
-        if (header.every((b) => b == 0)) return;
+        if (header.every((b) => b == 0)) {
+          // Only at the very end gzip tells whether everything was right.
+          if (packed) await bytes.finish(_maxPadding, cancel);
+          return;
+        }
         if (!_isIntact(header)) throw const ArchiveException(ArchiveFault.damaged);
         var size = _number(header, 124, 12);
         final kind = String.fromCharCode(header[156]);
@@ -113,7 +120,7 @@ final class TarReader {
         final path = ArchiveEntry.safePath(raw);
         final seconds = double.tryParse(attributes['mtime'] ?? '')?.floor() ?? _number(header, 136, 12);
         final entry = ArchiveEntry(
-          path: path ?? raw,
+          path: path ?? ArchiveEntry.shortened(raw),
           kind: type,
           size: type == ArchiveKind.file ? size : 0,
           mode: _number(header, 100, 8) & 0x1ff,
@@ -121,7 +128,7 @@ final class TarReader {
               ? null
               : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
           target: switch (type) {
-            ArchiveKind.link => target,
+            ArchiveKind.link => target.length > ArchiveEntry.maxPath ? null : target,
             ArchiveKind.hardLink => ArchiveEntry.safePath(target),
             _ => null,
           },
@@ -191,6 +198,7 @@ final class TarReader {
   }
 
   /// `<length> <key>=<value>\n`, where the length counts itself.
+  /// Only what is needed is kept, as some apply to all that follow.
   static Map<String, String> _pax(Uint8List content) {
     final out = <String, String>{};
     var at = 0;
@@ -202,7 +210,9 @@ final class TarReader {
       }
       final line = archiveText(Uint8List.sublistView(content, space + 1, at + length - 1));
       final equals = line.indexOf('=');
-      if (equals > 0) out[line.substring(0, equals)] = line.substring(equals + 1);
+      final key = equals > 0 ? line.substring(0, equals) : '';
+      if (const {'path', 'linkpath', 'size', 'mtime'}.contains(key)) out[key] = line.substring(equals + 1);
+      if (key.startsWith('GNU.sparse.')) out['GNU.sparse.'] = '';
       at += length;
     }
     return out;

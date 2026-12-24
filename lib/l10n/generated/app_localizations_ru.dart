@@ -1939,8 +1939,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmArchiveDuplicate => 'встречается дважды';
 
   @override
-  String fmArchiveHolds(String files, String folders, String size) {
-    return '$files, $folders, $size после распаковки';
+  String fmArchiveHolds(String files, String size) {
+    return '$files, $size после распаковки';
   }
 
   @override
@@ -2370,11 +2370,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Иначе файлы сможет открыть только вошедший пользователь. Другие никогда не могут записывать.';
 
   @override
-  String fmExtractTitle(String name) {
-    return 'Распаковать $name';
-  }
-
-  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2560,6 +2555,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmMoveTo => 'Переместить в …';
 
   @override
+  String get fmMoving => 'Перемещение …';
+
+  @override
   String get fmNameInvalid => 'Такое имя невозможно';
 
   @override
@@ -2621,6 +2619,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmOpenText => 'Открыть как текст';
 
   @override
+  String get fmOtherServerOpen => 'Да, открыть';
+
+  @override
+  String fmOtherServerUnproven(String server, String address, String name) {
+    return 'Приложение сейчас не подключено к $server и не может это проверить. $address — всё ещё $name? Иначе вы измените файлы не на той системе.';
+  }
+
+  @override
   String get fmOthers => 'Остальные';
 
   @override
@@ -2634,6 +2640,11 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'Перезаписать $count файл',
     );
     return '$_temp0';
+  }
+
+  @override
+  String fmOverwriteTitle(String name) {
+    return 'Перезаписать $name?';
   }
 
   @override

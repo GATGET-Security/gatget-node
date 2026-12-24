@@ -87,7 +87,6 @@ void main() {
         '"; touch evil; "',
         '-rf',
         r'$HOME',
-        '!!',
         'a & touch evil',
         '*',
         'Übung',
@@ -111,7 +110,20 @@ void main() {
     });
 
     test('what shells read differently even in quotes is refused', () {
-      for (final path in ['', 'etc', '~', '/a\nb', '/a\x1bb', r'/a\b', '/a\u0085b', '/a\ufffdb', '/${'x' * 4096}']) {
+      for (final path in [
+        '',
+        'etc',
+        '~',
+        '/a\nb',
+        '/a\x1bb',
+        r'/a\b',
+        '/a!b',
+        '/C:/a&b',
+        '/c:',
+        '/a\u0085b',
+        '/a\ufffdb',
+        '/${'x' * 4096}',
+      ]) {
         expect(SshTarget.canStartIn(path), isFalse, reason: path);
         expect(() => SshTerminalSession.shellIn(path), throwsA(isA<SshException>()));
       }

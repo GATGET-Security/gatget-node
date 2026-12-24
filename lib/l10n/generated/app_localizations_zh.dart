@@ -1748,8 +1748,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmArchiveDuplicate => '重复出现';
 
   @override
-  String fmArchiveHolds(String files, String folders, String size) {
-    return '$files，$folders，解压后 $size';
+  String fmArchiveHolds(String files, String size) {
+    return '$files，解压后 $size';
   }
 
   @override
@@ -2132,11 +2132,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmExtractKeepHint => '否则仅登录用户可以打开文件。其他用户始终不能写入。';
 
   @override
-  String fmExtractTitle(String name) {
-    return '解压 $name';
-  }
-
-  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件');
     return '$_temp0';
@@ -2282,6 +2277,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmMoveTo => '移动到…';
 
   @override
+  String get fmMoving => '正在移动…';
+
+  @override
   String get fmNameInvalid => '此名称不可用';
 
   @override
@@ -2336,12 +2334,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmOpenText => '以文本打开';
 
   @override
+  String get fmOtherServerOpen => '是，打开';
+
+  @override
+  String fmOtherServerUnproven(String server, String address, String name) {
+    return '应用当前未连接到 $server，因此无法核实。$address 仍然是 $name 吗？如果不是，你会修改错误系统上的文件。';
+  }
+
+  @override
   String get fmOthers => '其他';
 
   @override
   String fmOverwrite(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '覆盖 $count 个文件');
     return '$_temp0';
+  }
+
+  @override
+  String fmOverwriteTitle(String name) {
+    return '覆盖 $name？';
   }
 
   @override

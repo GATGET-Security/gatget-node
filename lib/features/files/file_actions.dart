@@ -20,8 +20,8 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
-import 'file_editor_page.dart';
 import 'archive_sheets.dart';
+import 'file_editor_page.dart';
 import 'file_progress.dart';
 import 'file_sheets.dart';
 import 'picture_page.dart';
@@ -142,8 +142,9 @@ final class FileActions {
         listing,
         directory: at,
         folder: RemotePath.free(ArchiveFormat.folderFor(f.name), names.contains),
+        host: host,
       );
-      if (wish == null) return;
+      if (wish == null || !context.mounted) return;
       _transfers.extract(host, file, format, wish.to, keepAccess: wish.keepAccess);
     } on Object catch (e) {
       _fail(e);
@@ -159,7 +160,7 @@ final class FileActions {
     final at = _path;
     if (at == null) return;
     final name = await askFileName(context, title: l.fmNewFolder, action: l.create, taken: _names);
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
     try {
       await _browser.run((ops) => ops.fs.makeDirectory(RemotePath.join(at, name)));
     } on Object catch (e) {
@@ -173,7 +174,7 @@ final class FileActions {
     final at = _path;
     if (at == null) return;
     final name = await askFileName(context, title: l.fmNewFile, action: l.create, taken: _names);
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
     final path = RemotePath.join(at, name);
     try {
       await _browser.run((ops) => ops.createText(path, Uint8List(0)));
@@ -194,7 +195,7 @@ final class FileActions {
       initial: f.name,
       taken: RemotePath.parent(f.path) == _path ? _names.difference({f.name}) : const {},
     );
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
     try {
       await _browser.run((ops) => ops.move(f.path, RemotePath.join(RemotePath.parent(f.path), name)));
     } on Object catch (e) {
@@ -205,7 +206,7 @@ final class FileActions {
 
   Future<void> permissions(RemoteFile f) async {
     final bits = await showPermissionsSheet(context, f);
-    if (bits == null) return;
+    if (bits == null || !context.mounted) return;
     try {
       await _browser.run((ops) => ops.changeMode(f, bits));
     } on Object catch (e) {
@@ -346,7 +347,7 @@ final class FileActions {
         }(),
     ];
     final placed = await _place(at, [for (final i in items) (name: i.name, isFile: true, size: i.file.size)]);
-    if (placed == null) return;
+    if (placed == null || !context.mounted) return;
     for (final (i, p) in placed.indexed) {
       if (p != null) _transfers.upload(host, items[i].file, RemotePath.join(at, p.name), overwrite: p.overwrite);
     }
@@ -354,14 +355,15 @@ final class FileActions {
 
   Future<void> download(List<RemoteFile> files) async {
     final device = ref.read(deviceFilesProvider);
+    final transfers = _transfers;
     final single = files.length == 1 && files.single.isFile;
     try {
       final place = single ? await device.pickDestination(shown(files.single.name)) : await device.pickFolder();
       if (place == null) return;
       for (final f in files) {
-        _transfers.download(host, f, place, folder: !single);
+        transfers.download(host, f, place, folder: !single);
       }
-      _browser.clearSelection();
+      if (context.mounted) _browser.clearSelection();
     } on Object catch (e) {
       _fail(e);
     }
@@ -392,28 +394,43 @@ final class FileActions {
       if (await _copy(copies)) _dropClipboard();
       return;
     }
-    _dropClipboard();
-    var moved = 0;
+    // Behind a dialog: nobody leaves halfway without noticing.
+    final browser = _browser;
+    final wanted = [
+      for (final (i, p) in placed.indexed)
+        if (p != null) (files[i], RemotePath.join(at, p.name), false),
+    ];
     final elsewhere = <(RemoteFile, String, bool)>[];
-    for (final (i, p) in placed.indexed) {
-      if (p == null) continue;
-      final to = RemotePath.join(at, p.name);
-      try {
-        await _browser.run((ops) => ops.move(files[i].path, to));
-        moved++;
-      } on RemoteFsException catch (e) {
-        if (e.kind == FileFailure.crossDevice) {
-          elsewhere.add((files[i], to, false));
-          continue;
-        }
-        _fail(e);
-        break;
-      } on Object catch (e) {
-        _fail(e);
-        break;
-      }
+    var done = 0;
+    var stopped = true;
+    try {
+      stopped =
+          await _progress<bool>(l.fmMoving, (cancel, report) async {
+            for (final item in wanted) {
+              cancel.check();
+              report(l.fmProgressOf(done, wanted.length));
+              try {
+                await browser.run((ops) => ops.move(item.$1.path, item.$2));
+              } on RemoteFsException catch (e) {
+                if (e.kind != FileFailure.crossDevice) rethrow;
+                elsewhere.add(item);
+              }
+              done++;
+            }
+            return true;
+          }) ==
+          null;
+    } on Object catch (e) {
+      _fail(e);
     }
-    if (moved > 0) await _browser.changed();
+    if (!context.mounted) return;
+    // What was not reached can still be put somewhere.
+    if (stopped && done < wanted.length) {
+      browser.take([for (final w in wanted.skip(done)) w.$1], move: true);
+    } else {
+      _dropClipboard();
+    }
+    if (done > elsewhere.length) await browser.changed();
     if (elsewhere.isEmpty || !context.mounted) return;
     final ok = await showConfirmSheet(
       context,
@@ -435,7 +452,7 @@ final class FileActions {
     final placed = await _place(at, [for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size)]);
     if (placed == null || !context.mounted || placed.every((p) => p == null)) return;
     final wish = await askCrossCopy(context, clip, host, at);
-    if (wish == null) return;
+    if (wish == null || !context.mounted) return;
     for (final (i, p) in placed.indexed) {
       if (p == null) continue;
       _transfers.copy(
@@ -459,7 +476,7 @@ final class FileActions {
     var keepAccess = false;
     if (files.any((f) => !f.$3 && f.$1.type != RemoteFileType.link && !isPrivate(f.$1))) {
       final answer = await askCopyAccess(context);
-      if (answer == null) return false;
+      if (answer == null || !context.mounted) return false;
       keepAccess = answer;
     }
     for (final (f, to, overwrite) in files) {
@@ -488,6 +505,8 @@ final class FileActions {
       if (!context.mounted) return null;
       final asked = await askConflict(
         context,
+        host: host,
+        directory: directory,
         names: [for (final c in conflicts) shown(c.name)],
         overwrite: move
             ? Overwriting.notByMoving

@@ -175,12 +175,12 @@ void main() {
     expect(find.text('Delete homepage?'), findsOneWidget);
     expect(find.textContaining('3 files in 2 folders'), findsOneWidget);
     await _tap(tester, find.text('Cancel'));
-    expect(await _names(t.files, '/opt'), {'homepage'});
+    expect(await _names(t.files, '/opt'), contains('homepage'));
     await _menu(tester, 'homepage', 'Delete');
     await _tap(tester, find.text('Delete permanently'));
     await _tap(tester, find.text('Delete permanently'));
-    expect(await _names(t.files, '/opt'), isEmpty);
-    expect(find.text('This folder is empty'), findsOneWidget);
+    expect(await _names(t.files, '/opt'), {'homepage-before-update.tar.gz'});
+    expect(find.text('homepage'), findsNothing);
   });
 
   testWidgets('system folders are refused before any question', (tester) async {
@@ -222,13 +222,13 @@ void main() {
     await settle(tester);
     await _tap(tester, find.text('Move here'));
     expect(find.text('On another file system'), findsOneWidget);
-    expect(await _names(t.files, '/opt'), {'homepage'});
+    expect(await _names(t.files, '/opt'), contains('homepage'));
     await _tap(tester, find.text('Copy instead'));
     await _tap(tester, find.text('Only the owner'));
     await settle(tester, steps: 20);
     expect(await _names(t.files, '/mnt/pve/nas'), contains('homepage'));
     expect((await (await t.files.open()).stat('/mnt/pve/nas/homepage')).octal, '0700');
-    expect(await _names(t.files, '/opt'), {'homepage'}, reason: 'the original stays');
+    expect(await _names(t.files, '/opt'), contains('homepage'), reason: 'the original stays');
   });
 
   testWidgets('overwriting is not offered for moves and large files', (tester) async {

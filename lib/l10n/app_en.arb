@@ -1244,13 +1244,10 @@
   "fmArchiveDamaged": "Archive is damaged",
   "fmArchiveDamagedHint": "Its content does not match its checksums or its structure. Nothing was unpacked.",
   "fmArchiveDuplicate": "appears twice",
-  "fmArchiveHolds": "{files}, {folders}, {size} unpacked",
+  "fmArchiveHolds": "{files}, {size} unpacked",
   "@fmArchiveHolds": {
     "placeholders": {
       "files": {
-        "type": "String"
-      },
-      "folders": {
         "type": "String"
       },
       "size": {
@@ -1531,14 +1528,6 @@
   "fmExtractInto": "Destination folder",
   "fmExtractKeep": "Permissions from the archive",
   "fmExtractKeepHint": "Otherwise only the signed-in user may open the files. Others may never write.",
-  "fmExtractTitle": "Unpack {name}",
-  "@fmExtractTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "fmFiles": "{count, plural, =1{{count} file} other{{count} files}}",
   "@fmFiles": {
     "placeholders": {
@@ -1655,6 +1644,7 @@
   "fmMoveByCopyDo": "Copy instead",
   "fmMoveHere": "Move here",
   "fmMoveTo": "Move to …",
+  "fmMoving": "Moving …",
   "fmNameInvalid": "This name is not possible",
   "fmNameTaken": "This name already exists here",
   "fmNewFile": "New text file",
@@ -1679,12 +1669,35 @@
   "fmOpenFolder": "Open",
   "fmOpenInTab": "Open in a new tab",
   "fmOpenText": "Open as text",
+  "fmOtherServerOpen": "Yes, open",
+  "fmOtherServerUnproven": "The app is not connected to {server} right now, so nobody can check it. Is {address} still {name}? Otherwise you would change files on the wrong system.",
+  "@fmOtherServerUnproven": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmOthers": "Others",
   "fmOverwrite": "{count, plural, =1{Overwrite {count} file} other{Overwrite {count} files}}",
   "@fmOverwrite": {
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "fmOverwriteTitle": "Overwrite {name}?",
+  "@fmOverwriteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

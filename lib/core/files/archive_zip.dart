@@ -237,7 +237,7 @@ final class ZipReader {
     final time = c.getUint16(p + 12, Endian.little), date = c.getUint16(p + 14, Endian.little);
     return _Record(
       ArchiveEntry(
-        path: path ?? name,
+        path: path ?? ArchiveEntry.shortened(name),
         kind: kind,
         size: kind == ArchiveKind.directory ? 0 : size,
         mode: unix ? attributes & 0x1ff : null,

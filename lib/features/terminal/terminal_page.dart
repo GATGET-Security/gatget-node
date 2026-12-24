@@ -12,10 +12,10 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../app/ui_state.dart';
+import '../../core/files/files.dart' show RemotePath, shown;
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
-import '../../core/files/files.dart' show RemotePath, shown;
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
@@ -102,7 +102,11 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
       // Clear the query so the same target can be requested again later.
       context.go(Routes.terminal);
       final resolved = await _resolve(raw);
-      if (resolved != null && mounted) unawaited(_open(resolved.target, resolved.title));
+      if (resolved != null && mounted) {
+        // The shell that started in this directory may be anywhere by now.
+        final fresh = resolved.target is SshTarget && (resolved.target as SshTarget).directory != null;
+        unawaited(_open(resolved.target, resolved.title, newSession: fresh));
+      }
     });
   }
 

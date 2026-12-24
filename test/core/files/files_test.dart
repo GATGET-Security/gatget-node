@@ -169,7 +169,7 @@ void main() {
       await expectLater(ops.move('/opt/homepage', '/opt/homepage/config/x'), _fails(FileFailure.intoItself));
       await expectLater(ops.move('/opt/homepage', '/mnt/pve/nas/homepage'), _fails(FileFailure.crossDevice));
       await ops.move('/opt/homepage', '/opt/start');
-      expect(await names('/opt'), {'start'});
+      expect(await names('/opt'), {'homepage-before-update.tar.gz', 'start'});
     });
 
     test('copies are private unless the user wants it otherwise', () async {

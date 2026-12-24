@@ -65,8 +65,26 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
       ('view', () => showFileViewSheet(context())),
       ('permissions', () => showPermissionsSheet(context(), file)),
       ('versions', () => showVersionsSheet(context(), file.name, [file])),
-      ('conflict', () => askConflict(context(), names: [file.name, 'x'], overwrite: Overwriting.possible)),
-      ('too large', () => askConflict(context(), names: [file.name], overwrite: Overwriting.tooLarge)),
+      (
+        'conflict',
+        () => askConflict(
+          context(),
+          host: SshHost.demoHost,
+          directory: '/opt',
+          names: [file.name, 'x'],
+          overwrite: Overwriting.possible,
+        ),
+      ),
+      (
+        'too large',
+        () => askConflict(
+          context(),
+          host: SshHost.demoHost,
+          directory: '/opt',
+          names: [file.name],
+          overwrite: Overwriting.tooLarge,
+        ),
+      ),
       ('copies', () => askCopyAccess(context())),
       ('name', () => askFileName(context(), title: l.fmRenameTitle(file.name), action: l.fmRename)),
     ]) {
@@ -117,7 +135,16 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await closeTop();
     final archive = await there.stat('/opt/homepage-before-update.tar.gz');
     final listing = (await tester.runAsync(() => ArchiveReader(there, archive, ArchiveFormat.tarGz).list()))!;
-    unawaited(showExtractPage(context(), archive.name, listing, directory: '/opt', folder: 'homepage-before-update'));
+    unawaited(
+      showExtractPage(
+        context(),
+        archive.name,
+        listing,
+        directory: '/opt',
+        folder: 'homepage-before-update',
+        host: SshHost.demoHost,
+      ),
+    );
     await w.scrollThrough('unpack');
     await closeTop();
     unawaited(showCompressSheet(context(), [archive, file], taken: {'homepage.zip'}));

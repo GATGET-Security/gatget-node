@@ -99,15 +99,22 @@ final class ArchiveEntry {
   /// [raw] as it stands in an archive, or `null` if nothing may be created
   /// from it.
   static String? safePath(String raw) {
-    if (raw.startsWith('/')) return null;
+    if (raw.startsWith('/') || raw.length > maxPath) return null;
     final parts = <String>[];
     for (final p in raw.split('/')) {
       if (p.isEmpty || p == '.') continue;
       if (!RemotePath.isValidName(p)) return null;
       parts.add(p);
     }
-    return parts.join('/');
+    return parts.length > _maxDepth ? null : parts.join('/');
   }
+
+  /// No Linux opens longer ones.
+  static const maxPath = 4096;
+  static const _maxDepth = 128;
+
+  /// [raw] to be shown: whoever made it may have made it endless.
+  static String shortened(String raw) => raw.length > 256 ? '${raw.substring(0, 256)}…' : raw;
 }
 
 /// An entry, and its content if it has any. That must be read (or not) before
@@ -172,14 +179,28 @@ final class ArchiveReader {
   }
 
   /// Marks what must not be unpacked. The same for all formats.
-  static Stream<ArchiveItem> _checked(Stream<ArchiveItem> items) async* {
+  Stream<ArchiveItem> _checked(Stream<ArchiveItem> items) async* {
     final files = <String>{};
     final directories = <String>{''};
+    final links = <String, String>{};
+    // A few bytes can stand for a lot of names.
+    var names = 0;
+    void count(int length) {
+      if ((names += length) > _maxNames) throw const ArchiveException(ArchiveFault.hostile);
+    }
+
     await for (final item in items) {
-      final e = item.entry;
+      var e = item.entry;
+      count(e.path.length + (e.target?.length ?? 0));
       if (e.problem != null) {
         yield item;
         continue;
+      }
+      // Another name of a link is that link once more.
+      if (e.kind == ArchiveKind.hardLink) {
+        if (links[e.target] case final to?) {
+          e = ArchiveEntry(path: e.path, kind: ArchiveKind.link, mode: e.mode, modified: e.modified, target: to);
+        }
       }
       // The directory everything is in needs no entry of its own.
       if (e.path.isEmpty && e.kind == ArchiveKind.directory) continue;
@@ -202,11 +223,20 @@ final class ArchiveReader {
         yield (entry: e._refused(why), open: item.open);
         continue;
       }
-      directories.addAll(above);
+      for (final d in above) {
+        if (directories.add(d)) count(d.length);
+      }
       (isDirectory ? directories : files).add(e.path);
-      yield item;
+      if (e.kind == ArchiveKind.link) links[e.path] = e.target!;
+      // Also those that are only part of a path have to be made.
+      if (files.length + directories.length > FileOperations.maxEntries) {
+        throw RemoteFsException(FileFailure.tooMany, file.path);
+      }
+      yield (entry: e, open: item.open);
     }
   }
+
+  static const _maxNames = 16 * 1024 * 1024;
 
   /// Everything in it, without unpacking anything on the server.
   Future<ArchiveListing> list({CancelToken? cancel, void Function(int read)? onProgress}) async {
@@ -260,6 +290,7 @@ final class ArchiveExtraction {
     void Function(int read, int written)? onProgress,
   }) async {
     final reader = ArchiveReader(ops.fs, file, format);
+    await _checkArchive(ops);
     final tree = _tree ??= NewTree(to);
     final room = await ops.fs.fileSystem(RemotePath.parent(to));
     final limit = room == null || room.total == 0 ? null : bytes + room.free - reserve(room);
@@ -316,7 +347,17 @@ final class ArchiveExtraction {
       if (at > 0) await _above(ops, tree, l.path.substring(0, at));
       await tree.link(ops, l.path, l.target!);
     }
+    await _checkArchive(ops);
     await tree.finish(ops, keepAccess: keepAccess, cancel: cancel);
+  }
+
+  /// It still is the archive the user looked at, also after a break: else
+  /// the folder would hold a mixture of two.
+  Future<void> _checkArchive(FileOperations ops) async {
+    final now = await ops.fs.stat(file.path);
+    if (now.size != file.size || now.modified != file.modified) {
+      throw RemoteFsException(FileFailure.changed, file.path);
+    }
   }
 
   Future<void> discard(FileOperations ops) async => _tree?.discard(ops);
@@ -503,6 +544,16 @@ final class ByteReader {
       final n = _chunk.length - _at < left ? _chunk.length - _at : left;
       _at += n;
       left -= n;
+    }
+  }
+
+  /// Reads what is left, up to [limit] bytes.
+  Future<void> finish(int limit, CancelToken? cancel) async {
+    var left = limit;
+    while (await _more()) {
+      cancel?.check();
+      if ((left -= _chunk.length - _at) < 0) throw const ArchiveException(ArchiveFault.hostile);
+      _at = _chunk.length;
     }
   }
 

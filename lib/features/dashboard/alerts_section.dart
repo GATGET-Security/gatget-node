@@ -15,9 +15,9 @@ import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
-import '../vpn/vpn_actions.dart';
 import '../files/open_system.dart';
 import '../storage/storage_page.dart' show selectedStorageNodeProvider;
+import '../vpn/vpn_actions.dart';
 import 'dashboard_page.dart';
 
 /// Central place for problems that need attention: full storage, failed or

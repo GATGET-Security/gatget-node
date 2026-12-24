@@ -390,12 +390,15 @@ class _Row extends StatelessWidget {
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
+                      Flexible(
+                        flex: 3,
                         child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.bodyLarge),
                       ),
                       const SizedBox(width: 12),
                       Flexible(
+                        flex: 2,
                         child: Text(
                           total == 0 ? f.bytes(size) : '${f.bytes(size)} · ${f.percent(size / total)}',
                           textAlign: TextAlign.end,
