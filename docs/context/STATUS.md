@@ -3,7 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-24 · **Version:** 0.9.1 (beta), released by the first automatic run
+**Last updated:** 2026-12-24 · **Version:** 0.9.1 published (beta, pre-release)
 
 ## State
 
@@ -26,7 +26,8 @@ is real: [testing.md](../testing.md).
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
 | Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
-| Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. The first automatic run on GitHub is still to come |
+| Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. |
+| First automatic release (0.9.1) | all 19 jobs of the run passed at the first attempt, 22 minutes. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum, certificate and versionCode right. The update code of 0.9.0 finds and downloads it; 0.9.1 reports being up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
@@ -63,7 +64,7 @@ is real: [testing.md](../testing.md).
 - Node network page with bonds and pending changes
 - Terminal: SSH key formats, keyboard-interactive, reconnect after Wi-Fi ↔ mobile ↔ VPN and long pauses
 - Samsung phone: font, keyboard, share sheet, recents preview with app lock
-- Update check against a real public release, including the installation
+- Installing an update from inside the app, 0.9.0 → 0.9.1 (finding and downloading it is tested against GitHub)
 - ACME certificate, IPv6 literal host
 - iOS has not been built yet (no macOS runner)
 
@@ -93,7 +94,7 @@ is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. Owner, once: the [settings on GitHub](../release.md#settings-on-github) for the automatic releases. Without them the release run stops at its first job.
+1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of 0.9.0 as well, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 2. Docker and SFTP debt above, reports from the public beta.
 3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 

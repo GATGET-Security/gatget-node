@@ -104,6 +104,7 @@ publication. Ask only about a real blocker or a decision that concerns security.
 2. **Merge it yourself** when the required checks and all others that ran are green. Never around a check, never with a test skipped or weakened to get there. Not on your own: pull requests from outside, which are the owner's to decide.
 3. **Release relevant changes of the product:** raise `version:` in `pubspec.yaml` (with the build number), date the section in `CHANGELOG.md`, update `STATUS.md`. The merge starts `release.yml`, which tests, builds, signs and publishes. Changes of docs, tests or tools alone need no release.
 4. **See it through:** watch the run until the release is public. Correct failures yourself: run a job again only if the cause lies outside, otherwise fix it.
+   Then look at what users get: the release is public, marked as a pre-release and immutable, the tag is at the tested commit, checksum and signing certificate of the downloaded APK are right, and the update check of the version before finds it. Tell the owner in a few words.
 5. **Betas only.** Every version is a pre-release until the owner explicitly allows a final one (`tool/release/channel`).
 6. **Published is published:** never change, replace, delete or move a release or its tag. A mistake gets a new version.
 
