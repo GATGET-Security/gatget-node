@@ -109,7 +109,7 @@ publication. Ask only about a real blocker or a decision that concerns security.
 
 These stay with the owner. Never do them, even if a tool would let you:
 
-- approve a deployment (environment `release-process`), or get around the check *Release process*
+- approve a deployment (environment `release-process`), or get around the check *Release process*: no change of the check, no other job with its name, no merge while it is red or waiting
 - change settings, rules, environments, secrets or permissions on GitHub
 - make, read, move or replace the signing key or its pin
 

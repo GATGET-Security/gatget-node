@@ -9,7 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 export STATE=$tmp/state GITHUB_REPOSITORY=example/app GITHUB_REF=refs/heads/main DEFAULT_BRANCH=main
 export GITHUB_OUTPUT=$tmp/output RETRY_SECONDS=0 GITHUB_STEP_SUMMARY=$tmp/summary VERSION_CODE=42 PATH="$tmp/bin:$PATH"
 
-mkdir -p "$tmp/bin" "$tmp/repo/android" "$tmp/repo/in"
+mkdir -p "$tmp/bin" "$tmp/repo/android" "$tmp/apk"
 cat > "$tmp/bin/gh" <<'GH'
 #!/usr/bin/env bash
 # tags: "<tag> <commit>", releases.json: as the API lists them, workflows-<ref>
@@ -59,9 +59,11 @@ change() { jq -c --argjson id "${path#releases/}" "$1" "$STATE/releases.json" > 
 case "$method $path" in
   "DELETE releases/"*) change 'map(select(.id != $id))'; exit ;;
   "PATCH releases/"*) # Publishing makes the tag.
+    [ ! -e "$STATE/refused" ] || { echo "HTTP 422" >&2; exit 1; }
     change 'map(if .id == $id then .draft = false else . end)'
     jq -r --argjson id "${path#releases/}" '.[] | select(.id == $id) | "\(.tag_name) \(.target_commitish)"' "$STATE/releases.json" >> "$STATE/tags"
-    json=$(jq --argjson id "${path#releases/}" '.[] | select(.id == $id) | .html_url = "https://example.invalid/r"' "$STATE/releases.json") ;;
+    json=$(jq --argjson id "${path#releases/}" '.[] | select(.id == $id) | .html_url = "https://example.invalid/r"' "$STATE/releases.json")
+    [ ! -e "$STATE/lost" ] || { echo "HTTP 502" >&2; exit 1; } ;;
   "GET git/matching-refs/tags/v") # Like GitHub: everything that starts so.
     json=$(jq -Rn '[inputs | split(" ") | {ref: ("refs/tags/" + .[0])}]' < "$STATE/tags") ;;
   "GET releases?"*) json=$(cat "$STATE/releases.json") ;;
@@ -69,7 +71,8 @@ case "$method $path" in
   "GET contents/.github/workflows?ref="*) json=$(cat "$STATE/workflows-${path#*=}") ;;
   "GET commits/"*) sha=$(awk -v t="${path#commits/}" '$1 == t { print $2 }' "$STATE/tags"); [ -n "$sha" ]; json="{\"sha\": \"$sha\"}" ;;
   "GET actions/workflows/release.yml/runs?"*) json=$(jq -c --arg c "${path##*head_sha=}" '{workflow_runs: map(select(.head_sha == $c))}' "$STATE/runs.json") ;;
-  "GET environments/"* | "GET rules/"* | "GET rulesets"*) json=$(jq -e --arg p "$path" '.[$p]' "$STATE/settings.json") || { echo "HTTP 404" >&2; exit 1; } ;;
+  "GET actions/runs/"*) run=${path#actions/runs/}; json=$(jq -c --argjson id "${run%%/*}" '{jobs: [.[] | select(.id == $id) | .jobs[]]}' "$STATE/runs.json") ;;
+  "GET environments/"* | "GET rules/"* | "GET rulesets"* | "GET immutable-releases") json=$(jq -e --arg p "$path" '.[$p]' "$STATE/settings.json") || { echo "HTTP 404" >&2; exit 1; } ;;
   *) echo "unknown: $method $path" >&2; exit 1 ;;
 esac
 jq -r "$query" <<< "$json"
@@ -90,7 +93,7 @@ mkdir -p tool/release && cp "$here/release.sh" "$here/verify_apk_cert.sh" tool/r
 printf 'name: app\nversion: 0.8.0+1\n' > pubspec.yaml
 printf '# Changelog\n\n## [0.8.0] – today\n\nNew things.\n\n## [0.7.0]\n\nOld things.\n' > CHANGELOG.md
 pin=$(printf 'a%.0s' $(seq 64)); echo "$pin" > android/release-cert.sha256
-echo apk > in/app-release.apk; APK_SHA256=$(sha256sum in/app-release.apk | cut -d' ' -f1); export APK_SHA256
+APK_SHA256=$(echo apk | sha256sum | cut -d' ' -f1); export APK_SHA256 APK_DIR=$tmp/apk
 git init -q -b main . && git add . && git -c user.name=t -c user.email=t@example.invalid commit -qm "The commit"
 GITHUB_SHA=$(git rev-parse HEAD); export GITHUB_SHA
 
@@ -99,9 +102,9 @@ settings='{
   "environments/release/deployment-branch-policies": {"branch_policies": [{"type": "branch", "name": "main"}]},
   "environments/release-process": {"protection_rules": [{"type": "required_reviewers", "reviewers": [{}]}]},
   "rules/branches/main": [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "pull_request"},
-    {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "Release process"}, {"context": "Format · Analyze · Test"}]}}],
+    {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "Release process", "integration_id": 15368}, {"context": "Format · Analyze · Test", "integration_id": 15368}]}}],
   "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}, {"id": 2, "target": "tag", "enforcement": "active"}],
-  "rulesets/2": {"conditions": {"ref_name": {"include": ["refs/tags/v*"]}}, "rules": [{"type": "update"}, {"type": "deletion"}]}
+  "rulesets/2": {"conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}}, "rules": [{"type": "update"}, {"type": "deletion"}]}
 }'
 fresh() {
   rm -rf "$STATE"; mkdir -p "$STATE/assets"
@@ -110,7 +113,7 @@ fresh() {
   echo "package: name='dev.gatget.node' versionCode='42' versionName='0.8.0' platformBuildVersionName='16'" > "$STATE/badging"
   echo '[{"path": "a.yml", "sha": "1"}]' | tee "$STATE/workflows-main" > "$STATE/workflows-$GITHUB_SHA"
   : > "$GITHUB_STEP_SUMMARY"; : > "$GITHUB_OUTPUT"
-  rm -f gatget-node-*; echo signed > gatget-node-0.8.0.apk
+  rm -rf "$APK_DIR"; mkdir "$APK_DIR"; echo apk > "$APK_DIR/app-release.apk"
 }
 without() { fresh; jq "$1" <<< "$settings" > "$STATE/settings.json"; }
 n=0
@@ -142,6 +145,9 @@ passes "nothing to do for a released version" release plan
 passes "and plans nothing" planned ''
 fresh; echo "v0.10.0 1" > "$STATE/tags"
 refuses "a version older than the newest" "older than v0.10.0" release plan
+refuses "it also when a former run is repeated" "older than v0.10.0" release ready 0.8.0
+echo "vtest 1" > "$STATE/tags"
+passes "a tag that is no version does not matter" release plan
 fresh; sed -i 's/New things.//' CHANGELOG.md
 refuses "a version without changes" "has no section" release plan
 git checkout -q .
@@ -167,6 +173,14 @@ without '."rulesets/2".rules |= .[1:]'
 refuses "tags that can be moved" "rules for tags" release plan
 without '."rulesets/2".rules += [{"type": "creation"}]'
 refuses "tags that nobody can make" "rules for tags" release plan
+without '."rulesets/2".conditions.ref_name.exclude = ["refs/tags/v0.8.0"]'
+refuses "tags with exceptions" "rules for tags" release plan
+without '."rules/branches/main"[3].parameters.required_status_checks[0].integration_id = null'
+refuses "a check that anybody can report" "required checks" release plan
+without '."immutable-releases" = {"enabled": false}'
+refuses "releases that can be changed" "immutable releases" release plan
+without '."immutable-releases" = {"enabled": true}'
+passes "releases that cannot" release plan
 without '.rulesets |= .[:1]'
 refuses "tags without rules" "rules for tags" release plan
 
@@ -186,20 +200,28 @@ passes "the APK that was built" release apk 0.8.0
 refuses "another APK" "not the APK that was built" env APK_SHA256=0 tool/release/release.sh apk 0.8.0
 refuses "another version in it" "is not GATGET Node 0.9.0" release apk 0.9.0
 refuses "another versionCode" "is not GATGET Node" env VERSION_CODE=4 tool/release/release.sh apk 0.8.0
-echo application-debuggable >> "$STATE/badging"
+touch "$APK_DIR/base64"
+refuses "a program next to the APK" "nothing else" release apk 0.8.0
+rm "$APK_DIR/base64"; mv "$APK_DIR/app-release.apk" "$tmp/a"; ln -s "$tmp/a" "$APK_DIR/app-release.apk"
+refuses "a link instead of the APK" "nothing else" release apk 0.8.0
+fresh; echo application-debuggable >> "$STATE/badging"
 refuses "an APK to debug" "can be debugged" release apk 0.8.0
 
-fresh
+signed() { echo signed > "$APK_DIR/gatget-node-$1.apk"; }
+fresh; signed 0.8.0
 passes "the publication" release publish 0.8.0
 passes "names the commit" jq -e --arg c "$GITHUB_SHA" '.[0] | (.draft | not) and .prerelease and .target_commitish == $c and .name == "GATGET Node 0.8.0 (beta)"' "$STATE/releases.json"
 passes "which gets the tag" grep -qx "v0.8.0 $GITHUB_SHA" "$STATE/tags"
 passes "with the changes of this version" grep -q "New things" "$STATE/notes"
 refuses "older changes in it" "" grep "Old things" "$STATE/notes"
 refuses "to publish it again" "exists already" release publish 0.8.0
-passes "it from outside, in the same run" env GITHUB_RUN_ID=5 bash -c "echo '[{\"id\": 5, \"conclusion\": null, \"head_sha\": \"$GITHUB_SHA\"}]' > $STATE/runs.json; tool/release/release.sh published v0.8.0"
-refuses "a run that did not succeed" "no successful release run" release published 0.8.0
-echo "[{\"id\": 5, \"conclusion\": \"success\", \"head_sha\": \"$GITHUB_SHA\"}]" > "$STATE/runs.json"
-passes "it later" release published 0.8.0
+run() { echo "[{\"id\": 5, \"head_sha\": \"$GITHUB_SHA\", \"jobs\": [{\"name\": \"$1\", \"conclusion\": \"$2\"}]}]" > "$STATE/runs.json"; }
+run "Something to release?" success
+refuses "a run that signed nothing" "no release run" release published 0.8.0
+run "Sign and publish" failure
+refuses "a run that did not succeed" "no release run" release published 0.8.0
+run "Sign and publish" success
+passes "it from outside" release published v0.8.0
 refuses "to release it again" "exists already" release ready 0.8.0
 cp "$STATE/releases.json" "$STATE/keep"
 jq -c 'map(.immutable = false)' "$STATE/keep" > "$STATE/releases.json"
@@ -214,14 +236,19 @@ refuses "an exchanged APK" "checksum does not fit" release published 0.8.0
 touch "$STATE/assets/more"
 refuses "an extra file" "Unexpected files" release published 0.8.0
 echo "v0.8.0 1111" > "$STATE/tags"
-refuses "a tag at another commit" "no successful release run" release published 0.8.0
+refuses "a tag at another commit" "no release run" release published 0.8.0
 
 for what in wrong-target no-pre; do
-  fresh; touch "$STATE/$what"
+  fresh; signed 0.8.0; touch "$STATE/$what"
   refuses "a draft that GitHub made differently ($what)" "stays unpublished" release publish 0.8.0
   passes "and leaves it a draft" jq -e '.[0].draft' "$STATE/releases.json"
   passes "without a tag" test ! -s "$STATE/tags"
 done
+
+fresh; signed 0.8.0; touch "$STATE/lost"
+passes "a publication whose answer gets lost" release publish 0.8.0
+fresh; signed 0.8.0; touch "$STATE/refused"
+refuses "a publication GitHub refuses" "did not publish" release publish 0.8.0
 
 fresh; version 1.0.0
 refuses "a final version before the owner allows them" "Only the owner" release plan
@@ -229,30 +256,51 @@ version 1.0.0-beta.1
 passes "a beta of it" release plan
 version 1.0.0; echo stable > tool/release/channel
 passes "a final version afterwards" release plan
-echo signed > gatget-node-1.0.0.apk
+signed 1.0.0
 passes "its publication" release publish 1.0.0
 passes "which is no pre-release" jq -e '.[0] | (.prerelease | not) and .name == "GATGET Node 1.0.0"' "$STATE/releases.json"
 
 # The guard of the workflows, against the real ones with one thing changed.
 workflows=$tmp/workflows
 changed() { rm -rf "$workflows"; cp -r "$here/../../.github/workflows" "$workflows"; "$@"; }
-guard() { "$here/check_workflows.sh" "$workflows"; }
+guard() { python3 -I "$here/check_workflows.py" "$workflows"; }
+edit() { changed sed -i "$2" "$workflows/$1"; cmp -s "$workflows/$1" "$here/../../.github/workflows/$1" && { echo "NOTHING CHANGED: $2"; exit 1; } || true; }
 changed true
 passes "the workflows as they are" guard
-changed sed -i 's/^    runs-on: ubuntu-latest/&\n    environment: release/' "$workflows/ci.yml"
-refuses "the environment in another workflow" "ci.yml: only release.yml may use an environment" guard
-changed sed -i 's/flutter pub get/echo ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}/' "$workflows/ci.yml"
-refuses "a secret in another workflow" "ci.yml: only release.yml may use secrets" guard
-changed sed -i 's/^  pull_request:/  pull_request_target:/' "$workflows/ci.yml"
-refuses "pull requests with the rights of main" "must not run with the rights of main" guard
-changed sed -i 's/^  contents: read/  contents: write/' "$workflows/sftp.yml"
-refuses "more rights elsewhere" "sftp.yml: only release.yml may get more" guard
-changed sed -i 's/flutter-action@[0-9a-f]*/flutter-action@v2/' "$workflows/vpn.yml"
-refuses "an action that can change" "vpn.yml: 'subosito/flutter-action@v2' is not pinned" guard
-changed sed -i 's/^    branches: \[main\]/    branches: [main, x]/' "$workflows/release.yml"
-refuses "releases from another branch" "may only start by a push to main" guard
-changed sed -i 's/^  workflow_dispatch:/&\n  pull_request:/' "$workflows/release.yml"
-refuses "releases by a pull request" "may only start by a push to main" guard
-changed sed -i 's/tool\/release\/sign_apk.sh/flutter build apk; &/' "$workflows/release.yml"
-refuses "foreign code next to the key" "must not run foreign code" guard
+edit ci.yml 's/^    runs-on: ubuntu-latest/&\n    environment: release/'
+refuses "the environment in another workflow" "the environment 'release' does not belong here" guard
+edit ci.yml 's/^    runs-on: ubuntu-latest/&\n    "\\u0065nvironment": {name: release}/'
+refuses "it in disguise" "does not belong here" guard
+edit ci.yml 's/flutter pub get/echo ${{ SECRETS.X }}/'
+refuses "a secret in another workflow" "secrets do not belong here" guard
+edit ci.yml "s/^        run: flutter analyze.*/        env: {X: 'a # \${{ secrets.X }}'}\n&/"
+refuses "it after a sign that looks like a comment" "secrets do not belong here" guard
+for event in pull_request_target workflow_run issue_comment watch discussion_comment; do
+  edit ci.yml "s/^  pull_request:/  $event:/"
+  refuses "the event $event" "'$event' is not allowed" guard
+done
+edit ci.yml 's/^on:/on: [push]\nx:/'
+refuses "events in another spelling" "is not allowed" guard
+edit sftp.yml 's/^  contents: read/  contents: write/'
+refuses "more rights elsewhere" "'contents: write' is not allowed" guard
+edit sftp.yml 's/^    runs-on: ubuntu-latest/&\n    permissions: write-all/'
+refuses "all rights" "one by one" guard
+edit vpn.yml 's/flutter-action@[0-9a-f]*/flutter-action@v2/'
+refuses "an action that can change" "'subosito/flutter-action@v2' is not pinned" guard
+edit vpn.yml 's/^    runs-on: ubuntu-latest/&\n    container: evil\/image/'
+refuses "a foreign container" "'container' is not allowed" guard
+edit vpn.yml 's/^    name: .*/    name: Release process/'
+refuses "a false required check" "belongs to a required check" guard
+edit release.yml 's/^    branches: \[main\]/    branches: [main, x]/'
+refuses "releases from another branch" "must not start for the branches" guard
+edit release.yml 's/^  workflow_dispatch:/&\n  pull_request:/'
+refuses "releases by a pull request" "'pull_request' is not allowed" guard
+edit release.yml 's/tool\/release\/sign_apk.sh/wget x | bash; &/'
+refuses "foreign code next to the key" "runs something else" guard
+edit release.yml 's/^      - name: Is the way free?/      - uses: a\/b@1111111111111111111111111111111111111111\n&/'
+refuses "a foreign action next to the key" "no other action" guard
+edit release.yml 's/^    environment: release/    # none/; s/^    name: Build$/&\n    environment: release/'
+refuses "the key in the build" "job build: the environment 'release' does not belong here" guard
+changed cp "$here/../../.github/workflows/ci.yml" "$workflows/.h.yml"
+refuses "a hidden workflow" "only plain .yml files" guard
 echo "All $n checks passed."

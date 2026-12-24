@@ -26,11 +26,11 @@ Found while looking at it:
 
 - **A new version in `pubspec.yaml` on `main` is the release order.** `release.yml` starts with that push (or by hand, on `main` only) and does nothing if the version is released.
 - **All workflows with tests run inside the release run, for exactly its commit.** One red job, and nothing is signed.
-- **Building and signing are separate jobs.** The build has no secrets. The job with the key does not run Flutter, Gradle or packages: only GitHub's checkout, our scripts, `keytool` and `apksigner`. It takes the APK by the checksum of the build job and checks application ID, version and versionCode.
+- **Building and signing are separate jobs.** The build has no secrets. The job with the key does not run Flutter, Gradle or packages: only GitHub's checkout, our scripts, `keytool` and `apksigner`. It takes the APK into a directory of its own, outside of the checkout, by the checksum of the build job and checks application ID, version and versionCode.
 - **Only runs of `main` get the key,** not tags, not other branches, not pull requests. `main` takes changes only through pull requests with green checks, without exceptions.
 - **The run checks these settings itself** before it signs, twice. If somebody loosens them, releases stop.
 - **Changes of the release process wait for the owner:** a pull request that touches `.github/`, `tool/release/` or the pinned certificate needs a tap in the environment `release-process`, which has no secrets. The check is required for `main`.
-- **`check_workflows.sh` runs with every push** and refuses workflows that use the secrets, an environment, writing rights, events from outside or actions that are not pinned.
+- **`check_workflows.py` runs with every push** and allows only what it lists: events, rights, environments, pinned actions, and exactly the commands of the job with the key.
 - **Published releases are never changed.** Tags `v*` can be moved or deleted by nobody, and immutable releases lock the files. A mistake gets a new version. Making a tag is no longer forbidden: it gives access to nothing any more, and a tag that exists stops the release.
 - **Betas only,** until the owner changes `tool/release/channel` to `stable`, which is part of the release process.
 - **No new token.** One job may write contents, with the token of the run, as before.
@@ -43,7 +43,7 @@ app (every workflow would have it); a required review for every pull request
 ## Consequences
 
 - **What is on `main` with a new version reaches users of the beta without anybody looking.** Android still asks each of them before it installs. The tests are now the only thing between a mistake and them.
-- **Whoever controls the owner's account controls the releases.** Agents work with that account, so the approval for the release process protects against mistakes and against text that misleads an agent, not against a stolen account. A second account that must approve could change that.
+- **Whoever may merge controls the releases, and that is the owner's account.** Agents work with it. The approval for the release process and `check_workflows.py` stop mistakes, not intent: a pull request runs its own copy of both, so one that rewrites them could pass, and a stolen account can approve anyway. People from outside cannot merge, and their pull requests never get secrets. A real barrier would be a second account that has to approve, or signing in a repository that only the owner can write to.
 - A package can still put something bad into the APK while building; it cannot get the key any more. Packages are pinned by `pubspec.lock`, additions need a reason (ADR 0004).
 - A release takes as long as the slowest tests, about 45 minutes, and an unreliable test holds it up. Failed jobs can be run again.
 - The owner has to change some settings once ([release.md](../release.md#settings-on-github)).

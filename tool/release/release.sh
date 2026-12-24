@@ -5,7 +5,7 @@
 #
 #   release.sh plan                 # first job: anything to release? No secrets, no write access
 #   release.sh ready <version>      # before the key is used
-#   release.sh apk <version>        # is in/app-release.apk the one that was built?
+#   release.sh apk <version>        # is $APK_DIR/app-release.apk the one that was built?
 #   release.sh publish <version>    # draft with the signed APK, look at it, publish
 #   release.sh published <version>  # afterwards: tag, files and signature
 #
@@ -39,6 +39,15 @@ no_tag() {
   fi
 }
 
+# Only an answer from GitHub can say so, also when a former run is repeated.
+newest() {
+  local all top
+  all=$(tags)
+  # A label comes before the version it leads to: ~ sorts before everything.
+  top=$({ grep -E '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' <<< "$all" || true; echo "$tag"; } | sed 's/-/~/' | sort -V | tail -1 | sed 's/~/-/')
+  [ "$top" = "$tag" ] || fail "$version is older than $top, which has a tag already."
+}
+
 # Published ones and drafts; drafts only with write access.
 releases() { gh api "$api/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | $1"; }
 
@@ -64,13 +73,17 @@ settings() {
   want "environment release-process: needs the owner" "$found" true
   rules=$(gh api "$api/rules/branches/$main" --jq '.[].type' | sort | paste -sd' ')
   want "rules for $main" "$rules" "deletion non_fast_forward pull_request required_status_checks"
-  found=$(gh api "$api/rules/branches/$main" --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | sort | join(", ")')
-  want "required checks of $main" "$found" "Format · Analyze · Test, Release process"
+  found=$(gh api "$api/rules/branches/$main" --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | "\(.context) by \(.integration_id)"] | sort | join(", ")')
+  # 15368 is GitHub Actions.
+  want "required checks of $main" "$found" "Format · Analyze · Test by 15368, Release process by 15368"
   found=
   for id in $(gh api "$api/rulesets" --jq '.[] | select(.target == "tag" and .enforcement == "active") | .id'); do
-    found+=$(gh api "$api/rulesets/$id" --jq '"\(.conditions.ref_name.include | join(",")): \([.rules[].type] | sort | join(" "))"')
+    found+=$(gh api "$api/rulesets/$id" --jq '"\(.conditions.ref_name | (.include + (.exclude | map("not " + .))) | join(",")): \([.rules[].type] | sort | join(" "))"')
   done
   want "rules for tags" "$found" "refs/tags/v*: deletion update"
+  # A run may not be allowed to ask this; "published" looks at the result.
+  found=$(gh api "$api/immutable-releases" --jq .enabled 2>/dev/null) || found=unknown
+  [ "$found" != false ] || missing+=$'\n'"- immutable releases (found: off)"
   [ -z "$missing" ] || fail "The repository is not protected as it has to be. Run tool/release/protect_repository.sh or see docs/release.md:${missing//$'\n'/%0A}"
 }
 
@@ -84,9 +97,7 @@ case "$command" in
       echo "$version is released. A new release needs a higher version in pubspec.yaml." | tee -a "$summary"
       exit
     fi
-    # A label comes before the version it leads to: ~ sorts before everything.
-    newest=$(printf '%s\n' "$all" "$tag" | sed '/^$/d; s/-/~/' | sort -V | tail -1 | sed 's/~/-/')
-    [ "$newest" = "$tag" ] || fail "$version is older than $newest, which has a tag already."
+    newest
     [ -n "$(changes | tr -d '[:space:]')" ] || fail "CHANGELOG.md has no section [$version]."
     [ -s android/release-cert.sha256 ] || fail "android/release-cert.sha256 is missing. Create the release key first (docs/release.md)."
     $beta || [ "$(cat tool/release/channel)" = stable ] ||
@@ -105,6 +116,7 @@ case "$command" in
     at_commit
     settings
     no_tag
+    newest
     # A draft is what a failed run has left behind. Nobody has seen it.
     found=$(releases '"\(.draft) \(.id)"')
     while read -r draft id; do
@@ -122,9 +134,12 @@ case "$command" in
     ;;
 
   apk)
-    [ "$(sha256sum in/app-release.apk | cut -d' ' -f1)" = "${APK_SHA256:?}" ] || fail "This is not the APK that was built."
+    dir=${APK_DIR:?}
+    [ "$(ls -A "$dir")" = app-release.apk ] && [ -f "$dir/app-release.apk" ] && [ ! -L "$dir/app-release.apk" ] ||
+      fail "The build must leave one APK and nothing else: $(ls -A "$dir" | paste -sd' ')"
+    [ "$(sha256sum "$dir/app-release.apk" | cut -d' ' -f1)" = "${APK_SHA256:?}" ] || fail "This is not the APK that was built."
     aapt=${AAPT2:-$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2}
-    badging=$("$aapt" dump badging in/app-release.apk)
+    badging=$("$aapt" dump badging "$dir/app-release.apk")
     grep -q "^package: name='dev.gatget.node' versionCode='${VERSION_CODE:?}' versionName='$version'" <<< "$badging" ||
       fail "The APK is not GATGET Node $version ($VERSION_CODE): $(head -1 <<< "$badging")"
     ! grep -q '^application-debuggable' <<< "$badging" || fail "The APK can be debugged."
@@ -133,20 +148,23 @@ case "$command" in
 
   publish)
     at_commit
+    notes=$(mktemp)
+    changed=$(changes)
+    cert=$(tr -d '\r\n' < android/release-cert.sha256)
+    cd "${APK_DIR:?}"
     sha256sum "$name.apk" > "$name.apk.sha256"
     sum=$(cut -d' ' -f1 "$name.apk.sha256")
-    notes=$(mktemp)
     {
       echo "**Download:** \`$name.apk\` · checksum in \`$name.apk.sha256\`"
       echo
       echo "- SHA-256 (APK): \`$sum\`"
-      echo "- Signing certificate SHA-256: \`$(tr -d '\r\n' < android/release-cert.sha256)\`"
+      echo "- Signing certificate SHA-256: \`$cert\`"
       echo "- versionCode: ${VERSION_CODE:?}"
       echo "- Commit: $GITHUB_SHA"
       echo
       echo "Verify: \`sha256sum -c $name.apk.sha256\`"
       echo
-      changes
+      echo "$changed"
     } > "$notes"
     options=(--repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --notes-file "$notes")
     title="GATGET Node $version"
@@ -168,7 +186,14 @@ case "$command" in
     no_tag
     id=$(releases .id)
     [[ $id =~ ^[0-9]+$ ]] || fail "There is more than one draft for $tag."
-    gh api -X PATCH "$api/releases/$id" -F draft=false --jq '"Published: \(.html_url)"' | tee -a "$summary"
+    # The answer may get lost although it worked.
+    gh api -X PATCH "$api/releases/$id" -F draft=false --jq .html_url || true
+    for _ in $(seq 10); do
+      state=$(gh api "$api/releases/tags/$tag" --jq '"\(.draft) \(.id)"') && [ "$state" = "false $id" ] && break
+      sleep "${RETRY_SECONDS:-3}"
+    done
+    [ "$state" = "false $id" ] || fail "GitHub did not publish the draft. Run the failed job again."
+    echo "Published: $tag at \`$GITHUB_SHA\`" | tee -a "$summary"
     echo "SHA-256 (APK): \`$sum\`, versionCode $VERSION_CODE" >> "$summary"
     ;;
 
@@ -181,14 +206,18 @@ case "$command" in
     [ "$(gh api "$api/releases/tags/$tag" --jq .draft)" = false ] || fail "$tag is not published."
     [ "$(gh api "$api/releases/tags/$tag" --jq .prerelease)" = "$beta" ] ||
       fail "$tag must$($beta || echo ' not') be marked as a pre-release. Edit the release and change that box."
-    # This run itself counts: it got here only through all checks.
-    runs=$(gh api "$api/actions/workflows/release.yml/runs?branch=$main&head_sha=$commit" \
-      --jq "[.workflow_runs[] | select(.conclusion == \"success\" or (.id | tostring) == \"${GITHUB_RUN_ID:-none}\")] | length")
-    [ "$runs" -gt 0 ] || fail "$tag points to $commit, and no successful release run on $main belongs to it. Withdraw the release."
+    # A run counts if it has signed something: this one, or a former one. The
+    # job had another name before 0.9.1.
+    signed=0
+    for run in $(gh api "$api/actions/workflows/release.yml/runs?branch=$main&head_sha=$commit" --jq '.workflow_runs[].id'); do
+      signed=$((signed + $(gh api "$api/actions/runs/$run/jobs?per_page=100" \
+        --jq '[.jobs[] | select((.name == "Sign and publish" or .name == "Build, sign, draft") and .conclusion == "success")] | length')))
+    done
+    [ "$signed" -gt 0 ] || fail "$tag points to $commit, and no release run on $main has signed it. Do not install it, and release a new version."
     dir=$(mktemp -d)
     gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$dir"
     [ "$(ls "$dir")" = "$(printf '%s\n' "$name.apk" "$name.apk.sha256")" ] || fail "Unexpected files in the release: $(ls "$dir" | paste -sd' ')"
-    (cd "$dir" && sha256sum -c "$name.apk.sha256") || fail "The checksum does not fit the APK. Withdraw the release."
+    (cd "$dir" && sha256sum -c "$name.apk.sha256") || fail "The checksum does not fit the APK. Do not install it, and release a new version."
     "$(dirname "$0")/verify_apk_cert.sh" "$dir/$name.apk" android/release-cert.sha256
     [ "$(gh api "$api/releases/tags/$tag" --jq .immutable)" = true ] ||
       echo "::warning::GitHub would still let somebody exchange the files of $tag. Turn on immutable releases (docs/release.md)."

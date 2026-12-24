@@ -31,32 +31,15 @@ if [ "$(gh api "$api/actions/caches?key=android-debug-keystore" --jq .total_coun
   exit 1
 fi
 
+# Without the approval, the former workflow would give the key to every package.
+gh api "$api/contents/.github/workflows/release-process.yml?ref=main" --jq .sha >/dev/null 2>&1 ||
+  { echo "main does not have the automatic releases yet (ADR 0033). Merge them first." >&2; exit 1; }
+git fetch -q "https://github.com/$repo.git" main && git diff --quiet FETCH_HEAD -- tool/release .github ||
+  { echo "This copy differs from main. Run it from a fresh clone." >&2; exit 1; }
+
 ruleset_id() { gh api "$api/rulesets" --jq ".[] | select(.name == \"$1\") | .id"; }
 
 if [ "${1:-}" != --check ]; then
-  echo "Environment 'release': only runs of main get the key"
-  # First the branches, then the approval: at no time is there neither.
-  current=$(gh api "$api/environments/release" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[] | {type, id: .reviewer.id}]' 2>/dev/null) || current='[]'
-  environment() { # <name> <reviewers> <branch policy>
-    gh api -X PUT "$api/environments/$1" --input - >/dev/null <<< "{\"reviewers\": $2, \"deployment_branch_policy\": $3}"
-  }
-  selected='{"protected_branches": false, "custom_branch_policies": true}'
-  environment release "$current" "$selected"
-  policies="$api/environments/release/deployment-branch-policies"
-  gh api "$policies" --jq '.branch_policies[] | "\(.id) \(.type) \(.name)"' | while read -r id policy; do
-    [ "$policy" = 'branch main' ] || gh api -X DELETE "$policies/$id" >/dev/null
-  done
-  gh api "$policies" --jq '.branch_policies[] | "\(.type) \(.name)"' | grep -qxF 'branch main' ||
-    gh api -X POST "$policies" -f type=branch -f name=main >/dev/null
-  environment release '[]' "$selected"
-
-  echo "Environment 'release-process': your approval for changes of the release process"
-  me=$(gh api user --jq .id)
-  environment release-process "[{\"type\": \"User\", \"id\": $me}]" null
-
-  echo "Releases: nobody changes the files or the tag of a published one"
-  gh api -X PUT "$api/immutable-releases" >/dev/null
-
   echo "Actions: read-only token, approval for everybody from outside"
   gh api -X PUT "$api/actions/permissions/workflow" -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false >/dev/null
   gh api -X PUT "$api/actions/permissions/fork-pr-contributor-approval" -f approval_policy=all_external_contributors >/dev/null
@@ -78,6 +61,30 @@ JSON
       gh api -X POST "$api/rulesets" --input ".github/rulesets/$file.json" >/dev/null
     fi
   done
+
+  echo "Releases: nobody changes the files or the tag of a published one"
+  gh api -X PUT "$api/immutable-releases" >/dev/null
+
+  environment() { # <name> <reviewers> <branch policy>
+    gh api -X PUT "$api/environments/$1" --input - >/dev/null <<< "{\"reviewers\": $2, \"deployment_branch_policy\": $3}"
+  }
+  me="[{\"type\": \"User\", \"id\": $(gh api user --jq .id)}]"
+  echo "Environment 'release-process': your approval for changes of the release process"
+  environment release-process "$me" null
+
+  # The approval of each run goes last, when everything else stands.
+  echo "Environment 'release': only runs of main get the key"
+  selected='{"protected_branches": false, "custom_branch_policies": true}'
+  environment release "$me" "$selected"
+  policies="$api/environments/release/deployment-branch-policies"
+  have=$(gh api "$policies" --jq '.branch_policies[] | "\(.id) \(.type) \(.name)"')
+  while read -r id policy; do
+    [ -z "$id" ] || [ "$policy" = 'branch main' ] || gh api -X DELETE "$policies/$id" >/dev/null
+  done <<< "$have"
+  grep -q ' branch main$' <<< "$have" || gh api -X POST "$policies" -f type=branch -f name=main >/dev/null
+  [ "$(gh api "$policies" --jq '[.branch_policies[] | "\(.type) \(.name)"] | join(",")')" = 'branch main' ] ||
+    { echo "The environment 'release' still allows more than main. The approval stays." >&2; exit 1; }
+  environment release '[]' "$selected"
   echo
 fi
 

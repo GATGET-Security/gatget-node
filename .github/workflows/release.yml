@@ -17,10 +17,10 @@ name: Release
 #     green checks. All jobs use the commit the run was started for.
 #   * The key consists of secrets of the environment "release", which GitHub
 #     gives to runs of main only: not to other branches, tags or pull
-#     requests, least of all those from outside. check_workflows.sh sees to it
-#     that no other workflow uses them.
+#     requests, least of all those from outside. check_workflows.py finds
+#     workflows that use them by mistake.
 #   * Changes of this file or of the scripts wait for the owner
-#     (release-process.yml).
+#     (release-process.yml; ADR 0033 says what that cannot do).
 #   * An existing tag or release is never touched. A mistake gets a new version.
 #   * The only token is the one GitHub makes for the run and ends with it.
 # See docs/release.md.
@@ -61,7 +61,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - run: tool/release/check_workflows.sh
+      - run: python3 -I tool/release/check_workflows.py
 
       - id: plan
         env:
@@ -170,12 +170,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tool/release/release.sh ready "$VERSION"
 
+      # Outside of the checkout, whose files anybody's pull request can bring.
       - name: The APK of this run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name apk-before-signing --dir in
-          tool/release/release.sh apk "$VERSION"
+          dir=$(mktemp -d "$RUNNER_TEMP/apk.XXXXXX")
+          echo "APK_DIR=$dir" >> "$GITHUB_ENV"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name apk-before-signing --dir "$dir"
+          APK_DIR=$dir tool/release/release.sh apk "$VERSION"
 
       # The key exists only inside this step, in a private temporary
       # directory. Nothing secret is printed or uploaded.
@@ -185,7 +188,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: tool/release/sign_apk.sh in/app-release.apk android/release-cert.sha256 "gatget-node-$VERSION.apk"
+        run: tool/release/sign_apk.sh "$APK_DIR/app-release.apk" android/release-cert.sha256 "$APK_DIR/gatget-node-$VERSION.apk"
 
       - name: Draft, look at it, publish
         env:

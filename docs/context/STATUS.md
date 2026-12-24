@@ -26,6 +26,7 @@ what is real: [testing.md](../testing.md).
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
 | Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
+| Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. The first automatic run on GitHub is still to come |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
@@ -92,7 +93,7 @@ what is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. Owner: look at the pull request for the files tab, try it on a phone; then version, date and release of 0.9.1 ([release.md](../release.md#publishing-a-release)).
+1. Owner, once: the [settings on GitHub](../release.md#settings-on-github) for the automatic releases. Without them the release run stops at its first job.
 2. Docker and SFTP debt above, reports from the public beta.
 3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 

@@ -4,7 +4,9 @@ name: Release process
 # release. So a pull request that touches the workflows or the release
 # scripts waits for one tap of the owner in the environment
 # "release-process", which holds no secrets. All others pass at once.
-# The check is required for main. See docs/release.md, ADR 0033.
+# The check is required for main. It guards against mistakes: a pull request
+# runs its own copy of this file, so whoever merges has to look at changes of
+# it with the owner. See docs/release.md, ADR 0033.
 
 on:
   pull_request:
@@ -35,10 +37,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           API: repos/${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           total=$(gh api "$API/pulls/$NUMBER" --jq .changed_files)
           files=$(gh api --paginate "$API/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          # The list is about the newest commit, the check about this one.
+          [ "$(gh api "$API/pulls/$NUMBER" --jq .head.sha)" = "$HEAD" ] || { echo "::error::There is a newer commit."; exit 1; }
           touched=$(grep -E '^(\.github/|tool/release/|android/release-cert\.sha256$)' <<< "$files" || true)
           # GitHub lists 3000 files at most.
           if [ "$total" -ge 3000 ]; then touched="too many files to tell"; fi

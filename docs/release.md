@@ -97,7 +97,7 @@ commands. Clear the clipboard afterwards.
 ### What protects the key
 
 - **Repository:** `.gitignore` excludes keystores, `key.properties` and base64 files. The scripts refuse to write into a git repository.
-- **Separation:** the secrets live only in the `release` environment. `ci.yml`, pull requests and agent branches never reference them, and the environment's branch rules refuse runs from other refs. `check_workflows.sh` refuses a workflow that tries. The build, which runs foreign code, never sees them.
+- **Separation:** the secrets live only in the `release` environment. `ci.yml`, pull requests and agent branches never reference them, and the environment's branch rules refuse runs from other refs. `check_workflows.py` finds a workflow that uses them by mistake. The build, which runs foreign code, never sees them.
 - **Logs:** GitHub masks secret values. The scripts print only the public fingerprint, the certificate DN and the versionCode.
 - **Artifacts:** the release gets only the APK and its checksum. Between the jobs lies the APK with a debug signature, for one day; Android refuses it as an update. There is no key export.
 - **CI runner:** the key exists only within the signing step, in a directory with mode 0700, and is removed by a trap. Passwords reach `keytool` and `apksigner` only through the environment of that step.
@@ -108,7 +108,7 @@ commands. Clear the clipboard afterwards.
 The scripts run in the workflow *Android* with a throw-away key made for that
 run: a wrong key is refused, the right one signs the APK, the certificate is
 verified, no key file is left behind, and the app starts on an emulator.
-`release.sh` with every reason to stop, and `check_workflows.sh`, run against an
+`release.sh` with every reason to stop, and `check_workflows.py`, run against an
 imitation of GitHub with every push (`tool/release/test_release.sh`).
 
 ### If something goes wrong
@@ -126,10 +126,14 @@ imitation of GitHub with every push (`tool/release/test_release.sh`).
 ## Settings on GitHub
 
 The automatic releases rely on settings that no workflow and no agent changes.
-Each release run looks at them first and stops if one is missing (except those
-marked with *, which a run may not read).
+Each release run looks at them first and stops if one is missing. What it may
+not read is marked with \*; `protect_repository.sh --check` shows that too.
 
-With the command line, on a computer where `gh` is logged in as the owner:
+**Only once `main` has the automatic releases (ADR 0033)**: with the former
+workflow, a run without the approval would give the key to the whole build.
+
+With the command line, on a computer where `gh` is logged in as the owner, from
+a fresh clone:
 
 ```bash
 gh repo clone GATGET-Security/gatget-node && cd gatget-node
@@ -137,14 +141,15 @@ tool/release/protect_repository.sh
 ```
 
 Or in the browser, also on a phone, under
-[Settings](https://github.com/GATGET-Security/gatget-node/settings), in this order:
+[Settings](https://github.com/GATGET-Security/gatget-node/settings). Keep the
+order: the approval of each run goes last, when everything else stands.
 
-1. *Environments* → `release` → *Deployment branches and tags*: *Selected branches and tags*, with the branch `main` only. Remove the entry `v*`.
-2. Same page: untick *Required reviewers* → *Save protection rules*.
-3. *Environments* → *New environment* → name `release-process` → tick *Required reviewers*, enter your account → *Save protection rules*. Leave *Prevent self-review* off. No secrets here.
-4. *Rules* → *Rulesets* → `release tags`: empty the *Bypass list*\*, untick *Restrict creations*, leave *Restrict updates* and *Restrict deletions* on → *Save changes*.
-5. *Rules* → *Rulesets* → `main` → *Require status checks to pass* → *Add checks* → `Release process` (source: GitHub Actions) → *Save changes*. The bypass list stays empty\*.
-6. *General* → *Releases* → tick *Enable release immutability*\*.
+1. *Environments* → *New environment* → name `release-process` → tick *Required reviewers*, enter your account → *Save protection rules*. Leave *Prevent self-review* off. No secrets here.
+2. *Rules* → *Rulesets* → `main` → *Require status checks to pass* → *Add checks* → `Release process` (source: GitHub Actions) → *Save changes*. The bypass list stays empty\*.
+3. *Rules* → *Rulesets* → `release tags`: empty the *Bypass list*\*, untick *Restrict creations*, leave *Restrict updates* and *Restrict deletions* on → *Save changes*.
+4. *General* → *Releases* → tick *Enable release immutability*\*.
+5. *Environments* → `release` → *Deployment branches and tags*: *Selected branches and tags*. Remove the entry `v*`, so that only the branch `main` is left.
+6. Same page: untick *Required reviewers* → *Save protection rules*.
 
 `tool/release/protect_repository.sh --check` shows the state of all of them,
 with those for Actions (read-only token, approval of workflows from outside),
@@ -165,7 +170,8 @@ another ID, version or versionCode; a key other than the pinned one; a draft
 that GitHub made differently.
 
 **After a failure:** if the cause was outside (a download, an emulator), run the
-failed jobs again. Otherwise merge the correction and start *Release* by hand on
+failed jobs again, within a day (after that the APK is gone: run all jobs again).
+Otherwise merge the correction and start *Release* by hand on
 `main`. The version stays the same as long as it was not published; the draft of
 the failed run is replaced.
 
@@ -180,7 +186,10 @@ pre-releases. A final version is refused until `tool/release/channel` says
 
 **Changes of the release process** (`.github/`, `tool/release/`,
 `android/release-cert.sha256`) wait in their pull request for the owner's
-approval in the environment `release-process`.
+approval in the environment `release-process`. This guards against mistakes, not
+against intent: a pull request runs its own copy of that check, so a change of
+`release-process.yml` itself deserves a close look
+([ADR 0033](adr/0033-automatic-releases.md#consequences)).
 
 ## In-app update check
 
