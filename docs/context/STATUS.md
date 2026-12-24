@@ -20,7 +20,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 |---|---|
 | `flutter analyze`, `flutter test` | clean; all pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
 | Real Docker 24, 28 and 29, Compose 2.29, 2.40 and 5.8 (disposable) | all 17 tests pass: inventory, private registry with a sign-in, images for several processors, actions, updates and ways back of projects and containers, everything that is refused, cut-off jobs, side effects of Compose |
-| Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
+| Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console. In the first attempt of the 0.10.0 release the forced restart of a hanging container failed: Proxmox itself gave up after 10 seconds (`container did not stop`) in the nested machine, and the app said so. It passed when run again; if it comes back, look at the test, not only at the machine |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
 | Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031); new in 0.10.0: copies between two servers, analysis, trash, archives. 9.6 looked at before the merge, 8.9 in `sftp.yml` |
@@ -30,6 +30,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
 | Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. |
 | First automatic release (0.9.1) | all 19 jobs of the run passed at the first attempt, 22 minutes. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum, certificate and versionCode right. The update code of 0.9.0 finds and downloads it; 0.9.1 reports being up to date |
+| Release 0.10.0 | public on 2026-12-24 after one job was run again (see Proxmox VE 9). Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.9.1 finds and downloads it, and reports 0.10.0 as up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
@@ -102,7 +103,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 2. Docker and SFTP debt above, reports from the public beta.
-3. Files, later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
+3. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
 4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
