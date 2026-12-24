@@ -1200,6 +1200,38 @@
   "firewall": "Firewall",
   "firewallHint": "Apply the Proxmox firewall rules to this interface",
   "firmware": "Firmware",
+  "fmAccessChange": "Change SSH connection",
+  "fmAccessChanged": "{name} has changed since this connection was chosen. It may be another system with the same number or name.",
+  "@fmAccessChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmAccessDemo": "The demo has no SSH connection for this system",
+  "fmAccessHint": "Choose the SSH connection that leads to this system. The app checks whether it really does. You see and change what the signed-in user may, no more.",
+  "fmAccessNone": "Choose or set up an SSH connection",
+  "fmAccessUnprovenBody": "The connection works, but this user cannot show the app which machine it is. If {address} is not {name}, you would later change files on the wrong system.",
+  "@fmAccessUnprovenBody": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmAccessUnprovenDo": "Yes, use it",
+  "fmAccessUnprovenTitle": "Does this lead to {name}?",
+  "@fmAccessUnprovenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmActionsFor": "Actions for {name}",
   "@fmActionsFor": {
     "placeholders": {
@@ -1244,6 +1276,7 @@
       }
     }
   },
+  "fmConnections": "SSH connections",
   "fmCopyAccessBody": "The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.",
   "fmCopyAccessPrivate": "Only the owner",
   "fmCopyAccessSame": "Same permissions as the original",
@@ -1404,6 +1437,8 @@
   "fmErrUnsafe": "Cannot be overwritten safely",
   "fmErrUnsupported": "Not possible with this",
   "fmExecute": "Run",
+  "fmFavorites": "Favorite folders",
+  "fmFavoritesEmpty": "Open a folder and tap the star to find it here.",
   "fmFiles": "{count, plural, =1{{count} file} other{{count} files}}",
   "@fmFiles": {
     "placeholders": {
@@ -1460,6 +1495,8 @@
   "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
+  "fmHomeEmpty": "Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.",
+  "fmHomeFolder": "Home folder",
   "fmInPlaceDo": "Write directly",
   "fmInPlaceNoBackup": "You may not create files in this folder, so there is no backup. If the connection breaks while writing, the file may stay incomplete.",
   "fmInPlaceTitle": "Write into the file directly?",
@@ -1518,6 +1555,9 @@
       }
     }
   },
+  "fmPlaces": "Quick access",
+  "fmPlacesHint": "Other important folders appear here once the app was connected and found them.",
+  "fmPlacesOn": "System",
   "fmProgressOf": "{done} of {total}",
   "@fmProgressOf": {
     "placeholders": {
@@ -1530,6 +1570,14 @@
     }
   },
   "fmRead": "Read",
+  "fmRecent": "Recently opened",
+  "fmRecentClear": "Clear history",
+  "fmRecentCleared": "History cleared",
+  "fmRecentEmpty": "Text files you open appear here. Only their place and the time are kept, only on this phone.",
+  "fmRecentKeep": "Remember opened files",
+  "fmRecentOff": "The history is off. The app does not remember which files you open.",
+  "fmRecentOptions": "History options",
+  "fmRecentRemove": "Remove from history",
   "fmReconnecting": "Connection lost, trying again …",
   "fmRedo": "Redo",
   "fmRename": "Rename",
@@ -1556,6 +1604,7 @@
       }
     }
   },
+  "fmShowFolder": "Open folder",
   "fmSkip": "Leave out",
   "fmSkipped": "{count, plural, =1{{count} special file left out} other{{count} special files left out}}",
   "@fmSkipped": {
@@ -1575,6 +1624,14 @@
     }
   },
   "fmTarget": "Points to",
+  "fmTerminalOf": "Terminal of {name}",
+  "@fmTerminalOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmTitle": "Files",
   "fmTooLargeToSave": "Only files up to {size} can be edited here",
   "@fmTooLargeToSave": {
@@ -1603,6 +1660,14 @@
   },
   "fmTransfersHint": "Keep the app open while something is transferred.",
   "fmTransfersOk": "Without errors",
+  "fmTransfersOpen": "{count, plural, =1{{count} open transfer} other{{count} open transfers}}",
+  "@fmTransfersOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmType": "Type",
   "fmUndo": "Undo",
   "fmUnreadableName": "The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.",
@@ -2740,7 +2805,6 @@
   "navMaintenance": "Maintenance",
   "navOverview": "Overview",
   "navSettings": "Settings",
-  "navStorage": "Storage",
   "navTerminal": "Terminal",
   "nesting": "Nesting",
   "nestingHint": "Needed by current systemd distributions and for Docker inside the container",
@@ -3548,6 +3612,7 @@
     }
   },
   "storage": "Storage",
+  "storageAndBackups": "Storage and backups",
   "storageFree": "{free} free of {total}",
   "@storageFree": {
     "placeholders": {
@@ -3569,6 +3634,8 @@
     }
   },
   "storageLocations": "Storage locations",
+  "storageOpen": "Open storage",
+  "storageOverviewHint": "Pools, disks and storages",
   "storagePbs": "Proxmox Backup Server",
   "storageShared": "shared",
   "storageTypeDir": "Directory",

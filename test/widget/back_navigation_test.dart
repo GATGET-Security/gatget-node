@@ -70,7 +70,7 @@ void main() {
     expect(find.text('Windows 11'), findsOneWidget);
     expect(find.text('Fileserver'), findsNothing);
 
-    await tester.tap(find.text('Storage').last);
+    await tester.tap(find.text('Files').last);
     await settle(tester);
     await tester.tap(find.text('Instances').last);
     await settle(tester);

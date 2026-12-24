@@ -103,3 +103,9 @@ final class MaintenanceException implements Exception {
   @override
   String toString() => 'MaintenanceException(${problem.name})';
 }
+
+/// The machine shows nothing it could be compared by. For maintenance that
+/// is as bad as a wrong one.
+final class UnprovenMachineException extends MaintenanceException {
+  const UnprovenMachineException([String? detail]) : super(AccessProblem.wrongMachine, detail);
+}

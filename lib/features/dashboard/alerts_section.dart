@@ -15,6 +15,7 @@ import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../vpn/vpn_actions.dart';
+import '../storage/storage_page.dart' show selectedStorageNodeProvider;
 import 'dashboard_page.dart';
 
 /// Central place for problems that need attention: full storage, failed or
@@ -210,7 +211,7 @@ class _AlertRow extends ConsumerWidget {
         LucideIcons.database,
         l.alertStorageFull(storage, f.percent(fraction)),
         shared ? l.sharedStorage : node,
-        () => context.go(Routes.storage),
+        () => _openStorage(context, ref, node),
       ),
       BackupFailedAlert(:final task) => (
         LucideIcons.archiveX,
@@ -232,13 +233,13 @@ class _AlertRow extends ConsumerWidget {
             ? l.alertDiskWear(disk.model ?? disk.devPath, disk.lifeUsed!)
             : l.alertDiskTemperature(disk.model ?? disk.devPath),
         '$node · ${disk.devPath}',
-        () => context.go(Routes.storage),
+        () => _openStorage(context, ref, node),
       ),
       ZfsAlert(:final node, :final pool) => (
         LucideIcons.layers,
         l.alertZfs(pool.name, pool.health),
         node,
-        () => context.go(Routes.storage),
+        () => _openStorage(context, ref, node),
       ),
     };
     return ListTile(
@@ -254,6 +255,12 @@ class _AlertRow extends ConsumerWidget {
       trailing: onTap == null ? null : Icon(Icons.chevron_right_rounded, color: c.textMuted),
       onTap: onTap,
     );
+  }
+
+  /// In a cluster, the storage of the node it is about.
+  void _openStorage(BuildContext context, WidgetRef ref, String node) {
+    ref.read(selectedStorageNodeProvider.notifier).select(node);
+    context.go(Routes.storage);
   }
 
   String _guestName(WidgetRef ref, int vmid) =>

@@ -95,3 +95,12 @@ String sortLabel(AppLocalizations l, FileSort s) => switch (s) {
 /// Paths and permissions, in the letters of a terminal.
 TextStyle monoStyle(BuildContext context) =>
     (context.text.bodySmall ?? const TextStyle()).copyWith(fontFamily: 'monospace', color: context.colors.textMuted);
+
+/// For the directories of `importantPlaces`.
+IconData placeIcon(String path) => switch (path) {
+  '/etc' || '/etc/pve' => LucideIcons.folderCog,
+  '/var/log' => LucideIcons.scrollText,
+  '/home' => LucideIcons.users,
+  '/mnt' || '/volume1' || '/share' || '/var/lib/vz' => LucideIcons.database,
+  _ => LucideIcons.folder,
+};

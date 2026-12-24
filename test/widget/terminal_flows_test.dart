@@ -144,7 +144,7 @@ void main() {
     await tester.tap(find.text('Terminal').last);
     await settle(tester);
 
-    expect(container.read(sshHostsProvider).map((h) => h.id), [SshHost.demoHost.id]);
+    expect(container.read(sshHostsProvider).map((h) => h.id), SshHost.demoHosts.map((h) => h.id));
     await tester.scrollUntilVisible(
       find.text('Demo mode: simulated host only'),
       200,

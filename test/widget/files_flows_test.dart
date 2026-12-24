@@ -34,7 +34,7 @@ Future<({ProviderContainer app, DemoFiles files})> _open(
   );
   await app.read(serversProvider.notifier).addDemo();
   await settle(tester);
-  unawaited(app.read(routerProvider).push(Routes.files(_host)));
+  unawaited(app.read(routerProvider).push(Routes.filesAbove(_host)));
   await settle(tester);
   // The host is unknown at first, as in the terminal.
   if (find.byType(AlertDialog).evaluate().isNotEmpty) {
@@ -42,7 +42,7 @@ Future<({ProviderContainer app, DemoFiles files})> _open(
     await settle(tester);
   }
   if (path != null) {
-    unawaited(app.read(fileBrowserProvider(_host).notifier).open(path));
+    unawaited(app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open(path));
     await settle(tester);
   }
   return (app: app, files: files);
@@ -75,7 +75,7 @@ void main() {
       await fs.makeDirectory('/tmp/$d');
       await ops.createText('/tmp/$d/app.log', utf8.encode('from $d'));
     }
-    final browser = t.app.read(fileBrowserProvider(_host).notifier)
+    final browser = t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier)
       ..take([await fs.stat('/tmp/a/app.log'), await fs.stat('/tmp/b/app.log')], move: false);
     unawaited(browser.open('/tmp/c'));
     await settle(tester);
@@ -110,7 +110,7 @@ void main() {
     expect(find.text('hosts'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await settle(tester);
-    expect(app.read(fileBrowserProvider(_host)).path, '/');
+    expect(app.read(fileBrowserProvider((host: _host, tab: false))).path, '/');
     await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.text('notes.md'), findsOneWidget);
@@ -196,7 +196,7 @@ void main() {
     expect((await _names(t.files, '/etc')).where((n) => n.startsWith('host')), hasLength(4));
 
     await _menu(tester, 'motd', 'Move to …');
-    unawaited(t.app.read(fileBrowserProvider(_host).notifier).open('/tmp'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/tmp'));
     await settle(tester);
     await _tap(tester, find.text('Move here'));
     expect(await _names(t.files, '/tmp'), {'motd'});
@@ -206,7 +206,7 @@ void main() {
   testWidgets('a move to another file system asks first', (tester) async {
     final t = await _open(tester, path: '/opt');
     await _menu(tester, 'homepage', 'Move to …');
-    unawaited(t.app.read(fileBrowserProvider(_host).notifier).open('/mnt/pve/nas'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/mnt/pve/nas'));
     await settle(tester);
     await _tap(tester, find.text('Move here'));
     expect(find.text('On another file system'), findsOneWidget);
@@ -227,7 +227,8 @@ void main() {
     for (final p in ['/tmp/x', '/tmp/a/x']) {
       await ops.createText(p, utf8.encode(p));
     }
-    final browser = t.app.read(fileBrowserProvider(_host).notifier)..take([await fs.stat('/tmp/a/x')], move: true);
+    final browser = t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier)
+      ..take([await fs.stat('/tmp/a/x')], move: true);
     unawaited(browser.open('/tmp'));
     await settle(tester);
     await _tap(tester, find.text('Move here'));
@@ -284,7 +285,7 @@ void main() {
     expect(t.app.read(fileFavoritesProvider(_host)), ['/tmp']);
     expect(store.getString(FileFavorites.keyOf(_host)), contains('/tmp'));
 
-    unawaited(t.app.read(fileBrowserProvider(_host).notifier).open('/opt'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/opt'));
     await settle(tester);
     await _tap(tester, find.byTooltip('Search'));
     await tester.enterText(find.byType(TextField), 'settings');

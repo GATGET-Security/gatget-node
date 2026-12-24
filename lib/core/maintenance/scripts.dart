@@ -547,7 +547,8 @@ sec certs
 c=/etc/pve/local/pve-ssl.pem
 [ -r "$c" ] && openssl x509 -noout -fingerprint -sha256 -in "$c" 2>/dev/null | sed 's/^.*=//' | out
 sec macs
-cat /sys/class/net/*/address 2>/dev/null | sort -u | head -n 64 | out
+# A Docker host or a node can have hundreds of virtual ones.
+cat /sys/class/net/*/address 2>/dev/null | sort -u | head -n 2000 | out
 sec end
 ''');
 

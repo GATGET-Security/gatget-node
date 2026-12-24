@@ -19,11 +19,9 @@ import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../backups/backup_labels.dart';
 import '../instances/power_actions.dart';
-import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
-import '../settings/settings_button.dart';
 
-/// Selected node on the storage tab (cluster only).
+/// Selected node on the storage page (cluster only).
 final selectedStorageNodeProvider = NotifierProvider<_SelectedNode, String?>(_SelectedNode.new);
 
 class _SelectedNode extends Notifier<String?> {
@@ -36,19 +34,15 @@ class _SelectedNode extends Notifier<String?> {
   void select(String node) => state = node;
 }
 
+/// Pools, disks, storages and backups, reached from the overview.
 class StoragePage extends ConsumerWidget {
   const StoragePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navStorage), actions: const [SettingsButton()]),
-      body: Column(
-        children: [
-          const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 8), child: ServerSwitcher()),
-          const Expanded(child: SessionGate(child: _StorageBody())),
-        ],
-      ),
+      appBar: AppBar(title: Text(context.l10n.storage)),
+      body: const SessionGate(child: _StorageBody()),
     );
   }
 }

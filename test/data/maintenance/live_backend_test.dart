@@ -433,6 +433,58 @@ void main() {
       );
       await expectLater(other.check(vm, refresh: false), problem(AccessProblem.wrongMachine));
     });
+
+    test('files: the machine is asked each time, over a new connection if the former one is dead', () async {
+      var mac = 'bc:24:11:00:00:c8';
+      var dead = false;
+      var asked = 0;
+      final (backend, _, execs) = await setup(
+        ssh: (_, _) {
+          asked++;
+          if (dead) {
+            dead = false;
+            throw const SshException(SshFailure.connection);
+          }
+          return SshExecResult(stdout: identity(mac: mac));
+        },
+      );
+      await backend.verifyHost(ct, host);
+      final once = asked;
+      await backend.verifyHost(ct, host);
+      expect(asked, once * 2);
+      expect(execs, hasLength(1));
+      dead = true;
+      await backend.verifyHost(ct, host);
+      expect(execs, hasLength(2));
+      mac = 'bc:24:11:ff:ff:ff';
+      await expectLater(backend.verifyHost(ct, host), problem(AccessProblem.wrongMachine));
+    });
+
+    test('files: a host without a known key gets a new connection each time', () async {
+      final (backend, _, execs) = await setup(ssh: machine);
+      const unknown = SshHost(id: 'x', name: 'x', host: 'x.invalid', username: 'root');
+      await backend.verifyHost(ct, unknown);
+      await backend.verifyHost(ct, unknown);
+      expect(execs, hasLength(2));
+    });
+
+    test('files: a container proves itself by its MAC address, or is said to be unproven', () async {
+      final (backend, _, _) = await setup(ssh: machine);
+      await backend.verifyHost(ct, host);
+      final (other, _, _) = await setup(
+        ssh: (_, _) => SshExecResult(stdout: identity(mac: 'bc:24:11:ff:ff:ff')),
+      );
+      await expectLater(
+        other.verifyHost(ct, host),
+        throwsA(isA<MaintenanceException>().having((e) => e is UnprovenMachineException, 'unproven', isFalse)),
+      );
+      final (bsd, _, _) = await setup(
+        ssh: (_, _) => SshExecResult(stdout: identity().replaceAll('|bc:24:11:00:00:c8\n', '')),
+        links: {vm.key: host},
+      );
+      await expectLater(bsd.verifyHost(ct, host), throwsA(isA<UnprovenMachineException>()));
+      await expectLater(bsd.check(vm, refresh: false), problem(AccessProblem.wrongMachine));
+    });
   });
 
   test('a truncated check is an error', () async {

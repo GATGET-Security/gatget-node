@@ -313,8 +313,11 @@ class FileTransfers extends Notifier<List<Transfer>> {
   int _next = 0;
   Timer? _tick;
 
-  /// Set by the visible page: continuing may need the password.
-  SshPrompter? prompter;
+  /// Pages that can ask: continuing may need the password. The one opened
+  /// last does.
+  final _prompters = <SshPrompter>[];
+  void attach(SshPrompter prompter) => _prompters.add(prompter);
+  void detach(SshPrompter prompter) => _prompters.remove(prompter);
 
   /// Called when something arrived in a remote directory.
   final arrived = StreamController<Transfer>.broadcast();
@@ -328,6 +331,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
     final device = _device = ref.watch(deviceFilesProvider);
     _busy = false;
     ref.onDispose(() {
+      final awake = _busy;
       _tick?.cancel();
       _tick = null;
       // The hosts of the other server are out of reach from here on.
@@ -336,7 +340,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
         if (!t.status.isOver) unawaited(_discard(t, device));
       }
       _all.clear();
-      unawaited(device.keepAwake(enabled: false));
+      if (awake) unawaited(device.keepAwake(enabled: false));
     });
     return const [];
   }
@@ -423,7 +427,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
         t._cancel.check();
         fs = await connections.open(
           t.host.id,
-          prompter: attempt == 0 ? prompter : null,
+          prompter: attempt == 0 ? _prompters.lastOrNull : null,
           binding: t.host.credentialBinding,
         );
         t._job.onTemporary = (former, now) {

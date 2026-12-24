@@ -5,6 +5,60 @@ import '../../core/maintenance/maintenance.dart';
 import '../storage/stores.dart';
 import 'target.dart';
 
+/// The SSH host chosen for the files of a system.
+final class FileLink {
+  const FileLink({required this.host, required this.place, required this.name, required this.marks, this.confirmedKey});
+
+  /// `null` when the entry cannot be read.
+  static FileLink? tryParse(Object? raw) => switch (raw) {
+    {
+      'host': final String host,
+      'place': final String place,
+      'name': final String name,
+      'marks': final List<dynamic> marks,
+    } =>
+      FileLink(
+        host: host,
+        place: place,
+        name: name,
+        marks: marks.whereType<String>().toSet(),
+        confirmedKey: switch (raw['confirmed']) {
+          final String key => key,
+          _ => null,
+        },
+      ),
+    _ => null,
+  };
+
+  /// Id of the host.
+  final String host;
+
+  /// The machine it led to (`SshHost.place`). Leading elsewhere ends the
+  /// choice.
+  final String place;
+
+  /// The name of the system then, for display only.
+  final String name;
+
+  /// What identified the system then. Numbers of guests and names of nodes
+  /// are used again; without a common mark it counts as another system.
+  /// Empty if Proxmox did not tell.
+  final Set<String> marks;
+
+  /// Set when nobody could tell whether the host is this system and the
+  /// user said so: the fingerprint of the host key at that time. A host that
+  /// proved it has to do so each time.
+  final String? confirmedKey;
+
+  Map<String, Object> toJson() => {
+    'host': host,
+    'place': place,
+    'name': name,
+    'marks': marks.toList(),
+    'confirmed': ?confirmedKey,
+  };
+}
+
 /// What an [UpdateJob] works on.
 enum JobKind {
   packages,
@@ -187,14 +241,15 @@ final class CheckFailure {
 }
 
 /// What the app remembers about one server's systems: last results, update
-/// jobs and which SSH host belongs to which node or VM. No secrets, no
-/// logs, no addresses.
+/// jobs and which SSH host belongs to which system. No secrets, no logs, no
+/// addresses.
 final class MaintenanceRecords {
   const MaintenanceRecords({
     this.reports = const {},
     this.failures = const {},
     this.jobs = const [],
     this.links = const {},
+    this.fileLinks = const {},
     this.docker = const {},
   });
 
@@ -221,6 +276,10 @@ final class MaintenanceRecords {
           for (final e in (j['links'] as Map? ?? const {}).cast<String, dynamic>().entries)
             if (e.value is String) e.key: e.value as String,
         },
+        fileLinks: {
+          for (final e in (j['files'] as Map? ?? const {}).cast<String, dynamic>().entries)
+            e.key: ?FileLink.tryParse(e.value),
+        },
         docker: {
           for (final e in (j['docker'] as Map? ?? const {}).cast<String, dynamic>().entries)
             e.key: ?DockerSummary.tryParse(e.value),
@@ -240,6 +299,11 @@ final class MaintenanceRecords {
   /// Target key → id of the SSH host that is this system.
   final Map<String, String> links;
 
+  /// Target key → id of the SSH host the user looks at its files with. Kept
+  /// apart from [links]: this account needs no root rights and may not have
+  /// proved to be the system, so maintenance never uses it.
+  final Map<String, FileLink> fileLinks;
+
   /// Numbers about Docker, for systems that were asked about it.
   final Map<String, DockerSummary> docker;
 
@@ -255,12 +319,14 @@ final class MaintenanceRecords {
     Map<String, CheckFailure>? failures,
     List<UpdateJob>? jobs,
     Map<String, String>? links,
+    Map<String, FileLink>? fileLinks,
     Map<String, DockerSummary>? docker,
   }) => MaintenanceRecords(
     reports: reports ?? this.reports,
     failures: failures ?? this.failures,
     jobs: jobs ?? this.jobs,
     links: links ?? this.links,
+    fileLinks: fileLinks ?? this.fileLinks,
     docker: docker ?? this.docker,
   );
 
@@ -282,6 +348,7 @@ final class MaintenanceRecords {
     'failures': {for (final e in failures.entries) e.key: e.value.toJson()},
     'jobs': [for (final j in jobs) j.toJson()],
     'links': links,
+    if (fileLinks.isNotEmpty) 'files': {for (final e in fileLinks.entries) e.key: e.value.toJson()},
     if (docker.isNotEmpty) 'docker': {for (final e in docker.entries) e.key: e.value.toJson()},
   });
 }

@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/files/files.dart';
 import '../data/ssh/ssh_session.dart';
 import 'file_connections.dart';
+import 'file_places.dart';
 import 'providers.dart';
+import 'ssh_providers.dart';
 
 /// How lists of files are shown, everywhere and remembered.
 final class FileView {
@@ -152,17 +154,26 @@ final class BrowserState {
   }
 }
 
+/// Where a file manager is shown: in the tab "Files", or above the tabs,
+/// opened from a system or the terminal. Both can show the same host, and
+/// neither moves the other one.
+typedef FilesAt = ({String host, bool tab});
+
 /// Looks around on one host. Ends with the page that shows it.
-final fileBrowserProvider = NotifierProvider.autoDispose.family<FileBrowser, BrowserState, String>(FileBrowser.new);
+final fileBrowserProvider = NotifierProvider.autoDispose.family<FileBrowser, BrowserState, FilesAt>(FileBrowser.new);
 
 class FileBrowser extends Notifier<BrowserState> {
-  FileBrowser(this.hostId);
-  final String hostId;
+  FileBrowser(this.at);
+  final FilesAt at;
+  String get hostId => at.host;
 
   late FileConnections _connections;
   RemoteFs? _fs;
   Future<RemoteFs>? _opening;
   int _turn = 0;
+
+  /// Whether the host was asked for its important places.
+  bool _looked = false;
   CancelToken? _search;
 
   /// Set by the page, for questions while signing in.
@@ -171,8 +182,23 @@ class FileBrowser extends Notifier<BrowserState> {
   @override
   BrowserState build() {
     final connections = _connections = ref.watch(fileConnectionsProvider);
+    // Changed to lead to another machine, nothing seen or taken on the
+    // former one may be used there.
+    ref.watch(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.credentialBinding));
+    // The same when the user forgets its host key: whatever answers next may
+    // be another machine.
+    ref.listen(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.hostKeyFingerprint), (
+      before,
+      now,
+    ) {
+      if (before == null || before == now) return;
+      _turn++;
+      ref.invalidateSelf();
+    });
+    _turn++;
     _fs = null;
     _opening = null;
+    _looked = false;
     connections.hold(hostId);
     ref.onDispose(() {
       _search?.cancel();
@@ -225,6 +251,10 @@ class FileBrowser extends Notifier<BrowserState> {
       state = state.copyWith(files: () => files, loading: false);
       final space = await fs.fileSystem(at);
       if (ref.mounted && turn == _turn) state = state.copyWith(space: () => space);
+      if (ref.mounted && !_looked) {
+        _looked = true;
+        unawaited(ref.read(filePlacesProvider(hostId).notifier).look(fs));
+      }
     } on Object catch (e) {
       if (!ref.mounted || turn != _turn) return;
       // Free space is only an extra.

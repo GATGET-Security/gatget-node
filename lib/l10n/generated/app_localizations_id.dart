@@ -1751,6 +1751,37 @@ class AppLocalizationsId extends AppLocalizations {
   String get firmware => 'Firmware';
 
   @override
+  String get fmAccessChange => 'Ubah koneksi SSH';
+
+  @override
+  String fmAccessChanged(String name) {
+    return '$name telah berubah sejak koneksi ini dipilih. Mungkin ini sistem lain dengan nomor atau nama yang sama.';
+  }
+
+  @override
+  String get fmAccessDemo => 'Demo tidak punya koneksi SSH untuk sistem ini';
+
+  @override
+  String get fmAccessHint =>
+      'Pilih koneksi SSH yang menuju sistem ini. Aplikasi memeriksa apakah itu benar. Anda hanya melihat dan mengubah yang diizinkan bagi pengguna yang masuk.';
+
+  @override
+  String get fmAccessNone => 'Pilih atau siapkan koneksi SSH';
+
+  @override
+  String fmAccessUnprovenBody(String address, String name) {
+    return 'Koneksi berfungsi, tetapi dengan pengguna ini aplikasi tidak bisa mengetahui mesin mana ini. Jika $address bukan $name, nanti Anda mengubah file di sistem yang salah.';
+  }
+
+  @override
+  String get fmAccessUnprovenDo => 'Ya, gunakan';
+
+  @override
+  String fmAccessUnprovenTitle(String name) {
+    return 'Apakah ini menuju $name?';
+  }
+
+  @override
   String fmActionsFor(String name) {
     return 'Tindakan untuk $name';
   }
@@ -1810,6 +1841,9 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count nama sudah ada');
     return '$_temp0';
   }
+
+  @override
+  String get fmConnections => 'Koneksi SSH';
 
   @override
   String get fmCopyAccessBody =>
@@ -2024,6 +2058,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmExecute => 'Jalankan';
 
   @override
+  String get fmFavorites => 'Folder favorit';
+
+  @override
+  String get fmFavoritesEmpty => 'Buka folder lalu ketuk bintang agar muncul di sini.';
+
+  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count file');
     return '$_temp0';
@@ -2071,6 +2111,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Nama yang diawali titik, termasuk cadangan aplikasi ini';
+
+  @override
+  String get fmHomeEmpty =>
+      'Lihat file server, VM, dan kontainer Anda lewat SFTP. Cukup satu koneksi SSH, sama seperti untuk terminal.';
+
+  @override
+  String get fmHomeFolder => 'Folder beranda';
 
   @override
   String get fmInPlaceDo => 'Tulis langsung';
@@ -2194,12 +2241,46 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get fmPlaces => 'Akses cepat';
+
+  @override
+  String get fmPlacesHint => 'Folder penting lainnya muncul di sini setelah aplikasi terhubung dan menemukannya.';
+
+  @override
+  String get fmPlacesOn => 'Sistem';
+
+  @override
   String fmProgressOf(int done, int total) {
     return '$done dari $total';
   }
 
   @override
   String get fmRead => 'Baca';
+
+  @override
+  String get fmRecent => 'Terakhir dibuka';
+
+  @override
+  String get fmRecentClear => 'Hapus riwayat';
+
+  @override
+  String get fmRecentCleared => 'Riwayat dihapus';
+
+  @override
+  String get fmRecentEmpty =>
+      'File teks yang Anda buka muncul di sini. Hanya lokasi dan waktunya yang disimpan, hanya di ponsel ini.';
+
+  @override
+  String get fmRecentKeep => 'Ingat file yang dibuka';
+
+  @override
+  String get fmRecentOff => 'Riwayat nonaktif. Aplikasi tidak mengingat file yang Anda buka.';
+
+  @override
+  String get fmRecentOptions => 'Opsi riwayat';
+
+  @override
+  String get fmRecentRemove => 'Hapus dari riwayat';
 
   @override
   String get fmReconnecting => 'Koneksi terputus, mencoba lagi …';
@@ -2244,6 +2325,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get fmShowFolder => 'Buka folder';
+
+  @override
   String get fmSkip => 'Lewati';
 
   @override
@@ -2262,6 +2346,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmTarget => 'Menunjuk ke';
+
+  @override
+  String fmTerminalOf(String name) {
+    return 'Terminal $name';
+  }
 
   @override
   String get fmTitle => 'File';
@@ -2291,6 +2380,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmTransfersOk => 'Tanpa kesalahan';
+
+  @override
+  String fmTransfersOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count transfer belum selesai');
+    return '$_temp0';
+  }
 
   @override
   String get fmType => 'Jenis';
@@ -3991,9 +4086,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get navSettings => 'Setelan';
 
   @override
-  String get navStorage => 'Storage';
-
-  @override
   String get navTerminal => 'Terminal';
 
   @override
@@ -5280,6 +5372,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get storage => 'Storage';
 
   @override
+  String get storageAndBackups => 'Storage dan backup';
+
+  @override
   String storageFree(String free, String total) {
     return '$free kosong dari $total';
   }
@@ -5294,6 +5389,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storageLocations => 'Lokasi storage';
+
+  @override
+  String get storageOpen => 'Buka storage';
+
+  @override
+  String get storageOverviewHint => 'Pool, disk, dan storage';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

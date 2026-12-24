@@ -1701,6 +1701,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firmware => '固件';
 
   @override
+  String get fmAccessChange => '更改 SSH 连接';
+
+  @override
+  String fmAccessChanged(String name) {
+    return '自选择此连接以来，$name 已发生变化。它可能是编号或名称相同的另一个系统。';
+  }
+
+  @override
+  String get fmAccessDemo => '演示中没有此系统的 SSH 连接';
+
+  @override
+  String get fmAccessHint => '选择通向此系统的 SSH 连接。应用会检查是否属实。您只能查看和更改登录用户有权限的内容。';
+
+  @override
+  String get fmAccessNone => '选择或设置 SSH 连接';
+
+  @override
+  String fmAccessUnprovenBody(String address, String name) {
+    return '连接正常，但应用无法通过此用户确认这是哪台机器。如果 $address 不是 $name，您以后会在错误的系统上更改文件。';
+  }
+
+  @override
+  String get fmAccessUnprovenDo => '是，使用它';
+
+  @override
+  String fmAccessUnprovenTitle(String name) {
+    return '这是否通向 $name？';
+  }
+
+  @override
   String fmActionsFor(String name) {
     return '$name 的操作';
   }
@@ -1756,6 +1786,9 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个名称已存在');
     return '$_temp0';
   }
+
+  @override
+  String get fmConnections => 'SSH 连接';
 
   @override
   String get fmCopyAccessBody => '应用无法得知原件是否受访问控制列表（ACL）保护。若使用相同权限，能读取副本的用户可能比原件更多。';
@@ -1966,6 +1999,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmExecute => '执行';
 
   @override
+  String get fmFavorites => '收藏的文件夹';
+
+  @override
+  String get fmFavoritesEmpty => '打开文件夹并点按星标，即可在这里找到它。';
+
+  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件');
     return '$_temp0';
@@ -2012,6 +2051,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmHiddenHint => '以点开头的名称，包括本应用的备份';
+
+  @override
+  String get fmHomeEmpty => '通过 SFTP 查看服务器、虚拟机和容器中的文件。只需要一个 SSH 连接，与终端使用的相同。';
+
+  @override
+  String get fmHomeFolder => '主文件夹';
 
   @override
   String get fmInPlaceDo => '直接写入';
@@ -2132,12 +2177,45 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmPlaces => '快速访问';
+
+  @override
+  String get fmPlacesHint => '应用连接并找到其他重要文件夹后，会显示在这里。';
+
+  @override
+  String get fmPlacesOn => '系统';
+
+  @override
   String fmProgressOf(int done, int total) {
     return '$done/$total';
   }
 
   @override
   String get fmRead => '读取';
+
+  @override
+  String get fmRecent => '最近打开';
+
+  @override
+  String get fmRecentClear => '清除历史记录';
+
+  @override
+  String get fmRecentCleared => '历史记录已清除';
+
+  @override
+  String get fmRecentEmpty => '您打开的文本文件会显示在这里。只保存位置和时间，且只保存在本手机上。';
+
+  @override
+  String get fmRecentKeep => '记住打开过的文件';
+
+  @override
+  String get fmRecentOff => '历史记录已关闭。应用不会记住您打开了哪些文件。';
+
+  @override
+  String get fmRecentOptions => '历史记录选项';
+
+  @override
+  String get fmRecentRemove => '从历史记录中移除';
 
   @override
   String get fmReconnecting => '连接已断开，正在重试…';
@@ -2181,6 +2259,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmShowFolder => '打开文件夹';
+
+  @override
   String get fmSkip => '跳过';
 
   @override
@@ -2199,6 +2280,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmTarget => '指向';
+
+  @override
+  String fmTerminalOf(String name) {
+    return '$name 的终端';
+  }
 
   @override
   String get fmTitle => '文件';
@@ -2228,6 +2314,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmTransfersOk => '没有错误';
+
+  @override
+  String fmTransfersOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个未完成的传输');
+    return '$_temp0';
+  }
 
   @override
   String get fmType => '类型';
@@ -3861,9 +3953,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
-  String get navStorage => '存储';
-
-  @override
   String get navTerminal => '终端';
 
   @override
@@ -5100,6 +5189,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storage => '存储';
 
   @override
+  String get storageAndBackups => '存储与备份';
+
+  @override
   String storageFree(String free, String total) {
     return '可用 $free，共 $total';
   }
@@ -5114,6 +5206,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageLocations => '存储位置';
+
+  @override
+  String get storageOpen => '打开存储';
+
+  @override
+  String get storageOverviewHint => '存储池、磁盘和存储';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

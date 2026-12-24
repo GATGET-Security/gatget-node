@@ -15,7 +15,6 @@ import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
-import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
@@ -33,6 +32,7 @@ import 'commands_sheet.dart';
 import 'console_guide.dart';
 import 'paste.dart';
 import 'quiet_console.dart';
+import 'ssh_host_list.dart';
 import 'ssh_host_page.dart';
 import 'ssh_prompts.dart';
 import 'terminal_sessions.dart';
@@ -207,7 +207,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                         case 'duplicate':
                           unawaited(_sessions.duplicate(active.key));
                         case 'files':
-                          if (active.target case SshTarget(:final host)) _openFiles(context, host);
+                          if (active.target case SshTarget(:final host)) openFilesAbove(context, host);
                         case 'font':
                           unawaited(showFontSizeSheet(context));
                         case 'close':
@@ -760,7 +760,7 @@ class _EmptyTerminal extends ConsumerWidget {
           ),
           Card(
             clipBehavior: Clip.antiAlias,
-            child: _SshList(onPick: onOpen),
+            child: SshHostList.terminal(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
           ),
         ],
       ),
@@ -798,7 +798,7 @@ class _TargetPickerSheet extends ConsumerWidget {
                     else
                       _TargetList(overview: overview, onPick: pick),
                     const Divider(),
-                    _SshList(onPick: pick),
+                    SshHostList.terminal(onOpen: (h) => unawaited(pick(SshTarget(h), h.displayName))),
                   ],
                 ),
               ),
@@ -854,70 +854,6 @@ class _TargetList extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const Divider(indent: 16, endIndent: 16), tiles[i]],
-      ],
-    );
-  }
-}
-
-/// Also from the sheet for a new session, which closes then.
-void _openFiles(BuildContext context, SshHost host) {
-  final router = GoRouter.of(context);
-  if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
-  unawaited(router.push(Routes.files(host.id)));
-}
-
-/// Saved SSH hosts plus "add".
-class _SshList extends ConsumerWidget {
-  const _SshList({required this.onPick});
-  final Future<void> Function(TerminalTarget target, String title) onPick;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final hosts = ref.watch(sshHostsProvider);
-    final demo = ref.watch(demoModeProvider);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final h in hosts) ...[
-          ListTile(
-            leading: Icon(h.demo ? LucideIcons.flaskConical : LucideIcons.keyRound),
-            title: Text(h.displayName),
-            subtitle: Text([h.address, if (h.hostKeyFingerprint == null) l.sshHostKeyUnknown].join(' · ')),
-            contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: l.fmFilesOf(h.displayName),
-                  icon: const Icon(LucideIcons.folderOpen, size: 20),
-                  onPressed: () => _openFiles(context, h),
-                ),
-                if (!h.demo)
-                  IconButton(
-                    tooltip: l.edit,
-                    icon: const Icon(LucideIcons.pencil, size: 18),
-                    onPressed: () => openSshHostPage(context, host: h),
-                  ),
-              ],
-            ),
-            onTap: () => onPick(SshTarget(h), h.displayName),
-          ),
-          const Divider(indent: 16, endIndent: 16),
-        ],
-        if (demo)
-          ListTile(
-            leading: const Icon(LucideIcons.flaskConical),
-            title: Text(l.sshDemoOnlyTitle),
-            subtitle: Text(l.sshDemoOnlyHint),
-          )
-        else
-          ListTile(
-            leading: const Icon(LucideIcons.plus),
-            title: Text(l.sshAddHost),
-            subtitle: Text(l.sshAddHostHint),
-            onTap: () => openSshHostPage(context),
-          ),
       ],
     );
   }

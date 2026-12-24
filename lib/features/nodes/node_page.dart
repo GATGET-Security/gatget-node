@@ -21,7 +21,7 @@ import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart' show TaskRow;
 import '../dashboard/network_row.dart';
 import '../docker/docker_page.dart';
-import '../files/files_row.dart';
+import '../files/file_access.dart';
 import '../maintenance/maintenance_page.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/confirm_sheet.dart';
@@ -425,7 +425,7 @@ class _ActionsSection extends ConsumerWidget {
               subtitle: console ? null : l.missingPrivilege(Privilege.sysConsole),
               onTap: console ? () => context.go('${Routes.terminal}?target=node:$node') : null,
             ),
-            FilesRow(targetKey: MaintenanceTarget.nodeKey(node)),
+            FilesRow(target: MaintenanceTarget.node(node)),
             NavRow(
               icon: LucideIcons.rotateCw,
               title: l.nodeReboot,

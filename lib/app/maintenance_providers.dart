@@ -66,6 +66,7 @@ class RecordsController extends Notifier<MaintenanceRecords> {
       failures: {...r.failures}..remove(key),
       jobs: r.jobs.where((j) => j.targetKey != key).toList(),
       links: {...r.links}..removeWhere((k, host) => k == key || 'ssh/$host' == key),
+      fileLinks: {...r.fileLinks}..removeWhere((k, link) => k == key || 'ssh/${link.host}' == key),
       docker: {...r.docker}..remove(key),
     ),
   );
@@ -92,6 +93,7 @@ final maintenanceViewProvider = Provider<MaintenanceRecords>((ref) {
     failures: {...own.failures, ...ssh.failures},
     jobs: [...own.jobs, ...ssh.jobs]..sort((a, b) => b.startedAt.compareTo(a.startedAt)),
     links: own.links,
+    fileLinks: own.fileLinks,
     docker: {...own.docker, ...ssh.docker},
   );
 });

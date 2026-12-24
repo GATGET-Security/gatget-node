@@ -6,6 +6,7 @@ import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/settings/settings_button.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -30,7 +31,7 @@ void demoFlows(Boot boot) {
 
   flow('navigation and settings', boot, (r) async {
     final l = r.l;
-    for (final label in [l.navInstances, l.navMaintenance, l.navTerminal, l.navStorage, l.navOverview]) {
+    for (final label in [l.navInstances, l.navMaintenance, l.navTerminal, l.fmTitle, l.navOverview]) {
       await r.tab(label);
       expect(find.byType(SettingsButton).hitTestable(), findsOneWidget, reason: label);
     }
@@ -157,7 +158,7 @@ void demoFlows(Boot boot) {
 
   flow('backups: restore as new and over the original, protection, clean-up', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navStorage);
+    await r.tab(l.navOverview);
     await r.tap(l.backupManagement);
     Finder archives() => find.text(l.backupTabArchives);
     await r.tap(archives(), last: true);
@@ -371,6 +372,32 @@ void demoFlows(Boot boot) {
     await r.press(l.deletePermanently);
     await r.until('gone', () => find.text('whoami.yaml').evaluate().isEmpty);
     await r.back();
+  });
+
+  flow('files: the tab, a recent file, from a container', boot, (r) async {
+    final l = r.l;
+    Future<void> trust() async {
+      await r.until('host key', () => find.byType(AlertDialog).evaluate().isNotEmpty);
+      await r.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    }
+
+    await r.tab(l.fmTitle);
+    await r.tap('interfaces');
+    await trust();
+    await r.until('editor', () => find.byTooltip(l.save).evaluate().isNotEmpty, seconds: 20);
+    await r.back();
+    await r.see(find.byTooltip(l.fmActionsFor('interfaces')));
+    await r.back();
+    await r.see(l.fmRecent);
+
+    await r.tab(l.navInstances);
+    await r.tap('Fileserver');
+    await r.tap('SSH · ${SshHost.demoGuestHost.displayName}');
+    await trust();
+    await r.until('files of the container', () => find.byType(FilesPage).evaluate().isNotEmpty);
+    await r.settle(1500);
+    await r.back();
+    await r.see('SSH · ${SshHost.demoGuestHost.displayName}');
   });
 
   flow('restart of the node', boot, (r) async {
