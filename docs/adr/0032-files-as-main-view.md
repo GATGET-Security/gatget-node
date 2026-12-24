@@ -63,7 +63,9 @@ data), remembering folders that were visited.
   opening them from the Files tab.
 - A confirmed host stays a decision of the user. If a clone with the same host
   key takes over its address, nothing tells: that takes an account that can
-  prove it (root). The same goes for a guest restored a second time with the
+  prove it (a shell in a guest, root on a node). The same goes for a guest restored a second time with the
   same MAC addresses.
+- An open page that lost its connection connects again to the same address and
+  host key, without another proof.
 - A path can say something about the user. Who does not want it to be kept
   switches the history off.

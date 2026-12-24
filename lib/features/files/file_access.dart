@@ -81,6 +81,11 @@ class _FilesRowState extends ConsumerState<FilesRow> {
   }
 }
 
+/// Whether the user is still looking at the page of [context]. The check of a
+/// known host takes its time and does not hold anybody up.
+bool _onScreen(BuildContext context) =>
+    TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? true);
+
 /// [host] if it is [target] right now. Otherwise the user has to confirm it
 /// or to choose another one.
 Future<SshHost?> _confirmed(BuildContext context, WidgetRef ref, MaintenanceTarget target, SshHost host) async {
@@ -88,7 +93,7 @@ Future<SshHost?> _confirmed(BuildContext context, WidgetRef ref, MaintenanceTarg
   if (serverId == null) return null;
   final checked = await _assign(context, ref, serverId, target, host, known: true);
   if (checked != null) return checked;
-  return context.mounted ? chooseFileHost(context, ref, target) : null;
+  return context.mounted && _onScreen(context) ? chooseFileHost(context, ref, target) : null;
 }
 
 /// Lets the user pick or set up the SSH connection for the files of
@@ -150,7 +155,7 @@ Future<SshHost?> _assign(
     error = e;
   }
   if (progress.isActive && navigator.mounted) navigator.removeRoute(progress);
-  if (!context.mounted || !sameServer(context, ref, serverId)) return null;
+  if (!context.mounted || !sameServer(context, ref, serverId) || !_onScreen(context)) return null;
   if (checked == null) {
     await showErrorDetails(context, error!, title: l.mntLinkFailed);
     return null;

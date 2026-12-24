@@ -191,7 +191,9 @@ class FileBrowser extends Notifier<BrowserState> {
       before,
       now,
     ) {
-      if (before != null && before != now) ref.invalidateSelf();
+      if (before == null || before == now) return;
+      _turn++;
+      ref.invalidateSelf();
     });
     _turn++;
     _fs = null;
