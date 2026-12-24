@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show gzip, zlib;
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../../core/files/archive_zip.dart' show Crc32;
 import '../../core/files/remote_file.dart';
 import '../../core/files/remote_fs.dart';
 import '../../core/files/remote_path.dart';
+import '../../core/files/text_file.dart';
 import '../files/file_connection.dart';
 
 /// The file system of a demo host in memory: a small Proxmox node, or a
@@ -90,10 +93,14 @@ final class DemoFiles implements FileConnection {
           ..gid = gid;
     void large(String path, int size, {int days = 20, int mode = 0x1a4}) =>
         _parent(path).children![RemotePath.name(path)] = _Node.large(size, _ago(days: days))..mode = mode;
+    void data(String path, Uint8List content, {int days = 10, int uid = 0, int gid = 0}) =>
+        _parent(path).children![RemotePath.name(path)] = _Node.file(content, _ago(days: days))
+          ..uid = uid
+          ..gid = gid;
     void link(String path, String target) =>
         _parent(path).children![RemotePath.name(path)] = _Node.link(target, _ago(days: 200));
 
-    for (final d in ['boot', 'dev', 'home', 'media', 'opt', 'proc', 'run', 'srv', 'sys', 'usr/bin', 'usr/lib']) {
+    for (final d in ['boot', 'dev', 'home', 'media', 'opt', 'proc/self', 'run', 'srv', 'sys', 'usr/bin', 'usr/lib']) {
       dir('/$d', days: 200);
     }
     link('/bin', 'usr/bin');
@@ -111,9 +118,26 @@ final class DemoFiles implements FileConnection {
       );
       text('/etc/hostname', 'fileserver\n', days: 200);
       text('/etc/hosts', '127.0.0.1 localhost\n192.0.2.20 fileserver.example fileserver\n', days: 200);
+      text(
+        '/proc/self/mounts',
+        'proc /proc proc rw 0 0\nsysfs /sys sysfs rw 0 0\nnone /dev tmpfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n'
+            '/dev/mapper/pve-vm--101--disk--0 / ext4 rw,relatime 0 0\n',
+        days: 0,
+      );
       dir('/srv/media/photos', days: 4, uid: 1000, gid: 1000);
-      large('/srv/media/photos/2026-summer.zip', 318 * 1024 * 1024, days: 4);
+      large('/srv/media/photos/2026-summer.mov', 318 * 1024 * 1024, days: 4);
       large('/srv/media/holiday.mp4', 940 * 1024 * 1024, days: 30);
+      data('/srv/media/photos/evening.png', _evening, uid: 1000, gid: 1000);
+      data(
+        '/srv/media/photos/album.tar.gz',
+        _tarGz({
+          'album/evening.png': _evening,
+          'album/captions.txt': utf8.encode('evening.png: view from the balcony\n'),
+        }),
+        days: 9,
+        uid: 1000,
+        gid: 1000,
+      );
       dir('/var/log/samba', days: 0);
       text('/var/log/samba/log.smbd', '[2026/12/20 08:12:44] smbd version 4.22.6-Debian started.\n', days: 4);
       return;
@@ -173,6 +197,13 @@ final class DemoFiles implements FileConnection {
     text('/opt/homepage/.env', 'TZ=Europe/Berlin\n', days: 8, mode: 0x180, uid: 1000, gid: 1000);
     dir('/opt/homepage/config', days: 5, uid: 1000, gid: 1000);
     text('/opt/homepage/config/settings.yaml', 'title: Homelab\ntheme: dark\n', days: 5, uid: 1000, gid: 1000);
+    data(
+      '/opt/homepage-before-update.tar.gz',
+      _tarGz({
+        'homepage/compose.yaml': utf8.encode('services:\n  homepage:\n    image: ghcr.io/gethomepage/homepage:v1.4\n'),
+        'homepage/config/settings.yaml': utf8.encode('title: Homelab\ntheme: light\n'),
+      }),
+    );
     dir('/var/lib/vz/dump', days: 1);
     dir('/var/lib/vz/template/iso', days: 20);
     large('/var/lib/vz/template/iso/debian-13.2.0-amd64-netinst.iso', 783 * 1024 * 1024);
@@ -190,12 +221,29 @@ final class DemoFiles implements FileConnection {
     );
     large('/var/log/syslog.1', 3 * 1024 * 1024, days: 1, mode: 0x1a0);
     dir('/mnt/pve/nas/images', days: 15);
+    dir('/mnt/backup/photos', days: 15);
+    large('/mnt/backup/photos/2025-summer.mov', 2100 * 1024 * 1024, days: 40);
+    text(
+      '/proc/self/mounts',
+      'sysfs /sys sysfs rw 0 0\nproc /proc proc rw 0 0\nudev /dev devtmpfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n'
+          '/dev/mapper/pve-root / ext4 rw,relatime 0 0\n/dev/sdb1 $_disk ext4 rw,relatime 0 0\n'
+          'nas.example:/srv/proxmox $_nas nfs4 rw,relatime 0 0\n',
+      days: 0,
+    );
     large('/mnt/pve/nas/images/vm-200-disk-0.qcow2', 1536 * 1024 * 1024, days: 0);
   }
 
   // --- Tree -------------------------------------------------------------------
 
   static const _nas = '/mnt/pve/nas';
+  static const _disk = '/mnt/backup';
+
+  /// The file system a real path is on.
+  static String _on(String path) => RemotePath.isWithin(path, _nas)
+      ? _nas
+      : RemotePath.isWithin(path, _disk)
+      ? _disk
+      : RemotePath.root;
 
   _Node? _find(String path) {
     _Node? at = _root;
@@ -248,6 +296,69 @@ final class DemoFiles implements FileConnection {
       targetType: target?.type,
     );
   }
+}
+
+/// A small archive as `tar` writes it.
+Uint8List _tarGz(Map<String, List<int>> files) {
+  final out = BytesBuilder();
+  for (final MapEntry(:key, :value) in files.entries) {
+    final head = Uint8List(512);
+    void put(int at, String text) => head.setAll(at, ascii.encode(text));
+    String octal(int n, int digits) => n.toRadixString(8).padLeft(digits, '0');
+    put(0, key);
+    put(100, '0000644\x000001750\x000001750');
+    put(124, octal(value.length, 11));
+    put(136, octal(DateTime.utc(2026, 12, 11).millisecondsSinceEpoch ~/ 1000, 11));
+    put(148, '        0');
+    put(257, 'ustar\x0000');
+    put(148, '${octal(head.fold(0, (a, b) => a + b), 6)}\x00 ');
+    out
+      ..add(head)
+      ..add(value)
+      ..add(Uint8List((512 - value.length % 512) % 512));
+  }
+  out.add(Uint8List(1024));
+  return Uint8List.fromList(gzip.encode(out.takeBytes()));
+}
+
+final Uint8List _evening = _picture(480, 300);
+
+/// An evening sky over hills, so that there is a picture to look at.
+Uint8List _picture(int width, int height) {
+  final rows = BytesBuilder();
+  for (var y = 0; y < height; y++) {
+    rows.addByte(0);
+    for (var x = 0; x < width; x++) {
+      final u = x / width;
+      final v = y / height;
+      final far = v > 0.62 + 0.07 * sin(u * 9) + 0.02 * sin(u * 31);
+      final near = v > 0.78 + 0.06 * sin(u * 6 + 2);
+      final sun = pow((u - 0.68) * width / height, 2) + pow(v - 0.5, 2) < 0.006;
+      rows.add(
+        near
+            ? const [18, 24, 44]
+            : far
+            ? const [48, 44, 86]
+            : sun
+            ? const [255, 226, 160]
+            : [(52 + 200 * v).round(), (48 + 120 * v).round(), (110 + 20 * v).round()],
+      );
+    }
+  }
+  final out = BytesBuilder()..add(const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  Uint8List number(int n) => Uint8List(4)..buffer.asByteData().setUint32(0, n);
+  void chunk(String type, List<int> body) {
+    final all = [...ascii.encode(type), ...body];
+    out
+      ..add(number(body.length))
+      ..add(all)
+      ..add(number((Crc32()..add(Uint8List.fromList(all))).value));
+  }
+
+  chunk('IHDR', [...number(width), ...number(height), 8, 2, 0, 0, 0]);
+  chunk('IDAT', zlib.encode(rows.takeBytes()));
+  chunk('IEND', const []);
+  return out.takeBytes();
 }
 
 final class _Node {
@@ -311,6 +422,11 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
+  Stream<List<RemoteFile>> entries(String path) async* {
+    yield await list(path);
+  }
+
+  @override
   Future<RemoteFile> stat(String path, {bool followLinks = true}) async {
     await _answer(path);
     return _demo._describe(path, _demo._node(path, followLinks: followLinks));
@@ -325,10 +441,11 @@ final class _DemoFs implements RemoteFs {
   @override
   Future<FileSystemInfo?> fileSystem(String path) async {
     await _answer(path);
-    final nas = RemotePath.isWithin(_demo._real(path), DemoFiles._nas);
-    return nas
-        ? const FileSystemInfo(id: 'nas', total: 8 << 40, free: 5 << 40)
-        : const FileSystemInfo(id: 'root', total: 94 << 30, free: 61 << 30);
+    return switch (DemoFiles._on(_demo._real(path))) {
+      DemoFiles._nas => const FileSystemInfo(id: 'nas', total: 8 << 40, free: 5 << 40),
+      DemoFiles._disk => const FileSystemInfo(id: 'disk', total: 2 << 40, free: 1 << 40),
+      _ => const FileSystemInfo(id: 'root', total: 94 << 30, free: 61 << 30),
+    };
   }
 
   _Node _free(String path) {
@@ -358,8 +475,9 @@ final class _DemoFs implements RemoteFs {
 
   void _move(String from, String to) {
     final node = _demo._node(from);
-    final nas = [from, to].map((p) => RemotePath.isWithin(_demo._entry(p), DemoFiles._nas)).toSet();
-    if (nas.length > 1) throw RemoteFsException(FileFailure.failed, from);
+    if (DemoFiles._on(_demo._entry(from)) != DemoFiles._on(_demo._entry(to))) {
+      throw RemoteFsException(FileFailure.failed, from);
+    }
     final target = _demo._parent(to);
     _demo._parent(from).children!.remove(RemotePath.name(from));
     target.children![RemotePath.name(to)] = node;
@@ -428,14 +546,18 @@ final class _DemoFs implements RemoteFs {
       final stop = min(at + _step, end);
       await _answer(path);
       await _transmit(stop - at);
-      yield n.bytes == null ? _filler(stop - at) : Uint8List.sublistView(n.bytes!, at, stop);
+      yield n.bytes == null ? _filler(at, stop - at) : Uint8List.sublistView(n.bytes!, at, stop);
     }
   }
 
   static const _line = 'demo data, nothing is stored on this device\n';
-  static final _block = Uint8List.fromList(utf8.encode(_line * (_step ~/ _line.length + 1)));
+  static final _block = Uint8List.fromList(utf8.encode(_line * (_step ~/ _line.length + 2)));
 
-  static Uint8List _filler(int size) => Uint8List.sublistView(_block, 0, size);
+  /// The same bytes at the same place, whoever asks from where.
+  static Uint8List _filler(int at, int size) {
+    final from = at % _line.length;
+    return Uint8List.sublistView(_block, from, from + size);
+  }
 
   @override
   Future<RemoteWriter> create(String path, {bool private = false}) async {
@@ -463,7 +585,7 @@ final class _DemoWriter implements RemoteWriter {
   int _offset;
 
   /// Larger content is only counted, not kept in memory.
-  static const _kept = 1024 * 1024;
+  static const _kept = 16 * 1024 * 1024;
 
   @override
   Future<void> add(Uint8List chunk) async {
@@ -472,10 +594,14 @@ final class _DemoWriter implements RemoteWriter {
     await _fs._transmit(chunk.length);
     final end = _offset + chunk.length;
     final old = _node.bytes;
-    if (old != null && end <= _kept) {
-      _node.bytes = Uint8List(max(end, old.length))
-        ..setAll(0, old)
-        ..setAll(_offset, chunk);
+    // The content of the large files is the same everywhere: counting is enough.
+    if (old != null && end <= _kept && !(_offset > 512 * 1024 && _isFiller(old, chunk))) {
+      if (end > old.length) {
+        var room = Uint8List.sublistView(old).buffer.asUint8List(old.offsetInBytes);
+        if (room.length < end || old.offsetInBytes != 0) room = Uint8List(max(end, old.length * 2))..setAll(0, old);
+        _node.bytes = Uint8List.sublistView(room, 0, end);
+      }
+      _node.bytes!.setAll(_offset, chunk);
     } else {
       _node.bytes = null;
     }
@@ -484,6 +610,11 @@ final class _DemoWriter implements RemoteWriter {
       ..size = max(_node.size, end)
       ..modified = _fs._stamp;
   }
+
+  static bool _isFiller(Uint8List old, Uint8List chunk) =>
+      old.length >= 64 &&
+      chunk.length >= 64 &&
+      sameBytes(Uint8List.sublistView(old, 0, 64), Uint8List.sublistView(_DemoFs._block, 0, 64));
 
   @override
   Future<void> flush() => _fs._answer(_path);
@@ -495,7 +626,15 @@ final class _DemoWriter implements RemoteWriter {
   Future<Uint8List> read(int length) async {
     await _fs._answer(_path);
     final size = min(length, _node.size);
-    return Uint8List.fromList(_node.bytes?.sublist(0, size) ?? _DemoFs._filler(size));
+    return _node.bytes?.sublist(0, size) ?? _read(size);
+  }
+
+  Uint8List _read(int size) {
+    final out = BytesBuilder();
+    for (var at = 0; at < size; at += _DemoFs._step) {
+      out.add(_DemoFs._filler(at, min(_DemoFs._step, size - at)));
+    }
+    return out.takeBytes();
   }
 
   @override

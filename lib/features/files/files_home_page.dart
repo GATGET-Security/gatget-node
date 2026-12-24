@@ -5,11 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/data_providers.dart';
-import '../../app/file_browser.dart';
-import '../../app/file_links.dart';
-import '../../app/file_places.dart';
+import '../../app/file_home.dart';
+import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
+import '../../app/providers.dart';
 import '../../app/recent_files.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
@@ -17,16 +16,20 @@ import '../../core/files/files.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
-import '../../ui/file_labels.dart';
 import '../../ui/labels.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/host_badge.dart';
+import '../../ui/widgets/status.dart';
 import '../settings/settings_button.dart';
-import '../terminal/ssh_host_list.dart';
-import '../terminal/ssh_host_page.dart';
 import '../terminal/ssh_prompts.dart';
 import '../vpn/vpn_actions.dart';
+import 'add_connection.dart';
+import 'file_sheets.dart';
+import 'places.dart';
+import 'system_groups.dart';
+import 'tabs_page.dart';
 import 'transfers.dart';
 
 /// Start of the tab "Files": connections, places and files to go on with.
@@ -53,65 +56,183 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
   @override
   void dispose() {
     _transfers.detach(_prompter);
+    _query.dispose();
     super.dispose();
+  }
+
+  final _query = TextEditingController();
+  bool _searching = false;
+
+  void _open(SshHost host, {String? path}) => context.go(Routes.filesOf(host.id, path: path));
+
+  Future<void> _add() async {
+    final host = await addConnection(context, ref);
+    if (host != null && mounted) _open(host);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final hosts = ref.watch(sshHostsProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.fmTitle), actions: const [SettingsButton()]),
-      body: PageList(
-        storageKey: 'files-home',
-        padding: AppTheme.pagePadding,
-        children: [
-          const ConnectionNotice(),
-          const _TransfersCard(),
-          if (hosts.isEmpty)
-            Card(
-              child: EmptyHint(
-                icon: LucideIcons.folderOpen,
-                text: l.fmHomeEmpty,
-                action: FilledButton.icon(
-                  onPressed: () => openSshHostPage(context),
-                  icon: const Icon(LucideIcons.plus, size: 18),
-                  label: Text(l.sshAddHost),
-                ),
-              ),
-            )
-          else ...[
-            SectionHeading(l.fmConnections),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: SshHostList.files(details: _systems(context), onOpen: (h) => context.go(Routes.filesOf(h.id))),
+    final servers = ref.watch(serversProvider);
+    final active = servers.active;
+    // The demo stays among itself, and so do real servers.
+    final shownServers = [
+      ?active,
+      if (active != null && !active.isDemo)
+        for (final s in servers.profiles)
+          if (s.id != active.id && !s.isDemo) s,
+    ];
+    final linked = {for (final s in shownServers) ...ref.watch(systemHostsProvider(s.id)).values.map((h) => h.id)};
+    final external = [
+      for (final h in hosts)
+        if (!linked.contains(h.id)) h,
+    ];
+    final query = _searching ? _query.text.trim().toLowerCase() : '';
+    final demo = ref.watch(demoModeProvider);
+    return PopScope(
+      canPop: !_searching,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) setState(() => _searching = false);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.fmTitle),
+          actions: [
+            IconButton(
+              tooltip: l.fmHomeSearch,
+              icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
+              onPressed: () => setState(() {
+                _searching = !_searching;
+                _query.clear();
+              }),
             ),
-            _Places(hosts: hosts),
-            _FavoriteFolders(hosts: hosts),
-            _RecentFiles(hosts: hosts),
+            const SettingsButton(),
           ],
-        ],
+        ),
+        body: PageList(
+          storageKey: 'files-home',
+          padding: AppTheme.pagePadding,
+          children: [
+            const ConnectionNotice(),
+            if (_searching)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextField(
+                  controller: _query,
+                  autofocus: true,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    hintText: l.fmHomeSearch,
+                    prefixIcon: const Icon(LucideIcons.search, size: 20),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              )
+            else ...[
+              const _TransfersCard(),
+              if (hosts.isEmpty)
+                Card(
+                  child: EmptyHint(
+                    icon: LucideIcons.folderOpen,
+                    text: l.fmHomeEmpty,
+                    action: FilledButton.icon(
+                      onPressed: () => unawaited(_add()),
+                      icon: const Icon(LucideIcons.plus, size: 18),
+                      label: Text(l.sshAddHost),
+                    ),
+                  ),
+                ),
+              _Continue(hosts: hosts, onOpen: _open),
+            ],
+            for (final s in shownServers) ServerGroup(server: s, active: s.id == active?.id, query: query),
+            ExternalGroup(hosts: external, query: query),
+            if (!_searching && hosts.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: demo
+                    ? Text(
+                        l.sshDemoOnlyHint,
+                        textAlign: TextAlign.center,
+                        style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed: () => unawaited(_add()),
+                        icon: const Icon(LucideIcons.plus, size: 18),
+                        label: Text(l.sshAddHost),
+                      ),
+              ),
+              _QuickAccess(hosts: hosts, onOpen: _open),
+              _RecentFiles(hosts: hosts),
+            ],
+          ],
+        ),
       ),
     );
   }
+}
 
-  /// Names of the nodes and guests behind the hosts, as far as known.
-  Map<String, String> _systems(BuildContext context) {
-    // What other pages loaded: this one asks no server.
-    final overview = ref.watch(lastSeenProvider).overview?.value;
-    String? label(MapEntry<String, String?> system) {
-      final MapEntry(:key, value: chosen) = system;
-      if (key.startsWith('node/')) return key.substring(5);
-      final guest = overview?.guestById(int.tryParse(key.split('/').last) ?? -1);
-      // With another name it may be another guest with the same number. Its
-      // page finds out.
-      return guest == null || chosen != null && chosen != guest.name ? null : context.guestCode(guest);
-    }
+/// Folders that are open, and the systems used last or pinned: one line, to
+/// go on without looking for anything.
+class _Continue extends ConsumerWidget {
+  const _Continue({required this.hosts, required this.onOpen});
+  final List<SshHost> hosts;
+  final void Function(SshHost host) onOpen;
 
-    return {
-      for (final MapEntry(:key, :value) in ref.watch(fileSystemsProvider).entries)
-        if (value.entries.map(label).nonNulls.toList() case final names when names.isNotEmpty) key: names.join(', '),
-    };
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final byId = {for (final h in hosts) h.id: h};
+    final tabs = ref.watch(fileTabsProvider).all.where((t) => byId.containsKey(t.hostId)).toList();
+    final home = ref.watch(fileHomeProvider);
+    final connected = ref.watch(connectedHostsProvider);
+    final more = [
+      ...home.pinned.where(byId.containsKey),
+      ...home.recent.where((id) => byId.containsKey(id) && !home.pinned.contains(id)).take(4),
+    ];
+    if (tabs.isEmpty && more.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(l.fmContinue),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final t in tabs)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final title = fileTabTitle(context, ref, t);
+                    return ActionChip(
+                      avatar: HostBadge(byId[t.hostId]!),
+                      label: Text(title),
+                      tooltip: l.fmTabOf(title, byId[t.hostId]!.displayName),
+                      onPressed: () => showFileTab(context, ref, t),
+                    );
+                  },
+                ),
+              for (final id in more)
+                ActionChip(
+                  avatar: HostBadge(byId[id]!),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      if (home.pinned.contains(id)) Icon(LucideIcons.pin, size: 14, color: context.colors.textMuted),
+                      Text(byId[id]!.displayName),
+                      if (connected.contains(id)) StatusDot(color: context.colors.success),
+                    ],
+                  ),
+                  tooltip: connected.contains(id) ? '${byId[id]!.address} · ${l.fmStateConnected}' : byId[id]!.address,
+                  onPressed: () => onOpen(byId[id]!),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -145,15 +266,16 @@ class _TransfersCard extends ConsumerWidget {
 }
 
 /// One tap to the directories that are needed often, for one host at a time.
-class _Places extends ConsumerStatefulWidget {
-  const _Places({required this.hosts});
+class _QuickAccess extends ConsumerStatefulWidget {
+  const _QuickAccess({required this.hosts, required this.onOpen});
   final List<SshHost> hosts;
+  final void Function(SshHost host, {String? path}) onOpen;
 
   @override
-  ConsumerState<_Places> createState() => _PlacesState();
+  ConsumerState<_QuickAccess> createState() => _QuickAccessState();
 }
 
-class _PlacesState extends ConsumerState<_Places> {
+class _QuickAccessState extends ConsumerState<_QuickAccess> {
   String? _picked;
 
   @override
@@ -163,91 +285,53 @@ class _PlacesState extends ConsumerState<_Places> {
     SshHost? find(String? id) => hosts.where((h) => h.id == id).firstOrNull;
     // Without a choice, where the user worked last.
     final host =
-        find(_picked) ?? find(ref.watch(recentFilesProvider.select((r) => r.files.firstOrNull?.hostId))) ?? hosts.first;
-    final places = ref.watch(filePlacesProvider(host.id));
-    Widget place(IconData icon, String label, String? path) => ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: () => context.go(Routes.filesOf(host.id, path: path)),
-    );
+        find(_picked) ??
+        find(ref.watch(fileHomeProvider.select((h) => h.recent.firstOrNull))) ??
+        find(ref.watch(recentFilesProvider.select((r) => r.files.firstOrNull?.hostId))) ??
+        hosts.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(l.fmPlaces),
-        SectionCard(
+        SectionHeading(
+          l.fmPlaces,
+          trailing: TextButton(onPressed: () => unawaited(showPlacesEditor(context, host)), child: Text(l.edit)),
+        ),
+        Card(
+          clipBehavior: Clip.antiAlias,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (hosts.length > 1) ...[
-                DropdownButtonFormField<String>(
-                  key: ValueKey(host.id),
-                  initialValue: host.id,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.fmPlacesOn),
-                  items: [
-                    for (final h in hosts)
-                      DropdownMenuItem(
-                        value: h.id,
-                        child: Text(h.displayName, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (id) => setState(() => _picked = id),
-                ),
-                const SizedBox(height: 12),
-              ],
-              Wrap(
-                spacing: 8,
-                runSpacing: 0,
-                children: [
-                  place(LucideIcons.house, l.fmHomeFolder, null),
-                  place(LucideIcons.hardDrive, '/', '/'),
-                  for (final p in places) place(placeIcon(p), p, p),
-                ],
-              ),
-              if (places.isEmpty)
+              if (hosts.length == 1)
+                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: HostLine(host))
+              else
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(l.fmPlacesHint, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey(host.id),
+                    initialValue: host.id,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.fmPlacesOn),
+                    items: [
+                      for (final h in hosts)
+                        DropdownMenuItem(
+                          value: h.id,
+                          child: Row(
+                            children: [
+                              HostBadge(h),
+                              const SizedBox(width: 10),
+                              Expanded(child: Text(h.displayName, overflow: TextOverflow.ellipsis)),
+                            ],
+                          ),
+                        ),
+                    ],
+                    onChanged: (id) => setState(() => _picked = id),
+                  ),
                 ),
+              PlaceList(
+                host: host,
+                onOpen: (p) => widget.onOpen(host, path: p),
+              ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FavoriteFolders extends ConsumerWidget {
-  const _FavoriteFolders({required this.hosts});
-  final List<SshHost> hosts;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final folders = [
-      for (final h in hosts)
-        for (final path in ref.watch(fileFavoritesProvider(h.id))) (h, path),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(l.fmFavorites),
-        ListCard(
-          children: [
-            if (folders.isEmpty) EmptyHint(icon: LucideIcons.star, text: l.fmFavoritesEmpty),
-            for (final (host, path) in folders)
-              _PathRow(
-                icon: LucideIcons.folder,
-                title: shown(RemotePath.name(path)),
-                subtitle: '${host.displayName} · ${shown(path)}',
-                onTap: () => context.go(Routes.filesOf(host.id, path: path)),
-                trailing: IconButton(
-                  tooltip: l.removeFavorite,
-                  icon: Icon(Icons.star_rounded, color: context.colors.warning),
-                  onPressed: () => unawaited(ref.read(fileFavoritesProvider(host.id).notifier).toggle(path)),
-                ),
-              ),
-          ],
         ),
       ],
     );
@@ -263,7 +347,7 @@ class _RecentFiles extends ConsumerStatefulWidget {
 }
 
 class _RecentFilesState extends ConsumerState<_RecentFiles> {
-  static const _first = 5;
+  static const _first = 3;
   bool _all = false;
 
   @override

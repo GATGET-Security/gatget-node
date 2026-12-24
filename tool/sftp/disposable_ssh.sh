@@ -17,11 +17,11 @@ version=${3:-24.04}
 case "$name" in gn-ssh-*) ;; *) echo 'the name must start with gn-ssh-' >&2; exit 1 ;; esac
 mkdir -p "$out"
 
-image=gn-ssh:$version-acl
+image=gn-ssh:$version-zip
 if ! docker image inspect "$image" >/dev/null 2>&1; then
   docker build -q -t "$image" - <<D >/dev/null
 FROM ubuntu:$version
-RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssh-server dropbear-bin acl attr libcap2-bin >/dev/null
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssh-server dropbear-bin acl attr libcap2-bin zip unzip >/dev/null
 RUN mkdir -p /run/sshd /etc/dropbear && rm -f /etc/ssh/ssh_host_*
 RUN useradd -m -u 3000 -s /bin/bash tester && useradd -m -u 3001 -s /bin/bash other && groupadd -g 2000 team && usermod -aG team tester
 D

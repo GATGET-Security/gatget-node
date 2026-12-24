@@ -3,32 +3,42 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
+import '../../app/file_clipboard.dart';
+import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
+import '../../app/router.dart';
 import '../../core/files/files.dart';
 import '../../data/files/device_files.dart';
+import '../../data/repository.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
 import 'file_editor_page.dart';
+import 'archive_sheets.dart';
+import 'file_progress.dart';
 import 'file_sheets.dart';
+import 'picture_page.dart';
+import 'space_page.dart';
+import 'trash_page.dart';
 
 /// Everything the user can do with files, each with its questions. Nothing
 /// is deleted or overwritten without an answer to exactly that.
 final class FileActions {
-  const FileActions(this.context, this.ref, this.host, {required this.tab});
+  const FileActions(this.context, this.ref, this.host, {required this.at});
   final BuildContext context;
   final WidgetRef ref;
   final SshHost host;
 
-  /// As in [FilesAt].
-  final bool tab;
-  FilesAt get _at => (host: host.id, tab: tab);
+  /// The place these actions are about.
+  final FilesAt at;
+  FilesAt get _at => at;
 
   FileBrowser get _browser => ref.read(fileBrowserProvider(_at).notifier);
   FileTransfers get _transfers => ref.read(fileTransfersProvider.notifier);
@@ -41,13 +51,17 @@ final class FileActions {
   }
 
   Future<void> show(RemoteFile f) async {
-    final action = await showFileSheet(context, f);
+    final action = await showFileSheet(context, f, tabs: at.tab != 0);
     if (action == null || !context.mounted) return;
     switch (action) {
       case FileAction.open:
-        await _browser.open(f.path);
+        await _browser.go(f.path);
+      case FileAction.tab:
+        ref.read(fileTabsProvider.notifier).open(host.id, path: f.path, fresh: true);
       case FileAction.edit:
-        await openFileEditor(context, host, f.path, tab: tab);
+        await openFileEditor(context, host, f.path, at: _at);
+      case FileAction.picture:
+        await openPicture(context, host, f, at: _at);
       case FileAction.download:
         await download([f]);
       case FileAction.rename:
@@ -60,6 +74,79 @@ final class FileActions {
         await permissions(f);
       case FileAction.delete:
         await delete([f]);
+      case FileAction.extract:
+        await extract(f);
+      case FileAction.compress:
+        await compress([f]);
+      case FileAction.space:
+        await space(f.path);
+      case FileAction.terminal:
+        terminal(f.path);
+    }
+  }
+
+  // --- Elsewhere --------------------------------------------------------------
+
+  /// A shell that starts in [path].
+  void terminal(String path) {
+    if (SshTarget.canStartIn(path)) return context.go(Routes.sshTerminal(host.id, directory: path));
+    context.showSnack(context.l10n.fmTerminalHereNot, error: true);
+  }
+
+  Future<void> space(String path) async {
+    final to = await openSpacePage(context, host, path);
+    if (to != null && context.mounted) unawaited(_browser.go(to));
+  }
+
+  Future<void> trash() async {
+    await openTrashPage(context, host);
+    if (context.mounted) await _browser.changed();
+  }
+
+  // --- Archives ---------------------------------------------------------------
+
+  Future<void> compress(List<RemoteFile> files) async {
+    final at = _path;
+    if (at == null || files.isEmpty) return;
+    final wish = await showCompressSheet(context, files, taken: _names);
+    if (wish == null || !context.mounted) return;
+    _transfers.compress(host, files, wish.format, RemotePath.join(at, wish.name));
+    _browser.clearSelection();
+  }
+
+  Future<void> extract(RemoteFile f) async {
+    final l = context.l10n;
+    final at = RemotePath.parent(f.path);
+    try {
+      // What a link leads to: only that is an archive.
+      final (file, format) = await _browser.run((ops) async {
+        final real = f.type == RemoteFileType.link ? await ops.fs.stat(await ops.fs.resolve(f.path)) : f;
+        return (real, ArchiveFormat.of(real.name) ?? ArchiveFormat.of(f.name));
+      });
+      if (format == null || !context.mounted) return;
+      final listing = await _progress(
+        l.fmArchiveReading,
+        (cancel, report) => _browser.run(
+          (ops) => ArchiveReader(
+            ops.fs,
+            file,
+            format,
+          ).list(cancel: cancel, onProgress: (n) => report(context.mounted ? context.fmt.bytesOf(n, file.size) : '')),
+        ),
+      );
+      if (listing == null || !context.mounted) return;
+      final names = at == _path ? _names : const <String>{};
+      final wish = await showExtractPage(
+        context,
+        shown(f.name),
+        listing,
+        directory: at,
+        folder: RemotePath.free(ArchiveFormat.folderFor(f.name), names.contains),
+      );
+      if (wish == null) return;
+      _transfers.extract(host, file, format, wish.to, keepAccess: wish.keepAccess);
+    } on Object catch (e) {
+      _fail(e);
     }
   }
 
@@ -95,7 +182,7 @@ final class FileActions {
       return _browser.changed();
     }
     await _browser.changed();
-    if (context.mounted) await openFileEditor(context, host, path, tab: tab);
+    if (context.mounted) await openFileEditor(context, host, path, at: _at);
   }
 
   Future<void> rename(RemoteFile f) async {
@@ -133,7 +220,33 @@ final class FileActions {
   static const manyEntries = 100;
 
   Future<void> delete(List<RemoteFile> files) async {
+    if (files.isEmpty) return;
     final l = context.l10n;
+    // What the system needs is refused before any question. Everything is
+    // checked once more when it goes.
+    final near = [
+      for (final f in files)
+        if (f.path.split('/').length <= 4) f.path,
+    ];
+    if (near.isNotEmpty) {
+      try {
+        await _browser.run((ops) async {
+          for (final path in near) {
+            await ops.checkRemovable(path);
+          }
+        });
+      } on Object catch (e) {
+        return _fail(e);
+      }
+      if (!context.mounted) return;
+    }
+    final forever = await askDelete(
+      context,
+      files.length == 1 ? l.fmDeleteTitle(shown(files.single.name)) : l.fmDeleteMany(files.length),
+      host,
+    );
+    if (forever == null || !context.mounted) return;
+    if (!forever) return _putInTrash(files);
     final TreeScan? scan;
     try {
       scan = await _progress(
@@ -176,6 +289,33 @@ final class FileActions {
         return true;
       });
       if (done != null && context.mounted) context.showSnack(l.fmDeleted(count));
+    } on Object catch (e) {
+      _fail(e);
+    }
+    await _browser.changed();
+  }
+
+  Future<void> _putInTrash(List<RemoteFile> files) async {
+    final l = context.l10n;
+    Haptics.heavy(ref);
+    _browser.clearSelection();
+    var done = 0;
+    try {
+      await _progress<bool>(l.fmToTrash, (cancel, report) async {
+        await _browser.run((ops) async {
+          final trash = Trash(ops);
+          for (final f in files) {
+            cancel.check();
+            report(l.fmProgressOf(done, files.length));
+            await trash.put(f);
+            done++;
+          }
+        });
+        return true;
+      });
+      if (context.mounted && done > 0) context.showSnack(l.fmTrashed(done));
+    } on TrashException catch (e) {
+      if (context.mounted) await showTrashProblem(context, e);
     } on Object catch (e) {
       _fail(e);
     }
@@ -230,15 +370,16 @@ final class FileActions {
   /// Puts the files of the clipboard into the current directory.
   Future<void> paste() async {
     final l = context.l10n;
-    final clip = ref.read(fileBrowserProvider(_at)).clipboard;
+    final clip = ref.read(fileClipboardProvider);
     final at = _path;
     if (clip == null || at == null) return;
+    if (clip.host.id != host.id) return _pasteFromOther(clip, at);
     final files = [
       for (final f in clip.files)
         // Moving to where it is already changes nothing.
         if (!clip.move || RemotePath.parent(f.path) != at) f,
     ];
-    if (files.isEmpty) return _browser.dropClipboard();
+    if (files.isEmpty) return _dropClipboard();
     final placed = await _place(at, [
       for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size),
     ], move: clip.move);
@@ -248,10 +389,10 @@ final class FileActions {
         for (final (i, p) in placed.indexed)
           if (p != null) (files[i], RemotePath.join(at, p.name), p.overwrite),
       ];
-      if (await _copy(copies)) _browser.dropClipboard();
+      if (await _copy(copies)) _dropClipboard();
       return;
     }
-    _browser.dropClipboard();
+    _dropClipboard();
     var moved = 0;
     final elsewhere = <(RemoteFile, String, bool)>[];
     for (final (i, p) in placed.indexed) {
@@ -284,6 +425,30 @@ final class FileActions {
       confirmLabel: l.fmMoveByCopyDo,
     );
     if (ok && context.mounted) await _copy(elsewhere);
+  }
+
+  void _dropClipboard() => ref.read(fileClipboardProvider.notifier).clear();
+
+  /// From another system. The original stays, whatever was asked for: that
+  /// everything arrived is no proof that nothing was left out.
+  Future<void> _pasteFromOther(FileClipboard clip, String at) async {
+    final placed = await _place(at, [for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size)]);
+    if (placed == null || !context.mounted || placed.every((p) => p == null)) return;
+    final wish = await askCrossCopy(context, clip, host, at);
+    if (wish == null) return;
+    for (final (i, p) in placed.indexed) {
+      if (p == null) continue;
+      _transfers.copy(
+        host,
+        clip.files[i],
+        RemotePath.join(at, p.name),
+        source: clip.host,
+        overwrite: p.overwrite,
+        keepAccess: wish.keepAccess,
+        verify: wish.verify,
+      );
+    }
+    _dropClipboard();
   }
 
   /// Copies, after asking who may open the copies if that is a question.
@@ -360,42 +525,6 @@ final class FileActions {
     ];
   }
 
-  /// Runs [work] behind a dialog that can stop it. `null` if stopped.
-  Future<T?> _progress<T>(
-    String title,
-    Future<T> Function(CancelToken cancel, void Function(String) report) work,
-  ) async {
-    final cancel = CancelToken();
-    final text = ValueNotifier('');
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final route = DialogRoute<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: Text(title),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const LinearProgressIndicator(),
-              const SizedBox(height: 12),
-              ValueListenableBuilder(valueListenable: text, builder: (_, t, _) => Text(t)),
-            ],
-          ),
-          actions: [TextButton(onPressed: cancel.cancel, child: Text(context.l10n.cancel))],
-        ),
-      ),
-    );
-    unawaited(navigator.push(route));
-    try {
-      return await work(cancel, (t) => text.value = t);
-    } on RemoteFsException catch (e) {
-      if (e.kind == FileFailure.cancelled) return null;
-      rethrow;
-    } finally {
-      if (route.isActive) navigator.removeRoute(route);
-    }
-  }
+  Future<T?> _progress<T>(String title, Future<T> Function(CancelToken cancel, void Function(String) report) work) =>
+      runWithProgress(context, title, work);
 }

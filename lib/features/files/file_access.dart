@@ -74,7 +74,7 @@ class _FilesRowState extends ConsumerState<FilesRow> {
           : () => unawaited(
               _open(() async {
                 if (host == null) return chooseFileHost(context, ref, target);
-                return demo ? host : _confirmed(context, ref, target, host);
+                return demo ? host : confirmFileHost(context, ref, target, host);
               }),
             ),
     );
@@ -88,7 +88,7 @@ bool _onScreen(BuildContext context) =>
 
 /// [host] if it is [target] right now. Otherwise the user has to confirm it
 /// or to choose another one.
-Future<SshHost?> _confirmed(BuildContext context, WidgetRef ref, MaintenanceTarget target, SshHost host) async {
+Future<SshHost?> confirmFileHost(BuildContext context, WidgetRef ref, MaintenanceTarget target, SshHost host) async {
   final serverId = activeServerId(ref);
   if (serverId == null) return null;
   final checked = await _assign(context, ref, serverId, target, host, known: true);
@@ -179,6 +179,48 @@ Future<SshHost?> _assign(
   return checked.host;
 }
 
+/// Which of several addresses to use; empty for another one.
+Future<String?> _whichAddress(BuildContext context, String name, List<String> addresses) => showAppSheet<String>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l = context.l10n;
+    const padding = EdgeInsets.symmetric(horizontal: 24);
+    return SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+            child: Text(l.sshWhichAddress(name), style: context.text.titleLarge),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(
+              l.sshWhichAddressHint,
+              style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+            ),
+          ),
+          for (final a in addresses)
+            ListTile(
+              contentPadding: padding,
+              leading: const Icon(LucideIcons.network),
+              title: Text(a),
+              onTap: () => Navigator.of(context).pop(a),
+            ),
+          ListTile(
+            contentPadding: padding,
+            leading: const Icon(LucideIcons.pencil),
+            title: Text(l.sshAddressManual),
+            onTap: () => Navigator.of(context).pop(''),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  },
+);
+
 class _FileHostSheet extends ConsumerStatefulWidget {
   const _FileHostSheet({required this.target});
   final MaintenanceTarget target;
@@ -193,10 +235,16 @@ class _FileHostSheetState extends ConsumerState<_FileHostSheet> {
   void _pick(SshHost? host) => Navigator.of(context).pop(_Choice(host));
 
   Future<void> _new(SshSuggestions? s) async {
+    var address = s?.address ?? '';
+    if ((s?.addresses.length ?? 0) > 1) {
+      final picked = await _whichAddress(context, widget.target.name, s!.addresses);
+      if (picked == null || !mounted) return;
+      address = picked;
+    }
     final host = await openSshHostPage(
       context,
       // Who signs in decides what is allowed: no suggestion of root here.
-      draft: (address: s?.address ?? '', name: widget.target.name, user: ''),
+      draft: (address: address, name: widget.target.name, user: ''),
     );
     if (host != null && mounted) _pick(host);
   }

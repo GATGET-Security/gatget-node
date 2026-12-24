@@ -68,6 +68,15 @@ bool _isEncrypted(String pem) {
   }
 }
 
+/// What a failed connection means, by the numbers of Linux, Apple and Windows.
+SshObstacle? obstacleOf(SocketException e) => switch (e.osError?.errorCode) {
+  _ when e.message.startsWith('Failed host lookup') => SshObstacle.unknownName,
+  111 || 61 || 10061 => SshObstacle.refused,
+  101 || 113 || 51 || 65 || 10051 || 10065 => SshObstacle.noRoute,
+  110 || 60 || 10060 => SshObstacle.silent,
+  _ => null,
+};
+
 /// Connects, verifies the host key, signs in and hands the client to [use].
 /// The client is closed again when anything of that fails.
 Future<T> withSshClient<T>({
@@ -82,9 +91,13 @@ Future<T> withSshClient<T>({
   try {
     socket = await SSHSocket.connect(host.host, host.port, timeout: timeout);
   } on SocketException catch (e) {
-    throw SshException(SshFailure.connection, e.osError?.message ?? e.message);
+    final detail = e.osError?.message ?? e.message;
+    throw switch (obstacleOf(e)) {
+      final o? => SshUnreachableException(SshFailure.connection, o, '${host.host}:${host.port}', detail),
+      null => SshException(SshFailure.connection, detail),
+    };
   } on TimeoutException {
-    throw const SshException(SshFailure.timeout);
+    throw SshUnreachableException(SshFailure.timeout, SshObstacle.silent, '${host.host}:${host.port}');
   }
 
   SshHostKey? mismatch;
@@ -136,6 +149,13 @@ Future<T> withSshClient<T>({
     unawaited(client.close());
     if (mismatch != null) throw SshException(SshFailure.hostKeyMismatch, null, mismatch);
     if (rejected) throw const SshException(SshFailure.hostKeyRejected);
+    // Whatever failed: without a greeting nobody asked for credentials yet.
+    if (client.remoteVersion == null) {
+      final (kind, obstacle) = e is TimeoutException
+          ? (SshFailure.timeout, SshObstacle.silent)
+          : (SshFailure.connection, SshObstacle.notSsh);
+      throw SshUnreachableException(kind, obstacle, '${host.host}:${host.port}');
+    }
     if (e is SSHAuthError || e is SSHAuthFailError || e is SSHAuthAbortError) {
       throw const SshException(SshFailure.authFailed);
     }
@@ -282,6 +302,7 @@ final class SshTerminalSession implements TerminalSession {
     required Future<void> Function(SshHostKey key) onPin,
     int cols = 80,
     int rows = 24,
+    String? directory,
     Duration timeout = const Duration(seconds: 15),
   }) => withSshClient(
     host: host,
@@ -289,13 +310,22 @@ final class SshTerminalSession implements TerminalSession {
     prompter: prompter,
     onPin: onPin,
     timeout: timeout,
-    use: (client) async => SshTerminalSession._(
-      client,
-      await client.shell(
-        pty: SSHPtyConfig(type: 'xterm-256color', width: cols, height: rows),
-      ),
-    ),
+    use: (client) async {
+      final pty = SSHPtyConfig(type: 'xterm-256color', width: cols, height: rows);
+      return SshTerminalSession._(
+        client,
+        directory == null ? await client.shell(pty: pty) : await client.execute(shellIn(directory), pty: pty),
+      );
+    },
   );
+
+  /// Starts the login shell of the user in [directory]. The only text from
+  /// outside is the path. In single quotes nothing in it has a meaning; what
+  /// some shell reads differently even there, [SshTarget.canStartIn] refuses.
+  static String shellIn(String directory) {
+    if (!SshTarget.canStartIn(directory)) throw const SshException(SshFailure.connection, 'unsafe directory');
+    return "cd '${directory.replaceAll("'", r"'\''")}'; exec \"\$SHELL\" -l";
+  }
 
   bool get _endedByTransport => _session.exitCode == null && _session.exitSignal == null && _client.isClosed;
 

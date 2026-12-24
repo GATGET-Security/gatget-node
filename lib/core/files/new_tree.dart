@@ -1,0 +1,282 @@
+import 'dart:typed_data';
+
+import 'content_hash.dart';
+import 'file_operations.dart';
+import 'remote_file.dart';
+import 'remote_fs.dart';
+import 'remote_path.dart';
+
+/// A directory this app builds: a copy, or an unpacked archive.
+///
+/// It grows under a hidden name that only the signed-in user can enter, and
+/// gets the name [target] when everything is in it. So nobody mistakes half
+/// of it for the whole, nobody else can put a link into it, and nothing that
+/// exists is ever touched.
+///
+/// It outlives a broken connection: every step can be repeated with the next
+/// one, and finds what it did before.
+final class NewTree {
+  NewTree(this.target);
+
+  final String target;
+
+  /// Where it grows; `null` before [begin].
+  HiddenFiles? get hidden => _hidden;
+  HiddenFiles? _hidden;
+
+  /// Where the directory above really is.
+  late String _above;
+
+  /// The file system keeps the permissions it is told. Where it does not
+  /// (FAT, SMB, /etc/pve), nothing can be told by them.
+  bool _hasModes = true;
+  bool _made = false;
+  bool _placed = false;
+  bool _attributes = false;
+
+  /// Directories by their path in the tree, and what they are to be like.
+  final _directories = <String, RemoteFile?>{};
+  int _finished = 0;
+
+  /// Files that are being written, or broke off.
+  final _partial = <String>{};
+
+  String _path(String inside) => inside.isEmpty ? _hidden!.path : '${_hidden!.path}/$inside';
+
+  /// Creates the hidden directory, or makes sure that it is still there.
+  /// With [like], the finished one gets its attributes.
+  Future<void> begin(FileOperations ops, {RemoteFile? like, void Function(HiddenFiles hidden)? onStarted}) async {
+    final fs = ops.fs;
+    if (_hidden == null) {
+      _above = await fs.resolve(RemotePath.parent(target));
+      if (await ops.look(target) != null) throw RemoteFsException(FileFailure.exists, target);
+      _hidden = ops.hiddenFor(target, tree: true);
+      _directories[''] = like;
+      ops.onHidden?.call(_hidden!, exists: true);
+      onStarted?.call(_hidden!);
+    }
+    if (_placed) return;
+    final hidden = _hidden!;
+    if (!_made) {
+      try {
+        await fs.makeDirectory(hidden.path, mode: FileOperations.ownDirectory);
+      } on RemoteFsException catch (e) {
+        // Its name is random: it is from the attempt whose answer was lost.
+        if (e.kind != FileFailure.exists) rethrow;
+      }
+      final made = await fs.stat(hidden.path, followLinks: false);
+      hidden.uid = made.uid;
+      if (!_isOwn(made)) {
+        await fs.removeDirectory(hidden.path);
+        // Where permissions can be set, this was not the directory that was made.
+        if (made.type != RemoteFileType.directory || await ops.keepsModes(hidden.path)) {
+          throw RemoteFsException(FileFailure.attributes, RemotePath.parent(target), 'directory');
+        }
+        _hasModes = false;
+        await fs.makeDirectory(hidden.path);
+      }
+      _made = true;
+    }
+    if (await _isPlaced(ops)) return;
+    await guard(ops);
+  }
+
+  /// Whether the last step had already given it its name.
+  Future<bool> _isPlaced(FileOperations ops) async {
+    if (_finished < _directories.length - 1) return false;
+    if (await ops.look(_hidden!.path) != null) return false;
+    final there = await ops.look(target);
+    if (there == null || !_isOwn(there) || there.uid != _hidden!.uid) return false;
+    return _placed = true;
+  }
+
+  bool _isOwn(RemoteFile f) =>
+      f.type == RemoteFileType.directory &&
+      // A directory may hand on its group (02000).
+      (!_hasModes || (f.mode ?? 0) & ~0x400 == FileOperations.ownDirectory);
+
+  /// Throws if the hidden directory is no longer the one that was made.
+  Future<void> guard(FileOperations ops) async {
+    final above = RemotePath.parent(target);
+    final [real, now] = await Future.wait<Object?>([ops.fs.resolve(above), ops.look(_hidden!.path)]);
+    if (real != _above || now is! RemoteFile || !_isOwn(now) || now.uid != _hidden!.uid) {
+      throw RemoteFsException(FileFailure.changed, above);
+    }
+  }
+
+  /// Adds a directory; [inside] is its path in the tree, without a leading
+  /// slash. The one above it must be there.
+  Future<void> directory(FileOperations ops, String inside, {RemoteFile? like}) async {
+    if (_placed) return;
+    _checkParent(inside);
+    await guard(ops);
+    final path = _path(inside);
+    try {
+      await ops.fs.makeDirectory(path, mode: _hasModes ? FileOperations.ownDirectory : null);
+    } on RemoteFsException catch (e) {
+      if (e.kind != FileFailure.exists || _directories.containsKey(inside)) rethrow;
+      final there = await ops.look(path);
+      if (there == null || !_isOwn(there)) rethrow;
+    }
+    _directories[inside] = like;
+  }
+
+  /// Says later what a directory is to be like: an archive may name it after
+  /// what is in it.
+  void describe(String inside, RemoteFile like) => _directories[inside] = like;
+
+  bool hasDirectory(String inside) => _directories.containsKey(inside);
+
+  void _checkParent(String inside) {
+    final at = inside.lastIndexOf('/');
+    if (inside.isEmpty || !_directories.containsKey(at < 0 ? '' : inside.substring(0, at))) {
+      throw RemoteFsException(FileFailure.unsupported, inside);
+    }
+    if (!isPlainName(inside.substring(at + 1))) throw RemoteFsException(FileFailure.unsupported, inside);
+  }
+
+  /// Nothing that would lead to another place than the one it is put.
+  static bool isPlainName(String name) =>
+      name.isNotEmpty && name != '.' && name != '..' && !name.contains('/') && !name.contains('\u0000');
+
+  /// Adds a link. The caller decides where it may lead.
+  Future<void> link(FileOperations ops, String inside, String to) async {
+    if (_placed) return;
+    _checkParent(inside);
+    await guard(ops);
+    try {
+      await ops.fs.makeLink(_path(inside), to);
+    } on RemoteFsException catch (e) {
+      if (e.kind != FileFailure.exists) rethrow;
+      final there = await ops.look(_path(inside));
+      if (there?.type != RemoteFileType.link || await ops.fs.readLink(_path(inside)) != to) rethrow;
+    }
+  }
+
+  /// Adds a file; several may be added at once. [open] gives its content from a position on; if it
+  /// cannot begin in the middle, [resumable] is false and a file that broke
+  /// off is sent anew.
+  Future<void> file(
+    FileOperations ops,
+    String inside, {
+    required Stream<Uint8List> Function(int offset) open,
+    required int size,
+    RemoteFile? like,
+    bool keepAccess = false,
+    bool resumable = true,
+    bool verify = false,
+    void Function(int bytes)? onProgress,
+    void Function(int bytes)? onVerify,
+    CancelToken? cancel,
+  }) async {
+    if (_placed) return;
+    _checkParent(inside);
+    await guard(ops);
+    final fs = ops.fs;
+    final path = _path(inside);
+    var sent = 0;
+    RemoteWriter? writer;
+    final hash = verify ? ContentHash() : null;
+    try {
+      if (_partial.contains(inside)) {
+        final there = await ops.look(path);
+        if (there != null) {
+          // Nobody else can enter the directory, so it is ours.
+          if (there.type != RemoteFileType.file) throw RemoteFsException(FileFailure.changed, path);
+          if (resumable && there.size <= size) {
+            sent = there.size;
+            writer = await fs.openForWriting(path, offset: sent);
+          } else {
+            await fs.removeFile(path);
+          }
+        }
+      }
+      _partial.add(inside);
+      writer ??= await fs.create(path, private: true);
+      onProgress?.call(sent);
+      await hash?.addStart(open, sent, cancel);
+      if (sent < size) {
+        await for (final chunk in open(sent)) {
+          cancel?.check();
+          sent += chunk.length;
+          if (sent > size) throw RemoteFsException(FileFailure.incomplete, inside);
+          await writer.add(chunk);
+          hash?.add(chunk);
+          onProgress?.call(sent);
+        }
+      }
+      cancel?.check();
+      await writer.flush();
+      if (sent != size || (await writer.stat()).size != size) throw RemoteFsException(FileFailure.incomplete, inside);
+      await hash?.check(fs, path, size, cancel: cancel, onProgress: onVerify);
+      if (like != null) await ops.copyAttributes(writer, like, keepAccess: keepAccess);
+      await writer.close();
+      _partial.remove(inside);
+    } on Object {
+      await writer?.abort();
+      rethrow;
+    }
+  }
+
+  /// Where a file that was added is until [finish].
+  String pathOf(String inside) => _path(inside);
+
+  /// Gives everything the attributes it is to have, and the whole its name.
+  /// Returns whether they could be kept.
+  Future<bool> finish(FileOperations ops, {bool keepAccess = false, CancelToken? cancel}) async {
+    final all = _directories.entries.toList();
+    // Last, because a read-only directory would refuse its own content, and
+    // the innermost first.
+    for (; _finished < all.length - 1; _finished++) {
+      cancel?.check();
+      final MapEntry(key: inside, value: like) = all[all.length - 1 - _finished];
+      if (_finished % 20 == 0) await guard(ops);
+      if (!await _dress(ops, _path(inside), like, keepAccess: keepAccess)) _same = false;
+    }
+    if (!_placed) {
+      cancel?.check();
+      await guard(ops);
+      await ops.fs.rename(_hidden!.path, target);
+      _placed = true;
+    }
+    if (!_attributes) {
+      final (real, now) = (await ops.fs.resolve(RemotePath.parent(target)), await ops.look(target));
+      final ours = _dressing == target
+          ? now?.type == RemoteFileType.directory
+          : now != null && _isOwn(now) && now.uid == _hidden!.uid;
+      if (real != _above || !ours) throw RemoteFsException(FileFailure.changed, target);
+      if (!await _dress(ops, target, _directories[''], keepAccess: keepAccess)) _same = false;
+      _attributes = true;
+    }
+    ops.onHidden?.call(_hidden!, exists: false);
+    return _same;
+  }
+
+  bool _same = true;
+
+  /// The directory whose attributes were begun last.
+  String? _dressing;
+
+  /// Whether the finished directory is at its place, even if something
+  /// failed after that.
+  bool get isPlaced => _placed;
+
+  Future<bool> _dress(FileOperations ops, String path, RemoteFile? like, {required bool keepAccess}) async {
+    if (!_hasModes) return !keepAccess;
+    if (_dressing == path && !_isOwn(await ops.fs.stat(path, followLinks: false))) {
+      // The attempt before came at least as far as the permissions.
+      return true;
+    }
+    _dressing = path;
+    return ops.copyDirectoryAttributes(path, like ?? _plain(path), keepAccess: keepAccess);
+  }
+
+  /// A directory nobody described: like a new one of the user.
+  static RemoteFile _plain(String path) => RemoteFile(path: path, type: RemoteFileType.directory, mode: 0x1ed);
+
+  /// Removes what was built, unless it is complete.
+  Future<void> discard(FileOperations ops) async {
+    if (_placed || _hidden == null) return;
+    await ops.discard(_hidden!);
+  }
+}

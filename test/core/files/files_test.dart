@@ -175,10 +175,10 @@ void main() {
     test('copies are private unless the user wants it otherwise', () async {
       final root = await fs.stat('/opt/homepage', followLinks: false);
       final scan = await ops.scan([root]);
-      await ops.copy(root, scan, '/mnt/pve/nas/homepage');
+      await ops.copy(scan, '/mnt/pve/nas/homepage');
       expect((await fs.stat('/mnt/pve/nas/homepage')).octal, '0700');
       expect((await fs.stat('/mnt/pve/nas/homepage/compose.yaml')).octal, '0600');
-      await ops.copy(root, scan, '/tmp/same', keepAccess: true);
+      await ops.copy(scan, '/tmp/same', keepAccess: true);
       expect((await fs.stat('/tmp/same')).mode, root.mode);
       expect((await fs.stat('/tmp/same/compose.yaml')).mode, (await fs.stat('/opt/homepage/compose.yaml')).mode);
       expect(await text('/mnt/pve/nas/homepage/config/settings.yaml'), contains('Homelab'));

@@ -9,6 +9,22 @@ import 'context_ext.dart';
 /// What went wrong with files, and what the user can do. `null` if [error]
 /// is none of the file manager.
 ({String title, String hint})? describeFileError(AppLocalizations l, Object error) {
+  if (error is ArchiveException) {
+    return switch (error.problem) {
+      ArchiveFault.damaged => (title: l.fmArchiveDamaged, hint: l.fmArchiveDamagedHint),
+      ArchiveFault.incomplete => (title: l.fmArchiveDamaged, hint: l.fmArchiveIncompleteHint),
+      ArchiveFault.hostile => (title: l.fmArchiveHostile, hint: l.fmArchiveHostileHint),
+    };
+  }
+  if (error is TrashException) {
+    return (
+      title: l.fmTrashNoTitle,
+      hint: switch (error.why) {
+        NoTrash.notPrivate => l.fmTrashNotPrivate,
+        NoTrash.otherDisk => l.fmTrashOtherDisk,
+      },
+    );
+  }
   if (error is! RemoteFsException) return null;
   final path = shown(error.path ?? '');
   return switch (error.kind) {
@@ -21,6 +37,7 @@ import 'context_ext.dart';
       title: l.fmErrNoSftp,
       hint: l.fmErrNoSftpHint,
     ),
+    FileFailure.unsupported when error.detail == 'virtual' => (title: l.fmErrUnsupported, hint: l.fmSpaceVirtual),
     FileFailure.unsupported => (title: l.fmErrUnsupported, hint: path),
     FileFailure.lost => (title: l.fmErrLost, hint: l.fmErrLostHint),
     FileFailure.changed => (title: l.fmErrChanged, hint: l.fmErrChangedHint(path)),
@@ -52,7 +69,7 @@ IconData fileErrorIcon(FileFailure kind) => switch (kind) {
 const _config = {'conf', 'cfg', 'ini', 'yaml', 'yml', 'json', 'toml', 'env', 'list', 'sources', 'service', 'xml'};
 const _text = {'txt', 'md', 'log', 'sh', 'py', 'pl', 'js', 'ts', 'css', 'html', 'csv', 'sql', 'php', 'bak'};
 const _archive = {'zip', 'gz', 'tgz', 'xz', 'zst', 'bz2', 'tar', '7z', 'rar', 'deb', 'lzo', 'vma'};
-const _picture = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'heic', 'ico'};
+const _picture = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'ico'};
 const _disk = {'iso', 'img', 'qcow2', 'raw', 'vmdk'};
 
 IconData fileIcon(RemoteFile f) {
@@ -78,6 +95,10 @@ bool mayBeText(RemoteFile f) {
       (!_picture.contains(ending) || ending == 'svg');
 }
 
+/// Pictures the app can show itself.
+bool isPicture(RemoteFile f) =>
+    f.isFile && const {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'}.contains(f.name.split('.').last.toLowerCase());
+
 String fileKind(AppLocalizations l, RemoteFile f) => switch (f.type) {
   RemoteFileType.directory => l.fmKindFolder,
   RemoteFileType.file => l.fmKindFile,
@@ -96,8 +117,27 @@ String sortLabel(AppLocalizations l, FileSort s) => switch (s) {
 TextStyle monoStyle(BuildContext context) =>
     (context.text.bodySmall ?? const TextStyle()).copyWith(fontFamily: 'monospace', color: context.colors.textMuted);
 
-/// For the directories of `importantPlaces`.
+/// What a directory of `importantPlaces` is for. `null` for others.
+String? placeLabel(AppLocalizations l, String path) => switch (path) {
+  '/' => l.fmPlaceRoot,
+  '/etc' => l.fmPlaceEtc,
+  '/etc/pve' => l.fmPlacePve,
+  '/var/log' => l.fmPlaceLog,
+  '/mnt' => l.fmPlaceMnt,
+  '/opt' => l.fmPlaceOpt,
+  '/srv' => l.fmPlaceSrv,
+  '/home' => l.fmPlaceUsers,
+  '/var/lib/vz' => l.fmPlaceVz,
+  '/var/lib/docker/volumes' => l.fmPlaceDocker,
+  '/volume1' || '/share' => l.fmPlaceNas,
+  _ => null,
+};
+
 IconData placeIcon(String path) => switch (path) {
+  '/' => LucideIcons.hardDrive,
+  '/opt' => LucideIcons.package,
+  '/srv' => LucideIcons.server,
+  '/var/lib/docker/volumes' => LucideIcons.container,
   '/etc' || '/etc/pve' => LucideIcons.folderCog,
   '/var/log' => LucideIcons.scrollText,
   '/home' => LucideIcons.users,

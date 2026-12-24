@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
 import '../data/ssh/ssh_session.dart';
+import 'file_clipboard.dart';
 import 'file_connections.dart';
+import 'file_home.dart';
 import 'file_places.dart';
 import 'providers.dart';
 import 'ssh_providers.dart';
@@ -48,41 +51,73 @@ class FileViewController extends Notifier<FileView> {
   }
 }
 
-/// Directories the user marked on a host, in the order they were added.
-final fileFavoritesProvider = NotifierProvider.family<FileFavorites, List<String>, String>(FileFavorites.new);
+/// A directory the user wants to reach quickly, with a name of its own if
+/// it got one.
+final class FilePlace {
+  const FilePlace(this.path, [this.name]);
 
-class FileFavorites extends Notifier<List<String>> {
+  static FilePlace? tryParse(Object? raw) => switch (raw) {
+    final String path when path.startsWith('/') => FilePlace(path),
+    {'path': final String path, 'name': final String name} when path.startsWith('/') => FilePlace(path, name),
+    _ => null,
+  };
+
+  final String path;
+  final String? name;
+
+  /// Without a name as in former versions.
+  Object toJson() => name == null ? path : {'path': path, 'name': name};
+
+  @override
+  bool operator ==(Object other) => other is FilePlace && other.path == path && other.name == name;
+  @override
+  int get hashCode => Object.hash(path, name);
+}
+
+/// Directories the user marked on a host, in the order the user gave them.
+final fileFavoritesProvider = NotifierProvider.family<FileFavorites, List<FilePlace>, String>(FileFavorites.new);
+
+class FileFavorites extends Notifier<List<FilePlace>> {
   FileFavorites(this.hostId);
   final String hostId;
 
   static String keyOf(String hostId) => 'files.favorites.$hostId';
 
   @override
-  List<String> build() {
+  List<FilePlace> build() {
     try {
       final saved = ref.read(keyValueStoreProvider).getString(keyOf(hostId));
       return [
         if (saved != null)
-          for (final p in jsonDecode(saved) as List)
-            if (p is String && p.startsWith('/')) p,
+          for (final p in jsonDecode(saved) as List) ?FilePlace.tryParse(p),
       ];
     } on Object {
       return const [];
     }
   }
 
-  Future<void> toggle(String path) async {
-    state = state.contains(path) ? [...state.where((p) => p != path)] : [...state, path];
+  bool contains(String path) => state.any((p) => p.path == path);
+
+  Future<void> toggle(String path) =>
+      _save(contains(path) ? [...state.where((p) => p.path != path)] : [...state, FilePlace(path)]);
+
+  /// Replaces [old], or adds [place] at the end. Each path only once.
+  Future<void> put(FilePlace place, {FilePlace? old}) {
+    final at = old == null ? -1 : state.indexOf(old);
+    final others = [...state.where((p) => p != old && p.path != place.path)];
+    return _save(others..insert(at < 0 ? others.length : at.clamp(0, others.length), place));
+  }
+
+  Future<void> move(int from, int to) {
+    final list = [...state];
+    return _save(list..insert(to, list.removeAt(from)));
+  }
+
+  Future<void> _save(List<FilePlace> next) async {
+    state = next;
     final store = ref.read(keyValueStoreProvider);
     await (state.isEmpty ? store.remove(keyOf(hostId)) : store.setString(keyOf(hostId), jsonEncode(state)));
   }
-}
-
-/// Files waiting to be put somewhere else.
-final class FileClipboard {
-  const FileClipboard(this.files, {required this.move});
-  final List<RemoteFile> files;
-  final bool move;
 }
 
 final class BrowserState {
@@ -93,7 +128,8 @@ final class BrowserState {
     this.error,
     this.filter = '',
     this.selected = const {},
-    this.clipboard,
+    this.history = const [],
+    this.finding = false,
     this.found,
     this.searching = false,
     this.space,
@@ -108,7 +144,12 @@ final class BrowserState {
   final Object? error;
   final String filter;
   final Set<String> selected;
-  final FileClipboard? clipboard;
+
+  /// The directories before this one, for going back.
+  final List<String> history;
+
+  /// Whether the search field is open.
+  final bool finding;
 
   /// Results of looking through the directories below, `null` when only
   /// this one is filtered.
@@ -123,7 +164,8 @@ final class BrowserState {
     Object? Function()? error,
     String? filter,
     Set<String>? selected,
-    FileClipboard? Function()? clipboard,
+    List<String>? history,
+    bool? finding,
     List<RemoteFile>? Function()? found,
     bool? searching,
     FileSystemInfo? Function()? space,
@@ -134,7 +176,8 @@ final class BrowserState {
     error: error == null ? this.error : error(),
     filter: filter ?? this.filter,
     selected: selected ?? this.selected,
-    clipboard: clipboard == null ? this.clipboard : clipboard(),
+    history: history ?? this.history,
+    finding: finding ?? this.finding,
     found: found == null ? this.found : found(),
     searching: searching ?? this.searching,
     space: space == null ? this.space : space(),
@@ -154,12 +197,12 @@ final class BrowserState {
   }
 }
 
-/// Where a file manager is shown: in the tab "Files", or above the tabs,
-/// opened from a system or the terminal. Both can show the same host, and
-/// neither moves the other one.
-typedef FilesAt = ({String host, bool tab});
+/// Where a file manager is shown: in one of its tabs (see `FileTab.id`), or
+/// with 0 on the page that a system or the terminal opens above everything.
+/// Several can show the same host, and none moves the others.
+typedef FilesAt = ({String host, int tab});
 
-/// Looks around on one host. Ends with the page that shows it.
+/// Looks around on one host. Ends with the tab or page that shows it.
 final fileBrowserProvider = NotifierProvider.autoDispose.family<FileBrowser, BrowserState, FilesAt>(FileBrowser.new);
 
 class FileBrowser extends Notifier<BrowserState> {
@@ -178,6 +221,34 @@ class FileBrowser extends Notifier<BrowserState> {
 
   /// Set by the page, for questions while signing in.
   SshPrompter? prompter;
+
+  /// How far each directory was scrolled.
+  final offsets = <String, double>{};
+
+  bool _held = false;
+  Timer? _resting;
+
+  /// How long a tab nobody looks at keeps its connection.
+  static const rest = Duration(minutes: 10);
+
+  /// Somebody looks at it (again).
+  void wake() {
+    _resting?.cancel();
+    if (_held || !ref.mounted) return;
+    _held = true;
+    _connections.hold(hostId);
+  }
+
+  /// Nobody looks at it. The place stays, the connection ends later.
+  void sleep() {
+    _resting?.cancel();
+    if (!_held) return;
+    _resting = Timer(rest, () {
+      _held = false;
+      unawaited(_fs?.close());
+      _connections.release(hostId);
+    });
+  }
 
   @override
   BrowserState build() {
@@ -199,11 +270,15 @@ class FileBrowser extends Notifier<BrowserState> {
     _fs = null;
     _opening = null;
     _looked = false;
+    offsets.clear();
     connections.hold(hostId);
+    _held = true;
     ref.onDispose(() {
       _search?.cancel();
+      _resting?.cancel();
       unawaited(_fs?.close());
-      connections.release(hostId);
+      if (_held) connections.release(hostId);
+      _held = false;
     });
     return const BrowserState();
   }
@@ -220,19 +295,28 @@ class FileBrowser extends Notifier<BrowserState> {
         .whenComplete(() => _opening = null);
   }
 
+  /// Whether an action would need no new connection.
+  bool get connected => !(_fs?.isClosed ?? true);
+
   /// Runs [action] with the rules of the file manager. A connection that
   /// broke earlier is opened again; one that breaks now is not: whether a
   /// change took effect must be looked at first.
   Future<T> run<T>(Future<T> Function(FileOperations ops) action) async =>
       action(_connections.operations(hostId, await _session()));
 
-  /// Shows [path], or the home directory.
+  static String _below(String home, String? path) =>
+      path == null || path.length < 3 ? home : RemotePath.join(home, path.substring(2));
+
+  /// Shows [path], or the home directory. `~` stands for that, too.
   Future<void> open([String? path]) async {
+    // The home directory of the user who signed in is not known before.
+    final home = path != null && path.startsWith('~') ? path : null;
+    if (home != null) path = null;
     final turn = ++_turn;
     _search?.cancel();
     state = state.copyWith(
       path: path,
-      files: path != null && path == state.path ? null : () => null,
+      files: path != null && path == state.path || home != null ? null : () => null,
       loading: true,
       error: () => null,
       filter: path == state.path ? null : '',
@@ -243,9 +327,9 @@ class FileBrowser extends Notifier<BrowserState> {
     );
     try {
       final fs = await _session();
-      final at = path ?? await fs.home();
+      final at = path ?? _below(await fs.home(), home);
       if (!ref.mounted || turn != _turn) return;
-      if (path == null) state = state.copyWith(path: at);
+      if (path == null) state = state.copyWith(path: at, files: at == state.path ? null : () => null);
       final files = await fs.list(at);
       if (!ref.mounted || turn != _turn) return;
       state = state.copyWith(files: () => files, loading: false);
@@ -253,6 +337,7 @@ class FileBrowser extends Notifier<BrowserState> {
       if (ref.mounted && turn == _turn) state = state.copyWith(space: () => space);
       if (ref.mounted && !_looked) {
         _looked = true;
+        ref.read(fileHomeProvider.notifier).used(hostId);
         unawaited(ref.read(filePlacesProvider(hostId).notifier).look(fs));
       }
     } on Object catch (e) {
@@ -263,6 +348,39 @@ class FileBrowser extends Notifier<BrowserState> {
   }
 
   Future<void> refresh() => open(state.path);
+
+  /// Shows [path], and remembers the way back.
+  Future<void> go(String path) {
+    final from = state.path;
+    state = state.copyWith(
+      history: from == null || from == path ? null : [...state.history.skip(max(0, state.history.length - 99)), from],
+      finding: false,
+    );
+    return open(path);
+  }
+
+  /// A page that begins here: nothing of the one before it.
+  void restart() {
+    filter('');
+    state = state.copyWith(history: const [], finding: false);
+  }
+
+  bool get canGoBack => state.selected.isNotEmpty || state.finding || state.history.isNotEmpty;
+
+  /// Undoes the latest step.
+  void back() {
+    if (state.selected.isNotEmpty) return clearSelection();
+    if (state.finding) return find(on: false);
+    if (state.history.isEmpty) return;
+    final to = state.history.last;
+    state = state.copyWith(history: state.history.sublist(0, state.history.length - 1));
+    unawaited(open(to));
+  }
+
+  void find({required bool on}) {
+    if (!on) filter('');
+    state = state.copyWith(finding: on);
+  }
 
   /// After an action: the list again, keeping filter and scroll position.
   Future<void> changed() async {
@@ -327,10 +445,10 @@ class FileBrowser extends Notifier<BrowserState> {
       if (state.selected.contains(f.path)) f,
   ];
 
-  void take(List<RemoteFile> files, {required bool move}) => state = state.copyWith(
-    clipboard: () => FileClipboard(files, move: move),
-    selected: const {},
-  );
-
-  void dropClipboard() => state = state.copyWith(clipboard: () => null);
+  void take(List<RemoteFile> files, {required bool move}) {
+    final host = ref.read(sshHostsProvider.notifier).byId(hostId);
+    if (host == null || files.isEmpty) return;
+    ref.read(fileClipboardProvider.notifier).take(host, files, move: move);
+    clearSelection();
+  }
 }

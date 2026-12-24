@@ -17,6 +17,7 @@ import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../docker/docker_page.dart';
+import '../files/open_system.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
@@ -181,6 +182,10 @@ class _JobProgressState extends ConsumerState<JobProgress> {
         if (!running && status == null) ...[
           const SizedBox(height: 14),
           if (job.remaining != null && job.remaining! > 0) FormNotice(text: l.mntRemaining(job.remaining!)),
+        ],
+        if (result == JobResult.failed && !widget.compact) ...[
+          const SizedBox(height: 14),
+          LogsButton(target: widget.target),
         ],
         if (log.isNotEmpty) ...[
           const SizedBox(height: 14),

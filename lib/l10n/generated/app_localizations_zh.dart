@@ -1739,6 +1739,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmAdd => '上传或新建';
 
   @override
+  String get fmArchiveDamaged => '归档已损坏';
+
+  @override
+  String get fmArchiveDamagedHint => '内容与校验和或结构不符。未解压任何内容。';
+
+  @override
+  String get fmArchiveDuplicate => '重复出现';
+
+  @override
+  String fmArchiveHolds(String files, String folders, String size) {
+    return '$files，$folders，解压后 $size';
+  }
+
+  @override
+  String get fmArchiveHostile => '归档看起来有危险';
+
+  @override
+  String get fmArchiveHostileHint => '它被构造为会膨胀到极大体积。应用不会解压。';
+
+  @override
+  String get fmArchiveIncompleteHint => '缺少结尾部分。未解压任何内容。';
+
+  @override
+  String fmArchiveLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个条目不安全或不受支持，将被跳过');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmArchiveReading => '正在读取归档…';
+
+  @override
+  String get fmArchiveUnsafeLink => '指向外部的链接';
+
+  @override
+  String get fmArchiveUnsafePath => '指向文件夹之外';
+
+  @override
+  String get fmArchiveUnsupported => '已加密或方法未知';
+
+  @override
   String get fmAscending => '升序';
 
   @override
@@ -1762,10 +1803,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmChangedLoad => '重新加载';
 
   @override
+  String get fmChangedOutside => '此文件在这里打开期间，已在系统上被更改。';
+
+  @override
   String get fmChangedOverwrite => '仍然保存';
 
   @override
   String get fmClearTransfers => '清除已完成';
+
+  @override
+  String fmClipCopy(String host, String what) {
+    return '从 $host 复制 $what';
+  }
+
+  @override
+  String fmClipMove(String host, String what) {
+    return '在 $host 上移动 $what';
+  }
+
+  @override
+  String get fmClipWhere => '打开目标文件夹，任何系统均可。';
+
+  @override
+  String fmCloseTab(String name) {
+    return '关闭标签页 $name';
+  }
+
+  @override
+  String get fmCompareTitle => '从此版本到您的文本';
+
+  @override
+  String get fmCompress => '打包为归档';
+
+  @override
+  String get fmCompressDo => '打包';
+
+  @override
+  String get fmCompressHint => '无论内容如何，只有登录用户可以打开归档。内容会经过此手机。';
+
+  @override
+  String get fmCompressTarHint => '保留 Linux 权限和链接';
+
+  @override
+  String get fmCompressZipHint => '随处可打开，包括 Windows';
+
+  @override
+  String get fmConfigFiles => '配置文件';
 
   @override
   String get fmConflictFolderHint => '文件夹不会被合并或覆盖。';
@@ -1788,7 +1871,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fmConnections => 'SSH 连接';
+  String get fmContinue => '继续';
 
   @override
   String get fmCopyAccessBody => '应用无法得知原件是否受访问控制列表（ACL）保护。若使用相同权限，能读取副本的用户可能比原件更多。';
@@ -1806,23 +1889,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmCopyHere => '复制到此处';
 
   @override
+  String fmCopyHereTo(String host) {
+    return '复制到 $host';
+  }
+
+  @override
   String get fmCopyPath => '复制路径';
 
   @override
   String get fmCopyTo => '复制到…';
 
   @override
-  String get fmCopyWhere => '请打开要复制到的文件夹';
-
-  @override
   String get fmCounting => '正在查看内容…';
 
   @override
-  String get fmDeleteBody => '系统上没有回收站。此操作无法撤销。';
+  String get fmCrossFrom => '来源';
+
+  @override
+  String get fmCrossHint => '所有内容均加密经由此手机传输，不会存储在手机上。下载和上传都会消耗流量。所有者、访问控制列表和特殊权限不会保留。';
+
+  @override
+  String get fmCrossMoveHint => '原件会保留。应用不会在系统之间移动文件；查看副本后您可以自行删除原件。';
+
+  @override
+  String get fmCrossPrivate => '仅登录用户可以打开';
+
+  @override
+  String get fmCrossPrivateHint => '否则副本将使用原件的权限，但不了解其访问控制列表。';
+
+  @override
+  String get fmCrossTitle => '复制到另一个系统';
+
+  @override
+  String get fmCrossTo => '目标';
+
+  @override
+  String get fmCrossVerify => '回读并比较';
+
+  @override
+  String get fmCrossVerifyHint => '证明每个文件都完整无误地到达。流量约为两倍。';
+
+  @override
+  String get fmDeleteBody => '此操作无法撤销。';
 
   @override
   String fmDeleteFolderBody(String files, String folders) {
-    return '这会删除 $folders中的 $files。系统上没有回收站。此操作无法撤销。';
+    return '这将永久删除 $folders 中的 $files。无法撤销。';
   }
 
   @override
@@ -1880,10 +1992,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmErrAttributes => '无法保留所有者或权限';
 
   @override
-  String get fmErrAttributesHint => '当前用户无权设置。未更改任何内容。';
+  String get fmErrAttributesCopied => '所有内容均已复制，但部分文件夹只有其所有者可以打开。';
 
   @override
-  String get fmErrAttributesCopied => '所有内容均已复制，但部分文件夹只有其所有者可以打开。';
+  String get fmErrAttributesHint => '当前用户无权设置。未更改任何内容。';
 
   @override
   String get fmErrChanged => '期间已被更改';
@@ -1999,10 +2111,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmExecute => '执行';
 
   @override
-  String get fmFavorites => '收藏的文件夹';
+  String get fmExternal => '其他 SSH 服务器';
 
   @override
-  String get fmFavoritesEmpty => '打开文件夹并点按星标，即可在这里找到它。';
+  String get fmExtract => '解压';
+
+  @override
+  String get fmExtractFolder => '新文件夹名称';
+
+  @override
+  String get fmExtractHint => '解压始终创建新文件夹，绝不覆盖任何内容。由于 SFTP 无法在服务器上解压，内容会经过此手机。';
+
+  @override
+  String get fmExtractInto => '目标文件夹';
+
+  @override
+  String get fmExtractKeep => '使用归档中的权限';
+
+  @override
+  String get fmExtractKeepHint => '否则仅登录用户可以打开文件。其他用户始终不能写入。';
+
+  @override
+  String fmExtractTitle(String name) {
+    return '解压 $name';
+  }
 
   @override
   String fmFiles(int count) {
@@ -2016,10 +2148,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmFind => '查找';
+
+  @override
+  String get fmFindSpace => '是什么占用了空间？';
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件夹');
     return '$_temp0';
   }
+
+  @override
+  String get fmForeverHint => '释放空间。无法撤销。';
 
   @override
   String fmFound(int count) {
@@ -2047,6 +2188,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmGroupAclHint => '如果此条目有访问控制列表（ACL），组权限也适用于其中的用户和组。';
 
   @override
+  String fmGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已设置 $count 个');
+    return '$_temp0';
+  }
+
+  @override
   String get fmHidden => '隐藏文件';
 
   @override
@@ -2056,7 +2203,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmHomeEmpty => '通过 SFTP 查看服务器、虚拟机和容器中的文件。只需要一个 SSH 连接，与终端使用的相同。';
 
   @override
-  String get fmHomeFolder => '主文件夹';
+  String get fmHomeFolder => '个人文件夹';
+
+  @override
+  String get fmHomeSearch => '搜索系统';
 
   @override
   String get fmInPlaceDo => '直接写入';
@@ -2091,6 +2241,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmKindSpecial => '设备或套接字';
 
   @override
+  String get fmLineNumbers => '行号';
+
+  @override
+  String fmLinksOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已跳过 $count 个指向外部的链接');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmLogs => '查看日志';
+
+  @override
+  String get fmMatchCase => '区分大小写';
+
+  @override
+  String fmMatchOf(int at, int count) {
+    return '$at/$count';
+  }
+
+  @override
   String get fmModified => '修改时间';
 
   @override
@@ -2112,9 +2282,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmMoveTo => '移动到…';
 
   @override
-  String get fmMoveWhere => '请打开要移动到的文件夹';
-
-  @override
   String get fmNameInvalid => '此名称不可用';
 
   @override
@@ -2127,6 +2294,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmNewFolder => '新建文件夹';
 
   @override
+  String get fmNewTab => '新标签页';
+
+  @override
+  String get fmNext => '下一个';
+
+  @override
   String get fmNoHost => '此 SSH 主机已不存在。';
 
   @override
@@ -2136,16 +2309,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmNoVersions => '每次保存时应用都会保留先前版本。目前还没有。';
 
   @override
+  String fmNotSetUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个系统没有 SSH 连接');
+    return '$_temp0';
+  }
+
+  @override
   String get fmNotText => '这不是文本文件。你可以下载它。';
 
   @override
   String get fmNothingFound => '未找到';
 
   @override
+  String get fmOnePane => '单窗口';
+
+  @override
   String get fmOnlyHidden => '这里只有隐藏文件。可在“视图”中显示它们。';
 
   @override
   String get fmOpenFolder => '打开';
+
+  @override
+  String get fmOpenInTab => '在新标签页中打开';
 
   @override
   String get fmOpenText => '以文本打开';
@@ -2163,7 +2348,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmOwner => '所有者';
 
   @override
+  String get fmPartEnd => '文件末尾';
+
+  @override
+  String fmPartHint(String size) {
+    return '超过 $size 的文件将分段显示，无法在此编辑。';
+  }
+
+  @override
+  String fmPartOf(String from, String to, String size) {
+    return '$from 至 $to，共 $size';
+  }
+
+  @override
+  String get fmPartStart => '文件开头';
+
+  @override
   String get fmPath => '路径';
+
+  @override
+  String get fmPathInvalid => '路径必须以 / 开头';
 
   @override
   String get fmPermissions => '权限';
@@ -2177,13 +2381,87 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmPictureFailed => '无法显示此图片。您可以下载。';
+
+  @override
+  String fmPictureTooLarge(String size) {
+    return '超过 $size 的图片无法在此显示。您可以下载。';
+  }
+
+  @override
+  String get fmPin => '固定';
+
+  @override
+  String get fmPlaceAdd => '添加文件夹';
+
+  @override
+  String get fmPlaceDocker => 'Docker 数据';
+
+  @override
+  String fmPlaceEdit(String name) {
+    return '编辑 $name';
+  }
+
+  @override
+  String get fmPlaceEtc => '系统配置';
+
+  @override
+  String get fmPlaceLog => '系统日志';
+
+  @override
+  String get fmPlaceMnt => '已挂载的存储';
+
+  @override
+  String get fmPlaceName => '名称（可选）';
+
+  @override
+  String get fmPlaceNas => 'NAS 共享';
+
+  @override
+  String get fmPlaceOpt => '附加软件';
+
+  @override
+  String get fmPlacePve => 'Proxmox 配置';
+
+  @override
+  String fmPlaceRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String get fmPlaceRoot => '整个文件系统';
+
+  @override
+  String get fmPlaceSrv => '服务数据';
+
+  @override
+  String get fmPlaceUsers => '用户文件夹';
+
+  @override
+  String get fmPlaceVz => '本地 Proxmox 存储';
+
+  @override
   String get fmPlaces => '快速访问';
+
+  @override
+  String get fmPlacesEdit => '编辑快速访问';
 
   @override
   String get fmPlacesHint => '应用连接并找到其他重要文件夹后，会显示在这里。';
 
   @override
   String get fmPlacesOn => '系统';
+
+  @override
+  String fmPlacesOwn(String host) {
+    return '您在 $host 上的文件夹';
+  }
+
+  @override
+  String get fmPlacesOwnEmpty => '添加常用文件夹。文件夹中的星标作用相同。';
+
+  @override
+  String get fmPrevious => '上一个';
 
   @override
   String fmProgressOf(int done, int total) {
@@ -2224,12 +2502,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmRedo => '重做';
 
   @override
+  String fmRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已跳过 $count 个不安全的条目');
+    return '$_temp0';
+  }
+
+  @override
   String get fmRename => '重命名';
 
   @override
   String fmRenameTitle(String name) {
     return '重命名 $name';
   }
+
+  @override
+  String get fmReplace => '替换';
+
+  @override
+  String get fmReplaceAll => '全部替换';
+
+  @override
+  String get fmReplaceWith => '替换为';
+
+  @override
+  String fmRetryTransfer(String name) {
+    return '重新传输 $name';
+  }
+
+  @override
+  String get fmReview => '您的更改';
+
+  @override
+  String fmReviewCount(int added, int removed) {
+    return '新增 $added 行，删除 $removed 行';
+  }
+
+  @override
+  String get fmReviewFirst => '保存前显示更改';
+
+  @override
+  String get fmReviewNone => '没有差异';
+
+  @override
+  String get fmReviewRough => '文件差异过大，无法逐行比较。';
+
+  @override
+  String get fmReviewShow => '显示更改';
 
   @override
   String get fmSaveUnknown => '连接已断开。无法确定文件是否已保存。你的文本仍在；请再次保存以确认。';
@@ -2259,10 +2577,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmSetUp => '设置';
+
+  @override
   String get fmShowFolder => '打开文件夹';
 
   @override
+  String get fmShowPicture => '显示图片';
+
+  @override
   String get fmSkip => '跳过';
+
+  @override
+  String get fmSkipDenied => '无权限';
+
+  @override
+  String get fmSkipMount => '其他磁盘';
+
+  @override
+  String get fmSkipNetwork => '网络共享';
+
+  @override
+  String get fmSkipVirtual => '虚拟，不占用空间';
 
   @override
   String fmSkipped(int count) {
@@ -2274,12 +2610,89 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmSourceChanged => '原文件期间已更改';
 
   @override
-  String fmTailHint(String size) {
-    return '超过 $size 的文件仅供查看。这是文件末尾。';
+  String get fmSpace => '空间分析';
+
+  @override
+  String get fmSpaceCut => '条目过多：只统计了一部分。请从子文件夹开始。';
+
+  @override
+  String get fmSpaceDirect => '直接位于此处的文件';
+
+  @override
+  String get fmSpaceFolders => '按大小排列的文件夹';
+
+  @override
+  String get fmSpaceLargestFiles => '最大的文件';
+
+  @override
+  String get fmSpaceLargestFolders => '最大的文件夹';
+
+  @override
+  String get fmSpaceMountsUnknown => '服务器未说明挂载情况，可能包含共享和其他磁盘。';
+
+  @override
+  String get fmSpaceNote => '按 SFTP 报告的文件大小计算。带空洞的文件（例如虚拟机磁盘）看起来比实际占用更大，硬链接会重复计算。不会更改或删除任何内容。';
+
+  @override
+  String get fmSpacePartly => '部分';
+
+  @override
+  String get fmSpaceSkipped => '未计入';
+
+  @override
+  String fmSpaceSoFar(String files, String size) {
+    return '目前 $files，$size';
   }
 
   @override
+  String get fmSpaceUpTo => '上一级';
+
+  @override
+  String fmSpaceUsedBy(String path, String size) {
+    return '$path 中共 $size';
+  }
+
+  @override
+  String get fmSpaceVirtual => '此文件夹来自内核，不占用空间。';
+
+  @override
+  String get fmStateConnected => '已连接';
+
+  @override
+  String get fmStateOff => '已关闭';
+
+  @override
+  String fmSwitchServer(String name) {
+    return '切换到 $name';
+  }
+
+  @override
+  String get fmSwitchServerBody => '此系统属于另一台 Proxmox 服务器。切换会关闭已打开的文件夹、传输和终端会话。';
+
+  @override
+  String fmSwitchServerTitle(String name) {
+    return '切换到 $name？';
+  }
+
+  @override
+  String get fmSystemsUnknown => '应用连接过此服务器后，系统会显示在这里。';
+
+  @override
+  String fmTabOf(String folder, String host) {
+    return '$host 上的 $folder';
+  }
+
+  @override
+  String get fmTabs => '已打开的文件夹';
+
+  @override
   String get fmTarget => '指向';
+
+  @override
+  String get fmTerminalHere => '在此文件夹中打开终端';
+
+  @override
+  String get fmTerminalHereNot => '此文件夹名称用于命令不安全。请打开终端手动进入。';
 
   @override
   String fmTerminalOf(String name) {
@@ -2287,7 +2700,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String fmTimeLeft(String time) {
+    return '剩余 $time';
+  }
+
+  @override
   String get fmTitle => '文件';
+
+  @override
+  String get fmToTrash => '移到回收站';
+
+  @override
+  String get fmToTrashHint => '可以恢复。清空回收站之前仍占用空间。';
 
   @override
   String fmTooLargeToSave(String size) {
@@ -2322,10 +2746,64 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmTrash => '回收站';
+
+  @override
+  String fmTrashAbout(String host) {
+    return '$host 上登录用户的回收站，如有桌面环境则与其共用。其中的内容绝不会自动删除。';
+  }
+
+  @override
+  String get fmTrashEmpty => '回收站为空';
+
+  @override
+  String get fmTrashEmptyDo => '清空回收站';
+
+  @override
+  String get fmTrashEmptyTitle => '清空回收站？';
+
+  @override
+  String fmTrashFrom(String folder) {
+    return '来自 $folder';
+  }
+
+  @override
+  String get fmTrashNoTitle => '此处无法使用回收站';
+
+  @override
+  String get fmTrashNotPrivate => '应用无法在那里保持对其他用户安全的回收站，只能永久删除。';
+
+  @override
+  String get fmTrashOtherDisk => '它位于网络共享或没有回收站的文件系统上。移动意味着复制全部内容，因此只能永久删除。';
+
+  @override
+  String get fmTrashPurgeBody => '将永久删除，无法撤销。';
+
+  @override
+  String get fmTrashRestore => '恢复';
+
+  @override
+  String fmTrashRestored(String folder, String name) {
+    return '$name 已恢复到 $folder';
+  }
+
+  @override
+  String fmTrashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已将 $count 项移到回收站');
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTwoPanes => '双窗口';
+
+  @override
   String get fmType => '类型';
 
   @override
   String get fmUndo => '撤销';
+
+  @override
+  String get fmUnpin => '取消固定';
 
   @override
   String get fmUnreadableName => '应用无法准确表示此名称。为安全起见，不会在此更改；请使用终端。';
@@ -2341,6 +2819,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmUpload => '从手机上传';
+
+  @override
+  String get fmVerified => '已校验';
+
+  @override
+  String fmVerifying(String amount) {
+    return '正在校验 $amount';
+  }
+
+  @override
+  String get fmVersionLoad => '载入编辑器';
 
   @override
   String get fmVersionLoaded => '已载入编辑器。保存后生效。';
@@ -2364,6 +2853,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmWorldWritable => '系统上的每个用户都可以更改它。';
+
+  @override
+  String get fmWrapLines => '长行自动换行';
 
   @override
   String get fmWrite => '写入';
@@ -4961,7 +5453,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshAddHostHint => '使用密码或密钥直接进行 SSH 连接';
 
   @override
-  String get sshAuthFailedHint => '服务器拒绝了用户名、密码或密钥。';
+  String get sshAddressManual => '输入其他地址';
+
+  @override
+  String get sshAuthFailedHint => '服务器拒绝了用户名、密码或密钥。许多系统只允许 “root” 使用密钥登录：请使用密钥或其他用户。';
 
   @override
   String get sshAuthentication => '登录';
@@ -5045,6 +5540,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshKeyInvalidHint => '请在主机设置中检查私钥及其密码短语。';
 
   @override
+  String sshKindKnownHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已知 $count 个，名称和地址会自动填入');
+    return '$_temp0';
+  }
+
+  @override
+  String get sshKindLxc => 'LXC 容器';
+
+  @override
+  String get sshKindNode => 'Proxmox 主机';
+
+  @override
+  String get sshKindNone => '此服务器上没有已知项';
+
+  @override
+  String get sshKindOther => '其他 SSH 服务器';
+
+  @override
+  String get sshKindOtherHint => '任何 Linux 服务器、NAS 或 VPS。地址由您自己输入。';
+
+  @override
+  String get sshKindVm => '虚拟机';
+
+  @override
   String sshNewHostKeyBody(String address) {
     return '这是首次连接到 $address。服务器出示了以下密钥：';
   }
@@ -5054,6 +5573,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshNewHostKeyTitle => '未知的主机密钥';
+
+  @override
+  String sshNoRouteHint(String host) {
+    return '此手机与 $host 不在同一网络。在家请使用 Wi-Fi，在外请使用 VPN，并确认 VPN 覆盖此地址。';
+  }
+
+  @override
+  String get sshNoRouteTitle => '无法到达此地址';
+
+  @override
+  String sshNotSshHint(String host) {
+    return '$host 有响应，但不是 SSH。请检查端口：SSH 通常为 22，Proxmox 网页界面为 8006。';
+  }
+
+  @override
+  String get sshNotSshTitle => '这不是 SSH 服务器';
 
   @override
   String get sshPassphrase => '密码短语';
@@ -5090,6 +5625,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshPublicKeysHint => '每行一个密钥，例如 ssh-ed25519 AAAA…';
 
   @override
+  String get sshRefusedHint => '系统可达，但此端口没有服务监听。请检查端口，并在该系统上确认 SSH 服务器已安装并运行（“systemctl status ssh”）。应用不会替您启用它。';
+
+  @override
+  String get sshRefusedTitle => '没有 SSH 服务响应';
+
+  @override
   String get sshRememberPassword => '记住密码';
 
   @override
@@ -5102,7 +5643,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshSecretsStored => '密码和密钥仅保存在设备的加密密钥库中。';
 
   @override
+  String sshTimeoutHint(String host) {
+    return '$host 没有响应。可能已关机、被防火墙阻止，或缺少 VPN。';
+  }
+
+  @override
   String get sshTrustAndConnect => '信任并连接';
+
+  @override
+  String sshUnknownNameHint(String host) {
+    return '找不到 $host 的地址。请检查拼写或直接输入 IP 地址。有些名称只在家中或 VPN 内有效。';
+  }
+
+  @override
+  String get sshUnknownNameTitle => '名称无法解析';
+
+  @override
+  String get sshWhat => '您要连接到什么？';
+
+  @override
+  String sshWhichAddress(String name) {
+    return '$name 的哪个地址？';
+  }
+
+  @override
+  String get sshWhichAddressHint => '请选择此手机可以访问的地址，例如通过 VPN。';
 
   @override
   String get stageCertificate => '正在检查证书…';

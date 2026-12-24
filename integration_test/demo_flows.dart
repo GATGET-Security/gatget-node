@@ -351,6 +351,8 @@ void demoFlows(Boot boot) {
     await r.tester.enterText(find.byType(TextField), 'changed on the phone');
     await r.settle(500);
     await r.tap(find.byTooltip(l.save));
+    await r.see(l.fmReview);
+    await r.press(l.save);
     await r.see(l.fmSaved);
     await r.back();
 
@@ -369,9 +371,72 @@ void demoFlows(Boot boot) {
     await r.tap(find.byTooltip(l.fmActionsFor('whoami.yaml')));
     await r.tap(l.delete);
     await r.see(l.fmDeleteTitle('whoami.yaml'));
+    await r.tap(l.deletePermanently);
+    await r.see(l.fmDeleteBody);
     await r.press(l.deletePermanently);
     await r.until('gone', () => find.text('whoami.yaml').evaluate().isEmpty);
     await r.back();
+  });
+
+  flow('files: to another system, analysis, archive, trash', boot, (r) async {
+    final l = r.l;
+    Future<void> trust() async {
+      await r.until('host key', () => find.byType(AlertDialog).evaluate().isNotEmpty);
+      await r.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    }
+
+    // What to copy, on the node.
+    await r.tab(l.fmTitle);
+    await r.tap(l.fmPlaceRoot);
+    await trust();
+    await r.tap('opt');
+    await r.tap(find.byTooltip(l.fmActionsFor('homepage')));
+    await r.tap(l.fmCopyTo);
+
+    // To the container, in a tab of its own.
+    await r.tap(find.byTooltip(l.more));
+    await r.tap(l.fmNewTab);
+    await r.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(SshHost.demoGuestHost.displayName)));
+    await trust();
+    await r.press(l.fmCopyHereTo(SshHost.demoGuestHost.displayName));
+    await r.see(l.fmCrossTitle);
+    await r.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text(l.fmCopyHereTo(SshHost.demoGuestHost.displayName)),
+      ),
+    );
+    await r.see(l.fmTransfersDone(1), seconds: 40);
+    await r.see(find.byTooltip(l.fmActionsFor('homepage')));
+
+    // Back on the node: what takes the space.
+    await r.tap(find.byTooltip(l.fmTabOf('opt', SshHost.demoHost.displayName)));
+    await r.tap(find.byTooltip(l.more));
+    await r.tap(l.fmFindSpace);
+    await r.see(l.fmSpaceLargestFiles, seconds: 30);
+    await r.back();
+
+    // Unpack next to it, and away with it again.
+    await r.tap(find.byTooltip(l.fmActionsFor('homepage-before-update.tar.gz')));
+    await r.tap(l.fmExtract);
+    await r.see(l.fmExtractInto, seconds: 30);
+    await r.press(l.fmExtract);
+    await r.see(find.byTooltip(l.fmActionsFor('homepage-before-update')), seconds: 40);
+    await r.tap(find.byTooltip(l.fmActionsFor('homepage-before-update')));
+    await r.tap(l.delete);
+    await r.tap(l.fmToTrash);
+    await r.until(
+      'in the trash',
+      () => find.byTooltip(l.fmActionsFor('homepage-before-update')).evaluate().isEmpty,
+      seconds: 20,
+    );
+    await r.tap(find.byTooltip(l.more));
+    await r.tap(l.fmTrash);
+    await r.tap(find.byTooltip(l.fmActionsFor('homepage-before-update')));
+    await r.tap(l.fmTrashRestore);
+    await r.see(l.fmTrashEmpty, seconds: 20);
+    await r.back();
+    await r.see(find.byTooltip(l.fmActionsFor('homepage-before-update')), seconds: 20);
   });
 
   flow('files: the tab, a recent file, from a container', boot, (r) async {

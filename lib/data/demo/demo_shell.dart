@@ -19,6 +19,8 @@ final class DemoShellSession implements TerminalSession {
     DateTime Function()? clock,
     this.system,
     this.silentUntilEnter = false,
+    this.directory,
+    this.entries,
   }) : _clock = clock ?? DateTime.now {
     if (!silentUntilEnter) scheduleMicrotask(_greet);
   }
@@ -38,6 +40,12 @@ final class DemoShellSession implements TerminalSession {
   }
 
   final String hostname;
+
+  /// Where it started; the home directory without it.
+  final String? directory;
+
+  /// What lies in [directory].
+  final List<String>? entries;
   final bool isNode;
 
   /// Reacts to the commands of the guided release upgrade.
@@ -68,7 +76,7 @@ final class DemoShellSession implements TerminalSession {
     if (!_out.isClosed) _out.add(s);
   }
 
-  void _prompt() => _emit('\x1b[1;32mroot@$hostname\x1b[0m:\x1b[1;34m~\x1b[0m# ');
+  void _prompt() => _emit('\x1b[1;32mroot@$hostname\x1b[0m:\x1b[1;34m${directory ?? '~'}\x1b[0m# ');
 
   @override
   void write(String data) {
@@ -181,9 +189,11 @@ final class DemoShellSession implements TerminalSession {
           out.writeln('Swap:          512Mi          0B       512Mi');
         }
       case 'ls':
-        out.writeln(isNode ? 'backup.sh  iso  notes.txt' : 'data  docker-compose.yml  notes.txt');
+        out.writeln(
+          entries?.join('  ') ?? (isNode ? 'backup.sh  iso  notes.txt' : 'data  docker-compose.yml  notes.txt'),
+        );
       case 'pwd':
-        out.writeln('/root');
+        out.writeln(directory ?? '/root');
       case 'whoami':
         out.writeln('root');
       case 'hostname':

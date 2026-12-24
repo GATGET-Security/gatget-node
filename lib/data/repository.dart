@@ -51,15 +51,26 @@ final class GuestConsoleTarget extends TerminalTarget {
 
 /// Direct SSH connection; opened by the SSH connector, not the repository.
 final class SshTarget extends TerminalTarget {
-  const SshTarget(this.host);
+  const SshTarget(this.host, {this.directory});
 
   final SshHost host;
+
+  /// Where the shell starts; the home directory without it.
+  final String? directory;
+
+  /// Whether a path can be put into a command without any doubt: absolute,
+  /// without control characters, characters that could not be read, and
+  /// backslashes, which not all shells take literally in quotes.
+  static bool canStartIn(String path) =>
+      path.startsWith('/') &&
+      path.length <= 4096 &&
+      !path.runes.any((r) => r < 0x20 || r >= 0x7f && r < 0xa0 || r == 0x5c || r == 0xfffd);
 
   @override
   String get node => host.host;
 
   @override
-  String get key => 'ssh:${host.id}';
+  String get key => 'ssh:${host.id}${directory ?? ''}';
 }
 
 /// A live text terminal (Proxmox `termproxy` or the demo shell).

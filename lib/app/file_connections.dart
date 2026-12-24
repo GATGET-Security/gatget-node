@@ -40,6 +40,15 @@ final class FileConnections {
   final KeyValueStore? store;
   static String leftoversKey(String hostId) => 'files.leftovers.$hostId';
 
+  /// Told when a connection opened or ended.
+  void Function()? onChanged;
+
+  /// Hosts with a connection right now.
+  Set<String> get connected => {
+    for (final MapEntry(:key, :value) in _open.entries)
+      if (!value.connection.isClosed) key,
+  };
+
   final _open = <String, ({String identity, FileConnection connection})>{};
   final _opening = <String, Future<FileConnection>>{};
   final _users = <String, int>{};
@@ -108,6 +117,7 @@ final class FileConnections {
       }
       _recall(now);
       _open[hostId] = (identity: _identity(now), connection: connection);
+      onChanged?.call();
       await _tidy(hostId, connection);
       return connection;
     }();
@@ -219,7 +229,9 @@ final class FileConnections {
   void _drop(String hostId) {
     _timers.remove(hostId)?.cancel();
     final c = _open.remove(hostId);
-    if (c != null) unawaited(c.connection.close());
+    if (c == null) return;
+    unawaited(c.connection.close());
+    if (!_disposed) onChanged?.call();
   }
 
   void dispose() {

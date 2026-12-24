@@ -4,23 +4,44 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
+import '../../app/file_clipboard.dart';
 import '../../core/files/files.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
+import '../../ui/widgets/host_badge.dart';
 
-enum FileAction { open, edit, download, rename, copy, move, permissions, delete }
+enum FileAction {
+  open,
+  tab,
+  edit,
+  picture,
+  extract,
+  download,
+  rename,
+  copy,
+  move,
+  compress,
+  permissions,
+  space,
+  terminal,
+  delete,
+}
 
 /// Everything known about one file, and what can be done with it.
-Future<FileAction?> showFileSheet(BuildContext context, RemoteFile f) => showAppSheet<FileAction>(
+Future<FileAction?> showFileSheet(BuildContext context, RemoteFile f, {required bool tabs}) => showAppSheet<FileAction>(
   context: context,
   showDragHandle: true,
-  builder: (context) => _FileSheet(file: f),
+  builder: (context) => _FileSheet(file: f, tabs: tabs),
 );
 
 class _FileSheet extends StatelessWidget {
-  const _FileSheet({required this.file});
+  const _FileSheet({required this.file, required this.tabs});
   final RemoteFile file;
+
+  /// Whether a directory can be opened in a tab from here.
+  final bool tabs;
 
   @override
   Widget build(BuildContext context) {
@@ -98,11 +119,20 @@ class _FileSheet extends StatelessWidget {
               )
             else ...[
               if (f.isDirectory) action(FileAction.open, LucideIcons.folderOpen, l.fmOpenFolder),
+              if (f.isDirectory && tabs) action(FileAction.tab, LucideIcons.squarePlus, l.fmOpenInTab),
+              if (isPicture(f)) action(FileAction.picture, LucideIcons.image, l.fmShowPicture),
+              if (f.isFile && ArchiveFormat.of(f.name) != null)
+                action(FileAction.extract, LucideIcons.packageOpen, l.fmExtract),
               if (mayBeText(f)) action(FileAction.edit, LucideIcons.squarePen, l.fmOpenText),
               if (f.isFile || f.isDirectory) action(FileAction.download, LucideIcons.download, l.fmDownload),
               action(FileAction.rename, LucideIcons.textCursorInput, l.fmRename),
               if (!special) action(FileAction.copy, LucideIcons.copy, l.fmCopyTo),
               action(FileAction.move, LucideIcons.folderInput, l.fmMoveTo),
+              if (f.isFile || f.isDirectory) action(FileAction.compress, LucideIcons.archive, l.fmCompress),
+              if (f.isDirectory) ...[
+                action(FileAction.space, LucideIcons.chartPie, l.fmFindSpace),
+                action(FileAction.terminal, LucideIcons.squareTerminal, l.fmTerminalHere),
+              ],
               if (f.mode != null && f.type != RemoteFileType.link)
                 action(FileAction.permissions, LucideIcons.keyRound, l.fmPermissionsChange),
               action(FileAction.delete, LucideIcons.trash2, l.delete, danger: true),
@@ -322,6 +352,164 @@ Future<bool?> askCopyAccess(BuildContext context) => showAppSheet<bool>(
     );
   },
 );
+
+/// Whether to delete for good, or into the trash. `null` for neither.
+Future<bool?> askDelete(BuildContext context, String title, SshHost host) => showAppSheet<bool>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l = context.l10n;
+    Widget choice(IconData icon, String title, String hint, {required bool forever}) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+      leading: Icon(icon, color: forever ? context.colors.danger : null),
+      title: Text(title, style: forever ? TextStyle(color: context.colors.danger) : null),
+      subtitle: Text(hint),
+      onTap: () => Navigator.of(context).pop(forever),
+    );
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+              child: Text(title, style: context.text.titleLarge),
+            ),
+            Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: HostLine(host)),
+            choice(LucideIcons.archiveRestore, l.fmToTrash, l.fmToTrashHint, forever: false),
+            choice(LucideIcons.trash2, l.deletePermanently, l.fmForeverHint, forever: true),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+/// Which system something is about.
+class HostLine extends StatelessWidget {
+  const HostLine(this.host, {super.key, this.path});
+  final SshHost host;
+  final String? path;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      HostBadge(host),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(host.displayName, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              path == null ? host.address : '${host.address}\n${shown(path!)}',
+              style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// How to copy from one system to another, with both of them in view.
+Future<({bool keepAccess, bool verify})?> askCrossCopy(
+  BuildContext context,
+  FileClipboard clip,
+  SshHost to,
+  String directory,
+) => showAppSheet(
+  context: context,
+  showDragHandle: true,
+  builder: (_) => _CrossCopySheet(clip: clip, to: to, directory: directory),
+);
+
+class _CrossCopySheet extends StatefulWidget {
+  const _CrossCopySheet({required this.clip, required this.to, required this.directory});
+  final FileClipboard clip;
+  final SshHost to;
+  final String directory;
+
+  @override
+  State<_CrossCopySheet> createState() => _CrossCopySheetState();
+}
+
+class _CrossCopySheetState extends State<_CrossCopySheet> {
+  bool _private = true;
+  bool _verify = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.text.bodyMedium?.copyWith(color: context.colors.textMuted);
+    final files = widget.clip.files;
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l.fmCrossTitle, style: context.text.titleLarge),
+                  const SizedBox(height: 12),
+                  Text(l.fmCrossFrom, style: context.text.labelLarge),
+                  const SizedBox(height: 6),
+                  HostLine(widget.clip.host, path: RemotePath.parent(files.first.path)),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 32, top: 4, bottom: 10),
+                    child: Text(
+                      [
+                        for (final f in files.take(3)) shown(f.name),
+                        if (files.length > 3) l.andMore(files.length - 3),
+                      ].join('\n'),
+                    ),
+                  ),
+                  Text(l.fmCrossTo, style: context.text.labelLarge),
+                  const SizedBox(height: 6),
+                  HostLine(widget.to, path: widget.directory),
+                  const SizedBox(height: 14),
+                  Text(l.fmCrossHint, style: muted),
+                  if (widget.clip.move) ...[
+                    const SizedBox(height: 10),
+                    Text(l.fmCrossMoveHint, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(l.fmCrossVerify),
+              subtitle: Text(l.fmCrossVerifyHint),
+              value: _verify,
+              onChanged: (v) => setState(() => _verify = v),
+            ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(l.fmCrossPrivate),
+              subtitle: Text(l.fmCrossPrivateHint),
+              value: _private,
+              onChanged: (v) => setState(() => _private = v),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop((keepAccess: !_private, verify: _verify)),
+                child: Text(l.fmCopyHereTo(widget.to.displayName)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// The nine permission bits as switches. Returns the new bits.
 Future<int?> showPermissionsSheet(BuildContext context, RemoteFile f) => showAppSheet<int>(

@@ -12,13 +12,19 @@ import 'ssh_providers.dart';
 /// a host is assigned, the machine has to prove its identity (see
 /// `MaintenanceBackend.verifyHost`), and its host key has to be confirmed.
 final class SshSuggestions {
-  const SshSuggestions({this.matching = const [], this.others = const [], this.address, this.user = 'root'});
+  const SshSuggestions({
+    this.matching = const [],
+    this.others = const [],
+    this.addresses = const [],
+    this.user = 'root',
+  });
 
   final List<SshHost> matching;
   final List<SshHost> others;
 
-  /// Most likely address of the system.
-  final String? address;
+  /// Those the system says it has, the most likely one first.
+  final List<String> addresses;
+  String? get address => addresses.firstOrNull;
   final String user;
 }
 
@@ -40,11 +46,7 @@ SshSuggestions suggestSshHosts(List<SshHost> hosts, {required String name, requi
       final byScore = score(b).compareTo(score(a));
       return byScore != 0 ? byScore : root(b).compareTo(root(a));
     });
-  return SshSuggestions(
-    matching: matching,
-    others: hosts.where((h) => score(h) == 0).toList(),
-    address: addresses.firstOrNull,
-  );
+  return SshSuggestions(matching: matching, others: hosts.where((h) => score(h) == 0).toList(), addresses: addresses);
 }
 
 final sshSuggestionsProvider = FutureProvider.autoDispose.family<SshSuggestions, MaintenanceTarget>((
@@ -72,6 +74,13 @@ final sshSuggestionsProvider = FutureProvider.autoDispose.family<SshSuggestions,
       for (final i in await ref.read(guestInterfacesProvider(guest).future)) {
         if (i.name == 'lo') continue;
         addresses.addAll(i.ipv4.map((a) => a.split('/').first).where((a) => !a.startsWith('127.')));
+      }
+      for (final i in await ref.read(guestInterfacesProvider(guest).future)) {
+        if (i.name == 'lo') continue;
+        // Link-local ones do not work without naming an interface.
+        addresses.addAll(
+          i.ipv6.map((a) => a.split('/').first.toLowerCase()).where((a) => a != '::1' && !a.startsWith('fe80')),
+        );
       }
     } on Object {
       // Not every VM has a guest agent.

@@ -34,12 +34,20 @@ final class NodeOfflineAlert extends HealthAlert {
 }
 
 final class StorageFullAlert extends HealthAlert {
-  const StorageFullAlert({required this.storage, required this.node, required this.fraction, required this.shared})
-    : super(fraction >= storageCriticalFraction ? AlertSeverity.critical : AlertSeverity.warning);
+  const StorageFullAlert({
+    required this.storage,
+    required this.node,
+    required this.fraction,
+    required this.shared,
+    this.type = '',
+  }) : super(fraction >= storageCriticalFraction ? AlertSeverity.critical : AlertSeverity.warning);
   final String storage;
   final String node;
   final double fraction;
   final bool shared;
+
+  /// As Proxmox calls it, e.g. `dir` or `nfs`.
+  final String type;
   @override
   String get id => 'storage:${shared ? '' : node}:$storage';
 }
@@ -124,7 +132,9 @@ List<HealthAlert> computeAlerts({
     if (s.shared && !seenShared.add(s.storage)) continue;
     final fraction = s.used / s.total;
     if (fraction >= storageWarningFraction) {
-      alerts.add(StorageFullAlert(storage: s.storage, node: s.node, fraction: fraction, shared: s.shared));
+      alerts.add(
+        StorageFullAlert(storage: s.storage, node: s.node, fraction: fraction, shared: s.shared, type: s.plugin),
+      );
     }
   }
 

@@ -38,6 +38,13 @@ final class Fmt {
 
   String rate(num bytesPerSecond) => '${bytes(bytesPerSecond)}/s';
 
+  /// How long something still takes, with the signs of the SI.
+  String duration(Duration d) => d.inSeconds < 60
+      ? '${d.inSeconds} s'
+      : d.inMinutes < 60
+      ? '${d.inMinutes} min'
+      : '${d.inHours} h ${d.inMinutes % 60} min';
+
   String time(DateTime t) => DateFormat.Hm(locale).format(t);
   String date(DateTime t) => DateFormat.yMd(locale).format(t);
   String shortDate(DateTime t) => DateFormat.Md(locale).format(t);

@@ -17,6 +17,7 @@ import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
+import '../files/open_system.dart';
 import '../maintenance/system_page.dart';
 import '../provisioning/form_widgets.dart';
 import '../session/session_gate.dart';
@@ -281,6 +282,19 @@ class _Body extends ConsumerWidget {
                     if (!m.writable) l.dkReadOnly,
                   ].join(' · '),
                 ),
+            ],
+          ),
+        ],
+        if (composeDirectory(c.composeFiles) case final d?) ...[
+          const SizedBox(height: 14),
+          ListCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.fileCog,
+                title: l.fmConfigFiles,
+                subtitle: d,
+                onTap: () => unawaited(openSystemFiles(page.context, page.ref, target, d)),
+              ),
             ],
           ),
         ],

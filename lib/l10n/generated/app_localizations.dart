@@ -3134,6 +3134,78 @@ abstract class AppLocalizations {
   /// **'Upload or create'**
   String get fmAdd;
 
+  /// No description provided for @fmArchiveDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive is damaged'**
+  String get fmArchiveDamaged;
+
+  /// No description provided for @fmArchiveDamagedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its content does not match its checksums or its structure. Nothing was unpacked.'**
+  String get fmArchiveDamagedHint;
+
+  /// No description provided for @fmArchiveDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'appears twice'**
+  String get fmArchiveDuplicate;
+
+  /// No description provided for @fmArchiveHolds.
+  ///
+  /// In en, this message translates to:
+  /// **'{files}, {folders}, {size} unpacked'**
+  String fmArchiveHolds(String files, String folders, String size);
+
+  /// No description provided for @fmArchiveHostile.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive looks dangerous'**
+  String get fmArchiveHostile;
+
+  /// No description provided for @fmArchiveHostileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is built to swell to an enormous size. The app does not unpack it.'**
+  String get fmArchiveHostileHint;
+
+  /// No description provided for @fmArchiveIncompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its end is missing. Nothing was unpacked.'**
+  String get fmArchiveIncompleteHint;
+
+  /// No description provided for @fmArchiveLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} entry will be left out because it is unsafe or unsupported} other{{count} entries will be left out because they are unsafe or unsupported}}'**
+  String fmArchiveLeftOut(int count);
+
+  /// No description provided for @fmArchiveReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the archive …'**
+  String get fmArchiveReading;
+
+  /// No description provided for @fmArchiveUnsafeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'link to the outside'**
+  String get fmArchiveUnsafeLink;
+
+  /// No description provided for @fmArchiveUnsafePath.
+  ///
+  /// In en, this message translates to:
+  /// **'leads out of the folder'**
+  String get fmArchiveUnsafePath;
+
+  /// No description provided for @fmArchiveUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'encrypted or unknown method'**
+  String get fmArchiveUnsupported;
+
   /// No description provided for @fmAscending.
   ///
   /// In en, this message translates to:
@@ -3176,6 +3248,12 @@ abstract class AppLocalizations {
   /// **'Load again'**
   String get fmChangedLoad;
 
+  /// No description provided for @fmChangedOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was changed on the system while it was open here.'**
+  String get fmChangedOutside;
+
   /// No description provided for @fmChangedOverwrite.
   ///
   /// In en, this message translates to:
@@ -3187,6 +3265,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear finished'**
   String get fmClearTransfers;
+
+  /// No description provided for @fmClipCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {what} from {host}'**
+  String fmClipCopy(String host, String what);
+
+  /// No description provided for @fmClipMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {what} on {host}'**
+  String fmClipMove(String host, String what);
+
+  /// No description provided for @fmClipWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the destination folder, on any system.'**
+  String get fmClipWhere;
+
+  /// No description provided for @fmCloseTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab {name}'**
+  String fmCloseTab(String name);
+
+  /// No description provided for @fmCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From this version to your text'**
+  String get fmCompareTitle;
+
+  /// No description provided for @fmCompress.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack as archive'**
+  String get fmCompress;
+
+  /// No description provided for @fmCompressDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack'**
+  String get fmCompressDo;
+
+  /// No description provided for @fmCompressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the signed-in user may open the archive, whatever is in it. The content runs through this phone.'**
+  String get fmCompressHint;
+
+  /// No description provided for @fmCompressTarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'keeps Linux permissions and links'**
+  String get fmCompressTarHint;
+
+  /// No description provided for @fmCompressZipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'opens everywhere, also in Windows'**
+  String get fmCompressZipHint;
+
+  /// No description provided for @fmConfigFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration files'**
+  String get fmConfigFiles;
 
   /// No description provided for @fmConflictFolderHint.
   ///
@@ -3218,11 +3362,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} name already exists} other{{count} names already exist}}'**
   String fmConflictTitle(int count);
 
-  /// No description provided for @fmConnections.
+  /// No description provided for @fmContinue.
   ///
   /// In en, this message translates to:
-  /// **'SSH connections'**
-  String get fmConnections;
+  /// **'Continue'**
+  String get fmContinue;
 
   /// No description provided for @fmCopyAccessBody.
   ///
@@ -3254,6 +3398,12 @@ abstract class AppLocalizations {
   /// **'Copy here'**
   String get fmCopyHere;
 
+  /// No description provided for @fmCopyHereTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to {host}'**
+  String fmCopyHereTo(String host);
+
   /// No description provided for @fmCopyPath.
   ///
   /// In en, this message translates to:
@@ -3266,28 +3416,76 @@ abstract class AppLocalizations {
   /// **'Copy to …'**
   String get fmCopyTo;
 
-  /// No description provided for @fmCopyWhere.
-  ///
-  /// In en, this message translates to:
-  /// **'open the folder to copy to'**
-  String get fmCopyWhere;
-
   /// No description provided for @fmCounting.
   ///
   /// In en, this message translates to:
   /// **'Looking at what is inside …'**
   String get fmCounting;
 
+  /// No description provided for @fmCrossFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fmCrossFrom;
+
+  /// No description provided for @fmCrossHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything runs encrypted through this phone, without being stored on it. This uses data for download and upload. Owners, access lists and special permissions are not carried over.'**
+  String get fmCrossHint;
+
+  /// No description provided for @fmCrossMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays. The app does not move between systems; you can delete it afterwards once you have looked at the copy.'**
+  String get fmCrossMoveHint;
+
+  /// No description provided for @fmCrossPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the signed-in user may open them'**
+  String get fmCrossPrivate;
+
+  /// No description provided for @fmCrossPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise the copies get the permissions of the originals, without knowing about access lists there.'**
+  String get fmCrossPrivateHint;
+
+  /// No description provided for @fmCrossTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to another system'**
+  String get fmCrossTitle;
+
+  /// No description provided for @fmCrossTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get fmCrossTo;
+
+  /// No description provided for @fmCrossVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back and compare'**
+  String get fmCrossVerify;
+
+  /// No description provided for @fmCrossVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proves that every file arrived unchanged. Uses about twice as much data.'**
+  String get fmCrossVerifyHint;
+
   /// No description provided for @fmDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'There is no trash on the system. This cannot be undone.'**
+  /// **'This cannot be undone.'**
   String get fmDeleteBody;
 
   /// No description provided for @fmDeleteFolderBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes {files} in {folders}. There is no trash on the system. This cannot be undone.'**
+  /// **'This deletes {files} in {folders} for good. This cannot be undone.'**
   String fmDeleteFolderBody(String files, String folders);
 
   /// No description provided for @fmDeleteMany.
@@ -3368,17 +3566,17 @@ abstract class AppLocalizations {
   /// **'Owner or permissions cannot be kept'**
   String get fmErrAttributes;
 
-  /// No description provided for @fmErrAttributesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The signed-in user may not set them. Nothing was changed.'**
-  String get fmErrAttributesHint;
-
   /// No description provided for @fmErrAttributesCopied.
   ///
   /// In en, this message translates to:
   /// **'Everything was copied, but only their owner may open some of the folders.'**
   String get fmErrAttributesCopied;
+
+  /// No description provided for @fmErrAttributesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed-in user may not set them. Nothing was changed.'**
+  String get fmErrAttributesHint;
 
   /// No description provided for @fmErrChanged.
   ///
@@ -3578,17 +3776,53 @@ abstract class AppLocalizations {
   /// **'Run'**
   String get fmExecute;
 
-  /// No description provided for @fmFavorites.
+  /// No description provided for @fmExternal.
   ///
   /// In en, this message translates to:
-  /// **'Favorite folders'**
-  String get fmFavorites;
+  /// **'Other SSH servers'**
+  String get fmExternal;
 
-  /// No description provided for @fmFavoritesEmpty.
+  /// No description provided for @fmExtract.
   ///
   /// In en, this message translates to:
-  /// **'Open a folder and tap the star to find it here.'**
-  String get fmFavoritesEmpty;
+  /// **'Unpack'**
+  String get fmExtract;
+
+  /// No description provided for @fmExtractFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the new folder'**
+  String get fmExtractFolder;
+
+  /// No description provided for @fmExtractHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpacking always makes a new folder and never overwrites anything. The content runs through this phone, because SFTP cannot unpack on the server.'**
+  String get fmExtractHint;
+
+  /// No description provided for @fmExtractInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination folder'**
+  String get fmExtractInto;
+
+  /// No description provided for @fmExtractKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions from the archive'**
+  String get fmExtractKeep;
+
+  /// No description provided for @fmExtractKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise only the signed-in user may open the files. Others may never write.'**
+  String get fmExtractKeepHint;
+
+  /// No description provided for @fmExtractTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpack {name}'**
+  String fmExtractTitle(String name);
 
   /// No description provided for @fmFiles.
   ///
@@ -3602,11 +3836,29 @@ abstract class AppLocalizations {
   /// **'Files of {name}'**
   String fmFilesOf(String name);
 
+  /// No description provided for @fmFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get fmFind;
+
+  /// No description provided for @fmFindSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'What takes the space?'**
+  String get fmFindSpace;
+
   /// No description provided for @fmFolders.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} folder} other{{count} folders}}'**
   String fmFolders(int count);
+
+  /// No description provided for @fmForeverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Frees the space. Cannot be undone.'**
+  String get fmForeverHint;
 
   /// No description provided for @fmFound.
   ///
@@ -3644,6 +3896,12 @@ abstract class AppLocalizations {
   /// **'If this entry has an access list (ACL), group permissions also apply to the users and groups in it.'**
   String get fmGroupAclHint;
 
+  /// No description provided for @fmGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} set up} other{{count} set up}}'**
+  String fmGroupCount(int count);
+
   /// No description provided for @fmHidden.
   ///
   /// In en, this message translates to:
@@ -3665,8 +3923,14 @@ abstract class AppLocalizations {
   /// No description provided for @fmHomeFolder.
   ///
   /// In en, this message translates to:
-  /// **'Home folder'**
+  /// **'Personal folder'**
   String get fmHomeFolder;
+
+  /// No description provided for @fmHomeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search systems'**
+  String get fmHomeSearch;
 
   /// No description provided for @fmInPlaceDo.
   ///
@@ -3728,6 +3992,36 @@ abstract class AppLocalizations {
   /// **'Device or socket'**
   String get fmKindSpecial;
 
+  /// No description provided for @fmLineNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Line numbers'**
+  String get fmLineNumbers;
+
+  /// No description provided for @fmLinksOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} link left out because it leads elsewhere} other{{count} links left out because they lead elsewhere}}'**
+  String fmLinksOut(int count);
+
+  /// No description provided for @fmLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the logs'**
+  String get fmLogs;
+
+  /// No description provided for @fmMatchCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Match case'**
+  String get fmMatchCase;
+
+  /// No description provided for @fmMatchOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{at} of {count}'**
+  String fmMatchOf(int at, int count);
+
   /// No description provided for @fmModified.
   ///
   /// In en, this message translates to:
@@ -3770,12 +4064,6 @@ abstract class AppLocalizations {
   /// **'Move to …'**
   String get fmMoveTo;
 
-  /// No description provided for @fmMoveWhere.
-  ///
-  /// In en, this message translates to:
-  /// **'open the folder to move to'**
-  String get fmMoveWhere;
-
   /// No description provided for @fmNameInvalid.
   ///
   /// In en, this message translates to:
@@ -3800,6 +4088,18 @@ abstract class AppLocalizations {
   /// **'New folder'**
   String get fmNewFolder;
 
+  /// No description provided for @fmNewTab.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get fmNewTab;
+
+  /// No description provided for @fmNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get fmNext;
+
   /// No description provided for @fmNoHost.
   ///
   /// In en, this message translates to:
@@ -3818,6 +4118,12 @@ abstract class AppLocalizations {
   /// **'The app keeps the former version each time you save. There is none yet.'**
   String get fmNoVersions;
 
+  /// No description provided for @fmNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} system without SSH connection} other{{count} systems without SSH connection}}'**
+  String fmNotSetUp(int count);
+
   /// No description provided for @fmNotText.
   ///
   /// In en, this message translates to:
@@ -3830,6 +4136,12 @@ abstract class AppLocalizations {
   /// **'Nothing found'**
   String get fmNothingFound;
 
+  /// No description provided for @fmOnePane.
+  ///
+  /// In en, this message translates to:
+  /// **'One window'**
+  String get fmOnePane;
+
   /// No description provided for @fmOnlyHidden.
   ///
   /// In en, this message translates to:
@@ -3841,6 +4153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get fmOpenFolder;
+
+  /// No description provided for @fmOpenInTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a new tab'**
+  String get fmOpenInTab;
 
   /// No description provided for @fmOpenText.
   ///
@@ -3866,11 +4184,41 @@ abstract class AppLocalizations {
   /// **'Owner'**
   String get fmOwner;
 
+  /// No description provided for @fmPartEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the file'**
+  String get fmPartEnd;
+
+  /// No description provided for @fmPartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files over {size} are shown in parts and cannot be edited here.'**
+  String fmPartHint(String size);
+
+  /// No description provided for @fmPartOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} of {size}'**
+  String fmPartOf(String from, String to, String size);
+
+  /// No description provided for @fmPartStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the file'**
+  String get fmPartStart;
+
   /// No description provided for @fmPath.
   ///
   /// In en, this message translates to:
   /// **'Path'**
   String get fmPath;
+
+  /// No description provided for @fmPathInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A path starts with /'**
+  String get fmPathInvalid;
 
   /// No description provided for @fmPermissions.
   ///
@@ -3890,11 +4238,125 @@ abstract class AppLocalizations {
   /// **'Permissions of {name}'**
   String fmPermissionsOf(String name);
 
+  /// No description provided for @fmPictureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture cannot be shown. You can download it.'**
+  String get fmPictureFailed;
+
+  /// No description provided for @fmPictureTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures over {size} are not shown here. You can download it.'**
+  String fmPictureTooLarge(String size);
+
+  /// No description provided for @fmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get fmPin;
+
+  /// No description provided for @fmPlaceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get fmPlaceAdd;
+
+  /// No description provided for @fmPlaceDocker.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker data'**
+  String get fmPlaceDocker;
+
+  /// No description provided for @fmPlaceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String fmPlaceEdit(String name);
+
+  /// No description provided for @fmPlaceEtc.
+  ///
+  /// In en, this message translates to:
+  /// **'System configuration'**
+  String get fmPlaceEtc;
+
+  /// No description provided for @fmPlaceLog.
+  ///
+  /// In en, this message translates to:
+  /// **'System logs'**
+  String get fmPlaceLog;
+
+  /// No description provided for @fmPlaceMnt.
+  ///
+  /// In en, this message translates to:
+  /// **'Mounted storage'**
+  String get fmPlaceMnt;
+
+  /// No description provided for @fmPlaceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get fmPlaceName;
+
+  /// No description provided for @fmPlaceNas.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares of the NAS'**
+  String get fmPlaceNas;
+
+  /// No description provided for @fmPlaceOpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional software'**
+  String get fmPlaceOpt;
+
+  /// No description provided for @fmPlacePve.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox configuration'**
+  String get fmPlacePve;
+
+  /// No description provided for @fmPlaceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String fmPlaceRemove(String name);
+
+  /// No description provided for @fmPlaceRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire file system'**
+  String get fmPlaceRoot;
+
+  /// No description provided for @fmPlaceSrv.
+  ///
+  /// In en, this message translates to:
+  /// **'Data of services'**
+  String get fmPlaceSrv;
+
+  /// No description provided for @fmPlaceUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'User folders'**
+  String get fmPlaceUsers;
+
+  /// No description provided for @fmPlaceVz.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Proxmox storage'**
+  String get fmPlaceVz;
+
   /// No description provided for @fmPlaces.
   ///
   /// In en, this message translates to:
   /// **'Quick access'**
   String get fmPlaces;
+
+  /// No description provided for @fmPlacesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick access'**
+  String get fmPlacesEdit;
 
   /// No description provided for @fmPlacesHint.
   ///
@@ -3907,6 +4369,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get fmPlacesOn;
+
+  /// No description provided for @fmPlacesOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your folders on {host}'**
+  String fmPlacesOwn(String host);
+
+  /// No description provided for @fmPlacesOwnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folders you need often. The star in a folder does the same.'**
+  String get fmPlacesOwnEmpty;
+
+  /// No description provided for @fmPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get fmPrevious;
 
   /// No description provided for @fmProgressOf.
   ///
@@ -3980,6 +4460,12 @@ abstract class AppLocalizations {
   /// **'Redo'**
   String get fmRedo;
 
+  /// No description provided for @fmRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} unsafe entry left out} other{{count} unsafe entries left out}}'**
+  String fmRefused(int count);
+
   /// No description provided for @fmRename.
   ///
   /// In en, this message translates to:
@@ -3991,6 +4477,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename {name}'**
   String fmRenameTitle(String name);
+
+  /// No description provided for @fmReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get fmReplace;
+
+  /// No description provided for @fmReplaceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all'**
+  String get fmReplaceAll;
+
+  /// No description provided for @fmReplaceWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with'**
+  String get fmReplaceWith;
+
+  /// No description provided for @fmRetryTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer {name} again'**
+  String fmRetryTransfer(String name);
+
+  /// No description provided for @fmReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes'**
+  String get fmReview;
+
+  /// No description provided for @fmReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines added: {added}, removed: {removed}'**
+  String fmReviewCount(int added, int removed);
+
+  /// No description provided for @fmReviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Show changes before saving'**
+  String get fmReviewFirst;
+
+  /// No description provided for @fmReviewNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is different'**
+  String get fmReviewNone;
+
+  /// No description provided for @fmReviewRough.
+  ///
+  /// In en, this message translates to:
+  /// **'The files differ too much to compare them line by line.'**
+  String get fmReviewRough;
+
+  /// No description provided for @fmReviewShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show changes'**
+  String get fmReviewShow;
 
   /// No description provided for @fmSaveUnknown.
   ///
@@ -4040,17 +4586,53 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} selected} other{{count} selected}}'**
   String fmSelected(int count);
 
+  /// No description provided for @fmSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get fmSetUp;
+
   /// No description provided for @fmShowFolder.
   ///
   /// In en, this message translates to:
   /// **'Open folder'**
   String get fmShowFolder;
 
+  /// No description provided for @fmShowPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show picture'**
+  String get fmShowPicture;
+
   /// No description provided for @fmSkip.
   ///
   /// In en, this message translates to:
   /// **'Leave out'**
   String get fmSkip;
+
+  /// No description provided for @fmSkipDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'no permission'**
+  String get fmSkipDenied;
+
+  /// No description provided for @fmSkipMount.
+  ///
+  /// In en, this message translates to:
+  /// **'another disk'**
+  String get fmSkipMount;
+
+  /// No description provided for @fmSkipNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'network share'**
+  String get fmSkipNetwork;
+
+  /// No description provided for @fmSkipVirtual.
+  ///
+  /// In en, this message translates to:
+  /// **'virtual, takes no space'**
+  String get fmSkipVirtual;
 
   /// No description provided for @fmSkipped.
   ///
@@ -4064,11 +4646,137 @@ abstract class AppLocalizations {
   /// **'the original changed meanwhile'**
   String get fmSourceChanged;
 
-  /// No description provided for @fmTailHint.
+  /// No description provided for @fmSpace.
   ///
   /// In en, this message translates to:
-  /// **'Files over {size} are only shown, not edited. This is the end of the file.'**
-  String fmTailHint(String size);
+  /// **'Storage analysis'**
+  String get fmSpace;
+
+  /// No description provided for @fmSpaceCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many entries: only a part was counted. Start in a subfolder.'**
+  String get fmSpaceCut;
+
+  /// No description provided for @fmSpaceDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Files directly in here'**
+  String get fmSpaceDirect;
+
+  /// No description provided for @fmSpaceFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders by size'**
+  String get fmSpaceFolders;
+
+  /// No description provided for @fmSpaceLargestFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest files'**
+  String get fmSpaceLargestFiles;
+
+  /// No description provided for @fmSpaceLargestFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest folders'**
+  String get fmSpaceLargestFolders;
+
+  /// No description provided for @fmSpaceMountsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not say what is mounted where. Shares and other disks may be included.'**
+  String get fmSpaceMountsUnknown;
+
+  /// No description provided for @fmSpaceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The sizes of the files count, as SFTP reports them. Files with holes, such as disk images of VMs, look larger than the space they take, and hard links count each time. Nothing is changed or deleted.'**
+  String get fmSpaceNote;
+
+  /// No description provided for @fmSpacePartly.
+  ///
+  /// In en, this message translates to:
+  /// **'partly'**
+  String get fmSpacePartly;
+
+  /// No description provided for @fmSpaceSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get fmSpaceSkipped;
+
+  /// No description provided for @fmSpaceSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{files} so far, {size}'**
+  String fmSpaceSoFar(String files, String size);
+
+  /// No description provided for @fmSpaceUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'One level up'**
+  String get fmSpaceUpTo;
+
+  /// No description provided for @fmSpaceUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} in {path}'**
+  String fmSpaceUsedBy(String path, String size);
+
+  /// No description provided for @fmSpaceVirtual.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder comes from the kernel and takes no space.'**
+  String get fmSpaceVirtual;
+
+  /// No description provided for @fmStateConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'connected'**
+  String get fmStateConnected;
+
+  /// No description provided for @fmStateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'switched off'**
+  String get fmStateOff;
+
+  /// No description provided for @fmSwitchServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String fmSwitchServer(String name);
+
+  /// No description provided for @fmSwitchServerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This system belongs to another Proxmox server. Switching ends open folders, transfers and terminal sessions.'**
+  String get fmSwitchServerBody;
+
+  /// No description provided for @fmSwitchServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}?'**
+  String fmSwitchServerTitle(String name);
+
+  /// No description provided for @fmSystemsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The systems appear here once the app was connected to this server.'**
+  String get fmSystemsUnknown;
+
+  /// No description provided for @fmTabOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{folder} on {host}'**
+  String fmTabOf(String folder, String host);
+
+  /// No description provided for @fmTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folders'**
+  String get fmTabs;
 
   /// No description provided for @fmTarget.
   ///
@@ -4076,17 +4784,47 @@ abstract class AppLocalizations {
   /// **'Points to'**
   String get fmTarget;
 
+  /// No description provided for @fmTerminalHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal in this folder'**
+  String get fmTerminalHere;
+
+  /// No description provided for @fmTerminalHereNot.
+  ///
+  /// In en, this message translates to:
+  /// **'The name of this folder is not safe for a command. Open the terminal and go there by hand.'**
+  String get fmTerminalHereNot;
+
   /// No description provided for @fmTerminalOf.
   ///
   /// In en, this message translates to:
   /// **'Terminal of {name}'**
   String fmTerminalOf(String name);
 
+  /// No description provided for @fmTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String fmTimeLeft(String time);
+
   /// No description provided for @fmTitle.
   ///
   /// In en, this message translates to:
   /// **'Files'**
   String get fmTitle;
+
+  /// No description provided for @fmToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash'**
+  String get fmToTrash;
+
+  /// No description provided for @fmToTrashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be restored. Still takes the same space until you empty the trash.'**
+  String get fmToTrashHint;
 
   /// No description provided for @fmTooLargeToSave.
   ///
@@ -4130,6 +4868,90 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} open transfer} other{{count} open transfers}}'**
   String fmTransfersOpen(int count);
 
+  /// No description provided for @fmTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get fmTrash;
+
+  /// No description provided for @fmTrashAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash of the signed-in user on {host}, shared with the desktop if there is one. Nothing in it is ever deleted on its own.'**
+  String fmTrashAbout(String host);
+
+  /// No description provided for @fmTrashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The trash is empty'**
+  String get fmTrashEmpty;
+
+  /// No description provided for @fmTrashEmptyDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty trash'**
+  String get fmTrashEmptyDo;
+
+  /// No description provided for @fmTrashEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the trash?'**
+  String get fmTrashEmptyTitle;
+
+  /// No description provided for @fmTrashFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {folder}'**
+  String fmTrashFrom(String folder);
+
+  /// No description provided for @fmTrashNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No trash possible here'**
+  String get fmTrashNoTitle;
+
+  /// No description provided for @fmTrashNotPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot keep a trash there that is safe from other users of the system. You can only delete permanently.'**
+  String get fmTrashNotPrivate;
+
+  /// No description provided for @fmTrashOtherDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'This lies on a network share or another file system without a trash of its own. Moving it away would mean copying everything. You can only delete permanently.'**
+  String get fmTrashOtherDisk;
+
+  /// No description provided for @fmTrashPurgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes for good and cannot be undone.'**
+  String get fmTrashPurgeBody;
+
+  /// No description provided for @fmTrashRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get fmTrashRestore;
+
+  /// No description provided for @fmTrashRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is back in {folder}'**
+  String fmTrashRestored(String folder, String name);
+
+  /// No description provided for @fmTrashed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} entry moved to the trash} other{{count} entries moved to the trash}}'**
+  String fmTrashed(int count);
+
+  /// No description provided for @fmTwoPanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Two windows'**
+  String get fmTwoPanes;
+
   /// No description provided for @fmType.
   ///
   /// In en, this message translates to:
@@ -4141,6 +4963,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get fmUndo;
+
+  /// No description provided for @fmUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get fmUnpin;
 
   /// No description provided for @fmUnreadableName.
   ///
@@ -4171,6 +4999,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload from the phone'**
   String get fmUpload;
+
+  /// No description provided for @fmVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'checked'**
+  String get fmVerified;
+
+  /// No description provided for @fmVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {amount}'**
+  String fmVerifying(String amount);
+
+  /// No description provided for @fmVersionLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load into the editor'**
+  String get fmVersionLoad;
 
   /// No description provided for @fmVersionLoaded.
   ///
@@ -4213,6 +5059,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every user of the system could change this.'**
   String get fmWorldWritable;
+
+  /// No description provided for @fmWrapLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap long lines'**
+  String get fmWrapLines;
 
   /// No description provided for @fmWrite.
   ///
@@ -8780,10 +9632,16 @@ abstract class AppLocalizations {
   /// **'Direct SSH with password or key'**
   String get sshAddHostHint;
 
+  /// No description provided for @sshAddressManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter another address'**
+  String get sshAddressManual;
+
   /// No description provided for @sshAuthFailedHint.
   ///
   /// In en, this message translates to:
-  /// **'The server rejected the user name, password or key.'**
+  /// **'The server rejected the user name, password or key. Many systems let “root” in only with a key: use a key or another user then.'**
   String get sshAuthFailedHint;
 
   /// No description provided for @sshAuthentication.
@@ -8936,6 +9794,48 @@ abstract class AppLocalizations {
   /// **'Check the private key and its passphrase in the host settings.'**
   String get sshKeyInvalidHint;
 
+  /// No description provided for @sshKindKnownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}'**
+  String sshKindKnownHint(int count);
+
+  /// No description provided for @sshKindLxc.
+  ///
+  /// In en, this message translates to:
+  /// **'LXC container'**
+  String get sshKindLxc;
+
+  /// No description provided for @sshKindNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxmox host'**
+  String get sshKindNode;
+
+  /// No description provided for @sshKindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None known on this server'**
+  String get sshKindNone;
+
+  /// No description provided for @sshKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other SSH server'**
+  String get sshKindOther;
+
+  /// No description provided for @sshKindOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Linux server, NAS or VPS. You enter the address yourself.'**
+  String get sshKindOtherHint;
+
+  /// No description provided for @sshKindVm.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual machine'**
+  String get sshKindVm;
+
   /// No description provided for @sshNewHostKeyBody.
   ///
   /// In en, this message translates to:
@@ -8953,6 +9853,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown host key'**
   String get sshNewHostKeyTitle;
+
+  /// No description provided for @sshNoRouteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not in the same network as {host}. At home use the Wi-Fi, on the road the VPN, and check whether the VPN covers this address.'**
+  String sshNoRouteHint(String host);
+
+  /// No description provided for @sshNoRouteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No way to this address'**
+  String get sshNoRouteTitle;
+
+  /// No description provided for @sshNotSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Something answers at {host}, but not as SSH. Check the port: SSH usually uses 22, the Proxmox web interface 8006.'**
+  String sshNotSshHint(String host);
+
+  /// No description provided for @sshNotSshTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an SSH server'**
+  String get sshNotSshTitle;
 
   /// No description provided for @sshPassphrase.
   ///
@@ -9014,6 +9938,18 @@ abstract class AppLocalizations {
   /// **'One key per line, e.g. ssh-ed25519 AAAA…'**
   String get sshPublicKeysHint;
 
+  /// No description provided for @sshRefusedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The system is reachable, but nothing listens on this port. Check the port, and on the system itself whether the SSH server is installed and running (“systemctl status ssh”). The app does not switch it on for you.'**
+  String get sshRefusedHint;
+
+  /// No description provided for @sshRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No SSH service answers'**
+  String get sshRefusedTitle;
+
   /// No description provided for @sshRememberPassword.
   ///
   /// In en, this message translates to:
@@ -9038,11 +9974,47 @@ abstract class AppLocalizations {
   /// **'Passwords and keys are kept only in the encrypted device keystore.'**
   String get sshSecretsStored;
 
+  /// No description provided for @sshTimeoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} does not answer. It may be switched off, a firewall may block it, or the VPN is missing.'**
+  String sshTimeoutHint(String host);
+
   /// No description provided for @sshTrustAndConnect.
   ///
   /// In en, this message translates to:
   /// **'Trust and connect'**
   String get sshTrustAndConnect;
+
+  /// No description provided for @sshUnknownNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No address was found for {host}. Check the spelling, or enter the IP address. Some names are only known at home or in the VPN.'**
+  String sshUnknownNameHint(String host);
+
+  /// No description provided for @sshUnknownNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is unknown'**
+  String get sshUnknownNameTitle;
+
+  /// No description provided for @sshWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to connect to?'**
+  String get sshWhat;
+
+  /// No description provided for @sshWhichAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Which address of {name}?'**
+  String sshWhichAddress(String name);
+
+  /// No description provided for @sshWhichAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the one that this phone can reach, for example through the VPN.'**
+  String get sshWhichAddressHint;
 
   /// No description provided for @stageCertificate.
   ///

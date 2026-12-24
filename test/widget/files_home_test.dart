@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/file_links.dart';
+import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
@@ -20,6 +21,7 @@ import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/features/files/file_access.dart';
 import 'package:gatget_node/features/files/file_editor_page.dart';
+import 'package:gatget_node/features/files/files_home_page.dart';
 import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
@@ -156,7 +158,7 @@ void main() {
 
   testWidgets('an opened file is remembered; the history can be cleared and switched off', (tester) async {
     final t = await _demo(tester);
-    await _tap(tester, find.widgetWithText(ActionChip, 'Home folder'));
+    await _tap(tester, find.text('Personal folder'));
     await _trust(tester);
     await _tap(tester, find.text('notes.md'));
     await systemBack(tester);
@@ -165,7 +167,7 @@ void main() {
     await settle(tester);
     expect(t.app.read(recentFilesProvider).files.first.path, '/root/notes.md');
     // The connection told which places there are.
-    expect(find.widgetWithText(ActionChip, '/etc/pve'), findsOneWidget);
+    expect(find.text('Proxmox configuration'), findsOneWidget);
     await _show(tester, find.byTooltip('History options'));
     await _tap(tester, find.byTooltip('History options'));
     await _tap(tester, find.text('Clear history'));
@@ -179,7 +181,7 @@ void main() {
 
   testWidgets('favorites of all hosts lead to their folder', (tester) async {
     await _demo(tester);
-    await _tap(tester, find.widgetWithText(ActionChip, '/'));
+    await _tap(tester, find.text('Entire file system'));
     await _trust(tester);
     await _show(tester, find.text('srv'));
     await _tap(tester, find.text('srv'));
@@ -188,16 +190,15 @@ void main() {
     await settle(tester);
     await systemBack(tester);
     await settle(tester);
-    await _show(tester, find.byTooltip('Remove from favorites'));
-    expect(find.text('Demo SSH · /srv'), findsOneWidget);
-    await _tap(tester, find.text('Demo SSH · /srv'));
+    await _show(tester, find.byIcon(Icons.star_rounded));
+    await _tap(tester, find.text('Data of services'));
     expect(find.byTooltip('Remove from favorites'), findsWidgets);
     await unmountApp(tester);
   });
 
   testWidgets('open transfers show on the tab and its first page', (tester) async {
     final t = await _demo(tester);
-    await _tap(tester, find.widgetWithText(ActionChip, 'Home folder'));
+    await _tap(tester, find.text('Personal folder'));
     await _trust(tester);
     await systemBack(tester);
     await settle(tester);
@@ -231,6 +232,7 @@ void main() {
     await _tap(tester, find.text('Files'));
     expect(find.textContaining('All it takes is an SSH connection'), findsOneWidget);
     await _tap(tester, find.text('Add SSH host'));
+    await _tap(tester, find.text('Other SSH server'));
     expect(find.byType(TextField), findsWidgets);
     await unmountApp(tester);
   });
@@ -244,8 +246,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     router.go(Routes.terminal);
     await settle(tester, steps: 30);
+    router.go(location);
+    await settle(tester, steps: 30);
+    expect(find.byType(FilePane), findsOneWidget);
+    expect(find.byType(FileEditorPage), findsNothing);
+    router.go(Routes.terminal);
+    await settle(tester);
 
-    // Another server starts the page over.
+    // Another server closes all tabs.
     const away = ServerProfile(id: 'away', name: 'away', host: 'away.invalid');
     await t.app.read(serversProvider.notifier).save(away);
     await t.app.read(boundSecretsProvider).write(away.secretKey, away.credentialBinding, 'not-a-real-token');
@@ -253,7 +261,8 @@ void main() {
     await settle(tester);
     router.go(location);
     await settle(tester, steps: 30);
-    expect(find.byType(FilesPage), findsOneWidget);
+    expect(find.byType(FilesHomePage), findsOneWidget);
+    expect(t.app.read(fileTabsProvider).all, isEmpty);
     expect(find.byType(FileEditorPage), findsNothing);
     await unmountApp(tester);
   });

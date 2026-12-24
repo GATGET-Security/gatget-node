@@ -175,7 +175,7 @@ void main() {
         await settle(tester);
         await tester.tap(find.byType(FilledButton).last);
         await settle(tester);
-        unawaited(container.read(fileBrowserProvider((host: id, tab: false)).notifier).open('/etc'));
+        unawaited(container.read(fileBrowserProvider((host: id, tab: 0)).notifier).open('/etc'));
         await shot('files');
         tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
         router.go(Routes.files);
@@ -268,7 +268,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.byType(FilledButton).last);
       await settle(tester);
-      final browser = container.read(fileBrowserProvider((host: id, tab: false)).notifier);
+      final browser = container.read(fileBrowserProvider((host: id, tab: 0)).notifier);
       unawaited(browser.open('/opt/homepage'));
       await shot('41_files');
       await tester.tap(find.byTooltip('Aktionen für compose.yaml'));

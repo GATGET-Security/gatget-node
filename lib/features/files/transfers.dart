@@ -6,15 +6,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_transfers.dart';
 import '../../core/files/files.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/host_badge.dart';
 
 IconData _icon(TransferKind k) => switch (k) {
   TransferKind.upload => LucideIcons.upload,
   TransferKind.download => LucideIcons.download,
   TransferKind.copy => LucideIcons.copy,
+  TransferKind.extract => LucideIcons.packageOpen,
+  TransferKind.compress => LucideIcons.archive,
 };
 
 String _status(BuildContext context, AppLocalizations l, Transfer t) {
@@ -23,7 +27,11 @@ String _status(BuildContext context, AppLocalizations l, Transfer t) {
   return switch (t.status) {
     TransferStatus.waiting => l.fmWaiting,
     TransferStatus.running when t.error != null => l.fmReconnecting,
-    TransferStatus.running => t.speed > 0 ? '$amount · ${f.rate(t.speed)}' : amount,
+    TransferStatus.running => [
+      t.verifying ? l.fmVerifying(f.bytesOf(t.checked, t.total ?? t.bytes)) : amount,
+      if (t.speed > 0) f.rate(t.speed),
+      if (t.remaining case final left?) l.fmTimeLeft(f.duration(left)),
+    ].join(' · '),
     TransferStatus.interrupted => l.fmInterrupted(amount),
     TransferStatus.cancelled => l.fmCancelled,
     TransferStatus.failed => () {
@@ -32,7 +40,10 @@ String _status(BuildContext context, AppLocalizations l, Transfer t) {
     }(),
     TransferStatus.done => [
       l.fmDone(f.bytes(t.bytes)),
+      if (t.verified) l.fmVerified,
       if (t.skipped > 0) l.fmSkipped(t.skipped),
+      if (t.linksOut > 0) l.fmLinksOut(t.linksOut),
+      if (t.refused > 0) l.fmRefused(t.refused),
       if (t.sourceChanged) l.fmSourceChanged,
     ].join(' · '),
   };
@@ -185,7 +196,11 @@ class TransferTile extends ConsumerWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${t.host.displayName}: ${shown(t.place)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (t.source case final from?) ...[
+            _Place(host: from, path: t.sourcePlace ?? ''),
+            _Place(host: t.host, path: t.place, arrow: true),
+          ] else
+            _Place(host: t.host, path: t.place),
           if (t.status == TransferStatus.running)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -203,6 +218,12 @@ class TransferTile extends ConsumerWidget {
               icon: const Icon(LucideIcons.play, size: 20),
               onPressed: () => transfers.resume(t),
             ),
+          if (t.canRetry)
+            IconButton(
+              tooltip: l.fmRetryTransfer(shown(t.name)),
+              icon: const Icon(LucideIcons.rotateCcw, size: 20),
+              onPressed: () => transfers.retry(t),
+            ),
           if (!t.status.isOver)
             IconButton(
               tooltip: l.fmCancelTransfer(shown(t.name)),
@@ -213,4 +234,27 @@ class TransferTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({required this.host, required this.path, this.arrow = false});
+  final SshHost host;
+  final String path;
+  final bool arrow;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      children: [
+        if (arrow) ...[
+          Icon(LucideIcons.arrowRight, size: 14, color: context.colors.textMuted),
+          const SizedBox(width: 4),
+        ],
+        HostBadge(host, size: 16),
+        const SizedBox(width: 6),
+        Expanded(child: Text('${host.displayName}: ${shown(path)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ],
+    ),
+  );
 }
