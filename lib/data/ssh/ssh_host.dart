@@ -33,7 +33,7 @@ final class SshHost {
     hostKeyFingerprint: j['hkFp'] as String?,
   );
 
-  /// Built-in host of the demo mode; connects to the simulated shell.
+  /// Built-in hosts of the demo mode; they connect to simulated systems.
   static const demoHost = SshHost(
     id: 'demo',
     name: 'Demo SSH',
@@ -43,6 +43,23 @@ final class SshHost {
     rememberPassword: true,
     demo: true,
   );
+
+  /// The demo container "Fileserver", with an account of its own.
+  static const demoGuestHost = SshHost(
+    id: 'demo-files',
+    name: 'Fileserver SSH',
+    host: 'fileserver.example',
+    username: 'root',
+    auth: SshAuthMethod.password,
+    rememberPassword: true,
+    demo: true,
+  );
+
+  static const demoHosts = [demoHost, demoGuestHost];
+
+  /// Which system of the demo homelab each of them is, as in
+  /// `MaintenanceTarget.key`.
+  static const demoSystems = {'node/pve': 'demo', 'guest/100': 'demo-files'};
 
   final String id;
   final String name;
@@ -61,6 +78,10 @@ final class SshHost {
   final bool demo;
 
   String get displayName => name.isNotEmpty ? name : '$username@$host';
+
+  /// The machine this leads to, whoever signs in.
+  String get place => '${host.toLowerCase()}:$port';
+
   String get address => port == 22 ? '$username@$host' : '$username@$host:$port';
 
   String secretKey(String kind) => 'ssh.$id.$kind';

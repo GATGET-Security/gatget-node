@@ -152,10 +152,15 @@ shot("overview")
 
 step("tabs")
 for name, sign in [("Instances", "Fileserver"), ("Maintenance", "Fileserver|Check"), ("Terminal", "Shell on pve"),
-                  ("Storage", "rpool")]:
+                  ("Files", "Quick access")]:
     tab(name)
     wait(sign)
     shot(name.lower())
+tab("Overview")
+scroll_to("Backup management")
+tap(r"^Storage\b(?! and)")
+wait("rpool")
+shot("storage")
 
 step("terminal: typing, full screen, back key")
 tab("Terminal")

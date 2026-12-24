@@ -5,6 +5,7 @@ import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
+import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/instances/instances_page.dart';
 import 'package:gatget_node/features/maintenance/guided_page.dart';
 import 'package:gatget_node/features/maintenance/maintenance_page.dart';
@@ -37,9 +38,9 @@ void main() {
       'Instances',
       'Maintenance',
       'Terminal',
-      'Storage',
+      'Files',
     ]);
-    for (final label in ['Overview', 'Instances', 'Maintenance', 'Terminal', 'Storage']) {
+    for (final label in ['Overview', 'Instances', 'Maintenance', 'Terminal', 'Files']) {
       await tester.tap(_tab(label));
       await settle(tester);
       expect(find.byType(SettingsButton), findsOneWidget, reason: label);
@@ -57,7 +58,9 @@ void main() {
       Routes.nodeCertificates,
       Routes.templates,
       Routes.updateHistory,
+      Routes.storage,
       Routes.backups,
+      Routes.filesOf(SshHost.demoHost.id),
     ]) {
       app.read(routerProvider).go(route);
       await settle(tester);
@@ -232,7 +235,7 @@ void main() {
       ]) {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         await _open(tester, size: size, lang: lang);
-        for (final label in [l.navOverview, l.navInstances, l.navMaintenance, l.navTerminal, l.navStorage]) {
+        for (final label in [l.navOverview, l.navInstances, l.navMaintenance, l.navTerminal, l.fmTitle]) {
           final text = tester.renderObject<RenderBox>(_tab(label));
           expect(text.size.width, lessThanOrEqualTo(size.width / 5), reason: '$label $size $scale');
           // One line is about 1.5 times the largest font size.

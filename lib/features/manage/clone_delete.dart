@@ -7,9 +7,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
+import '../../app/file_links.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
@@ -278,6 +280,8 @@ Future<void> confirmDeleteGuest(BuildContext context, WidgetRef ref, Guest guest
     },
   );
   if (success) {
+    // The number may belong to another guest one day.
+    if (serverId != null) unawaited(ref.read(fileLinksProvider).remove(serverId, MaintenanceTarget.guest(guest)));
     unawaited(ref.read(favoritesProvider.notifier).remove(guest.vmid));
     router?.go(Routes.instances);
   }

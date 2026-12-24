@@ -155,8 +155,6 @@ void main() {
         await shot('instances');
         router.go(Routes.maintenance);
         await shot('maintenance');
-        router.go(Routes.storage);
-        await shot('storage');
         router.go(Routes.instances);
         await settle(tester);
         await tester.tap(find.byType(FloatingActionButton));
@@ -173,12 +171,15 @@ void main() {
         final id = SshHost.demoHost.id;
         await container.read(fileFavoritesProvider(id).notifier).toggle('/opt/homepage');
         await container.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/dump');
-        unawaited(router.push(Routes.files(id)));
+        unawaited(router.push(Routes.filesAbove(id)));
         await settle(tester);
         await tester.tap(find.byType(FilledButton).last);
         await settle(tester);
-        unawaited(container.read(fileBrowserProvider(id).notifier).open('/etc'));
+        unawaited(container.read(fileBrowserProvider((host: id, tab: false)).notifier).open('/etc'));
         await shot('files');
+        tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+        router.go(Routes.files);
+        await shot('files_home');
       }
       await unmountApp(tester);
       debugDisableShadows = true;
@@ -226,9 +227,16 @@ void main() {
         ..keyInput(TerminalKey.enter);
       await shot('05_terminal');
 
-      await tester.tap(find.text('Speicher').last);
+      container.read(routerProvider).go(Routes.dashboard);
+      await settle(tester);
+      await tester.scrollUntilVisible(find.text('Backup-Verwaltung'), 200, scrollable: find.byType(Scrollable).first);
+      await shot('02b_dashboard_storage');
+      container.read(routerProvider).go(Routes.storage);
       await shot('06_storage');
-
+      container.read(routerProvider).go(Routes.dashboard);
+      await settle(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+      await settle(tester);
       await tester.tap(find.byTooltip('Einstellungen'));
       await shot('07_settings');
 
@@ -256,11 +264,11 @@ void main() {
       final id = SshHost.demoHost.id;
       await container.read(fileFavoritesProvider(id).notifier).toggle('/opt/homepage');
       await container.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/dump');
-      unawaited(router.push(Routes.files(id)));
+      unawaited(router.push(Routes.filesAbove(id)));
       await settle(tester);
       await tester.tap(find.byType(FilledButton).last);
       await settle(tester);
-      final browser = container.read(fileBrowserProvider(id).notifier);
+      final browser = container.read(fileBrowserProvider((host: id, tab: false)).notifier);
       unawaited(browser.open('/opt/homepage'));
       await shot('41_files');
       await tester.tap(find.byTooltip('Aktionen für compose.yaml'));
@@ -286,7 +294,21 @@ void main() {
       await shot('46_transfer');
       await tester.tap(find.textContaining('rack-video').last);
       await shot('47_transfers');
+      await systemBack(tester);
+      await settle(tester);
+      await systemBack(tester);
+      router.go(Routes.files);
+      await shot('48_files_home');
       await tester.pump(const Duration(seconds: 20));
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+      await shot('49_files_home_more');
+      tester.view.physicalSize = const Size(320, 640) * 2;
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 2000));
+      await shot('49b_files_home_small');
+      router.go(Routes.instance(100));
+      await settle(tester);
+      await tester.scrollUntilVisible(find.text('SSH · Fileserver SSH'), 200, scrollable: find.byType(Scrollable).last);
+      await shot('49c_instance_files');
       await unmountApp(tester);
       debugDisableShadows = true;
     });

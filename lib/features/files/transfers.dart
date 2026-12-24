@@ -151,52 +151,65 @@ class _TransfersSheet extends ConsumerWidget {
                 style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
               ),
             ),
-            for (final t in all.reversed)
-              ListTile(
-                contentPadding: const EdgeInsets.only(left: 24, right: 12),
-                leading: Icon(
-                  _icon(t.kind),
-                  color: switch (t.status) {
-                    TransferStatus.done => context.colors.success,
-                    TransferStatus.failed => context.colors.danger,
-                    TransferStatus.interrupted => context.colors.warning,
-                    _ => null,
-                  },
-                ),
-                title: Text(shown((t.name)), maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${t.host.displayName}: ${shown(t.place)}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                    if (t.status == TransferStatus.running)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: LinearProgressIndicator(value: t.progress, minHeight: 3),
-                      ),
-                    Text(_status(context, l, t)),
-                  ],
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (t.status == TransferStatus.interrupted)
-                      IconButton(
-                        tooltip: l.actionResume,
-                        icon: const Icon(LucideIcons.play, size: 20),
-                        onPressed: () => transfers.resume(t),
-                      ),
-                    if (!t.status.isOver)
-                      IconButton(
-                        tooltip: l.fmCancelTransfer(shown(t.name)),
-                        icon: const Icon(LucideIcons.x, size: 20),
-                        onPressed: () => unawaited(transfers.cancel(t)),
-                      ),
-                  ],
-                ),
-              ),
+            for (final t in all.reversed) TransferTile(transfer: t),
             const SizedBox(height: 12),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One transfer with its progress, and what can be done with it.
+class TransferTile extends ConsumerWidget {
+  const TransferTile({super.key, required this.transfer});
+  final Transfer transfer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = transfer;
+    final transfers = ref.read(fileTransfersProvider.notifier);
+    return ListTile(
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+      leading: Icon(
+        _icon(t.kind),
+        color: switch (t.status) {
+          TransferStatus.done => context.colors.success,
+          TransferStatus.failed => context.colors.danger,
+          TransferStatus.interrupted => context.colors.warning,
+          _ => null,
+        },
+      ),
+      title: Text(shown(t.name), maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${t.host.displayName}: ${shown(t.place)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (t.status == TransferStatus.running)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: LinearProgressIndicator(value: t.progress, minHeight: 3),
+            ),
+          Text(_status(context, l, t)),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (t.status == TransferStatus.interrupted)
+            IconButton(
+              tooltip: l.actionResume,
+              icon: const Icon(LucideIcons.play, size: 20),
+              onPressed: () => transfers.resume(t),
+            ),
+          if (!t.status.isOver)
+            IconButton(
+              tooltip: l.fmCancelTransfer(shown(t.name)),
+              icon: const Icon(LucideIcons.x, size: 20),
+              onPressed: () => unawaited(transfers.cancel(t)),
+            ),
+        ],
       ),
     );
   }

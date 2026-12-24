@@ -25,7 +25,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0018](0018-maintenance-engine-hardening.md) | Hardening of the maintenance engine | Accepted |
 | [0019](0019-root-session-channel.md) | Updates through the root session of Proxmox | Accepted, amended by 0022 |
 | [0020](0020-restarts.md) | Restarts: need, confirmation and proof | Accepted, forced container stop superseded by 0022 |
-| [0021](0021-maintenance-as-main-view.md) | Maintenance as a main view, settings behind a gear | Accepted |
+| [0021](0021-maintenance-as-main-view.md) | Maintenance as a main view, settings behind a gear | Accepted, list of tabs superseded by 0032 |
 | [0022](0022-consent-before-force.md) | No forced container restart without consent; second hardening of the root session | Accepted |
 | [0023](0023-confirmed-server-and-end-to-end-tests.md) | Actions belong to the confirmed server; tests on real systems | Accepted |
 | [0024](0024-remote-access.md) | Remote access with a WireGuard tunnel of the app's own | Accepted |
@@ -33,8 +33,9 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0026](0026-going-public.md) | Going public: order of the steps, end of the test key | Accepted |
 | [0027](0027-release-without-a-tag.md) | Releases without a tag made by hand | Accepted, mark of betas superseded by 0030 |
 | [0028](0028-docker.md) | Docker and Compose through the maintenance center | Accepted |
-| [0029](0029-files-over-sftp.md) | Files over SFTP | Accepted, saving, overwriting and copying superseded by 0031 |
+| [0029](0029-files-over-sftp.md) | Files over SFTP | Accepted, saving, overwriting and copying superseded by 0031, places in the app by 0032 |
 | [0030](0030-betas-are-pre-releases.md) | Betas are pre-releases, and the update check finds them | Accepted |
 | [0031](0031-write-into-existing-files.md) | Write into existing files instead of exchanging them | Accepted |
+| [0032](0032-files-as-main-view.md) | Files as a main view, storage in the overview | Accepted |
 
 Template: Context → Decision → Consequences.

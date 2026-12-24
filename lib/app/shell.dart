@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/context_ext.dart';
 import '../ui/haptics.dart';
+import 'file_transfers.dart';
 import 'maintenance_summary.dart';
 import 'providers.dart';
 import 'remote_access.dart';
@@ -125,6 +126,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: Badge(isLabelVisible: due > 0, label: Text(due > 99 ? '99+' : '$due'), child: Icon(icon)),
       ),
     );
+    // Going on, waiting, or stopped by a broken connection.
+    final open = ref.watch(fileTransfersProvider.select((all) => all.where((t) => !t.status.isOver).length));
+    Widget folder(IconData icon) => Semantics(
+      label: open > 0 ? l.fmTransfersOpen(open) : null,
+      child: ExcludeSemantics(
+        child: Badge(isLabelVisible: open > 0, label: Text(open > 99 ? '99+' : '$open'), child: Icon(icon)),
+      ),
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -145,7 +154,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     l.navInstances,
                     l.navMaintenance,
                     l.navTerminal,
-                    l.navStorage,
+                    l.fmTitle,
                   ]),
                   destinations: [
                     NavigationDestination(
@@ -164,7 +173,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                       label: l.navMaintenance,
                     ),
                     NavigationDestination(icon: const Icon(LucideIcons.squareTerminal), label: l.navTerminal),
-                    NavigationDestination(icon: const Icon(LucideIcons.database), label: l.navStorage),
+                    NavigationDestination(
+                      icon: folder(LucideIcons.folder),
+                      selectedIcon: folder(Icons.folder_rounded),
+                      label: l.fmTitle,
+                    ),
                   ],
                 ),
         ),

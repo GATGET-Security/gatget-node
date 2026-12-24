@@ -3074,6 +3074,48 @@ abstract class AppLocalizations {
   /// **'Firmware'**
   String get firmware;
 
+  /// No description provided for @fmAccessChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change SSH connection'**
+  String get fmAccessChange;
+
+  /// No description provided for @fmAccessDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo has no SSH connection for this system'**
+  String get fmAccessDemo;
+
+  /// No description provided for @fmAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the SSH connection that leads to this system. The app checks whether it really does. You see and change what the signed-in user may, no more.'**
+  String get fmAccessHint;
+
+  /// No description provided for @fmAccessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose or set up an SSH connection'**
+  String get fmAccessNone;
+
+  /// No description provided for @fmAccessUnprovenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection works, but this user cannot show the app which machine it is. If {address} is not {name}, you would later change files on the wrong system.'**
+  String fmAccessUnprovenBody(String address, String name);
+
+  /// No description provided for @fmAccessUnprovenDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, use it'**
+  String get fmAccessUnprovenDo;
+
+  /// No description provided for @fmAccessUnprovenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Does this lead to {name}?'**
+  String fmAccessUnprovenTitle(String name);
+
   /// No description provided for @fmActionsFor.
   ///
   /// In en, this message translates to:
@@ -3169,6 +3211,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} name already exists} other{{count} names already exist}}'**
   String fmConflictTitle(int count);
+
+  /// No description provided for @fmConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH connections'**
+  String get fmConnections;
 
   /// No description provided for @fmCopyAccessBody.
   ///
@@ -3524,6 +3572,18 @@ abstract class AppLocalizations {
   /// **'Run'**
   String get fmExecute;
 
+  /// No description provided for @fmFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite folders'**
+  String get fmFavorites;
+
+  /// No description provided for @fmFavoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a folder and tap the star to find it here.'**
+  String get fmFavoritesEmpty;
+
   /// No description provided for @fmFiles.
   ///
   /// In en, this message translates to:
@@ -3589,6 +3649,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Names that start with a dot, also the backups of this app'**
   String get fmHiddenHint;
+
+  /// No description provided for @fmHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.'**
+  String get fmHomeEmpty;
+
+  /// No description provided for @fmHomeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Home folder'**
+  String get fmHomeFolder;
 
   /// No description provided for @fmInPlaceDo.
   ///
@@ -3812,6 +3884,24 @@ abstract class AppLocalizations {
   /// **'Permissions of {name}'**
   String fmPermissionsOf(String name);
 
+  /// No description provided for @fmPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get fmPlaces;
+
+  /// No description provided for @fmPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other important folders appear here once the app was connected and found them.'**
+  String get fmPlacesHint;
+
+  /// No description provided for @fmPlacesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get fmPlacesOn;
+
   /// No description provided for @fmProgressOf.
   ///
   /// In en, this message translates to:
@@ -3823,6 +3913,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get fmRead;
+
+  /// No description provided for @fmRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently opened'**
+  String get fmRecent;
+
+  /// No description provided for @fmRecentClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get fmRecentClear;
+
+  /// No description provided for @fmRecentCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get fmRecentCleared;
+
+  /// No description provided for @fmRecentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Text files you open appear here. Only their place and the time are kept, only on this phone.'**
+  String get fmRecentEmpty;
+
+  /// No description provided for @fmRecentKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember opened files'**
+  String get fmRecentKeep;
+
+  /// No description provided for @fmRecentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The history is off. The app does not remember which files you open.'**
+  String get fmRecentOff;
+
+  /// No description provided for @fmRecentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'History options'**
+  String get fmRecentOptions;
+
+  /// No description provided for @fmRecentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from history'**
+  String get fmRecentRemove;
 
   /// No description provided for @fmReconnecting.
   ///
@@ -3896,6 +4034,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} selected} other{{count} selected}}'**
   String fmSelected(int count);
 
+  /// No description provided for @fmShowFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get fmShowFolder;
+
   /// No description provided for @fmSkip.
   ///
   /// In en, this message translates to:
@@ -3925,6 +4069,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Points to'**
   String get fmTarget;
+
+  /// No description provided for @fmTerminalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal of {name}'**
+  String fmTerminalOf(String name);
 
   /// No description provided for @fmTitle.
   ///
@@ -3967,6 +4117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Without errors'**
   String get fmTransfersOk;
+
+  /// No description provided for @fmTransfersOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} open transfer} other{{count} open transfers}}'**
+  String fmTransfersOpen(int count);
 
   /// No description provided for @fmType.
   ///
@@ -6812,12 +6968,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @navStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage'**
-  String get navStorage;
-
   /// No description provided for @navTerminal.
   ///
   /// In en, this message translates to:
@@ -9044,6 +9194,12 @@ abstract class AppLocalizations {
   /// **'Storage'**
   String get storage;
 
+  /// No description provided for @storageAndBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage and backups'**
+  String get storageAndBackups;
+
   /// No description provided for @storageFree.
   ///
   /// In en, this message translates to:
@@ -9067,6 +9223,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storage locations'**
   String get storageLocations;
+
+  /// No description provided for @storageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open storage'**
+  String get storageOpen;
+
+  /// No description provided for @storageOverviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pools, disks and storages'**
+  String get storageOverviewHint;
 
   /// No description provided for @storagePbs.
   ///

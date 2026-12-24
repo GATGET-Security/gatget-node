@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
 import '../../app/file_transfers.dart';
+import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
+import '../../data/files/sftp_fs.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
@@ -25,11 +28,17 @@ import 'transfers.dart';
 
 /// The files of a saved SSH host.
 class FilesPage extends ConsumerStatefulWidget {
-  const FilesPage({super.key, required this.hostId, this.path});
+  const FilesPage({super.key, required this.hostId, this.tab = false, this.path, this.file});
   final String hostId;
+
+  /// Shown in the tab "Files", not above the tabs.
+  final bool tab;
 
   /// Where to start; the home directory without it.
   final String? path;
+
+  /// Opened once the directory was read.
+  final String? file;
 
   @override
   ConsumerState<FilesPage> createState() => _FilesPageState();
@@ -43,34 +52,104 @@ class _FilesPageState extends ConsumerState<FilesPage> {
   bool _searching = false;
   StreamSubscription<Transfer>? _arrived;
 
-  FileBrowser get _browser => ref.read(fileBrowserProvider(widget.hostId).notifier);
+  FilesAt get _at => (host: widget.hostId, tab: widget.tab);
+  FileBrowser get _browser => ref.read(fileBrowserProvider(_at).notifier);
+
+  /// Another tab or page may cover this one for hours.
+  bool _visible = false;
+  DateTime? _left;
+
+  /// Whether this page read a directory yet. The browser may still know one
+  /// from a page that is just going away.
+  bool _started = false;
+
+  /// The file to begin with opens once, not again after a reconnect.
+  bool _fileOpened = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _transfers.prompter = _prompter;
-      _browser.prompter = _prompter;
-      unawaited(_browser.open(widget.path));
-    });
+    _transfers.attach(_prompter);
     _arrived = _transfers.arrived.stream.listen((t) {
       if (!mounted || t.host.id != widget.hostId) return;
-      final s = ref.read(fileBrowserProvider(widget.hostId));
+      final s = ref.read(fileBrowserProvider(_at));
       if (s.path == t.place) unawaited(_browser.changed());
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible == _visible) return;
+    _visible = visible;
+    if (!visible) {
+      _left = DateTime.now();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _arrive());
+  }
+
+  @override
+  void didUpdateWidget(FilesPage old) {
+    super.didUpdateWidget(old);
+    if (widget.path == old.path && widget.file == old.file) return;
+    _fileOpened = false;
+    if (widget.path != null || widget.file != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start()));
+    }
+  }
+
+  /// Reads the first directory. Coming back to the page, it reads the
+  /// current one again: the terminal or someone else may have changed it.
+  void _arrive() {
+    if (!mounted || !_visible) return;
+    final s = ref.read(fileBrowserProvider(_at));
+    if (_started && s.loading) return;
+    if (!_started || s.files == null && s.error == null) {
+      // Also after switching the server or changing the host, which ended
+      // the connection.
+      unawaited(_start());
+      return;
+    }
+    final left = _left;
+    if (left == null || DateTime.now().difference(left) < const Duration(seconds: 3)) return;
+    if (s.files != null && s.selected.isEmpty && !_searching) unawaited(_browser.refresh());
+  }
+
+  Future<void> _start() async {
+    if (!mounted || ref.read(sshHostsProvider.notifier).byId(widget.hostId) == null) return;
+    _started = true;
+    _history.clear();
+    _browser.prompter = _prompter;
+    final file = _fileOpened ? null : widget.file;
+    final path = widget.path;
+    await _browser.open(path);
+    if (file == null || !mounted || !_visible) return;
+    // A directory that may not be listed can still hold a readable file.
+    final s = ref.read(fileBrowserProvider(_at));
+    // The user went on meanwhile.
+    if (path != null && s.path != path) return;
+    final reached = s.files != null || (s.error is RemoteFsException && !_unreachable(s.error!));
+    final host = ref.read(sshHostsProvider.notifier).byId(widget.hostId);
+    if (!reached || host == null) return;
+    _fileOpened = true;
+    await openFileEditor(context, host, file, tab: widget.tab);
+  }
+
+  static bool _unreachable(Object e) =>
+      e is RemoteFsException && (e.kind == FileFailure.lost || e.detail == SftpConnection.noSftp);
+
+  @override
   void dispose() {
-    if (identical(_transfers.prompter, _prompter)) _transfers.prompter = null;
+    _transfers.detach(_prompter);
     unawaited(_arrived?.cancel());
     _query.dispose();
     super.dispose();
   }
 
   void _go(String path) {
-    final from = ref.read(fileBrowserProvider(widget.hostId)).path;
+    final from = ref.read(fileBrowserProvider(_at)).path;
     if (from != null && from != path) _history.add(from);
     _closeSearch();
     unawaited(_browser.open(path));
@@ -99,7 +178,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     }
     if (f.isDirectory && !f.hasUnreadableName) return _go(f.path);
     if (mayBeText(f) && !f.hasUnreadableName) {
-      unawaited(openFileEditor(context, actions.host, f.path));
+      unawaited(openFileEditor(context, actions.host, f.path, tab: widget.tab));
     } else {
       unawaited(actions.show(f));
     }
@@ -117,9 +196,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
         ),
       );
     }
-    final s = ref.watch(fileBrowserProvider(widget.hostId));
+    final s = ref.watch(fileBrowserProvider(_at));
     final selecting = s.selected.isNotEmpty;
-    final actions = FileActions(context, ref, host);
+    final actions = FileActions(context, ref, host, tab: widget.tab);
     return PopScope(
       canPop: _history.isEmpty && !selecting && !_searching,
       onPopInvokedWithResult: (popped, _) {
@@ -133,7 +212,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
             children: [
               if (_searching) _searchField(s),
               if (s.path != null && !_searching) _Breadcrumbs(path: s.path!, onOpen: _go),
-              if (!_searching && !selecting) _Favorites(hostId: host.id, path: s.path, onOpen: _go),
+              // Not where the list would have no room, as on a phone held sideways.
+              if (!_searching && !selecting && MediaQuery.sizeOf(context).height >= 480)
+                _Favorites(hostId: host.id, path: s.path, onOpen: _go),
               Expanded(
                 child: _FileList(
                   state: s,
@@ -231,6 +312,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
                 child: Text(l.fmCopyPath),
               ),
             PopupMenuItem(onTap: () => unawaited(showTransfersSheet(context)), child: Text(l.fmTransfers)),
+            PopupMenuItem(onTap: () => context.go(Routes.sshTerminal(host.id)), child: Text(l.terminalTitle)),
           ],
         ),
       ],
@@ -303,7 +385,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
 
   Future<void> _goTo() async {
     final l = context.l10n;
-    final at = ref.read(fileBrowserProvider(widget.hostId)).path ?? RemotePath.root;
+    final at = ref.read(fileBrowserProvider(_at)).path ?? RemotePath.root;
     final path = await showDialog<String>(
       context: context,
       builder: (_) => _PathDialog(title: l.fmGoTo, initial: at),

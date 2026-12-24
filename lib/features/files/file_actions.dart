@@ -21,14 +21,18 @@ import 'file_sheets.dart';
 /// Everything the user can do with files, each with its questions. Nothing
 /// is deleted or overwritten without an answer to exactly that.
 final class FileActions {
-  const FileActions(this.context, this.ref, this.host);
+  const FileActions(this.context, this.ref, this.host, {required this.tab});
   final BuildContext context;
   final WidgetRef ref;
   final SshHost host;
 
-  FileBrowser get _browser => ref.read(fileBrowserProvider(host.id).notifier);
+  /// As in [FilesAt].
+  final bool tab;
+  FilesAt get _at => (host: host.id, tab: tab);
+
+  FileBrowser get _browser => ref.read(fileBrowserProvider(_at).notifier);
   FileTransfers get _transfers => ref.read(fileTransfersProvider.notifier);
-  String? get _path => ref.read(fileBrowserProvider(host.id)).path;
+  String? get _path => ref.read(fileBrowserProvider(_at)).path;
 
   void _fail(Object error) {
     if (!context.mounted || error is RemoteFsException && error.kind == FileFailure.cancelled) return;
@@ -43,7 +47,7 @@ final class FileActions {
       case FileAction.open:
         await _browser.open(f.path);
       case FileAction.edit:
-        await openFileEditor(context, host, f.path);
+        await openFileEditor(context, host, f.path, tab: tab);
       case FileAction.download:
         await download([f]);
       case FileAction.rename:
@@ -61,9 +65,7 @@ final class FileActions {
 
   // --- New --------------------------------------------------------------------
 
-  Set<String> get _names => {
-    for (final f in ref.read(fileBrowserProvider(host.id)).files ?? const <RemoteFile>[]) f.name,
-  };
+  Set<String> get _names => {for (final f in ref.read(fileBrowserProvider(_at)).files ?? const <RemoteFile>[]) f.name};
 
   Future<void> createFolder() async {
     final l = context.l10n;
@@ -93,7 +95,7 @@ final class FileActions {
       return _browser.changed();
     }
     await _browser.changed();
-    if (context.mounted) await openFileEditor(context, host, path);
+    if (context.mounted) await openFileEditor(context, host, path, tab: tab);
   }
 
   Future<void> rename(RemoteFile f) async {
@@ -228,7 +230,7 @@ final class FileActions {
   /// Puts the files of the clipboard into the current directory.
   Future<void> paste() async {
     final l = context.l10n;
-    final clip = ref.read(fileBrowserProvider(host.id)).clipboard;
+    final clip = ref.read(fileBrowserProvider(_at)).clipboard;
     final at = _path;
     if (clip == null || at == null) return;
     final files = [

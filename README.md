@@ -20,6 +20,7 @@ GitHub for new releases without any account or token.
   <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
   <img src="docs/images/docker.png" width="240" alt="Docker containers by Compose project (dark)">
   <img src="docs/images/compose.png" width="240" alt="What an update of a Compose project changes (light)">
+  <img src="docs/images/files_home.png" width="240" alt="Start of the files: connections, quick access, favorites (light)">
   <img src="docs/images/files.png" width="240" alt="File manager over SFTP (light)">
 </p>
 
@@ -72,12 +73,15 @@ GitHub for new releases without any account or token.
   - start, stop and restart, one container or a whole project
   - newer images are found by your server and show up in the maintenance center
   - updates with a look at what changes, a check afterwards and the former version kept for going back; nothing is ever deleted
-- **Files over SFTP** with your saved SSH hosts:
+- **Files over SFTP**, a main view of its own that uses the SSH hosts of the terminal:
+  - connections, quick access to important folders, favorites, files opened last and running transfers on one page
+  - straight from a node, VM or container to its files; the app checks that the SSH host really is that system
+  - the history holds only places, stays on the phone, and can be cleared or switched off
   - browse, search, sort, favorites; upload, download, rename, move, copy, several at once, with progress and resuming
   - edit text and configuration files: owner, permissions, access lists (ACLs) and attributes stay, the former version is kept, changes by others are noticed
   - owner and permissions; nothing is deleted or overwritten without asking
 - **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
-- **Storage:** ZFS pool health, physical disks with SMART wear and temperature, storages.
+- **Storage**, from the overview: ZFS pool health, physical disks with SMART wear and temperature, storages.
 - **Backup management:** jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
 - **Robust on the go:** network changes (Wi-Fi, mobile data, VPN) are detected; last known data stays visible and is marked as outdated.
 - **Multiple servers and clusters**, with a quick server switcher.

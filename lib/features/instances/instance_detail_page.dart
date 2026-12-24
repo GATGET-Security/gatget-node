@@ -20,7 +20,7 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../docker/docker_page.dart';
-import '../files/files_row.dart';
+import '../files/file_access.dart';
 import '../maintenance/maintenance_page.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/manage_providers.dart';
@@ -341,7 +341,7 @@ class _SectionsCard extends ConsumerWidget {
         if (!guest.template)
           NavRow(icon: LucideIcons.camera, title: l.snapshots, onTap: () => context.go('$base/snapshots')),
         NavRow(icon: LucideIcons.archive, title: l.backups, onTap: () => context.go('$base/backups')),
-        FilesRow(targetKey: 'guest/${guest.vmid}'),
+        if (!guest.template) FilesRow(target: target),
         NavRow(icon: LucideIcons.fileText, title: l.taskLog, onTap: () => context.go('$base/log')),
       ],
     );

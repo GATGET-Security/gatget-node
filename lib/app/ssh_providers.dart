@@ -14,16 +14,18 @@ import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'file_browser.dart' show FileFavorites;
 import 'file_connections.dart' show FileConnections;
+import 'file_places.dart';
 import 'maintenance_providers.dart' show maintenanceRecordsProvider;
 import 'providers.dart';
+import 'recent_files.dart';
 
 const _hostsKey = 'ssh.hosts';
 
 /// SSH hosts usable right now (without secrets).
 ///
 /// The demo mode is isolated from real machines: while the demo server is
-/// active, only the simulated demo host is listed and real hosts can be
-/// neither opened nor added; with a real server, the demo host is gone.
+/// active, only the simulated demo hosts are listed and real hosts can be
+/// neither opened nor added; with a real server, the demo hosts are gone.
 final sshHostsProvider = NotifierProvider<SshHostsController, List<SshHost>>(SshHostsController.new);
 
 /// Whether the demo server is active (and real SSH hosts are off limits).
@@ -34,24 +36,24 @@ final demoModeProvider = Provider<bool>((ref) => ref.watch(activeServerProvider)
 List<SshHost> savedSshHosts(KeyValueStore kv) => SshHost.decodeList(kv.getString(_hostsKey));
 
 class SshHostsController extends Notifier<List<SshHost>> {
-  SshHost _demo = SshHost.demoHost;
+  List<SshHost> _demo = SshHost.demoHosts;
 
   bool get _demoMode => ref.read(demoModeProvider);
 
   @override
   List<SshHost> build() {
     final demo = ref.watch(demoModeProvider);
-    return demo ? [_demo] : _saved;
+    return demo ? _demo : _saved;
   }
 
   SshHost? byId(String id) => state.where((h) => h.id == id).firstOrNull;
 
-  /// The persisted list (never contains the demo host).
+  /// The persisted list (never contains a demo host).
   List<SshHost> get _saved => [...savedSshHosts(ref.read(keyValueStoreProvider))];
 
   Future<void> _persist(List<SshHost> saved) async {
     await ref.read(keyValueStoreProvider).setString(_hostsKey, SshHost.encodeList(saved));
-    state = _demoMode ? [_demo] : saved;
+    state = _demoMode ? _demo : saved;
   }
 
   /// Adds or updates [host]. Secrets passed as `null` stay unchanged; an
@@ -77,6 +79,7 @@ class SshHostsController extends Notifier<List<SshHost>> {
       }
     }
 
+    if (moved) await _forgetFiles(host.id);
     await put('password', host.auth == SshAuthMethod.password && host.rememberPassword ? password : '');
     if (host.auth == SshAuthMethod.key) {
       await put('key', privateKey);
@@ -103,19 +106,26 @@ class SshHostsController extends Notifier<List<SshHost>> {
       await secrets.delete(host.secretKey(kind));
     }
     await _persist(_saved..removeWhere((h) => h.id == id));
+    await _forgetFiles(id);
     await ref.read(keyValueStoreProvider).remove(FileFavorites.keyOf(id));
     await ref.read(keyValueStoreProvider).remove(FileConnections.leftoversKey(id));
     await ref.read(maintenanceRecordsProvider(MaintenanceStore.sshScope).notifier).forget('ssh/$id');
   }
+
+  /// What was seen on the host so far says nothing about another one.
+  Future<void> _forgetFiles(String id) async {
+    await ref.read(recentFilesProvider.notifier).forgetHost(id);
+    await ref.read(filePlacesProvider(id).notifier).forget();
+  }
+
+  void _changeDemo(SshHost host) => state = _demo = [for (final h in _demo) h.id == host.id ? host : h];
 
   Future<void> pin(String id, SshHostKey key) async {
     final host = byId(id);
     if (host == null) return;
     final pinned = host.copyWith(hostKeyType: key.type, hostKeyFingerprint: key.fingerprint);
     if (host.demo) {
-      _demo = pinned;
-      state = [for (final h in state) h.demo ? pinned : h];
-      return;
+      return _changeDemo(pinned);
     }
     await _persist([for (final h in _saved) h.id == id ? pinned : h]);
   }
@@ -127,18 +137,21 @@ class SshHostsController extends Notifier<List<SshHost>> {
     if (host == null) return;
     final cleared = host.copyWith(clearHostKey: true);
     if (host.demo) {
-      _demo = cleared;
-      state = [for (final h in state) h.demo ? cleared : h];
-      return;
+      return _changeDemo(cleared);
     }
     await _persist([for (final h in _saved) h.id == id ? cleared : h]);
   }
 }
 
-/// The files of the demo host. They keep changes until the server is switched.
+/// The files of the demo hosts. They keep changes until the server is
+/// switched.
 final demoFilesProvider = Provider<DemoFiles>((ref) {
   ref.watch(activeServerProvider.select((s) => s?.id));
   return DemoFiles();
+});
+final demoGuestFilesProvider = Provider<DemoFiles>((ref) {
+  ref.watch(activeServerProvider.select((s) => s?.id));
+  return DemoFiles.guest();
 });
 
 /// Opens SSH sessions: resolves secrets, asks the user where needed and
@@ -149,11 +162,10 @@ final class SshConnector {
   SshConnector(this._ref);
   final Ref _ref;
 
-  /// Fixed key of the simulated demo server.
-  static final demoHostKey = SshHostKey(
-    type: 'ssh-ed25519',
-    fingerprint: sshFingerprint(utf8.encode('gatget-node-demo-host-key')),
-  );
+  /// Fixed keys of the simulated demo servers.
+  static final demoHostKey = demoKeyOf(SshHost.demoHost);
+  static SshHostKey demoKeyOf(SshHost host) =>
+      SshHostKey(type: 'ssh-ed25519', fingerprint: sshFingerprint(utf8.encode('gatget-node-${host.id}-host-key')));
 
   Future<TerminalSession> open(SshHost stale, {required SshPrompter? prompter, int cols = 80, int rows = 24}) async {
     final host = _current(stale);
@@ -185,12 +197,12 @@ final class SshConnector {
     );
   }
 
-  /// Connects for files. The demo host has files of its own.
+  /// Connects for files. The demo hosts have files of their own.
   Future<FileConnection> openFiles(SshHost stale, {required SshPrompter? prompter}) async {
     final host = _current(stale);
     if (host.demo) {
       await _verifyDemo(host, prompter);
-      return _ref.read(demoFilesProvider);
+      return _ref.read(host.id == SshHost.demoHost.id ? demoFilesProvider : demoGuestFilesProvider);
     }
     return _withCredentials(
       host,
@@ -251,15 +263,16 @@ final class SshConnector {
   static const passwordRequired = 'password required';
 
   Future<void> _verifyDemo(SshHost host, SshPrompter? prompter) async {
-    switch (decideHostKey(host, demoHostKey)) {
+    final presented = demoKeyOf(host);
+    switch (decideHostKey(host, presented)) {
       case HostKeyDecision.accept:
         break;
       case HostKeyDecision.mismatch:
-        throw SshException(SshFailure.hostKeyMismatch, null, demoHostKey);
+        throw SshException(SshFailure.hostKeyMismatch, null, presented);
       case HostKeyDecision.askUser:
-        final ok = await (prompter ?? const _NoPrompter()).confirmHostKey(host, demoHostKey);
+        final ok = await (prompter ?? const _NoPrompter()).confirmHostKey(host, presented);
         if (!ok) throw const SshException(SshFailure.hostKeyRejected);
-        await _ref.read(sshHostsProvider.notifier).pin(host.id, demoHostKey);
+        await _ref.read(sshHostsProvider.notifier).pin(host.id, presented);
     }
   }
 
@@ -267,7 +280,8 @@ final class SshConnector {
     await _verifyDemo(host, prompter);
     final repo = _ref.read(repositoryProvider);
     final overview = await repo.overview();
-    return DemoShellSession(hostname: 'pve', isNode: true, guests: () => overview.guests);
+    final node = host.id == SshHost.demoHost.id;
+    return DemoShellSession(hostname: node ? 'pve' : 'fileserver', isNode: node, guests: () => overview.guests);
   }
 }
 

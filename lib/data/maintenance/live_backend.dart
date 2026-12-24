@@ -326,16 +326,18 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         if (name != target.node!.toLowerCase() || !machine.certificates.any(expected.contains)) {
           throw MaintenanceException(AccessProblem.wrongMachine, machine.hostname);
         }
-      case SystemKind.qemu:
+      case SystemKind.qemu || SystemKind.lxc:
         final config = await repository.editableConfig(target.guestRef!);
         final macs = {
           for (final net in config.networks.values)
             for (final m in RegExp(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}').allMatches(net)) m[0]!.toLowerCase(),
         };
+        // Such as BSD, where the script finds no addresses.
+        if (machine.macs.isEmpty || macs.isEmpty) throw UnprovenMachineException(machine.hostname);
         if (!machine.macs.any(macs.contains)) {
           throw MaintenanceException(AccessProblem.wrongMachine, machine.hostname);
         }
-      case SystemKind.lxc || SystemKind.ssh:
+      case SystemKind.ssh:
         break;
     }
     connection.proven.add(target.key);

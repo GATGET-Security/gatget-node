@@ -53,6 +53,7 @@ These need a person, a phone or hardware. Use a server that may break.
 - [ ] Cluster with two nodes: console and updates of the second node; restart with high availability.
 - [ ] Proxmox Backup Server as backup storage.
 - [ ] Docker on a system that may break: look for updates with your own registries, update one Compose project and one single container, go back.
+- [ ] Files of a real node, VM and container: assign an SSH host with and without root, and one of another machine.
 - [ ] Files on a real phone: upload a photo, download a folder to the SD card or a cloud app, lock the screen or switch the network during a large transfer, edit a configuration file.
 - [ ] A certificate from a public authority, and an IPv6 address.
 - [ ] A look at the texts by native speakers (es, fr, id, pt, ru, zh).

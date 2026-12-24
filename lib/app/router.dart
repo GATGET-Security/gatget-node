@@ -7,6 +7,7 @@ import '../features/backups/backups_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/dashboard/tasks_page.dart';
 import '../features/docker/docker_area.dart';
+import '../features/files/files_home_page.dart';
 import '../features/files/files_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
@@ -54,8 +55,19 @@ abstract final class Routes {
   static String instance(int vmid) => '/instances/$vmid';
   static String instanceUpdates(int vmid) => '${instance(vmid)}/updates';
   static const terminal = '/terminal';
-  static const storage = '/storage';
-  static const backups = '/storage/backups';
+  static String sshTerminal(String hostId) =>
+      Uri(path: terminal, queryParameters: {'target': 'ssh:$hostId'}).toString();
+  static const storage = '/dashboard/storage';
+  static const backups = '/dashboard/storage/backups';
+
+  static const files = '/files';
+
+  /// The files of an SSH host in the tab "Files": the home directory, or
+  /// [path], with [file] opened in it.
+  static String filesOf(String hostId, {String? path, String? file}) => Uri(
+    path: '$files/${Uri.encodeComponent(hostId)}',
+    queryParameters: path == null && file == null ? null : {'path': ?path, 'file': ?file},
+  ).toString();
 
   /// Pages above the tabs. Open them with `push`, never `go`, so that going
   /// back leads to where the user was.
@@ -66,8 +78,9 @@ abstract final class Routes {
   static const updates = '/settings/updates';
   static const vpn = '/settings/vpn';
 
-  /// Files of an SSH host, above the tabs as well.
-  static String files(String hostId) => '/files/${Uri.encodeComponent(hostId)}';
+  /// Files of an SSH host above the tabs, opened from a system or the
+  /// terminal.
+  static String filesAbove(String hostId) => '/host-files/${Uri.encodeComponent(hostId)}';
   static String vpnProfile(String id) => '$vpn/$id';
   static String editServer(String id) => '/settings/servers/$id';
 }
@@ -115,6 +128,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                       node: state.uri.queryParameters['node'],
                       vmid: int.tryParse(state.uri.queryParameters['vmid'] ?? ''),
                     ),
+                  ),
+                  GoRoute(
+                    path: 'storage',
+                    builder: (_, _) => const StoragePage(),
+                    routes: [GoRoute(path: 'backups', builder: (_, _) => const BackupManagementPage())],
                   ),
                   GoRoute(
                     path: 'node/:node',
@@ -208,16 +226,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.storage,
-                builder: (_, _) => const StoragePage(),
-                routes: [GoRoute(path: 'backups', builder: (_, _) => const BackupManagementPage())],
+                path: Routes.files,
+                builder: (_, _) => const FilesHomePage(),
+                routes: [
+                  GoRoute(
+                    path: ':host',
+                    builder: (_, s) => FilesPage(
+                      hostId: s.pathParameters['host'] ?? '',
+                      tab: true,
+                      path: s.uri.queryParameters['path'],
+                      file: s.uri.queryParameters['file'],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ],
       ),
       GoRoute(
-        path: '/files/:host',
+        path: '/host-files/:host',
         parentNavigatorKey: _rootKey,
         builder: (_, s) => FilesPage(hostId: s.pathParameters['host'] ?? ''),
       ),

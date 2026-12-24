@@ -1810,6 +1810,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get firmware => 'Firmware';
 
   @override
+  String get fmAccessChange => 'Alterar conexão SSH';
+
+  @override
+  String get fmAccessDemo => 'A demonstração não tem conexão SSH para este sistema';
+
+  @override
+  String get fmAccessHint =>
+      'Escolha a conexão SSH que leva a este sistema. O app verifica se é mesmo assim. Você vê e altera só o que o usuário conectado pode.';
+
+  @override
+  String get fmAccessNone => 'Escolher ou configurar uma conexão SSH';
+
+  @override
+  String fmAccessUnprovenBody(String address, String name) {
+    return 'A conexão funciona, mas com este usuário o app não consegue saber qual máquina é. Se $address não for $name, depois você alteraria arquivos no sistema errado.';
+  }
+
+  @override
+  String get fmAccessUnprovenDo => 'Sim, usar';
+
+  @override
+  String fmAccessUnprovenTitle(String name) {
+    return 'Isto leva a $name?';
+  }
+
+  @override
   String fmActionsFor(String name) {
     return 'Ações para $name';
   }
@@ -1873,6 +1899,9 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmConnections => 'Conexões SSH';
 
   @override
   String get fmCopyAccessBody =>
@@ -2095,6 +2124,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmExecute => 'Executar';
 
   @override
+  String get fmFavorites => 'Pastas favoritas';
+
+  @override
+  String get fmFavoritesEmpty => 'Abra uma pasta e toque na estrela para encontrá-la aqui.';
+
+  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count arquivos', one: '$count arquivo');
     return '$_temp0';
@@ -2147,6 +2182,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Nomes que começam com ponto, também as cópias deste app';
+
+  @override
+  String get fmHomeEmpty =>
+      'Veja os arquivos dos seus servidores, VMs e contêineres por SFTP. Basta uma conexão SSH, a mesma do terminal.';
+
+  @override
+  String get fmHomeFolder => 'Pasta pessoal';
 
   @override
   String get fmInPlaceDo => 'Gravar diretamente';
@@ -2275,12 +2317,46 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmPlaces => 'Acesso rápido';
+
+  @override
+  String get fmPlacesHint => 'Outras pastas importantes aparecem aqui depois que o app se conectar e as encontrar.';
+
+  @override
+  String get fmPlacesOn => 'Sistema';
+
+  @override
   String fmProgressOf(int done, int total) {
     return '$done de $total';
   }
 
   @override
   String get fmRead => 'Ler';
+
+  @override
+  String get fmRecent => 'Abertos recentemente';
+
+  @override
+  String get fmRecentClear => 'Limpar histórico';
+
+  @override
+  String get fmRecentCleared => 'Histórico limpo';
+
+  @override
+  String get fmRecentEmpty =>
+      'Os arquivos de texto que você abrir aparecem aqui. Só o local e a hora são guardados, só neste celular.';
+
+  @override
+  String get fmRecentKeep => 'Lembrar arquivos abertos';
+
+  @override
+  String get fmRecentOff => 'O histórico está desativado. O app não guarda quais arquivos você abre.';
+
+  @override
+  String get fmRecentOptions => 'Opções do histórico';
+
+  @override
+  String get fmRecentRemove => 'Remover do histórico';
 
   @override
   String get fmReconnecting => 'Conexão perdida, tentando de novo …';
@@ -2330,6 +2406,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmShowFolder => 'Abrir pasta';
+
+  @override
   String get fmSkip => 'Ignorar';
 
   @override
@@ -2353,6 +2432,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmTarget => 'Aponta para';
+
+  @override
+  String fmTerminalOf(String name) {
+    return 'Terminal de $name';
+  }
 
   @override
   String get fmTitle => 'Arquivos';
@@ -2387,6 +2471,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmTransfersOk => 'Sem erros';
+
+  @override
+  String fmTransfersOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transferências em aberto',
+      one: '$count transferência em aberto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get fmType => 'Tipo';
@@ -4213,9 +4308,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navSettings => 'Ajustes';
 
   @override
-  String get navStorage => 'Storage';
-
-  @override
   String get navTerminal => 'Terminal';
 
   @override
@@ -5527,6 +5619,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storage => 'Armazenamento';
 
   @override
+  String get storageAndBackups => 'Armazenamento e backups';
+
+  @override
   String storageFree(String free, String total) {
     return '$free livres de $total';
   }
@@ -5541,6 +5636,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storageLocations => 'Locais de armazenamento';
+
+  @override
+  String get storageOpen => 'Abrir armazenamento';
+
+  @override
+  String get storageOverviewHint => 'Pools, discos e armazenamentos';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

@@ -113,6 +113,7 @@ class _DashboardContent extends ConsumerWidget {
             const AlertsSection(),
             _LoadCard(overview: o),
             _InstanceCounters(overview: o),
+            _StorageSection(overview: o),
             _NodesSection(overview: o),
             _FavoritesSection(overview: o),
             const _ActivitySection(),
@@ -172,6 +173,8 @@ class _LoadCard extends ConsumerWidget {
             semanticValue: f.bytesOf(storage.used, storage.total),
             fraction: overview.storageFraction,
             history: const [],
+            tapHint: l.storageOpen,
+            onTap: () => context.go(Routes.storage),
           ),
           if (NetworkRow.hasData(rrd))
             NetworkRow(rrd: rrd, onTap: () => openHistoryPage(context, HistoryMetric.network)),
@@ -229,6 +232,50 @@ class _InstanceCounters extends ConsumerWidget {
             tile(Icons.play_arrow_rounded, c.success, l.runningCount(overview.runningCount), StateFilter.running),
             const SizedBox(width: 10),
             tile(Icons.stop_rounded, c.textMuted, l.stoppedCount(overview.stoppedCount), StateFilter.stopped),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The ways into storage and backups, with the numbers that matter most.
+class _StorageSection extends ConsumerWidget {
+  const _StorageSection({required this.overview});
+  final ClusterOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final storage = overview.guestStorage;
+    // Already loaded for the alerts above.
+    final backups = ref.watch(backupOverviewProvider).value?.value;
+    final latest = backups?.latestPerGuest.firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(l.storageAndBackups),
+        ListCard(
+          children: [
+            NavRow(
+              icon: LucideIcons.database,
+              title: l.storage,
+              subtitle: storage.total > 0
+                  ? l.usedOf(f.bytes(storage.used), f.bytes(storage.total))
+                  : l.storageOverviewHint,
+              onTap: () => context.go(Routes.storage),
+            ),
+            NavRow(
+              icon: LucideIcons.archive,
+              title: l.backupManagement,
+              subtitle: backups == null
+                  ? l.backupManagementHint
+                  : latest == null
+                  ? l.noBackupsYet
+                  : l.lastBackupAt(context.when(latest.created)),
+              onTap: () => context.push(Routes.backups),
+            ),
           ],
         ),
       ],

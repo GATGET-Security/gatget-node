@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
 import 'package:gatget_node/app/file_transfers.dart';
+import 'package:gatget_node/app/recent_files.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/files/files.dart';
@@ -22,8 +23,8 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     final l = w.l;
     final id = SshHost.demoHost.id;
     final app = w.app;
-    FileBrowser browser() => app.read(fileBrowserProvider(id).notifier);
-    BrowserState state() => app.read(fileBrowserProvider(id));
+    FileBrowser browser() => app.read(fileBrowserProvider((host: id, tab: false)).notifier);
+    BrowserState state() => app.read(fileBrowserProvider((host: id, tab: false)));
     BuildContext context() => tester.element(find.byType(Scaffold).last);
 
     /// Whatever is open above the page goes.
@@ -35,7 +36,7 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
 
     w.router.go(Routes.terminal);
     await w.scrollThrough('terminal with files');
-    unawaited(w.router.push(Routes.files(id)));
+    unawaited(w.router.push(Routes.filesAbove(id)));
     await w.settle();
     w.screen = 'host key';
     await tester.tap(find.byType(FilledButton).last);
@@ -123,6 +124,17 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await w.scrollThrough('transfers');
     await close();
 
+    // On the first page of the tab too, together with everything else.
+    await w.closePushed();
+    await app.read(recentFilesProvider.notifier).opened(id, '/var/lib/vz/template/iso/${file.name}');
+    await w.visit(Routes.files, 'files home');
+    await w.visit(Routes.filesOf(id, path: '/etc'), 'files in the tab');
+    await app.read(recentFilesProvider.notifier).setEnabled(enabled: false);
+    await app.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/template/iso');
+    await w.visit(Routes.files, 'files home, empty');
+    unawaited(w.router.push(Routes.filesAbove(id)));
+    await w.settle();
+
     w.screen = 'broken';
     unawaited(browser().open('/etc/network'));
     await w.settle();
@@ -133,5 +145,8 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
       expect(RemoteFsException(kind, '/x').toString(), isNot(contains('null')));
     }
     await w.closePushed();
+    // Transfers that wait for their next attempt.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 10));
   });
 }

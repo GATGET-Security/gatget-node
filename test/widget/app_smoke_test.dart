@@ -68,9 +68,9 @@ void main() {
     await tester.pageBack();
     await settle(tester);
 
-    await tester.tap(find.text('Storage').last);
+    await tester.tap(find.text('Files').last);
     await settle(tester);
-    expect(find.textContaining('rpool'), findsOneWidget);
+    expect(find.text('Quick access'), findsOneWidget);
 
     await tester.tap(find.text('Terminal').last);
     await settle(tester);

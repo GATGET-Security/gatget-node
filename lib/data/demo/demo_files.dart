@@ -8,14 +8,28 @@ import '../../core/files/remote_fs.dart';
 import '../../core/files/remote_path.dart';
 import '../files/file_connection.dart';
 
-/// The file system of the demo host: a small Proxmox node in memory. It
-/// follows the same rules as a real one (permissions apart: the demo is
-/// signed in as root), so the file manager needs no demo code of its own.
+/// The file system of a demo host in memory: a small Proxmox node, or a
+/// container that serves files. It follows the same rules as a real one
+/// (permissions apart: the demo is signed in as root), so the file manager
+/// needs no demo code of its own.
 final class DemoFiles implements FileConnection {
   DemoFiles({this.latency = const Duration(milliseconds: 60), this.bytesPerSecond = 40 * 1024 * 1024, DateTime? now})
-    : _now = (now ?? DateTime.now()).toUtc() {
+    : _guest = false,
+      _now = (now ?? DateTime.now()).toUtc() {
     _build();
   }
+
+  /// The container "Fileserver".
+  DemoFiles.guest({
+    this.latency = const Duration(milliseconds: 60),
+    this.bytesPerSecond = 40 * 1024 * 1024,
+    DateTime? now,
+  }) : _guest = true,
+       _now = (now ?? DateTime.now()).toUtc() {
+    _build();
+  }
+
+  final bool _guest;
 
   /// Delay of every answer, and the simulated speed; 0 is "at once".
   final Duration latency;
@@ -87,6 +101,23 @@ final class DemoFiles implements FileConnection {
     dir('/tmp', days: 0, mode: 0x3ff);
     dir('/root', mode: 0x1c0);
     text('/root/.bashrc', "# ~/.bashrc\nexport LS_OPTIONS='--color=auto'\nalias ll='ls \$LS_OPTIONS -l'\n", days: 200);
+    if (_guest) {
+      dir('/etc/samba', days: 60);
+      text(
+        '/etc/samba/smb.conf',
+        '[global]\n   workgroup = HOMELAB\n   server role = standalone server\n\n'
+            '[media]\n   path = /srv/media\n   read only = no\n   valid users = @family\n',
+        days: 1,
+      );
+      text('/etc/hostname', 'fileserver\n', days: 200);
+      text('/etc/hosts', '127.0.0.1 localhost\n192.0.2.20 fileserver.example fileserver\n', days: 200);
+      dir('/srv/media/photos', days: 4, uid: 1000, gid: 1000);
+      large('/srv/media/photos/2026-summer.zip', 318 * 1024 * 1024, days: 4);
+      large('/srv/media/holiday.mp4', 940 * 1024 * 1024, days: 30);
+      dir('/var/log/samba', days: 0);
+      text('/var/log/samba/log.smbd', '[2026/12/20 08:12:44] smbd version 4.22.6-Debian started.\n', days: 4);
+      return;
+    }
     text(
       '/root/notes.md',
       '# Homelab\n\n- [x] Update the node\n- [ ] Replace the disk in bay 2\n- [ ] Test the restore of the backups\n',

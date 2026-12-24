@@ -433,6 +433,24 @@ void main() {
       );
       await expectLater(other.check(vm, refresh: false), problem(AccessProblem.wrongMachine));
     });
+
+    test('files: a container proves itself by its MAC address, or is said to be unproven', () async {
+      final (backend, _, _) = await setup(ssh: machine);
+      await backend.verifyHost(ct, host);
+      final (other, _, _) = await setup(
+        ssh: (_, _) => SshExecResult(stdout: identity(mac: 'bc:24:11:ff:ff:ff')),
+      );
+      await expectLater(
+        other.verifyHost(ct, host),
+        throwsA(isA<MaintenanceException>().having((e) => e is UnprovenMachineException, 'unproven', isFalse)),
+      );
+      final (bsd, _, _) = await setup(
+        ssh: (_, _) => SshExecResult(stdout: identity().replaceAll('|bc:24:11:00:00:c8\n', '')),
+        links: {vm.key: host},
+      );
+      await expectLater(bsd.verifyHost(ct, host), throwsA(isA<UnprovenMachineException>()));
+      await expectLater(bsd.check(vm, refresh: false), problem(AccessProblem.wrongMachine));
+    });
   });
 
   test('a truncated check is an error', () async {

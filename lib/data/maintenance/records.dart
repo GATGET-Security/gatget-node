@@ -5,6 +5,10 @@ import '../../core/maintenance/maintenance.dart';
 import '../storage/stores.dart';
 import 'target.dart';
 
+/// The id of an SSH host and the machine it led to when it was chosen
+/// (`SshHost.place`). It ends when the host leads elsewhere.
+typedef FileLink = ({String host, String place});
+
 /// What an [UpdateJob] works on.
 enum JobKind {
   packages,
@@ -187,14 +191,15 @@ final class CheckFailure {
 }
 
 /// What the app remembers about one server's systems: last results, update
-/// jobs and which SSH host belongs to which node or VM. No secrets, no
-/// logs, no addresses.
+/// jobs and which SSH host belongs to which system. No secrets, no logs, no
+/// addresses.
 final class MaintenanceRecords {
   const MaintenanceRecords({
     this.reports = const {},
     this.failures = const {},
     this.jobs = const [],
     this.links = const {},
+    this.fileLinks = const {},
     this.docker = const {},
   });
 
@@ -221,6 +226,10 @@ final class MaintenanceRecords {
           for (final e in (j['links'] as Map? ?? const {}).cast<String, dynamic>().entries)
             if (e.value is String) e.key: e.value as String,
         },
+        fileLinks: {
+          for (final e in (j['files'] as Map? ?? const {}).cast<String, dynamic>().entries)
+            if (e.value case [final String host, final String place]) e.key: (host: host, place: place),
+        },
         docker: {
           for (final e in (j['docker'] as Map? ?? const {}).cast<String, dynamic>().entries)
             e.key: ?DockerSummary.tryParse(e.value),
@@ -240,6 +249,11 @@ final class MaintenanceRecords {
   /// Target key → id of the SSH host that is this system.
   final Map<String, String> links;
 
+  /// Target key → id of the SSH host the user looks at its files with. Kept
+  /// apart from [links]: this account needs no root rights and may not have
+  /// proved to be the system, so maintenance never uses it.
+  final Map<String, FileLink> fileLinks;
+
   /// Numbers about Docker, for systems that were asked about it.
   final Map<String, DockerSummary> docker;
 
@@ -255,12 +269,14 @@ final class MaintenanceRecords {
     Map<String, CheckFailure>? failures,
     List<UpdateJob>? jobs,
     Map<String, String>? links,
+    Map<String, FileLink>? fileLinks,
     Map<String, DockerSummary>? docker,
   }) => MaintenanceRecords(
     reports: reports ?? this.reports,
     failures: failures ?? this.failures,
     jobs: jobs ?? this.jobs,
     links: links ?? this.links,
+    fileLinks: fileLinks ?? this.fileLinks,
     docker: docker ?? this.docker,
   );
 
@@ -282,6 +298,10 @@ final class MaintenanceRecords {
     'failures': {for (final e in failures.entries) e.key: e.value.toJson()},
     'jobs': [for (final j in jobs) j.toJson()],
     'links': links,
+    if (fileLinks.isNotEmpty)
+      'files': {
+        for (final MapEntry(:key, :value) in fileLinks.entries) key: [value.host, value.place],
+      },
     if (docker.isNotEmpty) 'docker': {for (final e in docker.entries) e.key: e.value.toJson()},
   });
 }

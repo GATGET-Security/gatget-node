@@ -3,16 +3,17 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-23 · **Version:** 0.9.0, prepared for release (0.8.0 is the first public beta)
+**Last updated:** 2026-12-24 · **Version:** 0.9.0 published (beta); the block for 0.9.1 is in a pull request
 
 ## State
 
-0.8.0 is published. 0.9.0 is built in two blocks: **Docker and Compose**
-(ADR 0028) and the **file manager over SFTP** (ADR 0029). A first signed draft
-was not published: saving a file lost its access list. ADR 0031 corrects that.
-0.9.0 is prepared as a pre-release (ADR 0030): the release workflow makes a
-signed draft, the owner approves and publishes it. What is simulated and what is real:
-[testing.md](../testing.md).
+0.9.0 is published: Docker and Compose (ADR 0028), files over SFTP (ADR 0029,
+0031). The next block makes **Files a main view** (ADR 0032): tab with
+connections, quick access, favorites, history and transfers; storage and
+backups below the overview; an SSH host for files on nodes, VMs and
+containers. The rules for writing, copying and deleting files are unchanged.
+The version in `pubspec.yaml` is still that of 0.9.0. What is simulated and
+what is real: [testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
@@ -24,6 +25,7 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 | Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031) |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
 | Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
+| Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. Open: a guest deleted outside the app whose number is used again keeps the assignment. The fixes were not reviewed again |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
@@ -40,6 +42,7 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 
 **Files** (likewise):
 
+- The new tab and the assignment of SSH hosts on a real phone and with real systems: the proof through certificate and MAC is tested with imitations of the answers, also for containers
 - A real phone: the system's file pickers, SD card, cloud folders, very large files, TalkBack
 - Lock screen and vendor battery savers during a large transfer
 - Servers other than OpenSSH and Dropbear (real NAS systems and their NFSv4 or Windows ACLs), `/etc/pve` on a real node
@@ -82,15 +85,15 @@ signed draft, the owner approves and publishes it. What is simulated and what is
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding or agent forwarding.
-- **Files:** with the rights of the SSH user, no `sudo`. Saving a file does not keep ACLs and extended attributes, and copies on the server go through the phone. Transfers need the app open.
+- **Files:** with the rights of the SSH user, no `sudo`. Copies on the server go through the phone. That an SSH host belongs to a system is checked when it is assigned, not each time. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
 
 ## Next steps
 
-1. Owner: delete the old draft of 0.9.0, approve the new release run, look at the new draft, publish it. Then install it over 0.8.0 on a phone and use the lists above; the update check finds betas only from 0.9.0 on.
-2. Docker and SFTP debt above, reports from the public beta; then the next version ([release.md](../release.md#publishing-a-release)).
+1. Owner: look at the pull request for the files tab, try it on a phone; then version, date and release of 0.9.1 ([release.md](../release.md#publishing-a-release)).
+2. Docker and SFTP debt above, reports from the public beta.
 3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner

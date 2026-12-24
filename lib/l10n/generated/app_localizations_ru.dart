@@ -1890,6 +1890,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get firmware => 'Прошивка';
 
   @override
+  String get fmAccessChange => 'Сменить SSH-подключение';
+
+  @override
+  String get fmAccessDemo => 'В демо нет SSH-подключения к этой системе';
+
+  @override
+  String get fmAccessHint =>
+      'Выберите SSH-подключение, которое ведёт к этой системе. Приложение проверит, так ли это. Вы видите и меняете только то, что разрешено вошедшему пользователю.';
+
+  @override
+  String get fmAccessNone => 'Выбрать или настроить SSH-подключение';
+
+  @override
+  String fmAccessUnprovenBody(String address, String name) {
+    return 'Подключение работает, но с этим пользователем приложение не может узнать, что это за машина. Если $address — не $name, потом вы измените файлы не на той системе.';
+  }
+
+  @override
+  String get fmAccessUnprovenDo => 'Да, использовать';
+
+  @override
+  String fmAccessUnprovenTitle(String name) {
+    return 'Это ведёт к $name?';
+  }
+
+  @override
   String fmActionsFor(String name) {
     return 'Действия: $name';
   }
@@ -1956,6 +1982,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmConnections => 'SSH-подключения';
 
   @override
   String get fmCopyAccessBody =>
@@ -2188,6 +2217,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmExecute => 'Запуск';
 
   @override
+  String get fmFavorites => 'Избранные папки';
+
+  @override
+  String get fmFavoritesEmpty => 'Откройте папку и нажмите на звёздочку, чтобы она появилась здесь.';
+
+  @override
   String fmFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2256,6 +2291,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Имена, начинающиеся с точки, в том числе копии этого приложения';
+
+  @override
+  String get fmHomeEmpty =>
+      'Просматривайте файлы серверов, ВМ и контейнеров по SFTP. Нужно только SSH-подключение, то же, что и для терминала.';
+
+  @override
+  String get fmHomeFolder => 'Домашняя папка';
 
   @override
   String get fmInPlaceDo => 'Записать напрямую';
@@ -2386,12 +2428,46 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get fmPlaces => 'Быстрый доступ';
+
+  @override
+  String get fmPlacesHint => 'Другие важные папки появятся здесь, когда приложение подключится и найдёт их.';
+
+  @override
+  String get fmPlacesOn => 'Система';
+
+  @override
   String fmProgressOf(int done, int total) {
     return '$done из $total';
   }
 
   @override
   String get fmRead => 'Чтение';
+
+  @override
+  String get fmRecent => 'Недавно открытые';
+
+  @override
+  String get fmRecentClear => 'Очистить историю';
+
+  @override
+  String get fmRecentCleared => 'История очищена';
+
+  @override
+  String get fmRecentEmpty =>
+      'Здесь появятся открытые текстовые файлы. Сохраняются только место и время, только на этом телефоне.';
+
+  @override
+  String get fmRecentKeep => 'Запоминать открытые файлы';
+
+  @override
+  String get fmRecentOff => 'История выключена. Приложение не запоминает, какие файлы вы открываете.';
+
+  @override
+  String get fmRecentOptions => 'Параметры истории';
+
+  @override
+  String get fmRecentRemove => 'Убрать из истории';
 
   @override
   String get fmReconnecting => 'Соединение потеряно, повтор …';
@@ -2443,6 +2519,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get fmShowFolder => 'Открыть папку';
+
+  @override
   String get fmSkip => 'Пропустить';
 
   @override
@@ -2468,6 +2547,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmTarget => 'Указывает на';
+
+  @override
+  String fmTerminalOf(String name) {
+    return 'Терминал $name';
+  }
 
   @override
   String get fmTitle => 'Файлы';
@@ -2511,6 +2595,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmTransfersOk => 'Без ошибок';
+
+  @override
+  String fmTransfersOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count незавершённой передачи',
+      many: '$count незавершённых передач',
+      few: '$count незавершённые передачи',
+      one: '$count незавершённая передача',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get fmType => 'Тип';
@@ -4398,9 +4495,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navSettings => 'Настройки';
 
   @override
-  String get navStorage => 'Хранилище';
-
-  @override
   String get navTerminal => 'Терминал';
 
   @override
@@ -5717,6 +5811,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storage => 'Хранилище';
 
   @override
+  String get storageAndBackups => 'Хранилище и резервные копии';
+
+  @override
   String storageFree(String free, String total) {
     return '$free из $total свободно';
   }
@@ -5731,6 +5828,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageLocations => 'Места хранения';
+
+  @override
+  String get storageOpen => 'Открыть хранилище';
+
+  @override
+  String get storageOverviewHint => 'Пулы, диски и хранилища';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

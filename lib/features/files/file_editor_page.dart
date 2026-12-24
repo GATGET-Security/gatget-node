@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
+import '../../app/recent_files.dart';
 import '../../core/files/files.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
@@ -13,10 +14,10 @@ import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
 import 'file_sheets.dart';
 
-Future<void> openFileEditor(BuildContext context, SshHost host, String path) =>
+Future<void> openFileEditor(BuildContext context, SshHost host, String path, {bool tab = false}) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
-        builder: (_) => FileEditorPage(host: host, path: path),
+        builder: (_) => FileEditorPage(host: host, path: path, tab: tab),
       ),
     );
 
@@ -24,9 +25,12 @@ Future<void> openFileEditor(BuildContext context, SshHost host, String path) =>
 /// memory of the app until it is saved; what lies behind saving is in
 /// [FileOperations.saveText].
 class FileEditorPage extends ConsumerStatefulWidget {
-  const FileEditorPage({super.key, required this.host, required this.path});
+  const FileEditorPage({super.key, required this.host, required this.path, this.tab = false});
   final SshHost host;
   final String path;
+
+  /// Which file manager it belongs to, as in [FilesAt].
+  final bool tab;
 
   @override
   ConsumerState<FileEditorPage> createState() => _FileEditorPageState();
@@ -47,7 +51,11 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
 
   bool get _dirty => _opened != null && _text.text != _saved;
 
-  FileBrowser get _browser => ref.read(fileBrowserProvider(widget.host.id).notifier);
+  FilesAt get _at => (host: widget.host.id, tab: widget.tab);
+  FileBrowser get _browser => ref.read(fileBrowserProvider(_at).notifier);
+
+  /// It could be read and shown.
+  void _remember() => unawaited(ref.read(recentFilesProvider.notifier).opened(widget.host.id, widget.path));
 
   @override
   void initState() {
@@ -77,6 +85,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
         if (format == null) {
           _error = const _NotText();
         } else {
+          _remember();
           _take(opened, format);
           _text.text = _saved;
           _text.selection = const TextSelection.collapsed(offset: 0);
@@ -93,7 +102,9 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
   Future<void> _loadTail() async {
     try {
       final tail = await _browser.run((ops) async => ops.readTail(await ops.fs.resolve(widget.path)));
-      if (mounted) setState(() => (_loading = false, _tail = tail));
+      if (!mounted) return;
+      setState(() => (_loading = false, _tail = tail));
+      _remember();
     } on Object catch (e) {
       final binary = e is RemoteFsException && e.kind == FileFailure.unsupported;
       if (mounted) setState(() => (_loading = false, _error = binary ? const _NotText() : e));
@@ -213,7 +224,7 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     // Keeps the connection while the editor is open.
-    ref.watch(fileBrowserProvider(widget.host.id).select((s) => s.path));
+    ref.watch(fileBrowserProvider(_at).select((s) => s.path));
     final ready = _opened != null && !_loading;
     return ListenableBuilder(
       listenable: _text,
