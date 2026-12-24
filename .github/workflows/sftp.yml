@@ -15,12 +15,14 @@ on:
       - 'tool/sftp/**'
       - '.github/workflows/sftp.yml'
   workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sftp-${{ github.ref }}
+  group: sftp-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

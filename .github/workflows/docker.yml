@@ -14,12 +14,14 @@ on:
       - 'tool/docker/**'
       - '.github/workflows/docker.yml'
   workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: docker-${{ github.ref }}
+  group: docker-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

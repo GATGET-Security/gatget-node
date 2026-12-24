@@ -6,25 +6,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Signing (docs/release.md, ADR 0012). The release key comes from
-// - environment variables, set by tool/release/build_signed_apk.sh from the
-//   GitHub secrets (CI and release builds), or
-// - android/key.properties for local release builds (git-ignored).
-// Without either, release builds use the debug key (local development only);
-// GATGET_REQUIRE_RELEASE_KEY=true turns that fallback into an error.
+// Signing (docs/release.md, ADR 0012, 0033). The permanent release key never
+// gets here: release.yml signs the finished APK in a job of its own.
+// android/key.properties (git-ignored) is for local release builds with a key
+// of your own. Without it, release builds use the debug key.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-
-fun signingSetting(env: String, property: String): String? =
-    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProperties.getProperty(property)
-
-val releaseStoreFile = signingSetting("GATGET_KEYSTORE_FILE", "storeFile")
-val hasReleaseKey = releaseStoreFile != null
-if (!hasReleaseKey && System.getenv("GATGET_REQUIRE_RELEASE_KEY") == "true") {
-    throw GradleException("Release signing is required, but no release key is configured.")
-}
+val ownStoreFile: String? = keystoreProperties.getProperty("storeFile")
 
 android {
     namespace = "dev.gatget.node"
@@ -54,19 +44,19 @@ android {
     }
 
     signingConfigs {
-        if (hasReleaseKey) {
+        if (ownStoreFile != null) {
             create("release") {
-                storeFile = rootProject.file(releaseStoreFile!!)
-                storePassword = signingSetting("GATGET_KEYSTORE_PASSWORD", "storePassword")
-                keyAlias = signingSetting("GATGET_KEY_ALIAS", "keyAlias")
-                keyPassword = signingSetting("GATGET_KEY_PASSWORD", "keyPassword")
+                storeFile = rootProject.file(ownStoreFile)
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
+            signingConfig = signingConfigs.getByName(if (ownStoreFile != null) "release" else "debug")
         }
     }
 

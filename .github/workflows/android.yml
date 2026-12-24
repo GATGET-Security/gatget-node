@@ -17,12 +17,14 @@ on:
       - '!integration_test/vpn_test.dart'
       - '!tool/emulator/vpn/**'
   workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.workflow }}-${{ github.ref }}
   # A run takes long; a newer one waits instead of throwing it away.
   cancel-in-progress: false
 
@@ -126,10 +128,14 @@ jobs:
           keytool -list -v -keystore "$RUNNER_TEMP/t.jks" -storepass "$pass" 2>/dev/null | sed -n 's/^[[:space:]]*SHA256: *//p' \
             | head -1 | tr -d ':\n' | tr 'A-F' 'a-f' > "$RUNNER_TEMP/pin"
           sed 's/./0/g' "$RUNNER_TEMP/pin" > "$RUNNER_TEMP/wrong-pin"
+          export GATGET_PLATFORMS=android-x64
+          tool/release/build_apk.sh
           export ANDROID_KEYSTORE_BASE64=$(base64 -w0 "$RUNNER_TEMP/t.jks") ANDROID_KEYSTORE_PASSWORD=$pass \
-            ANDROID_KEY_PASSWORD=$pass ANDROID_KEY_ALIAS=throwaway GATGET_PLATFORMS=android-x64
-          if tool/release/build_signed_apk.sh "$RUNNER_TEMP/wrong-pin"; then echo "::error::A wrong key was accepted."; exit 1; fi
-          tool/release/build_signed_apk.sh "$RUNNER_TEMP/pin"
+            ANDROID_KEY_PASSWORD=$pass ANDROID_KEY_ALIAS=throwaway
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          if tool/release/sign_apk.sh $apk "$RUNNER_TEMP/wrong-pin" build/signed.apk; then echo "::error::A wrong key was accepted."; exit 1; fi
+          test ! -e build/signed.apk
+          tool/release/sign_apk.sh $apk "$RUNNER_TEMP/pin" build/signed.apk
           test -z "$(ls -d "$RUNNER_TEMP"/signing.* 2>/dev/null)"
 
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
@@ -139,7 +145,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -skin 1080x2220 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tool/emulator/smoke.py build/app/outputs/flutter-apk/app-release.apk build/smoke
+          script: python3 tool/emulator/smoke.py build/signed.apk build/smoke
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

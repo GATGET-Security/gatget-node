@@ -10,12 +10,14 @@ on:
     branches: [main, 'claude/**']
     paths: ['tool/pve/**', '.github/workflows/proxmox.yml']
   workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: proxmox-${{ github.ref }}
+  group: proxmox-${{ github.workflow }}-${{ github.ref }}
   # A run takes long; a newer one waits instead of throwing it away.
   cancel-in-progress: false
 

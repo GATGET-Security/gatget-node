@@ -1,8 +1,9 @@
 name: Release check
 
-# After publishing: is the tag at the commit a release run has checked and
-# signed, and do the files, the checksum and the certificate fit? Reads only
-# what everybody can read. By hand for a release GitHub did not announce.
+# Is the tag of a published release at the commit a release run has checked
+# and signed, and do the files, the checksum and the certificate fit? Reads
+# only what everybody can read. release.yml does the same in its last job;
+# this is for looking again later, and for a release published by hand.
 # See docs/release.md.
 
 run-name: Release check ${{ github.event.release.tag_name || inputs.version }}
