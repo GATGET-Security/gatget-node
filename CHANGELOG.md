@@ -4,7 +4,11 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.9.1] – 2026-12-24
+
+The file manager gets a tab of its own. This is a beta: try file changes on a
+system you can restore first. The update check of 0.9.0 finds this version; with
+0.8.0, download the APK here once and install it over the old one.
 
 ### Added
 
@@ -18,6 +22,11 @@ All notable user-visible changes. Format based on
 
 - **Navigation:** Overview, Instances, Maintenance, Terminal, Files. **Storage and backups** moved into the overview, with the space used and the last backup. Everything on these pages is still there. Alerts about disks and storages open the page of their node.
 - The list of a folder is read again when you come back to it after a while.
+
+### Known limitations
+
+- **Files of a node, VM or container:** the SSH user needs a shell for the check, on a node root rights. Without them the app asks you whether the host is the right one. It cannot tell clones apart then that share the SSH host key and get the same address.
+- **Not tested yet:** the new tab on a real phone, and the assignment of SSH hosts with real servers. The limitations of 0.9.0 still apply.
 
 ## [0.9.0] – 2026-12-23
 

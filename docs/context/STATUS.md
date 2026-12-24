@@ -3,17 +3,17 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-24 · **Version:** 0.9.0 published (beta); the block for 0.9.1 is in a pull request
+**Last updated:** 2026-12-24 · **Version:** 0.9.1 (beta), released by the first automatic run
 
 ## State
 
-0.9.0 is published: Docker and Compose (ADR 0028), files over SFTP (ADR 0029,
-0031). The next block makes **Files a main view** (ADR 0032): tab with
-connections, quick access, favorites, history and transfers; storage and
-backups below the overview; an SSH host for files on nodes, VMs and
-containers. The rules for writing, copying and deleting files are unchanged.
-The version in `pubspec.yaml` is still that of 0.9.0. What is simulated and
-what is real: [testing.md](../testing.md).
+0.9.1 makes **Files a main view** (ADR 0032): tab with connections, quick
+access, favorites, history and transfers; storage and backups below the
+overview; an SSH host for files on nodes, VMs and containers, which proves each
+time that it is the right one. The rules for writing, copying and deleting files
+are those of 0.9.0 (ADR 0029, 0031). A new version on `main` is released without
+an approval (ADR 0033, [release.md](../release.md)). What is simulated and what
+is real: [testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
