@@ -185,6 +185,14 @@ class FileBrowser extends Notifier<BrowserState> {
     // Changed to lead to another machine, nothing seen or taken on the
     // former one may be used there.
     ref.watch(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.credentialBinding));
+    // The same when the user forgets its host key: whatever answers next may
+    // be another machine.
+    ref.listen(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.hostKeyFingerprint), (
+      before,
+      now,
+    ) {
+      if (before != null && before != now) ref.invalidateSelf();
+    });
     _turn++;
     _fs = null;
     _opening = null;

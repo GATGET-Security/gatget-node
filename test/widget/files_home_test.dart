@@ -17,6 +17,8 @@ import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/features/files/file_access.dart';
+import 'package:gatget_node/features/files/file_editor_page.dart';
+import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -82,8 +84,11 @@ Future<({ProviderContainer app, DemoFiles files})> _demo(WidgetTester tester) as
 }
 
 /// A server of the user instead of the demo.
-Future<({ProviderContainer app, _Backend backend})> _real(WidgetTester tester, {List<SshHost> hosts = const []}) async {
-  final files = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
+Future<({ProviderContainer app, _Backend backend})> _real(
+  WidgetTester tester, {
+  List<SshHost> hosts = const [],
+  Duration latency = Duration.zero,
+}) async {
   final backend = _Backend(DemoMaintenanceBackend(DemoProxmoxRepository(latency: Duration.zero)));
   final app = await pumpApp(
     tester,
@@ -97,6 +102,8 @@ Future<({ProviderContainer app, _Backend backend})> _real(WidgetTester tester, {
     overrides: [
       maintenanceBackendProvider.overrideWithValue(backend),
       fileConnectionsProvider.overrideWith((ref) {
+        ref.watch(activeServerProvider.select((s) => s?.id));
+        final files = DemoFiles(latency: latency, bytesPerSecond: 0);
         final all = FileConnections((_, _) async => files, (id) => ref.read(sshHostsProvider.notifier).byId(id));
         ref.onDispose(all.dispose);
         return all;
@@ -224,6 +231,29 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('a recent file the user did not wait for never opens by itself', (tester) async {
+    final t = await _real(tester, hosts: [_nas], latency: const Duration(milliseconds: 300));
+    final router = t.app.read(routerProvider);
+    final location = Routes.filesOf('nas', path: '/etc', file: '/etc/hosts');
+    router.go(location);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    router.go(Routes.terminal);
+    await settle(tester, steps: 30);
+
+    // Another server starts the page over.
+    const away = ServerProfile(id: 'away', name: 'away', host: 'away.invalid');
+    await t.app.read(serversProvider.notifier).save(away);
+    await t.app.read(boundSecretsProvider).write(away.secretKey, away.credentialBinding, 'not-a-real-token');
+    await t.app.read(sessionProvider.notifier).reconnect();
+    await settle(tester);
+    router.go(location);
+    await settle(tester, steps: 30);
+    expect(find.byType(FilesPage), findsOneWidget);
+    expect(find.byType(FileEditorPage), findsNothing);
+    await unmountApp(tester);
+  });
+
   group('from a system', () {
     Future<void> openNode(WidgetTester tester, ProviderContainer app) async {
       app.read(routerProvider).go(Routes.node('pve'));
@@ -263,31 +293,55 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('another guest with the same number is not taken for the former one', (tester) async {
-      final t = await _real(tester, hosts: [_nas]);
+    testWidgets('the host has to be the system each time', (tester) async {
+      const nas = SshHost(
+        id: 'nas',
+        name: 'NAS',
+        host: 'nas.invalid',
+        username: 'files',
+        hostKeyFingerprint: 'SHA256:a',
+      );
+      final t = await _real(tester, hosts: [nas]);
       final repo = t.app.read(repositoryProvider);
-      Future<void> openGuest() async {
-        t.app.read(routerProvider).go(Routes.instance(100));
+      final files = find.byTooltip('Actions for notes.md');
+      final row = find.byType(FilesRow);
+      Future<void> back() async {
+        await systemBack(tester);
         await settle(tester);
-        final row = find.byType(FilesRow);
-        await _show(tester, row);
-        await _tap(tester, row);
       }
 
-      await openGuest();
+      t.app.read(routerProvider).go(Routes.instance(100));
+      await settle(tester);
+      await _show(tester, row);
+      await _tap(tester, row);
       await _tap(tester, find.text('NAS'));
-      expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
-      await systemBack(tester);
-      await settle(tester);
+      expect(files, findsOneWidget);
+      await back();
+      await _tap(tester, row);
+      expect(files, findsOneWidget);
+      await back();
 
-      // Known: opens at once, even if the proof would fail now.
+      // Another machine has the address now, with the same host key.
       t.backend.error = const MaintenanceException(AccessProblem.wrongMachine, 'other');
-      await _tap(tester, find.byType(FilesRow));
-      expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
-      await systemBack(tester);
-      await settle(tester);
+      await _tap(tester, row);
+      expect(files, findsNothing);
+      // The error, then the choice of another host.
+      await back();
+      expect(find.text('NAS'), findsWidgets);
+      await back();
 
-      // Guest 100 is a new one from now on.
+      // If nobody can tell, the user decides, once.
+      t.backend.error = const MaintenanceException(AccessProblem.notRoot);
+      await _tap(tester, row);
+      expect(files, findsNothing);
+      await _tap(tester, find.text('Yes, use it'));
+      expect(files, findsOneWidget);
+      await back();
+      await _tap(tester, row);
+      expect(files, findsOneWidget);
+      await back();
+
+      // Until guest 100 is a new one.
       const ref = GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100);
       final networks = (await tester.runAsync(() => repo.editableConfig(ref)))!.networks;
       await tester.runAsync(
@@ -295,18 +349,8 @@ void main() {
           for (final n in networks.keys) n: 'name=eth0,bridge=vmbr0,hwaddr=BC:24:11:99:99:99,ip=dhcp',
         }),
       );
-      await _tap(tester, find.byType(FilesRow));
-      expect(find.byTooltip('Actions for notes.md'), findsNothing);
-      // The error, then the choice of another host.
-      await systemBack(tester);
-      await settle(tester);
-      expect(find.text('NAS'), findsWidgets);
-      await systemBack(tester);
-      await settle(tester);
-
-      // And if nobody can tell, the user is told what happened.
-      t.backend.error = const MaintenanceException(AccessProblem.notRoot);
-      await openGuest();
+      await _tap(tester, row);
+      expect(files, findsNothing);
       expect(find.textContaining('has changed since this connection was chosen'), findsOneWidget);
       await unmountApp(tester);
     });

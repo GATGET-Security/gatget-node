@@ -121,15 +121,20 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     if (!mounted || ref.read(sshHostsProvider.notifier).byId(widget.hostId) == null) return;
     _started = true;
     _history.clear();
-    _browser.prompter = _prompter;
+    _browser
+      ..prompter = _prompter
+      ..filter('');
     final file = _fileOpened ? null : widget.file;
     final path = widget.path;
     await _browser.open(path);
-    if (file == null || !mounted || !_visible) return;
+    if (file == null || !mounted) return;
     // A directory that may not be listed can still hold a readable file.
     final s = ref.read(fileBrowserProvider(_at));
-    // The user went on meanwhile.
-    if (path != null && s.path != path) return;
+    // The user went on meanwhile, and the file must not open later either.
+    if (!_visible || path != null && s.path != path) {
+      _fileOpened = true;
+      return;
+    }
     final reached = s.files != null || (s.error is RemoteFsException && !_unreachable(s.error!));
     final host = ref.read(sshHostsProvider.notifier).byId(widget.hostId);
     if (!reached || host == null) return;

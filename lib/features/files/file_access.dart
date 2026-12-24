@@ -81,16 +81,13 @@ class _FilesRowState extends ConsumerState<FilesRow> {
   }
 }
 
-/// [host] if it still belongs to [target]. Otherwise it has to be proven or
-/// confirmed again, or another one chosen: the number of a guest that was
-/// deleted may belong to a new one.
+/// [host] if it is [target] right now. Otherwise the user has to confirm it
+/// or to choose another one.
 Future<SshHost?> _confirmed(BuildContext context, WidgetRef ref, MaintenanceTarget target, SshHost host) async {
   final serverId = activeServerId(ref);
   if (serverId == null) return null;
-  final state = await ref.read(fileLinksProvider).check(serverId, target, host);
-  if (!context.mounted || !sameServer(context, ref, serverId)) return null;
-  if (state == LinkState.current) return host;
-  if (await _assign(context, ref, serverId, target, host, changed: state == LinkState.changed)) return host;
+  final checked = await _assign(context, ref, serverId, target, host, known: true);
+  if (checked != null) return checked;
   return context.mounted ? chooseFileHost(context, ref, target) : null;
 }
 
@@ -112,7 +109,7 @@ Future<SshHost?> chooseFileHost(BuildContext context, WidgetRef ref, Maintenance
       return null;
     }
     // A wrong machine or failed sign-in leads back to the choice.
-    if (await _assign(context, ref, serverId, target, host)) return host;
+    if (await _assign(context, ref, serverId, target, host) case final assigned?) return assigned;
   }
 }
 
@@ -122,13 +119,15 @@ final class _Choice {
   final SshHost? host;
 }
 
-Future<bool> _assign(
+/// Checks whether [host] is [target], asks if nobody can tell, and remembers
+/// it. A host that is [known] already gets by without a word if all is well.
+Future<SshHost?> _assign(
   BuildContext context,
   WidgetRef ref,
   String serverId,
   MaintenanceTarget target,
   SshHost host, {
-  bool changed = false,
+  bool known = false,
 }) async {
   final l = context.l10n;
   final links = ref.read(fileLinksProvider);
@@ -142,36 +141,37 @@ Future<bool> _assign(
       child: AlertDialog(content: LoadingPanel(message: l.mntLinkVerifying)),
     ),
   );
-  unawaited(navigator.push(progress));
-  ({bool proven, Set<String> marks})? result;
+  if (!known) unawaited(navigator.push(progress));
+  LinkCheck? checked;
   Object? error;
   try {
-    result = await links.verify(target, host, DialogSshPrompter(() => context.mounted ? context : null));
+    checked = await links.check(serverId, target, host, DialogSshPrompter(() => context.mounted ? context : null));
   } on Object catch (e) {
     error = e;
   }
   if (progress.isActive && navigator.mounted) navigator.removeRoute(progress);
-  if (!context.mounted || !sameServer(context, ref, serverId)) return false;
-  if (result == null) {
+  if (!context.mounted || !sameServer(context, ref, serverId)) return null;
+  if (checked == null) {
     await showErrorDetails(context, error!, title: l.mntLinkFailed);
-    return false;
+    return null;
   }
-  if (!result.proven) {
-    final sure = await showConfirmSheet(
+  final sure = checked.state == LinkState.proven || checked.state == LinkState.confirmed;
+  if (!sure) {
+    final confirmed = await showConfirmSheet(
       context,
       icon: LucideIcons.shieldQuestionMark,
       title: l.fmAccessUnprovenTitle(target.name),
       body: [
-        if (changed) l.fmAccessChanged(target.name),
+        if (checked.state == LinkState.changed) l.fmAccessChanged(target.name),
         l.fmAccessUnprovenBody(host.address, target.name),
       ].join('\n\n'),
       confirmLabel: l.fmAccessUnprovenDo,
     );
-    if (!sure || !context.mounted || !sameServer(context, ref, serverId)) return false;
+    if (!confirmed || !context.mounted || !sameServer(context, ref, serverId)) return null;
   }
-  await links.assign(serverId, target, host, result.marks);
-  if (context.mounted) context.showSnack(l.mntLinked(host.displayName, target.name));
-  return true;
+  await links.assign(serverId, target, checked);
+  if (context.mounted && !(known && sure)) context.showSnack(l.mntLinked(checked.host.displayName, target.name));
+  return checked.host;
 }
 
 class _FileHostSheet extends ConsumerStatefulWidget {

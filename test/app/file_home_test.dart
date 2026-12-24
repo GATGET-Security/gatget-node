@@ -186,7 +186,8 @@ void main() {
       app = _app(MemoryKeyValueStore(), backend: backend, connector: connector);
       await app.read(sshHostsProvider.notifier).save(_nas);
     });
-    Future<bool> verify() async => (await app.read(fileLinksProvider).verify(_node, _nas, _Yes())).proven;
+    Future<bool> verify() async =>
+        (await app.read(fileLinksProvider).check('home', _node, _nas, _Yes())).state == LinkState.proven;
 
     test('a proven host needs no second connection', () async {
       expect(await verify(), isTrue);
@@ -235,7 +236,7 @@ void main() {
     final keep = app.listen(fileHostProvider(_node.key), (_, _) {});
     addTearDown(keep.close);
     final links = app.read(fileLinksProvider);
-    await links.assign('home', _node, _nas, {'cert'});
+    await links.assign('home', _node, (state: LinkState.proven, host: _nas, marks: {'cert'}));
     expect(app.read(fileHostProvider(_node.key))?.id, 'nas');
     expect(app.read(maintenanceLinkProvider(_node.key)), isNull);
     expect(app.read(fileSystemsProvider), {
@@ -259,15 +260,19 @@ void main() {
     expect(MaintenanceStore(store).load('home').fileLinks, isEmpty);
   });
 
-  group('a number that is used again', () {
+  group('whether a host is still the system', () {
     late FaultyRepository repo;
+    late _Backend backend;
     late ProviderContainer app;
     late FileLinks links;
+    const nas = SshHost(id: 'nas', name: 'NAS', host: 'nas.invalid', username: 'files', hostKeyFingerprint: 'SHA256:a');
     final guest = MaintenanceTarget.guest(
       Guest.fromResource(const {'type': 'lxc', 'vmid': 100, 'node': 'pve', 'name': 'web', 'status': 'running'}),
     );
     setUp(() async {
       repo = FaultyRepository();
+      backend = _Backend();
+      final connector = _Connector();
       app = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
@@ -275,48 +280,98 @@ void main() {
           secretStoreProvider.overrideWithValue(MemorySecretStore()),
           serverConnectorProvider.overrideWithValue(FakeConnector()),
           repositoryProvider.overrideWithValue(repo),
-          maintenanceBackendProvider.overrideWithValue(_Backend()),
+          maintenanceBackendProvider.overrideWithValue(backend),
+          fileConnectionsProvider.overrideWith((ref) {
+            final all = FileConnections(
+              (_, _) => connector.open(),
+              (id) => ref.read(sshHostsProvider.notifier).byId(id),
+            );
+            ref.onDispose(all.dispose);
+            return all;
+          }),
         ],
       );
       addTearDown(app.dispose);
-      await app.read(sshHostsProvider.notifier).save(_nas);
+      await app.read(sshHostsProvider.notifier).save(nas);
       links = app.read(fileLinksProvider);
-      final result = await links.verify(guest, _nas, _Yes());
-      expect(result.marks, isNotEmpty);
-      await links.assign('home', guest, _nas, result.marks);
     });
+    Future<LinkState> state({String server = 'home', SshHost host = nas}) async =>
+        (await links.check(server, guest, host, _Yes())).state;
+    Future<void> assign() async => links.assign('home', guest, await links.check('home', guest, nas, _Yes()));
     Future<void> setNetwork(String mac) async {
       final ref = guest.guestRef!;
       final networks = (await repo.editableConfig(ref)).networks;
       await repo.updateConfig(ref, {networks.keys.first: 'name=eth0,bridge=vmbr0,hwaddr=$mac,ip=dhcp'});
     }
 
-    test('does not inherit the SSH host', () async {
-      expect(await links.check('home', guest, _nas), LinkState.current);
-      await setNetwork('BC:24:11:99:99:99');
-      expect(await links.check('home', guest, _nas), LinkState.changed);
-      // Chosen again for the new one.
-      await links.assign('home', guest, _nas, (await links.verify(guest, _nas, _Yes())).marks);
-      expect(await links.check('home', guest, _nas), LinkState.current);
+    test('one that proved it has to do so each time', () async {
+      expect(await state(), LinkState.proven);
+      await assign();
+      // A clone with the same host key has the address now.
+      backend.error = const MaintenanceException(AccessProblem.wrongMachine);
+      await expectLater(state(), throwsA(isA<MaintenanceException>()));
+      // It cannot prove it any more: not taken for granted either.
+      backend.error = const MaintenanceException(AccessProblem.notRoot);
+      expect(await state(), LinkState.unknown);
     });
 
-    test('nothing is assumed without an answer, without marks, for another host or server', () async {
-      expect(await links.check('other', guest, _nas), LinkState.unknown);
-      expect(
-        await links.check('home', guest, _nas.copyWith(name: 'x')),
-        LinkState.current,
-        reason: 'the name does not matter',
-      );
-      const moved = SshHost(id: 'nas', name: 'NAS', host: 'elsewhere.invalid', username: 'files');
-      expect(await links.check('home', guest, moved), LinkState.unknown);
-      const other = SshHost(id: 'b', name: 'B', host: 'nas.invalid', username: 'files');
-      expect(await links.check('home', guest, other), LinkState.unknown);
+    test('one that was confirmed counts until the system changes', () async {
+      backend.error = const MaintenanceException(AccessProblem.notRoot);
+      expect(await state(), LinkState.unknown);
+      await assign();
+      expect(await state(), LinkState.confirmed);
+      expect(await state(server: 'other'), LinkState.unknown);
+
+      // Another guest has the number now.
+      await setNetwork('BC:24:11:99:99:99');
+      expect(await state(), LinkState.changed);
+      await assign();
+      expect(await state(), LinkState.confirmed);
+      // Proxmox does not answer.
       repo.unreadable.add(100);
-      expect(await links.check('home', guest, _nas), LinkState.unknown);
+      expect(await state(), LinkState.unknown);
+      await assign();
       repo.unreadable.clear();
-      await links.assign('home', guest, _nas, const {});
-      expect(await links.check('home', guest, _nas), LinkState.unknown);
+      expect(await state(), LinkState.unknown, reason: 'confirmed without knowing which system it was');
     });
+
+    test('or until the host changes', () async {
+      backend.error = const MaintenanceException(AccessProblem.notRoot);
+      await assign();
+      final hosts = app.read(sshHostsProvider.notifier);
+      for (final other in const [
+        SshHost(id: 'nas', name: 'NAS', host: 'nas.invalid', username: 'files', hostKeyFingerprint: 'SHA256:b'),
+        SshHost(id: 'nas', name: 'NAS', host: 'x.invalid', username: 'files', hostKeyFingerprint: 'SHA256:a'),
+      ]) {
+        await hosts.save(other);
+        expect(await state(host: other), LinkState.unknown);
+        // Edited while the check was running: nobody looked at that one.
+        await expectLater(state(), throwsA(isA<SshException>()));
+      }
+      await hosts.save(nas);
+      expect(await state(), LinkState.confirmed);
+    });
+  });
+
+  test('marks of a guest are complete addresses and real ids only', () {
+    Set<String> marks(Map<String, Object> raw) => EditableConfig(type: GuestType.lxc, raw: raw).identityMarks;
+    expect(
+      marks({
+        'net0': 'virtio=BC:24:11:AA:BB:CC,bridge=vmbr0',
+        'net1': 'name=eth1,bridge=vmbr0,hwaddr=bc:24:11:aa:bb:cd,gw6=20:01:0d:b8:00:01:00:01,ip=dhcp',
+        'smbios1': 'uuid=7D2F1C3E-0000-4000-8000-0123456789ab,base64=1',
+      }),
+      {'bc:24:11:aa:bb:cc', 'bc:24:11:aa:bb:cd', '7d2f1c3e-0000-4000-8000-0123456789ab'},
+    );
+    expect(
+      marks({
+        'net0': 'virtio=00:00:00:00:00:00,bridge=vmbr0',
+        'net1': 'name=eth1,ip6=20:01:0d:b8:00:01::1/64',
+        'smbios1': 'uuid=00000000-0000-0000-0000-000000000000',
+      }),
+      isEmpty,
+    );
+    expect(marks({'smbios1': 'uuid=none'}), isEmpty);
   });
 
   test('a host that leads to another machine takes nothing along from the former one', () async {
@@ -337,10 +392,20 @@ void main() {
     await hosts.pin('nas', const SshHostKey(type: 'ssh-ed25519', fingerprint: 'SHA256:x'));
     expect(app.read(browser).clipboard, isNotNull);
 
+    void isEmptyNow() {
+      final s = app.read(browser);
+      expect((s.path, s.files, s.clipboard), (null, null, null));
+      expect(s.selected, isEmpty);
+    }
+
+    // A forgotten key: whatever answers next may be another machine.
+    await hosts.save(_nas);
+    isEmptyNow();
+
+    await app.read(browser.notifier).open('/etc');
+    app.read(browser.notifier).take([file], move: true);
     await hosts.save(const SshHost(id: 'nas', name: 'NAS', host: 'elsewhere.invalid', username: 'files'));
-    final s = app.read(browser);
-    expect((s.path, s.files, s.clipboard), (null, null, null));
-    expect(s.selected, isEmpty);
+    isEmptyNow();
   });
 
   test('the assignments survive a restart', () {

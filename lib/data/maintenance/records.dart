@@ -7,7 +7,7 @@ import 'target.dart';
 
 /// The SSH host chosen for the files of a system.
 final class FileLink {
-  const FileLink({required this.host, required this.place, required this.name, required this.marks});
+  const FileLink({required this.host, required this.place, required this.name, required this.marks, this.confirmedKey});
 
   /// `null` when the entry cannot be read.
   static FileLink? tryParse(Object? raw) => switch (raw) {
@@ -17,7 +17,16 @@ final class FileLink {
       'name': final String name,
       'marks': final List<dynamic> marks,
     } =>
-      FileLink(host: host, place: place, name: name, marks: marks.whereType<String>().toSet()),
+      FileLink(
+        host: host,
+        place: place,
+        name: name,
+        marks: marks.whereType<String>().toSet(),
+        confirmedKey: switch (raw['confirmed']) {
+          final String key => key,
+          _ => null,
+        },
+      ),
     _ => null,
   };
 
@@ -36,7 +45,18 @@ final class FileLink {
   /// Empty if Proxmox did not tell.
   final Set<String> marks;
 
-  Map<String, Object> toJson() => {'host': host, 'place': place, 'name': name, 'marks': marks.toList()};
+  /// Set when nobody could tell whether the host is this system and the
+  /// user said so: the fingerprint of the host key at that time. A host that
+  /// proved it has to do so each time.
+  final String? confirmedKey;
+
+  Map<String, Object> toJson() => {
+    'host': host,
+    'place': place,
+    'name': name,
+    'marks': marks.toList(),
+    'confirmed': ?confirmedKey,
+  };
 }
 
 /// What an [UpdateJob] works on.

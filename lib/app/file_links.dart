@@ -49,18 +49,25 @@ final fileSystemsProvider = Provider.autoDispose<Map<String, Map<String, String?
   return systems;
 });
 
-/// Whether a host still belongs to a system.
+/// How sure it is that a host is a certain system.
 enum LinkState {
-  /// Chosen or proven for exactly this system.
-  current,
+  /// The host proved it just now.
+  proven,
 
-  /// Chosen for a system that looked different: a renewed certificate, new
-  /// network devices – or another guest with the same number.
+  /// Nobody can tell, but the user said so, and nothing has changed since.
+  confirmed,
+
+  /// Nobody can tell, and the system looks different from the one the user
+  /// chose the host for: a renewed certificate, new network devices – or
+  /// another guest with the same number.
   changed,
 
-  /// Never chosen for files, or nobody can tell.
+  /// Nobody can tell, and nothing is known.
   unknown,
 }
+
+/// The [host] as it is saved after the check, and what identified the system.
+typedef LinkCheck = ({LinkState state, SshHost host, Set<String> marks});
 
 final fileLinksProvider = Provider<FileLinks>(FileLinks.new);
 
@@ -90,29 +97,40 @@ final class FileLinks {
 
   static const _patience = Duration(seconds: 8);
 
-  /// Whether [host] was chosen for the system that [target] is now. Asked
-  /// each time before its files are shown.
-  Future<LinkState> check(String serverId, MaintenanceTarget target, SshHost host) async {
-    final link = _ref.read(maintenanceRecordsProvider(serverId)).fileLinks[target.key];
-    if (link == null || _linked([host], link) == null || link.marks.isEmpty) return LinkState.unknown;
-    final now = await _marks(target);
-    if (now.isEmpty) return LinkState.unknown;
-    return now.any(link.marks.contains) ? LinkState.current : LinkState.changed;
-  }
-
-  /// Whether [host] proved to be [target], and the marks of the target the
-  /// proof is about. `false` means that nobody can tell: the account has no shell, or may not see what it takes. Throws
-  /// if it is another machine, or if its files cannot be reached.
-  Future<({bool proven, Set<String> marks})> verify(
-    MaintenanceTarget target,
-    SshHost host,
-    SshPrompter prompter,
-  ) async {
+  /// Whether [host] is [target]. Asked each time before its files are shown:
+  /// the number of a guest and the address of a host can both belong to
+  /// another machine since the last time, and clones often share a host key.
+  /// Throws if it is another machine, or if its files cannot be reached.
+  Future<LinkCheck> check(String serverId, MaintenanceTarget target, SshHost host, SshPrompter prompter) async {
     // Before the proof: a guest exchanged in between is noticed next time.
     final marks = await _marks(target);
+    final proven = await _proves(target, host, prompter);
+    // Signing in may have saved the host key. Edits in the meantime are
+    // about a machine nobody has looked at.
+    final now = _ref.read(sshHostsProvider.notifier).byId(host.id);
+    if (now == null ||
+        now.credentialBinding != host.credentialBinding ||
+        host.hostKeyFingerprint != null && now.hostKeyFingerprint != host.hostKeyFingerprint) {
+      throw const SshException(SshFailure.connection, 'host was changed');
+    }
+    LinkState state() {
+      if (proven) return LinkState.proven;
+      final link = _ref.read(maintenanceRecordsProvider(serverId)).fileLinks[target.key];
+      if (link == null || _linked([now], link) == null || link.marks.isEmpty || marks.isEmpty) return LinkState.unknown;
+      if (!marks.any(link.marks.contains)) return LinkState.changed;
+      final key = link.confirmedKey;
+      return key != null && key == now.hostKeyFingerprint ? LinkState.confirmed : LinkState.unknown;
+    }
+
+    return (state: state(), host: now, marks: marks);
+  }
+
+  /// `false` means that nobody can tell: the account has no shell, or may
+  /// not see what it takes. Its files can be reached then.
+  Future<bool> _proves(MaintenanceTarget target, SshHost host, SshPrompter prompter) async {
     try {
       await _ref.read(maintenanceBackendProvider).verifyHost(target, host, prompter: prompter);
-      return (proven: true, marks: marks);
+      return true;
     } on UnprovenMachineException {
       // Shows nothing to compare.
     } on FormatException {
@@ -129,16 +147,23 @@ final class FileLinks {
     try {
       final fs = await connections.open(host.id, prompter: prompter);
       unawaited(fs.close());
-      return (proven: false, marks: marks);
+      return false;
     } finally {
       connections.release(host.id);
     }
   }
 
-  /// Remembers [host] for [target] of [serverId], after [verify] gave the
-  /// [marks].
-  Future<void> assign(String serverId, MaintenanceTarget target, SshHost host, Set<String> marks) {
-    final link = FileLink(host: host.id, place: host.place, name: target.name, marks: marks);
+  /// Remembers the host of [checked] for [target] of [serverId]. If it is not
+  /// proven, the user has confirmed it.
+  Future<void> assign(String serverId, MaintenanceTarget target, LinkCheck checked) {
+    final host = checked.host;
+    final link = FileLink(
+      host: host.id,
+      place: host.place,
+      name: target.name,
+      marks: checked.marks,
+      confirmedKey: checked.state == LinkState.proven ? null : host.hostKeyFingerprint,
+    );
     return _ref
         .read(maintenanceRecordsProvider(serverId).notifier)
         .change((r) => r.copyWith(fileLinks: {...r.fileLinks, target.key: link}));

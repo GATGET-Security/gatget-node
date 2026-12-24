@@ -639,18 +639,22 @@ final class EditableConfig {
     return {for (final k in keys) k: asString(raw[k]) ?? ''};
   }
 
-  /// MAC addresses of the network devices, in lower case.
+  /// MAC addresses of the network devices, in lower case. Only complete
+  /// values: an IPv6 address may contain something similar.
   Set<String> get macAddresses => {
     for (final net in networks.values)
-      for (final m in RegExp(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}').allMatches(net)) m[0]!.toLowerCase(),
+      for (final m in RegExp(r'=((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})(?=,|$)').allMatches(net))
+        if (m[1] != '00:00:00:00:00:00') m[1]!.toLowerCase(),
   };
 
   /// What tells this guest from another one that gets its number later: its
   /// addresses and, for VMs, the UUID of the simulated hardware. Neither
   /// depends on the name or the node.
   Set<String> get identityMarks {
-    final uuid = parsePropertyString(asString(raw['smbios1']))['uuid'] ?? '';
-    return {...macAddresses, if (uuid.isNotEmpty) uuid.toLowerCase()};
+    final uuid = (parsePropertyString(asString(raw['smbios1']))['uuid'] ?? '').toLowerCase();
+    final valid =
+        RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$').hasMatch(uuid) && uuid.contains(RegExp('[1-9a-f]'));
+    return {...macAddresses, if (valid) uuid};
   }
 
   List<ResizableDisk> get disks {
