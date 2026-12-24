@@ -136,6 +136,8 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
     final connection = await _connection(host, prompter);
+    // The number may belong to another guest since the last time.
+    connection.proven.remove(target.key);
     await _prove(connection, target);
   }
 
@@ -328,10 +330,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         }
       case SystemKind.qemu || SystemKind.lxc:
         final config = await repository.editableConfig(target.guestRef!);
-        final macs = {
-          for (final net in config.networks.values)
-            for (final m in RegExp(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}').allMatches(net)) m[0]!.toLowerCase(),
-        };
+        final macs = config.macAddresses;
         // Such as BSD, where the script finds no addresses.
         if (machine.macs.isEmpty || macs.isEmpty) throw UnprovenMachineException(machine.hostname);
         if (!machine.macs.any(macs.contains)) {

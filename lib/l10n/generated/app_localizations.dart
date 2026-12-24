@@ -3080,6 +3080,12 @@ abstract class AppLocalizations {
   /// **'Change SSH connection'**
   String get fmAccessChange;
 
+  /// No description provided for @fmAccessChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has changed since this connection was chosen. It may be another system with the same number or name.'**
+  String fmAccessChanged(String name);
+
   /// No description provided for @fmAccessDemo.
   ///
   /// In en, this message translates to:

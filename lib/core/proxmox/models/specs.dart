@@ -639,6 +639,20 @@ final class EditableConfig {
     return {for (final k in keys) k: asString(raw[k]) ?? ''};
   }
 
+  /// MAC addresses of the network devices, in lower case.
+  Set<String> get macAddresses => {
+    for (final net in networks.values)
+      for (final m in RegExp(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}').allMatches(net)) m[0]!.toLowerCase(),
+  };
+
+  /// What tells this guest from another one that gets its number later: its
+  /// addresses and, for VMs, the UUID of the simulated hardware. Neither
+  /// depends on the name or the node.
+  Set<String> get identityMarks {
+    final uuid = parsePropertyString(asString(raw['smbios1']))['uuid'] ?? '';
+    return {...macAddresses, if (uuid.isNotEmpty) uuid.toLowerCase()};
+  }
+
   List<ResizableDisk> get disks {
     final pattern = type == GuestType.qemu ? RegExp(r'^(scsi|virtio|sata|ide)\d+$') : RegExp(r'^(rootfs|mp\d+)$');
     final result = <ResizableDisk>[];

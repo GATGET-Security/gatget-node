@@ -30,12 +30,13 @@ more than Proxmox: Linux machines, Docker and other systems.
    node, a guest or the terminal the files open above the tabs, and back
    leads to that page. They share the connection, not the directory.
 6. **A node, VM or container can have an SSH host for files.** Without a choice, the
-   one of maintenance is used. The choice is stored apart, since the
+   one of maintenance is proposed, and checked in the same way before it is used. The choice is stored apart, since the
    account needs no root rights here and maintenance must not use one that
    did not prove what it is.
    - The app compares the certificate of the node, or the MAC addresses of the guest, with what Proxmox says. Another machine is refused.
    - An account without a shell or the rights to show that cannot prove it, neither can a system that shows nothing to compare (BSD). Then the user is told so, and decides.
    - The choice ends when the SSH host is changed to another address, or when the app deletes the guest.
+   - Numbers of guests and names of nodes are used again. So the app also remembers what identified the system: the MAC addresses and the hardware UUID of a guest, the certificate of a node. It compares them each time before the files open. Without a match the host has to prove itself again, or the user confirms it, after being told that the system changed. If Proxmox does not answer, nothing is assumed either.
    - The app does not offer root for this, enables no SSH and configures nothing on the server.
 7. **The history is a list of places:** host, path and time of up to 30 text
    files that were opened. It holds no content, stays on the phone (the app has no
@@ -57,9 +58,11 @@ data), remembering folders that were visited.
 ## Consequences
 
 - Storage takes one tap more than before.
-- The proof is made when the host is assigned, not each time. Afterwards the
-  host key makes sure that it is still the same machine. If a guest is
-  deleted outside the app and its number is used again, the new one gets the
-  old choice. The page names the SSH host, and the choice can be changed there.
+- The proof is made when the host is assigned and when the system looks
+  different. In between, the marks from Proxmox and the host key make sure
+  that both ends are the same. Changing all network devices of a container,
+  or a renewed node certificate, means one more proof.
+- Two guests restored from the same backup without new addresses have the
+  same marks and the same host key. Nothing tells them apart.
 - A path can say something about the user. Who does not want it to be kept
   switches the history off.

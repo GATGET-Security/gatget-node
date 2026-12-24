@@ -1813,6 +1813,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmAccessChange => 'Alterar conexão SSH';
 
   @override
+  String fmAccessChanged(String name) {
+    return '$name mudou desde que esta conexão foi escolhida. Pode ser outro sistema com o mesmo número ou nome.';
+  }
+
+  @override
   String get fmAccessDemo => 'A demonstração não tem conexão SSH para este sistema';
 
   @override

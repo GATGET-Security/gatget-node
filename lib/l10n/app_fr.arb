@@ -496,6 +496,7 @@
   "firewallHint": "Appliquer les règles du pare-feu Proxmox à cette interface",
   "firmware": "Firmware",
   "fmAccessChange": "Changer de connexion SSH",
+  "fmAccessChanged": "{name} a changé depuis le choix de cette connexion. Il peut s’agir d’un autre système portant le même numéro ou le même nom.",
   "fmAccessDemo": "La démo n’a pas de connexion SSH pour ce système",
   "fmAccessHint": "Choisissez la connexion SSH qui mène à ce système. L’app vérifie que c’est bien le cas. Vous voyez et modifiez seulement ce que l’utilisateur connecté peut.",
   "fmAccessNone": "Choisir ou configurer une connexion SSH",

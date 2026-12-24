@@ -1893,6 +1893,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmAccessChange => 'Сменить SSH-подключение';
 
   @override
+  String fmAccessChanged(String name) {
+    return '$name изменился с тех пор, как было выбрано это подключение. Возможно, это другая система с тем же номером или именем.';
+  }
+
+  @override
   String get fmAccessDemo => 'В демо нет SSH-подключения к этой системе';
 
   @override

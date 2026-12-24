@@ -1754,6 +1754,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmAccessChange => 'Ubah koneksi SSH';
 
   @override
+  String fmAccessChanged(String name) {
+    return '$name telah berubah sejak koneksi ini dipilih. Mungkin ini sistem lain dengan nomor atau nama yang sama.';
+  }
+
+  @override
   String get fmAccessDemo => 'Demo tidak punya koneksi SSH untuk sistem ini';
 
   @override

@@ -99,15 +99,18 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
   Map<String, String> _systems(BuildContext context) {
     // What other pages loaded: this one asks no server.
     final overview = ref.watch(lastSeenProvider).overview?.value;
-    String? name(String key) {
+    String? label(MapEntry<String, String?> system) {
+      final MapEntry(:key, value: chosen) = system;
       if (key.startsWith('node/')) return key.substring(5);
       final guest = overview?.guestById(int.tryParse(key.split('/').last) ?? -1);
-      return guest == null ? null : context.guestCode(guest);
+      // With another name it may be another guest with the same number. Its
+      // page finds out.
+      return guest == null || chosen != null && chosen != guest.name ? null : context.guestCode(guest);
     }
 
     return {
       for (final MapEntry(:key, :value) in ref.watch(fileSystemsProvider).entries)
-        if (value.map(name).nonNulls.toList() case final names when names.isNotEmpty) key: names.join(', '),
+        if (value.entries.map(label).nonNulls.toList() case final names when names.isNotEmpty) key: names.join(', '),
     };
   }
 }

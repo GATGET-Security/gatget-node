@@ -1704,6 +1704,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmAccessChange => '更改 SSH 连接';
 
   @override
+  String fmAccessChanged(String name) {
+    return '自选择此连接以来，$name 已发生变化。它可能是编号或名称相同的另一个系统。';
+  }
+
+  @override
   String get fmAccessDemo => '演示中没有此系统的 SSH 连接';
 
   @override

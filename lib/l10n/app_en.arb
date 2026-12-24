@@ -1201,6 +1201,14 @@
   "firewallHint": "Apply the Proxmox firewall rules to this interface",
   "firmware": "Firmware",
   "fmAccessChange": "Change SSH connection",
+  "fmAccessChanged": "{name} has changed since this connection was chosen. It may be another system with the same number or name.",
+  "@fmAccessChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmAccessDemo": "The demo has no SSH connection for this system",
   "fmAccessHint": "Choose the SSH connection that leads to this system. The app checks whether it really does. You see and change what the signed-in user may, no more.",
   "fmAccessNone": "Choose or set up an SSH connection",

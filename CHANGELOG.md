@@ -9,7 +9,7 @@ All notable user-visible changes. Format based on
 ### Added
 
 - **Files as a main view:** SSH connections, quick access to important folders, favorite folders of all hosts, files opened last and running transfers on one page. It also works when the Proxmox server does not answer. Open transfers show as a number on the tab.
-- **Files of a node, VM or container** from its page, also without an assigned SSH host: choose a saved one or set one up there. The app checks that it leads to this system, refuses another machine and tells you when it cannot be checked. No root rights are needed, and nothing changes on the server.
+- **Files of a node, VM or container** from its page, also without an assigned SSH host: choose a saved one or set one up there. The app checks that it leads to this system, refuses another machine and tells you when it cannot be checked. A new guest that gets the number of a deleted one does not inherit its connection. No root rights are needed, and nothing changes on the server.
 - **Recently opened files:** only place and time, only on this phone. Clear the list or switch it off at any time.
 - From the files of a host to its terminal, and the other way round.
 - **Demo mode:** a second SSH host with the files of the container "Fileserver".

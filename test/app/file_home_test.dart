@@ -21,6 +21,7 @@ import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/data/storage/stores.dart';
 
+import '../helpers/faulty_repository.dart';
 import '../helpers/test_app.dart';
 
 const _nas = SshHost(id: 'nas', name: 'NAS', host: 'nas.invalid', username: 'files', rememberPassword: true);
@@ -185,7 +186,7 @@ void main() {
       app = _app(MemoryKeyValueStore(), backend: backend, connector: connector);
       await app.read(sshHostsProvider.notifier).save(_nas);
     });
-    Future<bool> verify() => app.read(fileLinksProvider).verify(_node, _nas, _Yes());
+    Future<bool> verify() async => (await app.read(fileLinksProvider).verify(_node, _nas, _Yes())).proven;
 
     test('a proven host needs no second connection', () async {
       expect(await verify(), isTrue);
@@ -234,11 +235,11 @@ void main() {
     final keep = app.listen(fileHostProvider(_node.key), (_, _) {});
     addTearDown(keep.close);
     final links = app.read(fileLinksProvider);
-    await links.assign('home', _node, _nas);
+    await links.assign('home', _node, _nas, {'cert'});
     expect(app.read(fileHostProvider(_node.key))?.id, 'nas');
     expect(app.read(maintenanceLinkProvider(_node.key)), isNull);
     expect(app.read(fileSystemsProvider), {
-      'nas': {_node.key},
+      'nas': {_node.key: 'pve'},
     });
 
     final hosts = app.read(sshHostsProvider.notifier);
@@ -256,6 +257,66 @@ void main() {
 
     await links.remove('home', _node);
     expect(MaintenanceStore(store).load('home').fileLinks, isEmpty);
+  });
+
+  group('a number that is used again', () {
+    late FaultyRepository repo;
+    late ProviderContainer app;
+    late FileLinks links;
+    final guest = MaintenanceTarget.guest(
+      Guest.fromResource(const {'type': 'lxc', 'vmid': 100, 'node': 'pve', 'name': 'web', 'status': 'running'}),
+    );
+    setUp(() async {
+      repo = FaultyRepository();
+      app = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+          serverConnectorProvider.overrideWithValue(FakeConnector()),
+          repositoryProvider.overrideWithValue(repo),
+          maintenanceBackendProvider.overrideWithValue(_Backend()),
+        ],
+      );
+      addTearDown(app.dispose);
+      await app.read(sshHostsProvider.notifier).save(_nas);
+      links = app.read(fileLinksProvider);
+      final result = await links.verify(guest, _nas, _Yes());
+      expect(result.marks, isNotEmpty);
+      await links.assign('home', guest, _nas, result.marks);
+    });
+    Future<void> setNetwork(String mac) async {
+      final ref = guest.guestRef!;
+      final networks = (await repo.editableConfig(ref)).networks;
+      await repo.updateConfig(ref, {networks.keys.first: 'name=eth0,bridge=vmbr0,hwaddr=$mac,ip=dhcp'});
+    }
+
+    test('does not inherit the SSH host', () async {
+      expect(await links.check('home', guest, _nas), LinkState.current);
+      await setNetwork('BC:24:11:99:99:99');
+      expect(await links.check('home', guest, _nas), LinkState.changed);
+      // Chosen again for the new one.
+      await links.assign('home', guest, _nas, (await links.verify(guest, _nas, _Yes())).marks);
+      expect(await links.check('home', guest, _nas), LinkState.current);
+    });
+
+    test('nothing is assumed without an answer, without marks, for another host or server', () async {
+      expect(await links.check('other', guest, _nas), LinkState.unknown);
+      expect(
+        await links.check('home', guest, _nas.copyWith(name: 'x')),
+        LinkState.current,
+        reason: 'the name does not matter',
+      );
+      const moved = SshHost(id: 'nas', name: 'NAS', host: 'elsewhere.invalid', username: 'files');
+      expect(await links.check('home', guest, moved), LinkState.unknown);
+      const other = SshHost(id: 'b', name: 'B', host: 'nas.invalid', username: 'files');
+      expect(await links.check('home', guest, other), LinkState.unknown);
+      repo.unreadable.add(100);
+      expect(await links.check('home', guest, _nas), LinkState.unknown);
+      repo.unreadable.clear();
+      await links.assign('home', guest, _nas, const {});
+      expect(await links.check('home', guest, _nas), LinkState.unknown);
+    });
   });
 
   test('a host that leads to another machine takes nothing along from the former one', () async {
@@ -283,8 +344,10 @@ void main() {
   });
 
   test('the assignments survive a restart', () {
-    const records = MaintenanceRecords(fileLinks: {'guest/100': (host: 'nas', place: 'nas.invalid:22')});
-    expect(MaintenanceRecords.decode(records.encode()).fileLinks, records.fileLinks);
+    const link = FileLink(host: 'nas', place: 'nas.invalid:22', name: 'web', marks: {'bc:24:11:00:00:01'});
+    const records = MaintenanceRecords(fileLinks: {'guest/100': link});
+    final read = MaintenanceRecords.decode(records.encode()).fileLinks['guest/100']!;
+    expect(read.toJson(), link.toJson());
     expect(MaintenanceRecords.decode('{"files":{"guest/100":"nas"}}').fileLinks, isEmpty);
   });
 

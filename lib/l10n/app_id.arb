@@ -496,6 +496,7 @@
   "firewallHint": "Terapkan aturan firewall Proxmox pada interface ini",
   "firmware": "Firmware",
   "fmAccessChange": "Ubah koneksi SSH",
+  "fmAccessChanged": "{name} telah berubah sejak koneksi ini dipilih. Mungkin ini sistem lain dengan nomor atau nama yang sama.",
   "fmAccessDemo": "Demo tidak punya koneksi SSH untuk sistem ini",
   "fmAccessHint": "Pilih koneksi SSH yang menuju sistem ini. Aplikasi memeriksa apakah itu benar. Anda hanya melihat dan mengubah yang diizinkan bagi pengguna yang masuk.",
   "fmAccessNone": "Pilih atau siapkan koneksi SSH",

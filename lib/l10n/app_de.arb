@@ -496,6 +496,7 @@
   "firewallHint": "Proxmox-Firewall-Regeln auf diese Schnittstelle anwenden",
   "firmware": "Firmware",
   "fmAccessChange": "SSH-Verbindung ändern",
+  "fmAccessChanged": "{name} hat sich geändert, seit diese Verbindung zugeordnet wurde. Es kann ein anderes System mit derselben Nummer oder demselben Namen sein.",
   "fmAccessDemo": "In der Demo gibt es für dieses System keine SSH-Verbindung",
   "fmAccessHint": "Wähle die SSH-Verbindung, die zu diesem System führt. Die App prüft, ob das stimmt. Du siehst und änderst nur, was der angemeldete Benutzer darf.",
   "fmAccessNone": "SSH-Verbindung zuordnen oder einrichten",

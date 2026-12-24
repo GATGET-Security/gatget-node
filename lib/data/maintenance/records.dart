@@ -5,9 +5,39 @@ import '../../core/maintenance/maintenance.dart';
 import '../storage/stores.dart';
 import 'target.dart';
 
-/// The id of an SSH host and the machine it led to when it was chosen
-/// (`SshHost.place`). It ends when the host leads elsewhere.
-typedef FileLink = ({String host, String place});
+/// The SSH host chosen for the files of a system.
+final class FileLink {
+  const FileLink({required this.host, required this.place, required this.name, required this.marks});
+
+  /// `null` when the entry cannot be read.
+  static FileLink? tryParse(Object? raw) => switch (raw) {
+    {
+      'host': final String host,
+      'place': final String place,
+      'name': final String name,
+      'marks': final List<dynamic> marks,
+    } =>
+      FileLink(host: host, place: place, name: name, marks: marks.whereType<String>().toSet()),
+    _ => null,
+  };
+
+  /// Id of the host.
+  final String host;
+
+  /// The machine it led to (`SshHost.place`). Leading elsewhere ends the
+  /// choice.
+  final String place;
+
+  /// The name of the system then, for display only.
+  final String name;
+
+  /// What identified the system then. Numbers of guests and names of nodes
+  /// are used again; without a common mark it counts as another system.
+  /// Empty if Proxmox did not tell.
+  final Set<String> marks;
+
+  Map<String, Object> toJson() => {'host': host, 'place': place, 'name': name, 'marks': marks.toList()};
+}
 
 /// What an [UpdateJob] works on.
 enum JobKind {
@@ -228,7 +258,7 @@ final class MaintenanceRecords {
         },
         fileLinks: {
           for (final e in (j['files'] as Map? ?? const {}).cast<String, dynamic>().entries)
-            if (e.value case [final String host, final String place]) e.key: (host: host, place: place),
+            e.key: ?FileLink.tryParse(e.value),
         },
         docker: {
           for (final e in (j['docker'] as Map? ?? const {}).cast<String, dynamic>().entries)
@@ -298,10 +328,7 @@ final class MaintenanceRecords {
     'failures': {for (final e in failures.entries) e.key: e.value.toJson()},
     'jobs': [for (final j in jobs) j.toJson()],
     'links': links,
-    if (fileLinks.isNotEmpty)
-      'files': {
-        for (final MapEntry(:key, :value) in fileLinks.entries) key: [value.host, value.place],
-      },
+    if (fileLinks.isNotEmpty) 'files': {for (final e in fileLinks.entries) e.key: e.value.toJson()},
     if (docker.isNotEmpty) 'docker': {for (final e in docker.entries) e.key: e.value.toJson()},
   });
 }

@@ -496,6 +496,7 @@
   "firewallHint": "对此接口应用 Proxmox 防火墙规则",
   "firmware": "固件",
   "fmAccessChange": "更改 SSH 连接",
+  "fmAccessChanged": "自选择此连接以来，{name} 已发生变化。它可能是编号或名称相同的另一个系统。",
   "fmAccessDemo": "演示中没有此系统的 SSH 连接",
   "fmAccessHint": "选择通向此系统的 SSH 连接。应用会检查是否属实。您只能查看和更改登录用户有权限的内容。",
   "fmAccessNone": "选择或设置 SSH 连接",

@@ -16,6 +16,7 @@ import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
+import 'package:gatget_node/features/files/file_access.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -259,6 +260,54 @@ void main() {
       await _tap(tester, find.text('NAS'));
       await _tap(tester, find.text('Yes, use it'));
       expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
+      await unmountApp(tester);
+    });
+
+    testWidgets('another guest with the same number is not taken for the former one', (tester) async {
+      final t = await _real(tester, hosts: [_nas]);
+      final repo = t.app.read(repositoryProvider);
+      Future<void> openGuest() async {
+        t.app.read(routerProvider).go(Routes.instance(100));
+        await settle(tester);
+        final row = find.byType(FilesRow);
+        await _show(tester, row);
+        await _tap(tester, row);
+      }
+
+      await openGuest();
+      await _tap(tester, find.text('NAS'));
+      expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
+      await systemBack(tester);
+      await settle(tester);
+
+      // Known: opens at once, even if the proof would fail now.
+      t.backend.error = const MaintenanceException(AccessProblem.wrongMachine, 'other');
+      await _tap(tester, find.byType(FilesRow));
+      expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
+      await systemBack(tester);
+      await settle(tester);
+
+      // Guest 100 is a new one from now on.
+      const ref = GuestRef(node: 'pve', type: GuestType.lxc, vmid: 100);
+      final networks = (await tester.runAsync(() => repo.editableConfig(ref)))!.networks;
+      await tester.runAsync(
+        () => repo.updateConfig(ref, {
+          for (final n in networks.keys) n: 'name=eth0,bridge=vmbr0,hwaddr=BC:24:11:99:99:99,ip=dhcp',
+        }),
+      );
+      await _tap(tester, find.byType(FilesRow));
+      expect(find.byTooltip('Actions for notes.md'), findsNothing);
+      // The error, then the choice of another host.
+      await systemBack(tester);
+      await settle(tester);
+      expect(find.text('NAS'), findsWidgets);
+      await systemBack(tester);
+      await settle(tester);
+
+      // And if nobody can tell, the user is told what happened.
+      t.backend.error = const MaintenanceException(AccessProblem.notRoot);
+      await openGuest();
+      expect(find.textContaining('has changed since this connection was chosen'), findsOneWidget);
       await unmountApp(tester);
     });
 
