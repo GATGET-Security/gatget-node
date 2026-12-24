@@ -136,9 +136,21 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
     final connection = await _connection(host, prompter);
-    // The number may belong to another guest since the last time.
-    connection.proven.remove(target.key);
-    await _prove(connection, target);
+    // Asks the machine again: number and address may both belong to another
+    // one since the last time.
+    final former = connection.identity != null;
+    connection
+      ..identity = null
+      ..proven.remove(target.key);
+    try {
+      await _prove(connection, target);
+    } on SshException catch (e) {
+      if (!former || e.kind != SshFailure.connection && e.kind != SshFailure.timeout) rethrow;
+      // Maybe only the former connection is dead. It ends by itself; a
+      // command may still be waiting for its answer.
+      _pool.removeWhere((_, c) => identical(c, connection));
+      await _prove(await _connection(host, prompter), target);
+    }
   }
 
   static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
@@ -379,7 +391,8 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     // A changed address, user or host key never reuses an old connection.
     final key = '${host.id}|${host.credentialBinding}|${host.hostKeyFingerprint}';
     final pooled = _pool[key];
-    if (pooled != null && !pooled.isClosed) return pooled;
+    // Without a known key, whoever answers next may be another machine.
+    if (pooled != null && !pooled.isClosed && host.hostKeyFingerprint != null) return pooled;
     final SshExec exec;
     try {
       exec = await openSsh(host, prompter);

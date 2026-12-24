@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_connections.dart';
@@ -41,9 +43,11 @@ const _nas = SshHost(
 final class _Backend extends FaultyBackend {
   _Backend(super.inner);
   Object? error;
+  Future<void>? gate;
 
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
+    await gate;
     if (error case final e?) throw e;
   }
 }
@@ -352,6 +356,32 @@ void main() {
       await _tap(tester, row);
       expect(files, findsNothing);
       expect(find.textContaining('has changed since this connection was chosen'), findsOneWidget);
+      await unmountApp(tester);
+    });
+
+    testWidgets('nothing pops up for a user who went on', (tester) async {
+      final t = await _real(tester, hosts: [_nas]);
+      await openNode(tester, t.app);
+      await _tap(tester, find.text('NAS'));
+      await systemBack(tester);
+      await settle(tester);
+      for (final error in [null, const MaintenanceException(AccessProblem.notRoot)]) {
+        final gate = Completer<void>();
+        t.backend
+          ..error = error
+          ..gate = gate.future;
+        await tester.tap(find.byType(FilesRow));
+        await tester.pump();
+        t.app.read(routerProvider).go(Routes.terminal);
+        await settle(tester);
+        gate.complete();
+        await settle(tester);
+        expect(find.byType(FilesPage), findsNothing);
+        expect(find.text('Does this lead to pve?'), findsNothing);
+        t.app.read(routerProvider).go(Routes.node('pve'));
+        await settle(tester);
+        await _show(tester, find.byType(FilesRow));
+      }
       await unmountApp(tester);
     });
 

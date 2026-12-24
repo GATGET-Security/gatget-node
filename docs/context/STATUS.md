@@ -85,7 +85,7 @@ what is real: [testing.md](../testing.md).
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding or agent forwarding.
-- **Files:** with the rights of the SSH user, no `sudo`. Copies on the server go through the phone. That an SSH host belongs to a system is checked each time; without root on it only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
+- **Files:** with the rights of the SSH user, no `sudo`. Copies on the server go through the phone. That an SSH host belongs to a system is checked each time; without a shell in it (nodes: root) only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
