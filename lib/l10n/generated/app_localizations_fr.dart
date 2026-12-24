@@ -1857,7 +1857,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quelqu’un ou quelque chose a modifié ce fichier depuis son ouverture. L’écraser remplace ces modifications ; la version du système est gardée en sauvegarde. Le recharger abandonne vos modifications.';
 
   @override
-  String get fmChangedDeleted => 'Ce fichier n’existe plus sur le système. L’enregistrer le recrée.';
+  String get fmChangedDeleted =>
+      'Ce fichier n’existe plus sur le système. L’enregistrer le recrée. Seul son propriétaire pourra alors l’ouvrir.';
 
   @override
   String get fmChangedLoad => 'Recharger';
@@ -1872,7 +1873,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmConflictFolderHint => 'Les dossiers ne sont jamais fusionnés ni écrasés.';
 
   @override
-  String get fmConflictHint => 'Écraser remplace définitivement les fichiers de destination.';
+  String get fmConflictHint =>
+      'Écraser écrit définitivement le nouveau contenu dans les fichiers existants. Leur propriétaire, leurs droits et leurs listes d’accès restent.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'L’app n’écrase pas les fichiers de plus de $mib Mio : une coupure pourrait en laisser un incomplet. Gardez les deux, ou supprimez d’abord l’ancien.';
+  }
+
+  @override
+  String get fmConflictMoveHint =>
+      'Un déplacement ne remplace jamais rien. Gardez les deux, ou supprimez d’abord ce qui existe.';
 
   @override
   String fmConflictTitle(int count) {
@@ -1884,6 +1895,19 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'L’app ne peut pas savoir si un original est protégé par une liste d’accès (ACL). Avec les mêmes droits, plus d’utilisateurs pourraient lire la copie que l’original.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Seulement le propriétaire';
+
+  @override
+  String get fmCopyAccessSame => 'Mêmes droits que l’original';
+
+  @override
+  String get fmCopyAccessTitle => 'Qui peut ouvrir les copies ?';
 
   @override
   String get fmCopyHere => 'Copier ici';
@@ -1974,6 +1998,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmErrAttributesHint => 'L’utilisateur connecté ne peut pas les définir. Rien n’a été modifié.';
+
+  @override
+  String get fmErrAttributesCopied => 'Tout a été copié, mais seul leur propriétaire peut ouvrir certains dossiers.';
 
   @override
   String get fmErrChanged => 'Modifié entre-temps';
@@ -2082,6 +2109,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Impossible à écraser sans risque';
+
+  @override
   String get fmErrUnsupported => 'Impossible avec cet élément';
 
   @override
@@ -2132,21 +2162,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmGroup => 'Groupe';
 
   @override
+  String get fmGroupAclHint =>
+      'Si cette entrée a une liste d’accès (ACL), les droits du groupe valent aussi pour les utilisateurs et groupes qui y figurent.';
+
+  @override
   String get fmHidden => 'Fichiers cachés';
 
   @override
   String get fmHiddenHint => 'Noms commençant par un point, dont les sauvegardes de cette app';
 
   @override
-  String get fmInPlaceBody =>
-      'Le remplacer d’un coup changerait son propriétaire ou ses droits. L’écriture directe les conserve. Une sauvegarde est faite avant. Si la connexion se coupe pendant l’écriture, le fichier peut être incomplet.';
-
-  @override
   String get fmInPlaceDo => 'Écrire directement';
 
   @override
   String get fmInPlaceNoBackup =>
-      'Vous ne pouvez pas créer de fichiers dans ce dossier : ni sauvegarde, ni remplacement d’un coup. Si la connexion se coupe pendant l’écriture, le fichier peut être incomplet.';
+      'Vous ne pouvez pas créer de fichiers dans ce dossier : il n’y a donc pas de sauvegarde. Si la connexion se coupe pendant l’écriture, le fichier peut rester incomplet.';
 
   @override
   String get fmInPlaceTitle => 'Écrire directement dans le fichier ?';
@@ -2186,10 +2216,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'Déplacer signifie ici : copier via le téléphone, vérifier, puis supprimer l’original. Cela consomme des données pour toute la taille. Rien n’est supprimé si la copie échoue.';
+      'L’app peut seulement le copier là-bas, via le téléphone et en consommant des données. Les listes d’accès et attributs spéciaux ne sont pas copiés. L’original reste donc. Supprimez-le vous-même après avoir vérifié la copie.';
 
   @override
-  String get fmMoveByCopyDo => 'Copier, puis supprimer';
+  String get fmMoveByCopyDo => 'Copier à la place';
 
   @override
   String get fmMoveHere => 'Déplacer ici';
@@ -2411,7 +2441,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmVersionsHint =>
-      'Ce sont des fichiers cachés à côté de l’original. L’app ne les supprime jamais d’elle-même.';
+      'Ce sont des fichiers cachés à côté de l’original, lisibles seulement par son propriétaire. L’app ne les supprime jamais d’elle-même.';
 
   @override
   String fmVersionsOf(String name) {

@@ -151,8 +151,11 @@ version that exists already; failing checks or tests; workflows on `main` that
 changed since the start; a key other than the one pinned in
 `android/release-cert.sha256`; an APK whose certificate does not match.
 
-**Not happy with the draft?** Delete it on the page Releases and start again.
-Nothing else has to be cleaned up, as there is no tag yet.
+**Not happy with the draft?** Merge the correction, delete the draft on the page
+Releases (pencil or bin; it has no tag, so nothing else has to be cleaned up) and
+start again with the same version. A run refuses to continue while the old draft
+is there, so the two cannot be mixed up. The new APK has a higher versionCode
+and installs over the old one, if you tried that.
 
 **Something is wrong after publishing?** Delete the release and its tag, raise the
 version and release again. Do not reuse a version that somebody may have

@@ -1916,7 +1916,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Файл был изменён после того, как вы его открыли. Перезапись заменит эти изменения; версия в системе сохранится как копия. Загрузка отбросит ваши изменения.';
 
   @override
-  String get fmChangedDeleted => 'Этого файла больше нет в системе. Сохранение создаст его заново.';
+  String get fmChangedDeleted =>
+      'Этого файла больше нет в системе. Сохранение создаст его заново. Открыть его тогда сможет только владелец.';
 
   @override
   String get fmChangedLoad => 'Загрузить заново';
@@ -1931,7 +1932,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmConflictFolderHint => 'Папки никогда не объединяются и не перезаписываются.';
 
   @override
-  String get fmConflictHint => 'Перезапись безвозвратно заменит файлы в месте назначения.';
+  String get fmConflictHint =>
+      'Перезапись безвозвратно записывает новое содержимое в существующие файлы. Их владелец, права и списки доступа сохраняются.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'Приложение не перезаписывает файлы больше $mib МиБ: при обрыве связи мог бы остаться неполный файл. Оставьте оба или сначала удалите старый.';
+  }
+
+  @override
+  String get fmConflictMoveHint =>
+      'Перемещение никогда ничего не заменяет. Оставьте оба или сначала удалите существующее.';
 
   @override
   String fmConflictTitle(int count) {
@@ -1945,6 +1956,19 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'Приложение не может узнать, защищён ли оригинал списком доступа (ACL). С теми же правами копию могло бы прочитать больше пользователей, чем оригинал.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Только владелец';
+
+  @override
+  String get fmCopyAccessSame => 'Права как у оригинала';
+
+  @override
+  String get fmCopyAccessTitle => 'Кто может открывать копии?';
 
   @override
   String get fmCopyHere => 'Копировать сюда';
@@ -2046,6 +2070,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmErrAttributesHint => 'Вошедший пользователь не может их задать. Ничего не изменено.';
+
+  @override
+  String get fmErrAttributesCopied => 'Всё скопировано, но некоторые папки может открыть только их владелец.';
 
   @override
   String get fmErrChanged => 'Изменено за это время';
@@ -2152,6 +2179,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Нельзя безопасно перезаписать';
+
+  @override
   String get fmErrUnsupported => 'С этим невозможно';
 
   @override
@@ -2218,21 +2248,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmGroup => 'Группа';
 
   @override
+  String get fmGroupAclHint =>
+      'Если у этого объекта есть список доступа (ACL), права группы действуют и для указанных в нём пользователей и групп.';
+
+  @override
   String get fmHidden => 'Скрытые файлы';
 
   @override
   String get fmHiddenHint => 'Имена, начинающиеся с точки, в том числе копии этого приложения';
 
   @override
-  String get fmInPlaceBody =>
-      'Замена одним шагом изменила бы владельца или права. Прямая запись их сохраняет. Сначала создаётся копия. Если соединение прервётся во время записи, файл может быть неполным.';
-
-  @override
   String get fmInPlaceDo => 'Записать напрямую';
 
   @override
   String get fmInPlaceNoBackup =>
-      'В этой папке нельзя создавать файлы, поэтому не будет ни копии, ни замены одним шагом. Если соединение прервётся во время записи, файл может быть неполным.';
+      'В этой папке нельзя создавать файлы, поэтому копии не будет. Если соединение прервётся во время записи, файл может остаться неполным.';
 
   @override
   String get fmInPlaceTitle => 'Записать прямо в файл?';
@@ -2272,10 +2302,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'Перемещение здесь означает: копирование через телефон, проверка, затем удаление оригинала. Расходуется трафик на весь объём. Если копия не удастся, ничего не удаляется.';
+      'Туда приложение может только скопировать, через телефон и с расходом трафика. Списки доступа и особые атрибуты не копируются. Поэтому оригинал остаётся. Удалите его сами, когда проверите копию.';
 
   @override
-  String get fmMoveByCopyDo => 'Копировать, затем удалить';
+  String get fmMoveByCopyDo => 'Скопировать';
 
   @override
   String get fmMoveHere => 'Переместить сюда';
@@ -2511,7 +2541,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmVersions => 'Прежние версии';
 
   @override
-  String get fmVersionsHint => 'Они лежат скрытыми файлами рядом с оригиналом. Приложение само их не удаляет.';
+  String get fmVersionsHint =>
+      'Они лежат скрытыми файлами рядом с оригиналом, и прочитать их может только его владелец. Приложение само их не удаляет.';
 
   @override
   String fmVersionsOf(String name) {

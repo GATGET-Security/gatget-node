@@ -1836,7 +1836,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alguém ou algo alterou este arquivo depois que você o abriu. Sobrescrever substitui essas alterações; a versão do sistema fica como cópia. Recarregar descarta suas alterações.';
 
   @override
-  String get fmChangedDeleted => 'Este arquivo não existe mais no sistema. Salvar o cria novamente.';
+  String get fmChangedDeleted =>
+      'Este arquivo não existe mais no sistema. Salvar o cria novamente. Então só o proprietário poderá abri-lo.';
 
   @override
   String get fmChangedLoad => 'Recarregar';
@@ -1851,7 +1852,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmConflictFolderHint => 'Pastas nunca são mescladas nem sobrescritas.';
 
   @override
-  String get fmConflictHint => 'Sobrescrever substitui definitivamente os arquivos no destino.';
+  String get fmConflictHint =>
+      'Sobrescrever grava definitivamente o novo conteúdo nos arquivos existentes. O proprietário, as permissões e as listas de acesso deles permanecem.';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return 'O app não sobrescreve arquivos com mais de $mib MiB: uma queda de conexão poderia deixar um pela metade. Mantenha ambos ou exclua o antigo antes.';
+  }
+
+  @override
+  String get fmConflictMoveHint => 'Mover nunca substitui nada. Mantenha ambos ou exclua antes o que já existe.';
 
   @override
   String fmConflictTitle(int count) {
@@ -1863,6 +1873,19 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody =>
+      'O app não consegue saber se um original é protegido por uma lista de acesso (ACL). Com as mesmas permissões, mais usuários poderiam ler a cópia do que o original.';
+
+  @override
+  String get fmCopyAccessPrivate => 'Só o proprietário';
+
+  @override
+  String get fmCopyAccessSame => 'Mesmas permissões do original';
+
+  @override
+  String get fmCopyAccessTitle => 'Quem pode abrir as cópias?';
 
   @override
   String get fmCopyHere => 'Copiar aqui';
@@ -1953,6 +1976,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmErrAttributesHint => 'O usuário conectado não pode defini-los. Nada foi alterado.';
+
+  @override
+  String get fmErrAttributesCopied => 'Tudo foi copiado, mas algumas pastas só podem ser abertas pelo proprietário.';
 
   @override
   String get fmErrChanged => 'Alterado nesse meio-tempo';
@@ -2060,6 +2086,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => 'Não pode ser sobrescrito com segurança';
+
+  @override
   String get fmErrUnsupported => 'Não é possível com isto';
 
   @override
@@ -2110,21 +2139,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmGroup => 'Grupo';
 
   @override
+  String get fmGroupAclHint =>
+      'Se esta entrada tiver uma lista de acesso (ACL), as permissões do grupo também valem para os usuários e grupos dela.';
+
+  @override
   String get fmHidden => 'Arquivos ocultos';
 
   @override
   String get fmHiddenHint => 'Nomes que começam com ponto, também as cópias deste app';
 
   @override
-  String get fmInPlaceBody =>
-      'Substituí-lo de uma vez mudaria o proprietário ou as permissões. Gravar diretamente os mantém. Antes é feita uma cópia. Se a conexão cair durante a gravação, o arquivo pode ficar incompleto.';
-
-  @override
   String get fmInPlaceDo => 'Gravar diretamente';
 
   @override
   String get fmInPlaceNoBackup =>
-      'Você não pode criar arquivos nesta pasta, então não há cópia nem substituição de uma vez. Se a conexão cair durante a gravação, o arquivo pode ficar incompleto.';
+      'Você não pode criar arquivos nesta pasta, então não há cópia. Se a conexão cair durante a gravação, o arquivo pode ficar incompleto.';
 
   @override
   String get fmInPlaceTitle => 'Gravar diretamente no arquivo?';
@@ -2164,10 +2193,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmMoveByCopy =>
-      'Mover para lá significa copiar pelo celular, verificar e depois excluir o original. Isso usa dados pelo tamanho total. Nada é excluído se a cópia falhar.';
+      'O app só pode copiá-lo para lá, pelo celular e usando dados. Listas de acesso e atributos especiais não são copiados. Por isso o original fica. Exclua-o você mesmo depois de verificar a cópia.';
 
   @override
-  String get fmMoveByCopyDo => 'Copiar e depois excluir';
+  String get fmMoveByCopyDo => 'Copiar em vez disso';
 
   @override
   String get fmMoveHere => 'Mover para cá';
@@ -2388,7 +2417,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmVersions => 'Versões anteriores';
 
   @override
-  String get fmVersionsHint => 'Ficam como arquivos ocultos ao lado do original. O app nunca os exclui sozinho.';
+  String get fmVersionsHint =>
+      'Ficam como arquivos ocultos ao lado do original, e só o proprietário dele pode lê-los. O app nunca os exclui sozinho.';
 
   @override
   String fmVersionsOf(String name) {

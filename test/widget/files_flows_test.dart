@@ -76,11 +76,13 @@ void main() {
       await ops.createText('/tmp/$d/app.log', utf8.encode('from $d'));
     }
     final browser = t.app.read(fileBrowserProvider(_host).notifier)
-      ..take([await fs.stat('/tmp/a/app.log'), await fs.stat('/tmp/b/app.log')], move: true);
+      ..take([await fs.stat('/tmp/a/app.log'), await fs.stat('/tmp/b/app.log')], move: false);
     unawaited(browser.open('/tmp/c'));
     await settle(tester);
-    await _tap(tester, find.text('Move here'));
+    await _tap(tester, find.text('Copy here'));
     await _tap(tester, find.textContaining('Overwrite'));
+    await _tap(tester, find.text('Only the owner'));
+    await settle(tester, steps: 20);
     final contents = {for (final f in await fs.list('/tmp/c')) utf8.decode((await ops.openText(f.path)).bytes)};
     expect(contents, {'from a', 'from b'});
   });
@@ -186,7 +188,11 @@ void main() {
     await _tap(tester, find.text('Copy here'));
     expect(find.text('2 names already exist'), findsOneWidget);
     await _tap(tester, find.text('Keep both'));
+    expect(find.text('Who may open the copies?'), findsOneWidget);
+    await _tap(tester, find.text('Same permissions as the original'));
     await settle(tester, steps: 20);
+    final fs = await t.files.open();
+    expect((await fs.stat('/etc/hosts (2)')).octal, (await fs.stat('/etc/hosts')).octal);
     expect((await _names(t.files, '/etc')).where((n) => n.startsWith('host')), hasLength(4));
 
     await _menu(tester, 'motd', 'Move to …');
@@ -205,10 +211,36 @@ void main() {
     await _tap(tester, find.text('Move here'));
     expect(find.text('On another file system'), findsOneWidget);
     expect(await _names(t.files, '/opt'), {'homepage'});
-    await _tap(tester, find.text('Copy, then delete'));
+    await _tap(tester, find.text('Copy instead'));
+    await _tap(tester, find.text('Only the owner'));
     await settle(tester, steps: 20);
     expect(await _names(t.files, '/mnt/pve/nas'), contains('homepage'));
-    expect(await _names(t.files, '/opt'), isEmpty);
+    expect((await (await t.files.open()).stat('/mnt/pve/nas/homepage')).octal, '0700');
+    expect(await _names(t.files, '/opt'), {'homepage'}, reason: 'the original stays');
+  });
+
+  testWidgets('overwriting is not offered for moves and large files', (tester) async {
+    final t = await _open(tester, path: '/tmp');
+    final fs = await t.files.open();
+    final ops = FileOperations(fs);
+    await fs.makeDirectory('/tmp/a');
+    for (final p in ['/tmp/x', '/tmp/a/x']) {
+      await ops.createText(p, utf8.encode(p));
+    }
+    final browser = t.app.read(fileBrowserProvider(_host).notifier)..take([await fs.stat('/tmp/a/x')], move: true);
+    unawaited(browser.open('/tmp'));
+    await settle(tester);
+    await _tap(tester, find.text('Move here'));
+    expect(find.textContaining('Moving never replaces anything'), findsOneWidget);
+    expect(find.textContaining('Overwrite'), findsNothing);
+    await _tap(tester, find.text('Leave out'));
+
+    await (await fs.openForWriting('/tmp/x')).setSize(9 << 20);
+    browser.take([await fs.stat('/tmp/a/x')], move: false);
+    await settle(tester);
+    await _tap(tester, find.text('Copy here'));
+    expect(find.textContaining('does not overwrite files over 8 MiB'), findsOneWidget);
+    expect(find.textContaining('Overwrite'), findsNothing);
   });
 
   testWidgets('upload and download with progress; an interruption is continued', (tester) async {

@@ -357,6 +357,7 @@ void demoFlows(Boot boot) {
     await r.tap(l.fmCopyTo);
     await r.press(l.fmCopyHere);
     await r.tap(l.fmKeepBoth);
+    await r.press(l.fmCopyAccessPrivate);
     await r.see(l.fmTransfersDone(1), seconds: 30);
 
     await r.tap(find.byTooltip(l.fmAdd));

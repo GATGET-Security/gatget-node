@@ -132,7 +132,8 @@ remote() {
   # Uses the sign-ins stored on the system.
   if docker buildx version >/dev/null 2>&1; then
     a=$(timeout 40 docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1" 2>&1)
-    g=$(printf '%s\n' "$a" | grep -E '^sha256:[0-9a-f]{64}$' | head -n 1)
+    # Older versions ignore the format and print an overview.
+    g=$(printf '%s\n' "$a" | sed -n 's/^\(Digest: *\)\{0,1\}\(sha256:[0-9a-f]\{64\}\)$/\2/p' | head -n 1)
     if [ -n "$g" ]; then echo "$g"; return; fi
   elif ! has curl; then
     echo '!tool'; return

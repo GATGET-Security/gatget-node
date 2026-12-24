@@ -46,8 +46,8 @@ final class FileConnections {
   final _timers = <String, Timer>{};
 
   /// Hidden files of this app on each host that a broken connection left,
-  /// and what they were to become.
-  final _leftovers = <String, Map<String, String>>{};
+  /// by their path.
+  final _leftovers = <String, Map<String, HiddenFiles>>{};
 
   /// Of those, the ones an interrupted upload still needs.
   final _needed = <String>{};
@@ -122,12 +122,12 @@ final class FileConnections {
   /// The rules of the file manager for a session on [hostId].
   FileOperations operations(String hostId, RemoteFs fs) => FileOperations(
     fs,
-    onTemporary: (path, target, {required exists}) {
-      final paths = _leftovers.putIfAbsent(hostId, () => {});
-      exists ? paths[path] = target : paths.remove(path);
-      if (!exists && _written.contains(path)) unawaited(_remember(hostId));
+    onHidden: (hidden, {required exists}) {
+      final all = _leftovers.putIfAbsent(hostId, () => {});
+      exists ? all[hidden.path] = hidden : all.remove(hidden.path);
+      if (!exists && _written.contains(hidden.path)) unawaited(_remember(hostId));
     },
-    beforeAside: (_) => _remember(hostId),
+    remember: (_) => _remember(hostId),
   );
 
   /// An upload depends on [temporary]: nothing tidies it away.
@@ -137,16 +137,26 @@ final class FileConnections {
 
   void forget(String temporary) => _needed.remove(temporary);
 
+  /// The user gave up what [hidden] was for: whoever tidies it away takes a
+  /// broken overwriting back. Returns whether anything is left of it.
+  bool giveUp(String hostId, HiddenFiles hidden) {
+    hidden.undo = true;
+    forget(hidden.path);
+    if (_leftovers[hostId]?.containsKey(hidden.path) != true) return false;
+    unawaited(_remember(hostId));
+    return true;
+  }
+
   /// Paths of [_leftovers] that are in the [store].
   final _written = <String>{};
 
   Future<void> _remember(String hostId) async {
     final host = _known[hostId];
     if (host == null || host.demo) return;
-    final paths = _leftovers[hostId] ?? const {};
+    final paths = _leftovers[hostId] ?? const <String, HiddenFiles>{};
     _written.addAll(paths.keys);
     if (paths.isEmpty) return await store?.remove(leftoversKey(hostId));
-    await store?.setString(leftoversKey(hostId), jsonEncode({'host': host.credentialBinding, 'paths': paths}));
+    await store?.setString(leftoversKey(hostId), jsonEncode({'host': host.credentialBinding, 'hidden': paths}));
   }
 
   /// What an earlier run of the app left on [host], if it is still that one.
@@ -158,10 +168,12 @@ final class FileConnections {
       if (raw == null || host.demo) return;
       final saved = jsonDecode(raw) as Map<String, Object?>;
       if (saved['host'] != host.credentialBinding) return;
-      final paths = saved['paths']! as Map<String, Object?>;
+      final paths = saved['hidden']! as Map<String, Object?>;
       final known = _leftovers.putIfAbsent(host.id, () => {});
       for (final MapEntry(:key, :value) in paths.entries) {
-        if (value is String && key.endsWith('.gatget.tmp')) known.putIfAbsent(key, () => value);
+        if (value is Map<String, Object?> && key.endsWith('.gatget.tmp')) {
+          known.putIfAbsent(key, () => HiddenFiles.fromJson(key, value));
+        }
       }
       _written.addAll(paths.keys);
     } on Object {
@@ -175,16 +187,16 @@ final class FileConnections {
   /// Removes what a broken connection left. Only paths this app created,
   /// with random names.
   Future<void> _tidy(String hostId, FileConnection connection) async {
-    final paths = [
-      for (final e in _leftovers[hostId]?.entries ?? const <MapEntry<String, String>>[])
-        if (!_needed.contains(e.key)) e,
+    final left = [
+      for (final h in _leftovers[hostId]?.values ?? const <HiddenFiles>[])
+        if (!_needed.contains(h.path)) h,
     ];
-    if (paths.isEmpty) return;
+    if (left.isEmpty) return;
     try {
       final fs = await connection.open();
       final ops = operations(hostId, fs);
-      for (final MapEntry(:key, :value) in paths) {
-        await ops.discard(key, value);
+      for (final hidden in left) {
+        await ops.discard(hidden);
         if (fs.isClosed) return;
       }
       await fs.close();

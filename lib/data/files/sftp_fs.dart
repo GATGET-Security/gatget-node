@@ -74,17 +74,14 @@ final class SftpConnection implements FileConnection {
 final class SftpFs implements RemoteFs {
   /// The library always prefers a rename that overwrites if the server
   /// offers one. [rename] must never overwrite, so that offer is taken out
-  /// of the list and only put back for [replace].
-  SftpFs._(this._client, this._sftp, this._extensions) : _posixRename = _extensions.remove(_posix);
+  /// of the list.
+  SftpFs._(this._client, this._sftp, Map<String, String> extensions) {
+    extensions.remove('posix-rename@openssh.com');
+  }
 
   final SSHClient _client;
   final SftpClient _sftp;
-  final Map<String, String> _extensions;
-  final String? _posixRename;
-  Future<void> _renames = Future.value();
   bool _closed = false;
-
-  static const _posix = 'posix-rename@openssh.com';
 
   /// Longest wait for a single answer. A server that is silent for longer is
   /// treated as gone.
@@ -289,9 +286,9 @@ final class SftpFs implements RemoteFs {
   // --- Changing ---------------------------------------------------------------
 
   @override
-  Future<void> makeDirectory(String path, {bool private = false}) => _change(
+  Future<void> makeDirectory(String path, {int? mode}) => _change(
     path,
-    () => _sftp.mkdir(path, private ? SftpFileAttrs(mode: SftpFileMode.value(0x1c0)) : null),
+    () => _sftp.mkdir(path, mode == null ? null : SftpFileAttrs(mode: SftpFileMode.value(mode))),
     mayExist: true,
   );
 
@@ -299,38 +296,14 @@ final class SftpFs implements RemoteFs {
   @override
   Future<void> makeLink(String path, String target) => _change(path, () => _sftp.link(target, path), mayExist: true);
 
-  /// One rename at a time, because they share the list of extensions.
-  Future<void> _rename(String from, String to, {required bool posix}) {
-    final turn = _renames.then((_) async {
-      if (posix) _extensions[_posix] = _posixRename!;
-      try {
-        await _do(from, () => _sftp.rename(from, to));
-      } finally {
-        _extensions.remove(_posix);
-      }
-    });
-    _renames = turn.then((_) {}, onError: (Object _) {});
-    return turn;
-  }
-
   @override
   Future<void> rename(String from, String to) async {
     // Not every server refuses by itself.
     if (await _exists(to)) throw RemoteFsException(FileFailure.exists, to);
     try {
-      await _rename(from, to, posix: false);
+      await _do(from, () => _sftp.rename(from, to));
     } on RemoteFsException catch (e) {
       throw await _explain(e, to, mayExist: true);
-    }
-  }
-
-  @override
-  Future<void> replace(String from, String to) async {
-    if (_posixRename != '1') throw RemoteFsException(FileFailure.unsupported, to);
-    try {
-      await _rename(from, to, posix: true);
-    } on RemoteFsException catch (e) {
-      throw await _explain(e, to);
     }
   }
 
@@ -360,7 +333,10 @@ final class SftpFs implements RemoteFs {
     try {
       file = await _do(
         path,
-        () => _sftp.open(path, mode: SftpFileOpenMode.write | SftpFileOpenMode.create | SftpFileOpenMode.exclusive),
+        () => _sftp.open(
+          path,
+          mode: SftpFileOpenMode.read | SftpFileOpenMode.write | SftpFileOpenMode.create | SftpFileOpenMode.exclusive,
+        ),
       );
     } on RemoteFsException catch (e) {
       throw await _explain(e, path, mayExist: true);
@@ -387,8 +363,11 @@ final class SftpFs implements RemoteFs {
       _SftpWriter(this, await _do(path, () => _sftp.open(path)), path, 0);
 
   @override
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0}) async =>
-      _SftpWriter(this, await _do(path, () => _sftp.open(path, mode: SftpFileOpenMode.write)), path, offset);
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) async {
+    const write = SftpFileOpenMode.write;
+    final mode = readable ? SftpFileOpenMode.read | write : write;
+    return _SftpWriter(this, await _do(path, () => _sftp.open(path, mode: mode)), path, offset);
+  }
 }
 
 /// Sends chunks ahead, but never more than the window allows: that bounds
@@ -436,6 +415,24 @@ final class _SftpWriter implements RemoteWriter {
   Future<void> flush() async {
     await Future.wait(_pending.toList());
     await _check();
+  }
+
+  @override
+  Future<void> restart() async {
+    await Future.wait(_pending.toList());
+    _error = null;
+    _offset = 0;
+  }
+
+  @override
+  Future<Uint8List> read(int length) async {
+    await flush();
+    final out = BytesBuilder(copy: false);
+    final chunks = StreamIterator(_file.read(length: length, chunkSize: SftpFs._chunk));
+    while (await _fs._do(_path, chunks.moveNext)) {
+      out.add(chunks.current);
+    }
+    return out.takeBytes();
   }
 
   @override

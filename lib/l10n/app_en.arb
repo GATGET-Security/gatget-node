@@ -1221,12 +1221,21 @@
   },
   "fmCancelled": "Cancelled",
   "fmChangedBody": "Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.",
-  "fmChangedDeleted": "This file no longer exists on the system. Saving creates it again.",
+  "fmChangedDeleted": "This file no longer exists on the system. Saving creates it again. Then only its owner may open it.",
   "fmChangedLoad": "Load again",
   "fmChangedOverwrite": "Save anyway",
   "fmClearTransfers": "Clear finished",
   "fmConflictFolderHint": "Folders are never merged or overwritten.",
-  "fmConflictHint": "Overwriting replaces the files on the target for good.",
+  "fmConflictHint": "Overwriting writes the new content into the existing files for good. Their owner, permissions and access lists stay.",
+  "fmConflictLargeHint": "The app does not overwrite files over {mib} MiB: a lost connection could leave half of one. Keep both, or delete the old one first.",
+  "@fmConflictLargeHint": {
+    "placeholders": {
+      "mib": {
+        "type": "int"
+      }
+    }
+  },
+  "fmConflictMoveHint": "Moving never replaces anything. Keep both, or delete what is there first.",
   "fmConflictTitle": "{count, plural, =1{{count} name already exists} other{{count} names already exist}}",
   "@fmConflictTitle": {
     "placeholders": {
@@ -1235,6 +1244,10 @@
       }
     }
   },
+  "fmCopyAccessBody": "The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.",
+  "fmCopyAccessPrivate": "Only the owner",
+  "fmCopyAccessSame": "Same permissions as the original",
+  "fmCopyAccessTitle": "Who may open the copies?",
   "fmCopyHere": "Copy here",
   "fmCopyPath": "Copy path",
   "fmCopyTo": "Copy to …",
@@ -1308,6 +1321,7 @@
   },
   "fmErrAttributes": "Owner or permissions cannot be kept",
   "fmErrAttributesHint": "The signed-in user may not set them. Nothing was changed.",
+  "fmErrAttributesCopied": "Everything was copied, but only their owner may open some of the folders.",
   "fmErrChanged": "Changed in the meantime",
   "fmErrChangedHint": "{path} is no longer what you looked at. Nothing more was changed.",
   "@fmErrChangedHint": {
@@ -1387,6 +1401,7 @@
       }
     }
   },
+  "fmErrUnsafe": "Cannot be overwritten safely",
   "fmErrUnsupported": "Not possible with this",
   "fmExecute": "Run",
   "fmFiles": "{count, plural, =1{{count} file} other{{count} files}}",
@@ -1442,11 +1457,11 @@
   },
   "fmGoTo": "Go to path",
   "fmGroup": "Group",
+  "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
-  "fmInPlaceBody": "Replacing it in one step would change its owner or permissions. Writing directly keeps them. A backup is made first. If the connection breaks while writing, the file may be incomplete.",
   "fmInPlaceDo": "Write directly",
-  "fmInPlaceNoBackup": "You may not create files in this folder, so there is no backup and no replacing in one step. If the connection breaks while writing, the file may be incomplete.",
+  "fmInPlaceNoBackup": "You may not create files in this folder, so there is no backup. If the connection breaks while writing, the file may stay incomplete.",
   "fmInPlaceTitle": "Write into the file directly?",
   "fmInterrupted": "Interrupted at {amount}",
   "@fmInterrupted": {
@@ -1465,8 +1480,8 @@
   "fmModified": "Modified",
   "fmMountsUnknown": "The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.",
   "fmMove": "Move",
-  "fmMoveByCopy": "A move there means: copy over the phone, check, then delete the original. This uses data for the whole size. Nothing is deleted if the copy fails.",
-  "fmMoveByCopyDo": "Copy, then delete",
+  "fmMoveByCopy": "The app can only copy it there, over the phone and using data. Access lists and special attributes are not copied. So the original stays. Delete it yourself once you have checked the copy.",
+  "fmMoveByCopyDo": "Copy instead",
   "fmMoveHere": "Move here",
   "fmMoveTo": "Move to …",
   "fmMoveWhere": "open the folder to move to",
@@ -1597,7 +1612,7 @@
   "fmUpload": "Upload from the phone",
   "fmVersionLoaded": "Loaded into the editor. Save to use it.",
   "fmVersions": "Former versions",
-  "fmVersionsHint": "They lie as hidden files next to the original. The app never deletes them on its own.",
+  "fmVersionsHint": "They lie as hidden files next to the original, and only its owner can read them. The app never deletes them on its own.",
   "fmVersionsOf": "Former versions of {name}",
   "@fmVersionsOf": {
     "placeholders": {

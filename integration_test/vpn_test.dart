@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,7 +12,9 @@ import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/remote_access.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/vpn_profiles.dart';
+import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/files/sftp_fs.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
@@ -209,6 +212,58 @@ Future<void> _journey(Robot r) async {
   final shell = await ssh;
   expect((await shell.run('cat', input: 'through the tunnel')).stdout, contains('through the tunnel'));
   await shell.close();
+
+  step('files through the tunnel, also when it is cut off');
+  final key = SshCredentials(privateKey: (await _lab('/ssh'))! as String);
+  Future<FileOperations> files() async {
+    final c = await SftpConnection.connect(
+      host: const SshHost(id: 'x', name: '', host: _server, username: 'root', auth: SshAuthMethod.key),
+      credentials: key,
+      prompter: _TrustNew(),
+      onPin: (_) async {},
+    );
+    addTearDown(c.close);
+    return FileOperations(await c.open());
+  }
+
+  var ops = await files();
+  final folder = '/tmp/gatget-vpn-${DateTime.now().microsecondsSinceEpoch}';
+  await ops.fs.makeDirectory(folder);
+  final content = Uint8List.fromList(List.generate(6 << 20, (i) => i * 31 >> 3 & 0xff));
+  HiddenFiles? part;
+  await expectLater(
+    ops.writeFile(
+      target: '$folder/up',
+      size: content.length,
+      onStarted: (p) => part = p,
+      open: (_) async* {
+        yield Uint8List.sublistView(content, 0, 2 << 20);
+        await _lab('/wireguard', {'of': 'home', 'on': '0'});
+        yield Uint8List.sublistView(content, 2 << 20);
+      },
+    ),
+    throwsA(isA<RemoteFsException>().having((e) => e.kind, 'kind', FileFailure.lost)),
+  );
+  await _lab('/wireguard', {'of': 'home', 'on': '1'});
+  await r.path(ServerPath.tunnel, seconds: 90);
+  await r.connected('home');
+  ops = await files();
+  expect(await ops.isGone(part!), isFalse);
+  await ops.writeFile(
+    target: '$folder/up',
+    size: content.length,
+    resume: part,
+    open: (offset) => Stream.value(Uint8List.sublistView(content, offset)),
+  );
+  final back = BytesBuilder(copy: false);
+  await for (final chunk in ops.fs.read('$folder/up')) {
+    back.add(chunk);
+  }
+  expect(sameBytes(back.takeBytes(), content), isTrue);
+  await ops.createText('$folder/f', Uint8List.fromList(utf8.encode('old')));
+  await ops.saveText(await ops.openText('$folder/f'), Uint8List.fromList(utf8.encode('new')));
+  expect(utf8.decode((await ops.openText('$folder/f')).bytes), 'new');
+  await ops.fs.close();
   r.open(Routes.dashboard);
   await r.settle();
 

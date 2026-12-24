@@ -15,7 +15,6 @@ IconData _icon(TransferKind k) => switch (k) {
   TransferKind.upload => LucideIcons.upload,
   TransferKind.download => LucideIcons.download,
   TransferKind.copy => LucideIcons.copy,
-  TransferKind.move => LucideIcons.folderInput,
 };
 
 String _status(BuildContext context, AppLocalizations l, Transfer t) {

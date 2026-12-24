@@ -312,10 +312,10 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
-  Future<void> makeDirectory(String path, {bool private = false}) async {
+  Future<void> makeDirectory(String path, {int? mode}) async {
     await _answer(path);
     final node = _Node.directory(_stamp);
-    if (private) node.mode = 0x1c0;
+    if (mode != null) node.mode = mode;
     _free(path).children![RemotePath.name(path)] = node;
   }
 
@@ -339,12 +339,6 @@ final class _DemoFs implements RemoteFs {
     await _answer(from);
     _demo._node(from);
     _free(to);
-    _move(from, to);
-  }
-
-  @override
-  Future<void> replace(String from, String to) async {
-    await _answer(from);
     _move(from, to);
   }
 
@@ -424,7 +418,7 @@ final class _DemoFs implements RemoteFs {
   Future<RemoteWriter> openForAttributes(String path) => openForWriting(path);
 
   @override
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0}) async {
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) async {
     await _answer(path);
     return _DemoWriter(this, path, _demo._node(path, followLinks: true), offset);
   }
@@ -462,6 +456,16 @@ final class _DemoWriter implements RemoteWriter {
 
   @override
   Future<void> flush() => _fs._answer(_path);
+
+  @override
+  Future<void> restart() async => _offset = 0;
+
+  @override
+  Future<Uint8List> read(int length) async {
+    await _fs._answer(_path);
+    final size = min(length, _node.size);
+    return Uint8List.fromList(_node.bytes?.sublist(0, size) ?? _DemoFs._filler(size));
+  }
 
   @override
   Future<RemoteFile> stat() async {

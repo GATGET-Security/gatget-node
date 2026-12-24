@@ -1726,7 +1726,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmChangedBody => '打开此文件后，它已被他人或程序更改。覆盖会替换这些更改，系统上的版本会保留为备份。重新加载会丢弃你的更改。';
 
   @override
-  String get fmChangedDeleted => '系统上已没有此文件。保存会重新创建它。';
+  String get fmChangedDeleted => '系统上已没有此文件。保存会重新创建它，之后只有其所有者可以打开。';
 
   @override
   String get fmChangedLoad => '重新加载';
@@ -1741,13 +1741,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmConflictFolderHint => '文件夹不会被合并或覆盖。';
 
   @override
-  String get fmConflictHint => '覆盖会永久替换目标位置的文件。';
+  String get fmConflictHint => '覆盖会将新内容永久写入现有文件。其所有者、权限和访问控制列表保持不变。';
+
+  @override
+  String fmConflictLargeHint(int mib) {
+    return '应用不会覆盖超过 $mib MiB 的文件：连接中断可能留下不完整的文件。请两者都保留，或先删除旧文件。';
+  }
+
+  @override
+  String get fmConflictMoveHint => '移动绝不会替换任何内容。请两者都保留，或先删除已有的内容。';
 
   @override
   String fmConflictTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个名称已存在');
     return '$_temp0';
   }
+
+  @override
+  String get fmCopyAccessBody => '应用无法得知原件是否受访问控制列表（ACL）保护。若使用相同权限，能读取副本的用户可能比原件更多。';
+
+  @override
+  String get fmCopyAccessPrivate => '仅所有者';
+
+  @override
+  String get fmCopyAccessSame => '与原件相同的权限';
+
+  @override
+  String get fmCopyAccessTitle => '谁可以打开副本？';
 
   @override
   String get fmCopyHere => '复制到此处';
@@ -1828,6 +1848,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmErrAttributesHint => '当前用户无权设置。未更改任何内容。';
+
+  @override
+  String get fmErrAttributesCopied => '所有内容均已复制，但部分文件夹只有其所有者可以打开。';
 
   @override
   String get fmErrChanged => '期间已被更改';
@@ -1934,6 +1957,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get fmErrUnsafe => '无法安全覆盖';
+
+  @override
   String get fmErrUnsupported => '不支持此操作';
 
   @override
@@ -1979,19 +2005,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmGroup => '用户组';
 
   @override
+  String get fmGroupAclHint => '如果此条目有访问控制列表（ACL），组权限也适用于其中的用户和组。';
+
+  @override
   String get fmHidden => '隐藏文件';
 
   @override
   String get fmHiddenHint => '以点开头的名称，包括本应用的备份';
 
   @override
-  String get fmInPlaceBody => '一步替换会改变其所有者或权限。直接写入可保留它们。会先创建备份。如果写入时连接中断，文件可能不完整。';
-
-  @override
   String get fmInPlaceDo => '直接写入';
 
   @override
-  String get fmInPlaceNoBackup => '你无权在此文件夹中创建文件，因此没有备份，也无法一步替换。如果写入时连接中断，文件可能不完整。';
+  String get fmInPlaceNoBackup => '你无权在此文件夹中创建文件，因此没有备份。如果写入时连接中断，文件可能保持不完整。';
 
   @override
   String get fmInPlaceTitle => '直接写入文件？';
@@ -2029,10 +2055,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmMove => '移动';
 
   @override
-  String get fmMoveByCopy => '移动到那里意味着：经由手机复制、检查，然后删除原件。这会消耗与总大小相当的流量。如果复制失败，不会删除任何内容。';
+  String get fmMoveByCopy => '应用只能将其复制到那里，经由手机并消耗流量。访问控制列表和特殊属性不会被复制，因此原件会保留。检查副本后请自行删除原件。';
 
   @override
-  String get fmMoveByCopyDo => '复制后删除';
+  String get fmMoveByCopyDo => '改为复制';
 
   @override
   String get fmMoveHere => '移动到此处';
@@ -2231,7 +2257,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmVersions => '先前版本';
 
   @override
-  String get fmVersionsHint => '它们以隐藏文件形式位于原文件旁。应用绝不会自行删除。';
+  String get fmVersionsHint => '它们以隐藏文件形式位于原文件旁，只有原文件的所有者可以读取。应用绝不会自行删除。';
 
   @override
   String fmVersionsOf(String name) {
