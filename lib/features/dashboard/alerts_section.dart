@@ -10,12 +10,14 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/remote_access.dart';
 import '../../app/router.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
-import '../vpn/vpn_actions.dart';
+import '../files/open_system.dart';
 import '../storage/storage_page.dart' show selectedStorageNodeProvider;
+import '../vpn/vpn_actions.dart';
 import 'dashboard_page.dart';
 
 /// Central place for problems that need attention: full storage, failed or
@@ -242,8 +244,12 @@ class _AlertRow extends ConsumerWidget {
         () => _openStorage(context, ref, node),
       ),
     };
+    final directory = switch (alert) {
+      StorageFullAlert(:final storage, :final type) => storageDirectory(storage, type),
+      _ => null,
+    };
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      contentPadding: EdgeInsetsDirectional.only(start: 14, end: directory == null ? 14 : 4),
       leading: Container(
         width: 36,
         height: 36,
@@ -252,7 +258,17 @@ class _AlertRow extends ConsumerWidget {
       ),
       title: Text(title, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: onTap == null ? null : Icon(Icons.chevron_right_rounded, color: c.textMuted),
+      trailing: directory != null
+          ? IconButton(
+              tooltip: l.fmFindSpace,
+              icon: const Icon(LucideIcons.chartPie, size: 20),
+              onPressed: () => unawaited(
+                openSystemSpace(context, ref, MaintenanceTarget.node((alert as StorageFullAlert).node), directory),
+              ),
+            )
+          : onTap == null
+          ? null
+          : Icon(Icons.chevron_right_rounded, color: c.textMuted),
       onTap: onTap,
     );
   }

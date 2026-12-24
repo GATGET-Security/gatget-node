@@ -118,6 +118,10 @@ abstract interface class RemoteFs {
 
   Future<List<RemoteFile>> list(String path);
 
+  /// The same in parts, as the server sends them, without looking where
+  /// links lead and without a limit. For looking through whole trees.
+  Stream<List<RemoteFile>> entries(String path);
+
   /// With [followLinks] the target of a link, else the link itself.
   Future<RemoteFile> stat(String path, {bool followLinks = true});
 

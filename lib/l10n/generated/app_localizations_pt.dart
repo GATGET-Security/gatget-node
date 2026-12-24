@@ -1849,6 +1849,53 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmAdd => 'Enviar ou criar';
 
   @override
+  String get fmArchiveDamaged => 'O arquivo compactado está danificado';
+
+  @override
+  String get fmArchiveDamagedHint =>
+      'O conteúdo não corresponde às somas de verificação ou à estrutura. Nada foi extraído.';
+
+  @override
+  String get fmArchiveDuplicate => 'aparece duas vezes';
+
+  @override
+  String fmArchiveHolds(String files, String size) {
+    return '$files, $size extraídos';
+  }
+
+  @override
+  String get fmArchiveHostile => 'O arquivo compactado parece perigoso';
+
+  @override
+  String get fmArchiveHostileHint => 'Foi feito para inflar até um tamanho enorme. O app não o extrai.';
+
+  @override
+  String get fmArchiveIncompleteHint => 'Falta o final. Nada foi extraído.';
+
+  @override
+  String fmArchiveLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas serão omitidas por serem inseguras ou sem suporte',
+      one: '$count entrada será omitida por ser insegura ou sem suporte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmArchiveReading => 'Lendo o arquivo compactado …';
+
+  @override
+  String get fmArchiveUnsafeLink => 'link para fora';
+
+  @override
+  String get fmArchiveUnsafePath => 'leva para fora da pasta';
+
+  @override
+  String get fmArchiveUnsupported => 'criptografado ou método desconhecido';
+
+  @override
   String get fmAscending => 'Crescente';
 
   @override
@@ -1874,10 +1921,53 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmChangedLoad => 'Recarregar';
 
   @override
+  String get fmChangedOutside => 'Este arquivo foi alterado no sistema enquanto estava aberto aqui.';
+
+  @override
   String get fmChangedOverwrite => 'Salvar mesmo assim';
 
   @override
   String get fmClearTransfers => 'Limpar concluídas';
+
+  @override
+  String fmClipCopy(String host, String what) {
+    return 'Copiar $what de $host';
+  }
+
+  @override
+  String fmClipMove(String host, String what) {
+    return 'Mover $what em $host';
+  }
+
+  @override
+  String get fmClipWhere => 'Abra a pasta de destino, em qualquer sistema.';
+
+  @override
+  String fmCloseTab(String name) {
+    return 'Fechar a aba $name';
+  }
+
+  @override
+  String get fmCompareTitle => 'Desta versão para o seu texto';
+
+  @override
+  String get fmCompress => 'Compactar';
+
+  @override
+  String get fmCompressDo => 'Compactar';
+
+  @override
+  String get fmCompressHint =>
+      'Só o usuário conectado pode abrir o arquivo compactado, seja qual for o conteúdo. O conteúdo passa por este telefone.';
+
+  @override
+  String get fmCompressTarHint => 'mantém permissões e links do Linux';
+
+  @override
+  String get fmCompressZipHint => 'abre em qualquer lugar, também no Windows';
+
+  @override
+  String get fmConfigFiles => 'Arquivos de configuração';
 
   @override
   String get fmConflictFolderHint => 'Pastas nunca são mescladas nem sobrescritas.';
@@ -1906,7 +1996,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get fmConnections => 'Conexões SSH';
+  String get fmContinue => 'Continuar';
 
   @override
   String get fmCopyAccessBody =>
@@ -1925,23 +2015,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmCopyHere => 'Copiar aqui';
 
   @override
+  String fmCopyHereTo(String host) {
+    return 'Copiar para $host';
+  }
+
+  @override
   String get fmCopyPath => 'Copiar caminho';
 
   @override
   String get fmCopyTo => 'Copiar para …';
 
   @override
-  String get fmCopyWhere => 'abra a pasta de destino';
-
-  @override
   String get fmCounting => 'Verificando o conteúdo …';
 
   @override
-  String get fmDeleteBody => 'Não há lixeira no sistema. Isso não pode ser desfeito.';
+  String get fmCrossFrom => 'De';
+
+  @override
+  String get fmCrossHint =>
+      'Tudo passa criptografado por este telefone, sem ser salvo nele. Isso consome dados de download e upload. Proprietários, listas de acesso e permissões especiais não são copiados.';
+
+  @override
+  String get fmCrossMoveHint =>
+      'O original permanece. O app não move entre sistemas; você pode excluí-lo depois de conferir a cópia.';
+
+  @override
+  String get fmCrossPrivate => 'Só o usuário conectado pode abri-los';
+
+  @override
+  String get fmCrossPrivateHint =>
+      'Caso contrário, as cópias recebem as permissões dos originais, sem conhecer as listas de acesso.';
+
+  @override
+  String get fmCrossTitle => 'Copiar para outro sistema';
+
+  @override
+  String get fmCrossTo => 'Para';
+
+  @override
+  String get fmCrossVerify => 'Reler e comparar';
+
+  @override
+  String get fmCrossVerifyHint => 'Comprova que cada arquivo chegou sem alterações. Usa cerca do dobro de dados.';
+
+  @override
+  String get fmDeleteBody => 'Isto não pode ser desfeito.';
 
   @override
   String fmDeleteFolderBody(String files, String folders) {
-    return 'Isso exclui $files em $folders. Não há lixeira no sistema. Isso não pode ser desfeito.';
+    return 'Isto exclui $files em $folders permanentemente. Não pode ser desfeito.';
   }
 
   @override
@@ -2009,10 +2131,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmErrAttributes => 'Não é possível manter proprietário ou permissões';
 
   @override
-  String get fmErrAttributesHint => 'O usuário conectado não pode defini-los. Nada foi alterado.';
+  String get fmErrAttributesCopied => 'Tudo foi copiado, mas algumas pastas só podem ser abertas pelo proprietário.';
 
   @override
-  String get fmErrAttributesCopied => 'Tudo foi copiado, mas algumas pastas só podem ser abertas pelo proprietário.';
+  String get fmErrAttributesHint => 'O usuário conectado não pode defini-los. Nada foi alterado.';
 
   @override
   String get fmErrChanged => 'Alterado nesse meio-tempo';
@@ -2129,10 +2251,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmExecute => 'Executar';
 
   @override
-  String get fmFavorites => 'Pastas favoritas';
+  String get fmExternal => 'Outros servidores SSH';
 
   @override
-  String get fmFavoritesEmpty => 'Abra uma pasta e toque na estrela para encontrá-la aqui.';
+  String get fmExtract => 'Extrair';
+
+  @override
+  String get fmExtractFolder => 'Nome da nova pasta';
+
+  @override
+  String get fmExtractHint =>
+      'A extração sempre cria uma nova pasta e nunca sobrescreve nada. O conteúdo passa por este telefone, porque o SFTP não extrai no servidor.';
+
+  @override
+  String get fmExtractInto => 'Pasta de destino';
+
+  @override
+  String get fmExtractKeep => 'Permissões do arquivo compactado';
+
+  @override
+  String get fmExtractKeepHint =>
+      'Caso contrário, só o usuário conectado pode abrir os arquivos. Os outros nunca podem gravar.';
 
   @override
   String fmFiles(int count) {
@@ -2146,10 +2285,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmFind => 'Localizar';
+
+  @override
+  String get fmFindSpace => 'O que ocupa o espaço?';
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pastas', one: '$count pasta');
     return '$_temp0';
   }
+
+  @override
+  String get fmForeverHint => 'Libera espaço. Não pode ser desfeito.';
 
   @override
   String fmFound(int count) {
@@ -2183,6 +2331,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Se esta entrada tiver uma lista de acesso (ACL), as permissões do grupo também valem para os usuários e grupos dela.';
 
   @override
+  String fmGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count configurados',
+      one: '$count configurado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmHidden => 'Arquivos ocultos';
 
   @override
@@ -2194,6 +2353,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmHomeFolder => 'Pasta pessoal';
+
+  @override
+  String get fmHomeSearch => 'Buscar sistemas';
 
   @override
   String get fmInPlaceDo => 'Gravar diretamente';
@@ -2229,6 +2391,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmKindSpecial => 'Dispositivo ou socket';
 
   @override
+  String get fmLineNumbers => 'Números de linha';
+
+  @override
+  String fmLinksOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links omitidos porque levam para fora',
+      one: '$count link omitido porque leva para fora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmLogs => 'Ver os registros';
+
+  @override
+  String get fmMatchCase => 'Diferenciar maiúsculas';
+
+  @override
+  String fmMatchOf(int at, int count) {
+    return '$at de $count';
+  }
+
+  @override
   String get fmModified => 'Modificado';
 
   @override
@@ -2252,7 +2439,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmMoveTo => 'Mover para …';
 
   @override
-  String get fmMoveWhere => 'abra a pasta para onde mover';
+  String get fmMoving => 'Movendo …';
 
   @override
   String get fmNameInvalid => 'Este nome não é possível';
@@ -2267,6 +2454,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmNewFolder => 'Nova pasta';
 
   @override
+  String get fmNewTab => 'Nova aba';
+
+  @override
+  String get fmNext => 'Próximo';
+
+  @override
   String get fmNoHost => 'Este host SSH não existe mais.';
 
   @override
@@ -2276,10 +2469,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmNoVersions => 'O app mantém a versão anterior a cada salvamento. Ainda não há nenhuma.';
 
   @override
+  String fmNotSetUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sistemas sem conexão SSH',
+      one: '$count sistema sem conexão SSH',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmNotText => 'Este não é um arquivo de texto. Você pode baixá-lo.';
 
   @override
   String get fmNothingFound => 'Nada encontrado';
+
+  @override
+  String get fmOnePane => 'Uma janela';
 
   @override
   String get fmOnlyHidden => 'Aqui só há arquivos ocultos. Você pode mostrá-los em “Exibição”.';
@@ -2288,7 +2495,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmOpenFolder => 'Abrir';
 
   @override
+  String get fmOpenInTab => 'Abrir em nova aba';
+
+  @override
   String get fmOpenText => 'Abrir como texto';
+
+  @override
+  String get fmOtherServerOpen => 'Sim, abrir';
+
+  @override
+  String fmOtherServerUnproven(String server, String address, String name) {
+    return 'O app não está conectado a $server agora, então não pode verificar. $address ainda é $name? Se não for, você alteraria arquivos no sistema errado.';
+  }
 
   @override
   String get fmOthers => 'Outros';
@@ -2305,10 +2523,34 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String fmOverwriteTitle(String name) {
+    return 'Substituir $name?';
+  }
+
+  @override
   String get fmOwner => 'Proprietário';
 
   @override
+  String get fmPartEnd => 'Fim do arquivo';
+
+  @override
+  String fmPartHint(String size) {
+    return 'Arquivos acima de $size são mostrados em partes e não podem ser editados aqui.';
+  }
+
+  @override
+  String fmPartOf(String from, String to, String size) {
+    return '$from a $to de $size';
+  }
+
+  @override
+  String get fmPartStart => 'Início do arquivo';
+
+  @override
   String get fmPath => 'Caminho';
+
+  @override
+  String get fmPathInvalid => 'Um caminho começa com /';
 
   @override
   String get fmPermissions => 'Permissões';
@@ -2322,13 +2564,87 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmPictureFailed => 'Esta imagem não pode ser mostrada. Você pode baixá-la.';
+
+  @override
+  String fmPictureTooLarge(String size) {
+    return 'Imagens acima de $size não são mostradas aqui. Você pode baixá-la.';
+  }
+
+  @override
+  String get fmPin => 'Fixar';
+
+  @override
+  String get fmPlaceAdd => 'Adicionar pasta';
+
+  @override
+  String get fmPlaceDocker => 'Dados do Docker';
+
+  @override
+  String fmPlaceEdit(String name) {
+    return 'Editar $name';
+  }
+
+  @override
+  String get fmPlaceEtc => 'Configuração do sistema';
+
+  @override
+  String get fmPlaceLog => 'Registros do sistema';
+
+  @override
+  String get fmPlaceMnt => 'Armazenamento montado';
+
+  @override
+  String get fmPlaceName => 'Nome (opcional)';
+
+  @override
+  String get fmPlaceNas => 'Compartilhamentos do NAS';
+
+  @override
+  String get fmPlaceOpt => 'Software adicional';
+
+  @override
+  String get fmPlacePve => 'Configuração do Proxmox';
+
+  @override
+  String fmPlaceRemove(String name) {
+    return 'Remover $name';
+  }
+
+  @override
+  String get fmPlaceRoot => 'Todo o sistema de arquivos';
+
+  @override
+  String get fmPlaceSrv => 'Dados de serviços';
+
+  @override
+  String get fmPlaceUsers => 'Pastas de usuários';
+
+  @override
+  String get fmPlaceVz => 'Armazenamento local do Proxmox';
+
+  @override
   String get fmPlaces => 'Acesso rápido';
+
+  @override
+  String get fmPlacesEdit => 'Editar acesso rápido';
 
   @override
   String get fmPlacesHint => 'Outras pastas importantes aparecem aqui depois que o app se conectar e as encontrar.';
 
   @override
   String get fmPlacesOn => 'Sistema';
+
+  @override
+  String fmPlacesOwn(String host) {
+    return 'Suas pastas em $host';
+  }
+
+  @override
+  String get fmPlacesOwnEmpty => 'Adicione pastas que você usa com frequência. A estrela em uma pasta faz o mesmo.';
+
+  @override
+  String get fmPrevious => 'Anterior';
 
   @override
   String fmProgressOf(int done, int total) {
@@ -2370,12 +2686,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmRedo => 'Refazer';
 
   @override
+  String fmRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas inseguras omitidas',
+      one: '$count entrada insegura omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmRename => 'Renomear';
 
   @override
   String fmRenameTitle(String name) {
     return 'Renomear $name';
   }
+
+  @override
+  String get fmReplace => 'Substituir';
+
+  @override
+  String get fmReplaceAll => 'Substituir tudo';
+
+  @override
+  String get fmReplaceWith => 'Substituir por';
+
+  @override
+  String fmRetryTransfer(String name) {
+    return 'Transferir $name novamente';
+  }
+
+  @override
+  String get fmReview => 'Suas alterações';
+
+  @override
+  String fmReviewCount(int added, int removed) {
+    return 'Linhas adicionadas: $added, removidas: $removed';
+  }
+
+  @override
+  String get fmReviewFirst => 'Mostrar alterações antes de salvar';
+
+  @override
+  String get fmReviewNone => 'Não há diferenças';
+
+  @override
+  String get fmReviewRough => 'Os arquivos são diferentes demais para comparar linha por linha.';
+
+  @override
+  String get fmReviewShow => 'Mostrar alterações';
 
   @override
   String get fmSaveUnknown =>
@@ -2411,10 +2772,28 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmSetUp => 'Configurar';
+
+  @override
   String get fmShowFolder => 'Abrir pasta';
 
   @override
+  String get fmShowPicture => 'Mostrar imagem';
+
+  @override
   String get fmSkip => 'Ignorar';
+
+  @override
+  String get fmSkipDenied => 'sem permissão';
+
+  @override
+  String get fmSkipMount => 'outro disco';
+
+  @override
+  String get fmSkipNetwork => 'compartilhamento de rede';
+
+  @override
+  String get fmSkipVirtual => 'virtual, não ocupa espaço';
 
   @override
   String fmSkipped(int count) {
@@ -2431,12 +2810,93 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmSourceChanged => 'o original mudou nesse meio-tempo';
 
   @override
-  String fmTailHint(String size) {
-    return 'Arquivos acima de $size são apenas exibidos. Este é o fim do arquivo.';
+  String get fmSpace => 'Análise de espaço';
+
+  @override
+  String get fmSpaceCut => 'Entradas demais: só uma parte foi contada. Comece em uma subpasta.';
+
+  @override
+  String get fmSpaceDirect => 'Arquivos diretamente aqui';
+
+  @override
+  String get fmSpaceFolders => 'Pastas por tamanho';
+
+  @override
+  String get fmSpaceLargestFiles => 'Maiores arquivos';
+
+  @override
+  String get fmSpaceLargestFolders => 'Maiores pastas';
+
+  @override
+  String get fmSpaceMountsUnknown =>
+      'O servidor não informa o que está montado. Compartilhamentos e outros discos podem estar incluídos.';
+
+  @override
+  String get fmSpaceNote =>
+      'Contam os tamanhos informados pelo SFTP. Arquivos com lacunas, como discos de VM, parecem maiores do que o espaço que ocupam, e hard links contam todas as vezes. Nada é alterado ou excluído.';
+
+  @override
+  String get fmSpacePartly => 'em parte';
+
+  @override
+  String get fmSpaceSkipped => 'Não contado';
+
+  @override
+  String fmSpaceSoFar(String files, String size) {
+    return 'Até agora $files, $size';
   }
 
   @override
+  String get fmSpaceUpTo => 'Um nível acima';
+
+  @override
+  String fmSpaceUsedBy(String path, String size) {
+    return '$size em $path';
+  }
+
+  @override
+  String get fmSpaceVirtual => 'Esta pasta vem do kernel e não ocupa espaço.';
+
+  @override
+  String get fmStateConnected => 'conectado';
+
+  @override
+  String get fmStateOff => 'desligado';
+
+  @override
+  String fmSwitchServer(String name) {
+    return 'Mudar para $name';
+  }
+
+  @override
+  String get fmSwitchServerBody =>
+      'Este sistema pertence a outro servidor Proxmox. A mudança encerra pastas abertas, transferências e sessões de terminal.';
+
+  @override
+  String fmSwitchServerTitle(String name) {
+    return 'Mudar para $name?';
+  }
+
+  @override
+  String get fmSystemsUnknown => 'Os sistemas aparecem aqui depois que o app se conectar a este servidor.';
+
+  @override
+  String fmTabOf(String folder, String host) {
+    return '$folder em $host';
+  }
+
+  @override
+  String get fmTabs => 'Pastas abertas';
+
+  @override
   String get fmTarget => 'Aponta para';
+
+  @override
+  String get fmTerminalHere => 'Terminal nesta pasta';
+
+  @override
+  String get fmTerminalHereNot =>
+      'O nome desta pasta não é seguro para um comando. Abra o terminal e vá até lá manualmente.';
 
   @override
   String fmTerminalOf(String name) {
@@ -2444,7 +2904,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String fmTimeLeft(String time) {
+    return 'faltam $time';
+  }
+
+  @override
   String get fmTitle => 'Arquivos';
+
+  @override
+  String get fmToTrash => 'Mover para a lixeira';
+
+  @override
+  String get fmToTrashHint => 'Pode ser restaurado. Ocupa o mesmo espaço até você esvaziar a lixeira.';
 
   @override
   String fmTooLargeToSave(String size) {
@@ -2489,10 +2960,76 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get fmTrash => 'Lixeira';
+
+  @override
+  String fmTrashAbout(String host) {
+    return 'Lixeira do usuário conectado em $host, compartilhada com o ambiente gráfico, se houver. Nada é excluído sozinho.';
+  }
+
+  @override
+  String get fmTrashEmpty => 'A lixeira está vazia';
+
+  @override
+  String get fmTrashEmptyDo => 'Esvaziar lixeira';
+
+  @override
+  String get fmTrashEmptyTitle => 'Esvaziar a lixeira?';
+
+  @override
+  String fmTrashFrom(String folder) {
+    return 'de $folder';
+  }
+
+  @override
+  String get fmTrashNoTitle => 'Lixeira não é possível aqui';
+
+  @override
+  String get fmTrashNotPrivate =>
+      'O app não consegue manter ali uma lixeira segura contra outros usuários. Você só pode excluir permanentemente.';
+
+  @override
+  String get fmTrashOtherDisk =>
+      'Isto está em um compartilhamento de rede ou sistema de arquivos sem lixeira própria. Mover significaria copiar tudo. Você só pode excluir permanentemente.';
+
+  @override
+  String get fmTrashPurgeBody => 'Isto exclui permanentemente e não pode ser desfeito.';
+
+  @override
+  String get fmTrashRestore => 'Restaurar';
+
+  @override
+  String fmTrashRestored(String folder, String name) {
+    return '$name está de volta em $folder';
+  }
+
+  @override
+  String fmTrashStays(int count) {
+    return 'Permanece, não pode ser excluído daqui: $count';
+  }
+
+  @override
+  String fmTrashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas movidas para a lixeira',
+      one: '$count entrada movida para a lixeira',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fmTwoPanes => 'Duas janelas';
+
+  @override
   String get fmType => 'Tipo';
 
   @override
   String get fmUndo => 'Desfazer';
+
+  @override
+  String get fmUnpin => 'Desafixar';
 
   @override
   String get fmUnreadableName =>
@@ -2509,6 +3046,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmUpload => 'Enviar do celular';
+
+  @override
+  String get fmVerified => 'verificado';
+
+  @override
+  String fmVerifying(String amount) {
+    return 'Verificando $amount';
+  }
+
+  @override
+  String get fmVersionLoad => 'Carregar no editor';
 
   @override
   String get fmVersionLoaded => 'Carregada no editor. Salve para usá-la.';
@@ -2533,6 +3081,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fmWorldWritable => 'Qualquer usuário do sistema poderia alterar isto.';
+
+  @override
+  String get fmWrapLines => 'Quebrar linhas longas';
 
   @override
   String get fmWrite => 'Gravar';
@@ -5390,7 +5941,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sshAddHostHint => 'SSH direto com senha ou chave';
 
   @override
-  String get sshAuthFailedHint => 'O servidor recusou o nome de usuário, a senha ou a chave.';
+  String get sshAddressManual => 'Informar outro endereço';
+
+  @override
+  String get sshAuthFailedHint =>
+      'O servidor recusou o usuário, a senha ou a chave. Muitos sistemas só aceitam “root” com chave: use então uma chave ou outro usuário.';
 
   @override
   String get sshAuthentication => 'Login';
@@ -5477,6 +6032,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sshKeyInvalidHint => 'Verifique a chave privada e a frase secreta dela nas configurações do host.';
 
   @override
+  String sshKindKnownHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conhecidos, nome e endereço são preenchidos',
+      one: '$count conhecido, nome e endereço são preenchidos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sshKindLxc => 'Contêiner LXC';
+
+  @override
+  String get sshKindNode => 'Host Proxmox';
+
+  @override
+  String get sshKindNone => 'Nenhum conhecido neste servidor';
+
+  @override
+  String get sshKindOther => 'Outro servidor SSH';
+
+  @override
+  String get sshKindOtherHint => 'Qualquer servidor Linux, NAS ou VPS. Você informa o endereço.';
+
+  @override
+  String get sshKindVm => 'Máquina virtual';
+
+  @override
   String sshNewHostKeyBody(String address) {
     return 'Esta é a primeira conexão com $address. O servidor apresenta esta chave:';
   }
@@ -5487,6 +6071,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sshNewHostKeyTitle => 'Chave do host desconhecida';
+
+  @override
+  String sshNoRouteHint(String host) {
+    return 'Este telefone não está na mesma rede que $host. Em casa use o Wi-Fi, fora a VPN, e verifique se a VPN cobre este endereço.';
+  }
+
+  @override
+  String get sshNoRouteTitle => 'Sem rota para este endereço';
+
+  @override
+  String sshNotSshHint(String host) {
+    return 'Algo responde em $host, mas não é SSH. Verifique a porta: SSH costuma usar 22, a interface web do Proxmox 8006.';
+  }
+
+  @override
+  String get sshNotSshTitle => 'Isto não é um servidor SSH';
 
   @override
   String get sshPassphrase => 'Frase secreta';
@@ -5524,6 +6124,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sshPublicKeysHint => 'Uma chave por linha, ex.: ssh-ed25519 AAAA…';
 
   @override
+  String get sshRefusedHint =>
+      'O sistema está acessível, mas nada escuta nesta porta. Verifique a porta e, no próprio sistema, se o servidor SSH está instalado e em execução (“systemctl status ssh”). O app não o ativa por você.';
+
+  @override
+  String get sshRefusedTitle => 'Nenhum serviço SSH responde';
+
+  @override
   String get sshRememberPassword => 'Lembrar senha';
 
   @override
@@ -5537,7 +6144,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Senhas e chaves ficam somente no armazenamento de chaves criptografado do dispositivo.';
 
   @override
+  String sshTimeoutHint(String host) {
+    return '$host não responde. Pode estar desligado, bloqueado por um firewall ou faltar a VPN.';
+  }
+
+  @override
   String get sshTrustAndConnect => 'Confiar e conectar';
+
+  @override
+  String sshUnknownNameHint(String host) {
+    return 'Nenhum endereço encontrado para $host. Verifique a grafia ou informe o IP. Alguns nomes só existem em casa ou na VPN.';
+  }
+
+  @override
+  String get sshUnknownNameTitle => 'Este nome é desconhecido';
+
+  @override
+  String get sshWhat => 'A que você quer se conectar?';
+
+  @override
+  String sshWhichAddress(String name) {
+    return 'Qual endereço de $name?';
+  }
+
+  @override
+  String get sshWhichAddressHint => 'Escolha o que este telefone alcança, por exemplo pela VPN.';
 
   @override
   String get stageCertificate => 'Verificando o certificado…';

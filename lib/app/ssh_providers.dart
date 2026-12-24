@@ -14,6 +14,7 @@ import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'file_browser.dart' show FileFavorites;
 import 'file_connections.dart' show FileConnections;
+import 'file_home.dart' show fileHomeProvider;
 import 'file_places.dart';
 import 'maintenance_providers.dart' show maintenanceRecordsProvider;
 import 'providers.dart';
@@ -116,6 +117,7 @@ class SshHostsController extends Notifier<List<SshHost>> {
   Future<void> _forgetFiles(String id) async {
     await ref.read(recentFilesProvider.notifier).forgetHost(id);
     await ref.read(filePlacesProvider(id).notifier).forget();
+    ref.read(fileHomeProvider.notifier).forgetHost(id);
   }
 
   void _changeDemo(SshHost host) => state = _demo = [for (final h in _demo) h.id == host.id ? host : h];
@@ -167,9 +169,15 @@ final class SshConnector {
   static SshHostKey demoKeyOf(SshHost host) =>
       SshHostKey(type: 'ssh-ed25519', fingerprint: sshFingerprint(utf8.encode('gatget-node-${host.id}-host-key')));
 
-  Future<TerminalSession> open(SshHost stale, {required SshPrompter? prompter, int cols = 80, int rows = 24}) async {
+  Future<TerminalSession> open(
+    SshHost stale, {
+    required SshPrompter? prompter,
+    int cols = 80,
+    int rows = 24,
+    String? directory,
+  }) async {
     final host = _current(stale);
-    if (host.demo) return _openDemo(host, prompter);
+    if (host.demo) return _openDemo(host, prompter, directory);
     return _withCredentials(
       host,
       prompter,
@@ -180,6 +188,7 @@ final class SshConnector {
         onPin: onPin,
         cols: cols,
         rows: rows,
+        directory: directory,
       ),
     );
   }
@@ -276,12 +285,24 @@ final class SshConnector {
     }
   }
 
-  Future<TerminalSession> _openDemo(SshHost host, SshPrompter? prompter) async {
+  Future<TerminalSession> _openDemo(SshHost host, SshPrompter? prompter, String? directory) async {
     await _verifyDemo(host, prompter);
     final repo = _ref.read(repositoryProvider);
     final overview = await repo.overview();
     final node = host.id == SshHost.demoHost.id;
-    return DemoShellSession(hostname: node ? 'pve' : 'fileserver', isNode: node, guests: () => overview.guests);
+    final files = _ref.read(node ? demoFilesProvider : demoGuestFilesProvider);
+    return DemoShellSession(
+      hostname: node ? 'pve' : 'fileserver',
+      isNode: node,
+      guests: () => overview.guests,
+      directory: directory,
+      entries: directory == null
+          ? null
+          : [
+              for (final f in await (await files.open()).list(directory))
+                if (!f.name.startsWith('.')) f.name,
+            ],
+    );
   }
 }
 

@@ -15,8 +15,8 @@ import '../provisioning/common_fields.dart';
 import '../provisioning/form_widgets.dart';
 import '../provisioning/network_step.dart';
 import '../tasks/task_runner.dart';
-import 'manage_providers.dart';
 import 'confirm_sheet.dart';
+import 'manage_providers.dart';
 
 /// Edits CPU, memory, disks and network interfaces of an existing guest.
 class ConfigPage extends StatelessWidget {

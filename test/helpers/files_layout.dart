@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
+import 'package:gatget_node/app/file_clipboard.dart';
+import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/recent_files.dart';
 import 'package:gatget_node/app/router.dart';
@@ -10,8 +12,14 @@ import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/features/files/add_connection.dart';
+import 'package:gatget_node/features/files/archive_sheets.dart';
 import 'package:gatget_node/features/files/file_sheets.dart';
+import 'package:gatget_node/features/files/places.dart';
+import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/transfers.dart';
+import 'package:gatget_node/features/files/trash_page.dart';
+import 'package:gatget_node/ui/widgets/app_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
@@ -23,9 +31,15 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     final l = w.l;
     final id = SshHost.demoHost.id;
     final app = w.app;
-    FileBrowser browser() => app.read(fileBrowserProvider((host: id, tab: false)).notifier);
-    BrowserState state() => app.read(fileBrowserProvider((host: id, tab: false)));
+    FileBrowser browser() => app.read(fileBrowserProvider((host: id, tab: 0)).notifier);
+    BrowserState state() => app.read(fileBrowserProvider((host: id, tab: 0)));
     BuildContext context() => tester.element(find.byType(Scaffold).last);
+
+    /// The page on top goes.
+    Future<void> closeTop() async {
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await w.settle(steps: 4);
+    }
 
     /// Whatever is open above the page goes.
     Future<void> close() async {
@@ -47,12 +61,30 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
 
     final file = state().files!.first;
     for (final (name, show) in <(String, Future<void> Function())>[
-      ('details', () => showFileSheet(context(), file)),
+      ('details', () => showFileSheet(context(), file, tabs: true)),
       ('view', () => showFileViewSheet(context())),
       ('permissions', () => showPermissionsSheet(context(), file)),
       ('versions', () => showVersionsSheet(context(), file.name, [file])),
-      ('conflict', () => askConflict(context(), names: [file.name, 'x'], overwrite: Overwriting.possible)),
-      ('too large', () => askConflict(context(), names: [file.name], overwrite: Overwriting.tooLarge)),
+      (
+        'conflict',
+        () => askConflict(
+          context(),
+          host: SshHost.demoHost,
+          directory: '/opt',
+          names: [file.name, 'x'],
+          overwrite: Overwriting.possible,
+        ),
+      ),
+      (
+        'too large',
+        () => askConflict(
+          context(),
+          host: SshHost.demoHost,
+          directory: '/opt',
+          names: [file.name],
+          overwrite: Overwriting.tooLarge,
+        ),
+      ),
       ('copies', () => askCopyAccess(context())),
       ('name', () => askFileName(context(), title: l.fmRenameTitle(file.name), action: l.fmRename)),
     ]) {
@@ -68,7 +100,7 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     w.screen = 'clipboard';
     browser().take([file], move: true);
     await w.settle(steps: 3);
-    browser().dropClipboard();
+    app.read(fileClipboardProvider.notifier).clear();
 
     w.screen = 'search';
     unawaited(browser().open('/opt'));
@@ -91,6 +123,53 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await w.scrollThrough('delete');
     await close();
 
+    w.screen = 'trash';
+    final there = await files.open();
+    final ops = FileOperations(there);
+    await Trash(ops).put(await there.stat('/var/log/pveam.log'));
+    unawaited(openTrashPage(context(), SshHost.demoHost));
+    await w.scrollThrough('trash');
+    await closeTop();
+    unawaited(openSpacePage(context(), SshHost.demoHost, '/'));
+    await w.scrollThrough('space');
+    await closeTop();
+    final archive = await there.stat('/opt/homepage-before-update.tar.gz');
+    final listing = (await tester.runAsync(() => ArchiveReader(there, archive, ArchiveFormat.tarGz).list()))!;
+    unawaited(
+      showExtractPage(
+        context(),
+        archive.name,
+        listing,
+        directory: '/opt',
+        folder: 'homepage-before-update',
+        host: SshHost.demoHost,
+      ),
+    );
+    await w.scrollThrough('unpack');
+    await closeTop();
+    unawaited(showCompressSheet(context(), [archive, file], taken: {'homepage.zip'}));
+    await w.scrollThrough('pack');
+    await close();
+    unawaited(askDelete(context(), l.fmDeleteTitle(file.name), SshHost.demoHost));
+    await w.scrollThrough('trash or for good');
+    await close();
+    unawaited(showPlacesSheet(context(), SshHost.demoHost));
+    await w.scrollThrough('quick access');
+    await close();
+    unawaited(showPlacesEditor(context(), SshHost.demoHost));
+    await w.scrollThrough('own places');
+    await closeTop();
+    unawaited(
+      askCrossCopy(
+        context(),
+        FileClipboard(SshHost.demoGuestHost, [file, archive], move: true),
+        SshHost.demoHost,
+        '/var/lib/vz/template/iso',
+      ),
+    );
+    await w.scrollThrough('to another system');
+    await close();
+
     w.screen = 'editor';
     unawaited(browser().open('/etc'));
     await w.settle(steps: 4);
@@ -98,10 +177,24 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await w.settle(steps: 2);
     await tester.tap(find.text('fstab'));
     await w.settle();
+    if (c.size.width < 380) {
+      await tester.tap(find.byTooltip(l.more));
+      await w.settle();
+      await tester.tap(find.textContaining(l.fmFind).last);
+    } else {
+      await tester.tap(find.byTooltip(l.fmFind));
+    }
+    await w.settle();
+    await tester.enterText(find.byType(TextField).first, 'e');
+    await w.settle(steps: 3);
+    await tester.tap(find.byTooltip(l.close));
+    await w.settle();
     await tester.enterText(find.byType(TextField), 'x' * 400);
     await w.settle(steps: 3);
     files.breaksAfter = 0;
     await tester.tap(find.byTooltip(l.save));
+    await w.scrollThrough('changes');
+    await tester.tap(find.widgetWithText(FilledButton, l.save));
     await w.settle();
     files.repair();
     w.screen = 'unsaved';
@@ -129,6 +222,19 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await app.read(recentFilesProvider.notifier).opened(id, '/var/lib/vz/template/iso/${file.name}');
     await w.visit(Routes.files, 'files home');
     await w.visit(Routes.filesOf(id, path: '/etc'), 'files in the tab');
+    app.read(fileTabsProvider.notifier).open(id, path: '/var/lib/vz/template/iso', fresh: true);
+    await w.scrollThrough('two tabs');
+    await w.visit(Routes.files, 'files home with tabs');
+    await tester.tap(find.byTooltip(l.fmHomeSearch));
+    await w.scrollThrough('search for systems');
+    await tester.tap(find.byTooltip(l.fmHomeSearch));
+    unawaited(
+      showAppSheet<void>(context: context(), showDragHandle: true, builder: (_) => const ConnectionKindSheet()),
+    );
+    await w.scrollThrough('what to connect to');
+    await tester.tap(find.text(l.sshKindLxc));
+    await w.scrollThrough('which container');
+    await close();
     await app.read(recentFilesProvider.notifier).setEnabled(enabled: false);
     await app.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/template/iso');
     await w.visit(Routes.files, 'files home, empty');

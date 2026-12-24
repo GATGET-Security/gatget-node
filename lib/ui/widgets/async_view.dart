@@ -45,6 +45,13 @@ import '../vpn_labels.dart';
     SshException(kind: SshFailure.authFailed) => (title: l.errorAuthTitle, hint: l.sshAuthFailedHint),
     SshException(kind: SshFailure.keyInvalid) => (title: l.sshKeyInvalid, hint: l.sshKeyInvalidHint),
     SshException(kind: SshFailure.passphraseRequired) => (title: l.sshPassphraseNeeded, hint: l.sshKeyInvalidHint),
+    SshUnreachableException(:final obstacle, :final address) => switch (obstacle) {
+      SshObstacle.refused => (title: l.sshRefusedTitle, hint: l.sshRefusedHint),
+      SshObstacle.noRoute => (title: l.sshNoRouteTitle, hint: l.sshNoRouteHint(address)),
+      SshObstacle.unknownName => (title: l.sshUnknownNameTitle, hint: l.sshUnknownNameHint(address)),
+      SshObstacle.silent => (title: l.errorTimeoutTitle, hint: l.sshTimeoutHint(address)),
+      SshObstacle.notSsh => (title: l.sshNotSshTitle, hint: l.sshNotSshHint(address)),
+    },
     SshException(kind: SshFailure.timeout) => (title: l.errorTimeoutTitle, hint: l.sshConnectionHint),
     SshException(kind: SshFailure.connection) => (title: l.errorConnectionTitle, hint: l.sshConnectionHint),
     _ => (title: l.errorUnknownTitle, hint: error.toString()),

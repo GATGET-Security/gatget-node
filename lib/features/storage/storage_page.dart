@@ -9,6 +9,7 @@ import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -18,6 +19,7 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../backups/backup_labels.dart';
+import '../files/open_system.dart';
 import '../instances/power_actions.dart';
 import '../session/session_gate.dart';
 
@@ -130,7 +132,7 @@ class _NodeStorage extends ConsumerWidget {
             icon: LucideIcons.hardDrive,
             children: [
               if (s.storages.isEmpty) EmptyHint(icon: LucideIcons.database, text: l.noStorages),
-              for (final st in s.storages) _StorageRow(storage: st),
+              for (final st in s.storages) _StorageRow(node: node, storage: st),
             ],
           ),
         ],
@@ -294,15 +296,17 @@ class _BackupsCard extends ConsumerWidget {
   }
 }
 
-class _StorageRow extends StatelessWidget {
-  const _StorageRow({required this.storage});
+class _StorageRow extends ConsumerWidget {
+  const _StorageRow({required this.node, required this.storage});
+  final String node;
   final NodeStorage storage;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final f = context.fmt;
     final l = context.l10n;
     final s = storage;
+    final directory = s.active ? storageDirectory(s.storage, s.type) : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -333,6 +337,12 @@ class _StorageRow extends StatelessWidget {
               ],
             ),
           ),
+          if (directory != null)
+            IconButton(
+              tooltip: l.fmFindSpace,
+              icon: const Icon(LucideIcons.chartPie, size: 20),
+              onPressed: () => unawaited(openSystemSpace(context, ref, MaintenanceTarget.node(node), directory)),
+            ),
         ],
       ),
     );

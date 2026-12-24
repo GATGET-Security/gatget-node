@@ -227,8 +227,7 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       await _sh('cd $base; mkdir -p a/b; ln -s a/b link; chown -R tester .');
       await expectLater(ops.move('$base/a', '$base/a/b/a'), _throws(FileFailure.intoItself));
       await expectLater(ops.move('$base/a', '$base/link/a'), _throws(FileFailure.intoItself));
-      final root = await fs.stat('$base/a');
-      await expectLater(ops.copy(root, await scan(['$base/a']), '$base/link/a'), _throws(FileFailure.intoItself));
+      await expectLater(ops.copy(await scan(['$base/a']), '$base/link/a'), _throws(FileFailure.intoItself));
       expect(await _sh('cd $base; find . | sort'), '.\n./a\n./a/b\n./link');
     });
 
@@ -353,7 +352,7 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       final acl = await _sh('cat /srv/jail$dir/f; getfacl -cnp /srv/jail$dir/f');
       expect(acl, allOf(startsWith('new\n'), contains('user:3001:r--')));
       final s = await scan([dir], deletion: true);
-      await ops.copy(s.roots.single, s, '$dir-copy');
+      await ops.copy(s, '$dir-copy');
       await ops.delete(s);
       final left = (await fs.list('/data')).map((f) => f.name).where((f) => f.contains(RemotePath.name(dir)));
       expect(left, ['${RemotePath.name(dir)}-copy']);
@@ -395,8 +394,7 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
       await ops.writeFile(target: '$base/big', open: source(d), size: d.length, onProgress: (n) => last = n);
       expect(last, d.length);
       expect(await _sh('sha256sum <$base/big'), startsWith(sha256.convert(d).toString()));
-      final root = await fs.stat('$base/big');
-      await ops.copy(root, await scan(['$base/big']), '$base/copy');
+      await ops.copy(await scan(['$base/big']), '$base/copy');
       var got = 0;
       final hash = await sha256
           .bind(
@@ -663,7 +661,7 @@ ln -s ../v .g.1.gatget.tmp/k.data
           swapped = true;
           await _sh('cd $base; mv dst gone; ln -s $victim dst');
         };
-      await expectLater(FileOperations(hooked).copy(s.roots.single, s, '$base/dst'), _throws(FileFailure.changed));
+      await expectLater(FileOperations(hooked).copy(s, '$base/dst'), _throws(FileFailure.changed));
       expect(swapped, isTrue);
       expect(await _sh('ls -A $victim; stat -c "%U %a" $victim/sub'), 'sub\nroot 700');
     });
@@ -676,7 +674,7 @@ ln -s ../v .g.1.gatget.tmp/k.data
       await _sh('chown -R tester $base/src');
       final s = await scan(['$base/src']);
       await _sh('ln -sf /root/secret $base/src/a');
-      await expectLater(ops.copy(s.roots.single, s, '$base/dst'), _throws(FileFailure.changed));
+      await expectLater(ops.copy(s, '$base/dst'), _throws(FileFailure.changed));
       expect(await _sh('cat $base/dst/* 2>/dev/null || true'), isEmpty);
     });
 
@@ -891,10 +889,7 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
           swapped = true;
           await _sh('cd $base; mv dst gone; ln -s $victim dst');
         };
-      await expectLater(
-        FileOperations(hooked).copy(s.roots.single, s, '$base/dst', keepAccess: true),
-        _throws(FileFailure.attributes),
-      );
+      await expectLater(FileOperations(hooked).copy(s, '$base/dst', keepAccess: true), _throws(FileFailure.attributes));
       expect(swapped, isTrue);
       expect(await _sh('stat -c "%U %a" $victim $base/gone'), 'root 711\nroot 1700');
     });
@@ -919,16 +914,20 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
           base,
         ),
       );
-      String? during;
+      final during = <String>{};
       final s = await scan(['$base/p']);
       final cancel = CancelToken();
+      final hooked = _HookedFs(fs)
+        ..after = (step, path) async {
+          if (step == #makeDirectory) during.add(await _sh('stat -c "%U %a" $path'));
+        };
       await expectLater(
-        ops.copy(s.roots.single, s, '$base/c', cancel: cancel, onProgress: (n) => n > 4 ? cancel.cancel() : null),
+        FileOperations(hooked).copy(s, '$base/c', cancel: cancel, onProgress: (n) => n > 4 ? cancel.cancel() : null),
         _throws(FileFailure.cancelled),
       );
-      during = await _sh('stat -c %a $base/c');
-      expect(during, '1700');
-      await ops.copy(s.roots.single, s, '$base/c2', keepAccess: true);
+      expect(during, {'root 1700'});
+      expect(await names(), ['p']);
+      await ops.copy(s, '$base/c2', keepAccess: true);
       expect(await _sh('stat -c %a $base/c2 $base/c2/a'), '750\n644');
     });
   });
@@ -988,7 +987,7 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
         await ops.writeFile(target: '$base/f', open: (_) => Stream.value(d), size: d.length, overwrite: true);
         expect(await all('f'), before);
         expect(await _sh('sha256sum <$base/f'), startsWith('${sha256.convert(d)}'));
-        await ops.copy(await fs.stat('$base/s'), await scan(['$base/s']), '$base/f', overwrite: true);
+        await ops.copy(await scan(['$base/s']), '$base/f', overwrite: true);
         expect(await all('f'), before);
         expect(await _sh('cat $base/f'), 'source');
         expect(await names(), ['f', 'hard', 's']);
@@ -1000,12 +999,12 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
       await prepare();
       await _sh('cd $base; mkdir d; mv f d/f; chmod 755 d; setfacl -m u:1:--- d; mkdir d/open; echo x >d/open/x');
       final s = await scan(['$base/d']);
-      await ops.copy(s.roots.single, s, '$base/copy');
+      await ops.copy(s, '$base/copy');
       expect(
         await _sh('cd $base/copy; stat -c "%n %U %a" . f open open/x'),
         '. root 700\nf other 600\nopen root 700\nopen/x root 600',
       );
-      await ops.copy(s.roots.single, s, '$base/same', keepAccess: true);
+      await ops.copy(s, '$base/same', keepAccess: true);
       expect(
         await _sh('cd $base/same; stat -c "%n %U %a" . f open open/x'),
         '. root 755\nf other 664\nopen root 755\nopen/x root 644',
@@ -1019,7 +1018,7 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
       );
       expect(await readable('f'), isFalse);
       await ops.saveText(await ops.openText('$base/f'), _bytes('new\n'));
-      await ops.copy(await fs.stat('$base/s'), await scan(['$base/s']), '$base/copy');
+      await ops.copy(await scan(['$base/s']), '$base/copy');
       expect(await names(), hasLength(4));
       for (final n in await names()) {
         expect(await readable(n), isFalse, reason: n);
@@ -1359,7 +1358,7 @@ chown -R other:team src; chmod 700 src/sub; chmod 4755 src/a; chmod 555 src/sub/
 ''');
       final s = await scan(['$base/src']);
       expect((s.files, s.directories, s.bytes), (5, 4, 4));
-      expect(await ops.copy(s.roots.single, s, '$base/dst', keepAccess: true), 1);
+      expect(await ops.copy(s, '$base/dst', keepAccess: true), 1);
       // SFTP cannot give a link an owner.
       const show = r'find . -type l -printf "%P %l\n" -o ! -type p -printf "%P %y %U:%G %m\n" | sort';
       expect(await _sh('cd $base/dst; $show'), await _sh('cd $base/src; $show'));
@@ -1370,7 +1369,7 @@ chown -R other:team src; chmod 700 src/sub; chmod 4755 src/a; chmod 555 src/sub/
     test('a copy by another user loses the special permission bits', () async {
       await asUser();
       await _sh('echo a >$base/s; chmod 4755 $base/s');
-      await ops.copy(await fs.stat('$base/s'), await scan(['$base/s']), '$base/c', keepAccess: true);
+      await ops.copy(await scan(['$base/s']), '$base/c', keepAccess: true);
       expect(await _sh('stat -c "%U %a" $base/c'), 'tester 755');
     });
 
@@ -1437,6 +1436,271 @@ chown -R other:team src; chmod 700 src/sub; chmod 4755 src/a; chmod 555 src/sub/
       'my.conf',
     ]);
   });
+
+  group('from one system to another', () {
+    /// A second connection: another server, or another user.
+    Future<RemoteFs> other({int server = 2222, bool root = false}) async {
+      final c = await _connect(server: server, root: root);
+      addTearDown(c.close);
+      return c.open();
+    }
+
+    test('a tree arrives whole and checked; owners, special bits and links that lead out do not', () async {
+      await asUser(server: 2225);
+      final from = await other(root: true);
+      final to = '/data/c${n++}-${Random().nextInt(1 << 30)}';
+      await _sh(
+        r'''
+cd $base; mkdir -p s/a/b s/empty; head -c 3000000 /dev/urandom >s/big; printf hi >s/a/b/x; printf run >s/tool
+chown other:team s/tool; chmod 4755 s/tool; chmod 750 s/a; ln -s a/b/x s/in; ln -s ../../../../etc/shadow s/a/out
+ln -s /etc/shadow s/abs; mkfifo s/pipe; for i in $(seq 40); do echo $i >s/a/f$i; done
+'''
+            .replaceAll(r'$base', base),
+      );
+      final found = await FileOperations(from).scan([await from.stat('$base/s')]);
+      final copy = TreeCopy(found, to, betweenSystems: true, keepAccess: true, verify: true);
+      await copy.run(from, ops);
+      expect((copy.skipped, copy.linksOut, copy.changed), (1, 2, 0));
+      expect(await _sh('cd /srv/jail$to; find . -type f | wc -l; ls -A .. | grep -c "[.]tmp" || true'), '43\n0');
+      expect(await _sh('cmp $base/s/big /srv/jail$to/big && readlink /srv/jail$to/in'), 'a/b/x');
+      expect(
+        await _sh('stat -c "%U %a" /srv/jail$to/tool /srv/jail$to/a /srv/jail$to'),
+        'tester 755\ntester 750\ntester 755',
+      );
+      expect(temporary, isEmpty);
+    });
+
+    test('goes on after the connection of the destination broke', () async {
+      await asUser();
+      await _sh('cd $base; mkdir s; for i in 1 2 3; do head -c 2500000 /dev/urandom >s/\$i; done');
+      final from = await other(server: 2223);
+      final found = await FileOperations(from).scan([await from.stat('$base/s')]);
+      final copy = TreeCopy(found, '$base/d', betweenSystems: true, verify: true);
+      var breaks = 0;
+      while (true) {
+        final connection = await _connect();
+        final fs = await connection.open();
+        final o = FileOperations(
+          fs,
+          onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h),
+        );
+        try {
+          await copy.run(
+            from,
+            o,
+            onProgress: (sent) {
+              if (sent > 1500000 * (breaks + 1) && breaks < 4) {
+                breaks++;
+                unawaited(connection.close());
+              }
+            },
+          );
+          await connection.close();
+          break;
+        } on RemoteFsException catch (e) {
+          expect(e.kind, FileFailure.lost);
+          expect(await _sh('ls $base'), 's', reason: 'its name only comes when it is complete');
+        }
+      }
+      expect(breaks, 4);
+      expect(await _sh('cd $base; diff -r s d && ls -A'), 'd\ns');
+      expect(temporary, isEmpty);
+    });
+
+    test('what was given up is removed with the next connection', () async {
+      await asUser();
+      await _sh(
+        'cd $base; mkdir -p s/x; chown -R tester s; chmod 500 s/x; head -c 900000 /dev/urandom >s/a; head -c 900000 /dev/urandom >s/b',
+      );
+      final from = await other(server: 2223);
+      final found = await FileOperations(from).scan([await from.stat('$base/s')]);
+      final connection = await _connect();
+      final first = FileOperations(
+        await connection.open(),
+        onHidden: (h, {required exists}) => exists ? temporary.add(h) : temporary.remove(h),
+      );
+      await expectLater(
+        TreeCopy(
+          found,
+          '$base/d',
+          betweenSystems: true,
+        ).run(from, first, onProgress: (sent) => sent > 1000000 ? unawaited(connection.close()) : null),
+        _throws(FileFailure.lost),
+      );
+      expect((await names()).length, 2);
+      final left = HiddenFiles.fromJson(
+        temporary.single.path,
+        jsonDecode(jsonEncode(temporary.single)) as Map<String, Object?>,
+      );
+      await ops.discard(left);
+      expect(await names(), ['s']);
+    });
+
+    test('a directory that took the place of the hidden one is neither filled nor emptied', () async {
+      await asRoot();
+      await _sh('install -d -o tester $base/in; cd $base; mkdir -p s/k; echo secret >s/k/a');
+      final from = await other(root: true);
+      final found = await FileOperations(from).scan([await from.stat('$base/s')]);
+      final hidden = <HiddenFiles>[];
+      var swapped = false;
+      final hooked = _HookedFs(fs)
+        ..after = (step, path) async {
+          if (step != #makeDirectory || swapped || !path.endsWith('/k')) return;
+          swapped = true;
+          final mine = RemotePath.parent(path);
+          await _sh(
+            'mv $mine $base/away; install -d -o tester -m 1700 $mine; install -d -o tester -m 1700 $mine/k; '
+            'touch $mine/theirs; chown tester $mine/theirs',
+          );
+        };
+      await expectLater(
+        TreeCopy(found, '$base/in/d', betweenSystems: true).run(from, FileOperations(hooked), onStarted: hidden.add),
+        _throws(FileFailure.changed),
+      );
+      await ops.discard(hidden.single);
+      expect(await _sh('cd $base/in; ls -A .*tmp; ls -A .*tmp/k'), contains('theirs'));
+      expect(await _sh('ls -A $base/in/.*tmp/k'), isEmpty);
+    });
+  });
+
+  group('what takes the space', () {
+    test('counts like du, without other file systems and without links', () async {
+      await asRoot();
+      await _sh(
+        r'cd $base; mkdir -p a/b c; head -c 700000 /dev/zero >a/b/x; head -c 50000 /dev/zero >c/y; '
+                r'ln -s /usr a/usr; ln -s .. a/loop'
+            .replaceAll(r'$base', base),
+      );
+      final u = await DiskUsage.scan(fs, base);
+      expect((u.bytes, u.files, u.directories), (750000, 4, 3));
+      expect(u.top.children.map((c) => c.name), ['a', 'c']);
+      expect(u.largest.map((f) => f.name), ['x', 'y']);
+    });
+
+    test('from the root: mounts, the kernel and Docker are left out', () async {
+      await asRoot();
+      await _sh('head -c 3000000 /dev/zero >/elsewhere/big');
+      final watch = Stopwatch()..start();
+      final u = await DiskUsage.scan(fs, '/');
+      expect(u.mountsUnknown, isFalse);
+      expect(u.skipped.map((s) => s.path), containsAll(['/proc', '/sys', '/dev', '/small', '/elsewhere', '/readonly']));
+      expect(u.largest.map((f) => f.path), isNot(contains('/elsewhere/big')));
+      // Without a format, mawk of Ubuntu 22.04 writes 1.11081e+10.
+      final du = int.parse(
+        await _sh(r"""find / -xdev -type f -printf '%s\n' | awk '{s+=$1} END {printf "%.0f", s}'"""),
+      );
+      expect(u.bytes / du, closeTo(1, 0.02));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 60)));
+    });
+
+    test('where the mounts are not shown, each directory is asked', () async {
+      await asUser(server: 2225);
+      expect(await Mount.read(fs), isNull);
+      final u = await DiskUsage.scan(fs, '/');
+      expect((u.mountsUnknown, u.directories > 0), (false, true));
+    });
+
+    test('says what it may not look at', () async {
+      await asUser();
+      final u = await DiskUsage.scan(fs, '/');
+      expect(u.denied, greaterThan(0));
+      expect(u.skipped.any((s) => s.path == '/root' && s.why == UsageSkip.denied), isTrue);
+      expect(u.top.incomplete, isTrue);
+    });
+  });
+
+  group('trash', () {
+    test('keeps everything the system knows about a file', () async {
+      await asUser();
+      final trash = Trash(ops);
+      await _sh('cd $base; echo x >f; setfacl -m u:other:rw f; setfattr -n user.k -v v f; chown tester f; chmod 640 f');
+      final before = await _sh('cd $base; getfacl -p f; getfattr -d f; stat -c "%i %U %a %Y" f');
+      final item = await trash.put(await fs.stat('$base/f', followLinks: false));
+      expect(await names(), isEmpty);
+      expect(await _sh('stat -c "%U %a" /home/tester/.local/share/Trash'), 'tester 700');
+      final listed = (await trash.list()).firstWhere((i) => i.file.path == item.file.path);
+      expect(listed.original, '$base/f');
+      await trash.restore(listed);
+      expect(await _sh('cd $base; getfacl -p f; getfattr -d f; stat -c "%i %U %a %Y" f'), before);
+    });
+
+    test('another disk: only if nobody could exchange it', () async {
+      await asUser();
+      await _sh('mkdir -p /elsewhere/$n; chown tester /elsewhere/$n; echo x >/elsewhere/$n/f');
+      final item = await Trash(ops).put(await fs.stat('/elsewhere/$n/f', followLinks: false));
+      expect(item.file.path, startsWith('/elsewhere/.Trash-3000/files/'));
+      expect(await _sh('stat -c "%U %a" /elsewhere/.Trash-3000'), 'tester 700');
+      expect((await Trash(ops).list()).map((i) => i.original), contains('/elsewhere/$n/f'));
+      final all = await Trash(ops).list();
+      await Trash(ops).purge(await Trash(ops).scan(all));
+      expect(await Trash(ops).list(), isEmpty);
+      await _sh('chmod 777 /elsewhere; echo x >/elsewhere/$n/g');
+      await expectLater(
+        Trash(ops).put(await fs.stat('/elsewhere/$n/g', followLinks: false)),
+        throwsA(isA<TrashException>()),
+      );
+      await _sh('chmod 1777 /elsewhere');
+    });
+
+    test('of someone else, or a link, is not used', () async {
+      await asUser();
+      await _sh(
+        'rm -rf /home/tester/.local/share/Trash; mkdir -p $base/t; ln -s $base/t /home/tester/.local/share/Trash; echo x >$base/f',
+      );
+      await expectLater(Trash(ops).put(await fs.stat('$base/f')), throwsA(isA<TrashException>()));
+      expect(await names(), ['f', 't']);
+      await _sh('rm /home/tester/.local/share/Trash');
+    });
+  });
+
+  group('archives', () {
+    for (final format in ArchiveFormat.values) {
+      test('${format.name}: the programs of the server read what was packed, and the other way round', () async {
+        await asRoot();
+        await _sh(
+          r"cd $base; mkdir -p s/d/e; seq 1 200000 >s/n; echo 'ä b' >'s/d/ä b'; ln -s ../n s/d/l; chmod 640 s/n; "
+                  r"touch -d '2024-02-29 12:34:57 UTC' s/n; for i in $(seq 60); do echo $i >s/d/e/$i; done"
+              .replaceAll(r'$base', base),
+        );
+        final a = '$base/a${format.ending}';
+        await ArchiveCreation(await scan(['$base/s']), format, a).run(ops);
+        expect(await _sh('stat -c "%U %a" $a'), 'root 600');
+        await _sh(
+          'cd $base; mkdir x; ${format == ArchiveFormat.zip ? 'LC_ALL=C.UTF-8 unzip -q $a -d x' : 'tar -xf $a -C x'}; diff -r s x/s',
+        );
+        expect(await _sh('cd $base/x/s; stat -c "%a %Y" n; readlink d/l'), '640 1709210097\n../n');
+        final b = '$base/b${format.ending}';
+        await _sh(
+          'cd $base; ${switch (format) {
+            ArchiveFormat.zip => 'LC_ALL=C.UTF-8 zip -qry $b s',
+            ArchiveFormat.tar => 'tar -cf $b s',
+            ArchiveFormat.tarGz => 'tar -czf $b s',
+          }}',
+        );
+        final out = ArchiveExtraction(await fs.stat(b), format, '$base/y', keepAccess: true);
+        await out.run(ops);
+        expect(out.refused, 0);
+        expect(await _sh('cd $base; diff -r s y/s && stat -c "%a %Y" y/s/n'), '640 1709210097');
+        expect(temporary, isEmpty);
+      });
+    }
+
+    test('a full disk is noticed before', () async {
+      await asUser();
+      await _sh('cd $base; head -c 20000000 /dev/zero >z; tar -czf z.tar.gz z');
+      final out = ArchiveExtraction(await fs.stat('$base/z.tar.gz'), ArchiveFormat.tarGz, '/small/z');
+      await expectLater(out.run(ops), _throws(FileFailure.noSpace));
+      await out.discard(ops);
+      expect(await _sh('ls -A /small'), isEmpty);
+    });
+  });
+
+  test('all lines of a kernel file that is longer than one answer', () async {
+    await asUser();
+    final all = [await for (final c in fs.read('/proc/self/mounts')) ...c];
+    expect(utf8.decode(all).split('\n').where((l) => l.isNotEmpty).length, greaterThan(10));
+    expect((await Mount.read(fs))!.map((m) => m.path), containsAll(['/', '/proc', '/small']));
+  });
 }
 
 /// Lets something happen on the server right before or after a step.
@@ -1463,6 +1727,8 @@ final class _HookedFs implements RemoteFs {
   Future<String> resolve(String path) => _fs.resolve(path);
   @override
   Future<List<RemoteFile>> list(String path) => _fs.list(path);
+  @override
+  Stream<List<RemoteFile>> entries(String path) => _fs.entries(path);
   @override
   Future<RemoteFile> stat(String path, {bool followLinks = true}) =>
       _step(#stat, path, () => _fs.stat(path, followLinks: followLinks));

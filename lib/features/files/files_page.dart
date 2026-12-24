@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
+import '../../app/file_clipboard.dart';
+import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
-import '../../app/router.dart';
+import '../../app/remote_access.dart';
 import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
 import '../../data/files/sftp_fs.dart';
@@ -20,19 +21,21 @@ import '../../ui/haptics.dart';
 import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/host_badge.dart';
+import '../terminal/ssh_host_page.dart';
 import '../terminal/ssh_prompts.dart';
+import '../vpn/vpn_actions.dart';
 import 'file_actions.dart';
 import 'file_editor_page.dart';
 import 'file_sheets.dart';
+import 'picture_page.dart';
+import 'places.dart';
 import 'transfers.dart';
 
-/// The files of a saved SSH host.
-class FilesPage extends ConsumerStatefulWidget {
-  const FilesPage({super.key, required this.hostId, this.tab = false, this.path, this.file});
+/// The files of a saved SSH host, above the tabs of the app.
+class FilesPage extends StatelessWidget {
+  const FilesPage({super.key, required this.hostId, this.path, this.file});
   final String hostId;
-
-  /// Shown in the tab "Files", not above the tabs.
-  final bool tab;
 
   /// Where to start; the home directory without it.
   final String? path;
@@ -41,39 +44,59 @@ class FilesPage extends ConsumerStatefulWidget {
   final String? file;
 
   @override
-  ConsumerState<FilesPage> createState() => _FilesPageState();
+  Widget build(BuildContext context) => FilePane(at: (host: hostId, tab: 0), start: path, file: file);
 }
 
-class _FilesPageState extends ConsumerState<FilesPage> {
+/// One directory with everything that can be done there: a page of its own,
+/// or a tab of the file manager.
+class FilePane extends ConsumerStatefulWidget {
+  const FilePane({super.key, required this.at, this.start, this.file, this.focused = true, this.menu = const []});
+  final FilesAt at;
+  final String? start;
+  final String? file;
+
+  /// Whether going back is about this one.
+  final bool focused;
+
+  /// More entries at the top of the menu.
+  final List<PopupMenuEntry<void>> menu;
+
+  @override
+  ConsumerState<FilePane> createState() => _FilePaneState();
+}
+
+class _FilePaneState extends ConsumerState<FilePane> {
   late final SshPrompter _prompter = DialogSshPrompter(() => mounted ? context : null);
   late final FileTransfers _transfers = ref.read(fileTransfersProvider.notifier);
-  final _query = TextEditingController();
-  final _history = <String>[];
-  bool _searching = false;
+  late final FileBrowser _browser = ref.read(fileBrowserProvider(_at).notifier);
+  late final _query = TextEditingController(text: ref.read(fileBrowserProvider(_at)).filter);
   StreamSubscription<Transfer>? _arrived;
 
-  FilesAt get _at => (host: widget.hostId, tab: widget.tab);
-  FileBrowser get _browser => ref.read(fileBrowserProvider(_at).notifier);
+  FilesAt get _at => widget.at;
+  bool get _inTab => _at.tab != 0;
 
   /// Another tab or page may cover this one for hours.
   bool _visible = false;
   DateTime? _left;
 
   /// Whether this page read a directory yet. The browser may still know one
-  /// from a page that is just going away.
-  bool _started = false;
+  /// from a page that is just going away. A tab keeps its place.
+  late bool _started = _inTab;
 
   /// The file to begin with opens once, not again after a reconnect.
-  bool _fileOpened = false;
+  late String? _file = widget.file;
 
   @override
   void initState() {
     super.initState();
+    // Needed when the page ends, which may be before they were used.
+    _browser;
+    _query;
     _transfers.attach(_prompter);
     _arrived = _transfers.arrived.stream.listen((t) {
-      if (!mounted || t.host.id != widget.hostId) return;
+      if (!mounted || t.host.id != _at.host) return;
       final s = ref.read(fileBrowserProvider(_at));
-      if (s.path == t.place) unawaited(_browser.changed());
+      if (s.path == t.place || s.path == RemotePath.parent(t.place)) unawaited(_browser.changed());
     });
   }
 
@@ -85,17 +108,18 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     _visible = visible;
     if (!visible) {
       _left = DateTime.now();
+      _browser.sleep();
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _arrive());
   }
 
   @override
-  void didUpdateWidget(FilesPage old) {
+  void didUpdateWidget(FilePane old) {
     super.didUpdateWidget(old);
-    if (widget.path == old.path && widget.file == old.file) return;
-    _fileOpened = false;
-    if (widget.path != null || widget.file != null) {
+    if (_inTab || widget.start == old.start && widget.file == old.file) return;
+    _file = widget.file;
+    if (widget.start != null || widget.file != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start()));
     }
   }
@@ -104,6 +128,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
   /// current one again: the terminal or someone else may have changed it.
   void _arrive() {
     if (!mounted || !_visible) return;
+    _browser.wake();
     final s = ref.read(fileBrowserProvider(_at));
     if (_started && s.loading) return;
     if (!_started || s.files == null && s.error == null) {
@@ -112,34 +137,40 @@ class _FilesPageState extends ConsumerState<FilesPage> {
       unawaited(_start());
       return;
     }
+    _browser.prompter = _prompter;
+    if (_takeFile() case final file?) return unawaited(_openFile(file));
     final left = _left;
-    if (left == null || DateTime.now().difference(left) < const Duration(seconds: 3)) return;
-    if (s.files != null && s.selected.isEmpty && !_searching) unawaited(_browser.refresh());
+    final away = left == null ? _inTab : DateTime.now().difference(left) >= const Duration(seconds: 3);
+    if (away && s.files != null && s.selected.isEmpty && !s.finding) unawaited(_browser.refresh());
+  }
+
+  String? _takeFile() {
+    final file = _inTab ? ref.read(fileTabsProvider.notifier).takePending(_at.tab) : _file;
+    _file = null;
+    return file;
   }
 
   Future<void> _start() async {
-    if (!mounted || ref.read(sshHostsProvider.notifier).byId(widget.hostId) == null) return;
+    if (!mounted || ref.read(sshHostsProvider.notifier).byId(_at.host) == null) return;
     _started = true;
-    _history.clear();
+    _query.clear();
     _browser
       ..prompter = _prompter
-      ..filter('');
-    final file = _fileOpened ? null : widget.file;
-    final path = widget.path;
-    await _browser.open(path);
-    if (file == null || !mounted) return;
-    // A directory that may not be listed can still hold a readable file.
+      ..restart();
+    final file = _inTab ? ref.read(fileTabsProvider).pending?.file : _file;
+    await _browser.open(widget.start ?? (file == null ? null : RemotePath.parent(file)));
+    if (mounted && file != null && _takeFile() == file) await _openFile(file);
+  }
+
+  /// Opens [file], whose directory was just read.
+  Future<void> _openFile(String file) async {
     final s = ref.read(fileBrowserProvider(_at));
     // The user went on meanwhile, and the file must not open later either.
-    if (!_visible || path != null && s.path != path) {
-      _fileOpened = true;
-      return;
-    }
+    if (!_visible || s.path != RemotePath.parent(file)) return;
+    // A directory that may not be listed can still hold a readable file.
     final reached = s.files != null || (s.error is RemoteFsException && !_unreachable(s.error!));
-    final host = ref.read(sshHostsProvider.notifier).byId(widget.hostId);
-    if (!reached || host == null) return;
-    _fileOpened = true;
-    await openFileEditor(context, host, file, tab: widget.tab);
+    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    if (reached && host != null) await openFileEditor(context, host, file, at: _at);
   }
 
   static bool _unreachable(Object e) =>
@@ -149,31 +180,15 @@ class _FilesPageState extends ConsumerState<FilesPage> {
   void dispose() {
     _transfers.detach(_prompter);
     unawaited(_arrived?.cancel());
+    if (identical(_browser.prompter, _prompter)) _browser.prompter = null;
+    _browser.sleep();
     _query.dispose();
     super.dispose();
   }
 
   void _go(String path) {
-    final from = ref.read(fileBrowserProvider(_at)).path;
-    if (from != null && from != path) _history.add(from);
-    _closeSearch();
-    unawaited(_browser.open(path));
-  }
-
-  void _closeSearch() {
     _query.clear();
-    if (_searching) setState(() => _searching = false);
-  }
-
-  /// Back undoes the latest step first and leaves at the end.
-  void _back(BrowserState s) {
-    if (s.selected.isNotEmpty) return _browser.clearSelection();
-    if (_searching) {
-      _closeSearch();
-      return _browser.filter('');
-    }
-    if (_history.isNotEmpty) unawaited(_browser.open(_history.removeLast()));
-    setState(() {});
+    unawaited(_browser.go(path));
   }
 
   void _tap(FileActions actions, RemoteFile f, {required bool selecting}) {
@@ -182,17 +197,16 @@ class _FilesPageState extends ConsumerState<FilesPage> {
       return _browser.toggle(f);
     }
     if (f.isDirectory && !f.hasUnreadableName) return _go(f.path);
-    if (mayBeText(f) && !f.hasUnreadableName) {
-      unawaited(openFileEditor(context, actions.host, f.path, tab: widget.tab));
-    } else {
-      unawaited(actions.show(f));
-    }
+    if (f.hasUnreadableName) return unawaited(actions.show(f));
+    if (isPicture(f)) return unawaited(openPicture(context, actions.host, f, at: _at));
+    if (ArchiveFormat.of(f.name) != null && f.isFile) return unawaited(actions.extract(f));
+    unawaited(mayBeText(f) ? openFileEditor(context, actions.host, f.path, at: _at) : actions.show(f));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final host = ref.watch(sshHostsProvider.select((hosts) => hosts.where((h) => h.id == widget.hostId).firstOrNull));
+    final host = ref.watch(sshHostsProvider.select((hosts) => hosts.where((h) => h.id == _at.host).firstOrNull));
     if (host == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l.fmTitle)),
@@ -201,27 +215,38 @@ class _FilesPageState extends ConsumerState<FilesPage> {
         ),
       );
     }
+    if (_inTab) {
+      ref.listen(fileTabsProvider.select((t) => t.pending), (_, p) {
+        if (p?.tab == _at.tab) WidgetsBinding.instance.addPostFrameCallback((_) => _arrive());
+      });
+    }
     final s = ref.watch(fileBrowserProvider(_at));
+    final clip = ref.watch(fileClipboardProvider);
     final selecting = s.selected.isNotEmpty;
-    final actions = FileActions(context, ref, host, tab: widget.tab);
+    final actions = FileActions(context, ref, host, at: _at);
     return PopScope(
-      canPop: _history.isEmpty && !selecting && !_searching,
+      canPop: !widget.focused || !_browser.canGoBack,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _back(s);
+        if (popped || !widget.focused) return;
+        if (s.selected.isEmpty) _query.clear();
+        _browser.back();
       },
       child: Scaffold(
-        appBar: selecting ? _selectionBar(s) : _bar(host, s),
+        primary: !_inTab,
+        appBar: selecting ? _selectionBar(s) : _bar(host, s, actions),
         body: SafeArea(
+          top: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_searching) _searchField(s),
-              if (s.path != null && !_searching) _Breadcrumbs(path: s.path!, onOpen: _go),
-              // Not where the list would have no room, as on a phone held sideways.
-              if (!_searching && !selecting && MediaQuery.sizeOf(context).height >= 480)
-                _Favorites(hostId: host.id, path: s.path, onOpen: _go),
+              if (s.finding) _searchField(s),
+              if (s.path != null && !s.finding)
+                _PathBar(host: host, path: s.path!, onOpen: _go, onHome: () => unawaited(_browser.go('~'))),
               Expanded(
                 child: _FileList(
+                  // The place in one directory says nothing about another.
+                  key: ValueKey((_at, s.path)),
+                  browser: _browser,
                   state: s,
                   onTap: (f) => _tap(actions, f, selecting: selecting),
                   onLongPress: (f) {
@@ -231,17 +256,27 @@ class _FilesPageState extends ConsumerState<FilesPage> {
                   onMore: (f) => unawaited(actions.show(f)),
                   onRetry: _browser.refresh,
                   onRefresh: _browser.refresh,
+                  errorActions: s.files != null || s.error == null || s.error is! SshException
+                      ? const []
+                      : [
+                          ...pathActions(context, ref, ref.watch(connectionStatusProvider).problem),
+                          if (!host.demo)
+                            OutlinedButton(
+                              onPressed: () => unawaited(openSshHostPage(context, host: host)),
+                              child: Text(l.sshEditHost),
+                            ),
+                        ],
                 ),
               ),
               if (selecting)
                 _SelectionActions(actions: actions, browser: _browser)
-              else if (s.clipboard != null)
-                _ClipboardBar(clipboard: s.clipboard!, busy: s.loading, browser: _browser, onPaste: actions.paste),
-              const TransferBar(),
+              else if (clip != null)
+                _ClipboardBar(clipboard: clip, here: host, busy: s.loading || s.files == null, onPaste: actions.paste),
+              if (widget.focused) const TransferBar(),
             ],
           ),
         ),
-        floatingActionButton: selecting || s.clipboard != null || s.files == null || _searching
+        floatingActionButton: selecting || clip != null || s.files == null || s.finding
             ? null
             : Padding(
                 // Above the line of the transfers.
@@ -252,10 +287,20 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     );
   }
 
-  PreferredSizeWidget _bar(SshHost host, BrowserState s) {
+  PreferredSizeWidget _bar(SshHost host, BrowserState s, FileActions actions) {
     final l = context.l10n;
     final path = s.path;
-    final favorite = path != null && ref.watch(fileFavoritesProvider(host.id)).contains(path);
+    final favorite = path != null && ref.watch(fileFavoritesProvider(host.id)).any((p) => p.path == path);
+    PopupMenuItem<void> item(IconData icon, String label, VoidCallback onTap) => PopupMenuItem(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 14),
+          Expanded(child: Text(label)),
+        ],
+      ),
+    );
     return AppBar(
       // The arrow leaves; the back gesture first goes back through the
       // directories.
@@ -264,15 +309,24 @@ class _FilesPageState extends ConsumerState<FilesPage> {
         icon: const BackButtonIcon(),
         onPressed: () => context.closePage(),
       ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      titleSpacing: 0,
+      title: Row(
         children: [
-          Text(l.fmTitle),
-          Text(
-            host.displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+          HostBadge(host, size: 28),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(host.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  host.address,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -283,12 +337,8 @@ class _FilesPageState extends ConsumerState<FilesPage> {
           onPressed: s.files == null
               ? null
               : () {
-                  if (_searching) {
-                    _closeSearch();
-                    _browser.filter('');
-                  } else {
-                    setState(() => _searching = true);
-                  }
+                  _query.clear();
+                  _browser.find(on: !s.finding);
                 },
         ),
         IconButton(
@@ -305,19 +355,23 @@ class _FilesPageState extends ConsumerState<FilesPage> {
           tooltip: l.more,
           icon: const Icon(Icons.more_vert_rounded),
           itemBuilder: (_) => [
-            PopupMenuItem(onTap: () => unawaited(showFileViewSheet(context)), child: Text(l.fmView)),
-            PopupMenuItem(onTap: () => unawaited(_browser.refresh()), child: Text(l.refresh)),
-            PopupMenuItem(onTap: () => unawaited(_goTo()), child: Text(l.fmGoTo)),
+            ...widget.menu,
+            if (widget.menu.isNotEmpty) const PopupMenuDivider(),
+            item(LucideIcons.arrowUpDown, l.fmView, () => unawaited(showFileViewSheet(context))),
+            item(LucideIcons.refreshCw, l.refresh, () => unawaited(_browser.refresh())),
+            item(LucideIcons.cornerDownRight, l.fmGoTo, () => unawaited(_goTo())),
             if (path != null)
-              PopupMenuItem(
-                onTap: () async {
-                  await Clipboard.setData(ClipboardData(text: path));
-                  if (mounted) context.showSnack(l.copied);
-                },
-                child: Text(l.fmCopyPath),
-              ),
-            PopupMenuItem(onTap: () => unawaited(showTransfersSheet(context)), child: Text(l.fmTransfers)),
-            PopupMenuItem(onTap: () => context.go(Routes.sshTerminal(host.id)), child: Text(l.terminalTitle)),
+              item(LucideIcons.clipboardCopy, l.fmCopyPath, () async {
+                await Clipboard.setData(ClipboardData(text: path));
+                if (mounted) context.showSnack(l.copied);
+              }),
+            if (path != null) ...[
+              const PopupMenuDivider(),
+              item(LucideIcons.squareTerminal, l.fmTerminalHere, () => actions.terminal(path)),
+              item(LucideIcons.chartPie, l.fmFindSpace, () => actions.space(path)),
+            ],
+            item(LucideIcons.trash2, l.fmTrash, actions.trash),
+            item(LucideIcons.arrowDownUp, l.fmTransfers, () => unawaited(showTransfersSheet(context))),
           ],
         ),
       ],
@@ -474,71 +528,62 @@ class _PathDialogState extends State<_PathDialog> {
   );
 }
 
-/// The path as buttons. The end, where the user is, stays in view.
-class _Breadcrumbs extends StatelessWidget {
-  const _Breadcrumbs({required this.path, required this.onOpen});
+/// Quick access, and the path as buttons. The end, where the user is, stays
+/// in view.
+class _PathBar extends ConsumerWidget {
+  const _PathBar({required this.host, required this.path, required this.onOpen, required this.onHome});
+  final SshHost host;
   final String path;
   final void Function(String) onOpen;
+  final VoidCallback onHome;
 
-  @override
-  Widget build(BuildContext context) {
-    final parts = RemotePath.ancestors(path);
-    return SizedBox(
-      height: 48,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          reverse: true,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              for (final (i, p) in parts.indexed) ...[
-                if (i > 1) Text('/', style: TextStyle(color: context.colors.textMuted)),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(40, 48),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    foregroundColor: p == path ? context.theme.colorScheme.onSurface : null,
-                  ),
-                  onPressed: () => onOpen(p),
-                  child: Text(i == 0 ? '/' : shown(RemotePath.name(p))),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _places(BuildContext context) async {
+    final place = await showPlacesSheet(context, host);
+    if (place == null || !context.mounted) return;
+    place == '~' ? onHome() : onOpen(place);
   }
-}
-
-class _Favorites extends ConsumerWidget {
-  const _Favorites({required this.hostId, required this.path, required this.onOpen});
-  final String hostId;
-  final String? path;
-  final void Function(String) onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favorites = ref.watch(fileFavoritesProvider(hostId));
-    if (favorites.isEmpty) return const SizedBox.shrink();
+    final parts = RemotePath.ancestors(path);
     return SizedBox(
       height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        itemCount: favorites.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) => Center(
-          child: ActionChip(
-            tooltip: shown(favorites[i]),
-            avatar: Icon(Icons.star_rounded, size: 16, color: context.colors.warning),
-            label: Text(shown(RemotePath.name(favorites[i]))),
-            onPressed: favorites[i] == path ? null : () => onOpen(favorites[i]),
+      child: Row(
+        children: [
+          const SizedBox(width: 6),
+          IconButton(
+            tooltip: context.l10n.fmPlaces,
+            icon: const Icon(LucideIcons.folderHeart, size: 21),
+            onPressed: () => unawaited(_places(context)),
           ),
-        ),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                padding: const EdgeInsets.only(right: 8),
+                child: Row(
+                  children: [
+                    for (final (i, p) in parts.indexed) ...[
+                      if (i > 1) Text('/', style: TextStyle(color: context.colors.textMuted)),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(40, 48),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          foregroundColor: p == path ? context.theme.colorScheme.onSurface : null,
+                        ),
+                        onPressed: () => onOpen(p),
+                        child: Text(i == 0 ? '/' : shown(RemotePath.name(p))),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -546,20 +591,25 @@ class _Favorites extends ConsumerWidget {
 
 class _FileList extends ConsumerStatefulWidget {
   const _FileList({
+    super.key,
+    required this.browser,
     required this.state,
     required this.onTap,
     required this.onLongPress,
     required this.onMore,
     required this.onRetry,
     required this.onRefresh,
+    this.errorActions = const [],
   });
 
+  final FileBrowser browser;
   final BrowserState state;
   final void Function(RemoteFile) onTap;
   final void Function(RemoteFile) onLongPress;
   final void Function(RemoteFile) onMore;
   final Future<void> Function() onRetry;
   final Future<void> Function() onRefresh;
+  final List<Widget> errorActions;
 
   @override
   ConsumerState<_FileList> createState() => _FileListState();
@@ -568,6 +618,15 @@ class _FileList extends ConsumerStatefulWidget {
 class _FileListState extends ConsumerState<_FileList> {
   List<RemoteFile> _shown = const [];
   Object? _of;
+  late final String _path = widget.state.path ?? '';
+  late final ScrollController _scroll = ScrollController(initialScrollOffset: widget.browser.offsets[_path] ?? 0)
+    ..addListener(() => widget.browser.offsets[_path] = _scroll.offset);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// Sorting thousands of names is not repeated for every tap.
   List<RemoteFile> _visible(BrowserState s, FileView view) {
@@ -586,7 +645,7 @@ class _FileListState extends ConsumerState<_FileList> {
     if (s.files == null && s.error != null) {
       return Center(
         child: SingleChildScrollView(
-          child: ErrorPanel(error: s.error!, onRetry: () => unawaited(widget.onRetry())),
+          child: ErrorPanel(error: s.error!, onRetry: () => unawaited(widget.onRetry()), actions: widget.errorActions),
         ),
       );
     }
@@ -597,7 +656,7 @@ class _FileListState extends ConsumerState<_FileList> {
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: ListView.builder(
-        key: PageStorageKey('files-${s.path}'),
+        controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AddButton.clearance),
         itemCount: files.length + 2,
@@ -755,11 +814,13 @@ class _SelectionActions extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: danger ? context.colors.danger : null),
               const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.labelMedium?.copyWith(color: danger ? context.colors.danger : null),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: context.text.labelMedium?.copyWith(color: danger ? context.colors.danger : null),
+                ),
               ),
             ],
           ),
@@ -773,6 +834,7 @@ class _SelectionActions extends StatelessWidget {
           action(LucideIcons.download, l.fmDownload, () => unawaited(actions.download(browser.selection))),
           action(LucideIcons.copy, l.copy, () => browser.take(browser.selection, move: false)),
           action(LucideIcons.folderInput, l.fmMove, () => browser.take(browser.selection, move: true)),
+          action(LucideIcons.archive, l.fmCompressDo, () => unawaited(actions.compress(browser.selection))),
           action(LucideIcons.trash2, l.delete, () => unawaited(actions.delete(browser.selection)), danger: true),
         ],
       ),
@@ -780,17 +842,22 @@ class _SelectionActions extends StatelessWidget {
   }
 }
 
-class _ClipboardBar extends StatelessWidget {
-  const _ClipboardBar({required this.clipboard, required this.busy, required this.browser, required this.onPaste});
+class _ClipboardBar extends ConsumerWidget {
+  const _ClipboardBar({required this.clipboard, required this.here, required this.busy, required this.onPaste});
   final FileClipboard clipboard;
+
+  /// The system the button copies to.
+  final SshHost here;
   final bool busy;
-  final FileBrowser browser;
   final Future<void> Function() onPaste;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final n = clipboard.files.length;
+    final what = n == 1 ? shown(clipboard.files.single.name) : l.fmEntries(n);
+    final from = clipboard.host;
+    final other = from.id != here.id;
     return Material(
       color: context.theme.colorScheme.surfaceContainerHigh,
       child: Padding(
@@ -799,23 +866,57 @@ class _ClipboardBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '${n == 1 ? shown(clipboard.files.single.name) : l.fmSelected(n)} – ${clipboard.move ? l.fmMoveWhere : l.fmCopyWhere}',
-              style: context.text.bodyMedium,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            Row(
+              children: [
+                HostBadge(from, size: 24),
+                if (other) ...[
+                  const SizedBox(width: 4),
+                  Icon(LucideIcons.arrowRight, size: 16, color: context.colors.textMuted),
+                  const SizedBox(width: 4),
+                  HostBadge(here, size: 24),
+                ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        clipboard.move && !other
+                            ? l.fmClipMove(from.displayName, what)
+                            : l.fmClipCopy(from.displayName, what),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Text(l.fmClipWhere, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(onPressed: browser.dropClipboard, child: Text(l.cancel)),
+                  child: OutlinedButton(
+                    onPressed: ref.read(fileClipboardProvider.notifier).clear,
+                    child: Text(l.cancel),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
                     onPressed: busy ? null : () => unawaited(onPaste()),
-                    child: Text(clipboard.move ? l.fmMoveHere : l.fmCopyHere, textAlign: TextAlign.center),
+                    child: Text(
+                      other
+                          ? l.fmCopyHereTo(here.displayName)
+                          : clipboard.move
+                          ? l.fmMoveHere
+                          : l.fmCopyHere,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

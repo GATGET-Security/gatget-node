@@ -175,7 +175,13 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
     if (target is SshTarget) {
       return ref
           .read(sshConnectorProvider)
-          .open(target.host, prompter: prompter, cols: tab.terminal.viewWidth, rows: tab.terminal.viewHeight);
+          .open(
+            target.host,
+            prompter: prompter,
+            cols: tab.terminal.viewWidth,
+            rows: tab.terminal.viewHeight,
+            directory: target.directory,
+          );
     }
     return ref.read(repositoryProvider).openTerminal(target);
   }

@@ -42,7 +42,7 @@ Future<({ProviderContainer app, DemoFiles files})> _open(
     await settle(tester);
   }
   if (path != null) {
-    unawaited(app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open(path));
+    unawaited(app.read(fileBrowserProvider((host: _host, tab: 0)).notifier).open(path));
     await settle(tester);
   }
   return (app: app, files: files);
@@ -50,13 +50,23 @@ Future<({ProviderContainer app, DemoFiles files})> _open(
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f.last);
+  await settle(tester, steps: 2);
   await tester.tap(f.last);
   await settle(tester);
 }
 
 Future<void> _menu(WidgetTester tester, String name, String entry) async {
   await _tap(tester, find.byTooltip('Actions for $name'));
+  final entries = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first;
+  await tester.scrollUntilVisible(find.text(entry), 100, scrollable: entries);
   await _tap(tester, find.text(entry));
+}
+
+/// Saves after a look at the changes.
+Future<void> _save(WidgetTester tester) async {
+  await _tap(tester, find.byTooltip('Save'));
+  expect(find.text('Your changes'), findsOneWidget);
+  await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
 }
 
 Future<Set<String>> _names(DemoFiles files, String path) async => {
@@ -75,7 +85,7 @@ void main() {
       await fs.makeDirectory('/tmp/$d');
       await ops.createText('/tmp/$d/app.log', utf8.encode('from $d'));
     }
-    final browser = t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier)
+    final browser = t.app.read(fileBrowserProvider((host: _host, tab: 0)).notifier)
       ..take([await fs.stat('/tmp/a/app.log'), await fs.stat('/tmp/b/app.log')], move: false);
     unawaited(browser.open('/tmp/c'));
     await settle(tester);
@@ -110,7 +120,7 @@ void main() {
     expect(find.text('hosts'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await settle(tester);
-    expect(app.read(fileBrowserProvider((host: _host, tab: false))).path, '/');
+    expect(app.read(fileBrowserProvider((host: _host, tab: 0))).path, '/');
     await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.text('notes.md'), findsOneWidget);
@@ -129,14 +139,14 @@ void main() {
     await settle(tester);
     expect(find.text('Discard changes?'), findsOneWidget);
     await _tap(tester, find.text('Keep editing'));
-    await _tap(tester, find.byTooltip('Save'));
+    await _save(tester);
     expect(await _text(t.files, '/etc/hosts'), 'one\n');
 
     final ops = FileOperations(await t.files.open());
     await ops.saveText(await ops.openText('/etc/hosts'), Uint8List.fromList(utf8.encode('theirs\n')));
     await tester.enterText(find.byType(TextField), 'two\n');
     await settle(tester, steps: 2);
-    await _tap(tester, find.byTooltip('Save'));
+    await _save(tester);
     expect(find.text('Changed in the meantime'), findsOneWidget);
     expect(await _text(t.files, '/etc/hosts'), 'theirs\n');
     await _tap(tester, find.text('Save anyway'));
@@ -150,25 +160,27 @@ void main() {
     await tester.enterText(find.byType(TextField), 'mine\n');
     await settle(tester, steps: 2);
     t.files.breaksAfter = 4;
-    await _tap(tester, find.byTooltip('Save'));
+    await _save(tester);
     expect(find.textContaining('not certain whether the file was saved'), findsOneWidget);
     expect(find.text('mine\n'), findsOneWidget);
     t.files.repair();
-    await _tap(tester, find.byTooltip('Save'));
+    await _save(tester);
     expect(await _text(t.files, '/etc/hosts'), 'mine\n');
   });
 
   testWidgets('deleting asks with numbers and does nothing without a yes', (tester) async {
     final t = await _open(tester, path: '/opt');
     await _menu(tester, 'homepage', 'Delete');
+    await _tap(tester, find.text('Delete permanently'));
     expect(find.text('Delete homepage?'), findsOneWidget);
     expect(find.textContaining('3 files in 2 folders'), findsOneWidget);
     await _tap(tester, find.text('Cancel'));
-    expect(await _names(t.files, '/opt'), {'homepage'});
+    expect(await _names(t.files, '/opt'), contains('homepage'));
     await _menu(tester, 'homepage', 'Delete');
     await _tap(tester, find.text('Delete permanently'));
-    expect(await _names(t.files, '/opt'), isEmpty);
-    expect(find.text('This folder is empty'), findsOneWidget);
+    await _tap(tester, find.text('Delete permanently'));
+    expect(await _names(t.files, '/opt'), {'homepage-before-update.tar.gz'});
+    expect(find.text('homepage'), findsNothing);
   });
 
   testWidgets('system folders are refused before any question', (tester) async {
@@ -196,7 +208,7 @@ void main() {
     expect((await _names(t.files, '/etc')).where((n) => n.startsWith('host')), hasLength(4));
 
     await _menu(tester, 'motd', 'Move to …');
-    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/tmp'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: 0)).notifier).open('/tmp'));
     await settle(tester);
     await _tap(tester, find.text('Move here'));
     expect(await _names(t.files, '/tmp'), {'motd'});
@@ -206,17 +218,17 @@ void main() {
   testWidgets('a move to another file system asks first', (tester) async {
     final t = await _open(tester, path: '/opt');
     await _menu(tester, 'homepage', 'Move to …');
-    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/mnt/pve/nas'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: 0)).notifier).open('/mnt/pve/nas'));
     await settle(tester);
     await _tap(tester, find.text('Move here'));
     expect(find.text('On another file system'), findsOneWidget);
-    expect(await _names(t.files, '/opt'), {'homepage'});
+    expect(await _names(t.files, '/opt'), contains('homepage'));
     await _tap(tester, find.text('Copy instead'));
     await _tap(tester, find.text('Only the owner'));
     await settle(tester, steps: 20);
     expect(await _names(t.files, '/mnt/pve/nas'), contains('homepage'));
     expect((await (await t.files.open()).stat('/mnt/pve/nas/homepage')).octal, '0700');
-    expect(await _names(t.files, '/opt'), {'homepage'}, reason: 'the original stays');
+    expect(await _names(t.files, '/opt'), contains('homepage'), reason: 'the original stays');
   });
 
   testWidgets('overwriting is not offered for moves and large files', (tester) async {
@@ -227,7 +239,7 @@ void main() {
     for (final p in ['/tmp/x', '/tmp/a/x']) {
       await ops.createText(p, utf8.encode(p));
     }
-    final browser = t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier)
+    final browser = t.app.read(fileBrowserProvider((host: _host, tab: 0)).notifier)
       ..take([await fs.stat('/tmp/a/x')], move: true);
     unawaited(browser.open('/tmp'));
     await settle(tester);
@@ -282,10 +294,10 @@ void main() {
     expect(await _names(t.files, '/tmp'), {'web'});
 
     await _tap(tester, find.byTooltip('Add to favorites'));
-    expect(t.app.read(fileFavoritesProvider(_host)), ['/tmp']);
+    expect(t.app.read(fileFavoritesProvider(_host)).map((p) => p.path), ['/tmp']);
     expect(store.getString(FileFavorites.keyOf(_host)), contains('/tmp'));
 
-    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: false)).notifier).open('/opt'));
+    unawaited(t.app.read(fileBrowserProvider((host: _host, tab: 0)).notifier).open('/opt'));
     await settle(tester);
     await _tap(tester, find.byTooltip('Search'));
     await tester.enterText(find.byType(TextField), 'settings');

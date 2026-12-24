@@ -169,6 +169,18 @@ base class SshException implements Exception {
   String toString() => 'SshException(${kind.name}${detail == null ? '' : ': $detail'})';
 }
 
+/// Why no connection came about, as far as the network says.
+enum SshObstacle { refused, noRoute, unknownName, silent, notSsh }
+
+/// The server was not reached, or something else answered there.
+final class SshUnreachableException extends SshException {
+  const SshUnreachableException(super.kind, this.obstacle, this.address, [super.detail]);
+  final SshObstacle obstacle;
+
+  /// For the user. Not part of [toString], which may end up in a report.
+  final String address;
+}
+
 /// The connection was gone before the command was sent, so it did not run.
 final class SshNotSentException extends SshException {
   const SshNotSentException() : super(SshFailure.connection, 'connection lost');

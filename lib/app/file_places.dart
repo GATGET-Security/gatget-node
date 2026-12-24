@@ -17,6 +17,7 @@ const importantPlaces = [
   '/home',
   '/mnt',
   '/var/lib/vz',
+  '/var/lib/docker/volumes',
   // Synology, QNAP.
   '/volume1',
   '/share',

@@ -1241,6 +1241,35 @@
     }
   },
   "fmAdd": "Upload or create",
+  "fmArchiveDamaged": "Archive is damaged",
+  "fmArchiveDamagedHint": "Its content does not match its checksums or its structure. Nothing was unpacked.",
+  "fmArchiveDuplicate": "appears twice",
+  "fmArchiveHolds": "{files}, {size} unpacked",
+  "@fmArchiveHolds": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmArchiveHostile": "Archive looks dangerous",
+  "fmArchiveHostileHint": "It is built to swell to an enormous size. The app does not unpack it.",
+  "fmArchiveIncompleteHint": "Its end is missing. Nothing was unpacked.",
+  "fmArchiveLeftOut": "{count, plural, =1{{count} entry will be left out because it is unsafe or unsupported} other{{count} entries will be left out because they are unsafe or unsupported}}",
+  "@fmArchiveLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmArchiveReading": "Reading the archive …",
+  "fmArchiveUnsafeLink": "link to the outside",
+  "fmArchiveUnsafePath": "leads out of the folder",
+  "fmArchiveUnsupported": "encrypted or unknown method",
   "fmAscending": "Ascending",
   "fmBroken": "target missing",
   "fmCancelTransfer": "Cancel {name}",
@@ -1255,8 +1284,47 @@
   "fmChangedBody": "Someone or something changed this file after you opened it. Overwriting replaces those changes; the version on the system is kept as a backup. Loading it discards your changes.",
   "fmChangedDeleted": "This file no longer exists on the system. Saving creates it again. Then only its owner may open it.",
   "fmChangedLoad": "Load again",
+  "fmChangedOutside": "This file was changed on the system while it was open here.",
   "fmChangedOverwrite": "Save anyway",
   "fmClearTransfers": "Clear finished",
+  "fmClipCopy": "Copy {what} from {host}",
+  "@fmClipCopy": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "fmClipMove": "Move {what} on {host}",
+  "@fmClipMove": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "fmClipWhere": "Open the destination folder, on any system.",
+  "fmCloseTab": "Close tab {name}",
+  "@fmCloseTab": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmCompareTitle": "From this version to your text",
+  "fmCompress": "Pack as archive",
+  "fmCompressDo": "Pack",
+  "fmCompressHint": "Only the signed-in user may open the archive, whatever is in it. The content runs through this phone.",
+  "fmCompressTarHint": "keeps Linux permissions and links",
+  "fmCompressZipHint": "opens everywhere, also in Windows",
+  "fmConfigFiles": "Configuration files",
   "fmConflictFolderHint": "Folders are never merged or overwritten.",
   "fmConflictHint": "Overwriting writes the new content into the existing files for good. Their owner, permissions and access lists stay.",
   "fmConflictLargeHint": "The app does not overwrite files over {mib} MiB: a lost connection could leave half of one. Keep both, or delete the old one first.",
@@ -1276,18 +1344,34 @@
       }
     }
   },
-  "fmConnections": "SSH connections",
+  "fmContinue": "Continue",
   "fmCopyAccessBody": "The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.",
   "fmCopyAccessPrivate": "Only the owner",
   "fmCopyAccessSame": "Same permissions as the original",
   "fmCopyAccessTitle": "Who may open the copies?",
   "fmCopyHere": "Copy here",
+  "fmCopyHereTo": "Copy to {host}",
+  "@fmCopyHereTo": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "fmCopyPath": "Copy path",
   "fmCopyTo": "Copy to …",
-  "fmCopyWhere": "open the folder to copy to",
   "fmCounting": "Looking at what is inside …",
-  "fmDeleteBody": "There is no trash on the system. This cannot be undone.",
-  "fmDeleteFolderBody": "This deletes {files} in {folders}. There is no trash on the system. This cannot be undone.",
+  "fmCrossFrom": "From",
+  "fmCrossHint": "Everything runs encrypted through this phone, without being stored on it. This uses data for download and upload. Owners, access lists and special permissions are not carried over.",
+  "fmCrossMoveHint": "The original stays. The app does not move between systems; you can delete it afterwards once you have looked at the copy.",
+  "fmCrossPrivate": "Only the signed-in user may open them",
+  "fmCrossPrivateHint": "Otherwise the copies get the permissions of the originals, without knowing about access lists there.",
+  "fmCrossTitle": "Copy to another system",
+  "fmCrossTo": "To",
+  "fmCrossVerify": "Read back and compare",
+  "fmCrossVerifyHint": "Proves that every file arrived unchanged. Uses about twice as much data.",
+  "fmDeleteBody": "This cannot be undone.",
+  "fmDeleteFolderBody": "This deletes {files} in {folders} for good. This cannot be undone.",
   "@fmDeleteFolderBody": {
     "placeholders": {
       "files": {
@@ -1353,8 +1437,8 @@
     }
   },
   "fmErrAttributes": "Owner or permissions cannot be kept",
-  "fmErrAttributesHint": "The signed-in user may not set them. Nothing was changed.",
   "fmErrAttributesCopied": "Everything was copied, but only their owner may open some of the folders.",
+  "fmErrAttributesHint": "The signed-in user may not set them. Nothing was changed.",
   "fmErrChanged": "Changed in the meantime",
   "fmErrChangedHint": "{path} is no longer what you looked at. Nothing more was changed.",
   "@fmErrChangedHint": {
@@ -1437,8 +1521,13 @@
   "fmErrUnsafe": "Cannot be overwritten safely",
   "fmErrUnsupported": "Not possible with this",
   "fmExecute": "Run",
-  "fmFavorites": "Favorite folders",
-  "fmFavoritesEmpty": "Open a folder and tap the star to find it here.",
+  "fmExternal": "Other SSH servers",
+  "fmExtract": "Unpack",
+  "fmExtractFolder": "Name of the new folder",
+  "fmExtractHint": "Unpacking always makes a new folder and never overwrites anything. The content runs through this phone, because SFTP cannot unpack on the server.",
+  "fmExtractInto": "Destination folder",
+  "fmExtractKeep": "Permissions from the archive",
+  "fmExtractKeepHint": "Otherwise only the signed-in user may open the files. Others may never write.",
   "fmFiles": "{count, plural, =1{{count} file} other{{count} files}}",
   "@fmFiles": {
     "placeholders": {
@@ -1455,6 +1544,8 @@
       }
     }
   },
+  "fmFind": "Find",
+  "fmFindSpace": "What takes the space?",
   "fmFolders": "{count, plural, =1{{count} folder} other{{count} folders}}",
   "@fmFolders": {
     "placeholders": {
@@ -1463,6 +1554,7 @@
       }
     }
   },
+  "fmForeverHint": "Frees the space. Cannot be undone.",
   "fmFound": "{count, plural, =1{{count} result below this folder} other{{count} results below this folder}}",
   "@fmFound": {
     "placeholders": {
@@ -1493,10 +1585,19 @@
   "fmGoTo": "Go to path",
   "fmGroup": "Group",
   "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
+  "fmGroupCount": "{count, plural, =1{{count} set up} other{{count} set up}}",
+  "@fmGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
   "fmHomeEmpty": "Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.",
-  "fmHomeFolder": "Home folder",
+  "fmHomeFolder": "Personal folder",
+  "fmHomeSearch": "Search systems",
   "fmInPlaceDo": "Write directly",
   "fmInPlaceNoBackup": "You may not create files in this folder, so there is no backup. If the connection breaks while writing, the file may stay incomplete.",
   "fmInPlaceTitle": "Write into the file directly?",
@@ -1514,6 +1615,28 @@
   "fmKindFolder": "Folder",
   "fmKindLink": "Link",
   "fmKindSpecial": "Device or socket",
+  "fmLineNumbers": "Line numbers",
+  "fmLinksOut": "{count, plural, =1{{count} link left out because it leads elsewhere} other{{count} links left out because they lead elsewhere}}",
+  "@fmLinksOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmLogs": "Look at the logs",
+  "fmMatchCase": "Match case",
+  "fmMatchOf": "{at} of {count}",
+  "@fmMatchOf": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmModified": "Modified",
   "fmMountsUnknown": "The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.",
   "fmMove": "Move",
@@ -1521,19 +1644,46 @@
   "fmMoveByCopyDo": "Copy instead",
   "fmMoveHere": "Move here",
   "fmMoveTo": "Move to …",
-  "fmMoveWhere": "open the folder to move to",
+  "fmMoving": "Moving …",
   "fmNameInvalid": "This name is not possible",
   "fmNameTaken": "This name already exists here",
   "fmNewFile": "New text file",
   "fmNewFolder": "New folder",
+  "fmNewTab": "New tab",
+  "fmNext": "Next",
   "fmNoHost": "This SSH host no longer exists.",
   "fmNoTransfers": "No transfers",
   "fmNoVersions": "The app keeps the former version each time you save. There is none yet.",
+  "fmNotSetUp": "{count, plural, =1{{count} system without SSH connection} other{{count} systems without SSH connection}}",
+  "@fmNotSetUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmNotText": "This is not a text file. You can download it.",
   "fmNothingFound": "Nothing found",
+  "fmOnePane": "One window",
   "fmOnlyHidden": "There are only hidden files here. You can show them under “View”.",
   "fmOpenFolder": "Open",
+  "fmOpenInTab": "Open in a new tab",
   "fmOpenText": "Open as text",
+  "fmOtherServerOpen": "Yes, open",
+  "fmOtherServerUnproven": "The app is not connected to {server} right now, so nobody can check it. Is {address} still {name}? Otherwise you would change files on the wrong system.",
+  "@fmOtherServerUnproven": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmOthers": "Others",
   "fmOverwrite": "{count, plural, =1{Overwrite {count} file} other{Overwrite {count} files}}",
   "@fmOverwrite": {
@@ -1543,8 +1693,41 @@
       }
     }
   },
+  "fmOverwriteTitle": "Overwrite {name}?",
+  "@fmOverwriteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmOwner": "Owner",
+  "fmPartEnd": "End of the file",
+  "fmPartHint": "Files over {size} are shown in parts and cannot be edited here.",
+  "@fmPartHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPartOf": "{from} to {to} of {size}",
+  "@fmPartOf": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPartStart": "Start of the file",
   "fmPath": "Path",
+  "fmPathInvalid": "A path starts with /",
   "fmPermissions": "Permissions",
   "fmPermissionsChange": "Change permissions",
   "fmPermissionsOf": "Permissions of {name}",
@@ -1555,9 +1738,59 @@
       }
     }
   },
+  "fmPictureFailed": "This picture cannot be shown. You can download it.",
+  "fmPictureTooLarge": "Pictures over {size} are not shown here. You can download it.",
+  "@fmPictureTooLarge": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPin": "Pin",
+  "fmPlaceAdd": "Add folder",
+  "fmPlaceDocker": "Docker data",
+  "fmPlaceEdit": "Edit {name}",
+  "@fmPlaceEdit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPlaceEtc": "System configuration",
+  "fmPlaceLog": "System logs",
+  "fmPlaceMnt": "Mounted storage",
+  "fmPlaceName": "Name (optional)",
+  "fmPlaceNas": "Shares of the NAS",
+  "fmPlaceOpt": "Additional software",
+  "fmPlacePve": "Proxmox configuration",
+  "fmPlaceRemove": "Remove {name}",
+  "@fmPlaceRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPlaceRoot": "Entire file system",
+  "fmPlaceSrv": "Data of services",
+  "fmPlaceUsers": "User folders",
+  "fmPlaceVz": "Local Proxmox storage",
   "fmPlaces": "Quick access",
+  "fmPlacesEdit": "Edit quick access",
   "fmPlacesHint": "Other important folders appear here once the app was connected and found them.",
   "fmPlacesOn": "System",
+  "fmPlacesOwn": "Your folders on {host}",
+  "@fmPlacesOwn": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPlacesOwnEmpty": "Add folders you need often. The star in a folder does the same.",
+  "fmPrevious": "Previous",
   "fmProgressOf": "{done} of {total}",
   "@fmProgressOf": {
     "placeholders": {
@@ -1580,6 +1813,14 @@
   "fmRecentRemove": "Remove from history",
   "fmReconnecting": "Connection lost, trying again …",
   "fmRedo": "Redo",
+  "fmRefused": "{count, plural, =1{{count} unsafe entry left out} other{{count} unsafe entries left out}}",
+  "@fmRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmRename": "Rename",
   "fmRenameTitle": "Rename {name}",
   "@fmRenameTitle": {
@@ -1589,6 +1830,33 @@
       }
     }
   },
+  "fmReplace": "Replace",
+  "fmReplaceAll": "Replace all",
+  "fmReplaceWith": "Replace with",
+  "fmRetryTransfer": "Transfer {name} again",
+  "@fmRetryTransfer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmReview": "Your changes",
+  "fmReviewCount": "Lines added: {added}, removed: {removed}",
+  "@fmReviewCount": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "fmReviewFirst": "Show changes before saving",
+  "fmReviewNone": "Nothing is different",
+  "fmReviewRough": "The files differ too much to compare them line by line.",
+  "fmReviewShow": "Show changes",
   "fmSaveUnknown": "Connection lost. It is not certain whether the file was saved. Your text is still here; save again to find out.",
   "fmSaved": "Saved. The former version was kept.",
   "fmSavedNoBackup": "Saved, without a backup",
@@ -1604,8 +1872,14 @@
       }
     }
   },
+  "fmSetUp": "Set up",
   "fmShowFolder": "Open folder",
+  "fmShowPicture": "Show picture",
   "fmSkip": "Leave out",
+  "fmSkipDenied": "no permission",
+  "fmSkipMount": "another disk",
+  "fmSkipNetwork": "network share",
+  "fmSkipVirtual": "virtual, takes no space",
   "fmSkipped": "{count, plural, =1{{count} special file left out} other{{count} special files left out}}",
   "@fmSkipped": {
     "placeholders": {
@@ -1615,15 +1889,75 @@
     }
   },
   "fmSourceChanged": "the original changed meanwhile",
-  "fmTailHint": "Files over {size} are only shown, not edited. This is the end of the file.",
-  "@fmTailHint": {
+  "fmSpace": "Storage analysis",
+  "fmSpaceCut": "Too many entries: only a part was counted. Start in a subfolder.",
+  "fmSpaceDirect": "Files directly in here",
+  "fmSpaceFolders": "Folders by size",
+  "fmSpaceLargestFiles": "Largest files",
+  "fmSpaceLargestFolders": "Largest folders",
+  "fmSpaceMountsUnknown": "The server does not say what is mounted where. Shares and other disks may be included.",
+  "fmSpaceNote": "The sizes of the files count, as SFTP reports them. Files with holes, such as disk images of VMs, look larger than the space they take, and hard links count each time. Nothing is changed or deleted.",
+  "fmSpacePartly": "partly",
+  "fmSpaceSkipped": "Not counted",
+  "fmSpaceSoFar": "{files} so far, {size}",
+  "@fmSpaceSoFar": {
     "placeholders": {
+      "files": {
+        "type": "String"
+      },
       "size": {
         "type": "String"
       }
     }
   },
+  "fmSpaceUpTo": "One level up",
+  "fmSpaceUsedBy": "{size} in {path}",
+  "@fmSpaceUsedBy": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fmSpaceVirtual": "This folder comes from the kernel and takes no space.",
+  "fmStateConnected": "connected",
+  "fmStateOff": "switched off",
+  "fmSwitchServer": "Switch to {name}",
+  "@fmSwitchServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmSwitchServerBody": "This system belongs to another Proxmox server. Switching ends open folders, transfers and terminal sessions.",
+  "fmSwitchServerTitle": "Switch to {name}?",
+  "@fmSwitchServerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmSystemsUnknown": "The systems appear here once the app was connected to this server.",
+  "fmTabOf": "{folder} on {host}",
+  "@fmTabOf": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTabs": "Open folders",
   "fmTarget": "Points to",
+  "fmTerminalHere": "Terminal in this folder",
+  "fmTerminalHereNot": "The name of this folder is not safe for a command. Open the terminal and go there by hand.",
   "fmTerminalOf": "Terminal of {name}",
   "@fmTerminalOf": {
     "placeholders": {
@@ -1632,7 +1966,17 @@
       }
     }
   },
+  "fmTimeLeft": "{time} left",
+  "@fmTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "fmTitle": "Files",
+  "fmToTrash": "Move to trash",
+  "fmToTrashHint": "Can be restored. Still takes the same space until you empty the trash.",
   "fmTooLargeToSave": "Only files up to {size} can be edited here",
   "@fmTooLargeToSave": {
     "placeholders": {
@@ -1668,13 +2012,77 @@
       }
     }
   },
+  "fmTrash": "Trash",
+  "fmTrashAbout": "Trash of the signed-in user on {host}, shared with the desktop if there is one. Nothing in it is ever deleted on its own.",
+  "@fmTrashAbout": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTrashEmpty": "The trash is empty",
+  "fmTrashEmptyDo": "Empty trash",
+  "fmTrashEmptyTitle": "Empty the trash?",
+  "fmTrashFrom": "from {folder}",
+  "@fmTrashFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTrashNoTitle": "No trash possible here",
+  "fmTrashNotPrivate": "The app cannot keep a trash there that is safe from other users of the system. You can only delete permanently.",
+  "fmTrashOtherDisk": "This lies on a network share or another file system without a trash of its own. Moving it away would mean copying everything. You can only delete permanently.",
+  "fmTrashPurgeBody": "This deletes for good and cannot be undone.",
+  "fmTrashRestore": "Restore",
+  "fmTrashRestored": "{name} is back in {folder}",
+  "@fmTrashRestored": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmTrashStays": "Stays, cannot be deleted from here: {count}",
+  "@fmTrashStays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmTrashed": "{count, plural, =1{{count} entry moved to the trash} other{{count} entries moved to the trash}}",
+  "@fmTrashed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fmTwoPanes": "Two windows",
   "fmType": "Type",
   "fmUndo": "Undo",
+  "fmUnpin": "Unpin",
   "fmUnreadableName": "The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.",
   "fmUnsaved": "Not saved",
   "fmUnsavedBody": "Your changes to this file are not saved.",
   "fmUnsavedTitle": "Discard changes?",
   "fmUpload": "Upload from the phone",
+  "fmVerified": "checked",
+  "fmVerifying": "Checking {amount}",
+  "@fmVerifying": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fmVersionLoad": "Load into the editor",
   "fmVersionLoaded": "Loaded into the editor. Save to use it.",
   "fmVersions": "Former versions",
   "fmVersionsHint": "They lie as hidden files next to the original, and only its owner can read them. The app never deletes them on its own.",
@@ -1689,6 +2097,7 @@
   "fmView": "View",
   "fmWaiting": "Waiting",
   "fmWorldWritable": "Every user of the system could change this.",
+  "fmWrapLines": "Wrap long lines",
   "fmWrite": "Write",
   "forget": "Forget",
   "forgetCertificateBody": "On the next connection you will be asked to review the certificate again.",
@@ -3476,7 +3885,8 @@
   "spaceNearlyFull": "Getting full",
   "sshAddHost": "Add SSH host",
   "sshAddHostHint": "Direct SSH with password or key",
-  "sshAuthFailedHint": "The server rejected the user name, password or key.",
+  "sshAddressManual": "Enter another address",
+  "sshAuthFailedHint": "The server rejected the user name, password or key. Many systems let “root” in only with a key: use a key or another user then.",
   "sshAuthentication": "Sign-in",
   "sshConnect": "Connect",
   "sshConnection": "Connection",
@@ -3523,6 +3933,20 @@
   "sshHostSaved": "SSH host saved",
   "sshKeyInvalid": "Key cannot be read",
   "sshKeyInvalidHint": "Check the private key and its passphrase in the host settings.",
+  "sshKindKnownHint": "{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}",
+  "@sshKindKnownHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sshKindLxc": "LXC container",
+  "sshKindNode": "Proxmox host",
+  "sshKindNone": "None known on this server",
+  "sshKindOther": "Other SSH server",
+  "sshKindOtherHint": "Any Linux server, NAS or VPS. You enter the address yourself.",
+  "sshKindVm": "Virtual machine",
   "sshNewHostKeyBody": "This is the first connection to {address}. The server presents this key:",
   "@sshNewHostKeyBody": {
     "placeholders": {
@@ -3533,6 +3957,24 @@
   },
   "sshNewHostKeyHint": "Compare it with the output of \"ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\" on the server. It is remembered and checked on every connection.",
   "sshNewHostKeyTitle": "Unknown host key",
+  "sshNoRouteHint": "This phone is not in the same network as {host}. At home use the Wi-Fi, on the road the VPN, and check whether the VPN covers this address.",
+  "@sshNoRouteHint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "sshNoRouteTitle": "No way to this address",
+  "sshNotSshHint": "Something answers at {host}, but not as SSH. Check the port: SSH usually uses 22, the Proxmox web interface 8006.",
+  "@sshNotSshHint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "sshNotSshTitle": "This is not an SSH server",
   "sshPassphrase": "Passphrase",
   "sshPassphraseFor": "Passphrase for the key of {name}",
   "@sshPassphraseFor": {
@@ -3557,11 +3999,40 @@
   "sshPrivateKeyHint": "Paste the key in OpenSSH or PEM format (Ed25519, ECDSA or RSA).",
   "sshPublicKeys": "SSH public keys (optional)",
   "sshPublicKeysHint": "One key per line, e.g. ssh-ed25519 AAAA…",
+  "sshRefusedHint": "The system is reachable, but nothing listens on this port. Check the port, and on the system itself whether the SSH server is installed and running (“systemctl status ssh”). The app does not switch it on for you.",
+  "sshRefusedTitle": "No SSH service answers",
   "sshRememberPassword": "Remember password",
   "sshRememberPasswordHint": "Otherwise you are asked on every connection.",
   "sshSecretKeep": "Stored. Leave empty to keep it.",
   "sshSecretsStored": "Passwords and keys are kept only in the encrypted device keystore.",
+  "sshTimeoutHint": "{host} does not answer. It may be switched off, a firewall may block it, or the VPN is missing.",
+  "@sshTimeoutHint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "sshTrustAndConnect": "Trust and connect",
+  "sshUnknownNameHint": "No address was found for {host}. Check the spelling, or enter the IP address. Some names are only known at home or in the VPN.",
+  "@sshUnknownNameHint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "sshUnknownNameTitle": "This name is unknown",
+  "sshWhat": "What do you want to connect to?",
+  "sshWhichAddress": "Which address of {name}?",
+  "@sshWhichAddress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sshWhichAddressHint": "Choose the one that this phone can reach, for example through the VPN.",
   "stageCertificate": "Checking certificate …",
   "stageFinishing": "Finishing …",
   "stageLogin": "Signing in …",

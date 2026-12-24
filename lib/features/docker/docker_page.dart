@@ -17,6 +17,7 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_segments.dart';
 import '../../ui/widgets/status.dart';
+import '../files/open_system.dart';
 import '../maintenance/system_page.dart';
 import '../session/session_gate.dart';
 import 'container_page.dart';
@@ -385,6 +386,11 @@ class _ProjectCard extends StatelessWidget {
                   PopupMenuItem(value: () => act(DockerAction.stop), child: Text(l.dkStop)),
                 ],
                 if (restorable) PopupMenuItem(value: () => change(restore: true), child: Text(l.dkRestore)),
+                if (composeDirectory(p.files) case final d?)
+                  PopupMenuItem(
+                    value: () => unawaited(openSystemFiles(page.context, page.ref, target, d)),
+                    child: Text(l.fmConfigFiles),
+                  ),
               ],
             ),
         ],

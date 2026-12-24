@@ -202,19 +202,28 @@ final class SftpFs implements RemoteFs {
   Future<String> readLink(String path) => _do(path, () => _sftp.readlink(path));
 
   @override
+  Stream<List<RemoteFile>> entries(String path) async* {
+    final names = StreamIterator(_sftp.readdir(path));
+    try {
+      // Every part of the answer gets the full patience, not all together.
+      while (await _do(path, names.moveNext)) {
+        yield [
+          for (final n in names.current)
+            if (n.filename != '.' && n.filename != '..' && n.filename.isNotEmpty && !n.filename.contains('/'))
+              _file(RemotePath.join(path, n.filename), n.attr, n.longname),
+        ];
+      }
+    } finally {
+      unawaited(Future.sync(names.cancel).then((_) {}, onError: (Object _) {}));
+    }
+  }
+
+  @override
   Future<List<RemoteFile>> list(String path) async {
     final out = <RemoteFile>[];
-    final names = StreamIterator(_sftp.readdir(path));
-    // Every part of the answer gets the full patience, not all together.
-    while (await _do(path, names.moveNext)) {
-      for (final n in names.current) {
-        if (n.filename == '.' || n.filename == '..' || n.filename.contains('/')) continue;
-        out.add(_file(RemotePath.join(path, n.filename), n.attr, n.longname));
-      }
-      if (out.length > FileOperations.maxEntries) {
-        unawaited(Future.sync(names.cancel).then((_) {}, onError: (Object _) {}));
-        throw RemoteFsException(FileFailure.tooMany, path);
-      }
+    await for (final part in entries(path)) {
+      out.addAll(part);
+      if (out.length > FileOperations.maxEntries) throw RemoteFsException(FileFailure.tooMany, path);
     }
     final links = [
       for (final (i, f) in out.indexed)

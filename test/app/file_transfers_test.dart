@@ -319,7 +319,8 @@ void main() {
   testWidgets('a cancelled copy is taken back as well', (tester) async {
     Future<List<int>> now() async => [await for (final c in (await files.open()).read('/tmp/x')) ...c];
     var torn = false;
-    for (var n = 20; n < 200 && !torn; n++) {
+    // Before that nothing of the old file is touched yet.
+    for (var n = 90; n < 200 && !torn; n++) {
       final app = await start(tester, latency: const Duration(milliseconds: 1));
       final ready = Future.wait([put('/tmp/x', 90000, 65), put('/tmp/source', 80000, 66)]);
       await tester.pump(const Duration(milliseconds: 1));

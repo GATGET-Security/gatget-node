@@ -14,8 +14,8 @@ import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/cards.dart';
-import '../../ui/widgets/choice_sheet.dart';
 import '../../ui/widgets/choice_segments.dart';
+import '../../ui/widgets/choice_sheet.dart';
 import '../lock/app_lock.dart';
 import '../terminal/terminal_page.dart' show showFontSizeSheet;
 

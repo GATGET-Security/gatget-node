@@ -9,10 +9,10 @@ import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
-import '../dashboard/dashboard_page.dart';
-import '../session/session_gate.dart';
 import '../backups/backup_actions.dart';
 import '../backups/backup_labels.dart';
+import '../dashboard/dashboard_page.dart';
+import '../session/session_gate.dart';
 import 'power_actions.dart';
 
 /// Scaffold for the detail sub pages; resolves the guest first.

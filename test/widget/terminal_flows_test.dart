@@ -175,6 +175,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Add SSH host'), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Add SSH host'));
     await settle(tester, steps: 4);
+    await tester.tap(find.text('Other SSH server'));
+    await settle(tester, steps: 4);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Host name or IP address'), 'backup.example.invalid');
     await tester.tap(find.text('Remember password'));
@@ -198,6 +200,8 @@ void main() {
     // Deleting the host removes its secrets as well.
     await container.read(sshHostsProvider.notifier).remove(host.id);
     expect(await container.read(secretStoreProvider).read(host.secretKey('password')), isNull);
+    // The attempt to connect to it ends.
+    await tester.pump(const Duration(seconds: 30));
     await unmountApp(tester);
   });
 

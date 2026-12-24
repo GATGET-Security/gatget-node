@@ -3,17 +3,18 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-24 · **Version:** 0.9.1 published (beta, pre-release)
+**Last updated:** 2026-12-24 · **Version:** 0.10.0 (beta, pre-release)
 
 ## State
 
-0.9.1 makes **Files a main view** (ADR 0032): tab with connections, quick
-access, favorites, history and transfers; storage and backups below the
-overview; an SSH host for files on nodes, VMs and containers, which proves each
-time that it is the right one. The rules for writing, copying and deleting files
-are those of 0.9.0 (ADR 0029, 0031). A new version on `main` is released without
-an approval (ADR 0033, [release.md](../release.md)). What is simulated and what
-is real: [testing.md](../testing.md).
+0.10.0 makes the file manager work **across systems** (ADR 0034): all nodes, VMs
+and containers on the first page, a wizard for SSH, quick access, tabs and two
+panes, copies from one system to another, storage analysis, archives, trash, an
+editor with colours, search and a look at the changes, links from alerts, Docker
+and failed updates. The rules for writing and deleting files are those of
+ADR 0029 and 0031, the proof of an SSH host that of ADR 0032. A new version on
+`main` is released without an approval (ADR 0033, [release.md](../release.md)).
+What is simulated and what is real: [testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
@@ -22,9 +23,10 @@ is real: [testing.md](../testing.md).
 | Disposable Proxmox VE 9 | all 20 live tests pass, among them Docker in a container through the root console |
 | Disposable Proxmox VE 8.4 | all 20 live tests pass on 8.4.21. The first run ever found one gap in the app (updates without `Sys.Modify`, fixed) and one difference of the server (a backup may be restored over another guest) |
 | Security review of Docker by an independent agent | 16 findings, most shown on a real Docker; all fixed with tests. A second independent check found 6 of the fixes incomplete; those are fixed as well, each with a test on Docker 28 and 29 |
-| Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass on both: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031) |
+| Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031); new in 0.10.0: copies between two servers, analysis, trash, archives. 9.6 looked at before the merge, 8.9 in `sftp.yml` |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
 | Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
+| Security review of 0.10.0 (ADR 0034) by two independent agents, one for the file operations, one for app and SSH | 18 findings, most shown with tests of their own; the worst: a copy continued after the source had changed was a mixture of both versions, a tiny archive could use up the memory, the menu of a system skipped the check whether the host still is that system. All fixed with tests. A recheck of the file operations found 5 gaps in the fixes; those are fixed with tests as well. A last check found nothing to hold the release for. Left over: a single read-only file (0400) copied without root has to be started again, instead of going on, if the connection breaks right before it gets its name (`FileOperations`, reopening fails with `permission`) |
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
 | Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. |
 | First automatic release (0.9.1) | all 19 jobs of the run passed at the first attempt, 22 minutes. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum, certificate and versionCode right. The update code of 0.9.0 finds and downloads it; 0.9.1 reports being up to date |
@@ -43,6 +45,10 @@ is real: [testing.md](../testing.md).
 - A real phone: long lists, logs, TalkBack
 
 **Files** (likewise):
+
+- 0.10.0 on a real phone and tablet: tabs, two panes, large copies between two real servers over mobile data, battery use, archives of several GiB
+- Trash on network shares and NAS systems; analysis of disks with millions of files
+- Reasons for a failed SSH connection behind a real VPN and real firewalls
 
 - The new tab and the assignment of SSH hosts on a real phone and with real systems: the proof through certificate and MAC is tested with imitations of the answers, also for containers
 - A real phone: the system's file pickers, SD card, cloud folders, very large files, TalkBack
@@ -64,7 +70,7 @@ is real: [testing.md](../testing.md).
 - Node network page with bonds and pending changes
 - Terminal: SSH key formats, keyboard-interactive, reconnect after Wi-Fi ↔ mobile ↔ VPN and long pauses
 - Samsung phone: font, keyboard, share sheet, recents preview with app lock
-- Installing an update from inside the app, 0.9.0 → 0.9.1 (finding and downloading it is tested against GitHub)
+- Installing an update from inside the app, 0.9.1 → 0.10.0 (finding and downloading it is tested against GitHub)
 - ACME certificate, IPv6 literal host
 - iOS has not been built yet (no macOS runner)
 
@@ -87,16 +93,17 @@ is real: [testing.md](../testing.md).
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding or agent forwarding.
-- **Files:** with the rights of the SSH user, no `sudo`. Copies on the server go through the phone. That an SSH host belongs to a system is checked each time; without a shell in it (nodes: root) only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
+- **Files:** with the rights of the SSH user, no `sudo`. Copies, archives and copies to another system go through the phone; owners and ACLs do not reach another system, and nothing is moved there. Unpacking only into a new folder. No PDF view. Folder storages other than `local` do not lead to the analysis (path unknown). That an SSH host belongs to a system is checked each time; without a shell in it (nodes: root) only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
 - **First list of updates on a fresh node:** Proxmox needs up to a minute for it on slow hardware; the app gives up after 20 seconds and shows it on the next refresh.
 
 ## Next steps
 
-1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of 0.9.0 as well, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
+1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 2. Docker and SFTP debt above, reports from the public beta.
-3. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
+3. Files, later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
+4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

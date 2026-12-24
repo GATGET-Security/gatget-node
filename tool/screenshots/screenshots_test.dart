@@ -11,11 +11,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
+import 'package:gatget_node/app/file_clipboard.dart';
+import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
@@ -23,11 +26,18 @@ import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/docker/docker_page.dart';
+import 'package:gatget_node/features/files/add_connection.dart';
+import 'package:gatget_node/features/files/archive_sheets.dart';
+import 'package:gatget_node/features/files/file_sheets.dart';
+import 'package:gatget_node/features/files/places.dart';
+import 'package:gatget_node/features/files/space_page.dart';
+import 'package:gatget_node/features/files/trash_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
 import 'package:gatget_node/features/vpn/vpn_import.dart';
 import 'package:gatget_node/features/vpn/vpn_profile_page.dart';
 import 'package:gatget_node/ui/widgets/add_button.dart';
+import 'package:gatget_node/ui/widgets/app_sheet.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -175,12 +185,132 @@ void main() {
         await settle(tester);
         await tester.tap(find.byType(FilledButton).last);
         await settle(tester);
-        unawaited(container.read(fileBrowserProvider((host: id, tab: false)).notifier).open('/etc'));
+        unawaited(container.read(fileBrowserProvider((host: id, tab: 0)).notifier).open('/etc'));
         await shot('files');
         tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
         router.go(Routes.files);
         await shot('files_home');
+        router.go(Routes.filesOf(SshHost.demoGuestHost.id, path: '/srv/media/photos'));
+        await settle(tester);
+        await tester.tap(find.byType(FilledButton).last);
+        await settle(tester);
+        // The demo takes its time, and only the settling lets it pass.
+        unawaited(() async {
+          final homepage = await (await container.read(demoFilesProvider).open()).stat('/opt/homepage');
+          container.read(fileClipboardProvider.notifier).take(SshHost.demoHost, [homepage], move: false);
+        }());
+        await settle(tester);
+        await shot('files_tabs');
+        unawaited(openSpacePage(tester.element(find.byType(Scaffold).last), SshHost.demoHost, '/'));
+        await shot('files_space');
       }
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+  }
+
+  for (final mode in ['dark', 'light']) {
+    testWidgets('file tools $mode', (tester) async {
+      debugDisableShadows = false;
+      final node = DemoFiles(latency: Duration.zero, bytesPerSecond: 0);
+      final guest = DemoFiles.guest(latency: Duration.zero, bytesPerSecond: 0);
+      final container = await pumpApp(
+        tester,
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        overrides: [demoFilesProvider.overrideWithValue(node), demoGuestFilesProvider.overrideWithValue(guest)],
+      );
+      Future<void> shot(String name) async {
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_$name.png'));
+      }
+
+      BuildContext top() => tester.element(find.byType(Scaffold).last);
+      Future<void> back() async {
+        await systemBack(tester);
+        await settle(tester);
+      }
+
+      final router = container.read(routerProvider);
+      await container.read(serversProvider.notifier).addDemo();
+      await settle(tester);
+      for (final (host, path) in [(SshHost.demoHost, '/opt'), (SshHost.demoGuestHost, '/srv/media/photos')]) {
+        router.go(Routes.filesOf(host.id, path: path));
+        await settle(tester);
+        await tester.tap(find.byType(FilledButton).last);
+        await settle(tester);
+      }
+      final fs = await node.open();
+      final homepage = await fs.stat('/opt/homepage');
+      container.read(fileClipboardProvider.notifier).take(SshHost.demoHost, [homepage], move: false);
+      await shot('60_tabs_clipboard');
+      unawaited(
+        askCrossCopy(top(), container.read(fileClipboardProvider)!, SshHost.demoGuestHost, '/srv/media/photos'),
+      );
+      await shot('61_cross_copy');
+      await back();
+      container.read(fileClipboardProvider.notifier).clear();
+      await settle(tester);
+      await tester.tap(find.text('evening.png'));
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      }
+      await shot('62_picture');
+      await back();
+      unawaited(openSpacePage(top(), SshHost.demoHost, '/'));
+      await shot('63_space');
+      await tester.tap(find.text('Größte Dateien'));
+      await shot('63b_space_files');
+      await back();
+      final ops = FileOperations(fs);
+      await Trash(ops).put(await fs.stat('/var/log/pveam.log'));
+      await Trash(ops).put(homepage);
+      unawaited(openTrashPage(top(), SshHost.demoHost));
+      await shot('64_trash');
+      await back();
+      final archive = await fs.stat('/opt/homepage-before-update.tar.gz');
+      final listing = (await tester.runAsync(() => ArchiveReader(fs, archive, ArchiveFormat.tarGz).list()))!;
+      unawaited(
+        showExtractPage(
+          top(),
+          archive.name,
+          listing,
+          directory: '/opt',
+          folder: 'homepage-before-update',
+          host: SshHost.demoHost,
+        ),
+      );
+      await shot('65_unpack');
+      await back();
+      unawaited(showCompressSheet(top(), [archive], taken: const {}));
+      await shot('66_pack');
+      await back();
+      unawaited(showPlacesSheet(top(), SshHost.demoHost));
+      await shot('67_places');
+      await back();
+      unawaited(showAppSheet<void>(context: top(), showDragHandle: true, builder: (_) => const ConnectionKindSheet()));
+      await shot('68_connect');
+      await back();
+      router.go(Routes.filesOf(SshHost.demoHost.id, path: '/etc/network', file: '/etc/network/interfaces'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Suchen'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'vmbr0');
+      await tester.enterText(find.byType(TextField).at(1), 'vmbr1');
+      await shot('69_editor_find');
+      await tester.tap(find.byTooltip('Alle ersetzen'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Speichern'));
+      await shot('70_editor_changes');
+      await back();
+      await back();
+      await tester.tap(find.text('Verwerfen'));
+      await settle(tester);
+      tester.view.physicalSize = const Size(1180, 760) * 2;
+      container.read(fileTabsProvider.notifier)
+        ..besides(container.read(fileTabsProvider).all.first.id)
+        ..select(container.read(fileTabsProvider).all.last.id);
+      await shot('71_two_panes');
       await unmountApp(tester);
       debugDisableShadows = true;
     });
@@ -268,7 +398,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.byType(FilledButton).last);
       await settle(tester);
-      final browser = container.read(fileBrowserProvider((host: id, tab: false)).notifier);
+      final browser = container.read(fileBrowserProvider((host: id, tab: 0)).notifier);
       unawaited(browser.open('/opt/homepage'));
       await shot('41_files');
       await tester.tap(find.byTooltip('Aktionen für compose.yaml'));
@@ -286,6 +416,8 @@ void main() {
       await tester.ensureVisible(find.text('Löschen'));
       await tester.tap(find.text('Löschen'));
       await shot('45_delete');
+      await tester.tap(find.text('Endgültig löschen'));
+      await shot('45b_delete_for_good');
       await tester.tap(find.text('Abbrechen'));
       await settle(tester);
       for (final f in await container.read(deviceFilesProvider).pickFiles()) {

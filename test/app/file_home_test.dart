@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
+import 'package:gatget_node/app/file_clipboard.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/file_links.dart';
 import 'package:gatget_node/app/file_places.dart';
@@ -378,7 +379,7 @@ void main() {
     final app = _app(MemoryKeyValueStore(), connector: _Connector());
     final hosts = app.read(sshHostsProvider.notifier);
     await hosts.save(_nas);
-    final browser = fileBrowserProvider((host: 'nas', tab: true));
+    final browser = fileBrowserProvider((host: 'nas', tab: 1));
     final keep = app.listen(browser, (_, _) {});
     addTearDown(keep.close);
     await app.read(browser.notifier).open('/etc');
@@ -390,11 +391,11 @@ void main() {
     // Another name, or a confirmed host key, changes nothing.
     await hosts.save(_nas.copyWith(name: 'Other name'));
     await hosts.pin('nas', const SshHostKey(type: 'ssh-ed25519', fingerprint: 'SHA256:x'));
-    expect(app.read(browser).clipboard, isNotNull);
+    expect(app.read(fileClipboardProvider), isNotNull);
 
     void isEmptyNow() {
       final s = app.read(browser);
-      expect((s.path, s.files, s.clipboard), (null, null, null));
+      expect((s.path, s.files, app.read(fileClipboardProvider)), (null, null, null));
       expect(s.selected, isEmpty);
     }
 
@@ -420,8 +421,8 @@ void main() {
     final app = _app(MemoryKeyValueStore());
     await app.read(serversProvider.notifier).addDemo();
     final id = SshHost.demoHost.id;
-    final tab = fileBrowserProvider((host: id, tab: true));
-    final above = fileBrowserProvider((host: id, tab: false));
+    final tab = fileBrowserProvider((host: id, tab: 1));
+    final above = fileBrowserProvider((host: id, tab: 0));
     final subs = [app.listen(tab, (_, _) {}), app.listen(above, (_, _) {})];
     app.read(tab.notifier).prompter = _Yes();
     app.read(above.notifier).prompter = _Yes();

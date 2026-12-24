@@ -9,7 +9,7 @@
 | Release build | the shrunk APK on Android 15, typing with the keyboard of the device, back key, rotation, killed process, app lock with the device PIN, signing scripts with a throw-away key | server (demo mode) | `tool/emulator/smoke.py` | `android.yml` |
 | Proxmox VE | Proxmox VE 9 and 8, each in a virtual machine: API, permissions, termproxy, SSH, containers, a VM with guest agent, backups, updates, restarts, Docker inside a container | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry, one of them with a sign-in: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
-| SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one with nothing else, locked into a directory: browse, edit, transfer, delete, full and read-only disks, connections cut at every step of a save and an upload and while undoing; another user who swaps files and directories meanwhile; real access lists, extended attributes, hard links and capabilities | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
+| SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one with nothing else, locked into a directory: browse, edit, transfer, delete, full and read-only disks, connections cut at every step of a save and an upload and while undoing; copies between two servers, archives, trash, analysis; another user who swaps files and directories meanwhile; real access lists, extended attributes, hard links and capabilities | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
 
@@ -55,5 +55,7 @@ These need a person, a phone or hardware. Use a server that may break.
 - [ ] Docker on a system that may break: look for updates with your own registries, update one Compose project and one single container, go back.
 - [ ] Files of a real node, VM and container: assign an SSH host with and without root, and one of another machine.
 - [ ] Files on a real phone: upload a photo, download a folder to the SD card or a cloud app, lock the screen or switch the network during a large transfer, edit a configuration file.
+- [ ] Copy a large folder from one system to another over mobile data, switch the network meanwhile, and compare.
+- [ ] Tabs and two panes on a tablet; the trash of a home directory on another disk and on a NAS.
 - [ ] A certificate from a public authority, and an IPv6 address.
 - [ ] A look at the texts by native speakers (es, fr, id, pt, ru, zh).

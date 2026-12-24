@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../app/ui_state.dart';
+import '../../core/files/files.dart' show RemotePath, shown;
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
@@ -25,6 +26,7 @@ import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
+import '../files/add_connection.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
 import '../vm_console/open_web_ui.dart';
@@ -33,7 +35,6 @@ import 'console_guide.dart';
 import 'paste.dart';
 import 'quiet_console.dart';
 import 'ssh_host_list.dart';
-import 'ssh_host_page.dart';
 import 'ssh_prompts.dart';
 import 'terminal_sessions.dart';
 
@@ -42,7 +43,7 @@ import 'terminal_sessions.dart';
 class TerminalPage extends ConsumerStatefulWidget {
   const TerminalPage({super.key, this.target});
 
-  /// `guest:<vmid>` or `node:<name>`; opened once, then cleared from the URL.
+  /// `guest:<vmid>`, `node:<name>` or `ssh:<host>[/directory]`; opened once, then cleared from the URL.
   final String? target;
 
   @override
@@ -101,7 +102,11 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
       // Clear the query so the same target can be requested again later.
       context.go(Routes.terminal);
       final resolved = await _resolve(raw);
-      if (resolved != null && mounted) unawaited(_open(resolved.target, resolved.title));
+      if (resolved != null && mounted) {
+        // The shell that started in this directory may be anywhere by now.
+        final fresh = resolved.target is SshTarget && (resolved.target as SshTarget).directory != null;
+        unawaited(_open(resolved.target, resolved.title, newSession: fresh));
+      }
     });
   }
 
@@ -115,8 +120,14 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
       return (target: NodeUpgradeTarget(value), title: context.l10n.mntConsoleTab(value));
     }
     if (kind == 'ssh') {
-      final host = ref.read(sshHostsProvider.notifier).byId(value);
-      return host == null ? null : (target: SshTarget(host), title: host.displayName);
+      final slash = value.indexOf('/');
+      final directory = slash < 0 ? null : value.substring(slash);
+      final host = ref.read(sshHostsProvider.notifier).byId(slash < 0 ? value : value.substring(0, slash));
+      if (host == null || directory != null && !SshTarget.canStartIn(directory)) return null;
+      return (
+        target: SshTarget(host, directory: directory),
+        title: directory == null ? host.displayName : '${host.displayName} · ${shown(RemotePath.name(directory))}',
+      );
     }
     if (kind != 'guest') return null;
     final vmid = int.tryParse(value);
@@ -131,6 +142,11 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     } finally {
       sub.close();
     }
+  }
+
+  Future<void> _addSsh() async {
+    final host = await addConnection(context, ref);
+    if (host != null && mounted) await _open(SshTarget(host), host.displayName);
   }
 
   Future<void> _open(TerminalTarget target, String title, {bool newSession = false}) async {
@@ -159,7 +175,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     }
     final body = SessionGate(
       child: active == null
-          ? _EmptyTerminal(onOpen: _open, onAddSsh: () => openSshHostPage(context))
+          ? _EmptyTerminal(onOpen: _open, onAddSsh: () => unawaited(_addSsh()))
           : Column(
               children: [
                 if (!fullscreen) _SessionChips(state: state),
@@ -207,7 +223,9 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                         case 'duplicate':
                           unawaited(_sessions.duplicate(active.key));
                         case 'files':
-                          if (active.target case SshTarget(:final host)) openFilesAbove(context, host);
+                          if (active.target case SshTarget(:final host, :final directory)) {
+                            openFilesAbove(context, host, path: directory);
+                          }
                         case 'font':
                           unawaited(showFontSizeSheet(context));
                         case 'close':
@@ -760,7 +778,7 @@ class _EmptyTerminal extends ConsumerWidget {
           ),
           Card(
             clipBehavior: Clip.antiAlias,
-            child: SshHostList.terminal(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
+            child: SshHostList(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
           ),
         ],
       ),
@@ -798,7 +816,7 @@ class _TargetPickerSheet extends ConsumerWidget {
                     else
                       _TargetList(overview: overview, onPick: pick),
                     const Divider(),
-                    SshHostList.terminal(onOpen: (h) => unawaited(pick(SshTarget(h), h.displayName))),
+                    SshHostList(onOpen: (h) => unawaited(pick(SshTarget(h), h.displayName))),
                   ],
                 ),
               ),

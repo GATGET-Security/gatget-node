@@ -22,14 +22,14 @@ import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../maintenance/maintenance_page.dart';
 import '../servers/server_switcher.dart';
+import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
+import '../vpn/vpn_actions.dart';
 import 'alerts_section.dart';
 import 'favorites_order.dart';
 import 'history_data.dart';
 import 'history_page.dart';
 import 'network_row.dart';
-import '../session/session_gate.dart';
-import '../vpn/vpn_actions.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});

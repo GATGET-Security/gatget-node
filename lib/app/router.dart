@@ -9,6 +9,7 @@ import '../features/dashboard/tasks_page.dart';
 import '../features/docker/docker_area.dart';
 import '../features/files/files_home_page.dart';
 import '../features/files/files_page.dart';
+import '../features/files/tabs_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
@@ -55,8 +56,8 @@ abstract final class Routes {
   static String instance(int vmid) => '/instances/$vmid';
   static String instanceUpdates(int vmid) => '${instance(vmid)}/updates';
   static const terminal = '/terminal';
-  static String sshTerminal(String hostId) =>
-      Uri(path: terminal, queryParameters: {'target': 'ssh:$hostId'}).toString();
+  static String sshTerminal(String hostId, {String? directory}) =>
+      Uri(path: terminal, queryParameters: {'target': 'ssh:$hostId${directory ?? ''}'}).toString();
   static const storage = '/dashboard/storage';
   static const backups = '/dashboard/storage/backups';
 
@@ -80,7 +81,10 @@ abstract final class Routes {
 
   /// Files of an SSH host above the tabs, opened from a system or the
   /// terminal.
-  static String filesAbove(String hostId) => '/host-files/${Uri.encodeComponent(hostId)}';
+  static String filesAbove(String hostId, {String? path, String? file}) => Uri(
+    path: '/host-files/${Uri.encodeComponent(hostId)}',
+    queryParameters: path == null && file == null ? null : {'path': ?path, 'file': ?file},
+  ).toString();
   static String vpnProfile(String id) => '$vpn/$id';
   static String editServer(String id) => '/settings/servers/$id';
 }
@@ -231,9 +235,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':host',
-                    builder: (_, s) => FilesPage(
+                    builder: (_, s) => FileTabsPage(
                       hostId: s.pathParameters['host'] ?? '',
-                      tab: true,
                       path: s.uri.queryParameters['path'],
                       file: s.uri.queryParameters['file'],
                     ),
@@ -247,7 +250,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/host-files/:host',
         parentNavigatorKey: _rootKey,
-        builder: (_, s) => FilesPage(hostId: s.pathParameters['host'] ?? ''),
+        builder: (_, s) => FilesPage(
+          hostId: s.pathParameters['host'] ?? '',
+          path: s.uri.queryParameters['path'],
+          file: s.uri.queryParameters['file'],
+        ),
       ),
       GoRoute(
         path: Routes.settings,

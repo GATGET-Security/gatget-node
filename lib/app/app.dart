@@ -7,8 +7,9 @@ import '../features/lock/app_lock.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../ui/theme.dart';
 import 'diagnostics.dart';
-import 'network_watch.dart';
+import 'file_home.dart';
 import 'file_transfers.dart';
+import 'network_watch.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'ui_state.dart';
@@ -27,6 +28,7 @@ class GatgetApp extends ConsumerWidget {
     ref.watch(autoUpdateCheckProvider);
     // Without a listener it would not notice that the server was switched.
     ref.listen(fileTransfersProvider, (_, _) {});
+    ref.listen(systemInventoryProvider, (_, _) {});
     ref.listen(terminalFullscreenProvider, (_, fullscreen) {
       // Immersive: system bars slide in on a swipe from the edge and hide again.
       SystemChrome.setEnabledSystemUIMode(fullscreen ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);

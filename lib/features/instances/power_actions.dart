@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../vm_console/open_web_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -17,8 +16,9 @@ import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../maintenance/restart_flow.dart';
 import '../manage/clone_delete.dart';
-import '../tasks/task_runner.dart';
 import '../manage/confirm_sheet.dart';
+import '../tasks/task_runner.dart';
+import '../vm_console/open_web_ui.dart';
 
 IconData powerActionIcon(PowerAction a) => switch (a) {
   PowerAction.start => LucideIcons.play,

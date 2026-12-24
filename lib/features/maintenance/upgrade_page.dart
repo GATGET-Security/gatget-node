@@ -20,6 +20,7 @@ import '../../ui/maintenance_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/status.dart';
+import '../files/open_system.dart';
 import '../instances/power_actions.dart';
 import '../manage/confirm_sheet.dart';
 import '../manage/snapshots_page.dart';
@@ -588,6 +589,8 @@ class _FinishedCard extends ConsumerWidget {
               '${l.mntCkFailedUnits(facts.failedUnits.length)}: ${facts.failedUnits.join(', ')}',
               style: context.text.bodyMedium?.copyWith(color: context.colors.warning),
             ),
+            const SizedBox(height: 10),
+            LogsButton(target: target),
           ],
           const SizedBox(height: 14),
           RestartButton(target: target),
