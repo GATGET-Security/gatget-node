@@ -412,7 +412,7 @@ class FilePaneState extends ConsumerState<FilePane> {
                       child: Text(
                         switch (host.container) {
                           null => host.address,
-                          final c => '${l.ctVia} · ${l.ctWhere(c.vmid, c.node)}',
+                          final c => '${l.ctWhere(c.vmid, c.node)} · ${l.ctVia}',
                         },
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

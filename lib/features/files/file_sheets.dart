@@ -106,12 +106,13 @@ class _FileSheet extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        flex: 2,
+                      SizedBox(
+                        // Grows with the letters, so that no word breaks.
+                        width: MediaQuery.textScalerOf(context).scale(112).clamp(112, 160),
                         child: Text(label, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(flex: 4, child: Text(value, style: context.text.bodyMedium)),
+                      Expanded(child: Text(value, style: context.text.bodyMedium)),
                     ],
                   ),
                 ),

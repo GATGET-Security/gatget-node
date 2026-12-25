@@ -31,8 +31,8 @@ it demanded before writing (a clean end, a security review) was done first.
    off or says nothing for two minutes (the app reports every 25 seconds). That settles the
    leftover processes seen on 8.4.
 4. **Which container it is.** The MAC addresses of its network cards, from the server's
-   configuration, are compared on the node each time. Without a card only the name of its
-   disk is left, which is used again with the number: the app says so and asks once.
+   configuration, are compared on the node each time. Only without a card the name of its
+   disk counts, which is used again with the number: the app says so and asks once.
    A different container under a known number starts without tabs, history or favorites.
    The machine at the other end proves to be the node with its certificate, on the same
    connection, before each session (ADR 0015, 0032).
@@ -41,7 +41,8 @@ it demanded before writing (a clean end, a security review) was done first.
    where something can break:
    - overwriting and deleting, as before, with system and full path
    - files the system or the sign-in depends on (`CriticalPath`, a help against
-     slips and not complete), also for SSH hosts
+     slips and not complete), also for SSH hosts: changing, moving, replacing them,
+     putting something there, or a folder that holds them
    - deleting such a file, or more than 100 entries: the name or number has to be typed
    - mounted storage: named, and not deleted across its border (ADR 0029)
 6. **Both ways stay.** An SSH host of its own can have fewer rights and goes
@@ -67,3 +68,10 @@ only (see above), asking before every write (nobody reads the tenth question).
 - Proxmox writes no task for it. The program leaves a line in the log of the node
   when it opens and closes (number of the container, no paths).
 - VMs: no counterpart, see [vm-files.md](../research/vm-files.md).
+
+## Review
+
+An independent agent tried to break it before the release: nine findings, the
+worst an older kind of mistake in the new owner change (the name could be exchanged
+for `/etc/passwd` between the look and the change; proven, fixed: the open file is
+compared, with size and time). All nine are fixed with tests.

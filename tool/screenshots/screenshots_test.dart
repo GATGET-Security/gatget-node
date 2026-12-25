@@ -95,7 +95,7 @@ Future<void> _reach(WidgetTester tester, Finder f) async {
   for (var i = 0; i < 40 && f.hitTestable().evaluate().isEmpty; i++) {
     await tester.dragFrom(
       tester.view.physicalSize.center(Offset.zero) / tester.view.devicePixelRatio,
-      const Offset(0, -90),
+      Offset(0, i < 15 ? -90 : 90),
     );
     await settle(tester);
   }

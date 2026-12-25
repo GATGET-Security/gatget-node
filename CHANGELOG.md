@@ -26,7 +26,7 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 
 - **Terminal keys:** Shift is where Alt was, Alt is a swipe further. A small arrow shows that there are more keys.
 - Changing between normal and full screen keeps the place in the output.
-- **Files the system depends on** (sign-in, start, network, programs) are only changed after a question that names system and path. To delete them, or more than 100 entries, you type the name or number.
+- **Files the system depends on** (sign-in, start, network, programs) are only changed, replaced or added after a question that names system and path. To delete them, or more than 100 entries, you type the name or number.
 - Mounted and network storage is named before something there is overwritten or deleted.
 - **Overview:** "Recent activity" is folded up and opens with a tap on its heading. Alerts always stay visible.
 

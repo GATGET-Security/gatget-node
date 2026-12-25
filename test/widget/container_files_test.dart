@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
@@ -122,6 +123,38 @@ void main() {
     expect(kept, contains('"on":true'));
     await t.app.read(serversProvider.notifier).remove('home');
     expect(t.app.read(keyValueStoreProvider).getString(ContainerFiles.keyOf('home')), isNull);
+    await unmountApp(tester);
+  });
+
+  testWidgets('a system folder asks before something lands there; everything else does not', (tester) async {
+    final app = await _demo(tester);
+    app.read(routerProvider).go(Routes.filesOf(SshHost.demoHost.id, path: '/etc/ssh'));
+    await settle(tester);
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) await _tap(tester, find.byType(FilledButton));
+    Future<void> folder(String name) async {
+      await _tap(tester, find.byTooltip('Upload or create'));
+      await _tap(tester, find.text('New folder'));
+      await tester.enterText(find.byType(TextField).last, name);
+      await tester.pump();
+      await _tap(tester, find.text('Create'));
+    }
+
+    await folder('keys.d');
+    expect(find.text('Put this into a system folder?'), findsOneWidget);
+    expect(find.textContaining('/etc/ssh/keys.d'), findsOneWidget);
+    expect(find.textContaining('root@pve.example'), findsWidgets);
+    await systemBack(tester);
+    await settle(tester);
+    expect(find.byTooltip('Actions for keys.d'), findsNothing);
+    await folder('keys.d');
+    await _tap(tester, find.widgetWithText(FilledButton, 'Create'));
+    expect(find.byTooltip('Actions for keys.d'), findsOneWidget);
+
+    app.read(routerProvider).go(Routes.filesOf(SshHost.demoHost.id, path: '/srv'));
+    await settle(tester);
+    await folder('plain');
+    expect(find.text('Put this into a system folder?'), findsNothing);
+    expect(find.byTooltip('Actions for plain'), findsOneWidget);
     await unmountApp(tester);
   });
 

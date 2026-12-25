@@ -3,15 +3,19 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-25 · **Version:** 0.10.1 (beta, pre-release)
+**Last updated:** 2026-12-25 · **Version:** 0.11.0 (beta, pre-release)
 
 ## State
 
-0.10.1 makes the file pages compact after a first try on a real phone (ADR 0035):
-one list of systems, tiles for quick access, a folded history, names from proven
-systems, the same bar with one tab and with many. Rules for files, SSH and VPN
-did not change. Whether files of containers can be reached through the node was
-investigated and measured, not built: [container-files.md](../research/container-files.md).
+0.11.0 opens the files of containers **through their node** (ADR 0036): reading and
+writing with the container's own `sftp-server`, started over the SSH access to the
+node, off until switched on per server. With it: questions for files a system
+depends on, a change of the owner, an SSH diagnosis, deleting SSH connections from
+their menu, an eye in every password field, a two-row key bar for the terminal in full
+screen, a folded "Recent activity". Files of VMs through the guest agent were
+investigated, not built: [vm-files.md](../research/vm-files.md).
+
+0.10.1 made the file pages compact (ADR 0035).
 
 0.10.0 makes the file manager work **across systems** (ADR 0034): all nodes, VMs
 and containers on the first page, a wizard for SSH, quick access, tabs and two
@@ -35,9 +39,10 @@ What is simulated and what is real: [testing.md](../testing.md).
 | Security review of 0.10.0 (ADR 0034) by two independent agents, one for the file operations, one for app and SSH | 18 findings, most shown with tests of their own; the worst: a copy continued after the source had changed was a mixture of both versions, a tiny archive could use up the memory, the menu of a system skipped the check whether the host still is that system. All fixed with tests. A recheck of the file operations found 5 gaps in the fixes; those are fixed with tests as well. A last check found nothing to hold the release for. Left over: a single read-only file (0400) copied without root has to be started again, instead of going on, if the connection breaks right before it gets its name (`FileOperations`, reopening fails with `permission`) |
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
 | Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. |
-| First automatic release (0.9.1) | all 19 jobs of the run passed at the first attempt, 22 minutes. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum, certificate and versionCode right. The update code of 0.9.0 finds and downloads it; 0.9.1 reports being up to date |
-| Release 0.10.0 | public on 2026-12-24 after one job was run again (see Proxmox VE 9). Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.9.1 finds and downloads it, and reports 0.10.0 as up to date |
 | 0.10.1 | looked at in pictures: 320 dp with text ×1.3, 360 and 393 dp, tablet; two servers, long names, one, two and seven tabs; dark and light. The menu keeps its place with one, two and six tabs (test) |
+| Files of containers (0.11.0) | PVE_RESULT |
+| Security review of 0.11.0 (ADR 0036) by an independent agent, with attacks on a real SSH server and an imitated node | 9 findings: 1 high (the new owner change could be led to `/etc/passwd`), 2 medium, 6 low; all fixed with tests. RECHECK |
+| 0.11.0 in pictures | risks, list, container, owner, questions, diagnosis, SSH menu and key bars: 320 dp with text ×1.3, 393 dp, tablet; dark and light |
 | Release 0.10.1 | public on 2026-12-25, all jobs passed at the first attempt. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.10.0 finds and downloads it, and reports 0.10.1 as up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
@@ -55,6 +60,9 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 **Files** (likewise):
 
+- Files of containers through the node on real servers: a cluster (container on another node, migration while open), Alpine and other systems without Debian's paths, containers made from OCI images, NFS and CIFS mounts, quotas; on a phone over mobile data with pauses, and through a VPN
+- The SSH diagnosis against real firewalls, fail2ban and NAS systems
+- The key bar in full screen on a real phone, with a Bluetooth keyboard and TalkBack
 - 0.10.0 was tried on one real phone (layout, everyday use). Still open: 0.10.1 there, a tablet with two panes, TalkBack on the tabs, large copies between two real servers over mobile data, battery use, archives of several GiB
 - Trash on network shares and NAS systems; analysis of disks with millions of files
 - Reasons for a failed SSH connection behind a real VPN and real firewalls
@@ -79,7 +87,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 - Node network page with bonds and pending changes
 - Terminal: SSH key formats, keyboard-interactive, reconnect after Wi-Fi ↔ mobile ↔ VPN and long pauses
 - Samsung phone: font, keyboard, share sheet, recents preview with app lock
-- Installing an update from inside the app, 0.10.0 → 0.10.1 (finding and downloading it is tested against GitHub)
+- Installing an update from inside the app, 0.10.1 → 0.11.0 (finding and downloading it is tested against GitHub)
 - ACME certificate, IPv6 literal host
 - iOS has not been built yet (no macOS runner)
 
@@ -102,6 +110,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 - **Network configuration** is read-only on purpose: a wrong change to the management bridge can cut the app off its server.
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding or agent forwarding.
+- **Files of containers through the node:** always as root of the container; it has to run and have `sftp-server`; the way ends with a restart or migration and is opened again. A container without a network card is only known by the name of its disk, which is used again with its number; the app says so once. The list of files a system depends on is a help against slips, not complete.
 - **Files:** with the rights of the SSH user, no `sudo`. Copies, archives and copies to another system go through the phone; owners and ACLs do not reach another system, and nothing is moved there. Unpacking only into a new folder. No PDF view. Folder storages other than `local` do not lead to the analysis (path unknown). That an SSH host belongs to a system is checked each time; without a shell in it (nodes: root) only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
@@ -111,7 +120,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 2. Docker and SFTP debt above, reports from the public beta.
-3. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR); files of containers through the node, reading only at first (ADR and security review needed, see [container-files.md](../research/container-files.md)).
+3. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR); files of VMs through the guest agent (measure first, see [vm-files.md](../research/vm-files.md)).
 4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
