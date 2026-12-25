@@ -535,12 +535,15 @@ sec end
 /// Proves which machine answers: machine identity, addresses and – on a
 /// Proxmox node – the fingerprint of its own certificate, which the app
 /// compares with what the API reports. Read-only.
+///
+/// Nothing in it may take long: it comes before everything else, and the
+/// programs of Proxmox (`pveversion`, `pvesh`) load for a long time on a busy
+/// node.
 String buildIdentityScript() => wrapScript('', r'''
 kv proto 1
 kv uid "$(id -u)"
 kv host "$(cat /proc/sys/kernel/hostname 2>/dev/null)"
 kv ident "$(ident)"
-if has pveversion; then kv pve "$(pveversion 2>/dev/null)"; fi
 sec certs
 # Only the certificate Proxmox makes for each node. A custom one
 # (pveproxy-ssl.pem) may be shared by several servers and proves nothing.

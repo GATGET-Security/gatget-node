@@ -322,7 +322,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     if (connection.identity case final known?) return known;
     Future<MachineIdentity?> attempt(String command) async {
       final r = await connection.use(
-        (exec) => exec.run(command, input: buildIdentityScript(), timeout: const Duration(seconds: 30)),
+        (exec) => exec.run(command, input: buildIdentityScript(), timeout: const Duration(seconds: 60)),
       );
       final o = _parse(r.stdout);
       return o.complete ? MachineIdentity.fromOutput(o) : null;

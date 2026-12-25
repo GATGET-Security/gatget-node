@@ -210,7 +210,6 @@ final class MachineIdentity {
     required this.ident,
     required this.isRoot,
     this.hostname,
-    this.pveVersion,
     this.certificates = const [],
     this.macs = const [],
   });
@@ -221,7 +220,6 @@ final class MachineIdentity {
       ident: o['ident']!,
       isRoot: o['uid'] == '0',
       hostname: o['host'],
-      pveVersion: o['pve'],
       certificates: [for (final c in o.section('certs')) normalizeCertificateDigest(c)],
       macs: [for (final m in o.section('macs')) m.trim().toLowerCase()],
     );
@@ -230,7 +228,6 @@ final class MachineIdentity {
   final String ident;
   final bool isRoot;
   final String? hostname;
-  final String? pveVersion;
 
   /// SHA-256 digests (hex, lower case) of the node's API certificates.
   final List<String> certificates;
