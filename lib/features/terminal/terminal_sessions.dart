@@ -10,6 +10,17 @@ import '../../data/repository.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 
+/// Ctrl+Shift combinations the app handles itself, as terminals on a desktop
+/// do: Ctrl+A, C and V alone belong to the shell.
+enum TerminalShortcut {
+  selectAll('A'),
+  copy('C'),
+  paste('V');
+
+  const TerminalShortcut(this.letter);
+  final String letter;
+}
+
 /// One open terminal tab. Mutable on purpose: the [Terminal] buffer lives as
 /// long as the tab, independent of widget rebuilds.
 final class TerminalTab {
@@ -54,6 +65,7 @@ final class TerminalTab {
 
   /// Sticky modifiers from the extra-keys row; applied to the next key.
   bool ctrl = false;
+  bool shift = false;
   bool alt = false;
 
   String get key => id;
@@ -327,7 +339,20 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
   void Function(TerminalTab tab, String text)? pasteGuard;
   bool _pasting = false;
 
-  /// Applies sticky Ctrl/Alt from the extra-keys row to soft-keyboard input.
+  /// Does what Ctrl+Shift+A, C and V stand for; set by the visible terminal
+  /// page. These never reach the shell.
+  void Function(TerminalTab tab, TerminalShortcut shortcut)? localShortcut;
+
+  void _releaseModifiers(TerminalTab tab) {
+    if (!tab.ctrl && !tab.shift && !tab.alt) return;
+    tab
+      ..ctrl = false
+      ..shift = false
+      ..alt = false;
+    _emit();
+  }
+
+  /// Applies sticky Ctrl/Shift/Alt from the extra-keys row to soft-keyboard input.
   void _send(TerminalTab tab, String data) {
     // Keyboards have a clipboard of their own, which arrives as typed text.
     // Return itself is a single character.
@@ -335,35 +360,48 @@ class TerminalSessionsController extends Notifier<TerminalSessionsState> {
       pasteGuard?.call(tab, data);
       return;
     }
+    // A paste is text, not the next key.
+    if (_pasting) {
+      tab.session?.write(data);
+      return;
+    }
+    if (tab.ctrl && tab.shift && !tab.alt) {
+      final local = TerminalShortcut.values.where((s) => s.letter == data.toUpperCase()).firstOrNull;
+      if (local != null) {
+        _releaseModifiers(tab);
+        localShortcut?.call(tab, local);
+        return;
+      }
+    }
     var out = data;
+    if (tab.shift && data.length == 1) {
+      final upper = data.toUpperCase();
+      // Some letters have no single capital.
+      if (upper.length == 1) out = upper;
+    }
     if (tab.ctrl && data.length == 1) {
       final code = data.toUpperCase().codeUnitAt(0);
       if (code >= 0x40 && code <= 0x5F) out = String.fromCharCode(code & 0x1F);
     }
     if (tab.alt && data.length == 1) out = '\x1b$out';
-    if (tab.ctrl || tab.alt) {
-      tab
-        ..ctrl = false
-        ..alt = false;
-      _emit();
-    }
+    _releaseModifiers(tab);
     tab.session?.write(out);
   }
 
-  void toggleModifier(TerminalTab tab, {bool ctrl = false, bool alt = false}) {
+  void toggleModifier(TerminalTab tab, {bool ctrl = false, bool shift = false, bool alt = false}) {
     if (ctrl) tab.ctrl = !tab.ctrl;
+    if (shift) tab.shift = !tab.shift;
     if (alt) tab.alt = !tab.alt;
     _emit();
   }
 
   void sendKey(TerminalTab tab, TerminalKey key) {
-    tab.terminal.keyInput(key, ctrl: tab.ctrl, alt: tab.alt);
-    if (tab.ctrl || tab.alt) {
-      tab
-        ..ctrl = false
-        ..alt = false;
-      _emit();
+    final (ctrl, shift, alt) = (tab.ctrl, tab.shift, tab.alt);
+    // Not every key has a form with Shift; then it is the plain one.
+    if (!tab.terminal.keyInput(key, ctrl: ctrl, shift: shift, alt: alt) && shift) {
+      tab.terminal.keyInput(key, ctrl: ctrl, alt: alt);
     }
+    _releaseModifiers(tab);
   }
 
   /// Types [text] at the prompt. Never adds Enter: the user runs it.

@@ -34,12 +34,14 @@ final class SftpConnection implements FileConnection {
     required SshPrompter prompter,
     required Future<void> Function(SshHostKey key) onPin,
     Duration timeout = const Duration(seconds: 15),
+    void Function(Set<String> methods)? onMethods,
   }) => withSshClient(
     host: host,
     credentials: credentials,
     prompter: prompter,
     onPin: onPin,
     timeout: timeout,
+    onMethods: onMethods,
     use: (client) async => SftpConnection._(client, null),
   );
 

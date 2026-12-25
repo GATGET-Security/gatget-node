@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_links.dart';
 import '../../app/maintenance_providers.dart';
 import '../../app/router.dart';
@@ -20,6 +21,7 @@ import '../manage/confirm_sheet.dart';
 import '../tasks/task_runner.dart';
 import '../terminal/ssh_host_page.dart';
 import '../terminal/ssh_prompts.dart';
+import 'container_access.dart';
 
 /// Leads from a node or guest to its files. Without an SSH connection for
 /// it, the way to choose or set one up.
@@ -52,27 +54,35 @@ class _FilesRowState extends ConsumerState<FilesRow> {
     final target = widget.target;
     final host = ref.watch(fileHostProvider(target.key));
     final demo = ref.watch(demoModeProvider);
+    // Without an SSH connection of its own, a container opens through its
+    // node: at once if that is switched on, else after an explanation.
+    final node = host == null && isContainer(target)
+        ? ref.watch(nodeHostProvider(target.node!))
+        : host?.container?.nodeHost;
     return NavRow(
       icon: LucideIcons.folderOpen,
       title: l.fmTitle,
-      subtitle: host != null
+      subtitle: node != null
+          ? '${l.ctVia} · ${target.node}'
+          : host != null
           ? 'SSH · ${host.displayName}'
           : demo
           ? l.fmAccessDemo
           : l.fmAccessNone,
       trailing: _busy
           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
-          : host == null || demo
+          : host == null && node == null || demo
           ? null
           : IconButton(
               tooltip: l.fmAccessChange,
               icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
               onPressed: () => unawaited(_open(() => chooseFileHost(context, ref, target))),
             ),
-      onTap: host == null && demo
+      onTap: host == null && node == null && demo
           ? null
           : () => unawaited(
               _open(() async {
+                if (node != null) return openContainer(context, ref, target);
                 if (host == null) return chooseFileHost(context, ref, target);
                 return demo ? host : confirmFileHost(context, ref, target, host);
               }),
@@ -89,6 +99,7 @@ bool _onScreen(BuildContext context) =>
 /// [host] if it is [target] right now. Otherwise the user has to confirm it
 /// or to choose another one.
 Future<SshHost?> confirmFileHost(BuildContext context, WidgetRef ref, MaintenanceTarget target, SshHost host) async {
+  if (host.container != null) return openContainer(context, ref, target);
   final serverId = activeServerId(ref);
   if (serverId == null) return null;
   final checked = await _assign(context, ref, serverId, target, host, known: true);
@@ -108,6 +119,10 @@ Future<SshHost?> chooseFileHost(BuildContext context, WidgetRef ref, Maintenance
       builder: (_) => _FileHostSheet(target: target),
     );
     if (choice == null || !context.mounted || !sameServer(context, ref, serverId)) return null;
+    if (choice.viaNode) {
+      if (await openContainer(context, ref, target) case final container?) return container;
+      continue;
+    }
     final host = choice.host;
     if (host == null) {
       await ref.read(fileLinksProvider).remove(serverId, target);
@@ -120,8 +135,12 @@ Future<SshHost?> chooseFileHost(BuildContext context, WidgetRef ref, Maintenance
 
 /// A host, or none any more.
 final class _Choice {
-  const _Choice(this.host);
+  const _Choice(this.host) : viaNode = false;
+  const _Choice.viaNode() : host = null, viaNode = true;
   final SshHost? host;
+
+  /// A container, through its Proxmox host.
+  final bool viaNode;
 }
 
 /// Checks whether [host] is [target], asks if nobody can tell, and remembers
@@ -176,6 +195,7 @@ Future<SshHost?> _assign(
     if (!confirmed || !context.mounted || !sameServer(context, ref, serverId)) return null;
   }
   await links.assign(serverId, target, checked);
+  await ref.read(containerFilesProvider(serverId).notifier).leave(target.key);
   // Proven or confirmed: from now on it can go by the name of the system.
   await hosts.nameAfter(checked.host.id, target.name);
   if (context.mounted && !(known && sure)) context.showSnack(l.mntLinked(checked.host.displayName, target.name));
@@ -285,6 +305,15 @@ class _FileHostSheetState extends ConsumerState<_FileHostSheet> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Text(l.fmAccessHint, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
             ),
+            if (isContainer(target))
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                leading: Icon(LucideIcons.server, color: context.theme.colorScheme.primary),
+                title: Text(l.ctVia),
+                subtitle: Text(l.ctViaHint(target.node!)),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => Navigator.of(context).pop(const _Choice.viaNode()),
+              ),
             for (final h in matching) hostTile(h, match: true),
             if (others.isNotEmpty && matching.isNotEmpty && !_showOthers)
               ListTile(

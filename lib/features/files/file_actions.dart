@@ -21,6 +21,7 @@ import '../../ui/haptics.dart';
 import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
 import 'archive_sheets.dart';
+import 'careful.dart';
 import 'file_editor_page.dart';
 import 'file_progress.dart';
 import 'file_sheets.dart';
@@ -51,7 +52,7 @@ final class FileActions {
   }
 
   Future<void> show(RemoteFile f) async {
-    final action = await showFileSheet(context, f, tabs: at.tab != 0);
+    final action = await showFileSheet(context, f, tabs: at.tab != 0, terminal: host.container == null);
     if (action == null || !context.mounted) return;
     switch (action) {
       case FileAction.open:
@@ -72,6 +73,8 @@ final class FileActions {
         _browser.take([f], move: true);
       case FileAction.permissions:
         await permissions(f);
+      case FileAction.owner:
+        await owner(f);
       case FileAction.delete:
         await delete([f]);
       case FileAction.extract:
@@ -85,10 +88,27 @@ final class FileActions {
     }
   }
 
+  /// Asks once more before [paths] are changed if the system needs one of
+  /// them. `false` as well if that could not be found out.
+  Future<bool> _careful(List<String> paths, {required String title, required String confirmLabel}) async {
+    final List<PathConcern> concerns;
+    try {
+      concerns = await _browser.run((ops) => ops.concernsOf(paths));
+    } on Object catch (e) {
+      _fail(e);
+      return false;
+    }
+    return context.mounted &&
+        await confirmCritical(context, host, concerns, title: title, confirmLabel: confirmLabel) &&
+        context.mounted;
+  }
+
   // --- Elsewhere --------------------------------------------------------------
 
   /// A shell that starts in [path].
   void terminal(String path) {
+    // Proxmox has a console for each container; it starts where it was left.
+    if (host.container case final c?) return context.go(Routes.guestConsole(c.vmid));
     if (SshTarget.canStartIn(path)) return context.go(Routes.sshTerminal(host.id, directory: path));
     context.showSnack(context.l10n.fmTerminalHereNot, error: true);
   }
@@ -196,6 +216,7 @@ final class FileActions {
       taken: RemotePath.parent(f.path) == _path ? _names.difference({f.name}) : const {},
     );
     if (name == null || !context.mounted) return;
+    if (!await _careful([f.path], title: l.fmRenameTitle(shown(f.name)), confirmLabel: l.fmRename)) return;
     try {
       await _browser.run((ops) => ops.move(f.path, RemotePath.join(RemotePath.parent(f.path), name)));
     } on Object catch (e) {
@@ -207,6 +228,8 @@ final class FileActions {
   Future<void> permissions(RemoteFile f) async {
     final bits = await showPermissionsSheet(context, f);
     if (bits == null || !context.mounted) return;
+    final l = context.l10n;
+    if (!await _careful([f.path], title: l.fmPermissionsOf(shown(f.name)), confirmLabel: l.fmPermissionsChange)) return;
     try {
       await _browser.run((ops) => ops.changeMode(f, bits));
     } on Object catch (e) {
@@ -215,9 +238,31 @@ final class FileActions {
     await _browser.changed();
   }
 
+  Future<void> owner(RemoteFile f) async {
+    final l = context.l10n;
+    final Accounts users, groups;
+    try {
+      (users, groups) = await _browser.run(
+        (ops) async => (await Accounts.read(ops.fs, '/etc/passwd'), await Accounts.read(ops.fs, '/etc/group')),
+      );
+    } on Object catch (e) {
+      return _fail(e);
+    }
+    if (!context.mounted) return;
+    final wish = await showOwnerSheet(context, f, host, users: users, groups: groups);
+    if (wish == null || !context.mounted) return;
+    if (!await _careful([f.path], title: l.fmOwnerOf(shown(f.name)), confirmLabel: l.fmOwnerChange)) return;
+    try {
+      await _browser.run((ops) => ops.changeOwner(f, wish.uid, wish.gid));
+    } on Object catch (e) {
+      _fail(e);
+    }
+    await _browser.changed();
+  }
+
   // --- Deleting ---------------------------------------------------------------
 
-  /// More entries than this have to be confirmed by typing their number.
+  /// More entries than this have to be confirmed by typing the name.
   static const manyEntries = 100;
 
   Future<void> delete(List<RemoteFile> files) async {
@@ -247,7 +292,10 @@ final class FileActions {
       host,
     );
     if (forever == null || !context.mounted) return;
-    if (!forever) return _putInTrash(files);
+    if (!forever) {
+      if (!await _careful([for (final f in files) f.path], title: l.fmToTrash, confirmLabel: l.fmToTrash)) return;
+      return _putInTrash(files);
+    }
     final TreeScan? scan;
     try {
       scan = await _progress(
@@ -271,13 +319,15 @@ final class FileActions {
       bullets: [
         for (final f in files.take(6)) shown(f.path),
         if (files.length > 6) l.andMore(files.length - 6),
+        if (scan.critical) l.fmCriticalDelete,
+        if (scan.storage case final m?) storageHint(context, m),
         if (scan.mountsUnknown) l.fmMountsUnknown,
         if (scan.bytes > 0) l.fmDeleteSize(context.fmt.bytes(scan.bytes)),
       ],
-      target: '${host.displayName} · ${host.address}',
+      target: hostLabel(host),
       confirmLabel: l.deletePermanently,
       destructive: true,
-      typeToConfirm: count > manyEntries ? '$count' : null,
+      typeToConfirm: scan.critical || count > manyEntries ? typedFor(files, count) : null,
     );
     if (!ok || !context.mounted) return;
     Haptics.heavy(ref);
@@ -394,6 +444,16 @@ final class FileActions {
       if (await _copy(copies)) _dropClipboard();
       return;
     }
+    if (!await _careful(
+      [
+        for (final (i, p) in placed.indexed)
+          if (p != null) files[i].path,
+      ],
+      title: l.fmMoveTo,
+      confirmLabel: l.fmMoveHere,
+    )) {
+      return;
+    }
     // Behind a dialog: nobody leaves halfway without noticing.
     final browser = _browser;
     final wanted = [
@@ -438,7 +498,7 @@ final class FileActions {
       title: l.fmErrCrossDevice,
       body: l.fmMoveByCopy,
       bullets: [for (final (f, _, _) in elsewhere.take(6)) shown(f.path)],
-      target: '${host.displayName} · ${host.address}',
+      target: hostLabel(host),
       confirmLabel: l.fmMoveByCopyDo,
     );
     if (ok && context.mounted) await _copy(elsewhere);
@@ -493,6 +553,7 @@ final class FileActions {
     bool move = false,
   }) async {
     final Map<String, RemoteFile> there;
+    Mount? storage;
     try {
       there = {for (final f in await _browser.run((ops) => ops.fs.list(directory))) f.name: f};
     } on Object catch (e) {
@@ -502,11 +563,18 @@ final class FileActions {
     final conflicts = items.where((i) => there.containsKey(i.name)).toList();
     var answer = OnConflict.keepBoth;
     if (conflicts.isNotEmpty) {
+      try {
+        storage = (await _browser.run((ops) => ops.concerns(RemotePath.join(directory, conflicts.first.name)))).storage;
+      } on Object catch (e) {
+        _fail(e);
+        return null;
+      }
       if (!context.mounted) return null;
       final asked = await askConflict(
         context,
         host: host,
         directory: directory,
+        storage: storage,
         names: [for (final c in conflicts) shown(c.name)],
         overwrite: move
             ? Overwriting.notByMoving
@@ -518,6 +586,16 @@ final class FileActions {
       );
       if (asked == null) return null;
       answer = asked;
+      if (answer == OnConflict.overwrite) {
+        if (!context.mounted) return null;
+        final l = context.l10n;
+        final ok = await _careful(
+          [for (final c in conflicts) RemotePath.join(directory, c.name)],
+          title: l.fmConflictTitle(conflicts.length),
+          confirmLabel: l.fmOverwrite(conflicts.length),
+        );
+        if (!ok) return null;
+      }
     }
     // Two of the items may have the same name, from different directories.
     // The answer was about what is there, not about one of them.

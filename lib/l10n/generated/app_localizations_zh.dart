@@ -914,6 +914,150 @@ class AppLocalizationsZh extends AppLocalizations {
   String get credentialsIdentityChanged => '地址、端口、用户或登录方式已更改：请重新输入凭据。已保存的凭据只会用于输入时所对应的目标。';
 
   @override
+  String get ctAccessBody => '通过到 Proxmox 主机的 SSH 连接，即可管理其容器中的文件，无需在每个容器中设置 SSH。支持读取和写入。';
+
+  @override
+  String get ctAccessSafe => '不会在容器中安装或更改任何内容，也不会打开端口。应用只在你打开的容器内操作。';
+
+  @override
+  String get ctAccessTitle => '通过 Proxmox 访问容器文件';
+
+  @override
+  String get ctConsole => '容器控制台';
+
+  @override
+  String get ctErrChanged => '这是另一个容器';
+
+  @override
+  String get ctErrChangedHint => '使用此编号的容器与你之前打开的不同。未打开任何内容。';
+
+  @override
+  String get ctErrFailed => '无法打开该容器';
+
+  @override
+  String get ctErrFailedHint => '主机未说明原因。请重试；容器控制台可能会显示更多信息。';
+
+  @override
+  String get ctErrNoServer => '容器中缺少文件访问组件';
+
+  @override
+  String get ctErrNoServerHint =>
+      '其中未安装所需的程序（sftp-server）。它属于 OpenSSH，例如 Debian、Ubuntu 和 Alpine 的 openssh-sftp-server 软件包。无需运行 SSH 服务。应用不会自行安装任何内容。';
+
+  @override
+  String get ctErrNotHere => '容器不在此主机上';
+
+  @override
+  String get ctErrNotHereHint => '它可能已迁移到其他节点或被删除。未打开任何内容。';
+
+  @override
+  String get ctErrStopped => '容器未运行';
+
+  @override
+  String get ctGone => '服务器上已没有此容器。';
+
+  @override
+  String get ctLookAgain => '重新查找';
+
+  @override
+  String get ctNoConfig => '无法检查该容器';
+
+  @override
+  String get ctNoMarks => '无法将此容器与其他容器区分开。为避免误操作，未打开它。';
+
+  @override
+  String ctNoNodeBody(String node, String name) {
+    return '要通过 Proxmox 打开 $name 的文件，应用需要到其主机 $node 的 SSH 连接。';
+  }
+
+  @override
+  String ctNoNodeTitle(String node) {
+    return '缺少到 $node 的 SSH';
+  }
+
+  @override
+  String get ctOff => '关';
+
+  @override
+  String get ctOffHint => '关闭后，容器只能通过各自的 SSH 连接打开。容器内不会有任何变化。';
+
+  @override
+  String ctOffer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '有 $count 个容器可通过 Proxmox 打开');
+    return '$_temp0';
+  }
+
+  @override
+  String get ctOn => '开';
+
+  @override
+  String get ctOpenVia => '通过 Proxmox 打开文件';
+
+  @override
+  String get ctOwnSsh => '使用容器自己的 SSH';
+
+  @override
+  String ctReplaced(int vmid) {
+    return 'CT $vmid 与上次不是同一个容器，其历史和收藏将重新开始。';
+  }
+
+  @override
+  String get ctRiskBackup => '回收站和历史版本能挽回许多失误，但不能代替备份。';
+
+  @override
+  String get ctRiskLoss => '删除或覆盖的内容可能永久丢失。';
+
+  @override
+  String get ctRiskOutage => '错误的更改可能损坏服务或导致容器无法启动。';
+
+  @override
+  String get ctRiskRoot => '你以 root 身份操作：容器不会阻止任何操作，包括对系统文件的操作。';
+
+  @override
+  String get ctRiskTitle => '你需要了解';
+
+  @override
+  String get ctStoppedBody => '只有在容器运行时才能打开其文件。应用不会自行启动它。';
+
+  @override
+  String ctStoppedTitle(String name) {
+    return '$name 已停止';
+  }
+
+  @override
+  String get ctToContainer => '前往容器';
+
+  @override
+  String get ctTurnOff => '关闭';
+
+  @override
+  String get ctTurnOn => '开启';
+
+  @override
+  String get ctUnderstood => '我已了解，并对自己的更改负责';
+
+  @override
+  String get ctVia => '通过 Proxmox';
+
+  @override
+  String ctViaHint(String node) {
+    return '使用到 $node 的 SSH 连接，无需登录容器';
+  }
+
+  @override
+  String get ctWeakBody => '它没有可供应用识别的网卡。如果以后其他容器使用了它的编号，应用可能无法察觉。';
+
+  @override
+  String ctWeakTitle(String name) {
+    return '这是正确的容器吗：$name？';
+  }
+
+  @override
+  String ctWhere(int vmid, String node) {
+    return '$node 上的 CT $vmid';
+  }
+
+  @override
   String dataAsOf(String time) {
     return '数据截至 $time';
   }
@@ -994,6 +1138,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get descriptionOptional => '描述（可选）';
+
+  @override
+  String get dgAgain => '再次检查';
+
+  @override
+  String get dgAllGood => '一切正常：连接、登录和文件访问。';
+
+  @override
+  String get dgCancelled => '未登录';
+
+  @override
+  String get dgCancelledHint => '没有密码，检查到此为止。到目前为止一切正常。';
+
+  @override
+  String get dgDisabled => 'SSH 服务已停用：未运行，也不会随系统启动。';
+
+  @override
+  String get dgFailed => '失败';
+
+  @override
+  String get dgInside => '在系统内部查看';
+
+  @override
+  String get dgInsideFailed => '无法查看系统内部。';
+
+  @override
+  String get dgInsideNoChange => '应用仅查看，未更改任何内容。';
+
+  @override
+  String get dgInsideNothing => '那里的 SSH 正在运行，设置中也没有阻碍。原因可能是网络、防火墙或登录信息。';
+
+  @override
+  String dgInsideTitle(String name) {
+    return '在 $name 中看到';
+  }
+
+  @override
+  String get dgInsideUnknown => '那里有 SSH 服务器，但无法确定它是否在运行。';
+
+  @override
+  String get dgNoKeys => '服务器不接受密钥';
+
+  @override
+  String get dgNoKeysHint => '该服务器已关闭密钥登录。请使用密码。';
+
+  @override
+  String get dgNoPasswords => '服务器不接受密码';
+
+  @override
+  String get dgNoPasswordsHint => '该服务器已关闭密码登录。请使用私钥。';
+
+  @override
+  String get dgNoSftp => 'SSH 服务器未设置 SFTP 文件访问。';
+
+  @override
+  String get dgNotInstalled => '未安装 SSH 服务器。';
+
+  @override
+  String get dgNotRunning => 'SSH 服务未运行。';
+
+  @override
+  String get dgOk => '正常';
+
+  @override
+  String dgOtherPort(String ports, int port) {
+    return '那里的 SSH 使用端口 $ports，而此连接使用端口 $port。';
+  }
+
+  @override
+  String get dgRefused => '服务器拒绝登录';
+
+  @override
+  String get dgRefusedKey => '服务器接受密钥登录，但不接受此用户使用该密钥。';
+
+  @override
+  String get dgRefusedPassword => '服务器接受密码登录，但不接受此用户名和密码的组合。';
+
+  @override
+  String get dgRefusedRoot => '许多系统只允许 root 使用密钥登录。服务器没有说明这里是否如此。';
+
+  @override
+  String get dgRootKeysOnly => 'root 只能使用密钥登录，不能使用密码。';
+
+  @override
+  String get dgRootNever => '不允许 root 通过 SSH 登录。';
+
+  @override
+  String get dgStepFiles => '文件访问 (SFTP)';
+
+  @override
+  String get dgStepGreeting => 'SSH 有响应';
+
+  @override
+  String get dgStepName => '已找到地址';
+
+  @override
+  String dgStepPort(int port) {
+    return '端口 $port 可访问';
+  }
+
+  @override
+  String dgStepSignIn(String user) {
+    return '以 $user 身份登录';
+  }
+
+  @override
+  String get dgTitle => '检查 SSH 连接';
+
+  @override
+  String get dgViaHint => '无需容器内的 SSH。';
 
   @override
   String get diagnosticsClear => '清空日志';
@@ -1900,6 +2154,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmCounting => '正在查看内容…';
 
   @override
+  String get fmCriticalBody => '系统或登录依赖于此。出错可能导致服务停止、无法登录或系统无法启动。';
+
+  @override
+  String get fmCriticalDelete => '系统或登录依赖于此。';
+
+  @override
+  String fmCriticalSave(String name) {
+    return '保存系统文件 $name？';
+  }
+
+  @override
   String get fmCrossFrom => '来源';
 
   @override
@@ -2355,6 +2620,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmOwner => '所有者';
 
   @override
+  String get fmOwnerChange => '更改所有者';
+
+  @override
+  String get fmOwnerFolder => '只更改文件夹本身，不更改其中内容。';
+
+  @override
+  String fmOwnerOf(String name) {
+    return '$name 的所有者';
+  }
+
+  @override
+  String get fmOwnerSpecialBits => '具有特殊权限（setuid、capabilities）的程序将失去这些权限。';
+
+  @override
+  String get fmOwnerUnknown => '此处没有该名称，也可以输入编号。';
+
+  @override
   String get fmPartEnd => '文件末尾';
 
   @override
@@ -2557,6 +2839,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmReviewShow => '显示更改';
 
   @override
+  String get fmRootHint => '你在此处拥有 root 权限';
+
+  @override
   String get fmSaveUnknown => '连接已断开。无法确定文件是否已保存。你的文本仍在；请再次保存以确认。';
 
   @override
@@ -2670,6 +2955,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmStateOff => '已关闭';
+
+  @override
+  String fmStorageMounted(String path) {
+    return '位于已挂载的存储 $path，其他系统可能也在使用它。';
+  }
+
+  @override
+  String fmStorageShared(String path) {
+    return '位于网络存储 $path，更改对所有使用者可见。';
+  }
 
   @override
   String fmSwitchServer(String name) {
@@ -5492,11 +5787,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshConnectionHint => '请检查主机名、端口和网络。必须能从这部手机访问 SSH（例如通过 VPN）。';
 
   @override
-  String get sshDeleteHostBody => '已存储的密码、密钥和已固定的主机密钥会从此设备中移除。';
+  String get sshDelete => '删除 SSH 连接';
+
+  @override
+  String sshDeleteContainers(String names) {
+    return '以下容器通过它打开，将失去此途径：$names。';
+  }
 
   @override
   String sshDeleteHostTitle(String name) {
     return '删除 $name？';
+  }
+
+  @override
+  String get sshDeleteOnly => '仅删除此应用中保存的连接。服务器上不会删除任何内容：文件、容器和虚拟机都保留。';
+
+  @override
+  String get sshDeleteSecrets => '密码、密钥和已记住的主机密钥将从此设备移除。';
+
+  @override
+  String sshDeleteSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '将结束 $count 个终端会话。');
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteSystems(String systems) {
+    return '用于：$systems。下次需在那里选择新连接。';
+  }
+
+  @override
+  String sshDeleteTabs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '将关闭文件管理器中的 $count 个标签页。');
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 项传输尚未完成，将被中止。');
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleted(String name) {
+    return '已移除连接 $name';
   }
 
   @override

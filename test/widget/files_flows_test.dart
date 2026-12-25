@@ -146,7 +146,15 @@ void main() {
     await settle(tester);
     expect(find.text('Discard changes?'), findsOneWidget);
     await _tap(tester, find.text('Keep editing'));
+    // The system depends on this file: asked once, with the whole path.
+    final before = await _text(t.files, '/etc/hosts');
     await _save(tester);
+    expect(find.text('Save system file hosts?'), findsOneWidget);
+    expect(find.textContaining('/etc/hosts'), findsWidgets);
+    await _tap(tester, find.text('Cancel'));
+    expect(await _text(t.files, '/etc/hosts'), before);
+    await _save(tester);
+    await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
     expect(await _text(t.files, '/etc/hosts'), 'one\n');
 
     final ops = FileOperations(await t.files.open());
@@ -164,6 +172,10 @@ void main() {
   testWidgets('a lost connection while saving keeps the text', (tester) async {
     final t = await _open(tester, path: '/etc');
     await _tap(tester, find.text('hosts'));
+    await tester.enterText(find.byType(TextField), 'before\n');
+    await settle(tester, steps: 2);
+    await _save(tester);
+    await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
     await tester.enterText(find.byType(TextField), 'mine\n');
     await settle(tester, steps: 2);
     t.files.breaksAfter = 4;

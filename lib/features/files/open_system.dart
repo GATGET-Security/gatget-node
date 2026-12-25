@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_links.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
@@ -12,6 +13,7 @@ import '../../core/files/files.dart';
 import '../../data/maintenance/target.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
+import 'container_access.dart';
 import 'file_access.dart';
 import 'space_page.dart';
 
@@ -20,6 +22,10 @@ Future<SshHost?> fileHostOf(BuildContext context, WidgetRef ref, MaintenanceTarg
   final host = target.kind == SystemKind.ssh
       ? ref.read(sshHostsProvider.notifier).byId(target.sshHostId!)
       : ref.read(fileHostProvider(target.key));
+  if (isContainer(target) &&
+      (host == null ? ref.read(nodeHostProvider(target.node!)) != null : host.container != null)) {
+    return openContainer(context, ref, target);
+  }
   if (ref.read(demoModeProvider)) {
     if (host == null) context.showSnack(context.l10n.fmAccessDemo);
     return host;

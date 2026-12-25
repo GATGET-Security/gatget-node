@@ -11,6 +11,8 @@ import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../files/add_connection.dart';
+import 'ssh_delete.dart';
+import 'ssh_diagnosis_page.dart';
 import 'ssh_host_page.dart';
 
 /// The files of [host] above the tabs, so that going back leads here. Also
@@ -51,10 +53,28 @@ class SshHostList extends ConsumerWidget {
                   onPressed: () => openFilesAbove(context, h),
                 ),
                 if (!h.demo)
-                  IconButton(
-                    tooltip: l.edit,
-                    icon: const Icon(LucideIcons.pencil, size: 18),
-                    onPressed: () => openSshHostPage(context, host: h),
+                  // The same entries as in the files, in the same order.
+                  PopupMenuButton<void Function()>(
+                    tooltip: l.more,
+                    icon: const Icon(Icons.more_vert_rounded, size: 20),
+                    onSelected: (action) => action(),
+                    itemBuilder: (_) => [
+                      for (final (icon, label, danger, action) in [
+                        (LucideIcons.stethoscope, l.dgTitle, false, () => unawaited(openSshDiagnosis(context, h))),
+                        (LucideIcons.pencil, l.sshEditHost, false, () => unawaited(openSshHostPage(context, host: h))),
+                        (LucideIcons.trash2, l.sshDelete, true, () => unawaited(deleteSshHost(context, ref, h))),
+                      ])
+                        PopupMenuItem(
+                          value: action,
+                          child: Row(
+                            children: [
+                              Icon(icon, size: 20, color: danger ? context.colors.danger : null),
+                              const SizedBox(width: 14),
+                              Expanded(child: Text(label)),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ),

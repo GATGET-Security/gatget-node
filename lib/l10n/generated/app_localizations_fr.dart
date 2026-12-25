@@ -969,6 +969,166 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’adresse, le port, l’utilisateur ou la méthode d’authentification a changé : saisissez de nouveau les identifiants. Les identifiants enregistrés ne sont utilisés que pour la cible pour laquelle ils ont été saisis.';
 
   @override
+  String get ctAccessBody =>
+      'Avec la connexion SSH à un hôte Proxmox, vous gérez les fichiers de ses conteneurs sans configurer SSH dans chacun d’eux. En lecture et en écriture.';
+
+  @override
+  String get ctAccessSafe =>
+      'Rien n’est installé ni modifié dans les conteneurs, et aucun port n’est ouvert. L’app reste dans le conteneur que vous avez ouvert.';
+
+  @override
+  String get ctAccessTitle => 'Fichiers des conteneurs via Proxmox';
+
+  @override
+  String get ctConsole => 'Console du conteneur';
+
+  @override
+  String get ctErrChanged => 'C’est un autre conteneur';
+
+  @override
+  String get ctErrChangedHint =>
+      'Celui qui porte ce numéro ne ressemble pas à celui que vous aviez ouvert. Rien n’a été ouvert.';
+
+  @override
+  String get ctErrFailed => 'Impossible d’ouvrir le conteneur';
+
+  @override
+  String get ctErrFailedHint =>
+      'L’hôte n’indique pas la raison. Réessayez ; la console du conteneur en dira peut-être plus.';
+
+  @override
+  String get ctErrNoServer => 'L’accès aux fichiers manque dans le conteneur';
+
+  @override
+  String get ctErrNoServerHint =>
+      'Le programme nécessaire (sftp-server) n’y est pas installé. Il fait partie d’OpenSSH, par exemple dans le paquet openssh-sftp-server de Debian, Ubuntu et Alpine. Aucun service SSH n’a besoin de tourner. L’app n’installe rien d’elle-même.';
+
+  @override
+  String get ctErrNotHere => 'Le conteneur n’est pas sur cet hôte';
+
+  @override
+  String get ctErrNotHereHint => 'Il a peut-être été déplacé vers un autre nœud ou supprimé. Rien n’a été ouvert.';
+
+  @override
+  String get ctErrStopped => 'Le conteneur n’est pas en marche';
+
+  @override
+  String get ctGone => 'Ce conteneur ne figure plus sur le serveur.';
+
+  @override
+  String get ctLookAgain => 'Chercher à nouveau';
+
+  @override
+  String get ctNoConfig => 'Impossible de vérifier le conteneur';
+
+  @override
+  String get ctNoMarks =>
+      'Rien ne distingue ce conteneur des autres. Il n’est pas ouvert, pour que rien ne se passe dans le mauvais.';
+
+  @override
+  String ctNoNodeBody(String node, String name) {
+    return 'Pour ouvrir les fichiers de $name via Proxmox, l’app a besoin d’une connexion SSH à son hôte $node.';
+  }
+
+  @override
+  String ctNoNodeTitle(String node) {
+    return 'SSH vers $node manquant';
+  }
+
+  @override
+  String get ctOff => 'Désactivé';
+
+  @override
+  String get ctOffHint =>
+      'Désactivé, les conteneurs ne s’ouvrent plus que par leurs propres connexions SSH. Rien ne change dans les conteneurs.';
+
+  @override
+  String ctOffer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conteneurs pourraient s’ouvrir via Proxmox',
+      one: '1 conteneur pourrait s’ouvrir via Proxmox',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ctOn => 'Activé';
+
+  @override
+  String get ctOpenVia => 'Ouvrir les fichiers via Proxmox';
+
+  @override
+  String get ctOwnSsh => 'Utiliser son propre SSH';
+
+  @override
+  String ctReplaced(int vmid) {
+    return 'CT $vmid est un autre conteneur que la dernière fois. Son historique et ses favoris repartent de zéro.';
+  }
+
+  @override
+  String get ctRiskBackup =>
+      'La corbeille et les versions précédentes aident pour bien des erreurs, mais ne remplacent pas une sauvegarde.';
+
+  @override
+  String get ctRiskLoss => 'Ce que vous supprimez ou remplacez peut être perdu définitivement.';
+
+  @override
+  String get ctRiskOutage =>
+      'De mauvaises modifications peuvent casser des services ou empêcher un conteneur de démarrer.';
+
+  @override
+  String get ctRiskRoot =>
+      'Vous travaillez en tant que root : le conteneur ne vous empêche de rien, même pour les fichiers système.';
+
+  @override
+  String get ctRiskTitle => 'Ce qu’il faut savoir';
+
+  @override
+  String get ctStoppedBody =>
+      'Les fichiers d’un conteneur ne s’ouvrent que lorsqu’il est en marche. L’app ne le démarre pas d’elle-même.';
+
+  @override
+  String ctStoppedTitle(String name) {
+    return '$name est arrêté';
+  }
+
+  @override
+  String get ctToContainer => 'Aller au conteneur';
+
+  @override
+  String get ctTurnOff => 'Désactiver';
+
+  @override
+  String get ctTurnOn => 'Activer';
+
+  @override
+  String get ctUnderstood => 'J’ai compris et je suis responsable de mes modifications';
+
+  @override
+  String get ctVia => 'Via Proxmox';
+
+  @override
+  String ctViaHint(String node) {
+    return 'Par la connexion SSH à $node, sans se connecter au conteneur';
+  }
+
+  @override
+  String get ctWeakBody =>
+      'Il n’a pas de carte réseau permettant à l’app de le reconnaître. Si un autre conteneur reçoit son numéro plus tard, l’app pourrait ne pas le remarquer.';
+
+  @override
+  String ctWeakTitle(String name) {
+    return 'Est-ce le bon conteneur : $name ?';
+  }
+
+  @override
+  String ctWhere(int vmid, String node) {
+    return 'CT $vmid sur $node';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'dernières données : $time';
   }
@@ -1051,6 +1211,118 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get descriptionOptional => 'Description (facultative)';
+
+  @override
+  String get dgAgain => 'Vérifier à nouveau';
+
+  @override
+  String get dgAllGood => 'Tout fonctionne : la connexion, l’authentification et l’accès aux fichiers.';
+
+  @override
+  String get dgCancelled => 'Non connecté';
+
+  @override
+  String get dgCancelledHint => 'Sans le mot de passe, la vérification s’arrête ici. Jusque-là, tout fonctionne.';
+
+  @override
+  String get dgDisabled => 'Le service SSH est désactivé : il ne tourne pas et ne démarre pas avec le système.';
+
+  @override
+  String get dgFailed => 'Échec';
+
+  @override
+  String get dgInside => 'Regarder dans le système';
+
+  @override
+  String get dgInsideFailed => 'Impossible de regarder à l’intérieur.';
+
+  @override
+  String get dgInsideNoChange => 'L’app a seulement regardé et n’a rien modifié.';
+
+  @override
+  String get dgInsideNothing =>
+      'SSH y tourne et rien dans ses réglages ne s’y oppose. Cela peut venir du réseau, d’un pare-feu ou des identifiants.';
+
+  @override
+  String dgInsideTitle(String name) {
+    return 'Constaté dans $name';
+  }
+
+  @override
+  String get dgInsideUnknown => 'Un serveur SSH est présent. Impossible de savoir s’il tourne.';
+
+  @override
+  String get dgNoKeys => 'Le serveur n’accepte pas les clés';
+
+  @override
+  String get dgNoKeysHint => 'La connexion par clé y est désactivée. Utilisez le mot de passe.';
+
+  @override
+  String get dgNoPasswords => 'Le serveur n’accepte pas les mots de passe';
+
+  @override
+  String get dgNoPasswordsHint => 'La connexion par mot de passe y est désactivée. Utilisez une clé privée.';
+
+  @override
+  String get dgNoSftp => 'L’accès aux fichiers par SFTP n’est pas configuré dans le serveur SSH.';
+
+  @override
+  String get dgNotInstalled => 'Aucun serveur SSH n’est installé.';
+
+  @override
+  String get dgNotRunning => 'Le service SSH ne tourne pas.';
+
+  @override
+  String get dgOk => 'OK';
+
+  @override
+  String dgOtherPort(String ports, int port) {
+    return 'SSH y est réglé sur le port $ports. La connexion utilise le port $port.';
+  }
+
+  @override
+  String get dgRefused => 'Le serveur refuse la connexion';
+
+  @override
+  String get dgRefusedKey => 'Il accepte les clés, mais pas celle-ci pour cet utilisateur.';
+
+  @override
+  String get dgRefusedPassword => 'Il accepte les mots de passe, mais pas ce nom d’utilisateur avec ce mot de passe.';
+
+  @override
+  String get dgRefusedRoot =>
+      'Beaucoup de systèmes n’acceptent root qu’avec une clé. Le serveur ne dit pas si c’est le cas ici.';
+
+  @override
+  String get dgRootKeysOnly => 'root ne peut se connecter qu’avec une clé, pas avec un mot de passe.';
+
+  @override
+  String get dgRootNever => 'root ne peut pas se connecter par SSH.';
+
+  @override
+  String get dgStepFiles => 'Accès aux fichiers (SFTP)';
+
+  @override
+  String get dgStepGreeting => 'SSH répond';
+
+  @override
+  String get dgStepName => 'Adresse trouvée';
+
+  @override
+  String dgStepPort(int port) {
+    return 'Port $port joignable';
+  }
+
+  @override
+  String dgStepSignIn(String user) {
+    return 'Connexion en tant que $user';
+  }
+
+  @override
+  String get dgTitle => 'Vérifier la connexion SSH';
+
+  @override
+  String get dgViaHint => 'Ne nécessite pas SSH dans le conteneur.';
 
   @override
   String get diagnosticsClear => 'Effacer le journal';
@@ -2048,6 +2320,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmCounting => 'Examen du contenu …';
 
   @override
+  String get fmCriticalBody =>
+      'Le système ou la connexion en dépend. Une erreur peut arrêter des services, vous bloquer l’accès ou empêcher le démarrage.';
+
+  @override
+  String get fmCriticalDelete => 'Le système ou la connexion en dépend.';
+
+  @override
+  String fmCriticalSave(String name) {
+    return 'Enregistrer le fichier système $name ?';
+  }
+
+  @override
   String get fmCrossFrom => 'De';
 
   @override
@@ -2546,6 +2830,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmOwner => 'Propriétaire';
 
   @override
+  String get fmOwnerChange => 'Changer le propriétaire';
+
+  @override
+  String get fmOwnerFolder => 'Seul le dossier change, pas son contenu.';
+
+  @override
+  String fmOwnerOf(String name) {
+    return 'Propriétaire de $name';
+  }
+
+  @override
+  String get fmOwnerSpecialBits => 'Un programme doté de droits spéciaux (setuid, capabilities) les perd.';
+
+  @override
+  String get fmOwnerUnknown => 'Ce nom n’existe pas ici. Un numéro convient aussi.';
+
+  @override
   String get fmPartEnd => 'Fin du fichier';
 
   @override
@@ -2756,6 +3057,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmReviewShow => 'Afficher les modifications';
 
   @override
+  String get fmRootHint => 'Vous travaillez ici avec les droits root';
+
+  @override
   String get fmSaveUnknown =>
       'Connexion perdue. Il n’est pas certain que le fichier ait été enregistré. Votre texte est toujours là ; enregistrez à nouveau pour vérifier.';
 
@@ -2882,6 +3186,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmStateOff => 'éteint';
+
+  @override
+  String fmStorageMounted(String path) {
+    return 'Se trouve sur le stockage monté $path. D’autres systèmes l’utilisent peut-être aussi.';
+  }
+
+  @override
+  String fmStorageShared(String path) {
+    return 'Se trouve sur le stockage réseau $path. Toute modification est visible par tous ceux qui l’utilisent.';
+  }
 
   @override
   String fmSwitchServer(String name) {
@@ -5996,12 +6310,66 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérifiez le nom d’hôte, le port et le réseau. SSH doit être joignable depuis ce téléphone (par ex. via VPN).';
 
   @override
-  String get sshDeleteHostBody =>
-      'Le mot de passe et la clé enregistrés ainsi que la clé d’hôte épinglée seront supprimés de cet appareil.';
+  String get sshDelete => 'Supprimer la connexion SSH';
+
+  @override
+  String sshDeleteContainers(String names) {
+    return 'Ces conteneurs s’ouvrent par elle et perdent cet accès : $names.';
+  }
 
   @override
   String sshDeleteHostTitle(String name) {
     return 'Supprimer $name ?';
+  }
+
+  @override
+  String get sshDeleteOnly =>
+      'Seule la connexion enregistrée dans cette app est retirée. Rien n’est supprimé sur le serveur : ni fichiers, ni conteneurs, ni machines virtuelles.';
+
+  @override
+  String get sshDeleteSecrets => 'Le mot de passe, la clé et la clé d’hôte mémorisée sont retirés de cet appareil.';
+
+  @override
+  String sshDeleteSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions de terminal se terminent.',
+      one: '1 session de terminal se termine.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteSystems(String systems) {
+    return 'Utilisée pour : $systems. Vous y choisirez une nouvelle connexion la prochaine fois.';
+  }
+
+  @override
+  String sshDeleteTabs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count onglets ouverts du gestionnaire de fichiers se ferment.',
+      one: '1 onglet ouvert du gestionnaire de fichiers se ferme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transferts ne sont pas terminés et s’arrêtent.',
+      one: '1 transfert n’est pas terminé et s’arrête.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleted(String name) {
+    return 'Connexion $name retirée';
   }
 
   @override

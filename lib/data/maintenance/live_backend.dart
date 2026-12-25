@@ -164,6 +164,12 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     }
   }
 
+  @override
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final run = await runner(target, prompter);
+    return SshServerFacts.fromOutput(_parse(await run(buildSshServerScript(), timeout: const Duration(seconds: 40))));
+  }
+
   static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
 
   @override

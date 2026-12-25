@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/files/files.dart';
+import '../data/files/container_command.dart';
 import '../data/files/sftp_fs.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'context_ext.dart';
@@ -58,6 +59,16 @@ import 'context_ext.dart';
     FileFailure.failed => (title: l.fmErrFailed, hint: path),
   };
 }
+
+/// Why a container could not be opened through its node.
+({String title, String hint}) describeContainerProblem(AppLocalizations l, ContainerProblem problem) =>
+    switch (problem) {
+      ContainerProblem.notHere => (title: l.ctErrNotHere, hint: l.ctErrNotHereHint),
+      ContainerProblem.changed => (title: l.ctErrChanged, hint: l.ctErrChangedHint),
+      ContainerProblem.stopped => (title: l.ctErrStopped, hint: l.ctStoppedBody),
+      ContainerProblem.noServer => (title: l.ctErrNoServer, hint: l.ctErrNoServerHint),
+      ContainerProblem.failed => (title: l.ctErrFailed, hint: l.ctErrFailedHint),
+    };
 
 IconData fileErrorIcon(FileFailure kind) => switch (kind) {
   FileFailure.lost => LucideIcons.wifiOff,

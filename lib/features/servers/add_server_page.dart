@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/providers.dart';
 import '../../app/remote_access.dart';
 import '../../app/router.dart';
@@ -20,6 +21,7 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_sheet.dart';
 import '../../ui/widgets/secret_field.dart';
+import '../files/container_access.dart';
 import '../provisioning/form_widgets.dart';
 import '../vpn/vpn_actions.dart';
 import '../vpn/vpn_import.dart';
@@ -520,6 +522,19 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
                           final vpn = vpnProfileFor(ref.read(vpnProfilesProvider), _existing);
                           unawaited(context.push(vpn == null ? Routes.vpn : Routes.vpnProfile(vpn.id)));
                         },
+                      ),
+                    ],
+                  ),
+                ],
+                if (_existing case final server? when _editing) ...[
+                  const SizedBox(height: 16),
+                  ListCard(
+                    children: [
+                      NavRow(
+                        icon: LucideIcons.box,
+                        title: l.ctAccessTitle,
+                        value: ref.watch(containerFilesProvider(server.id).select((c) => c.enabled)) ? l.ctOn : l.ctOff,
+                        onTap: () => unawaited(showContainerAccess(context, server.id)),
                       ),
                     ],
                   ),

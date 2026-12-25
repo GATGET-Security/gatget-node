@@ -77,6 +77,8 @@ SshObstacle? obstacleOf(SocketException e) => switch (e.osError?.errorCode) {
   _ => null,
 };
 
+final _refusal = RegExp(r'^<- [^:]*: SSH_Message_Userauth_Failure\(methodsLeft: \[([a-z0-9@., -]*)\], partial');
+
 /// Connects, verifies the host key, signs in and hands the client to [use].
 /// The client is closed again when anything of that fails.
 Future<T> withSshClient<T>({
@@ -86,6 +88,7 @@ Future<T> withSshClient<T>({
   required Future<void> Function(SshHostKey key) onPin,
   required Duration timeout,
   required Future<T> Function(SSHClient client) use,
+  void Function(Set<String> methods)? onMethods,
 }) async {
   final SSHSocket socket;
   try {
@@ -115,6 +118,20 @@ Future<T> withSshClient<T>({
 
   final client = SSHClient(
     socket,
+    // The library tells only here which ways to sign in the server offers.
+    // Other messages hold secrets: nothing but this one is looked at, and
+    // nothing is kept or written down.
+    printTrace: onMethods == null
+        ? null
+        : (message) {
+            final list = _refusal.firstMatch(message ?? '')?[1];
+            if (list != null) {
+              onMethods({
+                for (final m in list.split(','))
+                  if (m.trim() case final name when name.isNotEmpty) name,
+              });
+            }
+          },
     username: host.username,
     identities: identities,
     onPasswordRequest: host.auth == SshAuthMethod.password ? () => credentials.password : null,

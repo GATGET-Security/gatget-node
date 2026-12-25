@@ -17,6 +17,8 @@ import '../../ui/widgets/choice_segments.dart';
 import '../../ui/widgets/secret_field.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
+import 'ssh_delete.dart';
+import 'ssh_diagnosis_page.dart';
 
 /// Known values for a new SSH host. A suggestion to look over, not a reason
 /// to trust the machine: its host key is confirmed on the first connection.
@@ -181,17 +183,7 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
   Future<void> _delete() async {
     final host = widget.host;
     if (host == null) return;
-    final l = context.l10n;
-    final ok = await showConfirmSheet(
-      context,
-      icon: LucideIcons.trash2,
-      title: l.sshDeleteHostTitle(host.displayName),
-      body: l.sshDeleteHostBody,
-      confirmLabel: l.delete,
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    await ref.read(sshHostsProvider.notifier).remove(host.id);
+    if (!await deleteSshHost(context, ref, host)) return;
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -218,8 +210,14 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
       appBar: AppBar(
         title: Text(_editing ? l.sshEditHost : l.sshAddHost),
         actions: [
-          if (_editing)
-            IconButton(tooltip: l.delete, icon: const Icon(LucideIcons.trash2), onPressed: _saving ? null : _delete),
+          if (_editing && widget.host != null) ...[
+            IconButton(
+              tooltip: l.dgTitle,
+              icon: const Icon(LucideIcons.stethoscope),
+              onPressed: _saving ? null : () => unawaited(openSshDiagnosis(context, widget.host!)),
+            ),
+            IconButton(tooltip: l.sshDelete, icon: const Icon(LucideIcons.trash2), onPressed: _saving ? null : _delete),
+          ],
         ],
       ),
       body: Form(

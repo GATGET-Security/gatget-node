@@ -54,6 +54,10 @@ abstract interface class MaintenanceBackend {
   /// not, and [AccessProblem.notRoot] if a password would be needed.
   Future<bool> nodeNeedsSudo(String node, SshExec exec);
 
+  /// Looks inside [target] whether it has an SSH server and how that is set
+  /// up. Changes nothing.
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter});
+
   /// Whether updates of [node] and its containers can be installed as
   /// things are: an SSH host is assigned, or the sign-in opens a root shell.
   bool canReachNode(String node);

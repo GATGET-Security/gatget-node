@@ -79,6 +79,9 @@ final class TreeScan {
 /// What happens where something of the same name exists.
 enum OnConflict { overwrite, keepBoth, skip }
 
+/// What there is to know before a path is changed. `real` has no links in it.
+typedef PathConcern = ({bool critical, String real, Mount? storage});
+
 /// The rules of the file manager, the same for a real server and the demo
 /// (ADR 0029 and 0031):
 ///
@@ -1050,11 +1053,21 @@ final class FileOperations {
   /// What there is to know before [path] itself is changed, moved or
   /// replaced: whether the system depends on it, and the storage it lies on
   /// if that is not the disk of the system.
-  Future<({bool critical, String real, Mount? storage})> concerns(String path) async {
-    final real = path == RemotePath.root
-        ? path
-        : RemotePath.join(await fs.resolve(RemotePath.parent(path)), RemotePath.name(path));
-    return (critical: CriticalPath.matches(real), real: real, storage: _storageOf(real, await Mount.read(fs)));
+  Future<PathConcern> concerns(String path) async => (await concernsOf([path])).single;
+
+  /// [concerns] of many at once.
+  Future<List<PathConcern>> concernsOf(Iterable<String> paths) async {
+    final mounts = await Mount.read(fs);
+    final parents = <String, String>{};
+    final result = <PathConcern>[];
+    for (final path in paths) {
+      final parent = RemotePath.parent(path);
+      final real = path == RemotePath.root
+          ? path
+          : RemotePath.join(parents[parent] ??= await fs.resolve(parent), RemotePath.name(path));
+      result.add((critical: CriticalPath.matches(real), real: real, storage: _storageOf(real, mounts)));
+    }
+    return result;
   }
 
   /// Refuses to delete or move what the system needs to run.

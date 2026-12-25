@@ -10,6 +10,7 @@ import '../data/files/file_connection.dart';
 import '../data/files/sftp_fs.dart';
 import '../data/maintenance/records.dart' show MaintenanceStore;
 import '../data/repository.dart';
+import '../data/ssh/ssh_diagnosis.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
@@ -265,6 +266,40 @@ final class SshConnector {
       final sudo = await _ref.read(maintenanceBackendProvider).nodeNeedsSudo(place.node, exec);
       return ContainerCommand.build(node: place.node, vmid: place.vmid, marks: current().container!.marks, sudo: sudo);
     });
+  }
+
+  /// Looks how far the way to [stale] goes. Only when the user asks for it.
+  Stream<SshDiagnosis> diagnose(SshHost stale, {required SshPrompter prompter}) async* {
+    final host = _current(stale);
+    if (host.demo) {
+      await _verifyDemo(host, prompter);
+      var d = const SshDiagnosis(program: 'SSH-2.0-OpenSSH_10.0p2 Debian-7');
+      for (final step in DiagnosisStep.values) {
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        yield d = d.passed(step);
+      }
+      return;
+    }
+    SftpConnection? connection;
+    try {
+      yield* diagnoseSsh(
+        host,
+        signIn: (onMethods) async => connection = await _withCredentials(
+          host,
+          prompter,
+          (credentials, prompter, onPin) => SftpConnection.connect(
+            host: host,
+            credentials: credentials,
+            prompter: prompter,
+            onPin: onPin,
+            onMethods: onMethods,
+          ),
+        ),
+        files: () async => (await connection!.open()).close(),
+      );
+    } finally {
+      await connection?.close();
+    }
   }
 
   /// Only hosts of the current mode, with their latest pin state: the demo

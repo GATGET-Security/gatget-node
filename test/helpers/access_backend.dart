@@ -80,6 +80,12 @@ base class FaultyBackend implements MaintenanceBackend {
   @override
   bool canReachNode(String node) => reachable;
 
+  SshServerFacts? sshFacts;
+
+  @override
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async =>
+      sshFacts ?? await inner.sshServer(target, prompter: prompter);
+
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) =>
       inner.bootState(target, prompter: prompter);

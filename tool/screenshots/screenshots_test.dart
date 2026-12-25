@@ -7,7 +7,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
@@ -49,25 +48,9 @@ import '../../test/helpers/access_backend.dart';
 import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/files_app.dart';
+import '../../test/helpers/fonts.dart';
 import '../../test/helpers/test_app.dart';
 import '../../test/helpers/vpn_app.dart' hide settle;
-
-Future<void> _loadFont(String family, List<String> paths) async {
-  final loader = FontLoader(family);
-  for (final p in paths) {
-    final bytes = File(p).readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
-  }
-  await loader.load();
-}
-
-String _flutterRoot() {
-  final env = Platform.environment['FLUTTER_ROOT'];
-  if (env != null) return env;
-  return File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.parent.path;
-}
-
-String _pubCache() => Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
 
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
@@ -116,20 +99,20 @@ Future<void> _openDocker(WidgetTester tester, ProviderContainer container) async
 
 void main() {
   setUpAll(() async {
-    final fonts = '${_flutterRoot()}/bin/cache/artifacts/material_fonts';
-    await _loadFont('Roboto', [
+    final fonts = '${flutterRoot()}/bin/cache/artifacts/material_fonts';
+    await loadFont('Roboto', [
       for (final w in ['Regular', 'Medium', 'Bold', 'Light']) '$fonts/Roboto-$w.ttf',
     ]);
     // Android has its own; without one here the terminal shows boxes.
     for (final mono in ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/System/Library/Fonts/Menlo.ttc']) {
-      if (File(mono).existsSync()) await _loadFont('monospace', [mono]);
+      if (File(mono).existsSync()) await loadFont('monospace', [mono]);
     }
-    await _loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
-    final lucide = Directory('${_pubCache()}/hosted/pub.dev')
+    await loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
+    final lucide = Directory('${pubCache()}/hosted/pub.dev')
         .listSync()
         .whereType<Directory>()
         .lastWhere((d) => d.path.contains('lucide_icons_flutter-'));
-    await _loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
+    await loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
   });
 
   // The pictures of the README: copy out/readme_*.png to docs/images/.

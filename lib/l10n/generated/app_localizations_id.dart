@@ -937,6 +937,163 @@ class AppLocalizationsId extends AppLocalizations {
       'Alamat, port, pengguna, atau metode login berubah: masukkan kembali kredensialnya. Kredensial tersimpan hanya digunakan untuk tujuan yang berlaku saat kredensial itu dimasukkan.';
 
   @override
+  String get ctAccessBody =>
+      'Dengan koneksi SSH ke host Proxmox, Anda dapat mengelola file kontainernya tanpa menyiapkan SSH di masing-masing. Baca dan tulis.';
+
+  @override
+  String get ctAccessSafe =>
+      'Tidak ada yang dipasang atau diubah di kontainer, dan tidak ada port yang dibuka. Aplikasi tetap berada di dalam kontainer yang Anda buka.';
+
+  @override
+  String get ctAccessTitle => 'File kontainer lewat Proxmox';
+
+  @override
+  String get ctConsole => 'Konsol kontainer';
+
+  @override
+  String get ctErrChanged => 'Ini kontainer yang berbeda';
+
+  @override
+  String get ctErrChangedHint =>
+      'Kontainer dengan nomor ini tampak berbeda dari yang Anda buka sebelumnya. Tidak ada yang dibuka.';
+
+  @override
+  String get ctErrFailed => 'Kontainer tidak dapat dibuka';
+
+  @override
+  String get ctErrFailedHint =>
+      'Host tidak menyebut alasannya. Coba lagi; konsol kontainer mungkin menunjukkan lebih banyak.';
+
+  @override
+  String get ctErrNoServer => 'Akses file tidak ada di kontainer';
+
+  @override
+  String get ctErrNoServerHint =>
+      'Programnya (sftp-server) tidak terpasang di sana. Program ini bagian dari OpenSSH, misalnya paket openssh-sftp-server di Debian, Ubuntu, dan Alpine. Layanan SSH tidak perlu berjalan. Aplikasi tidak memasang apa pun sendiri.';
+
+  @override
+  String get ctErrNotHere => 'Kontainer tidak ada di host ini';
+
+  @override
+  String get ctErrNotHereHint => 'Mungkin sudah pindah ke node lain atau dihapus. Tidak ada yang dibuka.';
+
+  @override
+  String get ctErrStopped => 'Kontainer tidak berjalan';
+
+  @override
+  String get ctGone => 'Kontainer ini tidak ada lagi di server.';
+
+  @override
+  String get ctLookAgain => 'Cari lagi';
+
+  @override
+  String get ctNoConfig => 'Kontainer tidak dapat diperiksa';
+
+  @override
+  String get ctNoMarks =>
+      'Tidak ada yang membedakan kontainer ini dari yang lain. Kontainer tidak dibuka agar tidak salah sasaran.';
+
+  @override
+  String ctNoNodeBody(String node, String name) {
+    return 'Untuk membuka file $name lewat Proxmox, aplikasi memerlukan koneksi SSH ke host $node.';
+  }
+
+  @override
+  String ctNoNodeTitle(String node) {
+    return 'SSH ke $node belum ada';
+  }
+
+  @override
+  String get ctOff => 'Nonaktif';
+
+  @override
+  String get ctOffHint =>
+      'Jika dinonaktifkan, kontainer hanya dibuka lewat koneksi SSH-nya sendiri. Tidak ada yang berubah di dalamnya.';
+
+  @override
+  String ctOffer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kontainer dapat dibuka lewat Proxmox',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ctOn => 'Aktif';
+
+  @override
+  String get ctOpenVia => 'Buka file lewat Proxmox';
+
+  @override
+  String get ctOwnSsh => 'Pakai SSH sendiri';
+
+  @override
+  String ctReplaced(int vmid) {
+    return 'CT $vmid bukan kontainer yang sama seperti terakhir kali. Riwayat dan favoritnya dimulai dari awal.';
+  }
+
+  @override
+  String get ctRiskBackup =>
+      'Tempat sampah dan versi sebelumnya membantu banyak kekeliruan, tetapi bukan pengganti cadangan.';
+
+  @override
+  String get ctRiskLoss => 'Yang dihapus atau ditimpa bisa hilang selamanya.';
+
+  @override
+  String get ctRiskOutage => 'Perubahan yang salah bisa merusak layanan atau membuat kontainer tidak dapat dimulai.';
+
+  @override
+  String get ctRiskRoot => 'Anda bekerja sebagai root: kontainer tidak menghalangi apa pun, bahkan untuk file sistem.';
+
+  @override
+  String get ctRiskTitle => 'Yang perlu Anda ketahui';
+
+  @override
+  String get ctStoppedBody =>
+      'File kontainer hanya dapat dibuka saat kontainer berjalan. Aplikasi tidak memulainya sendiri.';
+
+  @override
+  String ctStoppedTitle(String name) {
+    return '$name berhenti';
+  }
+
+  @override
+  String get ctToContainer => 'Ke kontainer';
+
+  @override
+  String get ctTurnOff => 'Nonaktifkan';
+
+  @override
+  String get ctTurnOn => 'Aktifkan';
+
+  @override
+  String get ctUnderstood => 'Saya mengerti dan bertanggung jawab atas perubahan saya';
+
+  @override
+  String get ctVia => 'Lewat Proxmox';
+
+  @override
+  String ctViaHint(String node) {
+    return 'Lewat koneksi SSH ke $node, tanpa masuk ke kontainer';
+  }
+
+  @override
+  String get ctWeakBody =>
+      'Kontainer ini tidak punya kartu jaringan sebagai pengenal. Jika nomornya nanti dipakai kontainer lain, aplikasi mungkin tidak menyadarinya.';
+
+  @override
+  String ctWeakTitle(String name) {
+    return 'Apakah ini kontainer yang benar: $name?';
+  }
+
+  @override
+  String ctWhere(int vmid, String node) {
+    return 'CT $vmid di $node';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'data per $time';
   }
@@ -1018,6 +1175,118 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get descriptionOptional => 'Deskripsi (opsional)';
+
+  @override
+  String get dgAgain => 'Periksa lagi';
+
+  @override
+  String get dgAllGood => 'Semuanya berfungsi: koneksi, proses masuk, dan akses file.';
+
+  @override
+  String get dgCancelled => 'Tidak masuk';
+
+  @override
+  String get dgCancelledHint => 'Tanpa kata sandi, pemeriksaan berhenti di sini. Sampai titik ini semuanya berfungsi.';
+
+  @override
+  String get dgDisabled => 'Layanan SSH dinonaktifkan: tidak berjalan dan tidak dimulai bersama sistem.';
+
+  @override
+  String get dgFailed => 'Gagal';
+
+  @override
+  String get dgInside => 'Lihat ke dalam sistem';
+
+  @override
+  String get dgInsideFailed => 'Tidak berhasil melihat ke dalam.';
+
+  @override
+  String get dgInsideNoChange => 'Aplikasi hanya melihat dan tidak mengubah apa pun.';
+
+  @override
+  String get dgInsideNothing =>
+      'SSH berjalan di sana dan tidak ada pengaturan yang menghalangi. Penyebabnya bisa jaringan, firewall, atau data masuk.';
+
+  @override
+  String dgInsideTitle(String name) {
+    return 'Terlihat di $name';
+  }
+
+  @override
+  String get dgInsideUnknown => 'Ada server SSH di sana. Tidak dapat dipastikan apakah sedang berjalan.';
+
+  @override
+  String get dgNoKeys => 'Server tidak menerima kunci';
+
+  @override
+  String get dgNoKeysHint => 'Masuk dengan kunci dinonaktifkan di sana. Gunakan kata sandi.';
+
+  @override
+  String get dgNoPasswords => 'Server tidak menerima kata sandi';
+
+  @override
+  String get dgNoPasswordsHint => 'Masuk dengan kata sandi dinonaktifkan di sana. Gunakan kunci privat.';
+
+  @override
+  String get dgNoSftp => 'Akses file lewat SFTP belum disiapkan di server SSH.';
+
+  @override
+  String get dgNotInstalled => 'Tidak ada server SSH yang terpasang.';
+
+  @override
+  String get dgNotRunning => 'Layanan SSH tidak berjalan.';
+
+  @override
+  String get dgOk => 'OK';
+
+  @override
+  String dgOtherPort(String ports, int port) {
+    return 'SSH di sana memakai port $ports. Koneksi memakai port $port.';
+  }
+
+  @override
+  String get dgRefused => 'Server menolak proses masuk';
+
+  @override
+  String get dgRefusedKey => 'Server menerima kunci, tetapi bukan kunci ini untuk pengguna ini.';
+
+  @override
+  String get dgRefusedPassword => 'Server menerima kata sandi, tetapi bukan nama pengguna ini dengan kata sandi ini.';
+
+  @override
+  String get dgRefusedRoot =>
+      'Banyak sistem hanya mengizinkan root masuk dengan kunci. Server tidak memberi tahu apakah demikian di sini.';
+
+  @override
+  String get dgRootKeysOnly => 'root hanya boleh masuk dengan kunci, bukan kata sandi.';
+
+  @override
+  String get dgRootNever => 'root tidak boleh masuk lewat SSH.';
+
+  @override
+  String get dgStepFiles => 'Akses file (SFTP)';
+
+  @override
+  String get dgStepGreeting => 'SSH menjawab';
+
+  @override
+  String get dgStepName => 'Alamat ditemukan';
+
+  @override
+  String dgStepPort(int port) {
+    return 'Port $port dapat dijangkau';
+  }
+
+  @override
+  String dgStepSignIn(String user) {
+    return 'Masuk sebagai $user';
+  }
+
+  @override
+  String get dgTitle => 'Periksa koneksi SSH';
+
+  @override
+  String get dgViaHint => 'Tidak memerlukan SSH di kontainer.';
 
   @override
   String get diagnosticsClear => 'Kosongkan log';
@@ -1961,6 +2230,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmCounting => 'Memeriksa isinya …';
 
   @override
+  String get fmCriticalBody =>
+      'Sistem atau proses masuk bergantung pada ini. Kesalahan dapat menghentikan layanan, membuat Anda tidak bisa masuk, atau mencegah sistem dimulai.';
+
+  @override
+  String get fmCriticalDelete => 'Sistem atau proses masuk bergantung pada ini.';
+
+  @override
+  String fmCriticalSave(String name) {
+    return 'Simpan file sistem $name?';
+  }
+
+  @override
   String get fmCrossFrom => 'Dari';
 
   @override
@@ -2433,6 +2714,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmOwner => 'Pemilik';
 
   @override
+  String get fmOwnerChange => 'Ubah pemilik';
+
+  @override
+  String get fmOwnerFolder => 'Hanya foldernya yang berubah, bukan isinya.';
+
+  @override
+  String fmOwnerOf(String name) {
+    return 'Pemilik $name';
+  }
+
+  @override
+  String get fmOwnerSpecialBits => 'Program dengan hak khusus (setuid, capabilities) akan kehilangan hak tersebut.';
+
+  @override
+  String get fmOwnerUnknown => 'Nama itu tidak ada di sini. Nomor juga bisa.';
+
+  @override
   String get fmPartEnd => 'Akhir berkas';
 
   @override
@@ -2637,6 +2935,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmReviewShow => 'Tampilkan perubahan';
 
   @override
+  String get fmRootHint => 'Anda bekerja di sini dengan hak root';
+
+  @override
   String get fmSaveUnknown =>
       'Koneksi terputus. Tidak pasti apakah file tersimpan. Teks Anda masih di sini; simpan lagi untuk memastikan.';
 
@@ -2753,6 +3054,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmStateOff => 'mati';
+
+  @override
+  String fmStorageMounted(String path) {
+    return 'Berada di penyimpanan terpasang $path. Sistem lain mungkin juga memakainya.';
+  }
+
+  @override
+  String fmStorageShared(String path) {
+    return 'Berada di penyimpanan jaringan $path. Perubahan terlihat oleh semua yang memakainya.';
+  }
 
   @override
   String fmSwitchServer(String name) {
@@ -5698,12 +6009,59 @@ class AppLocalizationsId extends AppLocalizations {
       'Periksa nama host, port, dan jaringan. SSH harus dapat dijangkau dari ponsel ini (mis. lewat VPN).';
 
   @override
-  String get sshDeleteHostBody =>
-      'Kata sandi dan kunci yang tersimpan serta kunci host yang disematkan akan dihapus dari perangkat ini.';
+  String get sshDelete => 'Hapus koneksi SSH';
+
+  @override
+  String sshDeleteContainers(String names) {
+    return 'Kontainer ini dibuka lewat koneksi tersebut dan kehilangan akses ini: $names.';
+  }
 
   @override
   String sshDeleteHostTitle(String name) {
     return 'Hapus $name?';
+  }
+
+  @override
+  String get sshDeleteOnly =>
+      'Hanya koneksi yang tersimpan di aplikasi ini yang dihapus. Tidak ada yang dihapus di server: tidak ada file, kontainer, atau mesin virtual.';
+
+  @override
+  String get sshDeleteSecrets => 'Kata sandi, kunci, dan kunci host yang diingat dihapus dari perangkat ini.';
+
+  @override
+  String sshDeleteSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sesi terminal berakhir.');
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteSystems(String systems) {
+    return 'Dipakai untuk: $systems. Lain kali Anda memilih koneksi baru di sana.';
+  }
+
+  @override
+  String sshDeleteTabs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tab terbuka di pengelola file ditutup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleteTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfer belum selesai dan dihentikan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sshDeleted(String name) {
+    return 'Koneksi $name dihapus';
   }
 
   @override

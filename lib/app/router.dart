@@ -58,6 +58,9 @@ abstract final class Routes {
   static const terminal = '/terminal';
   static String sshTerminal(String hostId, {String? directory}) =>
       Uri(path: terminal, queryParameters: {'target': 'ssh:$hostId${directory ?? ''}'}).toString();
+
+  /// The console of a guest, through Proxmox.
+  static String guestConsole(int vmid) => Uri(path: terminal, queryParameters: {'target': 'guest:$vmid'}).toString();
   static const storage = '/dashboard/storage';
   static const backups = '/dashboard/storage/backups';
 
