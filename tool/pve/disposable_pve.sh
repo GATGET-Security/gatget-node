@@ -223,45 +223,5 @@ EOF
 # The list of updates is made when it is asked for the first time; the
 # guests that boot meanwhile slow it down.
 pve 'time pvesh get /nodes/$(hostname)/apt/update --output-format json >/dev/null'
-log 'Probe: SFTP inside a container through its node'
-(
-  set +e
-  o=(-i key -p 10022 -o BatchMode=yes -o UserKnownHostsFile=known_hosts -o LogLevel=ERROR root@127.0.0.1)
-  c100() { ssh "${o[@]}" /usr/sbin/pct exec "${1:-100}" -- /usr/lib/openssh/sftp-server; }
-  export -f c100
-  printf '#!/bin/bash\nexec ssh -i %q/key -p 10022 -o BatchMode=yes -o UserKnownHostsFile=%q/known_hosts -o LogLevel=ERROR root@127.0.0.1 "/usr/sbin/pct exec 100 -- /usr/lib/openssh/sftp-server"\n' "$PWD" "$PWD" >via-pct
-  chmod +x via-pct
-  pve 'pct exec 100 -- sh -c "ls -l /usr/lib/openssh/sftp-server; dpkg-query -W openssh-sftp-server; grep -i ^permitroot /etc/ssh/sshd_config; systemctl is-active ssh ssh.socket"'
-  # Every byte value, and much of it.
-  python3 -c 'import os,sys; sys.stdout.buffer.write(bytes(range(256))*4096 + os.urandom(31<<20))' >probe.bin
-  echo "--- up and down"; date +%s.%N
-  time printf 'put probe.bin /root/probe.bin\nls -ln /root/probe.bin\nget /root/probe.bin probe.back\nls -l /etc/hostname\nget /etc/hostname ct.hostname\n' | sftp -D ./via-pct -b - 2>&1
-  sha256sum probe.bin probe.back; cat ct.hostname
-  echo "--- sizes over the own way, for comparison"
-  time printf 'put probe.bin /root/probe.bin\n' | sftp -i key -P 10022 -o UserKnownHostsFile=known_hosts -b - root@127.0.0.1 2>&1
-  echo "--- owner seen on the node"
-  pve 'p=$(lxc-info -n 100 -p -H); ls -ln /proc/$p/root/root/probe.bin; cat /proc/$p/uid_map; tr "\0" "\n" </proc/$p/environ | head -5'
-  echo "--- absolute symlink of the container: inside / through proc on the node"
-  pve 'pct exec 100 -- ln -sfn /etc /root/way-out; p=$(lxc-info -n 100 -p -H); echo "node reads: $(cat /proc/$p/root/root/way-out/hostname)"'
-  printf 'get /root/way-out/hostname ct.link\n' | sftp -D ./via-pct -b - 2>&1; echo "sftp in the container reads: $(cat ct.link)"
-  echo "--- what the server inside runs as"
-  (sleep 4; printf 'x') | timeout 6 ./via-pct >/dev/null 2>&1 &
-  sleep 2; pve 'ps -eo pid,user,args | grep [s]ftp-server; for q in $(pgrep -f openssh/sftp-server); do echo "== $q"; grep -E "Uid|CapEff|CapBnd|NoNewPrivs|Seccomp:" /proc/$q/status; cat /proc/$q/attr/current; tr "\0" "\n" </proc/$q/environ; done'
-  wait
-  echo "--- not there, stopped, unknown"
-  pve 'pct exec 100 -- /no/sftp-server </dev/null'; echo "exit $?"
-  pve 'pct exec 999 -- /usr/lib/openssh/sftp-server </dev/null'; echo "exit $?"
-  pve 'pct create 109 "local:vztmpl/$(cat /root/template)" --storage thin --rootfs thin:2 --unprivileged 1 >/dev/null; pct exec 109 -- /usr/lib/openssh/sftp-server </dev/null; echo "exit $?"; pct destroy 109 >/dev/null'
-  echo "--- left behind after a cut connection"
-  timeout -s KILL 3 bash -c 'sleep 60 | ./via-pct' >/dev/null 2>&1; pkill -KILL -f 'pct exec 100 -- /usr/lib/openssh' ; sleep 5
-  pve 'pgrep -af openssh/sftp-server || echo none'
-  echo "--- start-up time"
-  time (printf 'pwd\n' | sftp -D ./via-pct -b - 2>&1)
-  echo "--- without root"
-  pve 'useradd -m plain; su plain -c "/usr/sbin/pct exec 100 -- true"; echo "exit $?"'
-  echo "--- file access of the API"
-  pve 'pvesh ls /nodes/$(hostname)/lxc/100; pvesh usage /nodes/$(hostname)/storage/local/file-restore/download -v | head -40'
-  pve 'pct exec 100 -- rm -f /root/probe.bin /root/way-out; rm -f /root/probe.bin; userdel -r plain' >/dev/null 2>&1
-) || true
 log 'Ready'
 pve 'pveversion; pct list; qm list; pvesm status; free -m | sed -n 2p'
