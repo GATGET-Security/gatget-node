@@ -10,18 +10,13 @@ import '../../app/file_tabs.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import 'files_page.dart';
-
-/// Shows a tab that is open already.
-void showFileTab(BuildContext context, WidgetRef ref, FileTab tab) {
-  ref.read(fileTabsProvider.notifier).select(tab.id);
-  context.go(Routes.filesOf(tab.hostId));
-}
 
 /// What a tab is called: the folder it shows.
 String fileTabTitle(BuildContext context, WidgetRef ref, FileTab tab) {
@@ -46,6 +41,10 @@ class FileTabsPage extends ConsumerStatefulWidget {
 
 class _FileTabsPageState extends ConsumerState<FileTabsPage> {
   bool _opened = false;
+
+  /// Moves with the active tab, and keeps how far it was scrolled.
+  final _strip = GlobalKey();
+  final _panes = <int, GlobalKey<FilePaneState>>{};
 
   @override
   void initState() {
@@ -78,7 +77,8 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
   Future<void> _newTab() async {
     final l = context.l10n;
     final here = ref.read(fileTabsProvider).current?.hostId;
-    final hosts = [...ref.read(sshHostsProvider)]..sort((a, b) => a.id == here ? -1 : (b.id == here ? 1 : 0));
+    final all = ref.read(sshHostsProvider);
+    final hosts = [...all]..sort((a, b) => a.id == here ? -1 : (b.id == here ? 1 : 0));
     final picked = await showAppSheet<String>(
       context: context,
       showDragHandle: true,
@@ -94,7 +94,7 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                 leading: HostBadge(h, size: 28),
-                title: Text(h.displayName),
+                title: Text(h.nameAmong(all)),
                 subtitle: Text(h.address),
                 onTap: () => Navigator.of(context).pop(h.id),
               ),
@@ -171,9 +171,25 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
                   _beside,
                 ),
             ];
+            _panes.removeWhere((id, _) => state.byId(id) == null);
+            for (final t in shownTabs) {
+              _panes.putIfAbsent(t.id, GlobalKey.new);
+            }
+            final strip = state.all.length > 1 ? _TabStrip(key: _strip, tabs: state) : null;
+            if (beside == null) {
+              return FilePane(key: _panes[active.id], at: active.at, start: active.start, menu: menu, tabs: strip);
+            }
+            // What is there once for both stays where it is with one.
             return Column(
               children: [
-                if (state.all.length > 1) _TabStrip(tabs: state, onNew: () => unawaited(_newTab())),
+                Row(
+                  children: [
+                    const SizedBox(width: 4),
+                    const FilesBackButton(),
+                    Expanded(child: strip!),
+                    FilesMenuButton(entries: () => _panes[active.id]?.currentState?.menu() ?? const []),
+                  ],
+                ),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -184,22 +200,25 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
                           key: ValueKey(t.id),
                           child: Listener(
                             behavior: HitTestBehavior.translucent,
-                            onPointerDown: beside == null
-                                ? null
-                                : (_) => ref.read(fileTabsProvider.notifier).select(t.id),
+                            onPointerDown: (_) => ref.read(fileTabsProvider.notifier).select(t.id),
                             child: DecoratedBox(
                               position: DecorationPosition.foreground,
                               decoration: BoxDecoration(
-                                border: beside == null
-                                    ? null
-                                    : Border(
-                                        top: BorderSide(
-                                          width: 3,
-                                          color: t == active ? context.theme.colorScheme.primary : Colors.transparent,
-                                        ),
-                                      ),
+                                border: Border(
+                                  top: BorderSide(
+                                    width: 3,
+                                    color: t == active ? context.theme.colorScheme.primary : Colors.transparent,
+                                  ),
+                                ),
                               ),
-                              child: FilePane(at: t.at, start: t.start, focused: t == active, menu: menu),
+                              child: FilePane(
+                                key: _panes[t.id],
+                                at: t.at,
+                                start: t.start,
+                                focused: t == active,
+                                menu: menu,
+                                beside: true,
+                              ),
                             ),
                           ),
                         ),
@@ -217,9 +236,8 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
 }
 
 class _TabStrip extends ConsumerStatefulWidget {
-  const _TabStrip({required this.tabs, required this.onNew});
+  const _TabStrip({super.key, required this.tabs});
   final FileTabs tabs;
-  final VoidCallback onNew;
 
   @override
   ConsumerState<_TabStrip> createState() => _TabStripState();
@@ -256,55 +274,135 @@ class _TabStripState extends ConsumerState<_TabStrip> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tabs = ref.read(fileTabsProvider.notifier);
-    final hosts = {for (final h in ref.watch(sshHostsProvider)) h.id: h};
+    final all = ref.watch(sshHostsProvider);
+    final hosts = {for (final h in all) h.id: h};
     _keys.removeWhere((id, _) => widget.tabs.byId(id) == null);
-    return SizedBox(
-      height: 52,
+    return Semantics(
+      label: l.fmTabs,
+      container: true,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Row(
+          spacing: 6,
+          children: [
+            for (final t in widget.tabs.all)
+              if (hosts[t.hostId] case final host?)
+                Consumer(
+                  key: _keys.putIfAbsent(t.id, GlobalKey.new),
+                  builder: (context, ref, _) {
+                    final title = fileTabTitle(context, ref, t);
+                    return _Tab(
+                      host: host,
+                      hostName: host.nameAmong(all),
+                      title: title,
+                      active: t.id == widget.tabs.active,
+                      onTap: () {
+                        Haptics.selection(ref);
+                        tabs.select(t.id);
+                      },
+                      onClose: () => tabs.close(t.id),
+                    );
+                  },
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A folder, and below it the system it is on.
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.host,
+    required this.hostName,
+    required this.title,
+    required this.active,
+    required this.onTap,
+    required this.onClose,
+  });
+  final SshHost host;
+  final String hostName;
+  final String title;
+  final bool active;
+  final VoidCallback onTap;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = context.theme.colorScheme;
+    return Material(
+      color: active ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: active ? scheme.primary : Colors.transparent, width: 1.4),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
+          Tooltip(
+            message: l.fmTabOf(title, hostName),
             child: Semantics(
-              label: l.fmTabs,
-              container: true,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
-                child: Row(
-                  children: [
-                    for (final t in widget.tabs.all)
-                      if (hosts[t.hostId] case final host?)
-                        Padding(
-                          key: _keys.putIfAbsent(t.id, GlobalKey.new),
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Consumer(
-                            builder: (context, ref, _) {
-                              final title = fileTabTitle(context, ref, t);
-                              return InputChip(
-                                selected: t.id == widget.tabs.active || t.id == widget.tabs.beside,
-                                showCheckmark: false,
-                                avatar: HostBadge(host),
-                                label: ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 140),
-                                  child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
+              selected: active,
+              button: true,
+              // The tooltip names it already.
+              excludeSemantics: true,
+              onTap: onTap,
+              child: InkWell(
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 9),
+                    child: Row(
+                      children: [
+                        HostBadge(host),
+                        const SizedBox(width: 8),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 124, minWidth: 40),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.text.labelLarge?.copyWith(
+                                  height: 1.2,
+                                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                                 ),
-                                tooltip: l.fmTabOf(title, host.displayName),
-                                onPressed: () {
-                                  Haptics.selection(ref);
-                                  tabs.select(t.id);
-                                },
-                                onDeleted: () => tabs.close(t.id),
-                                deleteButtonTooltipMessage: l.fmCloseTab(title),
-                              );
-                            },
+                              ),
+                              Text(
+                                hostName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.text.labelSmall?.copyWith(
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w400,
+                                  color: context.colors.textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-          IconButton(tooltip: l.fmNewTab, icon: const Icon(LucideIcons.plus), onPressed: widget.onNew),
-          const SizedBox(width: 4),
+          Tooltip(
+            message: l.fmCloseTab(title),
+            child: InkWell(
+              onTap: onClose,
+              child: const SizedBox(width: 38, height: 44, child: Icon(LucideIcons.x, size: 16)),
+            ),
+          ),
         ],
       ),
     );

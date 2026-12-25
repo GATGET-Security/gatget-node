@@ -11,8 +11,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
-import 'package:gatget_node/app/file_clipboard.dart';
+import 'package:gatget_node/app/file_home.dart';
+import 'package:gatget_node/app/file_links.dart';
 import 'package:gatget_node/app/file_tabs.dart';
+import 'package:gatget_node/app/file_clipboard.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
@@ -46,6 +48,7 @@ import 'package:xterm/xterm.dart';
 import '../../test/helpers/access_backend.dart';
 import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
+import '../../test/helpers/files_app.dart';
 import '../../test/helpers/test_app.dart';
 import '../../test/helpers/vpn_app.dart' hide settle;
 
@@ -190,6 +193,8 @@ void main() {
         tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
         router.go(Routes.files);
         await shot('files_home');
+        router.go(Routes.filesOf(id, path: '/opt'));
+        await settle(tester);
         router.go(Routes.filesOf(SshHost.demoGuestHost.id, path: '/srv/media/photos'));
         await settle(tester);
         await tester.tap(find.byType(FilledButton).last);
@@ -373,6 +378,105 @@ void main() {
       await unmountApp(tester);
       debugDisableShadows = true;
     });
+
+    for (final (name, size, scale, hosts) in [
+      ('phone', const Size(393, 852), 1.0, 14),
+      ('small', const Size(320, 640), 1.3, 14),
+      ('tablet', const Size(1100, 760), 1.0, 14),
+      ('few', const Size(360, 780), 1.0, 2),
+    ]) {
+      // Several servers and systems, long names, one, two and many tabs.
+      testWidgets('file pages $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        SshHost host(int i, String name, {String user = 'root'}) => SshHost(
+          id: 'h$i',
+          name: name,
+          host: '192.0.2.${10 + i}',
+          username: user,
+          hostKeyFingerprint: 'SHA256:$i',
+          hostKeyType: 'ssh-ed25519',
+        );
+        final all = [
+          for (var i = 0; i < 5; i++) host(i, ''),
+          host(5, 'NAS', user: 'files'),
+          host(6, 'webserver-frankfurt.rechenzentrum.example', user: 'admin'),
+          host(7, ''),
+        ];
+        final t = await realFilesApp(
+          tester,
+          size: size,
+          hosts: hosts > 2 ? all : all.sublist(0, 2),
+          settings: '{"theme":"$mode","lang":"de","refresh":0}',
+          prefs: hosts > 2
+              ? {
+                  'files.systems.away':
+                      '[{"kind":"node","name":"pve-keller"},{"kind":"lxc","name":"paperless","node":"pve-keller","id":201},'
+                      '{"kind":"qemu","name":"windows-buchhaltung-archiv-2019","node":"pve-keller","id":202}]',
+                }
+              : const {},
+        );
+        final app = t.app;
+        if (hosts > 2) {
+          await app
+              .read(serversProvider.notifier)
+              .save(const ServerProfile(id: 'away', name: 'Büro', host: 'away.invalid'));
+          await app.read(serversProvider.notifier).setActive('home');
+          await app.read(sessionProvider.notifier).reconnect();
+        }
+        await settle(tester);
+        final router = app.read(routerProvider);
+        Future<void> shot(String step) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_7_${name}_$step.png'));
+        }
+
+        router.go(Routes.files);
+        await settle(tester);
+        final systems = app.listen(knownSystemsProvider('home'), (_, _) {});
+        final links = app.read(fileLinksProvider);
+        for (final (i, s) in systems.read().take(hosts > 2 ? 5 : 1).indexed) {
+          final h = app.read(sshHostsProvider.notifier).byId('h$i')!;
+          await tester.runAsync(
+            () => links.assign('home', s.target, (state: LinkState.proven, host: h, marks: const <String>{})),
+          );
+          await app.read(sshHostsProvider.notifier).nameAfter(h.id, s.target.name);
+        }
+        systems.close();
+        await shot('home');
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
+        await shot('home_below');
+        router.go(Routes.filesOf('h0', path: '/etc'));
+        await shot('one_tab');
+        router.go(Routes.filesOf('h1', path: '/var/lib/vz/template/iso'));
+        await shot('two_tabs');
+        await tester.tap(find.byTooltip('Mehr').last);
+        await shot('menu');
+        await systemBack(tester);
+        if (hosts > 2) {
+          if (size.width > 720) {
+            app.read(fileTabsProvider.notifier).besides(app.read(fileTabsProvider).all.first.id);
+            await shot('two_panes');
+          }
+          for (final (h, p) in [('h2', '/opt'), ('h3', '/var/log'), ('h5', '/srv'), ('h6', '/etc'), ('h7', '~')]) {
+            app.read(fileTabsProvider.notifier).open(h, path: p);
+            await settle(tester);
+          }
+          await shot('many_tabs');
+          await tester.longPress(find.text('notes.md'));
+          await shot('selection');
+          router.go(Routes.files);
+          app.read(fileHomeProvider.notifier)
+            ..togglePin('h5')
+            ..toggleGroup('rest');
+          await tester.drag(find.byType(Scrollable).last, const Offset(0, 2000));
+          await shot('home_rest');
+        }
+        await unmountApp(tester);
+        debugDisableShadows = true;
+      });
+    }
 
     testWidgets('files $mode', (tester) async {
       debugDisableShadows = false;

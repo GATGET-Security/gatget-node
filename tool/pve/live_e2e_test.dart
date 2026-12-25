@@ -807,7 +807,7 @@ pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busy
       final ct = MaintenanceTarget.guest(await app.guest(101));
       final control = app.c.read(restartProvider.notifier);
       RestartProgress? now() => app.c.read(restartProvider)[ct.key];
-      final started = await _onNode('pct exec 101 -- stat -c %Y /proc/1');
+      var started = await _onNode('pct exec 101 -- stat -c %Y /proc/1');
       Future<void> ask() async {
         final p = await control.preflight(ct);
         expect(p.blocked, isFalse, reason: '${p.lock} ${p.waiting?.upid}');
@@ -822,9 +822,29 @@ pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busy
       expect((await app.guest(101)).isRunning, isTrue);
       expect(await _onNode('pct exec 101 -- stat -c %Y /proc/1'), started, reason: 'nothing was forced');
 
-      await ask();
-      await control.force(ct);
-      await until('restarted', () => !(now()?.phase.isActive ?? true), seconds: 180);
+      Future<void> force() async {
+        await ask();
+        await control.force(ct);
+        await until('restarted', () => !(now()?.phase.isActive ?? true), seconds: 180);
+      }
+
+      await force();
+      // Proxmox itself waits only 10 seconds for a container it has switched
+      // off, then leaves it off. The nested machine is sometimes slower. The
+      // app has to report exactly that, and once the container runs again,
+      // the same has to succeed.
+      if (now()?.phase == RestartPhase.failed && '${now()?.message}'.contains('container did not stop')) {
+        // ignore: avoid_print
+        print('Proxmox gave up waiting for the container; once more');
+        await until('switched off', () async => !(await app.guest(101)).isRunning, seconds: 120);
+        await _onNode('pct start 101');
+        await until('it hangs again', () async {
+          return (await _onNode('pct exec 101 -- systemctl is-active hangs || true')).trim() == 'active';
+        }, seconds: 120);
+        await until('seen as running', () async => (await app.guest(101)).isRunning, seconds: 60);
+        started = await _onNode('pct exec 101 -- stat -c %Y /proc/1');
+        await force();
+      }
       expect(now()?.phase, RestartPhase.done, reason: '${now()?.error} ${now()?.message}');
       expect(await _onNode('pct exec 101 -- stat -c %Y /proc/1'), isNot(started));
     }, timeout: const Timeout(Duration(minutes: 8)));

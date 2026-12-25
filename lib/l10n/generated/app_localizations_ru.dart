@@ -2082,9 +2082,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get fmContinue => 'Продолжить';
-
-  @override
   String get fmCopyAccessBody =>
       'Приложение не может узнать, защищён ли оригинал списком доступа (ACL). С теми же правами копию могло бы прочитать больше пользователей, чем оригинал.';
 
@@ -2443,19 +2440,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если у этого объекта есть список доступа (ACL), права группы действуют и для указанных в нём пользователей и групп.';
 
   @override
-  String fmGroupCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count настроено',
-      many: '$count настроено',
-      few: '$count настроены',
-      one: '$count настроена',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get fmHidden => 'Скрытые файлы';
 
   @override
@@ -2533,6 +2517,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmModified => 'Изменён';
+
+  @override
+  String fmMorePlaces(int count) {
+    return 'Другие места ($count)';
+  }
 
   @override
   String get fmMountsUnknown =>
@@ -2905,6 +2894,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmShowPicture => 'Показать изображение';
 
   @override
+  String get fmShowRights => 'Показывать права и владельца';
+
+  @override
   String get fmSkip => 'Пропустить';
 
   @override
@@ -3005,6 +2997,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmSystemsUnknown => 'Системы появятся здесь после первого подключения к этому серверу.';
+
+  @override
+  String fmTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вкладки',
+      many: '$count вкладок',
+      few: '$count вкладки',
+      one: '$count вкладка',
+    );
+    return '$_temp0';
+  }
 
   @override
   String fmTabOf(String folder, String host) {

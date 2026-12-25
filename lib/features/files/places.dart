@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
+import '../../app/file_home.dart';
 import '../../app/file_places.dart';
 import '../../core/files/files.dart';
 import '../../data/ssh/ssh_host.dart';
@@ -14,51 +15,206 @@ import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import 'file_sheets.dart';
 
-/// The directories of [host] that are needed often: those of the user first,
-/// then the known ones it has.
-class PlaceList extends ConsumerWidget {
-  const PlaceList({super.key, required this.host, required this.onOpen});
+/// The directories of [host] that are needed often, as tiles: those of the
+/// user first, then the known ones it has.
+class PlaceGrid extends ConsumerWidget {
+  const PlaceGrid({super.key, required this.host, required this.onOpen, this.all = false});
   final SshHost host;
 
   /// Gets a path; `~` for the home directory.
   final void Function(String path) onOpen;
+
+  /// Whether to show everything at once, where that is what was asked for.
+  final bool all;
+
+  /// Those needed most come first; the others wait behind "More places".
+  static const _order = [
+    '~',
+    RemotePath.root,
+    '/etc',
+    '/etc/pve',
+    '/var/log',
+    '/volume1',
+    '/share',
+    '/var/lib/vz',
+    '/mnt',
+    '/opt',
+    '/var/lib/docker/volumes',
+    '/home',
+    '/srv',
+  ];
+  static const _first = 6;
+  static const _group = 'places';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final own = ref.watch(fileFavoritesProvider(host.id));
     final known = ref.watch(filePlacesProvider(host.id));
-    Widget row(IconData icon, String title, String path, {bool star = false}) => ListTile(
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      minTileHeight: 52,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: Icon(icon, size: 21, color: star ? context.colors.warning : null),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyLarge),
-      subtitle: Text(shown(path), maxLines: 1, overflow: TextOverflow.ellipsis, style: monoStyle(context)),
-      onTap: () => onOpen(path),
+    final usual = [
+      for (final p in _order)
+        if ((p == '~' || p == RemotePath.root || known.contains(p)) && !own.any((o) => o.path == p)) p,
+    ];
+    // One more is shorter than a line that hides it.
+    final split = !all && usual.length > _first + 1;
+    final open = !split || ref.watch(fileHomeProvider.select((h) => h.toggled.contains(_group)));
+    _PlaceTile usualTile(String p) => _PlaceTile(
+      icon: p == '~' ? LucideIcons.house : placeIcon(p),
+      name: p == '~' ? l.fmHomeFolder : placeLabel(l, p) ?? p,
+      path: p,
+      onTap: () => onOpen(p),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final p in own)
-          row(
-            Icons.star_rounded,
-            shown(p.name ?? placeLabel(l, p.path) ?? RemotePath.name(p.path)),
-            p.path,
-            star: true,
+        _Tiles(
+          children: [
+            for (final p in own)
+              _PlaceTile(
+                icon: Icons.star_rounded,
+                color: context.colors.warning,
+                name: shown(p.name ?? placeLabel(l, p.path) ?? RemotePath.name(p.path)),
+                path: p.path,
+                onTap: () => onOpen(p.path),
+              ),
+            for (final p in open ? usual : usual.take(_first)) usualTile(p),
+          ],
+        ),
+        if (split)
+          Semantics(
+            expanded: open,
+            child: TextButton.icon(
+              onPressed: () => ref.read(fileHomeProvider.notifier).toggleGroup(_group),
+              icon: Icon(open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 18),
+              label: Text(l.fmMorePlaces(usual.length - _first)),
+            ),
           ),
-        row(LucideIcons.house, l.fmHomeFolder, '~'),
-        for (final p in [RemotePath.root, ...known])
-          if (!own.any((o) => o.path == p)) row(placeIcon(p), placeLabel(l, p) ?? p, p),
         if (known.isEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(l.fmPlacesHint, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
           ),
       ],
     );
   }
+}
+
+/// As many columns as there is room for, two on a phone. Tiles in a row are
+/// equally high.
+class _Tiles extends StatelessWidget {
+  const _Tiles({required this.children});
+  final List<_PlaceTile> children;
+
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    // Large letters need more room, but only very large ones a whole line.
+    final least = MediaQuery.textScalerOf(context).scale(136).clamp(136.0, 230.0);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = ((box.maxWidth + _gap) / (least + _gap)).floor().clamp(1, 4);
+        final width = (box.maxWidth + _gap) / columns - _gap;
+        return Column(
+          spacing: _gap,
+          children: [
+            for (var i = 0; i < children.length; i += columns)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _gap,
+                  children: [
+                    for (var k = i; k < i + columns; k++)
+                      Expanded(
+                        child: k < children.length
+                            ? _TileWidth(width: width, child: children[k])
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Tells a tile how wide it is: rows of equal height cannot be measured.
+class _TileWidth extends InheritedWidget {
+  const _TileWidth({required this.width, required super.child});
+  final double width;
+
+  @override
+  bool updateShouldNotify(_TileWidth old) => width != old.width;
+}
+
+class _PlaceTile extends StatelessWidget {
+  const _PlaceTile({required this.icon, required this.name, required this.path, required this.onTap, this.color});
+  final IconData icon;
+  final Color? color;
+  final String name;
+  final String path;
+  final VoidCallback onTap;
+
+  static const _padding = 10.0, _icon = 20.0, _between = 9.0;
+
+  /// The style of the name. A long word ("Systemkonfiguration") gets a little
+  /// smaller instead of being cut.
+  TextStyle _style(BuildContext context) {
+    final style = (context.text.bodyMedium ?? const TextStyle()).copyWith(fontWeight: FontWeight.w500, height: 1.2);
+    final width = context.dependOnInheritedWidgetOfExactType<_TileWidth>()?.width;
+    if (width == null) return style;
+    // The border of the card, and what rounding takes.
+    final room = width - 2 * _padding - _icon - _between - 4;
+    var longest = 0.0;
+    for (final word in name.split(RegExp(r'[\s-]+'))) {
+      final p = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      if (p.width > longest) longest = p.width;
+      p.dispose();
+    }
+    if (longest <= room || longest == 0) return style;
+    return style.copyWith(fontSize: (style.fontSize ?? 14) * (room / longest).clamp(0.78, 1));
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _padding, vertical: 8),
+        child: Row(
+          children: [
+            Icon(icon, size: _icon, color: color ?? context.theme.colorScheme.primary),
+            const SizedBox(width: _between),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: _style(context)),
+                  const SizedBox(height: 2),
+                  Text(
+                    shown(path),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: monoStyle(context).copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Quick access of the system the user is on. Returns a path, or `~`.
@@ -81,7 +237,10 @@ Future<String?> showPlacesSheet(BuildContext context, SshHost host) => showAppSh
             ),
           ),
           Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: HostLine(host)),
-          PlaceList(host: host, onOpen: (p) => Navigator.of(context).pop(p)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: PlaceGrid(host: host, all: true, onOpen: (p) => Navigator.of(context).pop(p)),
+          ),
           const SizedBox(height: 8),
         ],
       ),

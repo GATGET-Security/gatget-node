@@ -136,6 +136,7 @@ Future<SshHost?> _assign(
 }) async {
   final l = context.l10n;
   final links = ref.read(fileLinksProvider);
+  final hosts = ref.read(sshHostsProvider.notifier);
   final navigator = Navigator.of(context, rootNavigator: true);
   // Password prompts appear above the progress.
   final progress = DialogRoute<void>(
@@ -175,6 +176,8 @@ Future<SshHost?> _assign(
     if (!confirmed || !context.mounted || !sameServer(context, ref, serverId)) return null;
   }
   await links.assign(serverId, target, checked);
+  // Proven or confirmed: from now on it can go by the name of the system.
+  await hosts.nameAfter(checked.host.id, target.name);
   if (context.mounted && !(known && sure)) context.showSnack(l.mntLinked(checked.host.displayName, target.name));
   return checked.host;
 }

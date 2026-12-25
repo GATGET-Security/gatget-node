@@ -38,6 +38,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0031](0031-write-into-existing-files.md) | Write into existing files instead of exchanging them | Accepted |
 | [0032](0032-files-as-main-view.md) | Files as a main view, storage in the overview | Accepted |
 | [0033](0033-automatic-releases.md) | Releases without a manual approval | Accepted |
-| [0034](0034-files-across-systems.md) | Files across systems, tabs, archives, trash | Accepted |
+| [0034](0034-files-across-systems.md) | Files across systems, tabs, archives, trash | Accepted, layout of the pages superseded by 0035 |
+| [0035](0035-compact-file-pages.md) | Compact file pages, one place for every control | Accepted |
 
 Template: Context → Decision → Consequences.

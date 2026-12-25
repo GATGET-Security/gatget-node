@@ -1871,9 +1871,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fmContinue => '继续';
-
-  @override
   String get fmCopyAccessBody => '应用无法得知原件是否受访问控制列表（ACL）保护。若使用相同权限，能读取副本的用户可能比原件更多。';
 
   @override
@@ -2183,12 +2180,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmGroupAclHint => '如果此条目有访问控制列表（ACL），组权限也适用于其中的用户和组。';
 
   @override
-  String fmGroupCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已设置 $count 个');
-    return '$_temp0';
-  }
-
-  @override
   String get fmHidden => '隐藏文件';
 
   @override
@@ -2257,6 +2248,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmModified => '修改时间';
+
+  @override
+  String fmMorePlaces(int count) {
+    return '更多位置（$count）';
+  }
 
   @override
   String get fmMountsUnknown => '服务器未说明其中是否挂载了磁盘或共享。如有挂载，其内容也会被删除。';
@@ -2597,6 +2593,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmShowPicture => '显示图片';
 
   @override
+  String get fmShowRights => '显示权限和所有者';
+
+  @override
   String get fmSkip => '跳过';
 
   @override
@@ -2687,6 +2686,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmSystemsUnknown => '应用连接过此服务器后，系统会显示在这里。';
+
+  @override
+  String fmTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个标签页');
+    return '$_temp0';
+  }
 
   @override
   String fmTabOf(String folder, String host) {

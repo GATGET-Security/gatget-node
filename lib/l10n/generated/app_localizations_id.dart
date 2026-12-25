@@ -1931,9 +1931,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get fmContinue => 'Lanjutkan';
-
-  @override
   String get fmCopyAccessBody =>
       'Aplikasi tidak bisa mengetahui apakah aslinya dilindungi daftar akses (ACL). Dengan izin yang sama, lebih banyak pengguna mungkin bisa membaca salinan daripada aslinya.';
 
@@ -2253,12 +2250,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Jika entri ini punya daftar akses (ACL), izin grup juga berlaku bagi pengguna dan grup di dalamnya.';
 
   @override
-  String fmGroupCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count siap');
-    return '$_temp0';
-  }
-
-  @override
   String get fmHidden => 'File tersembunyi';
 
   @override
@@ -2333,6 +2324,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmModified => 'Diubah';
+
+  @override
+  String fmMorePlaces(int count) {
+    return 'Tempat lainnya ($count)';
+  }
 
   @override
   String get fmMountsUnknown =>
@@ -2678,6 +2674,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmShowPicture => 'Tampilkan gambar';
 
   @override
+  String get fmShowRights => 'Tampilkan izin dan pemilik';
+
+  @override
   String get fmSkip => 'Lewati';
 
   @override
@@ -2771,6 +2770,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmSystemsUnknown => 'Sistem muncul di sini setelah aplikasi pernah terhubung ke server ini.';
+
+  @override
+  String fmTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tab');
+    return '$_temp0';
+  }
 
   @override
   String fmTabOf(String folder, String host) {

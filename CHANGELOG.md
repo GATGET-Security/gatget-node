@@ -4,6 +4,22 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.10.1] – 2026-12-25
+
+The file manager, tidied up after a first try on a real phone: less scrolling,
+fewer taps, every control in one place. Open tabs, places, history, pinned
+systems, SSH hosts and settings work as before. This is a beta.
+
+### Changed
+
+- **Files, first page:** all systems with an SSH connection are in one list without groups to open first, then your other SSH servers. Systems without a connection are one line below that unfolds. The section "Continue" is gone: a system says how many tabs it has open, and tapping it leads back to the one you used last.
+- **Names:** an SSH host without a name of its own is called after its system once the app has checked that it belongs to it, no longer "root@…". User and address are the second line. Two hosts of the same name can be told apart.
+- **Quick access** as tiles in two columns, with rarely used folders behind "More places". One column with very large letters, more on tablets.
+- **Recently opened** is folded up and shows how many files it holds.
+- **Tabs:** the menu always stays at the top right, with "New tab" first. The additional "+" next to the tabs is gone. Each tab names folder and system. With two windows there is one menu for both.
+- **Folders:** two lines per entry instead of three. Permissions and owner can be switched on under "View". The star is next to the path.
+- On tablets the systems are next to each other in two columns.
+
 ## [0.10.0] – 2026-12-24
 
 A file manager for all your systems. This is a beta: try file changes on a

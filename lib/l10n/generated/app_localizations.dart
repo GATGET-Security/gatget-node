@@ -3362,12 +3362,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} name already exists} other{{count} names already exist}}'**
   String fmConflictTitle(int count);
 
-  /// No description provided for @fmContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get fmContinue;
-
   /// No description provided for @fmCopyAccessBody.
   ///
   /// In en, this message translates to:
@@ -3890,12 +3884,6 @@ abstract class AppLocalizations {
   /// **'If this entry has an access list (ACL), group permissions also apply to the users and groups in it.'**
   String get fmGroupAclHint;
 
-  /// No description provided for @fmGroupCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} set up} other{{count} set up}}'**
-  String fmGroupCount(int count);
-
   /// No description provided for @fmHidden.
   ///
   /// In en, this message translates to:
@@ -4021,6 +4009,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Modified'**
   String get fmModified;
+
+  /// No description provided for @fmMorePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'More places ({count})'**
+  String fmMorePlaces(int count);
 
   /// No description provided for @fmMountsUnknown.
   ///
@@ -4622,6 +4616,12 @@ abstract class AppLocalizations {
   /// **'Show picture'**
   String get fmShowPicture;
 
+  /// No description provided for @fmShowRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Show permissions and owner'**
+  String get fmShowRights;
+
   /// No description provided for @fmSkip.
   ///
   /// In en, this message translates to:
@@ -4783,6 +4783,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The systems appear here once the app was connected to this server.'**
   String get fmSystemsUnknown;
+
+  /// No description provided for @fmTabCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} tab} other{{count} tabs}}'**
+  String fmTabCount(int count);
 
   /// No description provided for @fmTabOf.
   ///

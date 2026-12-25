@@ -447,13 +447,15 @@ void demoFlows(Boot boot) {
     }
 
     await r.tab(l.fmTitle);
+    // The history is folded up at first.
+    await r.tap(find.textContaining('${l.fmRecent} ('));
     await r.tap('interfaces');
     await trust();
     await r.until('editor', () => find.byTooltip(l.save).evaluate().isNotEmpty, seconds: 20);
     await r.back();
     await r.see(find.byTooltip(l.fmActionsFor('interfaces')));
     await r.back();
-    await r.see(l.fmRecent);
+    await r.see(find.textContaining('${l.fmRecent} ('));
 
     await r.tab(l.navInstances);
     await r.tap('Fileserver');

@@ -2005,9 +2005,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get fmContinue => 'Continuar';
-
-  @override
   String get fmCopyAccessBody =>
       'La app no puede saber si un original está protegido por una lista de acceso (ACL). Con los mismos permisos, más usuarios podrían leer la copia que el original.';
 
@@ -2342,17 +2339,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Si esta entrada tiene una lista de acceso (ACL), los permisos del grupo también valen para los usuarios y grupos que contiene.';
 
   @override
-  String fmGroupCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count configurados',
-      one: '$count configurado',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get fmHidden => 'Archivos ocultos';
 
   @override
@@ -2428,6 +2414,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmModified => 'Modificado';
+
+  @override
+  String fmMorePlaces(int count) {
+    return 'Más lugares ($count)';
+  }
 
   @override
   String get fmMountsUnknown =>
@@ -2793,6 +2784,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmShowPicture => 'Mostrar imagen';
 
   @override
+  String get fmShowRights => 'Mostrar permisos y propietario';
+
+  @override
   String get fmSkip => 'Omitir';
 
   @override
@@ -2891,6 +2885,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmSystemsUnknown => 'Los sistemas aparecerán aquí cuando la app se haya conectado a este servidor.';
+
+  @override
+  String fmTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pestañas', one: '$count pestaña');
+    return '$_temp0';
+  }
 
   @override
   String fmTabOf(String folder, String host) {
