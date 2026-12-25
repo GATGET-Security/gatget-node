@@ -87,6 +87,8 @@ S
 echo 'postfix postfix/main_mailer_type select Local only
 postfix postfix/mailname string pve.example.invalid
 grub-pc grub-pc/install_devices multiselect /dev/vda' | debconf-set-selections
+# One lost connection among hundreds of packages must not end the run.
+echo 'Acquire::Retries "8";' >/etc/apt/apt.conf.d/80-retries
 apt-get -q update
 apt-get -qy full-upgrade
 apt-get -qy install proxmox-default-kernel ifupdown2
