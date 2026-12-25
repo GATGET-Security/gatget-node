@@ -16,6 +16,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/core/files/files.dart';
+import 'package:gatget_node/data/files/container_command.dart';
 import 'package:gatget_node/data/files/sftp_fs.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
@@ -1560,6 +1561,130 @@ ln -s /etc/shadow s/abs; mkfifo s/pipe; for i in $(seq 40); do echo $i >s/a/f$i;
       await ops.discard(hidden.single);
       expect(await _sh('cd $base/in; ls -A .*tmp; ls -A .*tmp/k'), contains('theirs'));
       expect(await _sh('ls -A $base/in/.*tmp/k'), isEmpty);
+    });
+  });
+
+  group('containers through their node', () {
+    const marks = {'bc:24:11:00:01:05'};
+    String command({int vmid = 105, String node = 'node1', Set<String> marks = marks, Duration? silence}) =>
+        ContainerCommand.build(
+          node: node,
+          vmid: vmid,
+          marks: marks,
+          sudo: false,
+          silence: silence ?? ContainerCommand.silence,
+        );
+    Future<SftpConnection> inside(String command) async {
+      final c = await (await _connect(root: true)).inside((_) async => command);
+      addTearDown(c.close);
+      return c;
+    }
+
+    Matcher problem(ContainerProblem p) => throwsA(isA<ContainerException>().having((e) => e.problem, 'problem', p));
+    Future<void> gone() async {
+      for (var i = 0; ; i++) {
+        final left = await _sh(
+          'ps -eo args | grep -E "[g]atget-node: files|[p]ct exec|[s]rv/ct|^/usr/lib/openssh/sftp-server" || true',
+        );
+        if (left.isEmpty) return;
+        if (i > 40) fail('left over: $left');
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+    }
+
+    test('the files are those of the container, every byte arrives, nothing is left', () async {
+      addTearDown(() => _sh('rm -f /srv/ct105/root/big'));
+      await use(await inside(command()));
+      expect(await _content(fs, '/etc/hostname'), 'ct105\n');
+      await expectLater(fs.stat('/srv'), _throws(FileFailure.notFound));
+      final d = Uint8List.fromList([for (var i = 0; i < 6 * 1024 * 1024 + 5; i++) (i * 7 + i ~/ 251) & 255]);
+      await ops.writeFile(target: '/root/big', open: (o) => Stream.value(d.sublist(o)), size: d.length);
+      expect(await _sh('sha256sum </srv/ct105/root/big'), startsWith('${sha256.convert(d)}'));
+      expect('${await sha256.bind(fs.read('/root/big')).first}', '${sha256.convert(d)}');
+      expect(await _sh('cat /tmp/pct-environment'), isNot(contains('SSH')));
+      await fs.close();
+      await gone();
+    });
+
+    test('two windows, one of them closed', () async {
+      final c = await inside(command());
+      final a = await c.open();
+      final b = await c.open();
+      await a.close();
+      expect(await b.list('/etc'), isNotEmpty);
+      await c.close();
+      await gone();
+    });
+
+    test('not here, exchanged, switched off, without a server: said as such', () async {
+      await expectLater((await inside(command(node: 'node2'))).open(), problem(ContainerProblem.notHere));
+      await expectLater((await inside(command(vmid: 107))).open(), problem(ContainerProblem.notHere));
+      await expectLater((await inside(command(vmid: 106))).open(), problem(ContainerProblem.changed));
+      // What a snapshot says does not count.
+      await expectLater(
+        (await inside(command(marks: {'bc:24:11:99:99:99'}))).open(),
+        problem(ContainerProblem.changed),
+      );
+      await _sh('echo STOPPED >/srv/ct105.state');
+      await expectLater((await inside(command())).open(), problem(ContainerProblem.stopped));
+      await _sh('echo RUNNING >/srv/ct105.state; mv /srv/ct105/usr/lib/openssh /srv/ct105/usr/lib/away');
+      addTearDown(
+        () => _sh('[ ! -e /srv/ct105/usr/lib/away ] || mv /srv/ct105/usr/lib/away /srv/ct105/usr/lib/openssh'),
+      );
+      await expectLater((await inside(command())).open(), problem(ContainerProblem.noServer));
+      await gone();
+    });
+
+    test('exchanged while it starts: not one byte of the other', () async {
+      await _sh('echo 2 >/srv/ct105.slow; cp /etc/pve/nodes/node1/lxc/105.conf /root/105.conf');
+      addTearDown(() => _sh('rm -f /srv/ct105.slow; cp /root/105.conf /etc/pve/nodes/node1/lxc/105.conf'));
+      final opening = (await inside(command())).open();
+      final refused = expectLater(opening, problem(ContainerProblem.changed));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await _sh(
+        'sed -i s/00:01:05/00:01:FF/ /etc/pve/nodes/node1/lxc/105.conf; sed -i s/vm-105/vm-999/ /etc/pve/nodes/node1/lxc/105.conf',
+      );
+      await refused;
+      await gone();
+    });
+
+    test('a container that talks nonsense opens nothing', () async {
+      await _sh(
+        r"""cd /srv/ct105/usr/lib/openssh; mv sftp-server real
+printf '#!/bin/sh\necho Welcome to a very long message that is no SFTP at all; echo trap >&2; sleep 3\n' >sftp-server; chmod +x sftp-server""",
+      );
+      addTearDown(() => _sh('cd /srv/ct105/usr/lib/openssh; mv real sftp-server'));
+      await expectLater((await inside(command())).open(), problem(ContainerProblem.failed));
+      await gone();
+    });
+
+    test('the phone is gone without a word: the node cleans up by itself', () async {
+      await use(await inside(command()));
+      final writing = ops.writeFile(
+        target: '/root/half',
+        size: 64 * 1024 * 1024,
+        open: (_) async* {
+          while (true) {
+            yield Uint8List(65536);
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+        },
+      );
+      final failed = expectLater(writing, throwsA(anything));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await _sh(r'kill -KILL $(ps -o ppid= -p $(pgrep -f "[g]atget-node: files" | head -1))');
+      await failed;
+      await gone();
+      expect(await names('/srv/ct105/root'), isNot(contains('half')));
+    });
+
+    test('silent for too long: ended; the app does not fall silent', () async {
+      await _sh('true');
+      final c = await inside(command(silence: const Duration(seconds: 2)));
+      final quiet = await c.open();
+      await gone();
+      await expectLater(quiet.list('/'), throwsA(isA<RemoteFsException>()));
+      expect(ContainerCommand.heartbeat * 3, lessThan(ContainerCommand.silence));
     });
   });
 
