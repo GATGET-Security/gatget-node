@@ -30,6 +30,10 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 - Mounted and network storage is named before something there is overwritten or deleted.
 - **Overview:** "Recent activity" is folded up and opens with a tap on its heading. Alerts always stay visible.
 
+### Security
+
+- Changing the permissions of a folder, socket or pipe went by its name (since 0.9.0). A local user of that server who owns the folder around it could have led the change to another file, if you were signed in as root. The app now changes exactly what it looked at, and refuses where somebody else could exchange it.
+
 ## [0.10.1] – 2026-12-25
 
 The file manager, tidied up after a first try on a real phone: less scrolling,
