@@ -3872,6 +3872,12 @@ abstract class AppLocalizations {
   /// **'Looking at what is inside …'**
   String get fmCounting;
 
+  /// No description provided for @fmCriticalAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Put this into a system folder?'**
+  String get fmCriticalAdd;
+
   /// No description provided for @fmCriticalBody.
   ///
   /// In en, this message translates to:

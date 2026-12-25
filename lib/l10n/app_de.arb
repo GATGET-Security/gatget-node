@@ -628,6 +628,7 @@
   "fmCopyPath": "Pfad kopieren",
   "fmCopyTo": "Kopieren nach …",
   "fmCounting": "Inhalt wird gezählt …",
+  "fmCriticalAdd": "In einen Systemordner legen?",
   "fmCriticalBody": "Davon hängt das System oder die Anmeldung ab. Ein Fehler kann Dienste lahmlegen, dich aussperren oder den Start verhindern.",
   "fmCriticalDelete": "Davon hängt das System oder die Anmeldung ab.",
   "fmCriticalSave": "Systemdatei {name} speichern?",

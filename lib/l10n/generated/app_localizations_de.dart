@@ -2304,6 +2304,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fmCounting => 'Inhalt wird gezählt …';
 
   @override
+  String get fmCriticalAdd => 'In einen Systemordner legen?';
+
+  @override
   String get fmCriticalBody =>
       'Davon hängt das System oder die Anmeldung ab. Ein Fehler kann Dienste lahmlegen, dich aussperren oder den Start verhindern.';
 

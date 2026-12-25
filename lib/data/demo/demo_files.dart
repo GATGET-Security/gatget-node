@@ -120,8 +120,15 @@ final class DemoFiles implements FileConnection {
     dir('/tmp', days: 0, mode: 0x3ff);
     dir('/root', mode: 0x1c0);
     text('/root/.bashrc', "# ~/.bashrc\nexport LS_OPTIONS='--color=auto'\nalias ll='ls \$LS_OPTIONS -l'\n", days: 200);
+    dir('/etc', days: 30);
+    text(
+      '/etc/passwd',
+      'root:x:0:0:root:/root:/bin/bash\nbackup:x:34:34:backup:/var/backups:/usr/sbin/nologin\n'
+          'www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\n',
+      days: 200,
+    );
+    text('/etc/group', 'root:x:0:\nadm:x:4:\nwww-data:x:33:\nbackup:x:34:\nnogroup:x:65534:\n', days: 200);
     if (_hostname case final name?) {
-      dir('/etc', days: 30);
       dir('/opt/app', days: 3);
       text('/etc/hostname', '$name\n', days: 200);
       text('/etc/hosts', '127.0.0.1 localhost\n127.0.1.1 $name\n', days: 200);

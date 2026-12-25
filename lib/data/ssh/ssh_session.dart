@@ -77,7 +77,33 @@ SshObstacle? obstacleOf(SocketException e) => switch (e.osError?.errorCode) {
   _ => null,
 };
 
-final _refusal = RegExp(r'^<- [^:]*: SSH_Message_Userauth_Failure\(methodsLeft: \[([a-z0-9@., -]*)\], partial');
+/// What an SSH server says it takes when it refuses a way to sign in. Read
+/// from the log of the library, which has no other way to tell.
+final class SshRefusals {
+  static final _line = RegExp(
+    r'^<- [^ ]*: SSH_Message_Userauth_Failure\(methodsLeft: \[([a-z0-9@., -]*)\], partialSuccess: (true|false)\)',
+  );
+
+  bool _partly = false;
+
+  /// `null` if the server did not say it, or if one of several steps was
+  /// right: what is left then is no list of what it takes.
+  Set<String>? methods;
+
+  /// Whether [line] was a refusal. Everything else is not looked at.
+  bool read(String? line) {
+    final refusal = _line.firstMatch(line ?? '');
+    if (refusal == null) return false;
+    if (refusal[2] == 'true') _partly = true;
+    methods = _partly
+        ? null
+        : {
+            for (final m in refusal[1]!.split(','))
+              if (m.trim() case final name when name.isNotEmpty) name,
+          };
+    return true;
+  }
+}
 
 /// Connects, verifies the host key, signs in and hands the client to [use].
 /// The client is closed again when anything of that fails.
@@ -88,8 +114,9 @@ Future<T> withSshClient<T>({
   required Future<void> Function(SshHostKey key) onPin,
   required Duration timeout,
   required Future<T> Function(SSHClient client) use,
-  void Function(Set<String> methods)? onMethods,
+  void Function(Set<String>? methods)? onMethods,
 }) async {
+  final refusals = SshRefusals();
   final SSHSocket socket;
   try {
     socket = await SSHSocket.connect(host.host, host.port, timeout: timeout);
@@ -124,13 +151,7 @@ Future<T> withSshClient<T>({
     printTrace: onMethods == null
         ? null
         : (message) {
-            final list = _refusal.firstMatch(message ?? '')?[1];
-            if (list != null) {
-              onMethods({
-                for (final m in list.split(','))
-                  if (m.trim() case final name when name.isNotEmpty) name,
-              });
-            }
+            if (refusals.read(message)) onMethods(refusals.methods);
           },
     username: host.username,
     identities: identities,

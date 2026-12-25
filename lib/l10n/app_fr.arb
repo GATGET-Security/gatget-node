@@ -628,6 +628,7 @@
   "fmCopyPath": "Copier le chemin",
   "fmCopyTo": "Copier vers …",
   "fmCounting": "Examen du contenu …",
+  "fmCriticalAdd": "Placer dans un dossier système ?",
   "fmCriticalBody": "Le système ou la connexion en dépend. Une erreur peut arrêter des services, vous bloquer l’accès ou empêcher le démarrage.",
   "fmCriticalDelete": "Le système ou la connexion en dépend.",
   "fmCriticalSave": "Enregistrer le fichier système {name} ?",

@@ -2285,6 +2285,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmCounting => 'Looking at what is inside …';
 
   @override
+  String get fmCriticalAdd => 'Put this into a system folder?';
+
+  @override
   String get fmCriticalBody =>
       'The system or the sign-in depends on this. A mistake can stop services, lock you out or keep the system from starting.';
 

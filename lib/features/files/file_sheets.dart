@@ -639,8 +639,13 @@ class _OwnerSheetState extends State<_OwnerSheet> {
   late String _user = widget.users.names[widget.file.uid] ?? '${widget.file.uid}';
   late String _group = widget.groups.names[widget.file.gid] ?? '${widget.file.gid}';
 
-  Widget _field(String label, String now, Accounts accounts, void Function(String) onChanged) {
-    final id = accounts.find(now);
+  late final _userBefore = _user, _groupBefore = _group;
+
+  /// What was not touched stays, also if several share the name.
+  int? get _uid => _user == _userBefore ? widget.file.uid : widget.users.find(_user);
+  int? get _gid => _group == _groupBefore ? widget.file.gid : widget.groups.find(_group);
+
+  Widget _field(String label, String now, int? id, Accounts accounts, void Function(String) onChanged) {
     return LayoutBuilder(
       builder: (context, box) => Autocomplete<String>(
         initialValue: TextEditingValue(text: now),
@@ -682,7 +687,10 @@ class _OwnerSheetState extends State<_OwnerSheet> {
           onTap: () => controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length),
           decoration: InputDecoration(
             labelText: label,
-            helperText: id == null ? null : '${shown(accounts.names[id] ?? '?')} ($id)',
+            helperText: switch (accounts.names[id]) {
+              null => null,
+              final name => '${shown(name)} ($id)',
+            },
             errorText: id == null ? context.l10n.fmOwnerUnknown : null,
           ),
         ),
@@ -695,7 +703,7 @@ class _OwnerSheetState extends State<_OwnerSheet> {
     final l = context.l10n;
     final f = widget.file;
     final muted = context.text.bodyMedium?.copyWith(color: context.colors.textMuted);
-    final uid = widget.users.find(_user), gid = widget.groups.find(_group);
+    final uid = _uid, gid = _gid;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -709,9 +717,9 @@ class _OwnerSheetState extends State<_OwnerSheet> {
               const SizedBox(height: 12),
               HostLine(widget.host, path: f.path),
               const SizedBox(height: 16),
-              _field(l.fmOwner, _user, widget.users, (v) => setState(() => _user = v)),
+              _field(l.fmOwner, _user, uid, widget.users, (v) => setState(() => _user = v)),
               const SizedBox(height: 12),
-              _field(l.fmGroup, _group, widget.groups, (v) => setState(() => _group = v)),
+              _field(l.fmGroup, _group, gid, widget.groups, (v) => setState(() => _group = v)),
               const SizedBox(height: 12),
               if (f.isDirectory) Text(l.fmOwnerFolder, style: muted),
               if (!f.isDirectory) Text(l.fmOwnerSpecialBits, style: muted),

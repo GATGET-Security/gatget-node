@@ -31,7 +31,8 @@ void main() {
     expect(build(), startsWith('/usr/bin/env -i PATH='));
     expect(c, isNot(contains('\n')));
     expect(c, isNot(contains(r'\')));
-    // `!` followed by a letter would be history for an interactive csh.
+    // Anything else would be the history for a C shell, also in quotes.
+    expect(RegExp('![^ =]').hasMatch(c), isFalse);
     expect("'".allMatches(c), hasLength(2));
     expect(c, endsWith("' -- pve 105 120 bc:24:11:00:00:01 rootfs=thin:vm-105-disk-0"));
   });

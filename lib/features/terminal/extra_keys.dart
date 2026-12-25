@@ -181,7 +181,8 @@ class _FullscreenKeys extends ConsumerWidget {
             const gap = 4.0;
             // With two more on the right that stay in place.
             final all = (box.maxWidth - gap) / (top.length + 2);
-            final width = (all >= _minWidth ? all : (box.maxWidth - gap) / (_firstColumns + 2)).clamp(
+            // The arrow at the edge covers none of the first keys.
+            final width = (all >= _minWidth ? all : (box.maxWidth - gap - 16) / (_firstColumns + 2)).clamp(
               _minWidth,
               _maxWidth,
             );

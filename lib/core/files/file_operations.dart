@@ -1050,8 +1050,8 @@ final class FileOperations {
     return m == null || m.path == RemotePath.root || m.isVirtual ? null : m;
   }
 
-  /// What there is to know before [path] itself is changed, moved or
-  /// replaced: whether the system depends on it, and the storage it lies on
+  /// What there is to know before [path] is changed, moved, replaced or put
+  /// there: whether the system depends on it or on something in it, and the storage it lies on
   /// if that is not the disk of the system.
   Future<PathConcern> concerns(String path) async => (await concernsOf([path])).single;
 
@@ -1059,15 +1059,40 @@ final class FileOperations {
   Future<List<PathConcern>> concernsOf(Iterable<String> paths) async {
     final mounts = await Mount.read(fs);
     final parents = <String, String>{};
-    final result = <PathConcern>[];
+    final reals = <(String, String)>[];
     for (final path in paths) {
       final parent = RemotePath.parent(path);
       final real = path == RemotePath.root
           ? path
           : RemotePath.join(parents[parent] ??= await fs.resolve(parent), RemotePath.name(path));
-      result.add((critical: CriticalPath.matches(real), real: real, storage: _storageOf(real, mounts)));
+      reals.add((path, real));
     }
-    return result;
+    Future<PathConcern> look((String, String) p) async {
+      final (path, real) = p;
+      final listed = CriticalPath.matches(real) || CriticalPath.contains(real) || _isSystem(real);
+      return (critical: listed || await _holdsKeys(path), real: real, storage: _storageOf(real, mounts));
+    }
+
+    return [for (var i = 0; i < reals.length; i += 32) ...await Future.wait(reals.skip(i).take(32).map(look))];
+  }
+
+  /// Whether [path] is a home directory with keys to sign in.
+  Future<bool> _holdsKeys(String path) async {
+    try {
+      return await look(RemotePath.join(path, '.ssh')) != null;
+    } on RemoteFsException catch (e) {
+      if (isLost(e)) rethrow;
+      // Not a directory, or nobody may look into it.
+      return false;
+    }
+  }
+
+  static bool _isSystem(String real) {
+    final top = real.split('/');
+    return real == RemotePath.root ||
+        top.length == 2 && _systemDirectories.contains(top[1]) ||
+        top.length > 2 && const {'dev', 'proc', 'sys'}.contains(top[1]) ||
+        _systemPaths.contains(real);
   }
 
   /// Refuses to delete or move what the system needs to run.
@@ -1075,14 +1100,7 @@ final class FileOperations {
     final real = path == RemotePath.root
         ? path
         : RemotePath.join(await fs.resolve(RemotePath.parent(path)), RemotePath.name(path));
-    final top = real.split('/');
-    final virtual = top.length > 2 && const {'dev', 'proc', 'sys'}.contains(top[1]);
-    if (real == RemotePath.root ||
-        top.length == 2 && _systemDirectories.contains(top[1]) ||
-        virtual ||
-        _systemPaths.contains(real)) {
-      throw RemoteFsException(FileFailure.protected, path);
-    }
+    if (_isSystem(real)) throw RemoteFsException(FileFailure.protected, path);
   }
 
   /// Renames or moves within one file system. It stays the same file with
@@ -1143,13 +1161,18 @@ final class FileOperations {
     // Whatever took its name since keeps its permissions.
     if (now.type != file.type || now.uid != file.uid) throw RemoteFsException(FileFailure.changed, file.path);
     final mode = now.mode! & ~0x1ff | bits & 0x1ff;
-    if (now.type == RemoteFileType.file) {
+    if (now.type == RemoteFileType.file || now.type == RemoteFileType.directory) {
       final RemoteWriter open;
       try {
         open = await fs.openForAttributes(file.path);
       } on RemoteFsException catch (e) {
-        // One's own file without the right to read it: only its name is left.
-        if (e.kind != FileFailure.permission) rethrow;
+        // One's own file without the right to read it, or a server that does
+        // not open directories: only the name is left.
+        final byName =
+            e.kind == FileFailure.permission ||
+            now.type == RemoteFileType.directory &&
+                const {FileFailure.failed, FileFailure.unsupported}.contains(e.kind);
+        if (!byName) rethrow;
         return await fs.setMode(file.path, mode);
       }
       try {
@@ -1177,10 +1200,9 @@ final class FileOperations {
     // On the open file: its name may lead to another one by now.
     final open = await fs.openForAttributes(file.path);
     try {
-      final there = await open.stat();
-      if (there.type != now.type || there.uid != now.uid || there.gid != now.gid || there.mode != now.mode) {
-        throw RemoteFsException(FileFailure.changed, file.path);
-      }
+      // Owner and permissions alone are no proof: half of a system belongs to
+      // root with 0644, and a link to another file is quickly put there.
+      if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, file.path);
       await open.setOwner(uid, gid);
     } finally {
       await open.abort();

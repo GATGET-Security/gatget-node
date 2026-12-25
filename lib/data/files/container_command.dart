@@ -87,13 +87,16 @@ abstract final class ContainerCommand {
   };
 
   /// Runs on the node, in Perl, which Proxmox itself is written in. No single
-  /// quotes and no backslashes: it stands in single quotes, for any shell.
+  /// quotes and no backslashes: it stands in single quotes, for any shell. For
+  /// a C shell also no `!` before anything but a space or `=`.
   ///
   /// 1. The container has to be on this node, be the expected one, and run.
   /// 2. `pct exec` starts its own `sftp-server`, with pipes of its own.
   /// 3. What the app sends goes in, what the server says goes out. Before the
   ///    first answer goes out, 1. is looked at once more: from then on the
   ///    process belongs to this container and ends with it.
+  ///    What goes to the error output is read and thrown away: a file of the
+  ///    node in its place would be one a privileged container can change.
   /// 4. When the app closes, falls silent or is cut off, everything that was
   ///    started here ends: after five seconds by force.
   static final _program = _source
@@ -116,15 +119,16 @@ sub problem {
   my $here = readlink("/etc/pve/local");
   return 81 unless defined $here && $here eq "nodes/$node";
   open(my $f, "<", "/etc/pve/nodes/$node/lxc/$id.conf") or return 81;
-  my %mark;
+  my (%mark, $disk);
   while (my $l = <$f>) {
     last if $l =~ /^[[]/;
     if ($l =~ /^net[0-9]+:/) {
       $mark{lc $1} = 1 while $l =~ /=((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})(?=[,[:space:]]|$)/g;
     }
-    $mark{"rootfs=$1"} = 1 if $l =~ /^rootfs:[ ]*([^,[:space:]]+)/;
+    $disk = "rootfs=$1" if $l =~ /^rootfs:[ ]*([^,[:space:]]+)/;
   }
   close($f);
+  $mark{$disk} = 1 if defined $disk && keys(%mark) == 0;
   return 82 unless grep { $mark{$_} } @want;
   open(my $s, "-|", "/usr/bin/lxc-info", "-n", $id, "-s") or return 85;
   my $state = join("", <$s>);
@@ -134,22 +138,24 @@ sub problem {
 if (my $p = problem()) { exit $p }
 pipe(my $from_app, my $to_server) or exit 85;
 pipe(my $from_server, my $to_app) or exit 85;
+pipe(my $from_errors, my $to_nobody) or exit 85;
 my $pid = fork();
 exit 85 unless defined $pid;
-if (!$pid) {
+if (! $pid) {
   $SIG{PIPE} = "DEFAULT";
   POSIX::setsid();
   chdir("/");
   umask(022);
   open(STDIN, "<&", $from_app) or POSIX::_exit(85);
   open(STDOUT, ">&", $to_app) or POSIX::_exit(85);
-  open(STDERR, ">", "/dev/null") or POSIX::_exit(85);
+  open(STDERR, ">&", $to_nobody) or POSIX::_exit(85);
   exec("/usr/sbin/pct", "exec", $id, "--", "/bin/sh", "-c",
     q{for p in PATHS; do if [ -x "$p" ]; then exec "$p"; fi; done; exit 84});
   POSIX::_exit(85);
 }
 close($from_app);
 close($to_app);
+close($to_nobody);
 my $stop = 0;
 $SIG{$_} = sub { $stop = 1 } for qw(TERM INT HUP);
 eval {
@@ -161,44 +167,50 @@ for my $h ($to_server, *STDOUT) {
   my $flags = fcntl($h, 3, 0);
   fcntl($h, 4, $flags | POSIX::O_NONBLOCK()) if defined $flags;
 }
-my ($in, $out, $app, $server, $seen, $code) = ("", "", 1, 1, 0, 0);
+my ($in, $out, $app, $server, $errors, $seen, $code) = ("", "", 1, 1, 1, 0, 0);
 my $limit = 1048576;
 my $heard = now();
-while (!$stop) {
+while (! $stop) {
   last if now() - $heard > $silence;
-  last if !$app && !length($in);
-  last if !$server && !length($out);
+  last if ! $app && ! length($in);
+  last if ! $server && ! length($out);
   my ($r, $w) = ("", "");
   vec($r, 0, 1) = 1 if $app && length($in) < $limit;
   vec($r, fileno($from_server), 1) = 1 if $server && length($out) < $limit;
+  vec($r, fileno($from_errors), 1) = 1 if $errors;
   vec($w, fileno($to_server), 1) = 1 if length($in);
   vec($w, 1, 1) = 1 if length($out);
   my $n = select($r, $w, undef, 2);
   next if $n <= 0;
   if (vec($r, 0, 1)) {
     my $got = sysread(STDIN, $in, 65536, length($in));
-    if ($got) { $heard = now() } elsif (defined $got || !$!{EINTR}) { $app = 0 }
+    if ($got) { $heard = now() } elsif (defined $got || $! != POSIX::EINTR()) { $app = 0 }
+  }
+  if (vec($r, fileno($from_errors), 1)) {
+    my $got = sysread($from_errors, my $unread, 65536);
+    if (not $got and (defined $got or $! != POSIX::EINTR())) { $errors = 0 }
   }
   if (vec($r, fileno($from_server), 1)) {
     my $got = sysread($from_server, $out, 65536, length($out));
-    if (!$got && (defined $got || !$!{EINTR})) { $server = 0 }
-    elsif ($got && !$seen) { $seen = 1; if ($code = problem()) { $out = ""; last } }
+    if (! $got && (defined $got || $! != POSIX::EINTR())) { $server = 0 }
+    elsif ($got && ! $seen) { $seen = 1; if ($code = problem()) { $out = ""; last } }
   }
   if (length($in) && vec($w, fileno($to_server), 1)) {
     my $put = syswrite($to_server, $in);
-    if (defined $put) { substr($in, 0, $put) = "" } elsif (!$!{EINTR} && !$!{EAGAIN}) { $in = ""; $server = 0 if !length($out) }
+    if (defined $put) { substr($in, 0, $put) = "" } elsif ($! != POSIX::EINTR() && $! != POSIX::EAGAIN()) { $in = ""; $server = 0 if ! length($out) }
   }
   if (length($out) && vec($w, 1, 1)) {
     my $put = syswrite(STDOUT, $out);
-    if (defined $put) { substr($out, 0, $put) = "" } elsif (!$!{EINTR} && !$!{EAGAIN}) { last }
+    if (defined $put) { substr($out, 0, $put) = "" } elsif ($! != POSIX::EINTR() && $! != POSIX::EAGAIN()) { last }
   }
 }
 close($to_server);
 close($from_server);
+close($from_errors);
 my ($gone, $status) = (0, 0);
 sub gone {
   my $until = now() + $_[0];
-  while (!$gone) {
+  while (! $gone) {
     my $p = waitpid($pid, POSIX::WNOHANG());
     if ($p) { $gone = 1; $status = $?; last }
     last if now() > $until;
@@ -217,7 +229,7 @@ sub family {
   while (@next) { my $p = shift @next; push @all, $p; push @next, @{$of{$p} || []} }
   return reverse @all;
 }
-if (!gone(5)) {
+if (! gone(5)) {
   kill("KILL", family());
   gone(5);
 }

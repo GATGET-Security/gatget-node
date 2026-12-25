@@ -22,12 +22,22 @@ void main() {
     }
   });
 
+  test('and what holds something of it', () {
+    for (final p in ['/', '/etc', '/usr', '/var', '/var/lib']) {
+      expect(CriticalPath.contains(p), isTrue, reason: p);
+    }
+    for (final p in ['/srv', '/etc/ho', '/etc/hosts', '/home']) {
+      expect(CriticalPath.contains(p), isFalse, reason: p);
+    }
+  });
+
   test('names and numbers of accounts', () {
     final a = Accounts.parse(
       'root:x:0:0:root:/root:/bin/sh\n#c:x:5\nbad\ntoor:x:0:0\nwww-data:x:33:33::\nno:x:-1\n7:x:9:9',
     );
     expect(a.names, {0: 'root', 33: 'www-data', 9: '7'});
     expect(a.find(' www-data '), 33);
+    expect(a.find('7'), 7, reason: 'a number is a number');
     expect(a.find('1000'), 1000);
     expect(a.find('nobody'), isNull);
     for (final bad in ['', '-1', '4294967295', '99999999999', '0x1', '1 2', r'$(id)']) {

@@ -2293,6 +2293,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmCounting => 'Verificando o conteúdo …';
 
   @override
+  String get fmCriticalAdd => 'Colocar em uma pasta do sistema?';
+
+  @override
   String get fmCriticalBody =>
       'O sistema ou a entrada depende disto. Um erro pode parar serviços, bloquear seu acesso ou impedir a inicialização.';
 

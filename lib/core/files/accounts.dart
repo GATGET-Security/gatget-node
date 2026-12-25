@@ -35,8 +35,8 @@ final class Accounts {
   /// The number behind a name or a number that was typed.
   int? find(String typed) {
     final t = typed.trim();
-    // A name that looks like a number is no name for `chown` either.
-    return names.entries.where((e) => e.value == t).firstOrNull?.key ?? numberOf(t);
+    // A number is a number, whatever the system calls its accounts.
+    return numberOf(t) ?? names.entries.where((e) => e.value == t).firstOrNull?.key;
   }
 
   static Future<Accounts> read(RemoteFs fs, String path) async {

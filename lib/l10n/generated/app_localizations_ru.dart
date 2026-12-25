@@ -2380,6 +2380,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmCounting => 'Просмотр содержимого …';
 
   @override
+  String get fmCriticalAdd => 'Поместить в системную папку?';
+
+  @override
   String get fmCriticalBody =>
       'От этого зависит система или вход в неё. Ошибка может остановить службы, лишить вас доступа или помешать запуску.';
 

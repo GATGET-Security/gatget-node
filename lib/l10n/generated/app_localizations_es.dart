@@ -2304,6 +2304,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmCounting => 'Revisando el contenido …';
 
   @override
+  String get fmCriticalAdd => '¿Ponerlo en una carpeta del sistema?';
+
+  @override
   String get fmCriticalBody =>
       'El sistema o el inicio de sesión dependen de esto. Un error puede detener servicios, dejarte fuera o impedir el arranque.';
 

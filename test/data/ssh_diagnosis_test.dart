@@ -4,12 +4,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/data/ssh/ssh_diagnosis.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/data/ssh/ssh_session.dart';
 
 void main() {
   Future<SshDiagnosis> run(
     int port, {
     String host = '127.0.0.1',
-    Future<void> Function(void Function(Set<String>))? signIn,
+    Future<void> Function(void Function(Set<String>?))? signIn,
     Future<void> Function()? files,
   }) => diagnoseSsh(
     SshHost(id: 'x', name: 'x', host: host, port: port, username: 'root'),
@@ -30,7 +31,7 @@ void main() {
 
   test('says at which step it ends, and nobody signs in before the greeting', () async {
     var tried = 0;
-    Future<void> signIn(void Function(Set<String>) _) async => tried++;
+    Future<void> signIn(void Function(Set<String>?) _) async => tried++;
 
     final free = await ServerSocket.bind('127.0.0.1', 0);
     final port = free.port;
@@ -69,5 +70,21 @@ void main() {
     expect((files.failed, files.done.length), (DiagnosisStep.files, 4));
     final good = await run(port);
     expect((good.failed, good.isOver), (null, true));
+  });
+
+  test('reads what the server takes, and nothing else', () {
+    String line(String methods, {bool partly = false}) =>
+        '<- _SSHNativeSocket(192.0.2.1:22): SSH_Message_Userauth_Failure(methodsLeft: [$methods], partialSuccess: $partly)';
+    final r = SshRefusals();
+    expect(r.read('-> _SSHNativeSocket(192.0.2.1:22): SSH_Message_Userauth_Request(user: root, password: x)'), isFalse);
+    expect(r.read(null), isFalse);
+    expect(r.methods, isNull);
+    expect(r.read(line('publickey, password')), isTrue);
+    expect(r.methods, {'publickey', 'password'});
+    // The right password, but the server wants a key as well.
+    expect(r.read(line('publickey', partly: true)), isTrue);
+    expect(r.methods, isNull);
+    r.read(line('publickey'));
+    expect(r.methods, isNull);
   });
 }

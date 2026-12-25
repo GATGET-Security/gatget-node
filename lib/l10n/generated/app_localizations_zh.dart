@@ -2154,6 +2154,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmCounting => '正在查看内容…';
 
   @override
+  String get fmCriticalAdd => '放入系统文件夹？';
+
+  @override
   String get fmCriticalBody => '系统或登录依赖于此。出错可能导致服务停止、无法登录或系统无法启动。';
 
   @override

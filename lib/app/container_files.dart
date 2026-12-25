@@ -52,10 +52,6 @@ final class KnownContainer {
   /// own.
   final bool chosen;
 
-  /// Without a network card nothing but its disk tells it apart, and the name
-  /// of a disk is used again with the number.
-  bool get isSure => marks.any((m) => !m.startsWith('rootfs='));
-
   Map<String, Object> toJson() => {
     'id': id,
     'name': name,

@@ -17,6 +17,12 @@ abstract final class CriticalPath {
     return false;
   }
 
+  /// Whether something from the list lies below [real].
+  static bool contains(String real) {
+    final below = real == '/' ? real : '$real/';
+    return _files.any((f) => f.startsWith(below)) || _trees.any((t) => t.startsWith(below));
+  }
+
   static const _files = {
     // Who may sign in, and as whom.
     ...['/etc/passwd', '/etc/shadow', '/etc/group', '/etc/gshadow', '/etc/sudoers', '/etc/doas.conf', '/etc/subuid'],

@@ -2320,6 +2320,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmCounting => 'Examen du contenu …';
 
   @override
+  String get fmCriticalAdd => 'Placer dans un dossier système ?';
+
+  @override
   String get fmCriticalBody =>
       'Le système ou la connexion en dépend. Une erreur peut arrêter des services, vous bloquer l’accès ou empêcher le démarrage.';
 

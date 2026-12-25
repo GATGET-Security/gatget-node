@@ -1529,6 +1529,7 @@
   "fmCopyPath": "Copy path",
   "fmCopyTo": "Copy to …",
   "fmCounting": "Looking at what is inside …",
+  "fmCriticalAdd": "Put this into a system folder?",
   "fmCriticalBody": "The system or the sign-in depends on this. A mistake can stop services, lock you out or keep the system from starting.",
   "fmCriticalDelete": "The system or the sign-in depends on this.",
   "fmCriticalSave": "Save system file {name}?",

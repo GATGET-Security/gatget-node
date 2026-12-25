@@ -628,6 +628,7 @@
   "fmCopyPath": "复制路径",
   "fmCopyTo": "复制到…",
   "fmCounting": "正在查看内容…",
+  "fmCriticalAdd": "放入系统文件夹？",
   "fmCriticalBody": "系统或登录依赖于此。出错可能导致服务停止、无法登录或系统无法启动。",
   "fmCriticalDelete": "系统或登录依赖于此。",
   "fmCriticalSave": "保存系统文件 {name}？",

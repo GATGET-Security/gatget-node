@@ -165,6 +165,7 @@ final class FileActions {
         host: host,
       );
       if (wish == null || !context.mounted) return;
+      if (!await _careful([wish.to], title: l.fmCriticalAdd, confirmLabel: l.fmExtract)) return;
       _transfers.extract(host, file, format, wish.to, keepAccess: wish.keepAccess);
     } on Object catch (e) {
       _fail(e);
@@ -181,6 +182,7 @@ final class FileActions {
     if (at == null) return;
     final name = await askFileName(context, title: l.fmNewFolder, action: l.create, taken: _names);
     if (name == null || !context.mounted) return;
+    if (!await _careful([RemotePath.join(at, name)], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
     try {
       await _browser.run((ops) => ops.fs.makeDirectory(RemotePath.join(at, name)));
     } on Object catch (e) {
@@ -196,6 +198,7 @@ final class FileActions {
     final name = await askFileName(context, title: l.fmNewFile, action: l.create, taken: _names);
     if (name == null || !context.mounted) return;
     final path = RemotePath.join(at, name);
+    if (!await _careful([path], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
     try {
       await _browser.run((ops) => ops.createText(path, Uint8List(0)));
     } on Object catch (e) {
@@ -216,9 +219,10 @@ final class FileActions {
       taken: RemotePath.parent(f.path) == _path ? _names.difference({f.name}) : const {},
     );
     if (name == null || !context.mounted) return;
-    if (!await _careful([f.path], title: l.fmRenameTitle(shown(f.name)), confirmLabel: l.fmRename)) return;
+    final to = RemotePath.join(RemotePath.parent(f.path), name);
+    if (!await _careful([f.path, to], title: l.fmRenameTitle(shown(f.name)), confirmLabel: l.fmRename)) return;
     try {
-      await _browser.run((ops) => ops.move(f.path, RemotePath.join(RemotePath.parent(f.path), name)));
+      await _browser.run((ops) => ops.move(f.path, to));
     } on Object catch (e) {
       _fail(e);
     }
@@ -396,7 +400,9 @@ final class FileActions {
           return (file: f, name: name);
         }(),
     ];
-    final placed = await _place(at, [for (final i in items) (name: i.name, isFile: true, size: i.file.size)]);
+    final placed = await _place(at, [
+      for (final i in items) (name: i.name, isFile: true, size: i.file.size),
+    ], action: context.l10n.fmUpload);
     if (placed == null || !context.mounted) return;
     for (final (i, p) in placed.indexed) {
       if (p != null) _transfers.upload(host, items[i].file, RemotePath.join(at, p.name), overwrite: p.overwrite);
@@ -432,9 +438,12 @@ final class FileActions {
         if (!clip.move || RemotePath.parent(f.path) != at) f,
     ];
     if (files.isEmpty) return _dropClipboard();
-    final placed = await _place(at, [
-      for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size),
-    ], move: clip.move);
+    final placed = await _place(
+      at,
+      [for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size)],
+      action: clip.move ? l.fmMoveHere : l.fmCopyHere,
+      moving: clip.move ? [for (final f in files) f.path] : null,
+    );
     if (placed == null || !context.mounted) return;
     if (!clip.move) {
       final copies = [
@@ -442,16 +451,6 @@ final class FileActions {
           if (p != null) (files[i], RemotePath.join(at, p.name), p.overwrite),
       ];
       if (await _copy(copies)) _dropClipboard();
-      return;
-    }
-    if (!await _careful(
-      [
-        for (final (i, p) in placed.indexed)
-          if (p != null) files[i].path,
-      ],
-      title: l.fmMoveTo,
-      confirmLabel: l.fmMoveHere,
-    )) {
       return;
     }
     // Behind a dialog: nobody leaves halfway without noticing.
@@ -509,7 +508,9 @@ final class FileActions {
   /// From another system. The original stays, whatever was asked for: that
   /// everything arrived is no proof that nothing was left out.
   Future<void> _pasteFromOther(FileClipboard clip, String at) async {
-    final placed = await _place(at, [for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size)]);
+    final placed = await _place(at, [
+      for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size),
+    ], action: context.l10n.fmCopyHere);
     if (placed == null || !context.mounted || placed.every((p) => p == null)) return;
     final wish = await askCrossCopy(context, clip, host, at);
     if (wish == null || !context.mounted) return;
@@ -546,11 +547,13 @@ final class FileActions {
   }
 
   /// Names for [items] in [directory], after asking about those that exist.
-  /// `null` for the whole answer: cancelled; for an entry: left out.
+  /// `null` for the whole answer: cancelled; for an entry: left out. Asks as
+  /// well if the system needs one of those places, or one of [moving].
   Future<List<({String name, bool overwrite})?>?> _place(
     String directory,
     List<({String name, bool isFile, int? size})> items, {
-    bool move = false,
+    required String action,
+    List<String>? moving,
   }) async {
     final Map<String, RemoteFile> there;
     Mount? storage;
@@ -576,7 +579,7 @@ final class FileActions {
         directory: directory,
         storage: storage,
         names: [for (final c in conflicts) shown(c.name)],
-        overwrite: move
+        overwrite: moving != null
             ? Overwriting.notByMoving
             : !conflicts.every((c) => c.isFile && there[c.name]!.type == RemoteFileType.file)
             ? Overwriting.notFolders
@@ -586,16 +589,7 @@ final class FileActions {
       );
       if (asked == null) return null;
       answer = asked;
-      if (answer == OnConflict.overwrite) {
-        if (!context.mounted) return null;
-        final l = context.l10n;
-        final ok = await _careful(
-          [for (final c in conflicts) RemotePath.join(directory, c.name)],
-          title: l.fmConflictTitle(conflicts.length),
-          confirmLabel: l.fmOverwrite(conflicts.length),
-        );
-        if (!ok) return null;
-      }
+      if (!context.mounted) return null;
     }
     // Two of the items may have the same name, from different directories.
     // The answer was about what is there, not about one of them.
@@ -607,7 +601,7 @@ final class FileActions {
       return (name: free, overwrite: false);
     }
 
-    return [
+    final placed = [
       for (final i in items)
         if (!given.add(i.name))
           there.containsKey(i.name) && answer == OnConflict.skip ? null : another(i.name)
@@ -620,6 +614,22 @@ final class FileActions {
             OnConflict.keepBoth => another(i.name),
           },
     ];
+    if (!context.mounted) return null;
+    final l = context.l10n;
+    final over = answer == OnConflict.overwrite && conflicts.isNotEmpty;
+    final ok = await _careful(
+      [
+        for (final (i, p) in placed.indexed)
+          if (p != null) ...[?moving?[i], RemotePath.join(directory, p.name)],
+      ],
+      title: over
+          ? l.fmConflictTitle(conflicts.length)
+          : moving != null
+          ? l.fmMoveTo
+          : l.fmCriticalAdd,
+      confirmLabel: over ? l.fmOverwrite(conflicts.length) : action,
+    );
+    return ok ? placed : null;
   }
 
   Future<T?> _progress<T>(String title, Future<T> Function(CancelToken cancel, void Function(String) report) work) =>

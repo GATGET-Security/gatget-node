@@ -628,6 +628,7 @@
   "fmCopyPath": "Salin path",
   "fmCopyTo": "Salin ke …",
   "fmCounting": "Memeriksa isinya …",
+  "fmCriticalAdd": "Taruh di folder sistem?",
   "fmCriticalBody": "Sistem atau proses masuk bergantung pada ini. Kesalahan dapat menghentikan layanan, membuat Anda tidak bisa masuk, atau mencegah sistem dimulai.",
   "fmCriticalDelete": "Sistem atau proses masuk bergantung pada ini.",
   "fmCriticalSave": "Simpan file sistem {name}?",

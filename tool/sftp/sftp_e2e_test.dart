@@ -136,6 +136,21 @@ void main() {
       );
     });
 
+    test('what the server takes is known after a refusal', () async {
+      Set<String>? methods;
+      await expectLater(
+        SftpConnection.connect(
+          host: SshHost(id: 'x', name: 'x', host: '127.0.0.1', port: int.parse(_env['PORT_2222']!), username: 'tester'),
+          credentials: const SshCredentials(password: 'wrong'),
+          prompter: _Prompter(),
+          onPin: (_) async {},
+          onMethods: (m) => methods = m,
+        ),
+        throwsA(isA<SshException>()),
+      );
+      expect(methods, containsAll(['publickey', 'password']));
+    });
+
     test('a server without SFTP says so', () async {
       final c = await _connect(server: 2224);
       addTearDown(c.close);
@@ -907,6 +922,44 @@ setsid su tester -c "perl $base/a.pl $base" >/dev/null 2>&1 &
       expect(await _sh('stat -c %a $base-s'), '600');
     });
 
+    test('nor does changing the owner, also if owner and permissions are the same', () async {
+      await asRoot();
+      await _sh('''
+echo s >$base-s; echo x >$base/f; chown root:root $base/f; chmod 644 $base/f $base-s
+mkdir $base/d $base-d; echo y >$base-d/y; chmod 755 $base/d $base-d; touch -d 2020-01-01 $base/f $base/d
+''');
+      final file = await fs.stat('$base/f'), directory = await fs.stat('$base/d');
+      final hooked = _HookedFs(fs)
+        ..before = (step, path) async {
+          if (step == #openForAttributes && path == '$base/f') await _sh('ln -sf $base-s $base/f');
+          if (step == #openForAttributes && path == '$base/d') {
+            await _sh('[ -L $base/d ] || { rmdir $base/d; ln -s $base-d $base/d; }');
+          }
+        };
+      final slow = FileOperations(hooked);
+      await expectLater(slow.changeOwner(file, 3000, 3000), _throws(FileFailure.changed));
+      await expectLater(slow.changeOwner(directory, 3000, 3000), _throws(FileFailure.changed));
+      await _sh('rm $base/d; mkdir -m 755 $base/d; touch -d 2020-01-01 $base/d');
+      await expectLater(slow.changeMode(directory, 0x1ff), _throws(FileFailure.changed));
+      expect(await _sh('stat -c "%U %a" $base-s $base-d'), 'root 644\nroot 755');
+
+      await _sh('rm -r $base/f $base/d; echo x >$base/f; mkdir $base/d; chmod 4755 $base/f');
+      await ops.changeOwner(await fs.stat('$base/f'), 3000, 2000);
+      await ops.changeOwner(await fs.stat('$base/d'), 3000, 3000);
+      await ops.changeMode(await fs.stat('$base/d'), 0x1c0);
+      expect(await _sh('stat -c "%U:%G %a" $base/f $base/d'), 'tester:team 755\ntester:tester 700');
+    });
+
+    test('what a system depends on is known through links and by what it holds', () async {
+      await asRoot();
+      await _sh('ln -s /etc $base/e; mkdir -p $base/home/.ssh $base/plain');
+      final seen = await ops.concernsOf([
+        ...['$base/e/passwd', '$base/home', '$base/plain', '/etc', '/root/../etc/shadow', '$base/new'],
+      ]);
+      expect([for (final c in seen) c.critical], [true, true, false, true, true, false]);
+      expect(seen.first.real, '/etc/passwd');
+    });
+
     test('a private directory is private while it is copied', () async {
       await asRoot();
       await _sh(
@@ -1620,6 +1673,11 @@ ln -s /etc/shadow s/abs; mkfifo s/pipe; for i in $(seq 40); do echo $i >s/a/f$i;
       await expectLater((await inside(command(node: 'node2'))).open(), problem(ContainerProblem.notHere));
       await expectLater((await inside(command(vmid: 107))).open(), problem(ContainerProblem.notHere));
       await expectLater((await inside(command(vmid: 106))).open(), problem(ContainerProblem.changed));
+      // The name of its disk is used again: it only counts without a card.
+      await expectLater(
+        (await inside(command(marks: {'rootfs=thin:vm-105-disk-0'}))).open(),
+        problem(ContainerProblem.changed),
+      );
       // What a snapshot says does not count.
       await expectLater(
         (await inside(command(marks: {'bc:24:11:99:99:99'}))).open(),

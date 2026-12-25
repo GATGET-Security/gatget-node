@@ -628,6 +628,7 @@
   "fmCopyPath": "Copiar caminho",
   "fmCopyTo": "Copiar para …",
   "fmCounting": "Verificando o conteúdo …",
+  "fmCriticalAdd": "Colocar em uma pasta do sistema?",
   "fmCriticalBody": "O sistema ou a entrada depende disto. Um erro pode parar serviços, bloquear seu acesso ou impedir a inicialização.",
   "fmCriticalDelete": "O sistema ou a entrada depende disto.",
   "fmCriticalSave": "Salvar o arquivo de sistema {name}?",

@@ -45,7 +45,7 @@ final class SshDiagnosis {
 /// with the same check of the host key.
 Stream<SshDiagnosis> diagnoseSsh(
   SshHost host, {
-  required Future<void> Function(void Function(Set<String>) onMethods) signIn,
+  required Future<void> Function(void Function(Set<String>?) onMethods) signIn,
   required Future<void> Function() files,
   Duration timeout = const Duration(seconds: 10),
 }) async* {

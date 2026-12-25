@@ -628,6 +628,7 @@
   "fmCopyPath": "Copiar ruta",
   "fmCopyTo": "Copiar a …",
   "fmCounting": "Revisando el contenido …",
+  "fmCriticalAdd": "¿Ponerlo en una carpeta del sistema?",
   "fmCriticalBody": "El sistema o el inicio de sesión dependen de esto. Un error puede detener servicios, dejarte fuera o impedir el arranque.",
   "fmCriticalDelete": "El sistema o el inicio de sesión dependen de esto.",
   "fmCriticalSave": "¿Guardar el archivo del sistema {name}?",

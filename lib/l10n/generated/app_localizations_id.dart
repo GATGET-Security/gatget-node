@@ -2230,6 +2230,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmCounting => 'Memeriksa isinya …';
 
   @override
+  String get fmCriticalAdd => 'Taruh di folder sistem?';
+
+  @override
   String get fmCriticalBody =>
       'Sistem atau proses masuk bergantung pada ini. Kesalahan dapat menghentikan layanan, membuat Anda tidak bisa masuk, atau mencegah sistem dimulai.';
 
