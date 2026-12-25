@@ -20,7 +20,7 @@ GitHub for new releases without any account or token.
   <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
   <img src="docs/images/docker.png" width="240" alt="Docker containers by Compose project (dark)">
   <img src="docs/images/compose.png" width="240" alt="What an update of a Compose project changes (light)">
-  <img src="docs/images/files_home.png" width="240" alt="Start of the files: all systems, quick access (light)">
+  <img src="docs/images/files_home.png" width="240" alt="Start of the files: nodes, containers via Proxmox, quick access (light)">
   <img src="docs/images/files.png" width="240" alt="File manager over SFTP (light)">
   <img src="docs/images/files_tabs.png" width="240" alt="Copying a folder from one system to another (light)">
   <img src="docs/images/files_space.png" width="240" alt="What takes the space (light)">

@@ -190,6 +190,8 @@ void main() {
         unawaited(container.read(fileBrowserProvider((host: id, tab: 0)).notifier).open('/etc'));
         await shot('files');
         tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+        final server = container.read(activeServerProvider)!.id;
+        await container.read(containerFilesProvider(server).notifier).setEnabled(enabled: true);
         router.go(Routes.files);
         await shot('files_home');
         router.go(Routes.filesOf(id, path: '/opt'));

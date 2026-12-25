@@ -152,9 +152,7 @@ void main() {
       final t = await open(
         tester,
         Routes.instance(100),
-        overrides: [
-          restartTimingProvider.overrideWithValue(const RestartTiming(hangsAfter: Duration(milliseconds: 200))),
-        ],
+        overrides: [restartTimingProvider.overrideWithValue(const RestartTiming(hangsAfter: Duration(seconds: 2)))],
       );
       t.repo.hangs = true;
       await tester.tap(find.text('Reboot').first, warnIfMissed: false);
@@ -163,7 +161,7 @@ void main() {
       await tapText(tester, 'Restart now');
       expect(find.text('The container does not shut down'), findsNothing);
       // Limits go by the clock of the device, not of the test.
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100)));
       await tester.pump(const Duration(seconds: 5));
       await settle(tester);
       expect(find.text('The container does not shut down'), findsWidgets);

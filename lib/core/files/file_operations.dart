@@ -1189,16 +1189,39 @@ final class FileOperations {
       }
     }
     final above = await fs.resolve(RemotePath.parent(now.path));
-    // The home directory belongs to who is signed in; whoever else had it
-    // could sign in as them anyway.
-    final me = (await fs.stat(await fs.home())).uid;
-    if (me == null || now.uid != 0 && now.uid != me || await isExposed(above, me)) {
+    final me = await _me(), mounts = await Mount.read(fs);
+    // Whoever runs one of these file systems may say what they like about
+    // owners.
+    final foreign = mounts?.any(
+      (m) => RemotePath.isWithin(above, m.path) && (m.isNetwork || m.type.startsWith('fuse')),
+    );
+    if (me == null || foreign != false || now.uid != 0 && now.uid != me || await isExposed(above, me)) {
       throw RemoteFsException(FileFailure.unsupported, now.path);
     }
     // From here on the name is safe. It may not have been before.
     final path = RemotePath.join(above, now.name);
     if (!isSame(await fs.stat(path, followLinks: false), now)) throw RemoteFsException(FileFailure.changed, now.path);
     await fs.setMode(path, mode);
+  }
+
+  /// With whose rights the server acts, or `null` if it does not tell. The
+  /// directory a session starts in says nothing about that.
+  Future<int?> _me() async {
+    try {
+      final status = BytesBuilder(copy: false);
+      await for (final chunk in fs.read('/proc/self/status', length: 64 * 1024)) {
+        status.add(chunk);
+      }
+      // Real, effective, saved, and the one for files.
+      final uid = RegExp(
+        r'^Uid:\t\d+\t\d+\t\d+\t(\d+)$',
+        multiLine: true,
+      ).firstMatch(latin1.decode(status.takeBytes()));
+      return int.tryParse(uid?[1] ?? '');
+    } on RemoteFsException catch (e) {
+      if (isLost(e)) rethrow;
+      return null;
+    }
   }
 
   /// Whether anybody but the user [me] and root may rename something in

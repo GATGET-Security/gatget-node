@@ -964,6 +964,10 @@ mkdir $base/d $base-d; echo y >$base-d/y; chmod 755 $base/d $base-d; touch -d 20
         await expectLater(ops.changeMode(await fs.stat(p), 0x1b6), _throws(FileFailure.unsupported));
       }
 
+      // Nor where root's session starts in a directory of theirs.
+      final there = FileOperations(_HookedFs(fs)..start = base);
+      await expectLater(there.changeMode(await fs.stat('$base/q'), 0x1b6), _throws(FileFailure.unsupported));
+
       // A directory that is a socket when it is opened, and then a link.
       await _sh('mkdir $base/d; chown tester $base/d');
       final directory = await fs.stat('$base/d');
@@ -1927,6 +1931,9 @@ printf '#!/bin/sh\necho Welcome to a very long message that is no SFTP at all; e
 final class _HookedFs implements RemoteFs {
   _HookedFs(this._fs);
   final RemoteFs _fs;
+
+  /// Where the session starts, if not in the home directory.
+  String? start;
   Future<void> Function(Symbol step, String path)? before;
   Future<void> Function(Symbol step, String path)? after;
 
@@ -1942,7 +1949,7 @@ final class _HookedFs implements RemoteFs {
   @override
   Future<void> close() => _fs.close();
   @override
-  Future<String> home() => _fs.home();
+  Future<String> home() async => start ?? await _fs.home();
   @override
   Future<String> resolve(String path) => _fs.resolve(path);
   @override
