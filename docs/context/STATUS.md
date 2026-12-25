@@ -38,6 +38,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 | First automatic release (0.9.1) | all 19 jobs of the run passed at the first attempt, 22 minutes. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum, certificate and versionCode right. The update code of 0.9.0 finds and downloads it; 0.9.1 reports being up to date |
 | Release 0.10.0 | public on 2026-12-24 after one job was run again (see Proxmox VE 9). Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.9.1 finds and downloads it, and reports 0.10.0 as up to date |
 | 0.10.1 | looked at in pictures: 320 dp with text ×1.3, 360 and 393 dp, tablet; two servers, long names, one, two and seven tabs; dark and light. The menu keeps its place with one, two and six tabs (test) |
+| Release 0.10.1 | public on 2026-12-25, all jobs passed at the first attempt. Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.10.0 finds and downloads it, and reports 0.10.1 as up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
