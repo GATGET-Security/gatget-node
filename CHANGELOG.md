@@ -30,6 +30,10 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 - Mounted and network storage is named before something there is overwritten or deleted.
 - **Overview:** "Recent activity" is folded up and opens with a tap on its heading. Alerts always stay visible.
 
+### Fixed
+
+- Packing a folder with an empty file in it no longer ends in an error now and then (since 0.10.0).
+
 ### Security
 
 - Changing the permissions of a folder, socket or pipe went by its name (since 0.9.0). A local user of that server who owns the folder around it could have led the change to another file, if you were signed in as root. The app now changes exactly what it looked at, and refuses where somebody else could exchange it.

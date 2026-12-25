@@ -1189,17 +1189,15 @@ final class FileOperations {
       }
     }
     final above = await fs.resolve(RemotePath.parent(now.path));
+    final path = RemotePath.join(above, now.name);
     final me = await _me(), mounts = await Mount.read(fs);
     // Whoever runs one of these file systems may say what they like about
     // owners.
-    final foreign = mounts?.any(
-      (m) => RemotePath.isWithin(above, m.path) && (m.isNetwork || m.type.startsWith('fuse')),
-    );
+    final foreign = mounts?.any((m) => RemotePath.isWithin(path, m.path) && (m.isNetwork || m.type.startsWith('fuse')));
     if (me == null || foreign != false || now.uid != 0 && now.uid != me || await isExposed(above, me)) {
       throw RemoteFsException(FileFailure.unsupported, now.path);
     }
     // From here on the name is safe. It may not have been before.
-    final path = RemotePath.join(above, now.name);
     if (!isSame(await fs.stat(path, followLinks: false), now)) throw RemoteFsException(FileFailure.changed, now.path);
     await fs.setMode(path, mode);
   }
