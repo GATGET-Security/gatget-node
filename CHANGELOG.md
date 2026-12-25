@@ -4,6 +4,32 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.11.0] – 2026-12-25
+
+Files of all containers through the SSH access to their Proxmox host, reading
+and writing, without setting up SSH in each of them. This is a beta: with it you
+work as root in the container, so try changes where you have a backup. Servers,
+SSH hosts, VPN profiles, places, tabs and settings stay.
+
+### Added
+
+- **Container files via Proxmox:** browse, search, edit, upload, download, create, rename, copy, move, delete, restore, permissions, owner, archives, storage analysis, quick access, history, tabs, two windows and copies between systems. Off until you switch it on for a server, after reading what it means. No port is opened and nothing is installed or changed in the container. It has to be running and needs the program `sftp-server`; the app says so if something is missing.
+- The app recognises when a container number now belongs to another container, and does not open it unnoticed.
+- **Change the owner** of files and folders, by name or number.
+- **Check SSH connection:** shows step by step how far a connection gets and why it ends: address, port, SSH answer, sign-in, file access. On request it looks inside the system whether SSH is installed, running and how it is set, and offers the way via Proxmox for containers.
+- **Delete an SSH connection** from the menu in Files and in the terminal. The question lists what else ends. Nothing on the server is deleted.
+- **An eye in every password field.** Hidden at first, and hidden again when you leave the page or the app.
+- **Terminal, full screen:** a compact bar with two rows: keyboard, Esc, Tab, Ctrl, Shift, Alt, Home, End, arrows, page keys, commands, copy, paste, leave.
+- **Terminal:** Ctrl, Shift and Alt can be combined and show when they are active. Ctrl+Shift+A selects everything, Ctrl+Shift+C copies, Ctrl+Shift+V pastes, also on a keyboard you connect.
+
+### Changed
+
+- **Terminal keys:** Shift is where Alt was, Alt is a swipe further. A small arrow shows that there are more keys.
+- Changing between normal and full screen keeps the place in the output.
+- **Files the system depends on** (sign-in, start, network, programs) are only changed after a question that names system and path. To delete them, or more than 100 entries, you type the name or number.
+- Mounted and network storage is named before something there is overwritten or deleted.
+- **Overview:** "Recent activity" is folded up and opens with a tap on its heading. Alerts always stay visible.
+
 ## [0.10.1] – 2026-12-25
 
 The file manager, tidied up after a first try on a real phone: less scrolling,

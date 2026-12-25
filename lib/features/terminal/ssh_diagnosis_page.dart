@@ -184,7 +184,8 @@ class _SshDiagnosisPageState extends ConsumerState<SshDiagnosisPage> {
       return (
         title: l.dgRefused,
         hint: [
-          password ? l.dgRefusedPassword : l.dgRefusedKey,
+          // Only if it said what it takes.
+          if (d.methods != null) password ? l.dgRefusedPassword : l.dgRefusedKey,
           // The server does not say which: it is a possibility, not a cause.
           if (password && host.username == 'root') l.dgRefusedRoot,
         ].join(' '),

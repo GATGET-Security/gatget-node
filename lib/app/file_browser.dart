@@ -344,7 +344,9 @@ class FileBrowser extends Notifier<BrowserState> {
     );
     try {
       final fs = await _session();
-      final at = path ?? _below(await fs.home(), home);
+      // In a container the home directory of root is nearly always empty.
+      final inside = ref.read(fileHostsProvider).byId(hostId)?.container != null;
+      final at = path ?? (inside && home == null ? '/' : _below(await fs.home(), home));
       if (!ref.mounted || turn != _turn) return;
       if (path == null) state = state.copyWith(path: at, files: at == state.path ? null : () => null);
       final files = await fs.list(at);

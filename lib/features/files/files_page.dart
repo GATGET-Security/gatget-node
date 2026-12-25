@@ -410,7 +410,10 @@ class FilePaneState extends ConsumerState<FilePane> {
                   children: [
                     Flexible(
                       child: Text(
-                        host.container == null ? host.address : '${l.ctVia} · ${host.place}',
+                        switch (host.container) {
+                          null => host.address,
+                          final c => '${l.ctVia} · ${l.ctWhere(c.vmid, c.node)}',
+                        },
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),

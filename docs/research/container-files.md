@@ -1,6 +1,9 @@
 # Files of containers through the Proxmox access: what is possible
 
-*As of 2026-12-25. An investigation only: nothing of this is in the app.
+> Built in 0.11.0, with writing from the start: [ADR 0036](../adr/0036-container-files-through-the-node.md)
+> says what was decided and how the open question about leftover processes was settled.
+
+*As of 2026-12-25, before it was built.
 Measured on Proxmox VE 9.3 and 8.4, once each, in the disposable machine of
 [testing.md](../testing.md), with an unprivileged Debian container; the rest
 from the sources named below.*

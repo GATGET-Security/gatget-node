@@ -23,6 +23,7 @@ final scripts = <String, String>{
   'readiness': buildReadinessScript(),
   'checklist': buildProxmoxChecklistScript(),
   'boot': buildBootScript(),
+  'ssh-server': buildSshServerScript(),
   for (final (kind, unit) in [('container', container), ('project', project)]) ...{
     for (final action in DockerAction.values)
       'docker-${action.name}-$kind': buildDockerActionScript(unit: unit, action: action, ident: digestA),

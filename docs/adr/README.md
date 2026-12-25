@@ -40,5 +40,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0033](0033-automatic-releases.md) | Releases without a manual approval | Accepted |
 | [0034](0034-files-across-systems.md) | Files across systems, tabs, archives, trash | Accepted, layout of the pages superseded by 0035 |
 | [0035](0035-compact-file-pages.md) | Compact file pages, one place for every control | Accepted |
+| [0036](0036-container-files-through-the-node.md) | Files of containers through their node, SSH diagnosis | Accepted |
 
 Template: Context → Decision → Consequences.

@@ -121,6 +121,8 @@ final class DemoFiles implements FileConnection {
     dir('/root', mode: 0x1c0);
     text('/root/.bashrc', "# ~/.bashrc\nexport LS_OPTIONS='--color=auto'\nalias ll='ls \$LS_OPTIONS -l'\n", days: 200);
     if (_hostname case final name?) {
+      dir('/etc', days: 30);
+      dir('/opt/app', days: 3);
       text('/etc/hostname', '$name\n', days: 200);
       text('/etc/hosts', '127.0.0.1 localhost\n127.0.1.1 $name\n', days: 200);
       text('/etc/fstab', '# UNCONFIGURED FSTAB FOR BASE SYSTEM\n', days: 200);

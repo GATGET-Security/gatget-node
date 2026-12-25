@@ -80,6 +80,7 @@ GitHub for new releases without any account or token.
   - several folders and servers in tabs, on tablets two next to each other
   - copy files and folders from one system to another through the phone, compared at the end, continued after a break; the original stays
   - storage analysis, trash, ZIP and TAR archives, pictures
+  - containers without SSH of their own, through the SSH access to their Proxmox host: reading and writing, no open port, nothing installed. Off until you switch it on
   - straight from a node, VM or container to its files; the app checks that the SSH host really is that system
   - the history holds only places, stays on the phone, and can be cleared or switched off
   - browse, search, sort, favorites; upload, download, rename, move, copy, several at once, with progress and resuming
@@ -185,6 +186,7 @@ or VM you chose. All functions and permissions:
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
 - **Proxmox VE 8** shows the pending updates of a node only to users with `Sys.Modify`. Without it the app asks for access to the node instead.
 - **Docker:** projects whose Compose files are kept inside a tool such as Portainer are updated there. Podman and rootless Docker are not managed. Going back to the former version does not bring data back.
+- **Container files via Proxmox** need root (or `sudo` without a password) over SSH on the host, a running container and `sftp-server` in it. There you are always root of the container.
 - **Files:** transfers need the app open; copies on a server go through the phone; the app has the rights of the SSH user (no `sudo`). Files over 8 MiB are not overwritten, and to another file system the app only copies. Copies do not have the access lists of the original and are private unless you choose otherwise.
 - **Not tested yet:** the file manager with real NAS systems and on tablets (0.10.0 was tried on one phone); Docker in a VM through the guest agent; clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.
 - **Translations** other than English and German were machine-assisted.
