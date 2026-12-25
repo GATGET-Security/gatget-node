@@ -226,6 +226,7 @@ class _SystemListState extends ConsumerState<SystemList> {
     if (searching && none && rest.isEmpty) {
       return EmptyHint(icon: LucideIcons.searchX, text: l.fmNothingFound);
     }
+    if (pinned.isEmpty && groups.isEmpty && rest.isEmpty && widget.onAdd == null) return const SizedBox.shrink();
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -234,7 +235,7 @@ class _SystemListState extends ConsumerState<SystemList> {
           if (pinned.isNotEmpty) _Rows([for (final e in pinned) _row(e, withServer: several)]),
           for (final (name, rows) in groups) ...[if (captions) _caption(name), _Rows(rows)],
           if (rest.isNotEmpty) ...[
-            if (!none || pinned.isNotEmpty) const Divider(indent: 16, endIndent: 16),
+            if (!none) const Divider(indent: 16, endIndent: 16),
             if (!searching)
               Semantics(
                 expanded: showRest,
