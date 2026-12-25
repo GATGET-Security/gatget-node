@@ -289,7 +289,9 @@ chmod 4750 -- '-rf'; chown other:team 'with space.txt'; touch -d '2024-02-29 12:
           }
         }
       }();
-      final other = await (await _connect(root: true)).open();
+      final connection = await _connect(root: true);
+      addTearDown(connection.close);
+      final other = await connection.open();
       final slow = FileOperations(other);
       var opened = await slow.openText('$base/k');
       for (var i = 0; i < 8; i++) {
@@ -948,6 +950,41 @@ mkdir $base/d $base-d; echo y >$base-d/y; chmod 755 $base/d $base-d; touch -d 20
       await ops.changeOwner(await fs.stat('$base/d'), 3000, 3000);
       await ops.changeMode(await fs.stat('$base/d'), 0x1c0);
       expect(await _sh('stat -c "%U:%G %a" $base/f $base/d'), 'tester:team 755\ntester:tester 700');
+    });
+
+    test('what cannot be opened gets permissions only where nobody could exchange it', () async {
+      await asRoot();
+      final safe = '/srv/t${Random().nextInt(1 << 30)}';
+      addTearDown(() => _sh('rm -rf $safe'));
+      await _sh('mkdir -m 755 $safe; echo s >$base-s; chmod 600 $base-s; mkfifo -m 600 $safe/p $base/p $base/q');
+      await _sh('chown tester $base/q');
+      await ops.changeMode(await fs.stat('$safe/p'), 0x1b6);
+      expect(await _sh('stat -c %a $safe/p'), '666');
+      for (final p in ['$base/p', '$base/q']) {
+        await expectLater(ops.changeMode(await fs.stat(p), 0x1b6), _throws(FileFailure.unsupported));
+      }
+
+      // A directory that is a socket when it is opened, and then a link.
+      await _sh('mkdir $base/d; chown tester $base/d');
+      final directory = await fs.stat('$base/d');
+      final hooked = _HookedFs(fs)
+        ..before = (step, path) async {
+          if (step != #openForAttributes) return;
+          await _sh(
+            'rmdir $base/d; perl -MIO::Socket::UNIX -e '
+            '"IO::Socket::UNIX->new(Local=>shift,Listen=>1) or die" $base/d',
+          );
+        };
+      await expectLater(FileOperations(hooked).changeMode(directory, 0x1ed), throwsA(isA<RemoteFsException>()));
+      await _sh('rm $base/d; ln -s $base-s $base/d');
+      await expectLater(ops.changeMode(directory, 0x1ed), _throws(FileFailure.unsupported));
+      expect(await _sh('stat -c %a $base-s; stat -c %a $base/p $base/q'), '600\n600\n600');
+
+      // One's own without the right to read it.
+      await asUser();
+      await _sh('su tester -c "echo x >$base/mine; chmod 200 $base/mine"');
+      await ops.changeMode(await fs.stat('$base/mine'), 0x180);
+      expect(await _sh('stat -c %a $base/mine'), '600');
     });
 
     test('what a system depends on is known through links and by what it holds', () async {

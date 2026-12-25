@@ -1241,17 +1241,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dgInsideUnknown => 'Ein SSH-Server ist vorhanden. Ob er läuft, ließ sich nicht feststellen.';
 
   @override
-  String get dgNoKeys => 'Der Server nimmt keine Schlüssel an';
+  String get dgNoKeys => 'Der Server bietet keine Anmeldung mit Schlüssel an';
 
   @override
-  String get dgNoKeysHint => 'Die Anmeldung mit Schlüssel ist dort abgeschaltet. Verwende das Passwort.';
+  String get dgNoKeysHint =>
+      'Er nennt nur andere Wege, etwa ein Passwort. Manche Server verlangen mehrere Schritte nacheinander.';
 
   @override
-  String get dgNoPasswords => 'Der Server nimmt keine Passwörter an';
+  String get dgNoPasswords => 'Der Server bietet keine Anmeldung mit Passwort an';
 
   @override
   String get dgNoPasswordsHint =>
-      'Die Anmeldung mit Passwort ist dort abgeschaltet. Verwende einen privaten Schlüssel.';
+      'Er nennt nur andere Wege, etwa einen privaten Schlüssel. Manche Server verlangen mehrere Schritte nacheinander.';
 
   @override
   String get dgNoSftp => 'Der Dateizugriff per SFTP ist im SSH-Server nicht eingerichtet.';

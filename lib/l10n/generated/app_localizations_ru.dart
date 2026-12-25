@@ -1286,16 +1286,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dgInsideUnknown => 'SSH-сервер там есть. Работает ли он, определить не удалось.';
 
   @override
-  String get dgNoKeys => 'Сервер не принимает ключи';
+  String get dgNoKeys => 'Сервер не предлагает вход по ключу';
 
   @override
-  String get dgNoKeysHint => 'Вход по ключу там отключён. Используйте пароль.';
+  String get dgNoKeysHint =>
+      'Он называет только другие способы, например пароль. Некоторые серверы требуют несколько шагов подряд.';
 
   @override
-  String get dgNoPasswords => 'Сервер не принимает пароли';
+  String get dgNoPasswords => 'Сервер не предлагает вход по паролю';
 
   @override
-  String get dgNoPasswordsHint => 'Вход по паролю там отключён. Используйте закрытый ключ.';
+  String get dgNoPasswordsHint =>
+      'Он называет только другие способы, например закрытый ключ. Некоторые серверы требуют несколько шагов подряд.';
 
   @override
   String get dgNoSftp => 'Доступ к файлам по SFTP не настроен в SSH-сервере.';

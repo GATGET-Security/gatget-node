@@ -1252,16 +1252,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dgInsideUnknown => 'Un serveur SSH est présent. Impossible de savoir s’il tourne.';
 
   @override
-  String get dgNoKeys => 'Le serveur n’accepte pas les clés';
+  String get dgNoKeys => 'Le serveur ne propose pas la connexion par clé';
 
   @override
-  String get dgNoKeysHint => 'La connexion par clé y est désactivée. Utilisez le mot de passe.';
+  String get dgNoKeysHint =>
+      'Il n’indique que d’autres moyens, par exemple un mot de passe. Certains serveurs demandent plusieurs étapes à la suite.';
 
   @override
-  String get dgNoPasswords => 'Le serveur n’accepte pas les mots de passe';
+  String get dgNoPasswords => 'Le serveur ne propose pas la connexion par mot de passe';
 
   @override
-  String get dgNoPasswordsHint => 'La connexion par mot de passe y est désactivée. Utilisez une clé privée.';
+  String get dgNoPasswordsHint =>
+      'Il n’indique que d’autres moyens, par exemple une clé privée. Certains serveurs demandent plusieurs étapes à la suite.';
 
   @override
   String get dgNoSftp => 'L’accès aux fichiers par SFTP n’est pas configuré dans le serveur SSH.';

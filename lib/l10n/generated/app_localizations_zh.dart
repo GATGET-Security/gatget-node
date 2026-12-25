@@ -1178,16 +1178,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dgInsideUnknown => '那里有 SSH 服务器，但无法确定它是否在运行。';
 
   @override
-  String get dgNoKeys => '服务器不接受密钥';
+  String get dgNoKeys => '服务器不提供密钥登录';
 
   @override
-  String get dgNoKeysHint => '该服务器已关闭密钥登录。请使用密码。';
+  String get dgNoKeysHint => '它只列出其他方式，例如密码。有些服务器要求依次完成多个步骤。';
 
   @override
-  String get dgNoPasswords => '服务器不接受密码';
+  String get dgNoPasswords => '服务器不提供密码登录';
 
   @override
-  String get dgNoPasswordsHint => '该服务器已关闭密码登录。请使用私钥。';
+  String get dgNoPasswordsHint => '它只列出其他方式，例如私钥。有些服务器要求依次完成多个步骤。';
 
   @override
   String get dgNoSftp => 'SSH 服务器未设置 SFTP 文件访问。';

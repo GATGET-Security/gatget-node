@@ -23,7 +23,7 @@ void main() {
   });
 
   test('and what holds something of it', () {
-    for (final p in ['/', '/etc', '/usr', '/var', '/var/lib']) {
+    for (final p in ['/', '/etc', '/usr', '/var', '/var/lib', '/etc/docker', '/var/spool']) {
       expect(CriticalPath.contains(p), isTrue, reason: p);
     }
     for (final p in ['/srv', '/etc/ho', '/etc/hosts', '/home']) {

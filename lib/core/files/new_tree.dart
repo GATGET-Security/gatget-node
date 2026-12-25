@@ -85,21 +85,8 @@ final class NewTree {
       _made = true;
     }
     if (await _isPlaced(ops)) return;
-    _exposed = await _isExposed(ops);
+    _exposed = await ops.isExposed(_above, _hidden!.uid ?? -1);
     await guard(ops);
-  }
-
-  /// Whether anybody but the user and root may rename something on the way
-  /// to the hidden directory.
-  Future<bool> _isExposed(FileOperations ops) async {
-    for (var at = _above; ; at = RemotePath.parent(at)) {
-      final d = await ops.fs.stat(at);
-      final mode = d.mode, uid = d.uid;
-      if (mode == null || uid == null || uid != 0 && uid != _hidden!.uid) return true;
-      // Others may write, and not only to what is theirs (01000).
-      if (mode & 0x12 != 0 && mode & 0x200 == 0) return true;
-      if (at == RemotePath.root) return false;
-    }
   }
 
   /// Whether the last step had already given it its name.

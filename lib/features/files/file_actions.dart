@@ -130,7 +130,9 @@ final class FileActions {
     if (at == null || files.isEmpty) return;
     final wish = await showCompressSheet(context, files, taken: _names);
     if (wish == null || !context.mounted) return;
-    _transfers.compress(host, files, wish.format, RemotePath.join(at, wish.name));
+    final to = RemotePath.join(at, wish.name);
+    if (!await _careful([to], title: context.l10n.fmCriticalAdd, confirmLabel: context.l10n.fmCompress)) return;
+    _transfers.compress(host, files, wish.format, to);
     _browser.clearSelection();
   }
 

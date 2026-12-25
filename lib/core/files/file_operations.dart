@@ -403,7 +403,7 @@ final class FileOperations {
     final found = await scan([top], forDeletion: true);
     for (final d in found.entries.where((f) => f.type == RemoteFileType.directory)) {
       // A read-only directory keeps its content from being deleted.
-      if (d.mode != null && d.mode! & onlyOwner != onlyOwner) await tolerate(() => fs.setMode(d.path, onlyOwner));
+      if (d.mode != null && d.mode! & onlyOwner != onlyOwner) await tolerate(() => _setMode(d, onlyOwner));
     }
     await delete(found);
   }
@@ -1076,7 +1076,8 @@ final class FileOperations {
     return [for (var i = 0; i < reals.length; i += 32) ...await Future.wait(reals.skip(i).take(32).map(look))];
   }
 
-  /// Whether [path] is a home directory with keys to sign in.
+  /// Whether [path] is a home directory with keys to sign in. A directory
+  /// with many of them is not looked through.
   Future<bool> _holdsKeys(String path) async {
     try {
       return await look(RemotePath.join(path, '.ssh')) != null;
@@ -1161,28 +1162,56 @@ final class FileOperations {
     // Whatever took its name since keeps its permissions.
     if (now.type != file.type || now.uid != file.uid) throw RemoteFsException(FileFailure.changed, file.path);
     final mode = now.mode! & ~0x1ff | bits & 0x1ff;
+    await _setMode(now, mode);
+  }
+
+  /// Gives exactly [now] the permissions [mode]: on the open file, so that
+  /// nothing that took its name gets them. What cannot be opened is reached by
+  /// its name only where nobody else could exchange it.
+  Future<void> _setMode(RemoteFile now, int mode) async {
     if (now.type == RemoteFileType.file || now.type == RemoteFileType.directory) {
-      final RemoteWriter open;
       try {
-        open = await fs.openForAttributes(file.path);
+        final open = await fs.openForAttributes(now.path);
+        try {
+          if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, now.path);
+          return await open.setMode(mode);
+        } finally {
+          await open.abort();
+        }
       } on RemoteFsException catch (e) {
-        // One's own file without the right to read it, or a server that does
-        // not open directories: only the name is left.
-        final byName =
+        // One's own without the right to read it, or a server that does not
+        // open directories.
+        final closed =
             e.kind == FileFailure.permission ||
             now.type == RemoteFileType.directory &&
                 const {FileFailure.failed, FileFailure.unsupported}.contains(e.kind);
-        if (!byName) rethrow;
-        return await fs.setMode(file.path, mode);
-      }
-      try {
-        if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, file.path);
-        return await open.setMode(mode);
-      } finally {
-        await open.abort();
+        if (!closed) rethrow;
       }
     }
-    await fs.setMode(file.path, mode);
+    final above = await fs.resolve(RemotePath.parent(now.path));
+    // The home directory belongs to who is signed in; whoever else had it
+    // could sign in as them anyway.
+    final me = (await fs.stat(await fs.home())).uid;
+    if (me == null || now.uid != 0 && now.uid != me || await isExposed(above, me)) {
+      throw RemoteFsException(FileFailure.unsupported, now.path);
+    }
+    // From here on the name is safe. It may not have been before.
+    final path = RemotePath.join(above, now.name);
+    if (!isSame(await fs.stat(path, followLinks: false), now)) throw RemoteFsException(FileFailure.changed, now.path);
+    await fs.setMode(path, mode);
+  }
+
+  /// Whether anybody but the user [me] and root may rename something in
+  /// [directory] or on the way to it. It is a path without links.
+  Future<bool> isExposed(String directory, int me) async {
+    for (var at = directory; ; at = RemotePath.parent(at)) {
+      final d = await fs.stat(at);
+      final mode = d.mode, uid = d.uid;
+      if (mode == null || uid == null || uid != 0 && uid != me) return true;
+      // Others may write, and not only to what is theirs (01000).
+      if (mode & 0x12 != 0 && mode & 0x200 == 0) return true;
+      if (at == RemotePath.root) return false;
+    }
   }
 
   /// Gives [file] to another user and group. Only this one entry: nothing

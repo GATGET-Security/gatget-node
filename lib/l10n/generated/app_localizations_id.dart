@@ -1216,16 +1216,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get dgInsideUnknown => 'Ada server SSH di sana. Tidak dapat dipastikan apakah sedang berjalan.';
 
   @override
-  String get dgNoKeys => 'Server tidak menerima kunci';
+  String get dgNoKeys => 'Server tidak menawarkan masuk dengan kunci';
 
   @override
-  String get dgNoKeysHint => 'Masuk dengan kunci dinonaktifkan di sana. Gunakan kata sandi.';
+  String get dgNoKeysHint =>
+      'Server hanya menyebut cara lain, misalnya kata sandi. Beberapa server meminta beberapa langkah berturut-turut.';
 
   @override
-  String get dgNoPasswords => 'Server tidak menerima kata sandi';
+  String get dgNoPasswords => 'Server tidak menawarkan masuk dengan kata sandi';
 
   @override
-  String get dgNoPasswordsHint => 'Masuk dengan kata sandi dinonaktifkan di sana. Gunakan kunci privat.';
+  String get dgNoPasswordsHint =>
+      'Server hanya menyebut cara lain, misalnya kunci pribadi. Beberapa server meminta beberapa langkah berturut-turut.';
 
   @override
   String get dgNoSftp => 'Akses file lewat SFTP belum disiapkan di server SSH.';

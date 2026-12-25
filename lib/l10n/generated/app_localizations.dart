@@ -2123,25 +2123,25 @@ abstract class AppLocalizations {
   /// No description provided for @dgNoKeys.
   ///
   /// In en, this message translates to:
-  /// **'The server does not take keys'**
+  /// **'The server offers no sign-in with a key'**
   String get dgNoKeys;
 
   /// No description provided for @dgNoKeysHint.
   ///
   /// In en, this message translates to:
-  /// **'Signing in with a key is turned off there. Use the password.'**
+  /// **'It names only other ways, such as a password. Some servers ask for several steps one after the other.'**
   String get dgNoKeysHint;
 
   /// No description provided for @dgNoPasswords.
   ///
   /// In en, this message translates to:
-  /// **'The server does not take passwords'**
+  /// **'The server offers no sign-in with a password'**
   String get dgNoPasswords;
 
   /// No description provided for @dgNoPasswordsHint.
   ///
   /// In en, this message translates to:
-  /// **'Signing in with a password is turned off there. Use a private key.'**
+  /// **'It names only other ways, such as a private key. Some servers ask for several steps one after the other.'**
   String get dgNoPasswordsHint;
 
   /// No description provided for @dgNoSftp.

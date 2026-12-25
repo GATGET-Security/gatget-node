@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/container_files.dart';
@@ -5,9 +7,11 @@ import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/features/files/trash_page.dart';
 import 'package:gatget_node/ui/widgets/secret_field.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -149,6 +153,43 @@ void main() {
     await folder('keys.d');
     await _tap(tester, find.widgetWithText(FilledButton, 'Create'));
     expect(find.byTooltip('Actions for keys.d'), findsOneWidget);
+
+    // Neither does an archive land there in passing.
+    await _tap(tester, find.byTooltip('Actions for keys.d'));
+    await tester.ensureVisible(find.text('Pack as archive'));
+    await _tap(tester, find.text('Pack as archive'));
+    await _tap(tester, find.byType(FilledButton));
+    expect(find.text('Put this into a system folder?'), findsOneWidget);
+    await systemBack(tester);
+    await settle(tester);
+
+    // Nor does something from the trash come back in passing.
+    // The demo takes its time, which only passes while the test pumps.
+    Future<T> wait<T>(Future<T> f) async {
+      var done = false;
+      unawaited(f.whenComplete(() => done = true));
+      for (var i = 0; !done && i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(done, isTrue);
+      return f;
+    }
+
+    final trashed = FileOperations(await wait(app.read(demoFilesProvider).open()));
+    await wait(trashed.fs.stat('/etc/ssh/keys.d').then(Trash(trashed).put));
+    unawaited(openTrashPage(tester.element(find.byType(Scaffold).last), SshHost.demoHost));
+    await settle(tester);
+    for (final yes in [false, true]) {
+      await _tap(tester, find.byWidgetPredicate((w) => w is PopupMenuButton));
+      await _tap(tester, find.text('Restore'));
+      expect(find.text('Put this into a system folder?'), findsOneWidget);
+      yes ? await _tap(tester, find.widgetWithText(FilledButton, 'Restore')) : await systemBack(tester);
+      await settle(tester);
+      expect(await wait(trashed.look('/etc/ssh/keys.d')), yes ? isNotNull : isNull);
+    }
+
+    await systemBack(tester);
+    await settle(tester);
 
     app.read(routerProvider).go(Routes.filesOf(SshHost.demoHost.id, path: '/srv'));
     await settle(tester);

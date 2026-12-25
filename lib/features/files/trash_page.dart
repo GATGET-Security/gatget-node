@@ -15,6 +15,7 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../manage/confirm_sheet.dart';
 import '../terminal/ssh_prompts.dart';
+import 'careful.dart';
 import 'file_actions.dart';
 import 'file_progress.dart';
 
@@ -104,12 +105,21 @@ class _TrashPageState extends ConsumerState<TrashPage> {
   Future<void> _restore(TrashItem item) async {
     final l = context.l10n;
     try {
-      final to = await _run((t) async {
+      final (to, concern) = await _run((t) async {
         // Without a note about its place: into the home directory.
         final to = item.original ?? RemotePath.join(await t.ops.fs.home(), item.file.name);
-        await t.restore(item, to: to);
-        return to;
+        return (to, await t.ops.concerns(to));
       });
+      if (!mounted) return;
+      final ok = await confirmCritical(
+        context,
+        widget.host,
+        [concern],
+        title: l.fmCriticalAdd,
+        confirmLabel: l.fmTrashRestore,
+      );
+      if (!ok) return;
+      await _run((t) => t.restore(item, to: to));
       if (mounted) {
         context.showSnack(l.fmTrashRestored(shown(RemotePath.parent(to)), shown(RemotePath.name(to))));
       }

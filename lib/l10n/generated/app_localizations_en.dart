@@ -1231,16 +1231,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dgInsideUnknown => 'An SSH server is there. The app could not tell whether it is running.';
 
   @override
-  String get dgNoKeys => 'The server does not take keys';
+  String get dgNoKeys => 'The server offers no sign-in with a key';
 
   @override
-  String get dgNoKeysHint => 'Signing in with a key is turned off there. Use the password.';
+  String get dgNoKeysHint =>
+      'It names only other ways, such as a password. Some servers ask for several steps one after the other.';
 
   @override
-  String get dgNoPasswords => 'The server does not take passwords';
+  String get dgNoPasswords => 'The server offers no sign-in with a password';
 
   @override
-  String get dgNoPasswordsHint => 'Signing in with a password is turned off there. Use a private key.';
+  String get dgNoPasswordsHint =>
+      'It names only other ways, such as a private key. Some servers ask for several steps one after the other.';
 
   @override
   String get dgNoSftp => 'File access over SFTP is not set up in the SSH server.';

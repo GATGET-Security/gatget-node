@@ -42,7 +42,8 @@ it demanded before writing (a clean end, a security review) was done first.
    - overwriting and deleting, as before, with system and full path
    - files the system or the sign-in depends on (`CriticalPath`, a help against
      slips and not complete), also for SSH hosts: changing, moving, replacing them,
-     putting something there, or a folder that holds them
+     putting something there, or a folder that holds them. A folder counts as a home
+     with keys if `.ssh` lies directly in it, not if it is further down
    - deleting such a file, or more than 100 entries: the name or number has to be typed
    - mounted storage: named, and not deleted across its border (ADR 0029)
 6. **Both ways stay.** An SSH host of its own can have fewer rights and goes
@@ -74,4 +75,6 @@ only (see above), asking before every write (nobody reads the tenth question).
 An independent agent tried to break it before the release: nine findings, the
 worst an older kind of mistake in the new owner change (the name could be exchanged
 for `/etc/passwd` between the look and the change; proven, fixed: the open file is
-compared, with size and time). All nine are fixed with tests.
+compared, with size and time). The check of the fixes found one more of that kind:
+changing permissions by name, for what cannot be opened. That now only happens
+where nobody else can exchange the name. All are fixed with tests.

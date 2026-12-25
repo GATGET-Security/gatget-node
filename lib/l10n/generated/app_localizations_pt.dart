@@ -1236,16 +1236,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dgInsideUnknown => 'Há um servidor SSH. Não foi possível saber se está em execução.';
 
   @override
-  String get dgNoKeys => 'O servidor não aceita chaves';
+  String get dgNoKeys => 'O servidor não oferece login com chave';
 
   @override
-  String get dgNoKeysHint => 'A entrada com chave está desativada lá. Use a senha.';
+  String get dgNoKeysHint =>
+      'Ele indica só outras formas, como uma senha. Alguns servidores pedem várias etapas seguidas.';
 
   @override
-  String get dgNoPasswords => 'O servidor não aceita senhas';
+  String get dgNoPasswords => 'O servidor não oferece login com senha';
 
   @override
-  String get dgNoPasswordsHint => 'A entrada com senha está desativada lá. Use uma chave privada.';
+  String get dgNoPasswordsHint =>
+      'Ele indica só outras formas, como uma chave privada. Alguns servidores pedem várias etapas seguidas.';
 
   @override
   String get dgNoSftp => 'O acesso a arquivos por SFTP não está configurado no servidor SSH.';
