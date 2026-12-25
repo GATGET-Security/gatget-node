@@ -32,6 +32,7 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 
 ### Fixed
 
+- Opening through a node, and updates over SSH, start faster and no longer give up on a node that is very busy.
 - Packing a folder with an empty file in it no longer ends in an error now and then (since 0.10.0).
 
 ### Security

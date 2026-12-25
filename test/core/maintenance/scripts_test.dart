@@ -61,6 +61,11 @@ void main() {
     expect(isPackageName('python3.11-minimal'), isTrue);
   });
 
+  test('who a machine is does not wait for the programs of Proxmox', () {
+    expect(buildIdentityScript(), isNot(matches(RegExp(r'\b(pveversion|pvesh|pct|qm|pvecm) '))));
+    expect(buildIdentityScript(), isNot(contains(r'$(pveversion')));
+  });
+
   test('job ids are random and well-formed', () {
     final ids = {for (var i = 0; i < 50; i++) newJobId()};
     expect(ids, hasLength(50));
