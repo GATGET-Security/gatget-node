@@ -15,6 +15,7 @@ import '../../data/servers/server_profile.dart';
 import '../../data/vpn/vpn_profile.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/vpn_labels.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../provisioning/form_widgets.dart';
 
 /// All WireGuard settings of a profile. Stored keys never come back to the
@@ -197,8 +198,10 @@ class _VpnEditorPageState extends ConsumerState<VpnEditorPage> {
                   validator: (v) => (v ?? '').trim().isEmpty ? l.vRequired : null,
                 ),
                 const SizedBox(height: 4),
-                _SecretField(
+                SecretField(
                   controller: _privateKey,
+                  textInputAction: TextInputAction.next,
+                  autovalidateMode: AutovalidateMode.onUnfocus,
                   label: l.vpnPrivateKey,
                   helper: _stored == null ? null : l.vpnKeepSecret,
                   suffix: IconButton(
@@ -315,8 +318,10 @@ class _VpnEditorPageState extends ConsumerState<VpnEditorPage> {
           },
         ),
         const SizedBox(height: 12),
-        _SecretField(
+        SecretField(
           controller: p.psk,
+          textInputAction: TextInputAction.next,
+          autovalidateMode: AutovalidateMode.onUnfocus,
           label: l.vpnPsk,
           helper: p.keepPsk ? l.vpnKeepSecret : l.optional,
           suffix: p.keepPsk
@@ -389,34 +394,4 @@ class _VpnEditorPageState extends ConsumerState<VpnEditorPage> {
       ),
     );
   }
-}
-
-/// A key: never visible, never offered to the keyboard or autofill.
-class _SecretField extends StatelessWidget {
-  const _SecretField({required this.controller, required this.label, this.helper, this.suffix, this.validator});
-
-  final TextEditingController controller;
-  final String label;
-  final String? helper;
-  final Widget? suffix;
-  final FormFieldValidator<String>? validator;
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    obscureText: true,
-    autocorrect: false,
-    enableSuggestions: false,
-    enableIMEPersonalizedLearning: false,
-    textInputAction: TextInputAction.next,
-    autovalidateMode: AutovalidateMode.onUnfocus,
-    validator: validator,
-    decoration: InputDecoration(
-      labelText: label,
-      helperText: helper,
-      helperMaxLines: 3,
-      errorMaxLines: 3,
-      suffixIcon: suffix,
-    ),
-  );
 }

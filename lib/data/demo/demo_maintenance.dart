@@ -222,6 +222,9 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) => Future.value();
 
   @override
+  Future<bool> nodeNeedsSudo(String node, SshExec exec) async => false;
+
+  @override
   bool canReachNode(String node) => true;
 
   @override

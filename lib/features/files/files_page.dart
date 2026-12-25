@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_browser.dart';
 import '../../app/file_clipboard.dart';
 import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
 import '../../app/remote_access.dart';
-import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
 import '../../data/files/sftp_fs.dart';
 import '../../data/ssh/ssh_host.dart';
@@ -192,7 +192,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   }
 
   Future<void> _start() async {
-    if (!mounted || ref.read(sshHostsProvider.notifier).byId(_at.host) == null) return;
+    if (!mounted || ref.read(fileHostsProvider).byId(_at.host) == null) return;
     _started = true;
     _query.clear();
     _browser
@@ -210,7 +210,7 @@ class FilePaneState extends ConsumerState<FilePane> {
     if (!_visible || s.path != RemotePath.parent(file)) return;
     // A directory that may not be listed can still hold a readable file.
     final reached = s.files != null || (s.error is RemoteFsException && !_unreachable(s.error!));
-    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    final host = ref.read(fileHostsProvider).byId(_at.host);
     if (reached && host != null) await openFileEditor(context, host, file, at: _at);
   }
 
@@ -247,7 +247,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final host = ref.watch(sshHostsProvider.select((hosts) => hosts.where((h) => h.id == _at.host).firstOrNull));
+    final host = ref.watch(fileHostsProvider.select((hosts) => hosts.where((h) => h.id == _at.host).firstOrNull));
     if (host == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l.fmTitle)),
@@ -379,7 +379,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   /// Everything that can be done here besides the files themselves.
   List<PopupMenuEntry<void>> menu() {
     final l = context.l10n;
-    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    final host = ref.read(fileHostsProvider).byId(_at.host);
     if (host == null) return const [];
     final path = ref.read(fileBrowserProvider(_at)).path;
     final actions = FileActions(context, ref, host, at: _at);
@@ -915,7 +915,7 @@ class _ClipboardBar extends ConsumerWidget {
     final what = n == 1 ? shown(clipboard.files.single.name) : l.fmEntries(n);
     final from = clipboard.host;
     final other = from.id != here.id;
-    final hosts = ref.watch(sshHostsProvider);
+    final hosts = ref.watch(fileHostsProvider);
     return Material(
       color: context.theme.colorScheme.surfaceContainerHigh,
       child: Padding(

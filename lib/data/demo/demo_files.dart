@@ -32,7 +32,19 @@ final class DemoFiles implements FileConnection {
     _build();
   }
 
+  /// A container that is opened through its node: hardly more than Debian.
+  DemoFiles.container(
+    String this._hostname, {
+    this.latency = const Duration(milliseconds: 60),
+    this.bytesPerSecond = 40 * 1024 * 1024,
+    DateTime? now,
+  }) : _guest = true,
+       _now = (now ?? DateTime.now()).toUtc() {
+    _build();
+  }
+
   final bool _guest;
+  String? _hostname;
 
   /// Delay of every answer, and the simulated speed; 0 is "at once".
   final Duration latency;
@@ -108,6 +120,27 @@ final class DemoFiles implements FileConnection {
     dir('/tmp', days: 0, mode: 0x3ff);
     dir('/root', mode: 0x1c0);
     text('/root/.bashrc', "# ~/.bashrc\nexport LS_OPTIONS='--color=auto'\nalias ll='ls \$LS_OPTIONS -l'\n", days: 200);
+    if (_hostname case final name?) {
+      text('/etc/hostname', '$name\n', days: 200);
+      text('/etc/hosts', '127.0.0.1 localhost\n127.0.1.1 $name\n', days: 200);
+      text('/etc/fstab', '# UNCONFIGURED FSTAB FOR BASE SYSTEM\n', days: 200);
+      text(
+        '/proc/self/mounts',
+        'proc /proc proc rw 0 0\nsysfs /sys sysfs rw 0 0\nnone /dev tmpfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n'
+            '/dev/mapper/pve-vm--1--disk--0 / ext4 rw,relatime 0 0\nnas.example:/share /mnt/nas nfs4 rw 0 0\n',
+        days: 0,
+      );
+      dir('/mnt/nas/shared', days: 6);
+      text('/mnt/nas/shared/readme.txt', 'Shared with other systems.\n', days: 6);
+      dir('/etc/systemd/system', days: 30);
+      text('/opt/app/config.yaml', 'listen: 0.0.0.0:8080\ndata: /var/lib/app\nlog_level: info\n', days: 3);
+      text('/opt/app/.env', 'TZ=Europe/Berlin\n', days: 3, mode: 0x180);
+      dir('/var/lib/app', days: 1);
+      large('/var/lib/app/app.db', 38 * 1024 * 1024, days: 0);
+      dir('/var/log', days: 0);
+      text('/var/log/app.log', 'INFO  started\nINFO  listening on :8080\n', days: 0);
+      return;
+    }
     if (_guest) {
       dir('/etc/samba', days: 60);
       text(

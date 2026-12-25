@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/demo/demo_files.dart';
 import '../data/demo/demo_shell.dart';
+import '../data/files/container_command.dart';
 import '../data/files/file_connection.dart';
 import '../data/files/sftp_fs.dart';
 import '../data/maintenance/records.dart' show MaintenanceStore;
@@ -12,11 +13,12 @@ import '../data/repository.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
+import 'container_files.dart';
 import 'file_browser.dart' show FileFavorites;
 import 'file_connections.dart' show FileConnections;
 import 'file_home.dart' show fileHomeProvider;
 import 'file_places.dart';
-import 'maintenance_providers.dart' show maintenanceRecordsProvider;
+import 'maintenance_providers.dart' show maintenanceBackendProvider, maintenanceRecordsProvider;
 import 'providers.dart';
 import 'recent_files.dart';
 
@@ -164,6 +166,12 @@ final demoGuestFilesProvider = Provider<DemoFiles>((ref) {
   return DemoFiles.guest();
 });
 
+/// Files of the demo containers that have no SSH host of their own.
+final demoContainerFilesProvider = Provider.family<DemoFiles, int>((ref, vmid) {
+  ref.watch(activeServerProvider.select((s) => s?.id));
+  return DemoFiles.container('ct$vmid');
+});
+
 /// Opens SSH sessions: resolves secrets, asks the user where needed and
 /// pins accepted host keys.
 final sshConnectorProvider = Provider<SshConnector>(SshConnector.new);
@@ -216,6 +224,7 @@ final class SshConnector {
 
   /// Connects for files. The demo hosts have files of their own.
   Future<FileConnection> openFiles(SshHost stale, {required SshPrompter? prompter}) async {
+    if (stale.container != null) return _openContainer(stale, prompter);
     final host = _current(stale);
     if (host.demo) {
       await _verifyDemo(host, prompter);
@@ -227,6 +236,35 @@ final class SshConnector {
       (credentials, prompter, onPin) =>
           SftpConnection.connect(host: host, credentials: credentials, prompter: prompter, onPin: onPin),
     );
+  }
+
+  /// The files of a container, from its node (ADR 0036). One sign-in: on the
+  /// connection that will be used, the machine first proves to be the node.
+  Future<FileConnection> _openContainer(SshHost stale, SshPrompter? prompter) async {
+    SshHost current() {
+      final now = _ref.read(fileHostsProvider).byId(stale.id);
+      if (now == null || now.credentialBinding != stale.credentialBinding) {
+        throw const SshException(SshFailure.connection, 'host not available');
+      }
+      return now;
+    }
+
+    final place = current().container!;
+    final node = _current(place.nodeHost);
+    if (node.demo) {
+      await _verifyDemo(node, prompter);
+      return _ref.read(demoContainerFilesProvider(place.vmid));
+    }
+    final connection = await _withCredentials(
+      node,
+      prompter,
+      (credentials, prompter, onPin) =>
+          SftpConnection.connect(host: node, credentials: credentials, prompter: prompter, onPin: onPin),
+    );
+    return connection.inside((exec) async {
+      final sudo = await _ref.read(maintenanceBackendProvider).nodeNeedsSudo(place.node, exec);
+      return ContainerCommand.build(node: place.node, vmid: place.vmid, marks: current().container!.marks, sudo: sudo);
+    });
   }
 
   /// Only hosts of the current mode, with their latest pin state: the demo

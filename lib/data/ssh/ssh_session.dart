@@ -186,6 +186,9 @@ abstract interface class SshExec {
 
 final class SshExecConnection implements SshExec {
   SshExecConnection._(this._client);
+
+  /// On a connection that was opened for something else.
+  SshExecConnection.on(this._client);
   final SSHClient _client;
 
   /// More output than any maintenance script produces.

@@ -5,14 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/files/files.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import 'container_files.dart';
 import 'file_connections.dart';
-import 'ssh_providers.dart';
 
 /// Files of a host for a page that does not show a directory: the storage
 /// analysis, the trash, a picture. Ends with the page.
 final fileSessionProvider = Provider.autoDispose.family<FileSession, String>((ref, hostId) {
   final connections = ref.watch(fileConnectionsProvider)..hold(hostId);
-  final session = FileSession._(connections, ref.read(sshHostsProvider.notifier).byId(hostId), hostId);
+  final session = FileSession._(connections, ref.read(fileHostsProvider).byId(hostId), hostId);
   ref.onDispose(() {
     unawaited(session._fs?.close());
     connections.release(hostId);

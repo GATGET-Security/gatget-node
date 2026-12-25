@@ -75,6 +75,9 @@ base class FaultyBackend implements MaintenanceBackend {
       inner.verifyHost(target, host, prompter: prompter);
 
   @override
+  Future<bool> nodeNeedsSudo(String node, SshExec exec) => inner.nodeNeedsSudo(node, exec);
+
+  @override
   bool canReachNode(String node) => reachable;
 
   @override

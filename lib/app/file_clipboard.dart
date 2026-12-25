@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
 import '../data/ssh/ssh_host.dart';
+import 'container_files.dart';
 import 'providers.dart';
-import 'ssh_providers.dart';
 
 /// Files waiting to be put somewhere else, on the same system or another.
 final class FileClipboard {
@@ -26,7 +26,7 @@ class FileClipboardController extends Notifier<FileClipboard?> {
     ref
       ..watch(activeServerProvider.select((s) => s?.id))
       // What was picked on one machine is never looked for on another one.
-      ..listen(sshHostsProvider, (_, hosts) {
+      ..listen(fileHostsProvider, (_, hosts) {
         final clip = state;
         if (clip == null) return;
         final now = hosts.where((h) => h.id == clip.host.id).firstOrNull;

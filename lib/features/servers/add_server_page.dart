@@ -19,6 +19,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_sheet.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../provisioning/form_widgets.dart';
 import '../vpn/vpn_actions.dart';
 import '../vpn/vpn_import.dart';
@@ -51,7 +52,6 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
 
   AuthMethod _auth = AuthMethod.apiToken;
   bool _remember = false;
-  bool _obscure = true;
   _Stage _stage = _Stage.idle;
   Object? _error;
   ServerProfile? _existing;
@@ -573,22 +573,15 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         ),
       ),
       const SizedBox(height: 16),
-      TextFormField(
+      SecretField(
         controller: _secret,
         enabled: !_busy,
-        autocorrect: false,
-        enableSuggestions: false,
-        enableIMEPersonalizedLearning: false,
-        obscureText: _obscure,
+        label: l.tokenSecretLabel,
+        hint: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+        helper: secretHint,
+        icon: LucideIcons.keyRound,
         validator: (v) => (v ?? '').trim().isEmpty && !_editing ? l.secretRequired : null,
-        onFieldSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: l.tokenSecretLabel,
-          hintText: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-          helperText: secretHint,
-          prefixIcon: const Icon(LucideIcons.keyRound),
-          suffixIcon: _obscureToggle(context),
-        ),
+        onSubmitted: (_) => _submit(),
       ),
       const SizedBox(height: 8),
       Card(
@@ -625,22 +618,15 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
         ),
       ),
       const SizedBox(height: 16),
-      TextFormField(
+      SecretField(
         controller: _password,
         enabled: !_busy,
-        obscureText: _obscure,
-        autocorrect: false,
-        enableSuggestions: false,
-        enableIMEPersonalizedLearning: false,
+        label: l.password,
+        helper: _editing && _existing!.savePassword ? secretHint : null,
+        icon: LucideIcons.lock,
         autofillHints: const [AutofillHints.password],
         validator: (v) => (v ?? '').isEmpty && !(_editing && _existing!.savePassword) ? l.passwordRequired : null,
-        onFieldSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: l.password,
-          helperText: _editing && _existing!.savePassword ? secretHint : null,
-          prefixIcon: const Icon(LucideIcons.lock),
-          suffixIcon: _obscureToggle(context),
-        ),
+        onSubmitted: (_) => _submit(),
       ),
       const SizedBox(height: 8),
       SwitchListTile(
@@ -652,12 +638,6 @@ class _AddServerPageState extends ConsumerState<AddServerPage> {
       ),
     ];
   }
-
-  Widget _obscureToggle(BuildContext context) => IconButton(
-    tooltip: _obscure ? context.l10n.showPassword : context.l10n.hidePassword,
-    icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
-    onPressed: () => setState(() => _obscure = !_obscure),
-  );
 }
 
 class _ErrorBox extends StatelessWidget {

@@ -5,6 +5,7 @@ import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/secret_field.dart';
 
 /// Asks for host keys, passwords and passphrases in dialogs. [context]
 /// returns `null` once the owning page is gone; every question then counts
@@ -90,13 +91,10 @@ class _SecretDialogState extends State<_SecretDialog> {
     // The keyboard leaves little room, above all in landscape.
     scrollable: true,
     title: Text(widget.title),
-    content: TextField(
+    content: SecretField(
       controller: _secret,
+      label: widget.label,
       autofocus: true,
-      obscureText: true,
-      autocorrect: false,
-      enableSuggestions: false,
-      decoration: InputDecoration(labelText: widget.label),
       onSubmitted: (v) => Navigator.of(context).pop(v),
     ),
     actions: [

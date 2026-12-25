@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
+import '../data/ssh/ssh_host.dart';
+import 'container_files.dart';
 import 'providers.dart';
-import 'ssh_providers.dart';
 
 /// Directories an administrator often needs. Offered on a host only after it
 /// was seen that they are there.
@@ -59,7 +60,7 @@ class FilePlaces extends Notifier<List<String>> {
     }
     if (!ref.mounted) return;
     state = found;
-    if (ref.read(sshHostsProvider.notifier).byId(hostId)?.demo ?? true) return;
+    if (ref.read(fileHostsProvider).byId(hostId)?.demo ?? true) return;
     await ref.read(keyValueStoreProvider).setString(keyOf(hostId), jsonEncode(found));
   }
 

@@ -4,6 +4,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'content_hash.dart';
+import 'critical_path.dart';
+import 'mounts.dart';
 import 'new_tree.dart';
 import 'remote_file.dart';
 import 'remote_fs.dart';
@@ -51,6 +53,13 @@ final class TreeScan {
 
   /// The server does not say where another file system begins.
   bool mountsUnknown = false;
+
+  /// Storage the entries lie on, if it is not the disk of the system: a
+  /// network share, or a directory that others may use as well.
+  Mount? storage;
+
+  /// Whether the system or a service depends on something in it.
+  bool critical = false;
 
   /// Where each directory really is. Until the deletion, a link may have
   /// taken its place.
@@ -950,13 +959,22 @@ final class FileOperations {
         ))
           r,
     ]);
+    // Two places of one disk look the same to the server, so its own list is
+    // needed to see that a directory was put into another one.
+    final mounts = forDeletion ? await Mount.read(fs) : null;
     for (final root in scan.roots) {
       if (root.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, root.path);
       if (forDeletion) await checkRemovable(root.path);
       final top = await fs.stat(root.path, followLinks: false);
       scan.add(top);
       final above = RemotePath.parent(top.path);
-      if (forDeletion) scan._real[above] = await fs.resolve(above);
+      if (forDeletion) {
+        final real = RemotePath.join(scan._real[above] = await fs.resolve(above), RemotePath.name(top.path));
+        final inside = mounts?.where((m) => RemotePath.isWithin(m.path, real)).firstOrNull;
+        if (inside != null) throw RemoteFsException(FileFailure.mountPoint, inside.path);
+        scan.storage ??= _storageOf(real, mounts);
+        scan.critical = scan.critical || CriticalPath.matches(real);
+      }
       if (top.type != RemoteFileType.directory) continue;
       final home = forDeletion ? await fs.fileSystem(above) : null;
       if (forDeletion && home == null) scan.mountsUnknown = true;
@@ -977,6 +995,9 @@ final class FileOperations {
           for (final f in part) {
             if (f.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, f.path);
             scan.add(f);
+            if (forDeletion && !scan.critical) {
+              scan.critical = CriticalPath.matches(RemotePath.join(scan._real[directory]!, f.name));
+            }
             if (f.type == RemoteFileType.directory) open.add(f.path);
             if (scan.entries.length > maxEntries) throw RemoteFsException(FileFailure.tooMany, root.path);
           }
@@ -1020,6 +1041,21 @@ final class FileOperations {
     ...['/usr/bin', '/usr/lib', '/usr/lib32', '/usr/lib64', '/usr/sbin', '/usr/share', '/var/cache', '/var/lib'],
     ...['/var/lib/docker', '/var/lib/dpkg', '/var/lib/lxc', '/var/lib/pve-cluster', '/var/lib/vz', '/var/log'],
   };
+
+  static Mount? _storageOf(String real, List<Mount>? mounts) {
+    final m = mounts == null ? null : Mount.of(real, mounts);
+    return m == null || m.path == RemotePath.root || m.isVirtual ? null : m;
+  }
+
+  /// What there is to know before [path] itself is changed, moved or
+  /// replaced: whether the system depends on it, and the storage it lies on
+  /// if that is not the disk of the system.
+  Future<({bool critical, String real, Mount? storage})> concerns(String path) async {
+    final real = path == RemotePath.root
+        ? path
+        : RemotePath.join(await fs.resolve(RemotePath.parent(path)), RemotePath.name(path));
+    return (critical: CriticalPath.matches(real), real: real, storage: _storageOf(real, await Mount.read(fs)));
+  }
 
   /// Refuses to delete or move what the system needs to run.
   Future<void> checkRemovable(String path) async {
@@ -1091,6 +1127,8 @@ final class FileOperations {
     if (now.type == RemoteFileType.link || now.mode == null) {
       throw RemoteFsException(FileFailure.unsupported, file.path);
     }
+    // Whatever took its name since keeps its permissions.
+    if (now.type != file.type || now.uid != file.uid) throw RemoteFsException(FileFailure.changed, file.path);
     final mode = now.mode! & ~0x1ff | bits & 0x1ff;
     if (now.type == RemoteFileType.file) {
       final RemoteWriter open;
@@ -1109,6 +1147,31 @@ final class FileOperations {
       }
     }
     await fs.setMode(file.path, mode);
+  }
+
+  /// Gives [file] to another user and group. Only this one entry: nothing
+  /// below a directory changes. The kernel takes special rights (setuid,
+  /// capabilities) away with it, and they stay away: they were meant for
+  /// another owner. Links are left alone, the server would follow them.
+  Future<void> changeOwner(RemoteFile file, int uid, int gid) async {
+    final now = await fs.stat(file.path, followLinks: false);
+    if (now.type != RemoteFileType.file && now.type != RemoteFileType.directory || now.uid == null) {
+      throw RemoteFsException(FileFailure.unsupported, file.path);
+    }
+    if (now.type != file.type || now.uid != file.uid || now.gid != file.gid) {
+      throw RemoteFsException(FileFailure.changed, file.path);
+    }
+    // On the open file: its name may lead to another one by now.
+    final open = await fs.openForAttributes(file.path);
+    try {
+      final there = await open.stat();
+      if (there.type != now.type || there.uid != now.uid || there.gid != now.gid || there.mode != now.mode) {
+        throw RemoteFsException(FileFailure.changed, file.path);
+      }
+      await open.setOwner(uid, gid);
+    } finally {
+      await open.abort();
+    }
   }
 
   /// Looks for names containing [query] below [directory], the nearest

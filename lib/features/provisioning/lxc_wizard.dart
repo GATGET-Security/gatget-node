@@ -9,6 +9,7 @@ import '../../app/providers.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../tasks/task_runner.dart';
 import 'common_fields.dart';
 import 'download_page.dart';
@@ -29,7 +30,6 @@ class LxcDraft extends ChangeNotifier {
   String? storage;
   bool start = true;
   bool onBoot = false;
-  bool obscure = true;
   final vmid = TextEditingController();
   final hostname = TextEditingController();
   final password = TextEditingController();
@@ -313,34 +313,19 @@ class _AccessStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FormNotice(text: l.accessHint, icon: LucideIcons.keyRound),
-          TextFormField(
+          SecretField(
             controller: d.password,
-            obscureText: d.obscure,
-            autocorrect: false,
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
+            label: l.rootPassword,
             autofillHints: const [AutofillHints.newPassword],
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: validatorFor(context, (v) => validatePassword(v, optional: true)),
-            decoration: InputDecoration(
-              labelText: l.rootPassword,
-              suffixIcon: IconButton(
-                tooltip: d.obscure ? l.showPassword : l.hidePassword,
-                icon: Icon(d.obscure ? LucideIcons.eye : LucideIcons.eyeOff),
-                onPressed: () => d.update((d) => d.obscure = !d.obscure),
-              ),
-            ),
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          SecretField(
             controller: d.password2,
-            obscureText: d.obscure,
-            autocorrect: false,
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
+            label: l.repeatPassword,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (v) => (v ?? '') == d.password.text ? null : problemText(context, InputProblem.passwordMismatch),
-            decoration: InputDecoration(labelText: l.repeatPassword),
           ),
           const SizedBox(height: 16),
           TextFormField(

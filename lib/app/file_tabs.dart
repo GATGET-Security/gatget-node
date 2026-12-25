@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'container_files.dart';
 import 'file_browser.dart';
 import 'providers.dart';
-import 'ssh_providers.dart';
 
 /// One open directory of the file manager. Where it is now and what is
 /// selected is known to its [FileBrowser].
@@ -56,7 +56,7 @@ class FileTabsController extends Notifier<FileTabs> {
   FileTabs build() {
     ref
       ..watch(activeServerProvider.select((s) => s?.id))
-      ..listen(sshHostsProvider, (_, hosts) {
+      ..listen(fileHostsProvider, (_, hosts) {
         final ids = {for (final h in hosts) h.id};
         for (final t in state.all) {
           if (!ids.contains(t.hostId)) close(t.id);

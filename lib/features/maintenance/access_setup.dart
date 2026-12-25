@@ -14,6 +14,7 @@ import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../provisioning/form_widgets.dart';
 import '../servers/tfa_dialog.dart';
 import '../tasks/task_runner.dart';
@@ -111,7 +112,6 @@ class _AccessSheet extends ConsumerStatefulWidget {
 
 class _AccessSheetState extends ConsumerState<_AccessSheet> {
   final _password = TextEditingController();
-  bool _obscure = true;
   bool _busy = false;
   bool _showOthers = false;
   Object? _error;
@@ -226,28 +226,15 @@ class _AccessSheetState extends ConsumerState<_AccessSheet> {
               if (offerRoot) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TextField(
+                  child: SecretField(
                     controller: _password,
-                    obscureText: _obscure,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    enableIMEPersonalizedLearning: false,
+                    label: l.accRootPassword,
+                    helper: l.accRootHint,
+                    errorText: _error == null ? null : describeError(context, _error!).title,
                     enabled: !_busy,
                     textInputAction: TextInputAction.done,
                     onChanged: (_) => setState(() {}),
                     onSubmitted: (_) => unawaited(_signIn()),
-                    decoration: InputDecoration(
-                      labelText: l.accRootPassword,
-                      helperText: l.accRootHint,
-                      helperMaxLines: 4,
-                      errorText: _error == null ? null : describeError(context, _error!).title,
-                      errorMaxLines: 3,
-                      suffixIcon: IconButton(
-                        tooltip: _obscure ? l.showPassword : l.hidePassword,
-                        icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
                   ),
                 ),
                 Padding(

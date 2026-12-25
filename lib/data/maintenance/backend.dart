@@ -49,6 +49,11 @@ abstract interface class MaintenanceBackend {
   /// [AccessProblem.wrongMachine] if not.
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter});
 
+  /// Whether acting as root over [exec] takes `sudo`, after the machine at its
+  /// end proved to be [node]. Throws [AccessProblem.wrongMachine] if it is
+  /// not, and [AccessProblem.notRoot] if a password would be needed.
+  Future<bool> nodeNeedsSudo(String node, SshExec exec);
+
   /// Whether updates of [node] and its containers can be installed as
   /// things are: an SSH host is assigned, or the sign-in opens a root shell.
   bool canReachNode(String node);

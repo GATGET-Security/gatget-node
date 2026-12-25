@@ -14,6 +14,7 @@ import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
 import '../../ui/widgets/choice_segments.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
 
@@ -295,15 +296,10 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                   ),
                   if (_remember) ...[
                     const SizedBox(height: 8),
-                    TextFormField(
+                    SecretField(
                       controller: _password,
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: l.password,
-                        helperText: _keepPassword ? l.sshSecretKeep : null,
-                      ),
+                      label: l.password,
+                      helper: _keepPassword ? l.sshSecretKeep : null,
                       validator: (v) =>
                           (v ?? '').isEmpty && !_keepPassword ? problemText(context, InputProblem.required) : null,
                     ),
@@ -332,13 +328,7 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _passphrase,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: InputDecoration(labelText: l.sshPassphrase, helperText: l.sshPassphraseHint),
-                  ),
+                  SecretField(controller: _passphrase, label: l.sshPassphrase, helper: l.sshPassphraseHint),
                 ],
                 if ((_hasStoredKey || _hasStoredPassword) && !_identityKept) ...[
                   const SizedBox(height: 8),
