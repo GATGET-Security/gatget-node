@@ -822,18 +822,27 @@ pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busy
       return app.c.read(fileHostsProvider).byId(used.id)!;
     }
 
-    Future<FileConnection> connect(SshHost host) =>
-        app.c.read(sshConnectorProvider).openFiles(host, prompter: prompter);
+    Future<FileConnection> connect(SshHost host) async {
+      final c = await app.c.read(sshConnectorProvider).openFiles(host, prompter: prompter);
+      addTearDown(c.close);
+      return c;
+    }
 
     /// What a person sees who looks into the container from the node.
     Future<String> inside(int vmid, String command) =>
         _onNode("pct exec $vmid -- /bin/bash -c '${command.replaceAll("'", r"'\''")}' </dev/null");
     Future<String> running(int vmid) => _onNode(
-      'pgrep -af "[g]atget-node: files of container $vmid"; pgrep -af "[p]ct exec $vmid"; '
+      'pgrep -af "[g]atget-node: files of container $vmid"; pgrep -af "[p]ct exec $vmid -- /bin/sh"; '
       'pct exec $vmid -- pgrep -a sftp-server </dev/null',
     );
-    Future<void> gone(int vmid) =>
-        until('nothing left of container $vmid', () async => (await running(vmid)).isEmpty, seconds: 20);
+    Future<void> gone(int vmid) async {
+      for (var left = 'something', i = 0; left.isNotEmpty; i++) {
+        left = await running(vmid);
+        if (i > 20) fail('left of container $vmid:\n$left');
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+
     Matcher problem(ContainerProblem p) => throwsA(isA<ContainerException>().having((e) => e.problem, 'problem', p));
 
     setUpAll(() async {
@@ -953,7 +962,7 @@ echo made
         final shared = await ops.concerns('/mnt/shared/host.txt');
         expect(shared.storage?.path, '/mnt/shared');
         await expectLater(
-          ops.scan([await fs.stat('/mnt')], forDeletion: true),
+          ops.scan([await fs.stat('/mnt/shared')], forDeletion: true),
           throwsA(isA<RemoteFsException>().having((e) => e.kind, 'kind', FileFailure.mountPoint)),
         );
         expect(await _onNode('cat /srv/shared/host.txt'), 'host');
