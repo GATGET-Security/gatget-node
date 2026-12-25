@@ -77,7 +77,7 @@ analyze, test, and whether the release APK builds. Signed APKs come only from
   - Sizes use IEC units (GiB), as in the Proxmox UI.
 - **Maintenance scripts** (ADR 0015): no free text into a shell, no lock removal, no automatic restart, repair, source change or release upgrade, no retry of a write. A lost answer is *unknown*.
 - **Docker** (ADR 0028): never delete images, volumes, networks or data; local socket only; no installation; environment variables and commands of containers never leave the system.
-- **Files** (ADR 0029): no overwriting or deleting without a confirmation of exactly that, no following of links while deleting, no command on the server, no storage permission.
+- **Files** (ADR 0029): no overwriting or deleting without a confirmation of exactly that, no following of links while deleting, no command on the server except the fixed one of ADR 0036 (only checked numbers, node name and marks in it, never a path), no storage permission.
 - Do not copy code from AGPL/GPL projects (including the official Proxmox app).
   - Protocol knowledge is fine.
   - Code is not. See ADR 0001/0002.

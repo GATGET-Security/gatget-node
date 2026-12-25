@@ -7,33 +7,37 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/file_browser.dart';
+import 'package:gatget_node/app/file_clipboard.dart';
 import 'package:gatget_node/app/file_home.dart';
 import 'package:gatget_node/app/file_links.dart';
 import 'package:gatget_node/app/file_tabs.dart';
-import 'package:gatget_node/app/file_clipboard.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/files/files.dart';
+import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
+import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/docker/docker_page.dart';
 import 'package:gatget_node/features/files/add_connection.dart';
 import 'package:gatget_node/features/files/archive_sheets.dart';
+import 'package:gatget_node/features/files/container_access.dart';
 import 'package:gatget_node/features/files/file_sheets.dart';
 import 'package:gatget_node/features/files/places.dart';
 import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/trash_page.dart';
+import 'package:gatget_node/features/terminal/ssh_diagnosis_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
 import 'package:gatget_node/features/vpn/vpn_import.dart';
@@ -49,25 +53,9 @@ import '../../test/helpers/access_backend.dart';
 import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/files_app.dart';
+import '../../test/helpers/fonts.dart';
 import '../../test/helpers/test_app.dart';
 import '../../test/helpers/vpn_app.dart' hide settle;
-
-Future<void> _loadFont(String family, List<String> paths) async {
-  final loader = FontLoader(family);
-  for (final p in paths) {
-    final bytes = File(p).readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
-  }
-  await loader.load();
-}
-
-String _flutterRoot() {
-  final env = Platform.environment['FLUTTER_ROOT'];
-  if (env != null) return env;
-  return File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.parent.path;
-}
-
-String _pubCache() => Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
 
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
@@ -102,6 +90,17 @@ void _showArrows(WidgetTester tester) {
   }
 }
 
+/// Scrolls what is on top until [f] can be tapped.
+Future<void> _reach(WidgetTester tester, Finder f) async {
+  for (var i = 0; i < 40 && f.hitTestable().evaluate().isEmpty; i++) {
+    await tester.dragFrom(
+      tester.view.physicalSize.center(Offset.zero) / tester.view.devicePixelRatio,
+      Offset(0, i < 15 ? -90 : 90),
+    );
+    await settle(tester);
+  }
+}
+
 /// The Docker page of the demo container with several Compose projects.
 Future<void> _openDocker(WidgetTester tester, ProviderContainer container) async {
   container.read(routerProvider).go(Routes.docker);
@@ -116,20 +115,20 @@ Future<void> _openDocker(WidgetTester tester, ProviderContainer container) async
 
 void main() {
   setUpAll(() async {
-    final fonts = '${_flutterRoot()}/bin/cache/artifacts/material_fonts';
-    await _loadFont('Roboto', [
+    final fonts = '${flutterRoot()}/bin/cache/artifacts/material_fonts';
+    await loadFont('Roboto', [
       for (final w in ['Regular', 'Medium', 'Bold', 'Light']) '$fonts/Roboto-$w.ttf',
     ]);
     // Android has its own; without one here the terminal shows boxes.
     for (final mono in ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/System/Library/Fonts/Menlo.ttc']) {
-      if (File(mono).existsSync()) await _loadFont('monospace', [mono]);
+      if (File(mono).existsSync()) await loadFont('monospace', [mono]);
     }
-    await _loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
-    final lucide = Directory('${_pubCache()}/hosted/pub.dev')
+    await loadFont('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
+    final lucide = Directory('${pubCache()}/hosted/pub.dev')
         .listSync()
         .whereType<Directory>()
         .lastWhere((d) => d.path.contains('lucide_icons_flutter-'));
-    await _loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
+    await loadFont('packages/lucide_icons_flutter/Lucide', ['${lucide.path}/assets/lucide.ttf']);
   });
 
   // The pictures of the README: copy out/readme_*.png to docs/images/.
@@ -191,6 +190,8 @@ void main() {
         unawaited(container.read(fileBrowserProvider((host: id, tab: 0)).notifier).open('/etc'));
         await shot('files');
         tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+        final server = container.read(activeServerProvider)!.id;
+        await container.read(containerFilesProvider(server).notifier).setEnabled(enabled: true);
         router.go(Routes.files);
         await shot('files_home');
         router.go(Routes.filesOf(id, path: '/opt'));
@@ -473,6 +474,169 @@ void main() {
           await tester.drag(find.byType(Scrollable).last, const Offset(0, 2000));
           await shot('home_rest');
         }
+        await unmountApp(tester);
+        debugDisableShadows = true;
+      });
+    }
+
+    for (final (name, size, scale) in [
+      ('phone', const Size(393, 852), 1.0),
+      ('small', const Size(320, 640), 1.3),
+      ('tablet', const Size(1100, 760), 1.0),
+    ]) {
+      // Files of containers through the node, questions, diagnosis, keys.
+      testWidgets('container files $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const own = SshHost(
+          id: 'own',
+          name: 'jellyfin',
+          host: '127.0.0.1',
+          port: 1,
+          username: 'root',
+          hostKeyFingerprint: 'SHA256:1',
+          hostKeyType: 'ssh-ed25519',
+        );
+        const node = SshHost(
+          id: 'n',
+          name: 'pve',
+          host: '192.0.2.2',
+          username: 'root',
+          hostKeyFingerprint: 'SHA256:2',
+          hostKeyType: 'ssh-ed25519',
+        );
+        final t = await realFilesApp(
+          tester,
+          size: size,
+          hosts: const [node, own],
+          settings: '{"theme":"$mode","lang":"de","refresh":0}',
+        );
+        final app = t.app;
+        t.backend.sshFacts = const SshServerFacts(
+          program: SshProgram.openssh,
+          running: false,
+          enabled: false,
+          ports: {2222},
+          root: RootLogin.keysOnly,
+          password: true,
+          sftp: true,
+        );
+        final router = app.read(routerProvider);
+        Future<void> shot(String step) async {
+          await settle(tester);
+          _showArrows(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_8_${name}_$step.png'));
+        }
+
+        await shot('00_overview_folded');
+        router.go(Routes.files);
+        await settle(tester);
+        final known = app.listen(knownSystemsProvider('home'), (_, _) {});
+        final systems = known.read();
+        known.close();
+        Future<void> assign(bool Function(MaintenanceTarget t) which, SshHost h) => tester.runAsync(
+          () => app.read(fileLinksProvider).assign('home', systems.firstWhere((s) => which(s.target)).target, (
+            state: LinkState.proven,
+            host: h,
+            marks: const <String>{},
+          )),
+        );
+        await assign((t) => t.kind == SystemKind.node, node);
+        await assign((t) => t.vmid == 100, own);
+        await shot('01_home_offer');
+        BuildContext context() => tester.element(find.byType(Navigator).last);
+        unawaited(showContainerAccess(context(), 'home'));
+        await shot('02_risks');
+        await systemBack(tester);
+        await tester.runAsync(() => app.read(containerFilesProvider('home').notifier).setEnabled(enabled: true));
+        await shot('03_home_containers');
+        final row = find.textContaining('Über Proxmox · ');
+        await tester.ensureVisible(row.first);
+        await settle(tester);
+        await tester.tap(row.first);
+        await shot('04_container');
+        final place = app.read(containerHostsProvider).first;
+        router.go(Routes.filesOf(place.id, path: '/etc'));
+        await settle(tester);
+        Future<void> menu(String file, String entry) async {
+          await _reach(tester, find.byTooltip('Aktionen für $file'));
+          await tester.tap(find.byTooltip('Aktionen für $file').last);
+          await settle(tester);
+          if (entry.isEmpty) return;
+          await _reach(tester, find.text(entry));
+          await tester.tap(find.text(entry).last);
+          await settle(tester);
+        }
+
+        await menu('hosts', '');
+        await shot('05_menu');
+        await systemBack(tester);
+        await settle(tester);
+        await menu('hosts', 'Eigentümer ändern');
+        await shot('06_owner');
+        await systemBack(tester);
+        await settle(tester);
+        await menu('hosts', 'Löschen');
+        await shot('07_delete_critical');
+        await systemBack(tester);
+        await settle(tester);
+
+        unawaited(
+          tester
+              .state<NavigatorState>(find.byType(Navigator).last)
+              .push(MaterialPageRoute<void>(builder: (_) => const SshDiagnosisPage(host: own))),
+        );
+        await settle(tester);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await shot('08_diagnosis');
+        final look = find.text('Im System nachsehen');
+        if (look.evaluate().isNotEmpty) {
+          await tester.ensureVisible(look);
+          await tester.tap(look);
+          await shot('09_diagnosis_inside');
+        }
+        await systemBack(tester);
+        await settle(tester);
+        router.go(Routes.files);
+        await settle(tester);
+        await _reach(tester, find.byTooltip('Aktionen für Fileserver'));
+        await tester.tap(find.byTooltip('Aktionen für Fileserver').last);
+        await shot('10_host_menu');
+        await _reach(tester, find.text('SSH-Verbindung löschen'));
+        await tester.tap(find.text('SSH-Verbindung löschen').last);
+        await shot('11_host_delete');
+        await unmountApp(tester);
+        debugDisableShadows = true;
+      });
+
+      testWidgets('terminal keys $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final app = await pumpApp(tester, size: size, prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'});
+        await app.read(serversProvider.notifier).addDemo();
+        await settle(tester);
+        app.read(routerProvider).go(Routes.terminal);
+        await settle(tester);
+        await _reach(tester, find.text('Demo SSH'));
+        await tester.tap(find.text('Demo SSH').hitTestable().first);
+        await settle(tester);
+        if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+          await tester.tap(find.byType(FilledButton).last);
+          await settle(tester);
+        }
+        Future<void> shot(String step) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/${mode}_9_${name}_$step.png'));
+        }
+
+        await tester.tap(find.text('Ctrl').first);
+        await tester.pump();
+        await tester.tap(find.text('Shift').first);
+        await shot('keys');
+        await tester.tap(find.byTooltip('Vollbild').first);
+        await shot('fullscreen');
         await unmountApp(tester);
         debugDisableShadows = true;
       });

@@ -1,8 +1,10 @@
 /// The file manager without any user interface (ADR 0029).
 library;
 
+export 'accounts.dart';
 export 'archive.dart';
 export 'content_hash.dart';
+export 'critical_path.dart';
 export 'disk_usage.dart';
 export 'file_operations.dart';
 export 'mounts.dart';

@@ -15,6 +15,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/servers/server_profile.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../servers/certificate_sheet.dart';
 import '../servers/server_switcher.dart';
 import '../vpn/vpn_actions.dart';
@@ -141,7 +142,6 @@ class _PasswordPrompt extends ConsumerStatefulWidget {
 
 class _PasswordPromptState extends ConsumerState<_PasswordPrompt> {
   final _controller = TextEditingController();
-  bool _obscure = true;
   bool _remember = false;
   bool _busy = false;
 
@@ -182,25 +182,14 @@ class _PasswordPromptState extends ConsumerState<_PasswordPrompt> {
                 style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
               ),
               const SizedBox(height: 20),
-              TextField(
+              SecretField(
                 controller: _controller,
-                obscureText: _obscure,
+                label: l.password,
+                errorText: widget.error == null ? null : describeError(context, widget.error!).title,
                 autofocus: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                enableIMEPersonalizedLearning: false,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(
-                  labelText: l.password,
-                  errorText: widget.error == null ? null : describeError(context, widget.error!).title,
-                  suffixIcon: IconButton(
-                    tooltip: _obscure ? l.showPassword : l.hidePassword,
-                    icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
-                ),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

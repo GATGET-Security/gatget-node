@@ -424,36 +424,49 @@ class _FavoritesSection extends ConsumerWidget {
   }
 }
 
+/// What happened lately, folded away: problems have their own place at the
+/// top. Looks and works like the files opened last.
 class _ActivitySection extends ConsumerWidget {
   const _ActivitySection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final open = ref.watch(settingsProvider.select((s) => s.activityExpanded));
     final tasks = ref.watch(recentTasksProvider);
     final overview = ref.watch(overviewProvider).value?.value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(
-          l.recentActivity,
-          trailing: TextButton(onPressed: () => context.go(Routes.tasks), child: Text(l.showAll)),
-        ),
-        switch (tasks) {
-          AsyncValue(:final value?) when value.isEmpty => Card(
-            child: EmptyHint(icon: LucideIcons.listChecks, text: l.noTasks),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: ListCard(
+        children: [
+          Semantics(
+            expanded: open,
+            child: ListTile(
+              minTileHeight: 52,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: const Icon(LucideIcons.history, size: 21),
+              title: Text(l.recentActivity, style: context.text.titleMedium?.copyWith(fontSize: 16)),
+              trailing: Icon(open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 20),
+              onTap: () => unawaited(
+                ref.read(settingsProvider.notifier).update((s) => s.copyWith(activityExpanded: !s.activityExpanded)),
+              ),
+            ),
           ),
-          AsyncValue(:final value?) => ListCard(
-            children: [
-              for (final t in value.take(3)) TaskRow(task: t, guestName: overview?.guestById(t.vmid ?? -1)?.name),
-            ],
-          ),
-          AsyncValue(:final error?) => Card(child: ErrorPanel(error: error)),
-          _ => const Card(
-            child: SizedBox(height: 64, child: Center(child: CircularProgressIndicator())),
-          ),
-        },
-      ],
+          if (open) ...[
+            ...switch (tasks) {
+              AsyncValue(:final value?) when value.isEmpty => [
+                EmptyHint(icon: LucideIcons.listChecks, text: l.noTasks),
+              ],
+              AsyncValue(:final value?) => [
+                for (final t in value.take(3)) TaskRow(task: t, guestName: overview?.guestById(t.vmid ?? -1)?.name),
+              ],
+              AsyncValue(:final error?) => [ErrorPanel(error: error)],
+              _ => const [SizedBox(height: 64, child: Center(child: CircularProgressIndicator()))],
+            },
+            TextButton(onPressed: () => context.go(Routes.tasks), child: Text(l.showAll)),
+          ],
+        ],
+      ),
     );
   }
 }

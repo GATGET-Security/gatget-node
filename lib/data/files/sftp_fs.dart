@@ -4,6 +4,10 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
+// The library speaks SFTP over any channel, but exports the type of one only
+// as that of `SSHSession.channel`.
+// ignore: implementation_imports
+import 'package:dartssh2/src/ssh_channel.dart';
 
 import '../../core/files/file_operations.dart';
 import '../../core/files/remote_file.dart';
@@ -11,13 +15,18 @@ import '../../core/files/remote_fs.dart';
 import '../../core/files/remote_path.dart';
 import '../ssh/ssh_host.dart';
 import '../ssh/ssh_session.dart';
+import 'container_command.dart';
 import 'file_connection.dart';
 
 /// SFTP over the SSH connection of a saved host (ADR 0029). Signing in and
 /// the check of the host key are those of the terminal.
 final class SftpConnection implements FileConnection {
-  SftpConnection._(this._client);
+  SftpConnection._(this._client, this._command);
   final SSHClient _client;
+
+  /// Starts the server of a container, see [ContainerCommand]. Without it the
+  /// machine itself serves its files.
+  final String? _command;
 
   static Future<SftpConnection> connect({
     required SshHost host,
@@ -25,20 +34,34 @@ final class SftpConnection implements FileConnection {
     required SshPrompter prompter,
     required Future<void> Function(SshHostKey key) onPin,
     Duration timeout = const Duration(seconds: 15),
+    void Function(Set<String>? methods)? onMethods,
   }) => withSshClient(
     host: host,
     credentials: credentials,
     prompter: prompter,
     onPin: onPin,
     timeout: timeout,
-    use: (client) async => SftpConnection._(client),
+    onMethods: onMethods,
+    use: (client) async => SftpConnection._(client, null),
   );
+
+  /// The same connection, for the files of a container on that machine.
+  /// [command] first looks at the machine, on this very connection.
+  Future<SftpConnection> inside(Future<String> Function(SshExec exec) command) async {
+    try {
+      return SftpConnection._(_client, await command(SshExecConnection.on(_client)));
+    } on Object {
+      await close();
+      rethrow;
+    }
+  }
 
   @override
   bool get isClosed => _client.isClosed;
 
   @override
   Future<RemoteFs> open() async {
+    if (_command case final command?) return _openInside(command);
     try {
       final sftp = await _client.sftp().timeout(_greeting);
       final handshake = await sftp.handshake.timeout(_greeting);
@@ -60,7 +83,39 @@ final class SftpConnection implements FileConnection {
     }
   }
 
+  Future<RemoteFs> _openInside(String command) async {
+    final SSHSession session;
+    try {
+      session = await _client.execute(command).timeout(_greeting);
+    } on Object {
+      // Not even an answer to the wish: the connection is gone.
+      await close();
+      throw const RemoteFsException(FileFailure.lost);
+    }
+    // Only the exit code of our own program counts. What the container says
+    // on the side is thrown away.
+    unawaited(session.stderr.drain<void>().catchError((Object _) {}));
+    try {
+      final sftp = SftpClient(_ProcessChannel(session));
+      final handshake = await Future.any([
+        sftp.handshake,
+        session.done.then((_) => throw const ContainerException(ContainerProblem.failed)),
+      ]).timeout(_start);
+      final fs = SftpFs._(_client, sftp, handshake.extensions, session: session);
+      return fs;
+    } on Object catch (e) {
+      // The end of the output comes before the exit code.
+      final code = e is TimeoutException ? null : await session.waitForExit(timeout: const Duration(seconds: 8));
+      session.close();
+      if (_client.isClosed) throw const RemoteFsException(FileFailure.lost);
+      throw ContainerException(ContainerCommand.problemOf(code) ?? ContainerProblem.failed);
+    }
+  }
+
   static const _greeting = Duration(seconds: 12);
+
+  /// `pct` alone took eleven seconds on a slow node.
+  static const _start = Duration(seconds: 45);
 
   /// Detail of [FileFailure.unsupported] when there is no SFTP at all.
   static const noSftp = 'no sftp';
@@ -71,17 +126,57 @@ final class SftpConnection implements FileConnection {
   }
 }
 
+/// Input and output of a program, as a channel for SFTP.
+final class _ProcessChannel implements SSHChannel {
+  _ProcessChannel(this._session);
+  final SSHSession _session;
+
+  @override
+  Stream<SSHChannelData> get stream => _session.stdout.map(SSHChannelData.new);
+
+  @override
+  void addData(Uint8List data, {int? type}) => _session.stdin.add(data);
+
+  @override
+  Future<void> close() async => _session.close();
+
+  @override
+  void destroy() => _session.channel.destroy();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 final class SftpFs implements RemoteFs {
   /// The library always prefers a rename that overwrites if the server
   /// offers one. [rename] must never overwrite, so that offer is taken out
   /// of the list.
-  SftpFs._(this._client, this._sftp, Map<String, String> extensions) {
+  SftpFs._(this._client, this._sftp, Map<String, String> extensions, {SSHSession? session})
+    : _inside = session != null {
     extensions.remove('posix-rename@openssh.com');
+    if (session == null) return;
+    // The container was switched off, or the node ended the session. The
+    // connection to the node may live on.
+    void ended(Object? _) => _end();
+    unawaited(session.done.then(ended, onError: ended));
+    _heartbeat = Timer.periodic(ContainerCommand.heartbeat, (_) {
+      if (isClosed) return _end();
+      unawaited(_sftp.stat(RemotePath.root).then((_) {}, onError: (Object _) {}));
+    });
   }
 
   final SSHClient _client;
   final SftpClient _sftp;
+
+  /// In a container, through its node.
+  final bool _inside;
+  Timer? _heartbeat;
   bool _closed = false;
+
+  void _end() {
+    _closed = true;
+    _heartbeat?.cancel();
+  }
 
   /// Longest wait for a single answer. A server that is silent for longer is
   /// treated as gone.
@@ -96,7 +191,7 @@ final class SftpFs implements RemoteFs {
   @override
   Future<void> close() async {
     if (_closed) return;
-    _closed = true;
+    _end();
     unawaited(_sftp.close().then((_) {}, onError: (Object _) {}));
   }
 
@@ -113,11 +208,15 @@ final class SftpFs implements RemoteFs {
     if (e is RemoteFsException) return e;
     if (e is TimeoutException) {
       // The answer may still come, but to a question nobody remembers.
-      _closed = true;
+      _end();
       unawaited(_client.close());
       return RemoteFsException(FileFailure.lost, path);
     }
-    if (e is SftpAbortError || e is SocketException || isClosed) return RemoteFsException(FileFailure.lost, path);
+    if (e is SftpAbortError || e is SocketException || isClosed) {
+      // The channel does not come back, even if the connection still stands.
+      if (e is SftpAbortError) _end();
+      return RemoteFsException(FileFailure.lost, path);
+    }
     if (e is SftpExtensionError) return RemoteFsException(FileFailure.unsupported, path);
     if (e is SftpStatusError) {
       return RemoteFsException(switch (e.code) {
@@ -167,7 +266,16 @@ final class SftpFs implements RemoteFs {
   // --- Looking ----------------------------------------------------------------
 
   @override
-  Future<String> home() => resolve('.');
+  Future<String> home() async {
+    if (!_inside) return resolve('.');
+    // Nobody signed in there, so nobody chose a directory to start in.
+    try {
+      if ((await stat('/root')).isDirectory) return await resolve('/root');
+    } on RemoteFsException catch (e) {
+      if (e.kind == FileFailure.lost) rethrow;
+    }
+    return RemotePath.root;
+  }
 
   @override
   Future<String> resolve(String path) => _do(path, () => _sftp.absolute(path));

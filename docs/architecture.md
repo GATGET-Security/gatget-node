@@ -156,13 +156,17 @@ storage (shared storages once, unreadable ones flagged).
 [ADR 0029](adr/0029-files-over-sftp.md), [ADR 0031](adr/0031-write-into-existing-files.md)
 [ADR 0032](adr/0032-files-as-main-view.md),
 [ADR 0034](adr/0034-files-across-systems.md)
-and [ADR 0035](adr/0035-compact-file-pages.md).
+[ADR 0035](adr/0035-compact-file-pages.md)
+and [ADR 0036](adr/0036-container-files-through-the-node.md).
 
 - **`RemoteFs`** is the small set of steps SFTP offers; `SftpFs` and `DemoFiles` implement it. All rules (no overwriting unasked, counting before deleting, writing into existing files with a way back, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
 - **Connections:** `FileConnections` keeps one per host while a page or transfer holds it, and closes it 45 s later. They end with a switch of the server or the removal of the host.
 - **Places:** `/files` is the first page of the tab (`FilesHomePage`), `/files/:host` the files of a host in it, `/host-files/:host` the same page above the tabs, opened from a system or the terminal.
 - **First page:** `recentFilesProvider` (host, path and time, nothing else), `fileFavoritesProvider(hostId)`, `filePlacesProvider(hostId)` (which well-known directories exist) and `fileTransfersProvider`. `SystemList` puts systems and SSH hosts together from `knownSystemsProvider` and `systemHostsProvider`; `fileHomeProvider` keeps what is pinned and unfolded. It opens no connection. `SshHostList` is shared with the terminal.
 - **System → SSH host:** `fileHostProvider(target.key)`: `MaintenanceRecords.fileLinks`, otherwise the host of maintenance. Only a proposal: `FileLinks.check` decides each time before the files open. A host proves itself (`verifyHost`), or the user has confirmed it for the same system (`EditableConfig.identityMarks`, node certificate) and host key. Maintenance and Docker never read `fileLinks`.
+- **Containers through their node:** `containerFilesProvider(serverId)` holds whether it is switched on and which containers were opened (id, marks). `containerHostsProvider` turns them into `SshHost.container` places, `fileHostsProvider` is both kinds together; terminal and maintenance only know `sshHostsProvider`. `SshConnector._openContainer` signs in to the node, lets it prove itself on that connection, and starts the command of `ContainerCommand`; `SftpFs` then speaks SFTP over its pipes and sends a sign of life every 25 seconds. `openContainer` in `features/files/container_access.dart` is the only way in for a screen.
+- **Questions:** `CriticalPath` and `FileOperations.concernsOf` say what a path is part of (system, mounted storage), `features/files/careful.dart` asks.
+- **Diagnosis:** `diagnoseSsh` is a stream of steps; `buildSshServerScript` looks from inside, through the update access.
 - **Browser:** `fileBrowserProvider((host, tab))` holds path, list, filter and selection; `run` executes an operation and never repeats one.
 - **Tabs:** `fileTabsProvider` holds which host and directory each tab shows and which one is beside the other from 720 dp on. Tabs own no connection. `FileTabsPage` hands the row of tabs and the first menu entries to `FilePane`, so bar and menu are the same with one tab and with many; with two panes it shows them once, above both.
 - **Clipboard:** `fileClipboardProvider` is one for all tabs and remembers the host with its address and host key. It empties when the host leads elsewhere.

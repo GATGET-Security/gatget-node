@@ -13,6 +13,7 @@ final class AppSettings {
     this.haptics = true,
     this.terminalFontSize = defaultTerminalFontSize,
     this.alertsCollapsed = false,
+    this.activityExpanded = false,
     this.updateCheck = false,
   });
 
@@ -28,6 +29,7 @@ final class AppSettings {
       maxTerminalFontSize,
     ),
     alertsCollapsed: j['alertsCollapsed'] as bool? ?? false,
+    activityExpanded: j['activityExpanded'] as bool? ?? false,
     updateCheck: j['updateCheck'] as bool? ?? false,
   );
 
@@ -71,6 +73,9 @@ final class AppSettings {
   /// Dashboard alerts folded into their summary line.
   final bool alertsCollapsed;
 
+  /// The latest tasks on the dashboard are shown, not only their heading.
+  final bool activityExpanded;
+
   /// Opt-in: look for a new release on GitHub when the settings page opens
   /// the update section. Off by default; nothing is contacted while off.
   final bool updateCheck;
@@ -86,6 +91,7 @@ final class AppSettings {
     'haptics': haptics,
     'termFont': terminalFontSize,
     'alertsCollapsed': alertsCollapsed,
+    'activityExpanded': activityExpanded,
     'updateCheck': updateCheck,
   });
 
@@ -99,6 +105,7 @@ final class AppSettings {
     bool? haptics,
     double? terminalFontSize,
     bool? alertsCollapsed,
+    bool? activityExpanded,
     bool? updateCheck,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -109,6 +116,7 @@ final class AppSettings {
     haptics: haptics ?? this.haptics,
     terminalFontSize: terminalFontSize ?? this.terminalFontSize,
     alertsCollapsed: alertsCollapsed ?? this.alertsCollapsed,
+    activityExpanded: activityExpanded ?? this.activityExpanded,
     updateCheck: updateCheck ?? this.updateCheck,
   );
 }

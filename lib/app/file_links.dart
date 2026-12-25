@@ -7,6 +7,7 @@ import '../data/maintenance/records.dart';
 import '../data/maintenance/target.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import 'container_files.dart';
 import 'file_connections.dart';
 import 'maintenance_providers.dart';
 import 'providers.dart';
@@ -17,6 +18,15 @@ import 'ssh_providers.dart';
 /// maintenance uses. `null` if there is none. Only a proposal: before its
 /// files are shown, [FileLinks.check] has to agree.
 final fileHostProvider = Provider.autoDispose.family<SshHost?, String>((ref, key) {
+  final server = key.startsWith('guest/') ? ref.watch(activeServerProvider.select((s) => s?.id)) : null;
+  if (server != null) {
+    final id = ref.watch(
+      containerFilesProvider(server).select((c) => (c.known[key]?.chosen ?? false) ? c.known[key]!.id : null),
+    );
+    if (id != null) {
+      if (ref.watch(containerHostsProvider).byId(id) case final host?) return host;
+    }
+  }
   final hosts = ref.watch(sshHostsProvider);
   if (ref.watch(demoModeProvider)) {
     final id = SshHost.demoSystems[key];

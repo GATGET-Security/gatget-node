@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_home.dart';
 import '../../app/file_tabs.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
+import '../../data/maintenance/target.dart';
 import '../../data/servers/server_profile.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
@@ -17,14 +19,18 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../../ui/widgets/status.dart';
 import '../manage/confirm_sheet.dart';
+import '../terminal/ssh_delete.dart';
+import '../terminal/ssh_diagnosis_page.dart';
 import '../terminal/ssh_host_page.dart';
+import 'container_access.dart';
 import 'file_access.dart';
 import 'places.dart';
 import 'space_page.dart';
 import 'system_labels.dart';
 
-/// A line of the list: a system of a server, an SSH host, or both.
-typedef _Entry = ({ServerProfile? server, KnownSystem? system, SshHost? host});
+/// A line of the list: a system of a server, an SSH host, or both. [viaNode]
+/// for a container that opens through its Proxmox host.
+typedef _Entry = ({ServerProfile? server, KnownSystem? system, SshHost? host, bool viaNode});
 
 /// Everything with files, in one list without groups to open first: what has
 /// an SSH connection on top, the rest folded up below. Nothing here connects
@@ -50,7 +56,8 @@ class _SystemListState extends ConsumerState<SystemList> {
 
   /// [host], if it still is [system]. Numbers of guests and addresses are
   /// used again: when nobody can tell, the user decides.
-  Future<SshHost?> _check(ServerProfile server, KnownSystem system, SshHost host) async {
+  Future<SshHost?> _check(ServerProfile server, KnownSystem system, SshHost? host) async {
+    if (host == null || host.container != null) return openContainer(context, ref, system.target);
     if (server.isDemo) return host;
     if (ref.read(activeServerProvider)?.id == server.id) return confirmFileHost(context, ref, system.target, host);
     final l = context.l10n;
@@ -65,8 +72,13 @@ class _SystemListState extends ConsumerState<SystemList> {
   }
 
   /// Opens the files of [system], over [host] or one to be chosen.
-  Future<void> _open(ServerProfile server, KnownSystem system, SshHost? host) async {
+  Future<void> _open(ServerProfile server, KnownSystem system, SshHost? host, {required bool viaNode}) async {
     final l = context.l10n;
+    if (viaNode) {
+      final container = await openContainer(context, ref, system.target);
+      if (container != null && mounted) context.go(Routes.filesOf(container.id));
+      return;
+    }
     final active = ref.read(activeServerProvider)?.id == server.id;
     if (host == null && server.isDemo) return context.showSnack(l.fmAccessDemo);
     if (host == null && !active) {
@@ -86,7 +98,7 @@ class _SystemListState extends ConsumerState<SystemList> {
 
   Widget _row(_Entry e, {bool withServer = false}) {
     final l = context.l10n;
-    final (:server, :system, :host) = e;
+    final (:server, :system, :host, :viaNode) = e;
     final online = host != null && ref.watch(connectedHostsProvider.select((c) => c.contains(host.id)));
     final tabs = host == null
         ? 0
@@ -94,7 +106,7 @@ class _SystemListState extends ConsumerState<SystemList> {
     final facts = [
       if (withServer && server != null) server.name,
       if (system != null) systemCode(context, system),
-      if (host != null) host.address,
+      if (viaNode) '${l.ctVia} · ${system!.target.node}' else if (host != null) host.address,
       if (host != null && system == null && host.hostKeyFingerprint == null) l.sshHostKeyUnknown,
       if (!online && system?.running == false) l.fmStateOff,
       if (tabs > 0) l.fmTabCount(tabs),
@@ -115,8 +127,13 @@ class _SystemListState extends ConsumerState<SystemList> {
       subtitle: facts,
       connected: online,
       host: host,
-      onTap: () => unawaited(_open(server, system, host)),
-      check: host == null ? null : () => _check(server, system, host),
+      viaNode: viaNode,
+      onTap: () => unawaited(_open(server, system, host, viaNode: viaNode)),
+      check: host == null && !viaNode ? null : () => _check(server, system, host),
+      consoleOf: viaNode ? system.target.vmid : null,
+      onContainers: active && (viaNode || system.target.kind == SystemKind.node && host != null)
+          ? () => unawaited(showContainerAccess(context, server.id))
+          : null,
       onChange: active && !server.isDemo ? () => unawaited(chooseFileHost(context, ref, system.target)) : null,
     );
   }
@@ -167,15 +184,26 @@ class _SystemListState extends ConsumerState<SystemList> {
       final hosts = ref.watch(systemHostsProvider(s.id));
       if (systems.isEmpty) unknown.add(s);
       for (final system in systems) {
-        final _Entry e = (server: s, system: system, host: hosts[system.key]);
-        if (e.host case final h?) linked.add(h.id);
-        if (fits(e)) (e.host == null ? rest : ready).add(e);
+        final host = hosts[system.key];
+        final viaNode =
+            host?.container != null || host == null && ref.watch(containerWayProvider(system.target)) != null;
+        final _Entry e = (server: s, system: system, host: host, viaNode: viaNode);
+        if (host != null) linked.add(host.id);
+        if (fits(e)) (host == null && !viaNode ? rest : ready).add(e);
       }
     }
+    // Containers that could be opened through a node that is set up already.
+    final offered = active == null || searching || ref.watch(containerFilesProvider(active.id).select((c) => c.enabled))
+        ? 0
+        : [
+            for (final e in rest)
+              if (e.system!.target case final t when e.server!.id == active.id && isContainer(t))
+                if (ref.watch(nodeHostProvider(t.node!)) != null) t,
+          ].length;
     // Assigned by a former version, which left it at "root@…".
     if ([
           for (final e in ready)
-            if (!e.host!.hasName && !e.host!.demo) (e.host!.id, e.system!.target.name),
+            if (e.host case final h? when !h.hasName && !h.demo && h.container == null) (h.id, e.system!.target.name),
         ]
         case final all when all.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -186,13 +214,13 @@ class _SystemListState extends ConsumerState<SystemList> {
     }
     final external = [
       for (final h in widget.hosts)
-        if (!linked.contains(h.id))
-          if ((server: null, system: null, host: h) case final e when fits(e)) e,
+        if (!linked.contains(h.id) && h.container == null)
+          if ((server: null, system: null, host: h, viaNode: false) case final e when fits(e)) e,
     ];
     final pinned = [
       for (final id in home.pinned)
         for (final e in [...ready, ...external])
-          if (e.host!.id == id) e,
+          if (e.host?.id == id) e,
     ];
     ready.removeWhere(pinned.contains);
     external.removeWhere(pinned.contains);
@@ -210,6 +238,14 @@ class _SystemListState extends ConsumerState<SystemList> {
           [
             for (final e in ready)
               if (e.server!.id == s.id) _row(e),
+            if (offered > 0 && s.id == active!.id)
+              _FootRow(
+                icon: LucideIcons.box,
+                text: l.ctOffer(offered),
+                trailing: LucideIcons.chevronRight,
+                primary: true,
+                onTap: () => unawaited(showContainerAccess(context, s.id)),
+              ),
             if (unknown.contains(s) && !searching)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
@@ -323,6 +359,9 @@ class SystemRow extends ConsumerWidget {
     required this.onTap,
     this.check,
     this.onChange,
+    this.viaNode = false,
+    this.consoleOf,
+    this.onContainers,
   });
 
   static const badge = 30.0;
@@ -335,6 +374,16 @@ class SystemRow extends ConsumerWidget {
   final SshHost? host;
   final VoidCallback onTap;
 
+  /// A container that opens through its Proxmox host. [host] is missing until
+  /// it was opened once.
+  final bool viaNode;
+
+  /// The guest whose console Proxmox opens, instead of a terminal over SSH.
+  final int? consoleOf;
+
+  /// Shows what access to containers means, and switches it on or off.
+  final VoidCallback? onContainers;
+
   /// Whether [host] still is the system of this row, before anything is
   /// opened under its name. Returns the host to use.
   final Future<SshHost?> Function()? check;
@@ -342,7 +391,7 @@ class SystemRow extends ConsumerWidget {
   /// Chooses another SSH connection for the system.
   final VoidCallback? onChange;
 
-  Future<void> _checked(BuildContext context, SshHost host, FutureOr<void> Function(SshHost) open) async {
+  Future<void> _checked(BuildContext context, SshHost? host, FutureOr<void> Function(SshHost) open) async {
     final found = check == null ? host : await check!();
     if (found != null && context.mounted) await open(found);
   }
@@ -362,7 +411,7 @@ class SystemRow extends ConsumerWidget {
     final l = context.l10n;
     final h = host;
     final muted = context.colors.textMuted;
-    if (h == null) {
+    if (h == null && !viaNode) {
       return ListTile(
         dense: true,
         minTileHeight: 48,
@@ -382,12 +431,12 @@ class SystemRow extends ConsumerWidget {
         onTap: onTap,
       );
     }
-    final pinned = ref.watch(fileHomeProvider.select((f) => f.pinned.contains(h.id)));
-    PopupMenuItem<void> item(IconData icon, String label, VoidCallback onTap) => PopupMenuItem(
+    final pinned = h != null && ref.watch(fileHomeProvider.select((f) => f.pinned.contains(h.id)));
+    PopupMenuItem<void> item(IconData icon, String label, VoidCallback onTap, {bool danger = false}) => PopupMenuItem(
       onTap: onTap,
       child: Row(
         children: [
-          Icon(icon, size: 20),
+          Icon(icon, size: 20, color: danger ? context.colors.danger : null),
           const SizedBox(width: 14),
           Expanded(child: Text(label)),
         ],
@@ -398,7 +447,12 @@ class SystemRow extends ConsumerWidget {
       minVerticalPadding: 6,
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
       // The same color as on the tabs and in the title of the system.
-      leading: HostBadge(h, size: badge, icon: icon),
+      leading: h == null
+          ? SizedBox(
+              width: badge,
+              child: Icon(icon, size: 22, color: muted),
+            )
+          : HostBadge(h, size: badge, icon: icon),
       title: Row(
         children: [
           Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -426,16 +480,24 @@ class SystemRow extends ConsumerWidget {
           item(
             LucideIcons.squareTerminal,
             l.fmTerminalOf(title),
-            () => unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id)))),
+            () => consoleOf == null
+                ? unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id))))
+                : context.go(Routes.guestConsole(consoleOf!)),
           ),
           item(LucideIcons.chartPie, l.fmFindSpace, () => unawaited(_checked(context, h, (h) => _space(context, h)))),
-          item(
-            pinned ? LucideIcons.pinOff : LucideIcons.pin,
-            pinned ? l.fmUnpin : l.fmPin,
-            () => ref.read(fileHomeProvider.notifier).togglePin(h.id),
-          ),
+          if (h != null)
+            item(
+              pinned ? LucideIcons.pinOff : LucideIcons.pin,
+              pinned ? l.fmUnpin : l.fmPin,
+              () => ref.read(fileHomeProvider.notifier).togglePin(h.id),
+            ),
           if (onChange case final change?) item(LucideIcons.arrowLeftRight, l.fmAccessChange, change),
-          if (!h.demo) item(LucideIcons.pencil, l.sshEditHost, () => unawaited(openSshHostPage(context, host: h))),
+          if (onContainers case final containers?) item(LucideIcons.box, l.ctAccessTitle, containers),
+          if (h != null && !h.demo && h.container == null) ...[
+            item(LucideIcons.stethoscope, l.dgTitle, () => unawaited(openSshDiagnosis(context, h))),
+            item(LucideIcons.pencil, l.sshEditHost, () => unawaited(openSshHostPage(context, host: h))),
+            item(LucideIcons.trash2, l.sshDelete, () => unawaited(deleteSshHost(context, ref, h)), danger: true),
+          ],
         ],
       ),
       onTap: onTap,

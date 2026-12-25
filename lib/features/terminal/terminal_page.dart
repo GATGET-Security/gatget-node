@@ -16,6 +16,7 @@ import '../../core/files/files.dart' show RemotePath, shown;
 import '../../core/proxmox/proxmox.dart';
 import '../../data/repository.dart';
 import '../../data/settings/app_settings.dart';
+import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
@@ -30,10 +31,11 @@ import '../files/add_connection.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
 import '../vm_console/open_web_ui.dart';
-import 'commands_sheet.dart';
 import 'console_guide.dart';
+import 'extra_keys.dart';
 import 'paste.dart';
 import 'quiet_console.dart';
+import 'ssh_diagnosis_page.dart';
 import 'ssh_host_list.dart';
 import 'ssh_prompts.dart';
 import 'terminal_sessions.dart';
@@ -52,6 +54,9 @@ class TerminalPage extends ConsumerStatefulWidget {
 
 class _TerminalPageState extends ConsumerState<TerminalPage> {
   final _focus = FocusNode(debugLabel: 'terminal');
+  final _scroll = ScrollController();
+  CellAnchor? _place;
+  Timer? _placeEnd;
   late final TerminalSessionsController _sessions = ref.read(terminalSessionsProvider.notifier);
   late final SshPrompter _prompter = DialogSshPrompter(() => mounted ? context : null);
 
@@ -60,7 +65,8 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     super.initState();
     _sessions
       ..prompter = _prompter
-      ..pasteGuard = _guard;
+      ..pasteGuard = _guard
+      ..localShortcut = _shortcut;
     _handleTarget();
   }
 
@@ -84,14 +90,29 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     if (identical(_sessions.prompter, _prompter)) {
       _sessions
         ..prompter = null
-        ..pasteGuard = null;
+        ..pasteGuard = null
+        ..localShortcut = null;
     }
+    _releasePlace();
+    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
 
   void _guard(TerminalTab tab, String text) {
     if (mounted) unawaited(pasteIntoTerminal(context, ref, tab, text));
+  }
+
+  void _shortcut(TerminalTab tab, TerminalShortcut shortcut) {
+    if (!mounted) return;
+    switch (shortcut) {
+      case TerminalShortcut.selectAll:
+        selectAllIn(tab);
+      case TerminalShortcut.copy:
+        copySelection(context, tab);
+      case TerminalShortcut.paste:
+        unawaited(pasteFromClipboard(context, ref, tab));
+    }
   }
 
   void _handleTarget() {
@@ -154,6 +175,42 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     if (mounted) _focus.requestFocus();
   }
 
+  /// Keeps the line at the top of the screen where it is while the terminal
+  /// changes its size: other line lengths move everything after them. At the
+  /// end of the output the terminal stays there by itself.
+  void _keepPlace() {
+    _releasePlace();
+    final terminal = ref.read(terminalSessionsProvider).active?.terminal;
+    if (terminal == null || _scroll.positions.length != 1) return;
+    final position = _scroll.position;
+    final buffer = terminal.buffer;
+    final above = buffer.height - terminal.viewHeight;
+    if (above <= 0 || position.pixels >= position.maxScrollExtent) return;
+    double lineHeight() => position.maxScrollExtent / (buffer.height - terminal.viewHeight);
+    final line = (position.pixels / lineHeight()).round().clamp(0, buffer.height - 1);
+    final place = _place = buffer.createAnchor(0, line);
+    void restore(Duration _) {
+      if (!mounted || _place != place || !place.attached || _scroll.positions.length != 1) return;
+      if (_scroll.position != position || position.isScrollingNotifier.value) return _releasePlace();
+      if (buffer.height > terminal.viewHeight) {
+        final to = (place.y * lineHeight()).clamp(0.0, position.maxScrollExtent);
+        if ((to - position.pixels).abs() > 1) position.jumpTo(to);
+      }
+      WidgetsBinding.instance.addPostFrameCallback(restore);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback(restore);
+    // The bars of the system and of the app take a moment to go.
+    _placeEnd = Timer(const Duration(milliseconds: 700), _releasePlace);
+  }
+
+  void _releasePlace() {
+    _placeEnd?.cancel();
+    _placeEnd = null;
+    _place?.dispose();
+    _place = null;
+  }
+
   void _toggleKeyboard() {
     if (_focus.hasFocus) {
       _focus.unfocus();
@@ -170,6 +227,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     final fullscreen = ref.watch(terminalFullscreenProvider);
     final fontSize = ref.watch(settingsProvider.select((s) => s.terminalFontSize));
     final active = state.active;
+    ref.listen(terminalFullscreenProvider, (_, _) => _keepPlace());
     if (active == null && fullscreen) {
       WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(terminalFullscreenProvider.notifier).set(false));
     }
@@ -180,10 +238,16 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
               children: [
                 if (!fullscreen) _SessionChips(state: state),
                 Expanded(
-                  child: _TerminalSurface(tab: active, focus: _focus, fontSize: fontSize, fullscreen: fullscreen),
+                  child: _TerminalSurface(
+                    tab: active,
+                    focus: _focus,
+                    scroll: _scroll,
+                    fontSize: fontSize,
+                    fullscreen: fullscreen,
+                  ),
                 ),
                 ConsoleGuideBar(tab: active),
-                _ExtraKeys(tab: active, onKeyboard: _toggleKeyboard, fullscreen: fullscreen),
+                ExtraKeys(tab: active, onKeyboard: _toggleKeyboard, fullscreen: fullscreen),
               ],
             ),
     );
@@ -245,7 +309,9 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
       floatingActionButton: active == null && ref.watch(sessionConnectedProvider)
           ? AddButton(tooltip: l.terminalNewSession, onPressed: () => _pickTarget(context))
           : null,
-      body: fullscreen ? SafeArea(bottom: false, child: body) : body,
+      // The same tree in both modes, or the terminal would start over at
+      // the bottom of its output.
+      body: SafeArea(top: fullscreen, left: fullscreen, right: fullscreen, bottom: false, child: body),
     );
   }
 
@@ -400,10 +466,17 @@ TerminalTheme _terminalTheme(GatgetColors c) => TerminalTheme(
 );
 
 class _TerminalSurface extends ConsumerWidget {
-  const _TerminalSurface({required this.tab, required this.focus, required this.fontSize, required this.fullscreen});
+  const _TerminalSurface({
+    required this.tab,
+    required this.focus,
+    required this.scroll,
+    required this.fontSize,
+    required this.fullscreen,
+  });
 
   final TerminalTab tab;
   final FocusNode focus;
+  final ScrollController scroll;
   final double fontSize;
   final bool fullscreen;
 
@@ -416,7 +489,14 @@ class _TerminalSurface extends ConsumerWidget {
 
     Widget? overlay;
     if (error != null) {
-      overlay = ErrorPanel(error: error, onRetry: () => ctrl.reconnect(tab.key));
+      overlay = ErrorPanel(
+        error: error,
+        onRetry: () => ctrl.reconnect(tab.key),
+        actions: [
+          if (tab.target case SshTarget(:final host) when error is SshException && !host.demo)
+            OutlinedButton(onPressed: () => unawaited(openSshDiagnosis(context, host)), child: Text(l.dgTitle)),
+        ],
+      );
     } else if (tab.connecting) {
       overlay = Column(
         mainAxisSize: MainAxisSize.min,
@@ -442,12 +522,14 @@ class _TerminalSurface extends ConsumerWidget {
                     TerminalPasteIntent: CallbackAction<TerminalPasteIntent>(
                       onInvoke: (_) => unawaited(pasteFromClipboard(context, ref, tab)),
                     ),
+                    TerminalSelectAllIntent: CallbackAction<TerminalSelectAllIntent>(onInvoke: (_) => selectAllIn(tab)),
                   },
                   child: TerminalView(
                     key: ValueKey(tab.key),
                     tab.terminal,
                     controller: tab.selection,
                     focusNode: focus,
+                    scrollController: scroll,
                     autofocus: true,
                     theme: _terminalTheme(c),
                     textStyle: TerminalStyle(fontSize: fontSize),
@@ -519,168 +601,6 @@ class _TerminalSurface extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-/// Keys that soft keyboards lack, plus copy, paste and saved commands.
-/// Ctrl/Alt are sticky for one keystroke.
-class _ExtraKeys extends ConsumerWidget {
-  const _ExtraKeys({required this.tab, required this.onKeyboard, required this.fullscreen});
-
-  final TerminalTab tab;
-  final VoidCallback onKeyboard;
-  final bool fullscreen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ctrl = ref.read(terminalSessionsProvider.notifier);
-    final l = context.l10n;
-    final enabled = tab.session != null;
-
-    Widget key(String label, VoidCallback onTap, {bool selected = false, String? tooltip}) =>
-        KeyButton(label: Text(label), selected: selected, tooltip: tooltip, onTap: enabled ? onTap : null);
-    Widget icon(IconData icon, TerminalKey k, String tooltip) =>
-        KeyButton(label: Icon(icon, size: 18), tooltip: tooltip, onTap: enabled ? () => ctrl.sendKey(tab, k) : null);
-    Widget text(String t) => key(t, () => tab.terminal.textInput(t));
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(8, fullscreen ? 4 : 0, 8, 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    KeyButton(
-                      label: const Icon(LucideIcons.keyboard, size: 18),
-                      tooltip: l.terminalKeyboard,
-                      onTap: onKeyboard,
-                    ),
-                    key('Esc', () => ctrl.sendKey(tab, TerminalKey.escape)),
-                    key('Tab', () => ctrl.sendKey(tab, TerminalKey.tab)),
-                    key(
-                      'Ctrl',
-                      () => ctrl.toggleModifier(tab, ctrl: true),
-                      selected: tab.ctrl,
-                      tooltip: l.terminalCtrlHint,
-                    ),
-                    key('Alt', () => ctrl.toggleModifier(tab, alt: true), selected: tab.alt),
-                    icon(LucideIcons.arrowLeft, TerminalKey.arrowLeft, l.terminalKeyLeft),
-                    icon(LucideIcons.arrowUp, TerminalKey.arrowUp, l.terminalKeyUp),
-                    icon(LucideIcons.arrowDown, TerminalKey.arrowDown, l.terminalKeyDown),
-                    icon(LucideIcons.arrowRight, TerminalKey.arrowRight, l.terminalKeyRight),
-                    key('^C', () => tab.terminal.keyInput(TerminalKey.keyC, ctrl: true), tooltip: l.terminalInterrupt),
-                    text('|'),
-                    text('/'),
-                    text('-'),
-                    text('~'),
-                    icon(LucideIcons.chevronsLeft, TerminalKey.home, 'Home'),
-                    icon(LucideIcons.chevronsRight, TerminalKey.end, 'End'),
-                    key('PgUp', () => ctrl.sendKey(tab, TerminalKey.pageUp)),
-                    key('PgDn', () => ctrl.sendKey(tab, TerminalKey.pageDown)),
-                  ],
-                ),
-              ),
-            ),
-            // Always reachable, whatever the scroll position of the keys.
-            const SizedBox(width: 4),
-            KeyButton(
-              label: const Icon(LucideIcons.bookmark, size: 18),
-              tooltip: l.savedCommands,
-              onTap: enabled ? () => unawaited(showSavedCommands(context, tab)) : null,
-            ),
-            // One slot: copy while text is selected, otherwise paste.
-            ListenableBuilder(
-              listenable: tab.selection,
-              builder: (context, _) => tab.selection.selection != null
-                  ? KeyButton(
-                      label: const Icon(LucideIcons.copy, size: 18),
-                      tooltip: l.copy,
-                      selected: true,
-                      onTap: () => _copy(context),
-                    )
-                  : KeyButton(
-                      label: const Icon(LucideIcons.clipboardPaste, size: 18),
-                      tooltip: l.paste,
-                      onTap: enabled ? () => unawaited(pasteFromClipboard(context, ref, tab)) : null,
-                    ),
-            ),
-            if (fullscreen)
-              KeyButton(
-                label: const Icon(LucideIcons.minimize2, size: 18),
-                tooltip: l.terminalExitFullscreen,
-                onTap: () => ref.read(terminalFullscreenProvider.notifier).set(false),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _copy(BuildContext context) {
-    final range = tab.selection.selection;
-    if (range == null) return;
-    final text = tab.terminal.buffer.getText(range).trimRight();
-    tab.selection.clearSelection();
-    if (text.isEmpty) return;
-    unawaited(Clipboard.setData(ClipboardData(text: text)));
-    context.showSnack(context.l10n.copied);
-  }
-}
-
-class KeyButton extends StatelessWidget {
-  const KeyButton({super.key, required this.label, this.onTap, this.selected = false, this.tooltip});
-
-  final Widget label;
-  final VoidCallback? onTap;
-  final bool selected;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final scheme = context.theme.colorScheme;
-    final button = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: Material(
-        color: selected ? scheme.primary : c.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: selected ? scheme.primary : c.cardBorder),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onTap == null
-              ? null
-              : () {
-                  unawaited(HapticFeedback.selectionClick());
-                  onTap!();
-                },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 46, minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 11),
-              child: Center(
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: selected ? scheme.onPrimary : (onTap == null ? c.textMuted : null),
-                  ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(color: selected ? scheme.onPrimary : (onTap == null ? c.textMuted : null)),
-                    child: label,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
   }
 }
 

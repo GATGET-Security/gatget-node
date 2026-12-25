@@ -47,10 +47,40 @@ final class TerminalPasteIntent extends Intent {
   const TerminalPasteIntent();
 }
 
+/// Ctrl+Shift+A of a hardware keyboard: everything, also what scrolled away.
+final class TerminalSelectAllIntent extends Intent {
+  const TerminalSelectAllIntent();
+}
+
 final Map<ShortcutActivator, Intent> terminalShortcuts = {
+  const SingleActivator(LogicalKeyboardKey.keyA, control: true, shift: true): const TerminalSelectAllIntent(),
+  const SingleActivator(LogicalKeyboardKey.keyC, control: true, shift: true): CopySelectionTextIntent.copy,
+  const SingleActivator(LogicalKeyboardKey.keyV, control: true, shift: true): const TerminalPasteIntent(),
   for (final e in defaultTerminalShortcuts.entries)
     e.key: e.value is PasteTextIntent ? const TerminalPasteIntent() : e.value,
 };
+
+/// Selects the whole output of [tab]. Copying stays a step of its own.
+void selectAllIn(TerminalTab tab) {
+  final buffer = tab.terminal.buffer;
+  tab.selection.setSelection(
+    buffer.createAnchor(0, 0),
+    buffer.createAnchor(tab.terminal.viewWidth, buffer.height - 1),
+    mode: SelectionMode.line,
+  );
+}
+
+/// Copies what is selected in [tab] and ends the selection. Without one
+/// nothing happens.
+void copySelection(BuildContext context, TerminalTab tab) {
+  final range = tab.selection.selection;
+  if (range == null) return;
+  final text = tab.terminal.buffer.getText(range).trimRight();
+  tab.selection.clearSelection();
+  if (text.isEmpty) return;
+  unawaited(Clipboard.setData(ClipboardData(text: text)));
+  context.showSnack(context.l10n.copied);
+}
 
 Future<void> pasteFromClipboard(BuildContext context, WidgetRef ref, TerminalTab tab) async {
   final data = await Clipboard.getData(Clipboard.kTextPlain);

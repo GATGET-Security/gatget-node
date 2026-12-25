@@ -153,6 +153,23 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     }
   }
 
+  @override
+  Future<bool> nodeNeedsSudo(String node, SshExec exec) async {
+    final connection = _PooledConnection(exec, idleTimeout);
+    try {
+      await _prove(connection, MaintenanceTarget.node(node));
+      return connection.root == _Root.sudo;
+    } finally {
+      connection.release();
+    }
+  }
+
+  @override
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async {
+    final run = await runner(target, prompter);
+    return SshServerFacts.fromOutput(_parse(await run(buildSshServerScript(), timeout: const Duration(seconds: 40))));
+  }
+
   static ScriptOutput _parse(String raw) => ScriptOutput.parse(raw);
 
   @override
@@ -564,6 +581,9 @@ final class _PooledConnection {
     _timer?.cancel();
     _timer = Timer(_idle, close);
   }
+
+  /// Leaves the connection to whoever opened it.
+  void release() => _timer?.cancel();
 
   void close() {
     _closed = true;

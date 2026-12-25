@@ -720,6 +720,110 @@
   },
   "created": "Created",
   "credentialsIdentityChanged": "Address, port, user or sign-in method changed: enter the credentials again. Saved credentials are only ever used for the target they were entered for.",
+  "ctAccessBody": "With the SSH connection to a Proxmox host you can manage the files of its containers, without setting up SSH in each of them. Reading and writing.",
+  "ctAccessSafe": "Nothing is installed or changed in the containers, and no port is opened. The app stays inside the container you opened.",
+  "ctAccessTitle": "Container files via Proxmox",
+  "ctConsole": "Container console",
+  "ctErrChanged": "This is a different container",
+  "ctErrChangedHint": "The one with this number does not look like the one you opened before. Nothing was opened.",
+  "ctErrFailed": "The container could not be opened",
+  "ctErrFailedHint": "The host did not say why. Try again; the console of the container may show more.",
+  "ctErrNoServer": "File access is missing in the container",
+  "ctErrNoServerHint": "The program for it (sftp-server) is not installed there. It belongs to OpenSSH, for example in the package openssh-sftp-server on Debian, Ubuntu and Alpine. No SSH service has to run. The app installs nothing by itself.",
+  "ctErrNotHere": "The container is not on this host",
+  "ctErrNotHereHint": "It may have moved to another node, or been removed. Nothing was opened.",
+  "ctErrStopped": "The container is not running",
+  "ctGone": "This container is no longer listed on the server.",
+  "ctLookAgain": "Look again",
+  "ctNoConfig": "The container could not be checked",
+  "ctNoMarks": "Nothing tells this container apart from others. It is not opened, so that nothing happens in the wrong one.",
+  "ctNoNodeBody": "To open the files of {name} via Proxmox, the app needs an SSH connection to its host {node}.",
+  "@ctNoNodeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctNoNodeTitle": "SSH to {node} is missing",
+  "@ctNoNodeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "ctOff": "Off",
+  "ctOffHint": "Turned off, the containers open only over SSH connections of their own. Nothing changes in them.",
+  "ctOffer": "{count, plural, =1{1 container could open via Proxmox} other{{count} containers could open via Proxmox}}",
+  "@ctOffer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ctOn": "On",
+  "ctOpenVia": "Open files via Proxmox",
+  "ctOwnSsh": "Use SSH of its own",
+  "ctReplaced": "CT {vmid} is a different container than last time. Its history and favorites start anew.",
+  "@ctReplaced": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      }
+    }
+  },
+  "ctRiskBackup": "Trash and earlier versions help with many slips, but replace no backup.",
+  "ctRiskLoss": "What is deleted or overwritten can be lost for good.",
+  "ctRiskOutage": "Wrong changes can break services or keep a container from starting.",
+  "ctRiskRoot": "You work as root: the container puts nothing in your way, not even with system files.",
+  "ctRiskTitle": "What you should know",
+  "ctStoppedBody": "The files of a container can only be opened while it is running. The app does not start it by itself.",
+  "ctStoppedTitle": "{name} is stopped",
+  "@ctStoppedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctToContainer": "Go to container",
+  "ctTurnOff": "Turn off",
+  "ctTurnOn": "Turn on",
+  "ctUnderstood": "I understand and am responsible for my changes",
+  "ctVia": "Via Proxmox",
+  "ctViaHint": "Through the SSH connection to {node}, without signing in to the container",
+  "@ctViaHint": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "ctWeakBody": "It has no network card by which the app could recognise it. If its number is given to another container later, the app may not notice.",
+  "ctWeakTitle": "Is this the right container: {name}?",
+  "@ctWeakTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctWhere": "CT {vmid} on {node}",
+  "@ctWhere": {
+    "placeholders": {
+      "vmid": {
+        "type": "int"
+      },
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "dataAsOf": "data from {time}",
   "@dataAsOf": {
     "placeholders": {
@@ -782,6 +886,71 @@
   "demoBadge": "Demo",
   "demoServerSubtitle": "Demo · simulated homelab",
   "descriptionOptional": "Description (optional)",
+  "dgAgain": "Check again",
+  "dgAllGood": "Everything works: the connection, the sign-in and the access to files.",
+  "dgCancelled": "Not signed in",
+  "dgCancelledHint": "Without the password the check ends here. Up to this point everything works.",
+  "dgDisabled": "The SSH service is turned off: it is not running and does not start with the system.",
+  "dgFailed": "Failed",
+  "dgInside": "Look inside the system",
+  "dgInsideFailed": "The look inside did not work.",
+  "dgInsideNoChange": "The app only looked and changed nothing.",
+  "dgInsideNothing": "SSH is running there, and nothing in its settings stands in the way. The network, a firewall or the sign-in details may be the reason.",
+  "dgInsideTitle": "Seen in {name}",
+  "@dgInsideTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dgInsideUnknown": "An SSH server is there. The app could not tell whether it is running.",
+  "dgNoKeys": "The server offers no sign-in with a key",
+  "dgNoKeysHint": "It names only other ways, such as a password. Some servers ask for several steps one after the other.",
+  "dgNoPasswords": "The server offers no sign-in with a password",
+  "dgNoPasswordsHint": "It names only other ways, such as a private key. Some servers ask for several steps one after the other.",
+  "dgNoSftp": "File access over SFTP is not set up in the SSH server.",
+  "dgNotInstalled": "No SSH server is installed.",
+  "dgNotRunning": "The SSH service is not running.",
+  "dgOk": "OK",
+  "dgOtherPort": "SSH is set to port {ports} there. The connection uses port {port}.",
+  "@dgOtherPort": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "dgRefused": "The server refuses the sign-in",
+  "dgRefusedKey": "It takes keys, but not this one for this user.",
+  "dgRefusedPassword": "It takes passwords, but not this user name with this password.",
+  "dgRefusedRoot": "Many systems let root sign in only with a key. Whether that is so here, the server does not say.",
+  "dgRootKeysOnly": "Root may sign in only with a key, not with a password.",
+  "dgRootNever": "Root may not sign in over SSH.",
+  "dgStepFiles": "File access (SFTP)",
+  "dgStepGreeting": "SSH answers",
+  "dgStepName": "Address found",
+  "dgStepPort": "Port {port} reachable",
+  "@dgStepPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "dgStepSignIn": "Sign-in as {user}",
+  "@dgStepSignIn": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "dgTitle": "Check SSH connection",
+  "dgViaHint": "Needs no SSH in the container.",
   "diagnosticsClear": "Clear log",
   "diagnosticsClearConfirm": "Delete all diagnostic entries on this device?",
   "diagnosticsCleared": "Log cleared",
@@ -1360,6 +1529,17 @@
   "fmCopyPath": "Copy path",
   "fmCopyTo": "Copy to …",
   "fmCounting": "Looking at what is inside …",
+  "fmCriticalAdd": "Put this into a system folder?",
+  "fmCriticalBody": "The system or the sign-in depends on this. A mistake can stop services, lock you out or keep the system from starting.",
+  "fmCriticalDelete": "The system or the sign-in depends on this.",
+  "fmCriticalSave": "Save system file {name}?",
+  "@fmCriticalSave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmCrossFrom": "From",
   "fmCrossHint": "Everything runs encrypted through this phone, without being stored on it. This uses data for download and upload. Owners, access lists and special permissions are not carried over.",
   "fmCrossMoveHint": "The original stays. The app does not move between systems; you can delete it afterwards once you have looked at the copy.",
@@ -1701,6 +1881,18 @@
     }
   },
   "fmOwner": "Owner",
+  "fmOwnerChange": "Change owner",
+  "fmOwnerFolder": "Only the folder itself changes, not what is in it.",
+  "fmOwnerOf": "Owner of {name}",
+  "@fmOwnerOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmOwnerSpecialBits": "A program that runs with special rights (setuid, capabilities) loses them.",
+  "fmOwnerUnknown": "No such name here. A number works too.",
   "fmPartEnd": "End of the file",
   "fmPartHint": "Files over {size} are shown in parts and cannot be edited here.",
   "@fmPartHint": {
@@ -1856,6 +2048,7 @@
   "fmReviewNone": "Nothing is different",
   "fmReviewRough": "The files differ too much to compare them line by line.",
   "fmReviewShow": "Show changes",
+  "fmRootHint": "You work here with the rights of root",
   "fmSaveUnknown": "Connection lost. It is not certain whether the file was saved. Your text is still here; save again to find out.",
   "fmSaved": "Saved. The former version was kept.",
   "fmSavedNoBackup": "Saved, without a backup",
@@ -1925,6 +2118,22 @@
   "fmSpaceVirtual": "This folder comes from the kernel and takes no space.",
   "fmStateConnected": "connected",
   "fmStateOff": "switched off",
+  "fmStorageMounted": "Lies on the mounted storage {path}. Other systems may use it too.",
+  "@fmStorageMounted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fmStorageShared": "Lies on the network storage {path}. A change is seen by everyone who uses it.",
+  "@fmStorageShared": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "fmSwitchServer": "Switch to {name}",
   "@fmSwitchServer": {
     "placeholders": {
@@ -3899,9 +4108,59 @@
   "sshConnect": "Connect",
   "sshConnection": "Connection",
   "sshConnectionHint": "Check host name, port and network. SSH must be reachable from this phone (e.g. via VPN).",
-  "sshDeleteHostBody": "The stored password, key and pinned host key are removed from this device.",
+  "sshDelete": "Delete SSH connection",
+  "sshDeleteContainers": "These containers open through it and lose this way: {names}.",
+  "@sshDeleteContainers": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "sshDeleteHostTitle": "Delete {name}?",
   "@sshDeleteHostTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sshDeleteOnly": "Only the connection saved in this app is removed. Nothing is deleted on the server: no files and no containers or virtual machines.",
+  "sshDeleteSecrets": "Password, key and the remembered host key go from this device.",
+  "sshDeleteSessions": "{count, plural, =1{1 terminal session ends.} other{{count} terminal sessions end.}}",
+  "@sshDeleteSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sshDeleteSystems": "Used for: {systems}. You choose a new connection there next time.",
+  "@sshDeleteSystems": {
+    "placeholders": {
+      "systems": {
+        "type": "String"
+      }
+    }
+  },
+  "sshDeleteTabs": "{count, plural, =1{1 open tab in the file manager closes.} other{{count} open tabs in the file manager close.}}",
+  "@sshDeleteTabs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sshDeleteTransfers": "{count, plural, =1{1 transfer is not finished and stops.} other{{count} transfers are not finished and stop.}}",
+  "@sshDeleteTransfers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sshDeleted": "Connection {name} removed",
+  "@sshDeleted": {
     "placeholders": {
       "name": {
         "type": "String"

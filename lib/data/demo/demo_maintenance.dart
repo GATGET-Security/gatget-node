@@ -213,6 +213,18 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
     return BootState(ident: s.ident, boot: s.bootId, busyWith: busy ? 'gatget-node' : null);
   }
 
+  @override
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async => const SshServerFacts(
+    program: SshProgram.openssh,
+    running: true,
+    enabled: true,
+    ports: {22},
+    password: true,
+    keys: true,
+    root: RootLogin.keysOnly,
+    sftp: true,
+  );
+
   /// The demo lists no systems outside Proxmox.
   @override
   Future<RestartOutcome> restart(MaintenanceTarget target, BootState state, {SshPrompter? prompter}) =>
@@ -220,6 +232,9 @@ final class DemoMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) => Future.value();
+
+  @override
+  Future<bool> nodeNeedsSudo(String node, SshExec exec) async => false;
 
   @override
   bool canReachNode(String node) => true;

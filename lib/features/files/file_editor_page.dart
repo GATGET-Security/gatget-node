@@ -14,6 +14,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
+import 'careful.dart';
 import 'code_field.dart';
 import 'diff_page.dart';
 import 'file_sheets.dart';
@@ -252,6 +253,9 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     _text.value = TextEditingValue(text: text, selection: const TextSelection.collapsed(offset: 0));
   }
 
+  /// The user knows that the system depends on this file.
+  bool _agreed = false;
+
   // --- Saving ------------------------------------------------------------------
 
   Future<bool> _review({bool save = true}) => showDiffPage(
@@ -277,6 +281,27 @@ class _FileEditorPageState extends ConsumerState<FileEditorPage> {
     final content = _format!.encode(edited);
     if (content.length > TextFile.maxSize) {
       return context.showSnack(l.fmTooLargeToSave(context.fmt.bytes(TextFile.maxSize)), error: true);
+    }
+    // Once for each time the file is opened: whoever works on it knows then.
+    if (!_agreed && CriticalPath.matches(opened.realPath)) {
+      final PathConcern concern;
+      try {
+        concern = await _browser.run((ops) => ops.concerns(opened.realPath));
+      } on Object catch (e) {
+        if (!mounted) return;
+        final d = describeError(context, e);
+        return context.showSnack('${d.title}: ${d.hint}', error: true);
+      }
+      if (!mounted) return;
+      final ok = await confirmCritical(
+        context,
+        widget.host,
+        [concern],
+        title: l.fmCriticalSave(shown(RemotePath.name(opened.realPath))),
+        confirmLabel: l.save,
+      );
+      if (!ok || !mounted || _saving) return;
+      _agreed = true;
     }
     setState(() => _saving = true);
     Object? error;

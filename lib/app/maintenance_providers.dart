@@ -55,6 +55,8 @@ class RecordsController extends Notifier<MaintenanceRecords> {
   }
 
   Future<void> change(MaintenanceRecords Function(MaintenanceRecords) f) async {
+    // A check that ends after its server was removed has nowhere to go.
+    if (!ref.mounted) return;
     state = f(state);
     if (_persistent) await ref.read(maintenanceStoreProvider).save(scope, state);
   }

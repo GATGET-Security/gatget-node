@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
-import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
@@ -62,7 +62,7 @@ Future<({ProviderContainer app, ProvingBackend backend})> realFilesApp(
       fileConnectionsProvider.overrideWith((ref) {
         ref.watch(activeServerProvider.select((s) => s?.id));
         final files = DemoFiles(latency: latency, bytesPerSecond: 0);
-        final all = FileConnections((_, _) async => files, (id) => ref.read(sshHostsProvider.notifier).byId(id));
+        final all = FileConnections((_, _) async => files, (id) => ref.read(fileHostsProvider).byId(id));
         ref.onDispose(all.dispose);
         return all;
       }),

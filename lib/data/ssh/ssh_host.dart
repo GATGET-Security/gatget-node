@@ -19,7 +19,21 @@ final class SshHost {
     this.hostKeyType,
     this.hostKeyFingerprint,
     this.demo = false,
-  });
+  }) : container = null;
+
+  /// The files of a container, reached through the SSH host of its node
+  /// (ADR 0036). It has an id of its own but no credentials: everything about
+  /// signing in is that of the node. Never saved among the SSH hosts, and no
+  /// terminal or update uses it.
+  SshHost.container({required this.id, required this.name, required ContainerPlace this.container})
+    : host = container.nodeHost.host,
+      port = container.nodeHost.port,
+      username = 'root',
+      auth = container.nodeHost.auth,
+      rememberPassword = container.nodeHost.rememberPassword,
+      hostKeyType = container.nodeHost.hostKeyType,
+      hostKeyFingerprint = container.nodeHost.hostKeyFingerprint,
+      demo = container.nodeHost.demo;
 
   factory SshHost.fromJson(Map<String, dynamic> j) => SshHost(
     id: j['id'] as String,
@@ -77,6 +91,9 @@ final class SshHost {
   final String? hostKeyFingerprint;
   final bool demo;
 
+  /// Set for the files of a container.
+  final ContainerPlace? container;
+
   /// Whether the user or the system gave it a name. "root" for root is none:
   /// every other host would be called the same.
   bool get hasName => name.trim().isNotEmpty && name.trim() != username;
@@ -92,15 +109,26 @@ final class SshHost {
   }
 
   /// The machine this leads to, whoever signs in.
-  String get place => '${host.toLowerCase()}:$port';
+  String get place => '${host.toLowerCase()}:$port${container == null ? '' : '/ct/${container!.vmid}'}';
 
-  String get address => port == 22 ? '$username@$host' : '$username@$host:$port';
+  /// For a container also who acts there, and which node it is on.
+  String get address => container != null
+      ? '$username@CT ${container!.vmid} · ${container!.node}'
+      : port == 22
+      ? '$username@$host'
+      : '$username@$host:$port';
 
   String secretKey(String kind) => 'ssh.$id.$kind';
 
   /// Identity the saved password, key and passphrase are bound to (see
   /// [BoundSecrets]): changing address, port, user or method drops them.
-  String get credentialBinding => BoundSecrets.binding(['ssh', host.toLowerCase(), port, username, auth.name]);
+  ///
+  /// For a container: which one it is and the way there. Anything else that
+  /// answers under this id is another system.
+  String get credentialBinding => switch (container) {
+    null => BoundSecrets.binding(['ssh', host.toLowerCase(), port, username, auth.name]),
+    final c => BoundSecrets.binding(['container', id, c.vmid, c.node, c.nodeHost.id, c.nodeHost.credentialBinding]),
+  };
 
   bool sameIdentity(SshHost other) => credentialBinding == other.credentialBinding;
 
@@ -118,18 +146,20 @@ final class SshHost {
     String? hostKeyType,
     String? hostKeyFingerprint,
     bool clearHostKey = false,
-  }) => SshHost(
-    id: id,
-    name: name ?? this.name,
-    host: host ?? this.host,
-    port: port ?? this.port,
-    username: username ?? this.username,
-    auth: auth ?? this.auth,
-    rememberPassword: rememberPassword ?? this.rememberPassword,
-    hostKeyType: clearHostKey ? null : (hostKeyType ?? this.hostKeyType),
-    hostKeyFingerprint: clearHostKey ? null : (hostKeyFingerprint ?? this.hostKeyFingerprint),
-    demo: demo,
-  );
+  }) => container != null
+      ? throw StateError('belongs to its node')
+      : SshHost(
+          id: id,
+          name: name ?? this.name,
+          host: host ?? this.host,
+          port: port ?? this.port,
+          username: username ?? this.username,
+          auth: auth ?? this.auth,
+          rememberPassword: rememberPassword ?? this.rememberPassword,
+          hostKeyType: clearHostKey ? null : (hostKeyType ?? this.hostKeyType),
+          hostKeyFingerprint: clearHostKey ? null : (hostKeyFingerprint ?? this.hostKeyFingerprint),
+          demo: demo,
+        );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -152,7 +182,25 @@ final class SshHost {
     }
   }
 
-  static String encodeList(List<SshHost> hosts) => jsonEncode([for (final h in hosts) h.toJson()]);
+  static String encodeList(List<SshHost> hosts) => jsonEncode([
+    for (final h in hosts)
+      if (h.container == null) h.toJson(),
+  ]);
+}
+
+/// Where a container is, and how its node is reached.
+final class ContainerPlace {
+  const ContainerPlace({required this.vmid, required this.node, required this.nodeHost, required this.marks});
+  final int vmid;
+  final String node;
+  final SshHost nodeHost;
+
+  /// What tells it from a later container with the same number.
+  final Set<String> marks;
+}
+
+extension SshHosts on List<SshHost> {
+  SshHost? byId(String? id) => where((h) => h.id == id).firstOrNull;
 }
 
 /// Host key presented by a server, formatted like OpenSSH.

@@ -14,8 +14,11 @@ import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/validation.dart';
 import '../../ui/widgets/choice_segments.dart';
+import '../../ui/widgets/secret_field.dart';
 import '../manage/confirm_sheet.dart';
 import '../provisioning/form_widgets.dart';
+import 'ssh_delete.dart';
+import 'ssh_diagnosis_page.dart';
 
 /// Known values for a new SSH host. A suggestion to look over, not a reason
 /// to trust the machine: its host key is confirmed on the first connection.
@@ -180,17 +183,7 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
   Future<void> _delete() async {
     final host = widget.host;
     if (host == null) return;
-    final l = context.l10n;
-    final ok = await showConfirmSheet(
-      context,
-      icon: LucideIcons.trash2,
-      title: l.sshDeleteHostTitle(host.displayName),
-      body: l.sshDeleteHostBody,
-      confirmLabel: l.delete,
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    await ref.read(sshHostsProvider.notifier).remove(host.id);
+    if (!await deleteSshHost(context, ref, host)) return;
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -217,8 +210,14 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
       appBar: AppBar(
         title: Text(_editing ? l.sshEditHost : l.sshAddHost),
         actions: [
-          if (_editing)
-            IconButton(tooltip: l.delete, icon: const Icon(LucideIcons.trash2), onPressed: _saving ? null : _delete),
+          if (_editing && widget.host != null) ...[
+            IconButton(
+              tooltip: l.dgTitle,
+              icon: const Icon(LucideIcons.stethoscope),
+              onPressed: _saving ? null : () => unawaited(openSshDiagnosis(context, widget.host!)),
+            ),
+            IconButton(tooltip: l.sshDelete, icon: const Icon(LucideIcons.trash2), onPressed: _saving ? null : _delete),
+          ],
         ],
       ),
       body: Form(
@@ -295,15 +294,10 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                   ),
                   if (_remember) ...[
                     const SizedBox(height: 8),
-                    TextFormField(
+                    SecretField(
                       controller: _password,
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: l.password,
-                        helperText: _keepPassword ? l.sshSecretKeep : null,
-                      ),
+                      label: l.password,
+                      helper: _keepPassword ? l.sshSecretKeep : null,
                       validator: (v) =>
                           (v ?? '').isEmpty && !_keepPassword ? problemText(context, InputProblem.required) : null,
                     ),
@@ -332,13 +326,7 @@ class _SshHostPageState extends ConsumerState<SshHostPage> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _passphrase,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: InputDecoration(labelText: l.sshPassphrase, helperText: l.sshPassphraseHint),
-                  ),
+                  SecretField(controller: _passphrase, label: l.sshPassphrase, helper: l.sshPassphraseHint),
                 ],
                 if ((_hasStoredKey || _hasStoredPassword) && !_identityKept) ...[
                   const SizedBox(height: 8),

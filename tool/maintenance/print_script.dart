@@ -16,6 +16,7 @@ void main(List<String> args) {
     'status' => buildStatusScript(args[1]),
     'identity' => buildIdentityScript(),
     'boot' => buildBootScript(),
+    'ssh-server' => buildSshServerScript(),
     'restart' => buildRestartScript(ident: args[1], boot: args[2]),
     'readiness' => buildReadinessScript(),
     'checklist' => buildProxmoxChecklistScript(),

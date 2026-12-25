@@ -5,14 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
+import '../../app/data_providers.dart';
 import '../../app/file_browser.dart';
 import '../../app/file_clipboard.dart';
+import '../../app/file_home.dart';
 import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
+import '../../app/providers.dart';
 import '../../app/remote_access.dart';
-import '../../app/ssh_providers.dart';
+import '../../app/router.dart';
 import '../../core/files/files.dart';
+import '../../data/files/container_command.dart';
 import '../../data/files/sftp_fs.dart';
+import '../../data/maintenance/target.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
@@ -22,12 +28,19 @@ import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
+import '../terminal/ssh_diagnosis_page.dart';
 import '../terminal/ssh_host_page.dart';
 import '../terminal/ssh_prompts.dart';
 import '../vpn/vpn_actions.dart';
+import 'careful.dart';
+import 'container_access.dart';
+import 'file_access.dart';
 import 'file_actions.dart';
 import 'file_editor_page.dart';
 import 'file_sheets.dart';
+
+import 'package:go_router/go_router.dart';
+
 import 'picture_page.dart';
 import 'places.dart';
 import 'transfers.dart';
@@ -192,7 +205,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   }
 
   Future<void> _start() async {
-    if (!mounted || ref.read(sshHostsProvider.notifier).byId(_at.host) == null) return;
+    if (!mounted || ref.read(fileHostsProvider).byId(_at.host) == null) return;
     _started = true;
     _query.clear();
     _browser
@@ -210,7 +223,7 @@ class FilePaneState extends ConsumerState<FilePane> {
     if (!_visible || s.path != RemotePath.parent(file)) return;
     // A directory that may not be listed can still hold a readable file.
     final reached = s.files != null || (s.error is RemoteFsException && !_unreachable(s.error!));
-    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    final host = ref.read(fileHostsProvider).byId(_at.host);
     if (reached && host != null) await openFileEditor(context, host, file, at: _at);
   }
 
@@ -247,7 +260,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final host = ref.watch(sshHostsProvider.select((hosts) => hosts.where((h) => h.id == _at.host).firstOrNull));
+    final host = ref.watch(fileHostsProvider.select((hosts) => hosts.where((h) => h.id == _at.host).firstOrNull));
     if (host == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l.fmTitle)),
@@ -298,16 +311,7 @@ class FilePaneState extends ConsumerState<FilePane> {
                   onMore: (f) => unawaited(actions.show(f)),
                   onRetry: _browser.refresh,
                   onRefresh: _browser.refresh,
-                  errorActions: s.files != null || s.error == null || s.error is! SshException
-                      ? const []
-                      : [
-                          ...pathActions(context, ref, ref.watch(connectionStatusProvider).problem),
-                          if (!host.demo)
-                            OutlinedButton(
-                              onPressed: () => unawaited(openSshHostPage(context, host: host)),
-                              child: Text(l.sshEditHost),
-                            ),
-                        ],
+                  errorActions: s.files != null || s.error == null ? const [] : _errorActions(host, s.error!),
                 ),
               ),
               if (selecting)
@@ -327,6 +331,59 @@ class FilePaneState extends ConsumerState<FilePane> {
               ),
       ),
     );
+  }
+
+  /// What helps against [error], as far as the app can tell.
+  List<Widget> _errorActions(SshHost host, Object error) {
+    final l = context.l10n;
+    // A container has no connection of its own: that is the one of its node.
+    final way = host.container?.nodeHost ?? host;
+    final container = host.container;
+    Widget button(String label, VoidCallback onPressed) => OutlinedButton(onPressed: onPressed, child: Text(label));
+    final edit = [
+      if (!way.demo) button(l.sshEditHost, () => unawaited(openSshHostPage(context, host: way))),
+      if (!way.demo) button(l.dgTitle, () => unawaited(openSshDiagnosis(context, way))),
+    ];
+    return switch (error) {
+      SshException() => [...pathActions(context, ref, ref.watch(connectionStatusProvider).problem), ...edit],
+      ContainerException(problem: ContainerProblem.stopped) => [
+        button(l.ctToContainer, () => unawaited(context.push(Routes.instance(container!.vmid)))),
+      ],
+      ContainerException(problem: ContainerProblem.notHere || ContainerProblem.changed) => [
+        button(l.ctLookAgain, () => unawaited(_reopen(host))),
+      ],
+      ContainerException(problem: ContainerProblem.noServer) => [
+        button(l.ctOwnSsh, () => unawaited(_reopen(host, own: true))),
+      ],
+      MaintenanceException() when container != null => edit,
+      RemoteFsException(kind: FileFailure.unsupported) when container == null => edit,
+      _ => const [],
+    };
+  }
+
+  /// Looks for the container of [host] again: it may have moved to another
+  /// node, or be another one by now. With [own] over SSH of its own.
+  Future<void> _reopen(SshHost host, {bool own = false}) async {
+    final server = ref.read(activeServerProvider)?.id;
+    if (server == null) return;
+    if (!own) {
+      try {
+        final _ = await ref.refresh(overviewProvider.future);
+      } on Object {
+        // openContainer says what is missing.
+      }
+      if (!mounted) return;
+    }
+    final target = ref
+        .read(knownSystemsProvider(server))
+        .map((s) => s.target)
+        .where((t) => t.vmid == host.container!.vmid && isContainer(t))
+        .firstOrNull;
+    if (target == null) return context.showSnack(context.l10n.ctGone, error: true);
+    final next = own ? await chooseFileHost(context, ref, target) : await openContainer(context, ref, target);
+    if (next == null || !mounted) return;
+    if (next.id == host.id) return _browser.refresh();
+    context.go(Routes.filesOf(next.id));
   }
 
   PreferredSizeWidget _bar(SshHost host, BrowserState s) {
@@ -349,11 +406,21 @@ class FilePaneState extends ConsumerState<FilePane> {
                   overflow: TextOverflow.ellipsis,
                   style: context.text.titleMedium?.copyWith(fontSize: 17, height: 1.25),
                 ),
-                Text(
-                  host.address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        switch (host.container) {
+                          null => host.address,
+                          final c => '${l.ctWhere(c.vmid, c.node)} · ${l.ctVia}',
+                        },
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                      ),
+                    ),
+                    RootSign(host),
+                  ],
                 ),
               ],
             ),
@@ -379,7 +446,7 @@ class FilePaneState extends ConsumerState<FilePane> {
   /// Everything that can be done here besides the files themselves.
   List<PopupMenuEntry<void>> menu() {
     final l = context.l10n;
-    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    final host = ref.read(fileHostsProvider).byId(_at.host);
     if (host == null) return const [];
     final path = ref.read(fileBrowserProvider(_at)).path;
     final actions = FileActions(context, ref, host, at: _at);
@@ -405,7 +472,11 @@ class FilePaneState extends ConsumerState<FilePane> {
           if (mounted) context.showSnack(l.copied);
         }),
         const PopupMenuDivider(),
-        item(LucideIcons.squareTerminal, l.fmTerminalHere, () => actions.terminal(path)),
+        item(
+          LucideIcons.squareTerminal,
+          host.container == null ? l.fmTerminalHere : l.ctConsole,
+          () => actions.terminal(path),
+        ),
         item(LucideIcons.chartPie, l.fmFindSpace, () => actions.space(path)),
       ],
       item(LucideIcons.trash2, l.fmTrash, actions.trash),
@@ -915,7 +986,7 @@ class _ClipboardBar extends ConsumerWidget {
     final what = n == 1 ? shown(clipboard.files.single.name) : l.fmEntries(n);
     final from = clipboard.host;
     final other = from.id != here.id;
-    final hosts = ref.watch(sshHostsProvider);
+    final hosts = ref.watch(fileHostsProvider);
     return Material(
       color: context.theme.colorScheme.surfaceContainerHigh,
       child: Padding(

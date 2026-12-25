@@ -11,6 +11,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/host_badge.dart';
+import 'careful.dart';
 
 enum FileAction {
   open,
@@ -24,24 +25,29 @@ enum FileAction {
   move,
   compress,
   permissions,
+  owner,
   space,
   terminal,
   delete,
 }
 
 /// Everything known about one file, and what can be done with it.
-Future<FileAction?> showFileSheet(BuildContext context, RemoteFile f, {required bool tabs}) => showAppSheet<FileAction>(
-  context: context,
-  showDragHandle: true,
-  builder: (context) => _FileSheet(file: f, tabs: tabs),
-);
+Future<FileAction?> showFileSheet(BuildContext context, RemoteFile f, {required bool tabs, bool terminal = true}) =>
+    showAppSheet<FileAction>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => _FileSheet(file: f, tabs: tabs, terminal: terminal),
+    );
 
 class _FileSheet extends StatelessWidget {
-  const _FileSheet({required this.file, required this.tabs});
+  const _FileSheet({required this.file, required this.tabs, required this.terminal});
   final RemoteFile file;
 
   /// Whether a directory can be opened in a tab from here.
   final bool tabs;
+
+  /// Whether a shell can start in a directory.
+  final bool terminal;
 
   @override
   Widget build(BuildContext context) {
@@ -100,12 +106,13 @@ class _FileSheet extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        flex: 2,
+                      SizedBox(
+                        // Grows with the letters, so that no word breaks.
+                        width: MediaQuery.textScalerOf(context).scale(112).clamp(112, 160),
                         child: Text(label, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(flex: 4, child: Text(value, style: context.text.bodyMedium)),
+                      Expanded(child: Text(value, style: context.text.bodyMedium)),
                     ],
                   ),
                 ),
@@ -131,10 +138,14 @@ class _FileSheet extends StatelessWidget {
               if (f.isFile || f.isDirectory) action(FileAction.compress, LucideIcons.archive, l.fmCompress),
               if (f.isDirectory) ...[
                 action(FileAction.space, LucideIcons.chartPie, l.fmFindSpace),
-                action(FileAction.terminal, LucideIcons.squareTerminal, l.fmTerminalHere),
+                if (terminal) action(FileAction.terminal, LucideIcons.squareTerminal, l.fmTerminalHere),
               ],
               if (f.mode != null && f.type != RemoteFileType.link)
                 action(FileAction.permissions, LucideIcons.keyRound, l.fmPermissionsChange),
+              if (f.uid != null &&
+                  f.gid != null &&
+                  (f.type == RemoteFileType.file || f.type == RemoteFileType.directory))
+                action(FileAction.owner, LucideIcons.userCog, l.fmOwnerChange),
               action(FileAction.delete, LucideIcons.trash2, l.delete, danger: true),
             ],
           ],
@@ -291,6 +302,7 @@ Future<OnConflict?> askConflict(
   required String directory,
   required List<String> names,
   required Overwriting overwrite,
+  Mount? storage,
 }) => showAppSheet<OnConflict>(
   context: context,
   showDragHandle: true,
@@ -310,6 +322,10 @@ Future<OnConflict?> askConflict(
             for (final n in names.take(5)) Text('• $n', style: context.text.bodyMedium),
             if (names.length > 5) Text(l.andMore(names.length - 5), style: context.text.bodyMedium),
             const SizedBox(height: 12),
+            if (storage != null) ...[
+              Text(storageHint(context, storage), style: context.text.bodyMedium),
+              const SizedBox(height: 12),
+            ],
             Text(switch (overwrite) {
               Overwriting.possible => l.fmConflictHint,
               Overwriting.notFolders => l.fmConflictFolderHint,
@@ -589,6 +605,134 @@ class _PermissionsSheetState extends State<_PermissionsSheet> {
               child: Text(l.save),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks for the new owner and group of [f]. The numbers count, names are a
+/// help: those of a network directory are not in the lists of the system.
+Future<({int uid, int gid})?> showOwnerSheet(
+  BuildContext context,
+  RemoteFile f,
+  SshHost host, {
+  required Accounts users,
+  required Accounts groups,
+}) => showAppSheet<({int uid, int gid})>(
+  context: context,
+  showDragHandle: true,
+  builder: (_) => _OwnerSheet(file: f, host: host, users: users, groups: groups),
+);
+
+class _OwnerSheet extends StatefulWidget {
+  const _OwnerSheet({required this.file, required this.host, required this.users, required this.groups});
+  final RemoteFile file;
+  final SshHost host;
+  final Accounts users;
+  final Accounts groups;
+
+  @override
+  State<_OwnerSheet> createState() => _OwnerSheetState();
+}
+
+class _OwnerSheetState extends State<_OwnerSheet> {
+  late String _user = widget.users.names[widget.file.uid] ?? '${widget.file.uid}';
+  late String _group = widget.groups.names[widget.file.gid] ?? '${widget.file.gid}';
+
+  late final _userBefore = _user, _groupBefore = _group;
+
+  /// What was not touched stays, also if several share the name.
+  int? get _uid => _user == _userBefore ? widget.file.uid : widget.users.find(_user);
+  int? get _gid => _group == _groupBefore ? widget.file.gid : widget.groups.find(_group);
+
+  Widget _field(String label, String now, int? id, Accounts accounts, void Function(String) onChanged) {
+    return LayoutBuilder(
+      builder: (context, box) => Autocomplete<String>(
+        initialValue: TextEditingValue(text: now),
+        optionsBuilder: (v) {
+          final typed = v.text.trim().toLowerCase();
+          return accounts.names.values.where((n) => typed.isEmpty || n.toLowerCase().contains(typed)).take(50);
+        },
+        onSelected: onChanged,
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 200, maxWidth: box.maxWidth),
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final o in options)
+                    ListTile(
+                      dense: true,
+                      title: Text(shown(o)),
+                      trailing: Text('${accounts.find(o)}'),
+                      onTap: () => onSelected(o),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        fieldViewBuilder: (context, controller, focus, _) => TextField(
+          controller: controller,
+          focusNode: focus,
+          autocorrect: false,
+          enableSuggestions: false,
+          onChanged: onChanged,
+          onTap: () => controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length),
+          decoration: InputDecoration(
+            labelText: label,
+            helperText: switch (accounts.names[id]) {
+              null => null,
+              final name => '${shown(name)} ($id)',
+            },
+            errorText: id == null ? context.l10n.fmOwnerUnknown : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = widget.file;
+    final muted = context.text.bodyMedium?.copyWith(color: context.colors.textMuted);
+    final uid = _uid, gid = _gid;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.fmOwnerOf(shown(f.name)), style: context.text.titleLarge),
+              const SizedBox(height: 12),
+              HostLine(widget.host, path: f.path),
+              const SizedBox(height: 16),
+              _field(l.fmOwner, _user, uid, widget.users, (v) => setState(() => _user = v)),
+              const SizedBox(height: 12),
+              _field(l.fmGroup, _group, gid, widget.groups, (v) => setState(() => _group = v)),
+              const SizedBox(height: 12),
+              if (f.isDirectory) Text(l.fmOwnerFolder, style: muted),
+              if (!f.isDirectory) Text(l.fmOwnerSpecialBits, style: muted),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: uid == null || gid == null || uid == f.uid && gid == f.gid
+                    ? null
+                    : () => Navigator.of(context).pop((uid: uid, gid: gid)),
+                child: Text(l.save),
+              ),
+            ],
+          ),
         ),
       ),
     );

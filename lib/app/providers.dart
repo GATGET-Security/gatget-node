@@ -10,6 +10,7 @@ import '../data/servers/server_profile.dart';
 import '../data/settings/app_settings.dart';
 import '../data/storage/bound_secrets.dart';
 import '../data/storage/stores.dart';
+import 'container_files.dart';
 import 'file_home.dart' show SystemInventory;
 import 'maintenance_providers.dart' show deleteMaintenanceRecords;
 import 'remote_access.dart';
@@ -120,6 +121,7 @@ class ServersController extends Notifier<ServersState> {
     if (profile != null) await _secrets.delete(profile.secretKey);
     await _kv.remove('favorites.$id');
     await _kv.remove(SystemInventory.keyOf(id));
+    await ref.read(containerFilesProvider(id).notifier).forget();
     await deleteMaintenanceRecords(ref, id);
     await ref.read(vpnProfilesProvider.notifier).forgetServer(id);
     final list = state.profiles.where((p) => p.id != id).toList();

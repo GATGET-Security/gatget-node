@@ -37,10 +37,16 @@ Stream<Uint8List> deflate(Stream<Uint8List> source, {required bool gzip}) async*
     }
   }
 
+  var isEmpty = true;
   await for (final chunk in source) {
+    isEmpty = false;
     filter.process(chunk, 0, chunk.length);
     yield* Stream.fromIterable(made());
   }
+  // The filter has to be given something, if only nothing: without it, it
+  // takes what happens to be in the memory as the length of its input, and an
+  // empty file ends in an error now and then.
+  if (isEmpty) filter.process(Uint8List(0), 0, 0);
   yield* Stream.fromIterable(made(end: true));
 }
 

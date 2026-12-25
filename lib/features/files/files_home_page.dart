@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_home.dart';
 import '../../app/file_transfers.dart';
+import '../../app/providers.dart';
 import '../../app/recent_files.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
@@ -68,7 +70,18 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final hosts = ref.watch(sshHostsProvider);
+    final server = ref.watch(activeServerProvider.select((s) => s?.id));
+    // Without the containers that open over an SSH connection of their own.
+    final other = server == null
+        ? const <String>{}
+        : {
+            for (final k in ref.watch(containerFilesProvider(server)).known.values)
+              if (!k.chosen) k.id,
+          };
+    final hosts = [
+      for (final h in ref.watch(fileHostsProvider))
+        if (!other.contains(h.id)) h,
+    ];
     final query = _searching ? _query.text.trim().toLowerCase() : '';
     final demo = ref.watch(demoModeProvider);
     return PopScope(

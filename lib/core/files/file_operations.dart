@@ -4,6 +4,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'content_hash.dart';
+import 'critical_path.dart';
+import 'mounts.dart';
 import 'new_tree.dart';
 import 'remote_file.dart';
 import 'remote_fs.dart';
@@ -52,6 +54,13 @@ final class TreeScan {
   /// The server does not say where another file system begins.
   bool mountsUnknown = false;
 
+  /// Storage the entries lie on, if it is not the disk of the system: a
+  /// network share, or a directory that others may use as well.
+  Mount? storage;
+
+  /// Whether the system or a service depends on something in it.
+  bool critical = false;
+
   /// Where each directory really is. Until the deletion, a link may have
   /// taken its place.
   final _real = <String, String>{};
@@ -69,6 +78,9 @@ final class TreeScan {
 
 /// What happens where something of the same name exists.
 enum OnConflict { overwrite, keepBoth, skip }
+
+/// What there is to know before a path is changed. `real` has no links in it.
+typedef PathConcern = ({bool critical, String real, Mount? storage});
 
 /// The rules of the file manager, the same for a real server and the demo
 /// (ADR 0029 and 0031):
@@ -391,7 +403,7 @@ final class FileOperations {
     final found = await scan([top], forDeletion: true);
     for (final d in found.entries.where((f) => f.type == RemoteFileType.directory)) {
       // A read-only directory keeps its content from being deleted.
-      if (d.mode != null && d.mode! & onlyOwner != onlyOwner) await tolerate(() => fs.setMode(d.path, onlyOwner));
+      if (d.mode != null && d.mode! & onlyOwner != onlyOwner) await tolerate(() => _setMode(d, onlyOwner));
     }
     await delete(found);
   }
@@ -950,13 +962,22 @@ final class FileOperations {
         ))
           r,
     ]);
+    // Two places of one disk look the same to the server, so its own list is
+    // needed to see that a directory was put into another one.
+    final mounts = forDeletion ? await Mount.read(fs) : null;
     for (final root in scan.roots) {
       if (root.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, root.path);
       if (forDeletion) await checkRemovable(root.path);
       final top = await fs.stat(root.path, followLinks: false);
       scan.add(top);
       final above = RemotePath.parent(top.path);
-      if (forDeletion) scan._real[above] = await fs.resolve(above);
+      if (forDeletion) {
+        final real = RemotePath.join(scan._real[above] = await fs.resolve(above), RemotePath.name(top.path));
+        final inside = mounts?.where((m) => RemotePath.isWithin(m.path, real)).firstOrNull;
+        if (inside != null) throw RemoteFsException(FileFailure.mountPoint, inside.path);
+        scan.storage ??= _storageOf(real, mounts);
+        scan.critical = scan.critical || CriticalPath.matches(real);
+      }
       if (top.type != RemoteFileType.directory) continue;
       final home = forDeletion ? await fs.fileSystem(above) : null;
       if (forDeletion && home == null) scan.mountsUnknown = true;
@@ -977,6 +998,9 @@ final class FileOperations {
           for (final f in part) {
             if (f.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, f.path);
             scan.add(f);
+            if (forDeletion && !scan.critical) {
+              scan.critical = CriticalPath.matches(RemotePath.join(scan._real[directory]!, f.name));
+            }
             if (f.type == RemoteFileType.directory) open.add(f.path);
             if (scan.entries.length > maxEntries) throw RemoteFsException(FileFailure.tooMany, root.path);
           }
@@ -1021,19 +1045,63 @@ final class FileOperations {
     ...['/var/lib/docker', '/var/lib/dpkg', '/var/lib/lxc', '/var/lib/pve-cluster', '/var/lib/vz', '/var/log'],
   };
 
+  static Mount? _storageOf(String real, List<Mount>? mounts) {
+    final m = mounts == null ? null : Mount.of(real, mounts);
+    return m == null || m.path == RemotePath.root || m.isVirtual ? null : m;
+  }
+
+  /// What there is to know before [path] is changed, moved, replaced or put
+  /// there: whether the system depends on it or on something in it, and the storage it lies on
+  /// if that is not the disk of the system.
+  Future<PathConcern> concerns(String path) async => (await concernsOf([path])).single;
+
+  /// [concerns] of many at once.
+  Future<List<PathConcern>> concernsOf(Iterable<String> paths) async {
+    final mounts = await Mount.read(fs);
+    final parents = <String, String>{};
+    final reals = <(String, String)>[];
+    for (final path in paths) {
+      final parent = RemotePath.parent(path);
+      final real = path == RemotePath.root
+          ? path
+          : RemotePath.join(parents[parent] ??= await fs.resolve(parent), RemotePath.name(path));
+      reals.add((path, real));
+    }
+    Future<PathConcern> look((String, String) p) async {
+      final (path, real) = p;
+      final listed = CriticalPath.matches(real) || CriticalPath.contains(real) || _isSystem(real);
+      return (critical: listed || await _holdsKeys(path), real: real, storage: _storageOf(real, mounts));
+    }
+
+    return [for (var i = 0; i < reals.length; i += 32) ...await Future.wait(reals.skip(i).take(32).map(look))];
+  }
+
+  /// Whether [path] is a home directory with keys to sign in. A directory
+  /// with many of them is not looked through.
+  Future<bool> _holdsKeys(String path) async {
+    try {
+      return await look(RemotePath.join(path, '.ssh')) != null;
+    } on RemoteFsException catch (e) {
+      if (isLost(e)) rethrow;
+      // Not a directory, or nobody may look into it.
+      return false;
+    }
+  }
+
+  static bool _isSystem(String real) {
+    final top = real.split('/');
+    return real == RemotePath.root ||
+        top.length == 2 && _systemDirectories.contains(top[1]) ||
+        top.length > 2 && const {'dev', 'proc', 'sys'}.contains(top[1]) ||
+        _systemPaths.contains(real);
+  }
+
   /// Refuses to delete or move what the system needs to run.
   Future<void> checkRemovable(String path) async {
     final real = path == RemotePath.root
         ? path
         : RemotePath.join(await fs.resolve(RemotePath.parent(path)), RemotePath.name(path));
-    final top = real.split('/');
-    final virtual = top.length > 2 && const {'dev', 'proc', 'sys'}.contains(top[1]);
-    if (real == RemotePath.root ||
-        top.length == 2 && _systemDirectories.contains(top[1]) ||
-        virtual ||
-        _systemPaths.contains(real)) {
-      throw RemoteFsException(FileFailure.protected, path);
-    }
+    if (_isSystem(real)) throw RemoteFsException(FileFailure.protected, path);
   }
 
   /// Renames or moves within one file system. It stays the same file with
@@ -1091,24 +1159,104 @@ final class FileOperations {
     if (now.type == RemoteFileType.link || now.mode == null) {
       throw RemoteFsException(FileFailure.unsupported, file.path);
     }
+    // Whatever took its name since keeps its permissions.
+    if (now.type != file.type || now.uid != file.uid) throw RemoteFsException(FileFailure.changed, file.path);
     final mode = now.mode! & ~0x1ff | bits & 0x1ff;
-    if (now.type == RemoteFileType.file) {
-      final RemoteWriter open;
+    await _setMode(now, mode);
+  }
+
+  /// Gives exactly [now] the permissions [mode]: on the open file, so that
+  /// nothing that took its name gets them. What cannot be opened is reached by
+  /// its name only where nobody else could exchange it.
+  Future<void> _setMode(RemoteFile now, int mode) async {
+    if (now.type == RemoteFileType.file || now.type == RemoteFileType.directory) {
       try {
-        open = await fs.openForAttributes(file.path);
+        final open = await fs.openForAttributes(now.path);
+        try {
+          if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, now.path);
+          return await open.setMode(mode);
+        } finally {
+          await open.abort();
+        }
       } on RemoteFsException catch (e) {
-        // One's own file without the right to read it: only its name is left.
-        if (e.kind != FileFailure.permission) rethrow;
-        return await fs.setMode(file.path, mode);
-      }
-      try {
-        if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, file.path);
-        return await open.setMode(mode);
-      } finally {
-        await open.abort();
+        // One's own without the right to read it, or a server that does not
+        // open directories.
+        final closed =
+            e.kind == FileFailure.permission ||
+            now.type == RemoteFileType.directory &&
+                const {FileFailure.failed, FileFailure.unsupported}.contains(e.kind);
+        if (!closed) rethrow;
       }
     }
-    await fs.setMode(file.path, mode);
+    final above = await fs.resolve(RemotePath.parent(now.path));
+    final path = RemotePath.join(above, now.name);
+    final me = await _me(), mounts = await Mount.read(fs);
+    // Whoever runs one of these file systems may say what they like about
+    // owners.
+    final foreign = mounts?.any((m) => RemotePath.isWithin(path, m.path) && (m.isNetwork || m.type.startsWith('fuse')));
+    if (me == null || foreign != false || now.uid != 0 && now.uid != me || await isExposed(above, me)) {
+      throw RemoteFsException(FileFailure.unsupported, now.path);
+    }
+    // From here on the name is safe. It may not have been before.
+    if (!isSame(await fs.stat(path, followLinks: false), now)) throw RemoteFsException(FileFailure.changed, now.path);
+    await fs.setMode(path, mode);
+  }
+
+  /// With whose rights the server acts, or `null` if it does not tell. The
+  /// directory a session starts in says nothing about that.
+  Future<int?> _me() async {
+    try {
+      final status = BytesBuilder(copy: false);
+      await for (final chunk in fs.read('/proc/self/status', length: 64 * 1024)) {
+        status.add(chunk);
+      }
+      // Real, effective, saved, and the one for files.
+      final uid = RegExp(
+        r'^Uid:\t\d+\t\d+\t\d+\t(\d+)$',
+        multiLine: true,
+      ).firstMatch(latin1.decode(status.takeBytes()));
+      return int.tryParse(uid?[1] ?? '');
+    } on RemoteFsException catch (e) {
+      if (isLost(e)) rethrow;
+      return null;
+    }
+  }
+
+  /// Whether anybody but the user [me] and root may rename something in
+  /// [directory] or on the way to it. It is a path without links.
+  Future<bool> isExposed(String directory, int me) async {
+    for (var at = directory; ; at = RemotePath.parent(at)) {
+      final d = await fs.stat(at);
+      final mode = d.mode, uid = d.uid;
+      if (mode == null || uid == null || uid != 0 && uid != me) return true;
+      // Others may write, and not only to what is theirs (01000).
+      if (mode & 0x12 != 0 && mode & 0x200 == 0) return true;
+      if (at == RemotePath.root) return false;
+    }
+  }
+
+  /// Gives [file] to another user and group. Only this one entry: nothing
+  /// below a directory changes. The kernel takes special rights (setuid,
+  /// capabilities) away with it, and they stay away: they were meant for
+  /// another owner. Links are left alone, the server would follow them.
+  Future<void> changeOwner(RemoteFile file, int uid, int gid) async {
+    final now = await fs.stat(file.path, followLinks: false);
+    if (now.type != RemoteFileType.file && now.type != RemoteFileType.directory || now.uid == null) {
+      throw RemoteFsException(FileFailure.unsupported, file.path);
+    }
+    if (now.type != file.type || now.uid != file.uid || now.gid != file.gid) {
+      throw RemoteFsException(FileFailure.changed, file.path);
+    }
+    // On the open file: its name may lead to another one by now.
+    final open = await fs.openForAttributes(file.path);
+    try {
+      // Owner and permissions alone are no proof: half of a system belongs to
+      // root with 0644, and a link to another file is quickly put there.
+      if (!isSame(await open.stat(), now)) throw RemoteFsException(FileFailure.changed, file.path);
+      await open.setOwner(uid, gid);
+    } finally {
+      await open.abort();
+    }
   }
 
   /// Looks for names containing [query] below [directory], the nearest

@@ -8,6 +8,7 @@ import '../data/files/file_connection.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
+import 'container_files.dart';
 import 'providers.dart';
 import 'ssh_providers.dart';
 
@@ -17,12 +18,12 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
   ref.watch(activeServerProvider.select((s) => s?.id));
   final connections = FileConnections(
     (host, prompter) => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
-    (id) => ref.read(sshHostsProvider.notifier).byId(id),
+    (id) => ref.read(fileHostsProvider).byId(id),
     store: ref.read(keyValueStoreProvider),
   );
   // An edited or deleted host never keeps its old connection.
   ref
-    ..listen(sshHostsProvider, (_, _) => connections.recheck())
+    ..listen(fileHostsProvider, (_, _) => connections.recheck())
     ..onDispose(connections.dispose);
   return connections;
 });

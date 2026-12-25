@@ -188,7 +188,7 @@ void main() {
     expect(find.text('Leave empty to keep the saved value'), findsNothing);
     expect(find.textContaining('enter the credentials again'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Test & save'));
+    await tester.scrollUntilVisible(find.text('Test & save'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Test & save'));
     await tester.pumpAndSettle();
 

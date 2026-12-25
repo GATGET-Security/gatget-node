@@ -1652,6 +1652,258 @@ abstract class AppLocalizations {
   /// **'Address, port, user or sign-in method changed: enter the credentials again. Saved credentials are only ever used for the target they were entered for.'**
   String get credentialsIdentityChanged;
 
+  /// No description provided for @ctAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With the SSH connection to a Proxmox host you can manage the files of its containers, without setting up SSH in each of them. Reading and writing.'**
+  String get ctAccessBody;
+
+  /// No description provided for @ctAccessSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is installed or changed in the containers, and no port is opened. The app stays inside the container you opened.'**
+  String get ctAccessSafe;
+
+  /// No description provided for @ctAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Container files via Proxmox'**
+  String get ctAccessTitle;
+
+  /// No description provided for @ctConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Container console'**
+  String get ctConsole;
+
+  /// No description provided for @ctErrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a different container'**
+  String get ctErrChanged;
+
+  /// No description provided for @ctErrChangedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The one with this number does not look like the one you opened before. Nothing was opened.'**
+  String get ctErrChangedHint;
+
+  /// No description provided for @ctErrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The container could not be opened'**
+  String get ctErrFailed;
+
+  /// No description provided for @ctErrFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The host did not say why. Try again; the console of the container may show more.'**
+  String get ctErrFailedHint;
+
+  /// No description provided for @ctErrNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'File access is missing in the container'**
+  String get ctErrNoServer;
+
+  /// No description provided for @ctErrNoServerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The program for it (sftp-server) is not installed there. It belongs to OpenSSH, for example in the package openssh-sftp-server on Debian, Ubuntu and Alpine. No SSH service has to run. The app installs nothing by itself.'**
+  String get ctErrNoServerHint;
+
+  /// No description provided for @ctErrNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'The container is not on this host'**
+  String get ctErrNotHere;
+
+  /// No description provided for @ctErrNotHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have moved to another node, or been removed. Nothing was opened.'**
+  String get ctErrNotHereHint;
+
+  /// No description provided for @ctErrStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The container is not running'**
+  String get ctErrStopped;
+
+  /// No description provided for @ctGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This container is no longer listed on the server.'**
+  String get ctGone;
+
+  /// No description provided for @ctLookAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get ctLookAgain;
+
+  /// No description provided for @ctNoConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'The container could not be checked'**
+  String get ctNoConfig;
+
+  /// No description provided for @ctNoMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing tells this container apart from others. It is not opened, so that nothing happens in the wrong one.'**
+  String get ctNoMarks;
+
+  /// No description provided for @ctNoNodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To open the files of {name} via Proxmox, the app needs an SSH connection to its host {node}.'**
+  String ctNoNodeBody(String node, String name);
+
+  /// No description provided for @ctNoNodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH to {node} is missing'**
+  String ctNoNodeTitle(String node);
+
+  /// No description provided for @ctOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get ctOff;
+
+  /// No description provided for @ctOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off, the containers open only over SSH connections of their own. Nothing changes in them.'**
+  String get ctOffHint;
+
+  /// No description provided for @ctOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 container could open via Proxmox} other{{count} containers could open via Proxmox}}'**
+  String ctOffer(int count);
+
+  /// No description provided for @ctOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get ctOn;
+
+  /// No description provided for @ctOpenVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Open files via Proxmox'**
+  String get ctOpenVia;
+
+  /// No description provided for @ctOwnSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Use SSH of its own'**
+  String get ctOwnSsh;
+
+  /// No description provided for @ctReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'CT {vmid} is a different container than last time. Its history and favorites start anew.'**
+  String ctReplaced(int vmid);
+
+  /// No description provided for @ctRiskBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash and earlier versions help with many slips, but replace no backup.'**
+  String get ctRiskBackup;
+
+  /// No description provided for @ctRiskLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'What is deleted or overwritten can be lost for good.'**
+  String get ctRiskLoss;
+
+  /// No description provided for @ctRiskOutage.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong changes can break services or keep a container from starting.'**
+  String get ctRiskOutage;
+
+  /// No description provided for @ctRiskRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'You work as root: the container puts nothing in your way, not even with system files.'**
+  String get ctRiskRoot;
+
+  /// No description provided for @ctRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you should know'**
+  String get ctRiskTitle;
+
+  /// No description provided for @ctStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The files of a container can only be opened while it is running. The app does not start it by itself.'**
+  String get ctStoppedBody;
+
+  /// No description provided for @ctStoppedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is stopped'**
+  String ctStoppedTitle(String name);
+
+  /// No description provided for @ctToContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to container'**
+  String get ctToContainer;
+
+  /// No description provided for @ctTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get ctTurnOff;
+
+  /// No description provided for @ctTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get ctTurnOn;
+
+  /// No description provided for @ctUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand and am responsible for my changes'**
+  String get ctUnderstood;
+
+  /// No description provided for @ctVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Via Proxmox'**
+  String get ctVia;
+
+  /// No description provided for @ctViaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Through the SSH connection to {node}, without signing in to the container'**
+  String ctViaHint(String node);
+
+  /// No description provided for @ctWeakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has no network card by which the app could recognise it. If its number is given to another container later, the app may not notice.'**
+  String get ctWeakBody;
+
+  /// No description provided for @ctWeakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the right container: {name}?'**
+  String ctWeakTitle(String name);
+
+  /// No description provided for @ctWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'CT {vmid} on {node}'**
+  String ctWhere(int vmid, String node);
+
   /// No description provided for @dataAsOf.
   ///
   /// In en, this message translates to:
@@ -1795,6 +2047,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Description (optional)'**
   String get descriptionOptional;
+
+  /// No description provided for @dgAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get dgAgain;
+
+  /// No description provided for @dgAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works: the connection, the sign-in and the access to files.'**
+  String get dgAllGood;
+
+  /// No description provided for @dgCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get dgCancelled;
+
+  /// No description provided for @dgCancelledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the password the check ends here. Up to this point everything works.'**
+  String get dgCancelledHint;
+
+  /// No description provided for @dgDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH service is turned off: it is not running and does not start with the system.'**
+  String get dgDisabled;
+
+  /// No description provided for @dgFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get dgFailed;
+
+  /// No description provided for @dgInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Look inside the system'**
+  String get dgInside;
+
+  /// No description provided for @dgInsideFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The look inside did not work.'**
+  String get dgInsideFailed;
+
+  /// No description provided for @dgInsideNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only looked and changed nothing.'**
+  String get dgInsideNoChange;
+
+  /// No description provided for @dgInsideNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH is running there, and nothing in its settings stands in the way. The network, a firewall or the sign-in details may be the reason.'**
+  String get dgInsideNothing;
+
+  /// No description provided for @dgInsideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen in {name}'**
+  String dgInsideTitle(String name);
+
+  /// No description provided for @dgInsideUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An SSH server is there. The app could not tell whether it is running.'**
+  String get dgInsideUnknown;
+
+  /// No description provided for @dgNoKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'The server offers no sign-in with a key'**
+  String get dgNoKeys;
+
+  /// No description provided for @dgNoKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It names only other ways, such as a password. Some servers ask for several steps one after the other.'**
+  String get dgNoKeysHint;
+
+  /// No description provided for @dgNoPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'The server offers no sign-in with a password'**
+  String get dgNoPasswords;
+
+  /// No description provided for @dgNoPasswordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It names only other ways, such as a private key. Some servers ask for several steps one after the other.'**
+  String get dgNoPasswordsHint;
+
+  /// No description provided for @dgNoSftp.
+  ///
+  /// In en, this message translates to:
+  /// **'File access over SFTP is not set up in the SSH server.'**
+  String get dgNoSftp;
+
+  /// No description provided for @dgNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No SSH server is installed.'**
+  String get dgNotInstalled;
+
+  /// No description provided for @dgNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH service is not running.'**
+  String get dgNotRunning;
+
+  /// No description provided for @dgOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get dgOk;
+
+  /// No description provided for @dgOtherPort.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH is set to port {ports} there. The connection uses port {port}.'**
+  String dgOtherPort(String ports, int port);
+
+  /// No description provided for @dgRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses the sign-in'**
+  String get dgRefused;
+
+  /// No description provided for @dgRefusedKey.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes keys, but not this one for this user.'**
+  String get dgRefusedKey;
+
+  /// No description provided for @dgRefusedPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes passwords, but not this user name with this password.'**
+  String get dgRefusedPassword;
+
+  /// No description provided for @dgRefusedRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Many systems let root sign in only with a key. Whether that is so here, the server does not say.'**
+  String get dgRefusedRoot;
+
+  /// No description provided for @dgRootKeysOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Root may sign in only with a key, not with a password.'**
+  String get dgRootKeysOnly;
+
+  /// No description provided for @dgRootNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Root may not sign in over SSH.'**
+  String get dgRootNever;
+
+  /// No description provided for @dgStepFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'File access (SFTP)'**
+  String get dgStepFiles;
+
+  /// No description provided for @dgStepGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH answers'**
+  String get dgStepGreeting;
+
+  /// No description provided for @dgStepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Address found'**
+  String get dgStepName;
+
+  /// No description provided for @dgStepPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} reachable'**
+  String dgStepPort(int port);
+
+  /// No description provided for @dgStepSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in as {user}'**
+  String dgStepSignIn(String user);
+
+  /// No description provided for @dgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check SSH connection'**
+  String get dgTitle;
+
+  /// No description provided for @dgViaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs no SSH in the container.'**
+  String get dgViaHint;
 
   /// No description provided for @diagnosticsClear.
   ///
@@ -3416,6 +3872,30 @@ abstract class AppLocalizations {
   /// **'Looking at what is inside …'**
   String get fmCounting;
 
+  /// No description provided for @fmCriticalAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Put this into a system folder?'**
+  String get fmCriticalAdd;
+
+  /// No description provided for @fmCriticalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The system or the sign-in depends on this. A mistake can stop services, lock you out or keep the system from starting.'**
+  String get fmCriticalBody;
+
+  /// No description provided for @fmCriticalDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'The system or the sign-in depends on this.'**
+  String get fmCriticalDelete;
+
+  /// No description provided for @fmCriticalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save system file {name}?'**
+  String fmCriticalSave(String name);
+
   /// No description provided for @fmCrossFrom.
   ///
   /// In en, this message translates to:
@@ -4196,6 +4676,36 @@ abstract class AppLocalizations {
   /// **'Owner'**
   String get fmOwner;
 
+  /// No description provided for @fmOwnerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change owner'**
+  String get fmOwnerChange;
+
+  /// No description provided for @fmOwnerFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the folder itself changes, not what is in it.'**
+  String get fmOwnerFolder;
+
+  /// No description provided for @fmOwnerOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner of {name}'**
+  String fmOwnerOf(String name);
+
+  /// No description provided for @fmOwnerSpecialBits.
+  ///
+  /// In en, this message translates to:
+  /// **'A program that runs with special rights (setuid, capabilities) loses them.'**
+  String get fmOwnerSpecialBits;
+
+  /// No description provided for @fmOwnerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No such name here. A number works too.'**
+  String get fmOwnerUnknown;
+
   /// No description provided for @fmPartEnd.
   ///
   /// In en, this message translates to:
@@ -4550,6 +5060,12 @@ abstract class AppLocalizations {
   /// **'Show changes'**
   String get fmReviewShow;
 
+  /// No description provided for @fmRootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You work here with the rights of root'**
+  String get fmRootHint;
+
   /// No description provided for @fmSaveUnknown.
   ///
   /// In en, this message translates to:
@@ -4759,6 +5275,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'switched off'**
   String get fmStateOff;
+
+  /// No description provided for @fmStorageMounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lies on the mounted storage {path}. Other systems may use it too.'**
+  String fmStorageMounted(String path);
+
+  /// No description provided for @fmStorageShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Lies on the network storage {path}. A change is seen by everyone who uses it.'**
+  String fmStorageShared(String path);
 
   /// No description provided for @fmSwitchServer.
   ///
@@ -9698,17 +10226,65 @@ abstract class AppLocalizations {
   /// **'Check host name, port and network. SSH must be reachable from this phone (e.g. via VPN).'**
   String get sshConnectionHint;
 
-  /// No description provided for @sshDeleteHostBody.
+  /// No description provided for @sshDelete.
   ///
   /// In en, this message translates to:
-  /// **'The stored password, key and pinned host key are removed from this device.'**
-  String get sshDeleteHostBody;
+  /// **'Delete SSH connection'**
+  String get sshDelete;
+
+  /// No description provided for @sshDeleteContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'These containers open through it and lose this way: {names}.'**
+  String sshDeleteContainers(String names);
 
   /// No description provided for @sshDeleteHostTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete {name}?'**
   String sshDeleteHostTitle(String name);
+
+  /// No description provided for @sshDeleteOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the connection saved in this app is removed. Nothing is deleted on the server: no files and no containers or virtual machines.'**
+  String get sshDeleteOnly;
+
+  /// No description provided for @sshDeleteSecrets.
+  ///
+  /// In en, this message translates to:
+  /// **'Password, key and the remembered host key go from this device.'**
+  String get sshDeleteSecrets;
+
+  /// No description provided for @sshDeleteSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 terminal session ends.} other{{count} terminal sessions end.}}'**
+  String sshDeleteSessions(int count);
+
+  /// No description provided for @sshDeleteSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for: {systems}. You choose a new connection there next time.'**
+  String sshDeleteSystems(String systems);
+
+  /// No description provided for @sshDeleteTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open tab in the file manager closes.} other{{count} open tabs in the file manager close.}}'**
+  String sshDeleteTabs(int count);
+
+  /// No description provided for @sshDeleteTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transfer is not finished and stops.} other{{count} transfers are not finished and stop.}}'**
+  String sshDeleteTransfers(int count);
+
+  /// No description provided for @sshDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection {name} removed'**
+  String sshDeleted(String name);
 
   /// No description provided for @sshDemoOnlyHint.
   ///

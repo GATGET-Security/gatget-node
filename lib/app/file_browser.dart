@@ -5,13 +5,14 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
+import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
+import 'container_files.dart';
 import 'file_clipboard.dart';
 import 'file_connections.dart';
 import 'file_home.dart';
 import 'file_places.dart';
 import 'providers.dart';
-import 'ssh_providers.dart';
 
 /// How lists of files are shown, everywhere and remembered.
 final class FileView {
@@ -271,10 +272,10 @@ class FileBrowser extends Notifier<BrowserState> {
     final connections = _connections = ref.watch(fileConnectionsProvider);
     // Changed to lead to another machine, nothing seen or taken on the
     // former one may be used there.
-    ref.watch(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.credentialBinding));
+    ref.watch(fileHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.credentialBinding));
     // The same when the user forgets its host key: whatever answers next may
     // be another machine.
-    ref.listen(sshHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.hostKeyFingerprint), (
+    ref.listen(fileHostsProvider.select((all) => all.where((h) => h.id == hostId).firstOrNull?.hostKeyFingerprint), (
       before,
       now,
     ) {
@@ -343,7 +344,9 @@ class FileBrowser extends Notifier<BrowserState> {
     );
     try {
       final fs = await _session();
-      final at = path ?? _below(await fs.home(), home);
+      // In a container the home directory of root is nearly always empty.
+      final inside = ref.read(fileHostsProvider).byId(hostId)?.container != null;
+      final at = path ?? (inside && home == null ? '/' : _below(await fs.home(), home));
       if (!ref.mounted || turn != _turn) return;
       if (path == null) state = state.copyWith(path: at, files: at == state.path ? null : () => null);
       final files = await fs.list(at);
@@ -462,7 +465,7 @@ class FileBrowser extends Notifier<BrowserState> {
   ];
 
   void take(List<RemoteFile> files, {required bool move}) {
-    final host = ref.read(sshHostsProvider.notifier).byId(hostId);
+    final host = ref.read(fileHostsProvider).byId(hostId);
     if (host == null || files.isEmpty) return;
     ref.read(fileClipboardProvider.notifier).take(host, files, move: move);
     clearSelection();

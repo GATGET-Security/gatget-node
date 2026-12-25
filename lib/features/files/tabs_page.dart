@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/container_files.dart';
 import '../../app/file_browser.dart';
 import '../../app/file_tabs.dart';
 import '../../app/router.dart';
-import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
@@ -62,7 +62,7 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
   void _open() {
     if (!mounted) return;
     setState(() => _opened = true);
-    if (ref.read(sshHostsProvider.notifier).byId(widget.hostId) == null) return;
+    if (ref.read(fileHostsProvider).byId(widget.hostId) == null) return;
     final file = widget.file;
     ref
         .read(fileTabsProvider.notifier)
@@ -77,7 +77,7 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
   Future<void> _newTab() async {
     final l = context.l10n;
     final here = ref.read(fileTabsProvider).current?.hostId;
-    final all = ref.read(sshHostsProvider);
+    final all = ref.read(fileHostsProvider);
     final hosts = [...all]..sort((a, b) => a.id == here ? -1 : (b.id == here ? 1 : 0));
     final picked = await showAppSheet<String>(
       context: context,
@@ -127,7 +127,7 @@ class _FileTabsPageState extends ConsumerState<FileTabsPage> {
     final state = ref.watch(fileTabsProvider);
     final active = state.current;
     if (active == null) {
-      final known = ref.watch(sshHostsProvider).any((h) => h.id == widget.hostId);
+      final known = ref.watch(fileHostsProvider).any((h) => h.id == widget.hostId);
       if (_opened && known && TickerMode.valuesOf(context).enabled) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _leaveEmpty());
       }
@@ -274,7 +274,7 @@ class _TabStripState extends ConsumerState<_TabStrip> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tabs = ref.read(fileTabsProvider.notifier);
-    final all = ref.watch(sshHostsProvider);
+    final all = ref.watch(fileHostsProvider);
     final hosts = {for (final h in all) h.id: h};
     _keys.removeWhere((id, _) => widget.tabs.byId(id) == null);
     return Semantics(

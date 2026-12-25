@@ -52,6 +52,17 @@ void main() {
 
   Future<String> text(String path) async => utf8.decode((await ops.openText(path)).bytes);
 
+  test('nothing is packed and unpacked like anything else, every time', () async {
+    // What the platform does without any input depends on what was in the
+    // memory before.
+    for (var i = 0; i < 400; i++) {
+      await deflate(Stream.value(Uint8List(5000)..fillRange(0, 5000, i & 255)), gzip: false).drain<void>();
+      final none = [await for (final c in deflate(const Stream.empty(), gzip: false)) ...c];
+      expect(none, [3, 0]);
+      expect(await inflate(Stream.value(Uint8List.fromList(none)), raw: true).isEmpty, isTrue);
+    }
+  });
+
   for (final format in ArchiveFormat.values) {
     group(format.name, () {
       test('packed and unpacked again it is the same', () async {

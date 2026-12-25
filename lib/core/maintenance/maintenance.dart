@@ -11,4 +11,5 @@ export 'readiness.dart';
 export 'report.dart';
 export 'restart.dart';
 export 'scripts.dart' hide buildJobScript, scriptCommon, scriptParam, wrapScript;
+export 'ssh_server.dart';
 export 'upgrade.dart';

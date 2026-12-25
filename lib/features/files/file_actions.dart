@@ -21,6 +21,7 @@ import '../../ui/haptics.dart';
 import '../../ui/widgets/async_view.dart';
 import '../manage/confirm_sheet.dart';
 import 'archive_sheets.dart';
+import 'careful.dart';
 import 'file_editor_page.dart';
 import 'file_progress.dart';
 import 'file_sheets.dart';
@@ -51,7 +52,7 @@ final class FileActions {
   }
 
   Future<void> show(RemoteFile f) async {
-    final action = await showFileSheet(context, f, tabs: at.tab != 0);
+    final action = await showFileSheet(context, f, tabs: at.tab != 0, terminal: host.container == null);
     if (action == null || !context.mounted) return;
     switch (action) {
       case FileAction.open:
@@ -72,6 +73,8 @@ final class FileActions {
         _browser.take([f], move: true);
       case FileAction.permissions:
         await permissions(f);
+      case FileAction.owner:
+        await owner(f);
       case FileAction.delete:
         await delete([f]);
       case FileAction.extract:
@@ -85,10 +88,27 @@ final class FileActions {
     }
   }
 
+  /// Asks once more before [paths] are changed if the system needs one of
+  /// them. `false` as well if that could not be found out.
+  Future<bool> _careful(List<String> paths, {required String title, required String confirmLabel}) async {
+    final List<PathConcern> concerns;
+    try {
+      concerns = await _browser.run((ops) => ops.concernsOf(paths));
+    } on Object catch (e) {
+      _fail(e);
+      return false;
+    }
+    return context.mounted &&
+        await confirmCritical(context, host, concerns, title: title, confirmLabel: confirmLabel) &&
+        context.mounted;
+  }
+
   // --- Elsewhere --------------------------------------------------------------
 
   /// A shell that starts in [path].
   void terminal(String path) {
+    // Proxmox has a console for each container; it starts where it was left.
+    if (host.container case final c?) return context.go(Routes.guestConsole(c.vmid));
     if (SshTarget.canStartIn(path)) return context.go(Routes.sshTerminal(host.id, directory: path));
     context.showSnack(context.l10n.fmTerminalHereNot, error: true);
   }
@@ -110,7 +130,9 @@ final class FileActions {
     if (at == null || files.isEmpty) return;
     final wish = await showCompressSheet(context, files, taken: _names);
     if (wish == null || !context.mounted) return;
-    _transfers.compress(host, files, wish.format, RemotePath.join(at, wish.name));
+    final to = RemotePath.join(at, wish.name);
+    if (!await _careful([to], title: context.l10n.fmCriticalAdd, confirmLabel: context.l10n.fmCompress)) return;
+    _transfers.compress(host, files, wish.format, to);
     _browser.clearSelection();
   }
 
@@ -145,6 +167,7 @@ final class FileActions {
         host: host,
       );
       if (wish == null || !context.mounted) return;
+      if (!await _careful([wish.to], title: l.fmCriticalAdd, confirmLabel: l.fmExtract)) return;
       _transfers.extract(host, file, format, wish.to, keepAccess: wish.keepAccess);
     } on Object catch (e) {
       _fail(e);
@@ -161,6 +184,7 @@ final class FileActions {
     if (at == null) return;
     final name = await askFileName(context, title: l.fmNewFolder, action: l.create, taken: _names);
     if (name == null || !context.mounted) return;
+    if (!await _careful([RemotePath.join(at, name)], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
     try {
       await _browser.run((ops) => ops.fs.makeDirectory(RemotePath.join(at, name)));
     } on Object catch (e) {
@@ -176,6 +200,7 @@ final class FileActions {
     final name = await askFileName(context, title: l.fmNewFile, action: l.create, taken: _names);
     if (name == null || !context.mounted) return;
     final path = RemotePath.join(at, name);
+    if (!await _careful([path], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
     try {
       await _browser.run((ops) => ops.createText(path, Uint8List(0)));
     } on Object catch (e) {
@@ -196,8 +221,10 @@ final class FileActions {
       taken: RemotePath.parent(f.path) == _path ? _names.difference({f.name}) : const {},
     );
     if (name == null || !context.mounted) return;
+    final to = RemotePath.join(RemotePath.parent(f.path), name);
+    if (!await _careful([f.path, to], title: l.fmRenameTitle(shown(f.name)), confirmLabel: l.fmRename)) return;
     try {
-      await _browser.run((ops) => ops.move(f.path, RemotePath.join(RemotePath.parent(f.path), name)));
+      await _browser.run((ops) => ops.move(f.path, to));
     } on Object catch (e) {
       _fail(e);
     }
@@ -207,6 +234,8 @@ final class FileActions {
   Future<void> permissions(RemoteFile f) async {
     final bits = await showPermissionsSheet(context, f);
     if (bits == null || !context.mounted) return;
+    final l = context.l10n;
+    if (!await _careful([f.path], title: l.fmPermissionsOf(shown(f.name)), confirmLabel: l.fmPermissionsChange)) return;
     try {
       await _browser.run((ops) => ops.changeMode(f, bits));
     } on Object catch (e) {
@@ -215,9 +244,31 @@ final class FileActions {
     await _browser.changed();
   }
 
+  Future<void> owner(RemoteFile f) async {
+    final l = context.l10n;
+    final Accounts users, groups;
+    try {
+      (users, groups) = await _browser.run(
+        (ops) async => (await Accounts.read(ops.fs, '/etc/passwd'), await Accounts.read(ops.fs, '/etc/group')),
+      );
+    } on Object catch (e) {
+      return _fail(e);
+    }
+    if (!context.mounted) return;
+    final wish = await showOwnerSheet(context, f, host, users: users, groups: groups);
+    if (wish == null || !context.mounted) return;
+    if (!await _careful([f.path], title: l.fmOwnerOf(shown(f.name)), confirmLabel: l.fmOwnerChange)) return;
+    try {
+      await _browser.run((ops) => ops.changeOwner(f, wish.uid, wish.gid));
+    } on Object catch (e) {
+      _fail(e);
+    }
+    await _browser.changed();
+  }
+
   // --- Deleting ---------------------------------------------------------------
 
-  /// More entries than this have to be confirmed by typing their number.
+  /// More entries than this have to be confirmed by typing the name.
   static const manyEntries = 100;
 
   Future<void> delete(List<RemoteFile> files) async {
@@ -247,7 +298,10 @@ final class FileActions {
       host,
     );
     if (forever == null || !context.mounted) return;
-    if (!forever) return _putInTrash(files);
+    if (!forever) {
+      if (!await _careful([for (final f in files) f.path], title: l.fmToTrash, confirmLabel: l.fmToTrash)) return;
+      return _putInTrash(files);
+    }
     final TreeScan? scan;
     try {
       scan = await _progress(
@@ -271,13 +325,15 @@ final class FileActions {
       bullets: [
         for (final f in files.take(6)) shown(f.path),
         if (files.length > 6) l.andMore(files.length - 6),
+        if (scan.critical) l.fmCriticalDelete,
+        if (scan.storage case final m?) storageHint(context, m),
         if (scan.mountsUnknown) l.fmMountsUnknown,
         if (scan.bytes > 0) l.fmDeleteSize(context.fmt.bytes(scan.bytes)),
       ],
-      target: '${host.displayName} · ${host.address}',
+      target: hostLabel(host),
       confirmLabel: l.deletePermanently,
       destructive: true,
-      typeToConfirm: count > manyEntries ? '$count' : null,
+      typeToConfirm: scan.critical || count > manyEntries ? typedFor(files, count) : null,
     );
     if (!ok || !context.mounted) return;
     Haptics.heavy(ref);
@@ -346,7 +402,9 @@ final class FileActions {
           return (file: f, name: name);
         }(),
     ];
-    final placed = await _place(at, [for (final i in items) (name: i.name, isFile: true, size: i.file.size)]);
+    final placed = await _place(at, [
+      for (final i in items) (name: i.name, isFile: true, size: i.file.size),
+    ], action: context.l10n.fmUpload);
     if (placed == null || !context.mounted) return;
     for (final (i, p) in placed.indexed) {
       if (p != null) _transfers.upload(host, items[i].file, RemotePath.join(at, p.name), overwrite: p.overwrite);
@@ -382,9 +440,12 @@ final class FileActions {
         if (!clip.move || RemotePath.parent(f.path) != at) f,
     ];
     if (files.isEmpty) return _dropClipboard();
-    final placed = await _place(at, [
-      for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size),
-    ], move: clip.move);
+    final placed = await _place(
+      at,
+      [for (final f in files) (name: f.name, isFile: f.type == RemoteFileType.file, size: f.size)],
+      action: clip.move ? l.fmMoveHere : l.fmCopyHere,
+      moving: clip.move ? [for (final f in files) f.path] : null,
+    );
     if (placed == null || !context.mounted) return;
     if (!clip.move) {
       final copies = [
@@ -438,7 +499,7 @@ final class FileActions {
       title: l.fmErrCrossDevice,
       body: l.fmMoveByCopy,
       bullets: [for (final (f, _, _) in elsewhere.take(6)) shown(f.path)],
-      target: '${host.displayName} · ${host.address}',
+      target: hostLabel(host),
       confirmLabel: l.fmMoveByCopyDo,
     );
     if (ok && context.mounted) await _copy(elsewhere);
@@ -449,7 +510,9 @@ final class FileActions {
   /// From another system. The original stays, whatever was asked for: that
   /// everything arrived is no proof that nothing was left out.
   Future<void> _pasteFromOther(FileClipboard clip, String at) async {
-    final placed = await _place(at, [for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size)]);
+    final placed = await _place(at, [
+      for (final f in clip.files) (name: f.name, isFile: f.isFile, size: f.size),
+    ], action: context.l10n.fmCopyHere);
     if (placed == null || !context.mounted || placed.every((p) => p == null)) return;
     final wish = await askCrossCopy(context, clip, host, at);
     if (wish == null || !context.mounted) return;
@@ -486,13 +549,16 @@ final class FileActions {
   }
 
   /// Names for [items] in [directory], after asking about those that exist.
-  /// `null` for the whole answer: cancelled; for an entry: left out.
+  /// `null` for the whole answer: cancelled; for an entry: left out. Asks as
+  /// well if the system needs one of those places, or one of [moving].
   Future<List<({String name, bool overwrite})?>?> _place(
     String directory,
     List<({String name, bool isFile, int? size})> items, {
-    bool move = false,
+    required String action,
+    List<String>? moving,
   }) async {
     final Map<String, RemoteFile> there;
+    Mount? storage;
     try {
       there = {for (final f in await _browser.run((ops) => ops.fs.list(directory))) f.name: f};
     } on Object catch (e) {
@@ -502,13 +568,20 @@ final class FileActions {
     final conflicts = items.where((i) => there.containsKey(i.name)).toList();
     var answer = OnConflict.keepBoth;
     if (conflicts.isNotEmpty) {
+      try {
+        storage = (await _browser.run((ops) => ops.concerns(RemotePath.join(directory, conflicts.first.name)))).storage;
+      } on Object catch (e) {
+        _fail(e);
+        return null;
+      }
       if (!context.mounted) return null;
       final asked = await askConflict(
         context,
         host: host,
         directory: directory,
+        storage: storage,
         names: [for (final c in conflicts) shown(c.name)],
-        overwrite: move
+        overwrite: moving != null
             ? Overwriting.notByMoving
             : !conflicts.every((c) => c.isFile && there[c.name]!.type == RemoteFileType.file)
             ? Overwriting.notFolders
@@ -518,6 +591,7 @@ final class FileActions {
       );
       if (asked == null) return null;
       answer = asked;
+      if (!context.mounted) return null;
     }
     // Two of the items may have the same name, from different directories.
     // The answer was about what is there, not about one of them.
@@ -529,7 +603,7 @@ final class FileActions {
       return (name: free, overwrite: false);
     }
 
-    return [
+    final placed = [
       for (final i in items)
         if (!given.add(i.name))
           there.containsKey(i.name) && answer == OnConflict.skip ? null : another(i.name)
@@ -542,6 +616,22 @@ final class FileActions {
             OnConflict.keepBoth => another(i.name),
           },
     ];
+    if (!context.mounted) return null;
+    final l = context.l10n;
+    final over = answer == OnConflict.overwrite && conflicts.isNotEmpty;
+    final ok = await _careful(
+      [
+        for (final (i, p) in placed.indexed)
+          if (p != null) ...[?moving?[i], RemotePath.join(directory, p.name)],
+      ],
+      title: over
+          ? l.fmConflictTitle(conflicts.length)
+          : moving != null
+          ? l.fmMoveTo
+          : l.fmCriticalAdd,
+      confirmLabel: over ? l.fmOverwrite(conflicts.length) : action,
+    );
+    return ok ? placed : null;
   }
 
   Future<T?> _progress<T>(String title, Future<T> Function(CancelToken cancel, void Function(String) report) work) =>

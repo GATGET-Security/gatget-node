@@ -6,23 +6,29 @@
 // disposable_pve.sh described in $GN_PVE_DIR/env, on 127.0.0.1.
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/data_providers.dart';
 import 'package:gatget_node/app/docker_providers.dart';
+import 'package:gatget_node/app/file_home.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/restart_providers.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/docker/docker.dart';
+import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/core/vnc/vnc.dart';
 import 'package:gatget_node/data/backups/backup_overview.dart';
 import 'package:gatget_node/data/connection/server_connector.dart';
+import 'package:gatget_node/data/files/container_command.dart';
+import 'package:gatget_node/data/files/file_connection.dart';
 import 'package:gatget_node/data/live/console_exec.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/repository.dart';
@@ -794,6 +800,279 @@ pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busy
       }
       await _restart(app, vm);
     }, timeout: const Timeout(Duration(minutes: 40)));
+  });
+
+  group('files of containers through the node', () {
+    // 110 as the wizard makes them, 111 with the rights of the node's root.
+    // Neither runs an SSH service.
+    const guests = {110: 'unprivileged', 111: 'privileged'};
+    late _App app;
+    late ProviderSubscription<Object?> known;
+    final prompter = _Prompter();
+
+    SshHost nodeHost(String user) =>
+        SshHost(id: user, name: user, host: '127.0.0.1', port: 10022, username: user, auth: SshAuthMethod.key);
+
+    /// As the app does it after a tap on the container.
+    Future<SshHost> place(int vmid) async {
+      final guest = await app.guest(vmid);
+      final marks = containerMarks(await app.repo.editableConfig(MaintenanceTarget.guest(guest).guestRef!));
+      final files = app.c.read(containerFilesProvider('t-full').notifier);
+      final used = await files.use(MaintenanceTarget.guest(guest), marks);
+      return app.c.read(fileHostsProvider).byId(used.id)!;
+    }
+
+    Future<FileConnection> connect(SshHost host) async {
+      final c = await app.c.read(sshConnectorProvider).openFiles(host, prompter: prompter);
+      addTearDown(c.close);
+      return c;
+    }
+
+    /// What a person sees who looks into the container from the node.
+    Future<String> inside(int vmid, String command) =>
+        _onNode("pct exec $vmid -- /bin/bash -c '${command.replaceAll("'", r"'\''")}' </dev/null");
+    Future<String> running(int vmid) => _onNode(
+      'pgrep -af "[g]atget-node: files of container $vmid"; pgrep -af "[p]ct exec $vmid -- /bin/sh"; '
+      'pct exec $vmid -- pgrep -a sftp-server </dev/null',
+    );
+    Future<void> gone(int vmid) async {
+      for (var left = 'something', i = 0; left.isNotEmpty; i++) {
+        left = await running(vmid);
+        if (i > 20) fail('left of container $vmid:\n$left');
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+
+    Matcher problem(ContainerProblem p) => throwsA(isA<ContainerException>().having((e) => e.problem, 'problem', p));
+
+    setUpAll(() async {
+      final made = await _onNode(r"""
+set -e
+t=local:vztmpl/$(cat /root/template)
+mkdir -p /srv/shared; echo host >/srv/shared/host.txt; chmod 777 /srv/shared
+echo only-on-the-node >/root/host-secret
+for id in 110 111; do
+  pct create $id "$t" --hostname files$id --storage thin --rootfs thin:2 --memory 256 --unprivileged $((111 - id)) \
+    --features nesting=1 --net0 name=eth0,bridge=vmbr0,ip=10.0.2.$id/24,gw=10.0.2.2 --mp0 /srv/shared,mp=/mnt/shared --start 1
+done
+sleep 8
+for id in 110 111; do pct exec $id -- systemctl disable --now ssh.service ssh.socket || true; done
+command -v sudo >/dev/null || apt-get -qy install sudo
+useradd -m -s /bin/bash helper
+install -d -m 700 -o helper /home/helper/.ssh
+install -m 600 -o helper /root/.ssh/authorized_keys /home/helper/.ssh/authorized_keys
+echo 'helper ALL=(root) NOPASSWD: ALL' >/etc/sudoers.d/helper
+echo made
+""");
+      expect(made.split('\n').last, 'made', reason: made);
+      app = _App();
+      await app.signIn(_token('full'), _env['GN_PVE_TOKEN_FULL']!);
+      known = app.c.listen(knownSystemsProvider('t-full'), (_, _) {});
+      final hosts = app.c.read(sshHostsProvider.notifier);
+      for (final user in ['root', 'helper']) {
+        await hosts.save(nodeHost(user), privateKey: File('$_dir/key').readAsStringSync());
+      }
+      await app.maintenance.link(_nodeTarget, hosts.byId('root')!, prompter: prompter);
+      await app.c.read(containerFilesProvider('t-full').notifier).setEnabled(enabled: true);
+      await until(
+        'the containers are listed',
+        () async => app.c.read(knownSystemsProvider('t-full')).any((s) => s.target.vmid == 111),
+      );
+    });
+    tearDownAll(() {
+      known.close();
+      app.c.dispose();
+    });
+
+    for (final MapEntry(key: id, value: kind) in guests.entries) {
+      test('$kind: reads, writes, copies, deletes and restores inside of it, and nowhere else', () async {
+        expect(await inside(id, 'pgrep -x sshd || echo none'), 'none');
+        final connection = await connect(await place(id));
+        final fs = await connection.open();
+        final ops = FileOperations(fs);
+        expect(await fs.home(), '/root');
+        expect(await fs.resolve('.'), startsWith('/'));
+
+        // It is the container, whatever path is taken.
+        final hostname = await fs.read('/etc/hostname').expand((c) => c).toList();
+        expect(String.fromCharCodes(hostname).trim(), 'files$id');
+        for (final way in ['/root/host-secret', '/../../../root/host-secret', '/proc/1/root/root/host-secret']) {
+          await expectLater(fs.stat(way), throwsA(isA<RemoteFsException>()), reason: way);
+        }
+        await inside(id, 'ln -sfn /../../../../root/host-secret /root/out');
+        await expectLater(fs.stat('/root/out'), throwsA(isA<RemoteFsException>()));
+        await expectLater(fs.stat('/etc/pve'), throwsA(isA<RemoteFsException>()));
+
+        // Nothing of the SSH session comes in, and the rights are those of
+        // the container.
+        final server = await inside(
+          id,
+          r'tr "\0" "\n" </proc/$(pgrep sftp-server)/environ | cut -d= -f1 | sort | xargs',
+        );
+        expect(server, isNot(contains('SSH')));
+        final map = await inside(id, r'cat /proc/$(pgrep sftp-server)/uid_map');
+        expect(map.trim().split(RegExp(r'\s+'))[1], id == 110 ? '100000' : '0');
+        const limits =
+            r'for p in 1 $(pgrep sftp-server); do { cat /proc/$p/attr/current; grep -E "CapBnd|Seccomp:" /proc/$p/status; } | sha256sum; done | uniq | wc -l';
+        expect(
+          await inside(id, limits),
+          '1',
+          reason: await inside(id, limits.replaceFirst('| sha256sum', '').replaceFirst('| uniq | wc -l', '')),
+        );
+        expect(
+          await inside(id, r'readlink /proc/1/ns/{mnt,pid,net,user} | sort | sha256sum'),
+          await inside(id, r'readlink /proc/$(pgrep sftp-server)/ns/{mnt,pid,net,user} | sort | sha256sum'),
+        );
+
+        // Every byte arrives, both ways.
+        final random = Random(id);
+        final data = Uint8List.fromList(List.generate(5 * 1024 * 1024 + 13, (_) => random.nextInt(256)));
+        await ops.writeFile(
+          target: '/root/big',
+          open: (offset) => Stream.value(data.sublist(offset)),
+          size: data.length,
+        );
+        final sum = '${crypto.sha256.convert(data)}';
+        expect(await inside(id, 'sha256sum </root/big'), startsWith(sum));
+        expect('${await crypto.sha256.bind(fs.read('/root/big')).first}', sum);
+        expect(await inside(id, 'stat -c %u:%g:%a /root/big'), startsWith('0:0:'));
+
+        // Text with its access list and former version.
+        await inside(id, 'echo one >/etc/gn.conf; chown 1:2 /etc/gn.conf; chmod 640 /etc/gn.conf');
+        await ops.saveText(await ops.openText('/etc/gn.conf'), Uint8List.fromList('two\n'.codeUnits));
+        expect(await inside(id, 'stat -c %u:%g:%a /etc/gn.conf; cat /etc/gn.conf'), '1:2:640\ntwo');
+        expect(await ops.versions('/etc/gn.conf'), hasLength(1));
+
+        // Owner and permissions, a tree copied, moved, thrown away, restored.
+        await inside(id, 'mkdir -p /root/tree/sub; echo x >/root/tree/sub/x; ln -s sub/x /root/tree/l');
+        final x = await fs.stat('/root/tree/sub/x');
+        await ops.changeOwner(x, 33, 33);
+        await ops.changeMode(await fs.stat('/root/tree/sub/x'), 384);
+        expect(await inside(id, 'stat -c %u:%g:%a /root/tree/sub/x'), '33:33:600');
+        await ops.copy(await ops.scan([await fs.stat('/root/tree')]), '/root/copy', keepAccess: true);
+        await ops.move('/root/copy', '/root/moved');
+        expect(await inside(id, 'stat -c %u:%a /root/moved/sub/x; readlink /root/moved/l'), '33:600\nsub/x');
+        final item = await Trash(ops).put(await fs.stat('/root/moved'));
+        expect(await inside(id, 'ls /root'), isNot(contains('moved')));
+        await Trash(ops).restore(item);
+        await ops.delete(await ops.scan([await fs.stat('/root/moved')], forDeletion: true));
+        expect(await inside(id, 'ls /root'), isNot(contains('moved')));
+
+        // The storage of the node that is mounted here is known as such.
+        final shared = await ops.concerns('/mnt/shared/host.txt');
+        expect(shared.storage?.path, '/mnt/shared');
+        await expectLater(
+          ops.scan([await fs.stat('/mnt/shared')], forDeletion: true),
+          throwsA(isA<RemoteFsException>().having((e) => e.kind, 'kind', FileFailure.mountPoint)),
+        );
+        expect(await _onNode('cat /srv/shared/host.txt'), 'host');
+
+        // Two windows on one connection; closing leaves nothing behind.
+        final second = await connection.open();
+        expect(await second.list('/etc'), isNotEmpty);
+        await second.close();
+        expect((await fs.stat('/root/big')).size, data.length);
+        await connection.close();
+        await gone(id);
+      }, timeout: const Timeout(Duration(minutes: 4)));
+
+      test('$kind: a cut connection leaves no process and no half file', () async {
+        final connection = await connect(await place(id));
+        final ops = FileOperations(await connection.open());
+        final sent = Completer<void>();
+        final writing = ops.writeFile(
+          target: '/root/half',
+          size: 64 * 1024 * 1024,
+          open: (_) async* {
+            for (var i = 0; i < 1024; i++) {
+              if (i == 40) sent.complete();
+              yield Uint8List(65536);
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+            }
+          },
+        );
+        final failed = expectLater(writing, throwsA(anything));
+        await sent.future;
+        // As if the phone lost its network: the server of the node goes
+        // without a word.
+        await _onNode('kill -KILL \$(ps -o ppid= -p \$(pgrep -f "[g]atget-node: files of container $id"))');
+        await failed;
+        await gone(id);
+        expect(await inside(id, 'test -e /root/half && echo there || echo none'), 'none');
+        // The next connection works.
+        final again = await connect(await place(id));
+        expect(await (await again.open()).list('/root'), isNotEmpty);
+        await again.close();
+        await gone(id);
+      }, timeout: const Timeout(Duration(minutes: 3)));
+    }
+
+    test('restarted, switched off, without a server, exchanged, gone', () async {
+      final host = await place(110);
+      var connection = await connect(host);
+      var fs = await connection.open();
+      await app.ok(app.repo.powerAction(MaintenanceTarget.guest(await app.guest(110)).guestRef!, PowerAction.stop));
+      await expectLater(fs.list('/'), throwsA(isA<RemoteFsException>()));
+      await expectLater(connection.open(), problem(ContainerProblem.stopped));
+      await _onNode('pct start 110; sleep 6');
+      fs = await connection.open();
+      expect(await fs.list('/root'), isNotEmpty);
+      await connection.close();
+      await gone(110);
+
+      await inside(110, 'mv /usr/lib/openssh/sftp-server /root/away');
+      connection = await connect(host);
+      await expectLater(connection.open(), problem(ContainerProblem.noServer));
+      await inside(110, 'mv /root/away /usr/lib/openssh/sftp-server');
+
+      // Another container with the same number: its card has another address.
+      final net = await _onNode(r"pct config 110 | sed -n 's/^net0: //p'");
+      final other = net.replaceFirst(RegExp('hwaddr=[^,]+'), 'hwaddr=BC:24:11:AA:BB:CC');
+      await _onNode("pct set 110 --net0 '$other'");
+      await expectLater(connection.open(), problem(ContainerProblem.changed));
+      await _onNode("pct set 110 --net0 '$net'");
+      await (await connection.open()).close();
+      await connection.close();
+
+      final nowhere = await connect(host);
+      await _onNode('mv /etc/pve/lxc/110.conf /root/110.conf');
+      try {
+        await expectLater(nowhere.open(), problem(ContainerProblem.notHere));
+      } finally {
+        await _onNode('mv /root/110.conf /etc/pve/lxc/110.conf');
+      }
+      await nowhere.close();
+      await gone(110);
+    }, timeout: const Timeout(Duration(minutes: 4)));
+
+    test('a user with sudo: the same bytes', () async {
+      await app.maintenance.link(
+        _nodeTarget,
+        app.c.read(sshHostsProvider.notifier).byId('helper')!,
+        prompter: prompter,
+      );
+      final host = await place(110);
+      expect(host.container!.nodeHost.username, 'helper');
+      final connection = await connect(host);
+      final fs = await connection.open();
+      final all = Uint8List.fromList([for (var i = 0; i < 1024 * 1024; i++) i & 255]);
+      await FileOperations(fs)
+          .writeFile(target: '/root/all-bytes', open: (offset) => Stream.value(all.sublist(offset)), size: all.length);
+      expect(await inside(110, 'sha256sum </root/all-bytes'), startsWith('${crypto.sha256.convert(all)}'));
+      expect('${await crypto.sha256.bind(fs.read('/root/all-bytes')).first}', '${crypto.sha256.convert(all)}');
+      await connection.close();
+      await gone(110);
+      await app.maintenance.link(_nodeTarget, app.c.read(sshHostsProvider.notifier).byId('root')!, prompter: prompter);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('what a look inside says about SSH', () async {
+      final backend = app.c.read(maintenanceBackendProvider);
+      final off = await backend.sshServer(MaintenanceTarget.guest(await app.guest(110)), prompter: prompter);
+      expect((off.program, off.running, off.enabled), (SshProgram.openssh, false, false));
+      final vm = await backend.sshServer(MaintenanceTarget.guest(await app.guest(200)), prompter: prompter);
+      expect((vm.program, vm.running, vm.sftp), (SshProgram.openssh, true, true));
+      expect(vm.ports, {22});
+    }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
   group('restarts', () {

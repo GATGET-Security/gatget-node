@@ -75,7 +75,16 @@ base class FaultyBackend implements MaintenanceBackend {
       inner.verifyHost(target, host, prompter: prompter);
 
   @override
+  Future<bool> nodeNeedsSudo(String node, SshExec exec) => inner.nodeNeedsSudo(node, exec);
+
+  @override
   bool canReachNode(String node) => reachable;
+
+  SshServerFacts? sshFacts;
+
+  @override
+  Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async =>
+      sshFacts ?? await inner.sshServer(target, prompter: prompter);
 
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) =>
