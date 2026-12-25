@@ -77,7 +77,19 @@ final class SshHost {
   final String? hostKeyFingerprint;
   final bool demo;
 
-  String get displayName => name.isNotEmpty ? name : '$username@$host';
+  /// Whether the user or the system gave it a name. "root" for root is none:
+  /// every other host would be called the same.
+  bool get hasName => name.trim().isNotEmpty && name.trim() != username;
+
+  String get displayName => hasName ? name : host;
+
+  /// [displayName], with what tells it apart if another one of [all] is
+  /// called the same.
+  String nameAmong(Iterable<SshHost> all) {
+    final same = all.where((h) => h.id != id && h.displayName == displayName);
+    if (same.isEmpty) return displayName;
+    return '$displayName (${same.any((h) => h.username == username) ? address : username})';
+  }
 
   /// The machine this leads to, whoever signs in.
   String get place => '${host.toLowerCase()}:$port';

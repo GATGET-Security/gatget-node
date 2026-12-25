@@ -438,7 +438,7 @@ final class FileActions {
       title: l.fmErrCrossDevice,
       body: l.fmMoveByCopy,
       bullets: [for (final (f, _, _) in elsewhere.take(6)) shown(f.path)],
-      target: host.displayName,
+      target: '${host.displayName} · ${host.address}',
       confirmLabel: l.fmMoveByCopyDo,
     );
     if (ok && context.mounted) await _copy(elsewhere);

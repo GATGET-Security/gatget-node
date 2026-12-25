@@ -99,6 +99,14 @@ class SshHostsController extends Notifier<List<SshHost>> {
     await _persist(saved);
   }
 
+  /// Calls a host without a name after the [system] it was found to be. A
+  /// name the user gave stays.
+  Future<void> nameAfter(String id, String system) async {
+    final host = byId(id);
+    if (host == null || host.demo || _demoMode || host.hasName || system.isEmpty) return;
+    await _persist([for (final h in _saved) h.id == id ? h.copyWith(name: system) : h]);
+  }
+
   Future<void> remove(String id) async {
     final host = _saved.where((h) => h.id == id).firstOrNull;
     if (host == null || _demoMode) return;

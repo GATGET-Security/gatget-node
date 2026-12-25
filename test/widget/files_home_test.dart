@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gatget_node/app/file_connections.dart';
+import 'package:gatget_node/app/file_home.dart';
 import 'package:gatget_node/app/file_links.dart';
 import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/file_transfers.dart';
@@ -13,28 +13,22 @@ import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
-import 'package:gatget_node/data/demo/demo_maintenance.dart';
-import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
-import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/features/files/file_access.dart';
 import 'package:gatget_node/features/files/file_editor_page.dart';
 import 'package:gatget_node/features/files/files_home_page.dart';
 import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/files/space_page.dart';
-import 'package:gatget_node/features/files/system_groups.dart';
+import 'package:gatget_node/features/files/system_list.dart';
 import 'package:gatget_node/ui/widgets/cards.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../helpers/access_backend.dart';
+import '../helpers/files_app.dart';
 import '../helpers/test_app.dart';
 import 'backup_flows_test.dart' show settle;
 
-const _home = ServerProfile(id: 'home', name: 'home', host: 'home.invalid');
 const _nas = SshHost(
   id: 'nas',
   name: 'NAS',
@@ -43,20 +37,6 @@ const _nas = SshHost(
   hostKeyFingerprint: 'SHA256:x',
   hostKeyType: 'ssh-ed25519',
 );
-
-final class _Backend extends FaultyBackend {
-  _Backend(super.inner);
-  Object? error;
-  Future<void>? gate;
-  int checksOfHosts = 0;
-
-  @override
-  Future<void> verifyHost(MaintenanceTarget target, SshHost host, {SshPrompter? prompter}) async {
-    checksOfHosts++;
-    await gate;
-    if (error case final e?) throw e;
-  }
-}
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f.last);
@@ -93,45 +73,17 @@ Future<({ProviderContainer app, DemoFiles files})> _demo(WidgetTester tester) as
   return (app: app, files: files);
 }
 
-/// A server of the user instead of the demo.
-Future<({ProviderContainer app, _Backend backend})> _real(
-  WidgetTester tester, {
-  List<SshHost> hosts = const [],
-  Duration latency = Duration.zero,
-}) async {
-  final backend = _Backend(DemoMaintenanceBackend(DemoProxmoxRepository(latency: Duration.zero)));
-  final app = await pumpApp(
-    tester,
-    connector: FakeConnector(
-      client: ProxmoxClient(
-        endpoint: _home.endpoint,
-        httpClient: MockClient((_) async => http.Response('{"data":{"version":"9.1.2","release":"9.1"}}', 200)),
-      ),
-    ),
-    prefs: {'settings': '{"lang":"en","refresh":0}', 'ssh.hosts': SshHost.encodeList(hosts)},
-    overrides: [
-      maintenanceBackendProvider.overrideWithValue(backend),
-      fileConnectionsProvider.overrideWith((ref) {
-        ref.watch(activeServerProvider.select((s) => s?.id));
-        final files = DemoFiles(latency: latency, bytesPerSecond: 0);
-        final all = FileConnections((_, _) async => files, (id) => ref.read(sshHostsProvider.notifier).byId(id));
-        ref.onDispose(all.dispose);
-        return all;
-      }),
-    ],
-  );
-  await app.read(serversProvider.notifier).save(_home);
-  await app.read(boundSecretsProvider).write(_home.secretKey, _home.credentialBinding, 'not-a-real-token');
-  await app.read(sessionProvider.notifier).reconnect();
-  await settle(tester);
-  return (app: app, backend: backend);
-}
-
 void main() {
   testWidgets('a recent file opens in its folder, and back leads home', (tester) async {
     final t = await _demo(tester);
     expect(find.text('Demo SSH'), findsWidgets);
     expect(find.textContaining('Fileserver'), findsWidgets);
+    // Folded up at first, and it stays the way the user leaves it.
+    expect(find.text('Continue'), findsNothing);
+    expect(find.text('smb.conf'), findsNothing);
+    final history = find.text('Recently opened (${t.app.read(recentFilesProvider).files.length})');
+    await _show(tester, history);
+    await _tap(tester, history);
     await _show(tester, find.text('smb.conf'));
     await _tap(tester, find.text('smb.conf'));
     await _trust(tester);
@@ -141,7 +93,7 @@ void main() {
     expect(find.byTooltip('Actions for smb.conf'), findsOneWidget);
     await systemBack(tester);
     await settle(tester);
-    expect(find.text('Recently opened'), findsOneWidget);
+    expect(history, findsOneWidget);
 
     // Once more right away, while the old page is still leaving.
     await _tap(tester, find.text('smb.conf'));
@@ -176,9 +128,13 @@ void main() {
     await _tap(tester, find.byTooltip('History options'));
     await _tap(tester, find.text('Clear history'));
     expect(t.app.read(recentFilesProvider).files, isEmpty);
+    // The message above it goes.
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
     await _tap(tester, find.byTooltip('History options'));
     await _tap(tester, find.text('Remember opened files'));
     expect(t.app.read(recentFilesProvider).enabled, isFalse);
+    await _tap(tester, find.text('Recently opened (0)'));
     expect(find.textContaining('The history is off'), findsOneWidget);
     await unmountApp(tester);
   });
@@ -197,6 +153,99 @@ void main() {
     await _show(tester, find.byIcon(Icons.star_rounded));
     await _tap(tester, find.text('Data of services'));
     expect(find.byTooltip('Remove from favorites'), findsWidgets);
+    await unmountApp(tester);
+  });
+
+  testWidgets('systems with a connection are listed, the others wait below', (tester) async {
+    final t = await realFilesApp(
+      tester,
+      hosts: const [
+        SshHost(id: 'a', name: '', host: '192.0.2.1', username: 'root', hostKeyFingerprint: 'SHA256:a'),
+        SshHost(id: 'b', name: 'root', host: '192.0.2.2', username: 'root', hostKeyFingerprint: 'SHA256:b'),
+        SshHost(id: 'c', name: 'NAS', host: '192.0.2.3', username: 'files', hostKeyFingerprint: 'SHA256:c'),
+        SshHost(id: 'd', name: 'NAS', host: '192.0.2.4', username: 'files', hostKeyFingerprint: 'SHA256:d'),
+      ],
+    );
+    final app = t.app;
+    await _tap(tester, find.text('Files'));
+    // Nothing is called "root", and two of the same name can be told apart.
+    expect(find.text('root'), findsNothing);
+    expect(find.widgetWithText(SystemRow, '192.0.2.1'), findsOneWidget);
+    expect(find.text('NAS (files@192.0.2.3)'), findsWidgets);
+    expect(find.text('NAS (files@192.0.2.4)'), findsWidgets);
+    final waiting = find.textContaining('systems without SSH connection');
+    expect(waiting, findsOneWidget);
+    expect(find.widgetWithText(SystemRow, 'pve'), findsNothing);
+    await _tap(tester, waiting);
+    expect(find.widgetWithText(SystemRow, 'pve'), findsOneWidget);
+
+    // Once it is assigned, the connection goes by the name of the system.
+    await _tap(tester, find.widgetWithText(SystemRow, 'pve'));
+    await _tap(tester, find.descendant(of: find.byType(BottomSheet), matching: find.text('192.0.2.1')));
+    expect(app.read(sshHostsProvider.notifier).byId('a')!.name, 'pve');
+    expect(app.read(sshHostsProvider.notifier).byId('a')!.address, 'root@192.0.2.1');
+    app.read(routerProvider).go(Routes.files);
+    await settle(tester);
+    expect(find.widgetWithText(SystemRow, 'pve'), findsOneWidget);
+
+    // Pinned ones come first, and only once.
+    app.read(fileHomeProvider.notifier).togglePin('d');
+    await settle(tester);
+    expect(find.widgetWithText(SystemRow, 'NAS (files@192.0.2.4)'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.widgetWithText(SystemRow, 'NAS (files@192.0.2.4)')).dy,
+      lessThan(tester.getTopLeft(find.widgetWithText(SystemRow, 'pve')).dy),
+    );
+
+    // The search finds those without a connection as well.
+    await _tap(tester, find.byTooltip('Search systems'));
+    await tester.enterText(find.byType(TextField), 'nextcl');
+    await settle(tester);
+    expect(find.byType(SystemRow), findsOneWidget);
+    expect(find.widgetWithText(SystemRow, 'Nextcloud'), findsOneWidget);
+    expect(t.backend.checksOfHosts, 1, reason: 'looking at the list connects to nothing');
+    await unmountApp(tester);
+  });
+
+  testWidgets('connections assigned before get the name of their system, own names stay', (tester) async {
+    final t = await realFilesApp(
+      tester,
+      hosts: const [
+        SshHost(id: 'a', name: '', host: '192.0.2.1', username: 'root', hostKeyFingerprint: 'SHA256:a'),
+        SshHost(id: 'b', name: 'Box', host: '192.0.2.2', username: 'root', hostKeyFingerprint: 'SHA256:b'),
+      ],
+    );
+    final hosts = t.app.read(sshHostsProvider.notifier);
+    final systems = t.app.listen(knownSystemsProvider('home'), (_, _) {});
+    await settle(tester);
+    for (final (i, id) in ['a', 'b'].indexed) {
+      await t.app.read(fileLinksProvider).assign('home', systems.read()[i].target, (
+        state: LinkState.proven,
+        host: hosts.byId(id)!,
+        marks: const {},
+      ));
+    }
+    systems.close();
+    expect(hosts.byId('a')!.displayName, '192.0.2.1');
+    await _tap(tester, find.text('Files'));
+    expect(hosts.byId('a')!.name, 'pve');
+    expect(hosts.byId('b')!.name, 'Box');
+    expect(t.backend.checksOfHosts, 0);
+    await unmountApp(tester);
+  });
+
+  testWidgets('quick access: two columns, the rest behind "More places"', (tester) async {
+    await _demo(tester);
+    await _tap(tester, find.text('Personal folder'));
+    await _trust(tester);
+    await systemBack(tester);
+    await settle(tester);
+    expect(tester.getTopLeft(find.text('~')).dy, tester.getTopLeft(find.text('/')).dy);
+    final more = find.textContaining('More places');
+    await _show(tester, more);
+    final tiles = find.textContaining(RegExp('^/')).evaluate().length;
+    await _tap(tester, more);
+    expect(find.textContaining(RegExp('^/')).evaluate().length, greaterThan(tiles));
     await unmountApp(tester);
   });
 
@@ -232,7 +281,7 @@ void main() {
   });
 
   testWidgets('without a connection the page says what it takes', (tester) async {
-    await _real(tester);
+    await realFilesApp(tester);
     await _tap(tester, find.text('Files'));
     expect(find.textContaining('All it takes is an SSH connection'), findsOneWidget);
     await _tap(tester, find.text('Add SSH host'));
@@ -242,7 +291,7 @@ void main() {
   });
 
   testWidgets('a recent file the user did not wait for never opens by itself', (tester) async {
-    final t = await _real(tester, hosts: [_nas], latency: const Duration(milliseconds: 300));
+    final t = await realFilesApp(tester, hosts: [_nas], latency: const Duration(milliseconds: 300));
     final router = t.app.read(routerProvider);
     final location = Routes.filesOf('nas', path: '/etc', file: '/etc/hosts');
     router.go(location);
@@ -280,7 +329,7 @@ void main() {
     }
 
     testWidgets('a proven connection is assigned and opens', (tester) async {
-      final t = await _real(tester, hosts: [_nas]);
+      final t = await realFilesApp(tester, hosts: [_nas]);
       await openNode(tester, t.app);
       await _tap(tester, find.text('NAS'));
       expect(find.byTooltip('Actions for notes.md'), findsOneWidget);
@@ -296,7 +345,7 @@ void main() {
     });
 
     testWidgets('an unproven one only after the user confirmed it', (tester) async {
-      final t = await _real(tester, hosts: [_nas]);
+      final t = await realFilesApp(tester, hosts: [_nas]);
       t.backend.error = const MaintenanceException(AccessProblem.notRoot);
       await openNode(tester, t.app);
       await _tap(tester, find.text('NAS'));
@@ -318,7 +367,7 @@ void main() {
         username: 'files',
         hostKeyFingerprint: 'SHA256:a',
       );
-      final t = await _real(tester, hosts: [nas]);
+      final t = await realFilesApp(tester, hosts: [nas]);
       final repo = t.app.read(repositoryProvider);
       final files = find.byTooltip('Actions for notes.md');
       final row = find.byType(FilesRow);
@@ -380,7 +429,7 @@ void main() {
         username: 'files',
         hostKeyFingerprint: 'SHA256:a',
       );
-      final t = await _real(tester, hosts: [nas]);
+      final t = await realFilesApp(tester, hosts: [nas]);
       await openNode(tester, t.app);
       await _tap(tester, find.text('NAS'));
       final router = t.app.read(routerProvider)..go(Routes.files);
@@ -423,7 +472,7 @@ void main() {
     });
 
     testWidgets('nothing pops up for a user who went on', (tester) async {
-      final t = await _real(tester, hosts: [_nas]);
+      final t = await realFilesApp(tester, hosts: [_nas]);
       await openNode(tester, t.app);
       await _tap(tester, find.text('NAS'));
       await systemBack(tester);
@@ -449,7 +498,7 @@ void main() {
     });
 
     testWidgets('another machine is never assigned', (tester) async {
-      final t = await _real(tester, hosts: [_nas]);
+      final t = await realFilesApp(tester, hosts: [_nas]);
       t.backend.error = const MaintenanceException(AccessProblem.wrongMachine, 'other');
       await openNode(tester, t.app);
       await _tap(tester, find.text('NAS'));

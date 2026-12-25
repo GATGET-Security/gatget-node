@@ -1344,7 +1344,6 @@
       }
     }
   },
-  "fmContinue": "Continue",
   "fmCopyAccessBody": "The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.",
   "fmCopyAccessPrivate": "Only the owner",
   "fmCopyAccessSame": "Same permissions as the original",
@@ -1585,14 +1584,6 @@
   "fmGoTo": "Go to path",
   "fmGroup": "Group",
   "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
-  "fmGroupCount": "{count, plural, =1{{count} set up} other{{count} set up}}",
-  "@fmGroupCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
   "fmHomeEmpty": "Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.",
@@ -1638,6 +1629,14 @@
     }
   },
   "fmModified": "Modified",
+  "fmMorePlaces": "More places ({count})",
+  "@fmMorePlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmMountsUnknown": "The server does not say whether a disk or share is mounted inside. If so, its content would be deleted too.",
   "fmMove": "Move",
   "fmMoveByCopy": "The app can only copy it there, over the phone and using data. Access lists and special attributes are not copied. So the original stays. Delete it yourself once you have checked the copy.",
@@ -1875,6 +1874,7 @@
   "fmSetUp": "Set up",
   "fmShowFolder": "Open folder",
   "fmShowPicture": "Show picture",
+  "fmShowRights": "Show permissions and owner",
   "fmSkip": "Leave out",
   "fmSkipDenied": "no permission",
   "fmSkipMount": "another disk",
@@ -1943,6 +1943,14 @@
     }
   },
   "fmSystemsUnknown": "The systems appear here once the app was connected to this server.",
+  "fmTabCount": "{count, plural, =1{{count} tab} other{{count} tabs}}",
+  "@fmTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fmTabOf": "{folder} on {host}",
   "@fmTabOf": {
     "placeholders": {

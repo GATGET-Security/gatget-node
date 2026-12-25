@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_browser.dart';
 import 'package:gatget_node/app/file_clipboard.dart';
+import 'package:gatget_node/app/file_home.dart';
 import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/recent_files.dart';
@@ -221,9 +222,19 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
     await w.closePushed();
     await app.read(recentFilesProvider.notifier).opened(id, '/var/lib/vz/template/iso/${file.name}');
     await w.visit(Routes.files, 'files home');
+    // Everything that is folded up at first.
+    for (final group in ['recent', 'places', 'rest']) {
+      app.read(fileHomeProvider.notifier).toggleGroup(group);
+    }
+    await w.visit(Routes.files, 'files home, unfolded');
     await w.visit(Routes.filesOf(id, path: '/etc'), 'files in the tab');
     app.read(fileTabsProvider.notifier).open(id, path: '/var/lib/vz/template/iso', fresh: true);
     await w.scrollThrough('two tabs');
+    await tester.tap(find.byTooltip(l.more));
+    await w.scrollThrough('menu of the files');
+    await close();
+    await app.read(fileViewProvider.notifier).set(const FileView(rights: true));
+    await w.scrollThrough('with permissions');
     await w.visit(Routes.files, 'files home with tabs');
     await tester.tap(find.byTooltip(l.fmHomeSearch));
     await w.scrollThrough('search for systems');

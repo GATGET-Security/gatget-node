@@ -17,6 +17,7 @@ import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/files/open_system.dart';
 import 'package:gatget_node/features/files/picture_page.dart';
 import 'package:gatget_node/features/files/space_page.dart';
+import 'package:gatget_node/features/files/system_list.dart';
 import 'package:gatget_node/features/files/trash_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,6 +151,68 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('the menu stays at the top right, with a new tab first, whatever is open', (tester) async {
+    final t = await _open(tester, '/etc', size: const Size(400, 860));
+    final tabs = t.app.read(fileTabsProvider.notifier);
+    Offset? place;
+    for (final n in [1, 2, 6]) {
+      while (t.app.read(fileTabsProvider).all.length < n) {
+        final host = t.app.read(fileTabsProvider).all.length.isOdd ? _guest : _node;
+        tabs.open(host.id, path: '/', fresh: true);
+        await settle(tester);
+        await _trust(tester);
+      }
+      expect(find.byTooltip('More'), findsOneWidget);
+      final at = tester.getCenter(find.byTooltip('More'));
+      expect(at, place ?? at, reason: '$n tabs');
+      place = at;
+      expect(at.dx, greaterThan(360));
+      expect(at.dy, lessThan(56));
+      expect(find.byTooltip('New tab'), findsNothing, reason: 'only in the menu');
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      await _tap(tester, find.byTooltip('More'));
+      final first = tester.widget<PopupMenuItem<void>>(find.byWidgetPredicate((w) => w is PopupMenuItem<void>).first);
+      expect(find.descendant(of: find.byWidget(first), matching: find.text('New tab')), findsOneWidget);
+      for (final entry in [
+        'View',
+        'Refresh',
+        'Go to path',
+        'Copy path',
+        'Terminal in this folder',
+        'What takes the space?',
+        'Trash',
+        'Transfers',
+      ]) {
+        expect(find.text(entry), findsOneWidget, reason: entry);
+      }
+      await systemBack(tester);
+      await settle(tester);
+    }
+    // The same folder on two systems: both say where they are.
+    expect(find.byTooltip('/ on ${_guest.displayName}'), findsWidgets);
+    expect(find.byTooltip('/ on ${_node.displayName}'), findsWidgets);
+    await unmountApp(tester);
+  });
+
+  testWidgets('a system opens where it was left, not once more', (tester) async {
+    final t = await _open(tester, '/etc');
+    final app = t.app;
+    app.read(routerProvider).go(Routes.filesOf(_node.id, path: '/opt'));
+    await settle(tester);
+    app.read(routerProvider).go(Routes.filesOf(_guest.id, path: '/srv'));
+    await settle(tester);
+    await _trust(tester);
+    final before = app.read(fileTabsProvider).all;
+    app.read(routerProvider).go(Routes.files);
+    await settle(tester);
+    expect(find.textContaining(' · 1 tab'), findsWidgets);
+    await _tap(tester, find.widgetWithText(SystemRow, 'pve'));
+    final now = app.read(fileTabsProvider);
+    expect(now.all, before);
+    expect(app.read(fileBrowserProvider(now.current!.at)).path, '/opt');
+    await unmountApp(tester);
+  });
+
   testWidgets('two directories next to each other where there is room', (tester) async {
     final t = await _open(tester, '/etc', size: const Size(1100, 700));
     await _tap(tester, find.byTooltip('More'));
@@ -157,6 +220,14 @@ void main() {
     expect(find.byType(FilePane), findsNWidgets(2));
     final tabs = t.app.read(fileTabsProvider);
     expect(tabs.all.map((x) => x.hostId), everyElement(_node.id));
+    // One menu and one way back for both, about the side in use.
+    expect(find.byTooltip('More'), findsOneWidget);
+    expect(find.byType(FilesBackButton), findsOneWidget);
+    await _tap(tester, find.byTooltip('More'));
+    await _tap(tester, find.text('One window'));
+    expect(find.byType(FilePane), findsOneWidget);
+    await _tap(tester, find.byTooltip('More'));
+    await _tap(tester, find.text('Two windows'));
     tester.view.physicalSize = const Size(400, 860) * tester.view.devicePixelRatio;
     await settle(tester);
     expect(find.byType(FilePane), findsOneWidget);

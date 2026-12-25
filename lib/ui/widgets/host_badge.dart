@@ -6,9 +6,12 @@ import '../../data/ssh/ssh_host.dart';
 /// on tabs, the clipboard and transfers it tells systems apart at a glance.
 /// Never the only sign, the name always stands next to it.
 class HostBadge extends StatelessWidget {
-  const HostBadge(this.host, {super.key, this.size = 22});
+  const HostBadge(this.host, {super.key, this.size = 22, this.icon});
   final SshHost host;
   final double size;
+
+  /// Instead of the letter, where the kind of system says more.
+  final IconData? icon;
 
   static const _colors = [
     Color(0xFF2F6FDE),
@@ -32,11 +35,13 @@ class HostBadge extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: colorOf(host), borderRadius: BorderRadius.circular(size * 0.3)),
-        child: Text(
-          name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(color: Colors.white, fontSize: size * 0.56, fontWeight: FontWeight.w700, height: 1),
-        ),
+        child: icon != null
+            ? Icon(icon, size: size * 0.62, color: Colors.white)
+            : Text(
+                name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(color: Colors.white, fontSize: size * 0.56, fontWeight: FontWeight.w700, height: 1),
+              ),
       ),
     );
   }

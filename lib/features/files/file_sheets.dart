@@ -191,6 +191,12 @@ Future<void> showFileViewSheet(BuildContext context) => showAppSheet<void>(
               value: view.hidden,
               onChanged: (v) => set(view.copyWith(hidden: v)),
             ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(l.fmShowRights),
+              value: view.rights,
+              onChanged: (v) => set(view.copyWith(rights: v)),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -505,7 +511,7 @@ class _CrossCopySheetState extends State<_CrossCopySheet> {
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop((keepAccess: !_private, verify: _verify)),
-                child: Text(l.fmCopyHereTo(widget.to.displayName)),
+                child: Text(l.fmCopyHereTo(widget.to.nameAmong([widget.clip.host]))),
               ),
             ),
           ],

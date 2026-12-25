@@ -1987,9 +1987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fmContinue => 'Continue';
-
-  @override
   String get fmCopyAccessBody =>
       'The app cannot tell whether an original is protected by an access list (ACL). With the same permissions, more users might then be able to read the copy than the original.';
 
@@ -2322,12 +2319,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'If this entry has an access list (ACL), group permissions also apply to the users and groups in it.';
 
   @override
-  String fmGroupCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count set up', one: '$count set up');
-    return '$_temp0';
-  }
-
-  @override
   String get fmHidden => 'Hidden files';
 
   @override
@@ -2403,6 +2394,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fmModified => 'Modified';
+
+  @override
+  String fmMorePlaces(int count) {
+    return 'More places ($count)';
+  }
 
   @override
   String get fmMountsUnknown =>
@@ -2762,6 +2758,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fmShowPicture => 'Show picture';
 
   @override
+  String get fmShowRights => 'Show permissions and owner';
+
+  @override
   String get fmSkip => 'Leave out';
 
   @override
@@ -2860,6 +2859,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fmSystemsUnknown => 'The systems appear here once the app was connected to this server.';
+
+  @override
+  String fmTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tabs', one: '$count tab');
+    return '$_temp0';
+  }
 
   @override
   String fmTabOf(String folder, String host) {

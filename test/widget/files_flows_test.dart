@@ -114,6 +114,13 @@ void main() {
     await settle(tester);
     expect(find.text('notes.md'), findsOneWidget);
     expect(find.textContaining('.bashrc'), findsNothing);
+    // Permissions and owner show on request.
+    expect(find.textContaining('root:root'), findsNothing);
+    await _tap(tester, find.byTooltip('More'));
+    await _tap(tester, find.text('View'));
+    await _tap(tester, find.text('Show permissions and owner'));
+    await tester.binding.handlePopRoute();
+    await settle(tester);
     expect(find.textContaining('root:root'), findsWidgets);
     await _tap(tester, find.text('/'));
     await _tap(tester, find.text('etc'));

@@ -6,9 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_home.dart';
-import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
-import '../../app/providers.dart';
 import '../../app/recent_files.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
@@ -21,15 +19,12 @@ import '../../ui/theme.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/host_badge.dart';
-import '../../ui/widgets/status.dart';
 import '../settings/settings_button.dart';
 import '../terminal/ssh_prompts.dart';
 import '../vpn/vpn_actions.dart';
 import 'add_connection.dart';
-import 'file_sheets.dart';
 import 'places.dart';
-import 'system_groups.dart';
-import 'tabs_page.dart';
+import 'system_list.dart';
 import 'transfers.dart';
 
 /// Start of the tab "Files": connections, places and files to go on with.
@@ -74,20 +69,6 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final hosts = ref.watch(sshHostsProvider);
-    final servers = ref.watch(serversProvider);
-    final active = servers.active;
-    // The demo stays among itself, and so do real servers.
-    final shownServers = [
-      ?active,
-      if (active != null && !active.isDemo)
-        for (final s in servers.profiles)
-          if (s.id != active.id && !s.isDemo) s,
-    ];
-    final linked = {for (final s in shownServers) ...ref.watch(systemHostsProvider(s.id)).values.map((h) => h.id)};
-    final external = [
-      for (final h in hosts)
-        if (!linked.contains(h.id)) h,
-    ];
     final query = _searching ? _query.text.trim().toLowerCase() : '';
     final demo = ref.watch(demoModeProvider);
     return PopScope(
@@ -133,6 +114,7 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
               const _TransfersCard(),
               if (hosts.isEmpty)
                 Card(
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: EmptyHint(
                     icon: LucideIcons.folderOpen,
                     text: l.fmHomeEmpty,
@@ -143,95 +125,24 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
                     ),
                   ),
                 ),
-              _Continue(hosts: hosts, onOpen: _open),
             ],
-            for (final s in shownServers) ServerGroup(server: s, active: s.id == active?.id, query: query),
-            ExternalGroup(hosts: external, query: query),
+            SystemList(hosts: hosts, query: query, onAdd: demo || hosts.isEmpty ? null : () => unawaited(_add())),
             if (!_searching && hosts.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: demo
-                    ? Text(
-                        l.sshDemoOnlyHint,
-                        textAlign: TextAlign.center,
-                        style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
-                      )
-                    : OutlinedButton.icon(
-                        onPressed: () => unawaited(_add()),
-                        icon: const Icon(LucideIcons.plus, size: 18),
-                        label: Text(l.sshAddHost),
-                      ),
-              ),
+              if (demo)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l.sshDemoOnlyHint,
+                    textAlign: TextAlign.center,
+                    style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
+                  ),
+                ),
               _QuickAccess(hosts: hosts, onOpen: _open),
               _RecentFiles(hosts: hosts),
             ],
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Folders that are open, and the systems used last or pinned: one line, to
-/// go on without looking for anything.
-class _Continue extends ConsumerWidget {
-  const _Continue({required this.hosts, required this.onOpen});
-  final List<SshHost> hosts;
-  final void Function(SshHost host) onOpen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final byId = {for (final h in hosts) h.id: h};
-    final tabs = ref.watch(fileTabsProvider).all.where((t) => byId.containsKey(t.hostId)).toList();
-    final home = ref.watch(fileHomeProvider);
-    final connected = ref.watch(connectedHostsProvider);
-    final more = [
-      ...home.pinned.where(byId.containsKey),
-      ...home.recent.where((id) => byId.containsKey(id) && !home.pinned.contains(id)).take(4),
-    ];
-    if (tabs.isEmpty && more.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(l.fmContinue),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final t in tabs)
-                Consumer(
-                  builder: (context, ref, _) {
-                    final title = fileTabTitle(context, ref, t);
-                    return ActionChip(
-                      avatar: HostBadge(byId[t.hostId]!),
-                      label: Text(title),
-                      tooltip: l.fmTabOf(title, byId[t.hostId]!.displayName),
-                      onPressed: () => showFileTab(context, ref, t),
-                    );
-                  },
-                ),
-              for (final id in more)
-                ActionChip(
-                  avatar: HostBadge(byId[id]!),
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      if (home.pinned.contains(id)) Icon(LucideIcons.pin, size: 14, color: context.colors.textMuted),
-                      Text(byId[id]!.displayName),
-                      if (connected.contains(id)) StatusDot(color: context.colors.success),
-                    ],
-                  ),
-                  tooltip: connected.contains(id) ? '${byId[id]!.address} · ${l.fmStateConnected}' : byId[id]!.address,
-                  onPressed: () => onOpen(byId[id]!),
-                ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -249,18 +160,21 @@ class _TransfersCard extends ConsumerWidget {
     final l = context.l10n;
     // What goes on first, then what ended last.
     final sorted = [...all.where((t) => !t.status.isOver), ...all.reversed.where((t) => t.status.isOver)];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(
-          l.fmTransfers,
-          trailing: TextButton(
-            onPressed: () => unawaited(showTransfersSheet(context)),
-            child: Text(all.length > _shown ? '${l.showAll} (${all.length})' : l.showAll),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeading(
+            l.fmTransfers,
+            trailing: TextButton(
+              onPressed: () => unawaited(showTransfersSheet(context)),
+              child: Text(all.length > _shown ? '${l.showAll} (${all.length})' : l.showAll),
+            ),
           ),
-        ),
-        ListCard(children: [for (final t in sorted.take(_shown)) TransferTile(transfer: t)]),
-      ],
+          ListCard(children: [for (final t in sorted.take(_shown)) TransferTile(transfer: t)]),
+        ],
+      ),
     );
   }
 }
@@ -296,46 +210,57 @@ class _QuickAccessState extends ConsumerState<_QuickAccess> {
           l.fmPlaces,
           trailing: TextButton(onPressed: () => unawaited(showPlacesEditor(context, host)), child: Text(l.edit)),
         ),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              if (hosts.length == 1)
-                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: HostLine(host))
-              else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey(host.id),
-                    initialValue: host.id,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l.fmPlacesOn),
-                    items: [
-                      for (final h in hosts)
-                        DropdownMenuItem(
-                          value: h.id,
-                          child: Row(
-                            children: [
-                              HostBadge(h),
-                              const SizedBox(width: 10),
-                              Expanded(child: Text(h.displayName, overflow: TextOverflow.ellipsis)),
-                            ],
-                          ),
-                        ),
-                    ],
-                    onChanged: (id) => setState(() => _picked = id),
-                  ),
-                ),
-              PlaceList(
-                host: host,
-                onOpen: (p) => widget.onOpen(host, path: p),
-              ),
-            ],
+        if (hosts.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _HostPicker(hosts: hosts, host: host, onPicked: (id) => setState(() => _picked = id)),
           ),
+        PlaceGrid(
+          host: host,
+          onOpen: (p) => widget.onOpen(host, path: p),
         ),
       ],
     );
   }
+}
+
+/// Whose places are shown. One line, and the address for those that are
+/// called the same.
+class _HostPicker extends StatelessWidget {
+  const _HostPicker({required this.hosts, required this.host, required this.onPicked});
+  final List<SshHost> hosts;
+  final SshHost host;
+  final ValueChanged<String?> onPicked;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: context.l10n.fmPlacesOn,
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: host.id,
+          isExpanded: true,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          borderRadius: BorderRadius.circular(12),
+          items: [
+            for (final h in hosts)
+              DropdownMenuItem(
+                value: h.id,
+                child: Row(
+                  children: [
+                    HostBadge(h),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(h.nameAmong(hosts), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: onPicked,
+        ),
+      ),
+    ),
+  );
 }
 
 class _RecentFiles extends ConsumerStatefulWidget {
@@ -347,7 +272,10 @@ class _RecentFiles extends ConsumerStatefulWidget {
 }
 
 class _RecentFilesState extends ConsumerState<_RecentFiles> {
-  static const _first = 3;
+  static const _first = 5;
+
+  /// Remembered like the systems without a connection.
+  static const _group = 'recent';
   bool _all = false;
 
   @override
@@ -357,40 +285,54 @@ class _RecentFilesState extends ConsumerState<_RecentFiles> {
     final history = ref.read(recentFilesProvider.notifier);
     final byId = {for (final h in widget.hosts) h.id: h};
     final files = recent.files.where((f) => byId.containsKey(f.hostId)).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(
-          l.fmRecent,
-          trailing: PopupMenuButton<void>(
-            tooltip: l.fmRecentOptions,
-            icon: const Icon(Icons.more_vert_rounded),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                enabled: files.isNotEmpty,
-                onTap: () {
-                  unawaited(history.clear());
-                  context.showSnack(l.fmRecentCleared);
-                },
-                child: Text(l.fmRecentClear),
+    final open = ref.watch(fileHomeProvider.select((h) => h.toggled.contains(_group)));
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: ListCard(
+        children: [
+          Semantics(
+            expanded: open,
+            child: ListTile(
+              minTileHeight: 52,
+              contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+              leading: const Icon(LucideIcons.history, size: 21),
+              title: Text('${l.fmRecent} (${files.length})', style: context.text.titleMedium?.copyWith(fontSize: 16)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 20),
+                  PopupMenuButton<void>(
+                    tooltip: l.fmRecentOptions,
+                    icon: Icon(Icons.more_vert_rounded, color: context.colors.textMuted),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        enabled: files.isNotEmpty,
+                        onTap: () {
+                          unawaited(history.clear());
+                          context.showSnack(l.fmRecentCleared);
+                        },
+                        child: Text(l.fmRecentClear),
+                      ),
+                      CheckedPopupMenuItem(
+                        checked: recent.enabled,
+                        onTap: () => unawaited(history.setEnabled(enabled: !recent.enabled)),
+                        child: Text(l.fmRecentKeep),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              CheckedPopupMenuItem(
-                checked: recent.enabled,
-                onTap: () => unawaited(history.setEnabled(enabled: !recent.enabled)),
-                child: Text(l.fmRecentKeep),
-              ),
-            ],
+              onTap: () => ref.read(fileHomeProvider.notifier).toggleGroup(_group),
+            ),
           ),
-        ),
-        ListCard(
-          children: [
+          if (open) ...[
             if (files.isEmpty)
               EmptyHint(icon: LucideIcons.history, text: recent.enabled ? l.fmRecentEmpty : l.fmRecentOff),
             for (final f in _all ? files : files.take(_first))
               _PathRow(
                 icon: LucideIcons.fileText,
                 title: shown(RemotePath.name(f.path)),
-                subtitle: '${byId[f.hostId]!.displayName} · ${shown(RemotePath.parent(f.path))}',
+                subtitle: '${byId[f.hostId]!.nameAmong(widget.hosts)} · ${shown(RemotePath.parent(f.path))}',
                 note: context.when(f.openedAt),
                 onTap: () => context.go(Routes.filesOf(f.hostId, path: RemotePath.parent(f.path), file: f.path)),
                 trailing: PopupMenuButton<void>(
@@ -408,8 +350,8 @@ class _RecentFilesState extends ConsumerState<_RecentFiles> {
             if (!_all && files.length > _first)
               TextButton(onPressed: () => setState(() => _all = true), child: Text('${l.showAll} (${files.length})')),
           ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

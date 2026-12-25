@@ -15,13 +15,20 @@ import 'ssh_providers.dart';
 
 /// How lists of files are shown, everywhere and remembered.
 final class FileView {
-  const FileView({this.sort = FileSort.name, this.descending = false, this.hidden = false});
+  const FileView({this.sort = FileSort.name, this.descending = false, this.hidden = false, this.rights = false});
   final FileSort sort;
   final bool descending;
   final bool hidden;
 
-  FileView copyWith({FileSort? sort, bool? descending, bool? hidden}) =>
-      FileView(sort: sort ?? this.sort, descending: descending ?? this.descending, hidden: hidden ?? this.hidden);
+  /// Permissions and owner in the list, in a line of their own.
+  final bool rights;
+
+  FileView copyWith({FileSort? sort, bool? descending, bool? hidden, bool? rights}) => FileView(
+    sort: sort ?? this.sort,
+    descending: descending ?? this.descending,
+    hidden: hidden ?? this.hidden,
+    rights: rights ?? this.rights,
+  );
 }
 
 final fileViewProvider = NotifierProvider<FileViewController, FileView>(FileViewController.new);
@@ -37,6 +44,7 @@ class FileViewController extends Notifier<FileView> {
         sort: FileSort.values.asNameMap()[j['sort']] ?? FileSort.name,
         descending: j['descending'] == true,
         hidden: j['hidden'] == true,
+        rights: j['rights'] == true,
       );
     } on Object {
       return const FileView();
@@ -47,7 +55,15 @@ class FileViewController extends Notifier<FileView> {
     state = view;
     await ref
         .read(keyValueStoreProvider)
-        .setString(_key, jsonEncode({'sort': view.sort.name, 'descending': view.descending, 'hidden': view.hidden}));
+        .setString(
+          _key,
+          jsonEncode({
+            'sort': view.sort.name,
+            'descending': view.descending,
+            'hidden': view.hidden,
+            'rights': view.rights,
+          }),
+        );
   }
 }
 

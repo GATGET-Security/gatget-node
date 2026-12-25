@@ -47,10 +47,45 @@ class FilesPage extends StatelessWidget {
   Widget build(BuildContext context) => FilePane(at: (host: hostId, tab: 0), start: path, file: file);
 }
 
+/// Leaves the files. The back gesture first goes back through the
+/// directories.
+class FilesBackButton extends StatelessWidget {
+  const FilesBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    icon: const BackButtonIcon(),
+    onPressed: () => context.closePage(),
+  );
+}
+
+/// The menu at the very top right, wherever files are shown.
+class FilesMenuButton extends StatelessWidget {
+  const FilesMenuButton({super.key, required this.entries});
+  final List<PopupMenuEntry<void>> Function() entries;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<void>(
+    tooltip: context.l10n.more,
+    icon: const Icon(Icons.more_vert_rounded),
+    itemBuilder: (_) => entries(),
+  );
+}
+
 /// One directory with everything that can be done there: a page of its own,
 /// or a tab of the file manager.
 class FilePane extends ConsumerStatefulWidget {
-  const FilePane({super.key, required this.at, this.start, this.file, this.focused = true, this.menu = const []});
+  const FilePane({
+    super.key,
+    required this.at,
+    this.start,
+    this.file,
+    this.focused = true,
+    this.menu = const [],
+    this.tabs,
+    this.beside = false,
+  });
   final FilesAt at;
   final String? start;
   final String? file;
@@ -61,11 +96,17 @@ class FilePane extends ConsumerStatefulWidget {
   /// More entries at the top of the menu.
   final List<PopupMenuEntry<void>> menu;
 
+  /// The open tabs, below the title.
+  final Widget? tabs;
+
+  /// One of two next to each other: the way back and the menu are above both.
+  final bool beside;
+
   @override
-  ConsumerState<FilePane> createState() => _FilePaneState();
+  ConsumerState<FilePane> createState() => FilePaneState();
 }
 
-class _FilePaneState extends ConsumerState<FilePane> {
+class FilePaneState extends ConsumerState<FilePane> {
   late final SshPrompter _prompter = DialogSshPrompter(() => mounted ? context : null);
   late final FileTransfers _transfers = ref.read(fileTransfersProvider.notifier);
   late final FileBrowser _browser = ref.read(fileBrowserProvider(_at).notifier);
@@ -115,9 +156,9 @@ class _FilePaneState extends ConsumerState<FilePane> {
   }
 
   @override
-  void didUpdateWidget(FilePane old) {
-    super.didUpdateWidget(old);
-    if (_inTab || widget.start == old.start && widget.file == old.file) return;
+  void didUpdateWidget(FilePane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_inTab || widget.start == oldWidget.start && widget.file == oldWidget.file) return;
     _file = widget.file;
     if (widget.start != null || widget.file != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start()));
@@ -233,12 +274,13 @@ class _FilePaneState extends ConsumerState<FilePane> {
       },
       child: Scaffold(
         primary: !_inTab,
-        appBar: selecting ? _selectionBar(s) : _bar(host, s, actions),
+        appBar: selecting ? _selectionBar(s) : _bar(host, s),
         body: SafeArea(
           top: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ?widget.tabs,
               if (s.finding) _searchField(s),
               if (s.path != null && !s.finding)
                 _PathBar(host: host, path: s.path!, onOpen: _go, onHome: () => unawaited(_browser.go('~'))),
@@ -287,29 +329,12 @@ class _FilePaneState extends ConsumerState<FilePane> {
     );
   }
 
-  PreferredSizeWidget _bar(SshHost host, BrowserState s, FileActions actions) {
+  PreferredSizeWidget _bar(SshHost host, BrowserState s) {
     final l = context.l10n;
-    final path = s.path;
-    final favorite = path != null && ref.watch(fileFavoritesProvider(host.id)).any((p) => p.path == path);
-    PopupMenuItem<void> item(IconData icon, String label, VoidCallback onTap) => PopupMenuItem(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 14),
-          Expanded(child: Text(label)),
-        ],
-      ),
-    );
     return AppBar(
-      // The arrow leaves; the back gesture first goes back through the
-      // directories.
-      leading: IconButton(
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        icon: const BackButtonIcon(),
-        onPressed: () => context.closePage(),
-      ),
-      titleSpacing: 0,
+      automaticallyImplyLeading: false,
+      leading: widget.beside ? null : const FilesBackButton(),
+      titleSpacing: widget.beside ? 16 : 0,
       title: Row(
         children: [
           HostBadge(host, size: 28),
@@ -318,7 +343,12 @@ class _FilePaneState extends ConsumerState<FilePane> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(host.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  host.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.titleMedium?.copyWith(fontSize: 17, height: 1.25),
+                ),
                 Text(
                   host.address,
                   maxLines: 1,
@@ -341,41 +371,46 @@ class _FilePaneState extends ConsumerState<FilePane> {
                   _browser.find(on: !s.finding);
                 },
         ),
-        IconButton(
-          tooltip: favorite ? l.removeFavorite : l.addFavorite,
-          icon: Icon(favorite ? Icons.star_rounded : LucideIcons.star, color: favorite ? context.colors.warning : null),
-          onPressed: path == null
-              ? null
-              : () {
-                  Haptics.selection(ref);
-                  unawaited(ref.read(fileFavoritesProvider(host.id).notifier).toggle(path));
-                },
-        ),
-        PopupMenuButton<void>(
-          tooltip: l.more,
-          icon: const Icon(Icons.more_vert_rounded),
-          itemBuilder: (_) => [
-            ...widget.menu,
-            if (widget.menu.isNotEmpty) const PopupMenuDivider(),
-            item(LucideIcons.arrowUpDown, l.fmView, () => unawaited(showFileViewSheet(context))),
-            item(LucideIcons.refreshCw, l.refresh, () => unawaited(_browser.refresh())),
-            item(LucideIcons.cornerDownRight, l.fmGoTo, () => unawaited(_goTo())),
-            if (path != null)
-              item(LucideIcons.clipboardCopy, l.fmCopyPath, () async {
-                await Clipboard.setData(ClipboardData(text: path));
-                if (mounted) context.showSnack(l.copied);
-              }),
-            if (path != null) ...[
-              const PopupMenuDivider(),
-              item(LucideIcons.squareTerminal, l.fmTerminalHere, () => actions.terminal(path)),
-              item(LucideIcons.chartPie, l.fmFindSpace, () => actions.space(path)),
-            ],
-            item(LucideIcons.trash2, l.fmTrash, actions.trash),
-            item(LucideIcons.arrowDownUp, l.fmTransfers, () => unawaited(showTransfersSheet(context))),
-          ],
-        ),
+        if (!widget.beside) FilesMenuButton(entries: menu),
       ],
     );
+  }
+
+  /// Everything that can be done here besides the files themselves.
+  List<PopupMenuEntry<void>> menu() {
+    final l = context.l10n;
+    final host = ref.read(sshHostsProvider.notifier).byId(_at.host);
+    if (host == null) return const [];
+    final path = ref.read(fileBrowserProvider(_at)).path;
+    final actions = FileActions(context, ref, host, at: _at);
+    PopupMenuItem<void> item(IconData icon, String label, VoidCallback onTap) => PopupMenuItem(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 14),
+          Expanded(child: Text(label)),
+        ],
+      ),
+    );
+    return [
+      ...widget.menu,
+      if (widget.menu.isNotEmpty) const PopupMenuDivider(),
+      item(LucideIcons.arrowUpDown, l.fmView, () => unawaited(showFileViewSheet(context))),
+      item(LucideIcons.refreshCw, l.refresh, () => unawaited(_browser.refresh())),
+      item(LucideIcons.cornerDownRight, l.fmGoTo, () => unawaited(_goTo())),
+      if (path != null) ...[
+        item(LucideIcons.clipboardCopy, l.fmCopyPath, () async {
+          await Clipboard.setData(ClipboardData(text: path));
+          if (mounted) context.showSnack(l.copied);
+        }),
+        const PopupMenuDivider(),
+        item(LucideIcons.squareTerminal, l.fmTerminalHere, () => actions.terminal(path)),
+        item(LucideIcons.chartPie, l.fmFindSpace, () => actions.space(path)),
+      ],
+      item(LucideIcons.trash2, l.fmTrash, actions.trash),
+      item(LucideIcons.arrowDownUp, l.fmTransfers, () => unawaited(showTransfersSheet(context))),
+    ];
   }
 
   PreferredSizeWidget _selectionBar(BrowserState s) {
@@ -545,14 +580,16 @@ class _PathBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final parts = RemotePath.ancestors(path);
+    final favorite = ref.watch(fileFavoritesProvider(host.id)).any((p) => p.path == path);
     return SizedBox(
       height: 48,
       child: Row(
         children: [
           const SizedBox(width: 6),
           IconButton(
-            tooltip: context.l10n.fmPlaces,
+            tooltip: l.fmPlaces,
             icon: const Icon(LucideIcons.folderHeart, size: 21),
             onPressed: () => unawaited(_places(context)),
           ),
@@ -583,6 +620,20 @@ class _PathBar extends ConsumerWidget {
               ),
             ),
           ),
+          // About the folder, so next to its name.
+          IconButton(
+            tooltip: favorite ? l.removeFavorite : l.addFavorite,
+            icon: Icon(
+              favorite ? Icons.star_rounded : LucideIcons.star,
+              size: 21,
+              color: favorite ? context.colors.warning : null,
+            ),
+            onPressed: () {
+              Haptics.selection(ref);
+              unawaited(ref.read(fileFavoritesProvider(host.id).notifier).toggle(path));
+            },
+          ),
+          const SizedBox(width: 4),
         ],
       ),
     );
@@ -650,7 +701,8 @@ class _FileListState extends ConsumerState<_FileList> {
       );
     }
     if (s.files == null) return const Center(child: LoadingPanel());
-    final files = _visible(s, ref.watch(fileViewProvider));
+    final view = ref.watch(fileViewProvider);
+    final files = _visible(s, view);
     final hiddenOnly = files.isEmpty && s.files!.isNotEmpty && s.filter.isEmpty;
     final space = s.space;
     return RefreshIndicator(
@@ -695,6 +747,7 @@ class _FileListState extends ConsumerState<_FileList> {
           final f = files[i - 1];
           return _FileRow(
             file: f,
+            rights: view.rights,
             base: s.found == null ? null : s.path,
             selecting: s.selected.isNotEmpty,
             selected: s.selected.contains(f.path),
@@ -711,6 +764,7 @@ class _FileListState extends ConsumerState<_FileList> {
 class _FileRow extends StatelessWidget {
   const _FileRow({
     required this.file,
+    required this.rights,
     required this.base,
     required this.selecting,
     required this.selected,
@@ -720,6 +774,9 @@ class _FileRow extends StatelessWidget {
   });
 
   final RemoteFile file;
+
+  /// Whether permissions and owner show as well.
+  final bool rights;
 
   /// Search results show where they are, seen from here.
   final String? base;
@@ -739,9 +796,9 @@ class _FileRow extends StatelessWidget {
       if (f.isFile) context.fmt.bytes(f.size),
       if (f.modified != null) context.fmt.dateTime(f.modified!.toLocal()),
     ].join(' · ');
-    final rights = [
-      if (f.permissions != null && f.type != RemoteFileType.link) f.permissions!,
-      if (f.ownerLabel != null) '${f.ownerLabel}:${f.groupLabel}',
+    final access = [
+      if (rights && f.permissions != null && f.type != RemoteFileType.link) f.permissions!,
+      if (rights && f.ownerLabel != null) '${f.ownerLabel}:${f.groupLabel}',
     ].join('  ');
     final below = base == null ? null : RemotePath.parent(f.path);
     return Material(
@@ -750,7 +807,7 @@ class _FileRow extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 9, 4, 9),
+          padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
           child: Row(
             children: [
               Icon(
@@ -771,7 +828,7 @@ class _FileRow extends StatelessWidget {
                     ),
                     if (below != null) Text(shown(below), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
                     if (facts.isNotEmpty) Text(facts, style: muted),
-                    if (rights.isNotEmpty) Text(rights, style: monoStyle(context).copyWith(fontSize: 12)),
+                    if (access.isNotEmpty) Text(access, style: monoStyle(context).copyWith(fontSize: 12)),
                   ],
                 ),
               ),
@@ -858,6 +915,7 @@ class _ClipboardBar extends ConsumerWidget {
     final what = n == 1 ? shown(clipboard.files.single.name) : l.fmEntries(n);
     final from = clipboard.host;
     final other = from.id != here.id;
+    final hosts = ref.watch(sshHostsProvider);
     return Material(
       color: context.theme.colorScheme.surfaceContainerHigh,
       child: Padding(
@@ -882,8 +940,8 @@ class _ClipboardBar extends ConsumerWidget {
                     children: [
                       Text(
                         clipboard.move && !other
-                            ? l.fmClipMove(from.displayName, what)
-                            : l.fmClipCopy(from.displayName, what),
+                            ? l.fmClipMove(from.nameAmong(hosts), what)
+                            : l.fmClipCopy(from.nameAmong(hosts), what),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -909,7 +967,7 @@ class _ClipboardBar extends ConsumerWidget {
                     onPressed: busy ? null : () => unawaited(onPaste()),
                     child: Text(
                       other
-                          ? l.fmCopyHereTo(here.displayName)
+                          ? l.fmCopyHereTo(here.nameAmong(hosts))
                           : clipboard.move
                           ? l.fmMoveHere
                           : l.fmCopyHere,
