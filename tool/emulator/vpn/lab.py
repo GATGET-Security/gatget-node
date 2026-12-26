@@ -230,6 +230,13 @@ class Lab:
             print(job, adb('shell', 'cmd', 'jobscheduler', 'run', '-f', APP, job).strip(), flush=True)
         return len(set(jobs))
 
+    def job(self):
+        """Why a job did not run: what Android and the app say about it."""
+        jobs = adb('shell', 'dumpsys', 'jobscheduler', APP).splitlines()
+        log = [x for x in adb('logcat', '-d', '-t', '3000').splitlines()
+               if re.search(r'flutter|SyncJob|JobServiceContext|JobScheduler|AndroidRuntime', x)]
+        return '\n'.join([*jobs[:60], *log[-40:]])
+
     def handle(self, path, q):
         one = lambda k, d='': q.get(k, [d])[0]
         match path:
@@ -266,6 +273,8 @@ class Lab:
                 return sorted(adb('shell', f'cd /sdcard/Documents/{one("name")} && find . -type f').split('\n'))
             case '/synchronise':
                 return self.synchronise()
+            case '/job':
+                return self.job()
             case '/back':
                 adb('shell', 'input', 'keyevent', '4')
             case '/state':

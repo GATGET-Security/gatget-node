@@ -35,8 +35,9 @@ class SyncJobService : JobService() {
         bridge.onDone = { again -> main.post { if (close(params.jobId, run)) jobFinished(params, again) } }
         // Android may start it again while the one before still writes down how far it came.
         runs.put(params.jobId, run)?.let { free(it) }
+        // With its library: in the emulator tests the app starts from another one.
         engine.dartExecutor.executeDartEntrypoint(
-            DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "syncInBackground"),
+            DartExecutor.DartEntrypoint(loader.findAppBundlePath(), LIBRARY, "syncInBackground"),
         )
         return true
     }
@@ -74,6 +75,7 @@ class SyncJobService : JobService() {
     companion object {
         const val PAIR = "pair"
         const val WISH = "wish"
+        private const val LIBRARY = "package:gatget_node/main.dart"
         private const val GRACE = 8_000L
     }
 }

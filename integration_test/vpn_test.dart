@@ -153,6 +153,7 @@ Future<void> _folder(Robot r) async {
   for (var i = 0; i < 90 && (await runs()).isEmpty; i++) {
     await r.settle(1000);
   }
+  if ((await runs()).isEmpty) debugPrint('${await _lab('/job')}');
   final run = (await runs()).single;
   expect((run.stop, run.report?.toRight), (null, 3));
   expect(run.report?.trouble, isEmpty);

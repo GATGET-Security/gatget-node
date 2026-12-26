@@ -9,6 +9,8 @@ process, device PIN. It sets a PIN on the device and wipes the app, so it
 only talks to emulator-5554. English system language, demo data only.
 """
 
+import html
+import json
 import pathlib
 import re
 import subprocess
@@ -273,6 +275,53 @@ enter_pin()
 wait("Homeserver|Overview")
 shot("unlocked")
 shell(f"locksettings clear --old {PIN}")
+
+step("the clock of Android synchronises without a screen")
+# The entry for that is only found in the shrunk build if it was kept there. A
+# pair whose folders are gone is enough: the run says so in its history.
+data, pair = f"/data/data/{APP}", "smoke"
+prefs, runs = f"{data}/shared_prefs/FlutterSharedPreferences.xml", f"{data}/files/sync/{pair}.runs.json"
+shell(f"pm clear {APP}")
+start()
+tap("Start without Proxmox")
+wait("Overview")
+shell(f"am force-stop {APP}")
+value = json.dumps([{"id": pair, "name": "Smoke", "left": {"host": "gone", "path": "/"},
+                     "right": {"host": "gone-too", "path": "/"}, "schedule": {"minutes": 60, "unmetered": False}}])
+line = f'<string name="flutter.sync.pairs">{html.escape(value)}</string>'
+xml = shell(f"cat {prefs}")
+if "</map>" not in xml:
+    raise SystemExit(f"unexpected settings: {xml}")
+(OUT / "prefs.xml").write_text(xml.replace("</map>", f"{line}</map>"))
+adb("push", str(OUT / "prefs.xml"), "/data/local/tmp/prefs.xml")
+shell(f"cat /data/local/tmp/prefs.xml > {prefs}")  # Keeps the owner of the file.
+start()
+wait("Overview")
+for _ in range(20):
+    job = re.search(rf"JOB #\w+/(\d+):.*{re.escape(APP)}/\S*SyncJobService", shell("dumpsys jobscheduler"))
+    if job:
+        break
+    time.sleep(1)
+else:
+    raise SystemExit("nothing was planned")
+# Without the app, as at night. A forced stop would take the job along.
+shell("input keyevent 3")
+time.sleep(3)
+shell(f"am kill {APP}")
+time.sleep(2)
+if shell(f"pidof {APP}", check=False).strip():
+    raise SystemExit("the app still runs")
+if shell(f"ls {runs}", check=False).strip().endswith(".json"):
+    raise SystemExit("it ran before its time")
+print("  " + shell(f"cmd jobscheduler run -f {APP} {job[1]}").strip(), flush=True)
+for _ in range(60):
+    ran = shell(f"cat {runs}", check=False)
+    if '"scheduled":true' in ran:
+        break
+    time.sleep(1)
+else:
+    raise SystemExit("it never ran:\n" + shell("logcat -d | grep -iE 'flutter|jobs' | tail -40", check=False))
+print(f"  {ran.strip()}", flush=True)
 
 step("log")
 log = adb("logcat", "-d")
