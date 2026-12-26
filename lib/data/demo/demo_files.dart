@@ -9,8 +9,10 @@ import '../../core/files/remote_file.dart';
 import '../../core/files/remote_fs.dart';
 import '../../core/files/remote_path.dart';
 import '../../core/files/text_file.dart';
+import '../../core/sync/sync.dart';
 import '../files/file_connection.dart';
 import '../files/file_host.dart';
+import '../sync/sync_pair.dart';
 
 /// The file system of a demo host in memory: a small Proxmox node, or a
 /// container that serves files. It follows the same rules as a real one
@@ -904,6 +906,23 @@ abstract final class DemoShares {
       name: 'GATGET',
       path: 'content://demo/tree/primary%3ADocuments%2FGATGET',
       demo: true,
+    ),
+  ];
+
+  static const pairs = [
+    SyncPair(
+      id: 'demo-notes',
+      name: 'Notes',
+      left: SyncPlace('demo-phone', '/Notes'),
+      right: SyncPlace('demo-cloud', '/Notes'),
+      rules: SyncRules(direction: SyncDirection.both, deletion: SyncDeletion.keep),
+      schedule: SyncSchedule(every: Duration(hours: 1)),
+    ),
+    SyncPair(
+      id: 'demo-backup',
+      name: 'Notes to the NAS',
+      left: SyncPlace('demo-phone', '/Notes'),
+      right: SyncPlace('demo-nas', '/Documents/Notes'),
     ),
   ];
 }

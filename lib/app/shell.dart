@@ -82,15 +82,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _closeOnTop(int branch) =>
       widget.shell.route.branches[branch].navigatorKey.currentState?.popUntil((r) => r.isFirst || r.settings is Page);
 
-  /// The main views with two halves.
-  static const _withHalves = {maintenanceBranch, dataBranch};
+  /// The main views with parts next to each other.
+  static const _withParts = {maintenanceBranch, dataBranch};
 
   void _select(int i) {
     final again = i == widget.shell.currentIndex;
-    // At its root already: the other half, within reach of the thumb. The
-    // place in both stays, nothing is opened or closed.
+    // At its root already: the next part, within reach of the thumb. The
+    // place in each stays, nothing is opened or closed.
     final open = widget.shell.route.branches[i].navigatorKey.currentState;
-    if (again && _withHalves.contains(i) && open != null && !open.canPop()) {
+    if (again && _withParts.contains(i) && open != null && !open.canPop()) {
       Haptics.tap(ref);
       ref.read(areaSwitchProvider.notifier).ask(i);
       return;

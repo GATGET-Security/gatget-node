@@ -6476,6 +6476,361 @@ class AppLocalizationsZh extends AppLocalizations {
   String get switchServer => '切换服务器';
 
   @override
+  String get syAccess => '保留权限';
+
+  @override
+  String get syAccessHint => '否则只有你在那边的用户能读取新文件。';
+
+  @override
+  String get syAdd => '新建同步';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name 已没有任何文件。磁盘是否已连接？';
+  }
+
+  @override
+  String get syAlarmMany => '将删除异常多的文件。请先查看列表。';
+
+  @override
+  String get syBoth => '两者';
+
+  @override
+  String get syBothWays => '双向';
+
+  @override
+  String get syBothWaysHint => '任一边的更改都会同步到另一边。';
+
+  @override
+  String get syBusy => '另一个同步正在进行，请稍后再试。';
+
+  @override
+  String get syCharging => '仅在充电时';
+
+  @override
+  String syComparing(String a, String b) {
+    return '正在比较：目前 $a 项和 $b 项';
+  }
+
+  @override
+  String get syConfAsk => '询问我';
+
+  @override
+  String get syConfBoth => '两个都保留';
+
+  @override
+  String syConfFrom(String name) {
+    return '保留 $name 的版本';
+  }
+
+  @override
+  String get syConfKept => '被舍弃的版本会保存在“.gatget-removed”文件夹中，除非你选择永久删除。';
+
+  @override
+  String get syConfNewer => '保留较新的';
+
+  @override
+  String get syConfirm => '确定要同步吗？';
+
+  @override
+  String get syConfirmBody => '这不仅仅是复制新的和已更改的文件：';
+
+  @override
+  String get syConflict => '当文件在两边都被更改时';
+
+  @override
+  String get syConflictBody => '两边内容不同。保留哪个版本？';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个冲突');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => '每天一次';
+
+  @override
+  String get syDelForever => '在那边永久删除';
+
+  @override
+  String get syDelKeep => '移到那边的“.gatget-removed”';
+
+  @override
+  String get syDelNever => '在另一边保留';
+
+  @override
+  String get syDelete => '删除同步';
+
+  @override
+  String get syDeleteBody => '两边的文件都保持不变，只删除设置和历史记录。';
+
+  @override
+  String get syDeletion => '当文件在一边被删除时';
+
+  @override
+  String get syDirection => '方向';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '删除 $n 个');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => '无需操作';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n 个到 $name';
+  }
+
+  @override
+  String get syEdit => '编辑同步';
+
+  @override
+  String get syEmpty => '让两个文件夹保持一致：手机、NAS、云端或服务器。除非你选择，否则不会删除任何内容。';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '每 $n 小时', one: '每小时');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return '每 $n 分钟';
+  }
+
+  @override
+  String get syExchange => '替换已更改的大文件';
+
+  @override
+  String get syExchangeHint => '超过 8 MiB 的文件无法安全覆盖，会由新文件取代：保留所有者和权限，但不保留访问列表 (ACL)。';
+
+  @override
+  String get syExclude => '排除';
+
+  @override
+  String get syExcludeHelp => '每行一个，例如 *.tmp、cache/ 或 photos/raw/*';
+
+  @override
+  String get syFilter => '包含的内容';
+
+  @override
+  String get syFolderA => '第一个文件夹';
+
+  @override
+  String get syFolderB => '第二个文件夹';
+
+  @override
+  String get syForAll => '全部应用';
+
+  @override
+  String get syHidden => '包含隐藏文件';
+
+  @override
+  String get syHistory => '历史记录';
+
+  @override
+  String get syLater => '稍后';
+
+  @override
+  String get syMaxSize => '最大文件 (MiB)';
+
+  @override
+  String get syNested => '一个文件夹在另一个里面。请选择两个独立的文件夹。';
+
+  @override
+  String get syNever => '仅手动';
+
+  @override
+  String get syNeverRan => '尚未同步';
+
+  @override
+  String get syNoFolders => '此处没有文件夹';
+
+  @override
+  String get syNoLimit => '留空表示不限制';
+
+  @override
+  String get syNotWhole => '请选择一个文件夹，而不是全部。';
+
+  @override
+  String get syNothing => '没有需要处理的内容。';
+
+  @override
+  String get syNow => '同步';
+
+  @override
+  String syNowOf(String name) {
+    return '同步 $name';
+  }
+
+  @override
+  String get syOneWay => '单向';
+
+  @override
+  String get syOneWayHint => '第一个文件夹是原件，绝不会被更改。';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name 通过其 Proxmox 服务器访问，仅在应用打开且该服务器处于活动状态时有效。';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个文件保留两个版本');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个已更改文件到 $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '比较 $n 个大小相同的文件');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '将在 $name 删除 $n 个文件');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个文件将移到 $name 的“.gatget-removed”');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个新文件到 $name');
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => '预览';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get sySchedule => '自动';
+
+  @override
+  String get syScheduleHint => '具体时间由 Android 决定。每次最多运行十分钟，下次会继续。异常情况、冲突和密码都不会在你不在时处理。';
+
+  @override
+  String get syScheduled => '计划';
+
+  @override
+  String get syStop => '停止';
+
+  @override
+  String get syStopAlarm => '等待你处理：有异常';
+
+  @override
+  String get syStopCancelled => '已停止';
+
+  @override
+  String get syStopGone => '文件夹不存在';
+
+  @override
+  String get syStopLost => '连接中断；下次会继续';
+
+  @override
+  String get syStopNoHost => '连接不存在，或其服务器未激活';
+
+  @override
+  String get syStopOffline => '无法访问';
+
+  @override
+  String get syStopSignIn => '需要登录';
+
+  @override
+  String get syStopTooMany => '超过 200,000 个文件；请选择较小的文件夹';
+
+  @override
+  String get syStopTrust => '服务器的身份证明与之前不同';
+
+  @override
+  String get sySwap => '交换文件夹';
+
+  @override
+  String get syTChanged => '期间已更改；下次处理';
+
+  @override
+  String get syTDamaged => '未完整到达，已丢弃';
+
+  @override
+  String get syTFailed => '失败';
+
+  @override
+  String get syTKind => '一边是文件，另一边是文件夹';
+
+  @override
+  String get syTLarge => '已更改且超过 8 MiB；参见“替换已更改的大文件”';
+
+  @override
+  String get syTLink => '链接；既不跟随也不复制';
+
+  @override
+  String get syTName => '另一边不允许此名称';
+
+  @override
+  String get syTPermission => '没有权限';
+
+  @override
+  String get syTSameName => '另一个名称仅大小写不同';
+
+  @override
+  String get syTUnreadable => '无法读取';
+
+  @override
+  String get syTab => '同步';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '跳过 $n 项');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => '不使用移动数据';
+
+  @override
+  String get syUseFolder => '使用此文件夹';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个同步将无法再使用');
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => '复制后检查每个文件';
+
+  @override
+  String get syVerifyHint => '读回已到达的内容，会再消耗同样多的流量。';
+
+  @override
+  String get syVpnHint => '只能通过本应用 VPN 访问的内容会在应用打开时同步。';
+
+  @override
+  String get syWeekly => '每周一次';
+
+  @override
+  String get syWhere => '文件夹在哪里？';
+
+  @override
   String get systemsHint => '搜索名称、ID、标签或节点';
 
   @override

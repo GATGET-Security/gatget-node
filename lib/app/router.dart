@@ -72,6 +72,7 @@ abstract final class Routes {
   /// The main view "Data", with the half of it that was open last.
   static const files = '/files';
   static const filesArea = '$files?tab=files';
+  static const sync = '$files?tab=sync';
   static const storage = '$files?tab=storage';
 
   /// The files of an SSH host in the tab "Files": the home directory, or
@@ -100,7 +101,7 @@ abstract final class Routes {
   static String editServer(String id) => '/settings/servers/$id';
 }
 
-/// Leads into a main view with two halves. The number makes it a new wish each
+/// Leads into a main view with parts next to each other. The number makes it a new wish each
 /// time, also when the address is the same as before.
 extension AreaNavigation on BuildContext {
   void openArea(String location) => go(location, extra: DateTime.now().microsecondsSinceEpoch);

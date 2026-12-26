@@ -8,6 +8,7 @@ import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
 import '../../app/providers.dart';
 import '../../app/share_providers.dart';
+import '../../app/sync_providers.dart';
 import '../../core/proxmox/proxmox.dart' show InputProblem;
 import '../../data/files/file_host.dart';
 import '../../data/files/share_exception.dart';
@@ -73,13 +74,18 @@ Future<bool> deleteShare(BuildContext context, WidgetRef ref, ShareHost host) as
       .read(fileTransfersProvider)
       .where((t) => !t.status.isOver && (t.host.id == host.id || t.source?.id == host.id))
       .length;
+  final pairs = ref.read(syncPairsProvider.notifier).using({host.id});
   final ok = await showConfirmSheet(
     context,
     icon: LucideIcons.trash2,
     title: l.sshDeleteHostTitle(host.displayName),
     body: device ? l.shDeleteDeviceBody : l.shDeleteBody,
     target: host.address,
-    bullets: [if (tabs > 0) l.sshDeleteTabs(tabs), if (transfers > 0) l.sshDeleteTransfers(transfers)],
+    bullets: [
+      if (tabs > 0) l.sshDeleteTabs(tabs),
+      if (transfers > 0) l.sshDeleteTransfers(transfers),
+      if (pairs > 0) l.syUsedBy(pairs),
+    ],
     confirmLabel: device ? l.shDeleteDevice : l.shDelete,
     destructive: true,
   );

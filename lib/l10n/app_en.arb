@@ -4544,6 +4544,262 @@
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "syAccess": "Carry over permissions",
+  "syAccessHint": "Otherwise only your user there can read new files.",
+  "syAdd": "New sync",
+  "syAlarmEmpty": "{name} has no files any more. Is the disk connected?",
+  "@syAlarmEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syAlarmMany": "Unusually many files would be deleted. Please look at the list first.",
+  "syBoth": "Both",
+  "syBothWays": "Both ways",
+  "syBothWaysHint": "Changes on either side go to the other one.",
+  "syBusy": "Another synchronisation is running. Try again in a moment.",
+  "syCharging": "Only while charging",
+  "syComparing": "Comparing: {a} and {b} entries so far",
+  "@syComparing": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "syConfAsk": "Ask me",
+  "syConfBoth": "Keep both",
+  "syConfFrom": "The one from {name} stays",
+  "@syConfFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syConfKept": "The version that loses is kept in the folder “.gatget-removed”, unless you delete for good.",
+  "syConfNewer": "The newer one stays",
+  "syConfirm": "Really synchronise?",
+  "syConfirmBody": "This goes beyond copying new and changed files:",
+  "syConflict": "If a file changed on both sides",
+  "syConflictBody": "These differ on both sides. Which version stays?",
+  "syConflicts": "{n, plural, one{1 conflict} other{{n} conflicts}}",
+  "@syConflicts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syDaily": "Once a day",
+  "syDelForever": "Delete it there for good",
+  "syDelKeep": "Move it to “.gatget-removed” there",
+  "syDelNever": "Leave it on the other side",
+  "syDelete": "Delete sync",
+  "syDeleteBody": "The files on both sides stay as they are. Only the settings and the history go.",
+  "syDeletion": "If a file was deleted on one side",
+  "syDirection": "Direction",
+  "syDoneDeleted": "{n, plural, one{1 deleted} other{{n} deleted}}",
+  "@syDoneDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syDoneNothing": "Nothing to do",
+  "syDoneTo": "{n} to {name}",
+  "@syDoneTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syEdit": "Edit sync",
+  "syEmpty": "Keep two folders the same: on this phone, a NAS, in a cloud or on a server. Nothing is deleted unless you choose that.",
+  "syEveryHours": "{n, plural, one{Every hour} other{Every {n} hours}}",
+  "@syEveryHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syEveryMinutes": "Every {n} minutes",
+  "@syEveryMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syExchange": "Exchange large changed files",
+  "syExchangeHint": "Over 8 MiB a file cannot be overwritten safely. A new one takes its place: owner and permissions stay, access lists (ACL) do not.",
+  "syExclude": "Leave out",
+  "syExcludeHelp": "One per line, such as *.tmp, cache/ or photos/raw/*",
+  "syFilter": "What takes part",
+  "syFolderA": "First folder",
+  "syFolderB": "Second folder",
+  "syForAll": "For all",
+  "syHidden": "Include hidden files",
+  "syHistory": "History",
+  "syLater": "Later",
+  "syMaxSize": "Largest file (MiB)",
+  "syNested": "One folder lies inside the other. Choose two separate ones.",
+  "syNever": "Only when I tap",
+  "syNeverRan": "Not synchronised yet",
+  "syNoFolders": "No folders in here",
+  "syNoLimit": "Empty means no limit",
+  "syNotWhole": "Choose a folder, not everything there is.",
+  "syNothing": "There is nothing to do.",
+  "syNow": "Synchronise",
+  "syNowOf": "Synchronise {name}",
+  "@syNowOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syOneWay": "One way",
+  "syOneWayHint": "The first folder is the original and is never changed.",
+  "syOnlyOpen": "{name} is reached through its Proxmox server. That works only while the app is open and this server is active.",
+  "@syOnlyOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanBoth": "{n, plural, one{1 file is kept in both versions} other{{n} files are kept in both versions}}",
+  "@syPlanBoth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syPlanChanged": "{n, plural, one{1 changed file to {name}} other{{n} changed files to {name}}}",
+  "@syPlanChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanCompare": "{n, plural, one{1 file of the same size is compared} other{{n} files of the same size are compared}}",
+  "@syPlanCompare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syPlanDeleted": "{n, plural, one{1 file will be deleted on {name}} other{{n} files will be deleted on {name}}}",
+  "@syPlanDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanMoved": "{n, plural, one{1 file goes to “.gatget-removed” on {name}} other{{n} files go to “.gatget-removed” on {name}}}",
+  "@syPlanMoved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanNew": "{n, plural, one{1 new file to {name}} other{{n} new files to {name}}}",
+  "@syPlanNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPreview": "Preview",
+  "syProgress": "{done} of {total}",
+  "@syProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sySchedule": "By itself",
+  "syScheduleHint": "Android decides when exactly. A run may take ten minutes; the next one goes on from there. Nothing alarming, no conflicts and no passwords are decided without you.",
+  "syScheduled": "scheduled",
+  "syStop": "Stop",
+  "syStopAlarm": "Waiting for you: something looks wrong",
+  "syStopCancelled": "Stopped",
+  "syStopGone": "A folder is not there",
+  "syStopLost": "The connection broke; the next run goes on",
+  "syStopNoHost": "The connection is missing, or its server is not active",
+  "syStopOffline": "Not reachable",
+  "syStopSignIn": "Sign-in needed",
+  "syStopTooMany": "More than 200,000 files; choose a smaller folder",
+  "syStopTrust": "The server proves itself differently than before",
+  "sySwap": "Swap folders",
+  "syTChanged": "Changed meanwhile; next time",
+  "syTDamaged": "Did not arrive intact and was discarded",
+  "syTFailed": "Failed",
+  "syTKind": "A file here, a folder there",
+  "syTLarge": "Changed and over 8 MiB; see “Exchange large changed files”",
+  "syTLink": "A link; those are neither followed nor copied",
+  "syTName": "The other side does not allow this name",
+  "syTPermission": "Not permitted",
+  "syTSameName": "Another name differs only in upper and lower case",
+  "syTUnreadable": "Cannot be looked into",
+  "syTab": "Sync",
+  "syTrouble": "{n, plural, one{1 left out} other{{n} left out}}",
+  "@syTrouble": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syUnmetered": "Not over mobile data",
+  "syUseFolder": "Use this folder",
+  "syUsedBy": "{n, plural, one{1 synchronisation will no longer work} other{{n} synchronisations will no longer work}}",
+  "@syUsedBy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syVerify": "Check every file after copying",
+  "syVerifyHint": "Reads back what arrived. That takes the same amount of data again.",
+  "syVpnHint": "What is only reachable through the VPN of this app is synchronised while the app is open.",
+  "syWeekly": "Once a week",
+  "syWhere": "Where is the folder?",
   "systemsHint": "Search name, ID, tag or node",
   "takeSnapshot": "Take snapshot",
   "takeSnapshotOf": "Snapshot of {name}",

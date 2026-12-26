@@ -203,6 +203,7 @@ final class SyncEngine {
     }
     state.entries.addAll(plan.agreed);
     plan.forgotten.forEach(state.entries.remove);
+    state.differ.removeWhere((key, _) => !plan.left.files.containsKey(key) || !plan.right.files.containsKey(key));
     try {
       await save();
       final small = <SyncItem>[];
@@ -377,6 +378,7 @@ final class SyncEngine {
     if (written == null || written.size != i.size) throw RemoteFsException(FileFailure.changed, path);
     final mark = SyncMark.of(i.source!), other = SyncMark.of(written);
     state.entries[i.key] = i.toRight ? SyncEntry.file(mark, other) : SyncEntry.file(other, mark);
+    state.differ.remove(i.key);
     // It is copied again the next time.
     if (source == null || !mark.matches(source)) _report.note(i.path, SyncTrouble.changed);
   }
@@ -664,15 +666,12 @@ final class SyncEngine {
     }
     final next = _plan.decide(i.as(SyncAct.conflict));
     if (next.act == SyncAct.conflict) {
-      found.add(next);
+      state.differ[i.key] = SyncEntry.file(SyncMark.of(l), SyncMark.of(r));
       _report.open++;
     } else {
       await _do(next);
     }
   }
-
-  /// Conflicts that only the content showed.
-  final found = <SyncItem>[];
 
   Future<Uint8List> _sum(RemoteFs fs, RemoteFile f) async {
     final hash = ContentHash();

@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'app/diagnostics.dart';
 import 'app/licenses.dart';
 import 'app/providers.dart';
+import 'app/sync_background.dart';
 import 'data/storage/stores.dart';
 
 Future<void> main() async {
@@ -24,4 +25,11 @@ Future<void> main() async {
   // Uncaught errors also go to the local, sanitized diagnostics log.
   installErrorHooks(container.read(diagnosticsLogProvider));
   runApp(UncontrolledProviderScope(container: container, child: const GatgetApp()));
+}
+
+/// Started by Android for a scheduled synchronisation, without a screen.
+@pragma('vm:entry-point')
+Future<void> syncInBackground() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await runScheduledSync(PrefsKeyValueStore(await SharedPreferences.getInstance()));
 }

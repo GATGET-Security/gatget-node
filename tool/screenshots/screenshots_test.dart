@@ -50,6 +50,11 @@ import 'package:gatget_node/ui/widgets/add_button.dart';
 import 'package:gatget_node/ui/widgets/app_sheet.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:gatget_node/app/share_providers.dart';
+import 'package:gatget_node/app/sync_providers.dart';
+import 'package:gatget_node/features/sync/folder_picker_page.dart';
+import 'package:gatget_node/features/sync/sync_editor_page.dart';
+import 'package:gatget_node/features/sync/sync_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:xterm/xterm.dart';
@@ -406,6 +411,61 @@ void main() {
       ('small', const Size(320, 640), 1.3),
       ('tablet', const Size(1100, 760), 1.0),
     ]) {
+      // Folders that are kept the same: list, preview, editor, folder.
+      testWidgets('sync $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final demos = {
+          for (final h in DemoShares.hosts) h.id: DemoFiles.share(h.kind, latency: Duration.zero, bytesPerSecond: 0),
+        };
+        final container = await pumpApp(
+          tester,
+          size: size,
+          overrides: [demoShareFilesProvider.overrideWith((_, id) => demos[id]!)],
+          prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        );
+        await container.read(serversProvider.notifier).addDemo();
+        Future<void> shot(String shot) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/${name}_${mode}_sync_$shot.png'));
+        }
+
+        BuildContext context() => tester.element(find.byType(Scaffold).last);
+        Future<void> back() async {
+          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await settle(tester);
+        }
+
+        container.read(routerProvider).go(Routes.sync);
+        await settle(tester);
+        final pairs = container.read(syncPairsProvider);
+        await container.read(syncProvider.notifier).run(pairs.last);
+        await shot('1_pairs');
+        openSyncPage(context(), pairs.first.id, compare: true);
+        await settle(tester);
+        await settle(tester);
+        await shot('2_preview');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+        await shot('3_conflict');
+        await back();
+        unawaited(openSyncEditor(context(), pair: pairs.first));
+        await shot('4_editor');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+        await shot('5_editor_more');
+        await back();
+        final cloud = DemoShares.hosts.last;
+        unawaited(
+          Navigator.of(
+            context(),
+            rootNavigator: true,
+          ).push(MaterialPageRoute<void>(builder: (_) => FolderPickerPage(host: cloud))),
+        );
+        await shot('6_folder');
+        debugDisableShadows = true;
+        await unmountApp(tester);
+      });
+
       // The five main views with their halves.
       testWidgets('areas $name $mode', (tester) async {
         debugDisableShadows = false;

@@ -285,8 +285,12 @@ void main() {
         await p.right.put('b.txt', 'BBBB', modified: day);
         final report = await p.sync();
         expect((report.open, report.didNothing), (1, true));
-        expect(p.engine.found.single.path, 'b.txt');
         expect(p.state.entries.keys, ['a.txt']);
+        // Now it is known, and the user can decide.
+        expect((await p.plan()).conflicts.single.path, 'b.txt');
+        await p.sync(choices: {'b.txt': SyncChoice.left});
+        expect((await p.right.files())['b.txt'], 'bbbb');
+        expect((await p.plan()).isEmpty, isTrue);
       });
     });
   }

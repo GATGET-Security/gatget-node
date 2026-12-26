@@ -11468,6 +11468,618 @@ abstract class AppLocalizations {
   /// **'Switch server'**
   String get switchServer;
 
+  /// No description provided for @syAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over permissions'**
+  String get syAccess;
+
+  /// No description provided for @syAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise only your user there can read new files.'**
+  String get syAccessHint;
+
+  /// No description provided for @syAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New sync'**
+  String get syAdd;
+
+  /// No description provided for @syAlarmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no files any more. Is the disk connected?'**
+  String syAlarmEmpty(String name);
+
+  /// No description provided for @syAlarmMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Unusually many files would be deleted. Please look at the list first.'**
+  String get syAlarmMany;
+
+  /// No description provided for @syBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get syBoth;
+
+  /// No description provided for @syBothWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Both ways'**
+  String get syBothWays;
+
+  /// No description provided for @syBothWaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes on either side go to the other one.'**
+  String get syBothWaysHint;
+
+  /// No description provided for @syBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another synchronisation is running. Try again in a moment.'**
+  String get syBusy;
+
+  /// No description provided for @syCharging.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while charging'**
+  String get syCharging;
+
+  /// No description provided for @syComparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing: {a} and {b} entries so far'**
+  String syComparing(String a, String b);
+
+  /// No description provided for @syConfAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get syConfAsk;
+
+  /// No description provided for @syConfBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get syConfBoth;
+
+  /// No description provided for @syConfFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'The one from {name} stays'**
+  String syConfFrom(String name);
+
+  /// No description provided for @syConfKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The version that loses is kept in the folder “.gatget-removed”, unless you delete for good.'**
+  String get syConfKept;
+
+  /// No description provided for @syConfNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'The newer one stays'**
+  String get syConfNewer;
+
+  /// No description provided for @syConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Really synchronise?'**
+  String get syConfirm;
+
+  /// No description provided for @syConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This goes beyond copying new and changed files:'**
+  String get syConfirmBody;
+
+  /// No description provided for @syConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'If a file changed on both sides'**
+  String get syConflict;
+
+  /// No description provided for @syConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These differ on both sides. Which version stays?'**
+  String get syConflictBody;
+
+  /// No description provided for @syConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 conflict} other{{n} conflicts}}'**
+  String syConflicts(int n);
+
+  /// No description provided for @syDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day'**
+  String get syDaily;
+
+  /// No description provided for @syDelForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it there for good'**
+  String get syDelForever;
+
+  /// No description provided for @syDelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it to “.gatget-removed” there'**
+  String get syDelKeep;
+
+  /// No description provided for @syDelNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it on the other side'**
+  String get syDelNever;
+
+  /// No description provided for @syDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sync'**
+  String get syDelete;
+
+  /// No description provided for @syDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The files on both sides stay as they are. Only the settings and the history go.'**
+  String get syDeleteBody;
+
+  /// No description provided for @syDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'If a file was deleted on one side'**
+  String get syDeletion;
+
+  /// No description provided for @syDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get syDirection;
+
+  /// No description provided for @syDoneDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 deleted} other{{n} deleted}}'**
+  String syDoneDeleted(int n);
+
+  /// No description provided for @syDoneNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do'**
+  String get syDoneNothing;
+
+  /// No description provided for @syDoneTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to {name}'**
+  String syDoneTo(int n, String name);
+
+  /// No description provided for @syEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sync'**
+  String get syEdit;
+
+  /// No description provided for @syEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep two folders the same: on this phone, a NAS, in a cloud or on a server. Nothing is deleted unless you choose that.'**
+  String get syEmpty;
+
+  /// No description provided for @syEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Every hour} other{Every {n} hours}}'**
+  String syEveryHours(int n);
+
+  /// No description provided for @syEveryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} minutes'**
+  String syEveryMinutes(int n);
+
+  /// No description provided for @syExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange large changed files'**
+  String get syExchange;
+
+  /// No description provided for @syExchangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 8 MiB a file cannot be overwritten safely. A new one takes its place: owner and permissions stay, access lists (ACL) do not.'**
+  String get syExchangeHint;
+
+  /// No description provided for @syExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get syExclude;
+
+  /// No description provided for @syExcludeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, such as *.tmp, cache/ or photos/raw/*'**
+  String get syExcludeHelp;
+
+  /// No description provided for @syFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'What takes part'**
+  String get syFilter;
+
+  /// No description provided for @syFolderA.
+  ///
+  /// In en, this message translates to:
+  /// **'First folder'**
+  String get syFolderA;
+
+  /// No description provided for @syFolderB.
+  ///
+  /// In en, this message translates to:
+  /// **'Second folder'**
+  String get syFolderB;
+
+  /// No description provided for @syForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'For all'**
+  String get syForAll;
+
+  /// No description provided for @syHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Include hidden files'**
+  String get syHidden;
+
+  /// No description provided for @syHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get syHistory;
+
+  /// No description provided for @syLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get syLater;
+
+  /// No description provided for @syMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest file (MiB)'**
+  String get syMaxSize;
+
+  /// No description provided for @syNested.
+  ///
+  /// In en, this message translates to:
+  /// **'One folder lies inside the other. Choose two separate ones.'**
+  String get syNested;
+
+  /// No description provided for @syNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when I tap'**
+  String get syNever;
+
+  /// No description provided for @syNeverRan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synchronised yet'**
+  String get syNeverRan;
+
+  /// No description provided for @syNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders in here'**
+  String get syNoFolders;
+
+  /// No description provided for @syNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty means no limit'**
+  String get syNoLimit;
+
+  /// No description provided for @syNotWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder, not everything there is.'**
+  String get syNotWhole;
+
+  /// No description provided for @syNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to do.'**
+  String get syNothing;
+
+  /// No description provided for @syNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise'**
+  String get syNow;
+
+  /// No description provided for @syNowOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise {name}'**
+  String syNowOf(String name);
+
+  /// No description provided for @syOneWay.
+  ///
+  /// In en, this message translates to:
+  /// **'One way'**
+  String get syOneWay;
+
+  /// No description provided for @syOneWayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first folder is the original and is never changed.'**
+  String get syOneWayHint;
+
+  /// No description provided for @syOnlyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is reached through its Proxmox server. That works only while the app is open and this server is active.'**
+  String syOnlyOpen(String name);
+
+  /// No description provided for @syPlanBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file is kept in both versions} other{{n} files are kept in both versions}}'**
+  String syPlanBoth(int n);
+
+  /// No description provided for @syPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 changed file to {name}} other{{n} changed files to {name}}}'**
+  String syPlanChanged(int n, String name);
+
+  /// No description provided for @syPlanCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file of the same size is compared} other{{n} files of the same size are compared}}'**
+  String syPlanCompare(int n);
+
+  /// No description provided for @syPlanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file will be deleted on {name}} other{{n} files will be deleted on {name}}}'**
+  String syPlanDeleted(int n, String name);
+
+  /// No description provided for @syPlanMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file goes to “.gatget-removed” on {name}} other{{n} files go to “.gatget-removed” on {name}}}'**
+  String syPlanMoved(int n, String name);
+
+  /// No description provided for @syPlanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 new file to {name}} other{{n} new files to {name}}}'**
+  String syPlanNew(int n, String name);
+
+  /// No description provided for @syPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get syPreview;
+
+  /// No description provided for @syProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String syProgress(String done, String total);
+
+  /// No description provided for @sySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'By itself'**
+  String get sySchedule;
+
+  /// No description provided for @syScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android decides when exactly. A run may take ten minutes; the next one goes on from there. Nothing alarming, no conflicts and no passwords are decided without you.'**
+  String get syScheduleHint;
+
+  /// No description provided for @syScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled'**
+  String get syScheduled;
+
+  /// No description provided for @syStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get syStop;
+
+  /// No description provided for @syStopAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you: something looks wrong'**
+  String get syStopAlarm;
+
+  /// No description provided for @syStopCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get syStopCancelled;
+
+  /// No description provided for @syStopGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder is not there'**
+  String get syStopGone;
+
+  /// No description provided for @syStopLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke; the next run goes on'**
+  String get syStopLost;
+
+  /// No description provided for @syStopNoHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is missing, or its server is not active'**
+  String get syStopNoHost;
+
+  /// No description provided for @syStopOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable'**
+  String get syStopOffline;
+
+  /// No description provided for @syStopSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in needed'**
+  String get syStopSignIn;
+
+  /// No description provided for @syStopTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 200,000 files; choose a smaller folder'**
+  String get syStopTooMany;
+
+  /// No description provided for @syStopTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'The server proves itself differently than before'**
+  String get syStopTrust;
+
+  /// No description provided for @sySwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap folders'**
+  String get sySwap;
+
+  /// No description provided for @syTChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed meanwhile; next time'**
+  String get syTChanged;
+
+  /// No description provided for @syTDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not arrive intact and was discarded'**
+  String get syTDamaged;
+
+  /// No description provided for @syTFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get syTFailed;
+
+  /// No description provided for @syTKind.
+  ///
+  /// In en, this message translates to:
+  /// **'A file here, a folder there'**
+  String get syTKind;
+
+  /// No description provided for @syTLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed and over 8 MiB; see “Exchange large changed files”'**
+  String get syTLarge;
+
+  /// No description provided for @syTLink.
+  ///
+  /// In en, this message translates to:
+  /// **'A link; those are neither followed nor copied'**
+  String get syTLink;
+
+  /// No description provided for @syTName.
+  ///
+  /// In en, this message translates to:
+  /// **'The other side does not allow this name'**
+  String get syTName;
+
+  /// No description provided for @syTPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Not permitted'**
+  String get syTPermission;
+
+  /// No description provided for @syTSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Another name differs only in upper and lower case'**
+  String get syTSameName;
+
+  /// No description provided for @syTUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be looked into'**
+  String get syTUnreadable;
+
+  /// No description provided for @syTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syTab;
+
+  /// No description provided for @syTrouble.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 left out} other{{n} left out}}'**
+  String syTrouble(int n);
+
+  /// No description provided for @syUnmetered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not over mobile data'**
+  String get syUnmetered;
+
+  /// No description provided for @syUseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get syUseFolder;
+
+  /// No description provided for @syUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 synchronisation will no longer work} other{{n} synchronisations will no longer work}}'**
+  String syUsedBy(int n);
+
+  /// No description provided for @syVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every file after copying'**
+  String get syVerify;
+
+  /// No description provided for @syVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads back what arrived. That takes the same amount of data again.'**
+  String get syVerifyHint;
+
+  /// No description provided for @syVpnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is only reachable through the VPN of this app is synchronised while the app is open.'**
+  String get syVpnHint;
+
+  /// No description provided for @syWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a week'**
+  String get syWeekly;
+
+  /// No description provided for @syWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is the folder?'**
+  String get syWhere;
+
   /// No description provided for @systemsHint.
   ///
   /// In en, this message translates to:

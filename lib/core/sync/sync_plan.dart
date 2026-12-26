@@ -129,7 +129,7 @@ final class SyncPlan {
       } else if ((l ?? r)!.type == RemoteFileType.directory) {
         _directory(key, l, r, e, later);
       } else {
-        _file(key, l, r, e);
+        _file(key, l, r, e, state.differ[key]);
       }
     }
 
@@ -197,7 +197,7 @@ final class SyncPlan {
     if (spreads) items.add(SyncItem(SyncAct.makeDirectory, key, path, toRight: onLeft, left: l, right: r));
   }
 
-  void _file(String key, RemoteFile? l, RemoteFile? r, SyncEntry? e) {
+  void _file(String key, RemoteFile? l, RemoteFile? r, SyncEntry? e, SyncEntry? differ) {
     final direction = rules.direction;
     void add(SyncAct act, {required bool toRight}) {
       final from = (toRight ? l : r) ?? l ?? r!;
@@ -211,7 +211,8 @@ final class SyncPlan {
       if (leftSame && rightSame) return;
       if (rightSame && direction.right) return add(SyncAct.update, toRight: true);
       if (leftSame && direction.left) return add(SyncAct.update, toRight: false);
-      if (l.size == r.size) {
+      final different = differ != null && differ.left!.matches(l) && differ.right!.matches(r);
+      if (l.size == r.size && !different) {
         final a = l.modified, b = r.modified;
         // As rsync sees it: same size and date are the same file. Small ones
         // may be equal in both by chance, and are soon compared.

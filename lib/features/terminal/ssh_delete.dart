@@ -8,6 +8,7 @@ import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
 import '../../app/maintenance_providers.dart';
 import '../../app/ssh_providers.dart';
+import '../../app/sync_providers.dart';
 import '../../data/repository.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
@@ -43,6 +44,7 @@ Future<bool> deleteSshHost(BuildContext context, WidgetRef ref, SshHost host) as
       .tabs
       .where((t) => !t.closed && (t.target is SshTarget && (t.target as SshTarget).host.id == host.id))
       .length;
+  final pairs = ref.read(syncPairsProvider.notifier).using({...ids});
   final ok = await showConfirmSheet(
     context,
     icon: LucideIcons.trash2,
@@ -56,6 +58,7 @@ Future<bool> deleteSshHost(BuildContext context, WidgetRef ref, SshHost host) as
       if (tabs > 0) l.sshDeleteTabs(tabs),
       if (transfers > 0) l.sshDeleteTransfers(transfers),
       if (sessions > 0) l.sshDeleteSessions(sessions),
+      if (pairs > 0) l.syUsedBy(pairs),
     ],
     confirmLabel: l.sshDelete,
     destructive: true,

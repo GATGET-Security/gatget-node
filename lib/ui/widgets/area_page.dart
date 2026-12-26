@@ -26,10 +26,10 @@ class AreaTab {
   final Widget? button;
 }
 
-/// A main view with two halves next to each other: the heading, right below it
-/// the rounded bar with both, and the open one. Heading and bar stay where they
-/// are while the content scrolls or is swiped. Both halves stay as they are
-/// while the other one is open.
+/// A main view with two or three parts next to each other: the heading, right
+/// below it the rounded bar with all of them, and the open one. Heading and bar
+/// stay where they are while the content scrolls or is swiped. Each part stays
+/// as it is while another one is open.
 class AreaPage extends ConsumerStatefulWidget {
   const AreaPage({
     super.key,
@@ -128,7 +128,7 @@ class _AreaPageState extends ConsumerState<AreaPage> with SingleTickerProviderSt
   }
 }
 
-/// Two choices in a rounded bar. The marked one moves along with a swipe.
+/// The choices in a rounded bar. The marked one moves along with a swipe.
 class AreaTabBar extends ConsumerWidget {
   const AreaTabBar({super.key, required this.controller, required this.tabs});
   final TabController controller;

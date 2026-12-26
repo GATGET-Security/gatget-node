@@ -12,6 +12,7 @@ import android.view.WindowManager
 import androidx.core.content.FileProvider
 import dev.gatget.node.files.FilesBridge
 import dev.gatget.node.files.FolderBridge
+import dev.gatget.node.sync.SyncBridge
 import dev.gatget.node.vpn.VpnBridge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,6 +25,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var vpn: VpnBridge? = null
     private var files: FilesBridge? = null
     private var folders: FolderBridge? = null
+    private var sync: SyncBridge? = null
     private var privacyScreen = false
     private var secretScreen = false
 
@@ -66,6 +68,7 @@ class MainActivity : FlutterFragmentActivity() {
         vpn = VpnBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         files = FilesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         folders = FolderBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        sync = SyncBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
@@ -98,6 +101,8 @@ class MainActivity : FlutterFragmentActivity() {
         files = null
         folders?.dispose()
         folders = null
+        sync?.dispose()
+        sync = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

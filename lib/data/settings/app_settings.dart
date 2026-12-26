@@ -8,7 +8,7 @@ enum AppThemeMode { system, light, dark }
 enum MaintenanceTab { updates, backups }
 
 /// The two halves of the main view "Data".
-enum DataTab { files, storage }
+enum DataTab { files, sync, storage }
 
 /// User preferences. Persisted as JSON in the [KeyValueStore].
 final class AppSettings {

@@ -7213,6 +7213,442 @@ class AppLocalizationsRu extends AppLocalizations {
   String get switchServer => 'Сменить сервер';
 
   @override
+  String get syAccess => 'Переносить права';
+
+  @override
+  String get syAccessHint => 'Иначе новые файлы сможет читать только ваш пользователь.';
+
+  @override
+  String get syAdd => 'Новая синхронизация';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return 'В $name больше нет файлов. Диск подключён?';
+  }
+
+  @override
+  String get syAlarmMany => 'Было бы удалено необычно много файлов. Сначала посмотрите список.';
+
+  @override
+  String get syBoth => 'Обе';
+
+  @override
+  String get syBothWays => 'В обе стороны';
+
+  @override
+  String get syBothWaysHint => 'Изменения с одной стороны переходят на другую.';
+
+  @override
+  String get syBusy => 'Идёт другая синхронизация. Повторите чуть позже.';
+
+  @override
+  String get syCharging => 'Только при зарядке';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Сравнение: пока $a и $b записей';
+  }
+
+  @override
+  String get syConfAsk => 'Спросить меня';
+
+  @override
+  String get syConfBoth => 'Сохранить оба';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Остаётся файл из $name';
+  }
+
+  @override
+  String get syConfKept =>
+      'Отброшенная версия сохраняется в папке «.gatget-removed», если не выбрано удаление навсегда.';
+
+  @override
+  String get syConfNewer => 'Остаётся более новый';
+
+  @override
+  String get syConfirm => 'Точно синхронизировать?';
+
+  @override
+  String get syConfirmBody => 'Это больше, чем копирование новых и изменённых файлов:';
+
+  @override
+  String get syConflict => 'Если файл изменился с обеих сторон';
+
+  @override
+  String get syConflictBody => 'Они различаются с двух сторон. Какая версия остаётся?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n конфликта',
+      many: '$n конфликтов',
+      few: '$n конфликта',
+      one: '$n конфликт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Раз в день';
+
+  @override
+  String get syDelForever => 'Удалить там навсегда';
+
+  @override
+  String get syDelKeep => 'Переместить там в «.gatget-removed»';
+
+  @override
+  String get syDelNever => 'Оставить на другой стороне';
+
+  @override
+  String get syDelete => 'Удалить синхронизацию';
+
+  @override
+  String get syDeleteBody => 'Файлы с обеих сторон остаются как есть. Удаляются только настройки и история.';
+
+  @override
+  String get syDeletion => 'Если файл удалён с одной стороны';
+
+  @override
+  String get syDirection => 'Направление';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n удалено',
+      many: '$n удалено',
+      few: '$n удалено',
+      one: '$n удалён',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Нечего делать';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n в $name';
+  }
+
+  @override
+  String get syEdit => 'Изменить синхронизацию';
+
+  @override
+  String get syEmpty =>
+      'Держите две папки одинаковыми: на этом телефоне, NAS, в облаке или на сервере. Ничего не удаляется, если вы сами это не выберете.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Каждые $n часа',
+      many: 'Каждые $n часов',
+      few: 'Каждые $n часа',
+      one: 'Каждый $n час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Каждые $n минут';
+  }
+
+  @override
+  String get syExchange => 'Заменять большие изменённые файлы';
+
+  @override
+  String get syExchangeHint =>
+      'Файл больше 8 MiB нельзя безопасно перезаписать. Его заменяет новый: владелец и права сохраняются, списки доступа (ACL) — нет.';
+
+  @override
+  String get syExclude => 'Пропускать';
+
+  @override
+  String get syExcludeHelp => 'По одному в строке, например *.tmp, cache/ или photos/raw/*';
+
+  @override
+  String get syFilter => 'Что участвует';
+
+  @override
+  String get syFolderA => 'Первая папка';
+
+  @override
+  String get syFolderB => 'Вторая папка';
+
+  @override
+  String get syForAll => 'Для всех';
+
+  @override
+  String get syHidden => 'Включать скрытые файлы';
+
+  @override
+  String get syHistory => 'История';
+
+  @override
+  String get syLater => 'Позже';
+
+  @override
+  String get syMaxSize => 'Наибольший файл (MiB)';
+
+  @override
+  String get syNested => 'Одна папка лежит внутри другой. Выберите две отдельные.';
+
+  @override
+  String get syNever => 'Только вручную';
+
+  @override
+  String get syNeverRan => 'Ещё не синхронизировано';
+
+  @override
+  String get syNoFolders => 'Здесь нет папок';
+
+  @override
+  String get syNoLimit => 'Пусто — без ограничения';
+
+  @override
+  String get syNotWhole => 'Выберите папку, а не всё сразу.';
+
+  @override
+  String get syNothing => 'Делать нечего.';
+
+  @override
+  String get syNow => 'Синхронизировать';
+
+  @override
+  String syNowOf(String name) {
+    return 'Синхронизировать $name';
+  }
+
+  @override
+  String get syOneWay => 'В одну сторону';
+
+  @override
+  String get syOneWayHint => 'Первая папка — оригинал и никогда не меняется.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name доступен через сервер Proxmox. Это работает, только пока приложение открыто и сервер активен.';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла сохраняются в обеих версиях',
+      many: '$n файлов сохраняются в обеих версиях',
+      few: '$n файла сохраняются в обеих версиях',
+      one: '$n файл сохраняется в обеих версиях',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n изменённых файла в $name',
+      many: '$n изменённых файлов в $name',
+      few: '$n изменённых файла в $name',
+      one: '$n изменённый файл в $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Сравниваются $n файла того же размера',
+      many: 'Сравниваются $n файлов того же размера',
+      few: 'Сравниваются $n файла того же размера',
+      one: 'Сравнивается $n файл того же размера',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла будут удалены на $name',
+      many: '$n файлов будут удалены на $name',
+      few: '$n файла будут удалены на $name',
+      one: '$n файл будет удалён на $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла уйдут в «.gatget-removed» на $name',
+      many: '$n файлов уйдут в «.gatget-removed» на $name',
+      few: '$n файла уйдут в «.gatget-removed» на $name',
+      one: '$n файл уйдёт в «.gatget-removed» на $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n новых файла в $name',
+      many: '$n новых файлов в $name',
+      few: '$n новых файла в $name',
+      one: '$n новый файл в $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Просмотр';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get sySchedule => 'Автоматически';
+
+  @override
+  String get syScheduleHint =>
+      'Точное время выбирает Android. Запуск длится до десяти минут, следующий продолжает. Подозрительное, конфликты и пароли без вас не решаются.';
+
+  @override
+  String get syScheduled => 'по расписанию';
+
+  @override
+  String get syStop => 'Остановить';
+
+  @override
+  String get syStopAlarm => 'Ждёт вас: что-то выглядит неправильно';
+
+  @override
+  String get syStopCancelled => 'Остановлено';
+
+  @override
+  String get syStopGone => 'Папка отсутствует';
+
+  @override
+  String get syStopLost => 'Связь прервалась; следующий запуск продолжит';
+
+  @override
+  String get syStopNoHost => 'Подключения нет или его сервер не активен';
+
+  @override
+  String get syStopOffline => 'Недоступно';
+
+  @override
+  String get syStopSignIn => 'Нужен вход';
+
+  @override
+  String get syStopTooMany => 'Более 200 000 файлов; выберите папку меньше';
+
+  @override
+  String get syStopTrust => 'Сервер подтверждает себя иначе, чем раньше';
+
+  @override
+  String get sySwap => 'Поменять папки местами';
+
+  @override
+  String get syTChanged => 'Изменился за это время; в следующий раз';
+
+  @override
+  String get syTDamaged => 'Пришёл повреждённым и отброшен';
+
+  @override
+  String get syTFailed => 'Не удалось';
+
+  @override
+  String get syTKind => 'Здесь файл, там папка';
+
+  @override
+  String get syTLarge => 'Изменён и больше 8 MiB; см. «Заменять большие изменённые файлы»';
+
+  @override
+  String get syTLink => 'Ссылка; по ним не переходят и их не копируют';
+
+  @override
+  String get syTName => 'Другая сторона не допускает такое имя';
+
+  @override
+  String get syTPermission => 'Нет прав';
+
+  @override
+  String get syTSameName => 'Другое имя отличается только регистром';
+
+  @override
+  String get syTUnreadable => 'Невозможно открыть';
+
+  @override
+  String get syTab => 'Синхр.';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n пропущено',
+      many: '$n пропущено',
+      few: '$n пропущено',
+      one: '$n пропущен',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'Не через мобильную сеть';
+
+  @override
+  String get syUseFolder => 'Выбрать эту папку';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n синхронизации перестанут работать',
+      many: '$n синхронизаций перестанут работать',
+      few: '$n синхронизации перестанут работать',
+      one: '$n синхронизация перестанет работать',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Проверять каждый файл после копирования';
+
+  @override
+  String get syVerifyHint => 'Считывает обратно то, что пришло. Это столько же трафика ещё раз.';
+
+  @override
+  String get syVpnHint => 'То, что доступно только через VPN приложения, синхронизируется, пока приложение открыто.';
+
+  @override
+  String get syWeekly => 'Раз в неделю';
+
+  @override
+  String get syWhere => 'Где находится папка?';
+
+  @override
   String get systemsHint => 'Поиск: имя, ID, тег или узел';
 
   @override

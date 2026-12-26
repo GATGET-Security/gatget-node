@@ -95,7 +95,7 @@ final class SyncSwap {
 /// it nothing is lost: then all is compared as for the first time, and what
 /// differs is a conflict.
 final class SyncState {
-  SyncState({Map<String, SyncEntry>? entries, this.pending, this.swap}) : entries = entries ?? {};
+  SyncState({Map<String, SyncEntry>? entries, this.pending, this.swap, this.of}) : entries = entries ?? {};
 
   static HiddenFiles? _hidden(Object? j) => switch (j) {
     {'at': final String at, 'target': String _, 'key': String _} when at.endsWith('.gatget.tmp') =>
@@ -112,7 +112,12 @@ final class SyncState {
         },
         pending: SyncPending.fromJson(j['pending']),
         swap: SyncSwap.fromJson(j['swap']),
+        of: j['of'] as String?,
       )
+      ..differ.addAll({
+        for (final MapEntry(:key, :value) in (j['differ'] as Map? ?? const {}).entries)
+          key as String: ?SyncEntry.fromJson(value),
+      })
       ..hiddenLeft.addAll([for (final h in j['hiddenLeft'] as List? ?? const []) ?_hidden(h)])
       ..hiddenRight.addAll([for (final h in j['hiddenRight'] as List? ?? const []) ?_hidden(h)]);
   }
@@ -121,6 +126,14 @@ final class SyncState {
 
   /// By the path below the top, such as `photos/a.jpg`.
   final Map<String, SyncEntry> entries;
+
+  /// Files of the same size whose content was found to be different. As long
+  /// as neither changes, nobody has to read them again to know.
+  final differ = <String, SyncEntry>{};
+
+  /// Which two folders this is about. For others it says nothing: what is
+  /// not there was not deleted.
+  final String? of;
   SyncPending? pending;
   SyncSwap? swap;
 
@@ -133,6 +146,8 @@ final class SyncState {
   Map<String, Object?> toJson() => {
     'v': version,
     'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
+    'of': ?of,
+    if (differ.isNotEmpty) 'differ': {for (final e in differ.entries) e.key: e.value.toJson()},
     'pending': ?pending?.toJson(),
     'swap': ?swap?.toJson(),
     if (hiddenLeft.isNotEmpty)

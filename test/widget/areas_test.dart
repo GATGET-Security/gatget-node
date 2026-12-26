@@ -18,6 +18,7 @@ import 'package:gatget_node/features/maintenance/maintenance_page.dart';
 import 'package:gatget_node/features/nodes/node_page.dart';
 import 'package:gatget_node/features/settings/settings_button.dart';
 import 'package:gatget_node/features/storage/storage_page.dart';
+import 'package:gatget_node/features/sync/sync_home_page.dart';
 import 'package:gatget_node/ui/widgets/add_button.dart';
 import 'package:gatget_node/ui/widgets/area_page.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -83,7 +84,7 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('a second tap on the open main view leads to the other one', (tester) async {
+    testWidgets('a second tap on the open main view leads to the next part', (tester) async {
       final app = await _open(tester, size: const Size(412, 700));
       final felt = <Object?>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -120,6 +121,8 @@ void main() {
       final tabs = app.read(fileTabsProvider).all.length;
       await _tap(tester, _tab('Data'));
       expect(find.byType(FilesHomePage).hitTestable(), findsOneWidget);
+      await _tap(tester, _tab('Data'));
+      expect(find.byType(SyncHomePage).hitTestable(), findsOneWidget);
       await _tap(tester, _tab('Data'));
       expect(find.byType(StoragePage).hitTestable(), findsOneWidget);
       await _tap(tester, _tab('Data'));

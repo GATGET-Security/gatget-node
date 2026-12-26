@@ -7021,6 +7021,402 @@ class AppLocalizationsDe extends AppLocalizations {
   String get switchServer => 'Server wechseln';
 
   @override
+  String get syAccess => 'Rechte übernehmen';
+
+  @override
+  String get syAccessHint => 'Sonst kann nur dein Benutzer dort neue Dateien lesen.';
+
+  @override
+  String get syAdd => 'Neuer Sync';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name enthält keine Dateien mehr. Ist das Laufwerk da?';
+  }
+
+  @override
+  String get syAlarmMany => 'Es würden ungewöhnlich viele Dateien gelöscht. Sieh dir bitte erst die Liste an.';
+
+  @override
+  String get syBoth => 'Beide';
+
+  @override
+  String get syBothWays => 'Beide Richtungen';
+
+  @override
+  String get syBothWaysHint => 'Änderungen auf einer Seite kommen auf die andere.';
+
+  @override
+  String get syBusy => 'Es läuft gerade eine andere Synchronisierung. Versuch es gleich noch einmal.';
+
+  @override
+  String get syCharging => 'Nur beim Laden';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Vergleiche: bisher $a und $b Einträge';
+  }
+
+  @override
+  String get syConfAsk => 'Mich fragen';
+
+  @override
+  String get syConfBoth => 'Beide behalten';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Die von $name bleibt';
+  }
+
+  @override
+  String get syConfKept =>
+      'Die unterlegene Fassung bleibt im Ordner „.gatget-removed“ erhalten, außer du löschst endgültig.';
+
+  @override
+  String get syConfNewer => 'Die neuere bleibt';
+
+  @override
+  String get syConfirm => 'Wirklich synchronisieren?';
+
+  @override
+  String get syConfirmBody => 'Das geht über das Kopieren neuer und geänderter Dateien hinaus:';
+
+  @override
+  String get syConflict => 'Wenn sich eine Datei auf beiden Seiten geändert hat';
+
+  @override
+  String get syConflictBody => 'Diese sind auf beiden Seiten unterschiedlich. Welche Fassung bleibt?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n Konflikte', one: '1 Konflikt');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Einmal am Tag';
+
+  @override
+  String get syDelForever => 'Dort endgültig löschen';
+
+  @override
+  String get syDelKeep => 'Dort nach „.gatget-removed“ verschieben';
+
+  @override
+  String get syDelNever => 'Auf der anderen Seite behalten';
+
+  @override
+  String get syDelete => 'Sync löschen';
+
+  @override
+  String get syDeleteBody =>
+      'Die Dateien auf beiden Seiten bleiben, wie sie sind. Nur die Einstellungen und der Verlauf gehen verloren.';
+
+  @override
+  String get syDeletion => 'Wenn eine Datei auf einer Seite gelöscht wurde';
+
+  @override
+  String get syDirection => 'Richtung';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n gelöscht', one: '1 gelöscht');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Nichts zu tun';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n nach $name';
+  }
+
+  @override
+  String get syEdit => 'Sync bearbeiten';
+
+  @override
+  String get syEmpty =>
+      'Halte zwei Ordner gleich: auf diesem Handy, einem NAS, in einer Cloud oder auf einem Server. Gelöscht wird nichts, außer du stellst es ein.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Alle $n Stunden', one: 'Jede Stunde');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Alle $n Minuten';
+  }
+
+  @override
+  String get syExchange => 'Große geänderte Dateien austauschen';
+
+  @override
+  String get syExchangeHint =>
+      'Über 8 MiB lässt sich eine Datei nicht sicher überschreiben. Eine neue tritt an ihre Stelle: Besitzer und Rechte bleiben, Zugriffslisten (ACL) nicht.';
+
+  @override
+  String get syExclude => 'Auslassen';
+
+  @override
+  String get syExcludeHelp => 'Eins pro Zeile, etwa *.tmp, cache/ oder fotos/raw/*';
+
+  @override
+  String get syFilter => 'Was dabei ist';
+
+  @override
+  String get syFolderA => 'Erster Ordner';
+
+  @override
+  String get syFolderB => 'Zweiter Ordner';
+
+  @override
+  String get syForAll => 'Für alle';
+
+  @override
+  String get syHidden => 'Versteckte Dateien einbeziehen';
+
+  @override
+  String get syHistory => 'Verlauf';
+
+  @override
+  String get syLater => 'Später';
+
+  @override
+  String get syMaxSize => 'Größte Datei (MiB)';
+
+  @override
+  String get syNested => 'Ein Ordner liegt im anderen. Wähle zwei getrennte.';
+
+  @override
+  String get syNever => 'Nur wenn ich tippe';
+
+  @override
+  String get syNeverRan => 'Noch nicht synchronisiert';
+
+  @override
+  String get syNoFolders => 'Keine Ordner hier';
+
+  @override
+  String get syNoLimit => 'Leer heißt: keine Grenze';
+
+  @override
+  String get syNotWhole => 'Wähle einen Ordner, nicht alles auf einmal.';
+
+  @override
+  String get syNothing => 'Es gibt nichts zu tun.';
+
+  @override
+  String get syNow => 'Synchronisieren';
+
+  @override
+  String syNowOf(String name) {
+    return '$name synchronisieren';
+  }
+
+  @override
+  String get syOneWay => 'Eine Richtung';
+
+  @override
+  String get syOneWayHint => 'Der erste Ordner ist das Original und wird nie verändert.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name wird über den Proxmox-Server erreicht. Das geht nur, solange die App offen und dieser Server aktiv ist.';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Dateien bleiben in beiden Fassungen',
+      one: '1 Datei bleibt in beiden Fassungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n geänderte Dateien nach $name',
+      one: '1 geänderte Datei nach $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gleich große Dateien werden verglichen',
+      one: '1 gleich große Datei wird verglichen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Dateien werden auf $name gelöscht',
+      one: '1 Datei wird auf $name gelöscht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Dateien kommen auf $name nach „.gatget-removed“',
+      one: '1 Datei kommt auf $name nach „.gatget-removed“',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n neue Dateien nach $name',
+      one: '1 neue Datei nach $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Vorschau';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done von $total';
+  }
+
+  @override
+  String get sySchedule => 'Von selbst';
+
+  @override
+  String get syScheduleHint =>
+      'Wann genau, entscheidet Android. Ein Lauf darf zehn Minuten dauern, der nächste macht dort weiter. Auffälliges, Konflikte und Passwörter werden nie ohne dich entschieden.';
+
+  @override
+  String get syScheduled => 'geplant';
+
+  @override
+  String get syStop => 'Anhalten';
+
+  @override
+  String get syStopAlarm => 'Wartet auf dich: Etwas sieht falsch aus';
+
+  @override
+  String get syStopCancelled => 'Angehalten';
+
+  @override
+  String get syStopGone => 'Ein Ordner ist nicht da';
+
+  @override
+  String get syStopLost => 'Die Verbindung brach ab; der nächste Lauf macht weiter';
+
+  @override
+  String get syStopNoHost => 'Die Verbindung fehlt oder ihr Server ist nicht aktiv';
+
+  @override
+  String get syStopOffline => 'Nicht erreichbar';
+
+  @override
+  String get syStopSignIn => 'Anmeldung nötig';
+
+  @override
+  String get syStopTooMany => 'Mehr als 200.000 Dateien; wähle einen kleineren Ordner';
+
+  @override
+  String get syStopTrust => 'Der Server weist sich anders aus als bisher';
+
+  @override
+  String get sySwap => 'Ordner tauschen';
+
+  @override
+  String get syTChanged => 'Hat sich inzwischen geändert; nächstes Mal';
+
+  @override
+  String get syTDamaged => 'Kam nicht unversehrt an und wurde verworfen';
+
+  @override
+  String get syTFailed => 'Fehlgeschlagen';
+
+  @override
+  String get syTKind => 'Hier eine Datei, dort ein Ordner';
+
+  @override
+  String get syTLarge => 'Geändert und über 8 MiB; siehe „Große geänderte Dateien austauschen“';
+
+  @override
+  String get syTLink => 'Eine Verknüpfung; denen wird weder gefolgt noch werden sie kopiert';
+
+  @override
+  String get syTName => 'Die andere Seite erlaubt diesen Namen nicht';
+
+  @override
+  String get syTPermission => 'Nicht erlaubt';
+
+  @override
+  String get syTSameName => 'Ein anderer Name unterscheidet sich nur in Groß- und Kleinschreibung';
+
+  @override
+  String get syTUnreadable => 'Lässt sich nicht einsehen';
+
+  @override
+  String get syTab => 'Sync';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n ausgelassen', one: '1 ausgelassen');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'Nicht über mobile Daten';
+
+  @override
+  String get syUseFolder => 'Diesen Ordner nehmen';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Synchronisierungen funktionieren dann nicht mehr',
+      one: '1 Synchronisierung funktioniert dann nicht mehr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Jede Datei nach dem Kopieren prüfen';
+
+  @override
+  String get syVerifyHint => 'Liest zurück, was angekommen ist. Das braucht noch einmal so viele Daten.';
+
+  @override
+  String get syVpnHint =>
+      'Was nur über das VPN dieser App erreichbar ist, wird synchronisiert, solange die App offen ist.';
+
+  @override
+  String get syWeekly => 'Einmal in der Woche';
+
+  @override
+  String get syWhere => 'Wo liegt der Ordner?';
+
+  @override
   String get systemsHint => 'Name, ID, Tag oder Node suchen';
 
   @override

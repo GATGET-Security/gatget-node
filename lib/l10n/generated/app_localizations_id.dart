@@ -6728,6 +6728,368 @@ class AppLocalizationsId extends AppLocalizations {
   String get switchServer => 'Ganti server';
 
   @override
+  String get syAccess => 'Bawa izin';
+
+  @override
+  String get syAccessHint => 'Jika tidak, hanya pengguna Anda di sana yang bisa membaca file baru.';
+
+  @override
+  String get syAdd => 'Sinkronisasi baru';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name tidak lagi berisi file. Apakah disk terhubung?';
+  }
+
+  @override
+  String get syAlarmMany => 'Sangat banyak file akan dihapus. Periksa daftarnya dulu.';
+
+  @override
+  String get syBoth => 'Keduanya';
+
+  @override
+  String get syBothWays => 'Dua arah';
+
+  @override
+  String get syBothWaysHint => 'Perubahan di satu sisi diteruskan ke sisi lain.';
+
+  @override
+  String get syBusy => 'Sinkronisasi lain sedang berjalan. Coba lagi sebentar lagi.';
+
+  @override
+  String get syCharging => 'Hanya saat mengisi daya';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Membandingkan: $a dan $b entri sejauh ini';
+  }
+
+  @override
+  String get syConfAsk => 'Tanya saya';
+
+  @override
+  String get syConfBoth => 'Simpan keduanya';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Yang dari $name dipertahankan';
+  }
+
+  @override
+  String get syConfKept => 'Versi yang kalah disimpan di folder “.gatget-removed”, kecuali Anda menghapus permanen.';
+
+  @override
+  String get syConfNewer => 'Yang lebih baru dipertahankan';
+
+  @override
+  String get syConfirm => 'Benar-benar sinkronkan?';
+
+  @override
+  String get syConfirmBody => 'Ini lebih dari sekadar menyalin file baru dan berubah:';
+
+  @override
+  String get syConflict => 'Jika file berubah di kedua sisi';
+
+  @override
+  String get syConflictBody => 'File ini berbeda di kedua sisi. Versi mana yang dipertahankan?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n konflik');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Sekali sehari';
+
+  @override
+  String get syDelForever => 'Hapus permanen di sana';
+
+  @override
+  String get syDelKeep => 'Pindahkan ke “.gatget-removed” di sana';
+
+  @override
+  String get syDelNever => 'Biarkan di sisi lain';
+
+  @override
+  String get syDelete => 'Hapus sinkronisasi';
+
+  @override
+  String get syDeleteBody => 'File di kedua sisi tetap seperti adanya. Hanya setelan dan riwayat yang hilang.';
+
+  @override
+  String get syDeletion => 'Jika file dihapus di satu sisi';
+
+  @override
+  String get syDirection => 'Arah';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n dihapus');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Tidak ada pekerjaan';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n ke $name';
+  }
+
+  @override
+  String get syEdit => 'Edit sinkronisasi';
+
+  @override
+  String get syEmpty =>
+      'Samakan dua folder: di ponsel ini, NAS, cloud, atau server. Tidak ada yang dihapus kecuali Anda memilihnya.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Setiap $n jam', one: 'Setiap jam');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Setiap $n menit';
+  }
+
+  @override
+  String get syExchange => 'Ganti file besar yang berubah';
+
+  @override
+  String get syExchangeHint =>
+      'Di atas 8 MiB file tidak bisa ditimpa dengan aman. File baru menggantikannya: pemilik dan izin tetap, daftar akses (ACL) tidak.';
+
+  @override
+  String get syExclude => 'Lewati';
+
+  @override
+  String get syExcludeHelp => 'Satu per baris, misalnya *.tmp, cache/ atau foto/raw/*';
+
+  @override
+  String get syFilter => 'Yang disertakan';
+
+  @override
+  String get syFolderA => 'Folder pertama';
+
+  @override
+  String get syFolderB => 'Folder kedua';
+
+  @override
+  String get syForAll => 'Untuk semua';
+
+  @override
+  String get syHidden => 'Sertakan file tersembunyi';
+
+  @override
+  String get syHistory => 'Riwayat';
+
+  @override
+  String get syLater => 'Nanti';
+
+  @override
+  String get syMaxSize => 'File terbesar (MiB)';
+
+  @override
+  String get syNested => 'Satu folder berada di dalam yang lain. Pilih dua yang terpisah.';
+
+  @override
+  String get syNever => 'Hanya saat saya ketuk';
+
+  @override
+  String get syNeverRan => 'Belum disinkronkan';
+
+  @override
+  String get syNoFolders => 'Tidak ada folder di sini';
+
+  @override
+  String get syNoLimit => 'Kosong berarti tanpa batas';
+
+  @override
+  String get syNotWhole => 'Pilih satu folder, bukan semuanya.';
+
+  @override
+  String get syNothing => 'Tidak ada yang perlu dilakukan.';
+
+  @override
+  String get syNow => 'Sinkronkan';
+
+  @override
+  String syNowOf(String name) {
+    return 'Sinkronkan $name';
+  }
+
+  @override
+  String get syOneWay => 'Satu arah';
+
+  @override
+  String get syOneWayHint => 'Folder pertama adalah aslinya dan tidak pernah diubah.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name diakses melalui server Proxmox-nya. Ini hanya berfungsi saat aplikasi terbuka dan server itu aktif.';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file disimpan dalam kedua versi');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file berubah ke $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file berukuran sama dibandingkan');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file akan dihapus di $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n file dipindah ke “.gatget-removed” di $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file baru ke $name');
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Pratinjau';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done dari $total';
+  }
+
+  @override
+  String get sySchedule => 'Otomatis';
+
+  @override
+  String get syScheduleHint =>
+      'Android menentukan kapan tepatnya. Satu proses boleh sepuluh menit; berikutnya melanjutkan. Hal mencurigakan, konflik, dan kata sandi tidak diputuskan tanpa Anda.';
+
+  @override
+  String get syScheduled => 'terjadwal';
+
+  @override
+  String get syStop => 'Hentikan';
+
+  @override
+  String get syStopAlarm => 'Menunggu Anda: ada yang tampak salah';
+
+  @override
+  String get syStopCancelled => 'Dihentikan';
+
+  @override
+  String get syStopGone => 'Sebuah folder tidak ada';
+
+  @override
+  String get syStopLost => 'Koneksi putus; proses berikutnya melanjutkan';
+
+  @override
+  String get syStopNoHost => 'Koneksi tidak ada atau servernya tidak aktif';
+
+  @override
+  String get syStopOffline => 'Tidak terjangkau';
+
+  @override
+  String get syStopSignIn => 'Perlu masuk';
+
+  @override
+  String get syStopTooMany => 'Lebih dari 200.000 file; pilih folder yang lebih kecil';
+
+  @override
+  String get syStopTrust => 'Server membuktikan diri secara berbeda';
+
+  @override
+  String get sySwap => 'Tukar folder';
+
+  @override
+  String get syTChanged => 'Berubah sementara itu; lain kali';
+
+  @override
+  String get syTDamaged => 'Tidak sampai utuh dan dibuang';
+
+  @override
+  String get syTFailed => 'Gagal';
+
+  @override
+  String get syTKind => 'Di sini file, di sana folder';
+
+  @override
+  String get syTLarge => 'Berubah dan di atas 8 MiB; lihat “Ganti file besar yang berubah”';
+
+  @override
+  String get syTLink => 'Tautan; tidak diikuti maupun disalin';
+
+  @override
+  String get syTName => 'Sisi lain tidak mengizinkan nama ini';
+
+  @override
+  String get syTPermission => 'Tidak diizinkan';
+
+  @override
+  String get syTSameName => 'Nama lain hanya berbeda huruf besar-kecil';
+
+  @override
+  String get syTUnreadable => 'Tidak bisa dibuka';
+
+  @override
+  String get syTab => 'Sinkron';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n dilewati');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'Tidak lewat data seluler';
+
+  @override
+  String get syUseFolder => 'Gunakan folder ini';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n sinkronisasi tidak akan berfungsi lagi');
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Periksa setiap file setelah disalin';
+
+  @override
+  String get syVerifyHint => 'Membaca kembali yang sudah sampai. Ini memakai data sebanyak itu lagi.';
+
+  @override
+  String get syVpnHint => 'Yang hanya bisa dijangkau lewat VPN aplikasi ini disinkronkan saat aplikasi terbuka.';
+
+  @override
+  String get syWeekly => 'Sekali seminggu';
+
+  @override
+  String get syWhere => 'Di mana foldernya?';
+
+  @override
   String get systemsHint => 'Cari nama, ID, tag, atau node';
 
   @override
