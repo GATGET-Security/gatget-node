@@ -866,14 +866,15 @@ ln -s ../real tree/link; ln -s ../real/f tree/file; ln -s /etc tree/out; ln -s n
           read += c.length;
         }
       }();
-      var longest = 0;
-      for (var i = 0; i < 20; i++) {
+      // As many as fit in, however fast this computer is.
+      var longest = 0, lists = 0;
+      for (; read < 200 << 20; lists++) {
         final w = Stopwatch()..start();
         await fs.list(base);
         longest = max(longest, w.elapsedMilliseconds);
       }
-      expect(read, lessThan(200 << 20), reason: 'still running');
       await all;
+      expect(lists, greaterThan(5));
       expect(read, 200 << 20);
       expect(longest, lessThan(1000));
     });

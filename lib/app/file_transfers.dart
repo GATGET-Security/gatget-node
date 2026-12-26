@@ -811,11 +811,11 @@ class FileTransfers extends Notifier<List<Transfer>> {
   /// Called when something arrived in a remote directory.
   final arrived = StreamController<Transfer>.broadcast();
 
-  /// Unfinished transfers, for after the app has ended.
   /// How much of a download is known to be right at a time.
   @visibleForTesting
   static int piece = 8 * 1024 * 1024;
 
+  /// Unfinished transfers, for after the app has ended.
   static const journalKey = 'files.transfers';
 
   /// Of those, the ones whose system is not there now, as they were saved.

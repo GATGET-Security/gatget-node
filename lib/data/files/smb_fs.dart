@@ -427,10 +427,11 @@ final class SmbFs implements RemoteFs {
     try {
       h = await _openAt(path, access: _read, itself: true);
     } on SmbException catch (e) {
-      if (e.status != NtStatus.accessDenied) rethrow;
-      // One that may not be looked through can still say what it is.
+      if (e.status == null) rethrow;
+      // One that cannot be looked through can still say what it is. Samba 4.23
+      // calls a link "not found" here. Without a plain "no" it may be one.
       return _client.withHandle(_openAt(path, access: _look, itself: true), (h) async {
-        return (await _describe(path, h)).type == RemoteFileType.special;
+        return e.status != NtStatus.accessDenied || (await _describe(path, h)).type == RemoteFileType.special;
       });
     }
     return _client.withHandle(Future.value(h), (h) async {
@@ -499,8 +500,10 @@ final class SmbFs implements RemoteFs {
       try {
         if (await _do(f.path, () => _isLink(f.path, links))) files[at] = _asLink(f);
       } on RemoteFsException catch (e) {
-        // One that may not be looked at cannot be looked through either.
         if (e.kind == FileFailure.lost) rethrow;
+        // One that may not be looked at cannot be looked through either. Of
+        // all others nobody knows what they are: nothing goes through them.
+        if (e.kind != FileFailure.permission && e.kind != FileFailure.unsupported) files[at] = _asLink(f);
       }
     }
 
