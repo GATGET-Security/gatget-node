@@ -4,6 +4,34 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.12.0] – 2026-12-26
+
+A clearer structure: the overview shows how your homelab is doing, and everything
+else has exactly one place. Servers, SSH hosts, VPN profiles, places, tabs and
+settings stay.
+
+### Added
+
+- **Customise the overview:** hide cards, put them in your order, go back to the default. Alerts and the state of the connection always stay at the top.
+- **Alert for pending updates** on the overview: how many systems need maintenance, and why. A tap opens the updates.
+- **Systems:** the Proxmox nodes stand above the instances, framed in colour, with status, uptime, CPU, RAM and pending updates. A tap opens the node. With several servers in the app you see which one this is, and can switch right there.
+- **All SMART values of a drive:** tap it in *Data → Storage*. Capacity, temperature, wear and serial number are there too.
+- **SSH connection check:** if nobody answers and Proxmox knows another address for the system, the app offers it. You look it over and save it yourself; the host key is confirmed again, and a saved password is not sent there.
+
+### Changed
+
+- **The five main views** are now *Overview, Systems, Maintenance, Terminal, Data*.
+- **Maintenance** has two halves: *Updates* (everything that was there) and *Backups* (jobs, instances, archives, restoring). "Back up now" is the + at the bottom right.
+- **Data** has two halves: *Files* and *Storage* (storages with free space, ZFS pools, drives).
+- You change between the halves with a tap or a swipe. The app remembers which one was open, and where you were in it.
+- **Overview:** the entries for system, maintenance, storage and backups are gone; each has its own place now. A failed backup leads to the backups, its log is one tap away. An unreachable node leads to the node.
+- The storage view no longer repeats the list of backups.
+- **Setting up SSH for a VM or container:** addresses that only exist inside the system, such as those of Docker, are no longer offered.
+
+### Fixed
+
+- Now and then an action failed with "Connection closed" although the server was fine: the app used a connection the server was just closing.
+
 ## [0.11.0] – 2026-12-25
 
 Files of all containers through the SSH access to their Proxmox host, reading

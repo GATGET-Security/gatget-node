@@ -319,9 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockUnsupported => 'No screen lock is set up on this device.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Architecture';
 
   @override
@@ -518,12 +515,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Backup management';
-
-  @override
-  String get backupManagementHint => 'Jobs, schedules, retention, archives';
-
-  @override
   String get backupModeSnapshot => 'Snapshot';
 
   @override
@@ -594,11 +585,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return 'Run „$name“ now?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Schedule $schedule · to $storage';
   }
 
   @override
@@ -1109,6 +1095,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'All cards are hidden.';
+
+  @override
+  String get dashCustomize => 'Customize overview';
+
+  @override
+  String get dashCustomizeHint =>
+      'Drag the cards into your order and hide what you do not need. Problems always stay at the top.';
+
+  @override
+  String get dashReset => 'Restore default layout';
+
+  @override
+  String dashShowCard(String card) {
+    return 'Show $card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'data from $time';
   }
@@ -1257,6 +1261,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dgOk => 'OK';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name has another address';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'This connection leads to $saved, but Proxmox reports $found for the system. The address may have changed. After the change you confirm the host key again.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'SSH is set to port $ports there. The connection uses port $port.';
   }
@@ -1301,6 +1315,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dgTitle => 'Check SSH connection';
+
+  @override
+  String dgUseAddress(String address) {
+    return 'Use $address';
+  }
 
   @override
   String get dgViaHint => 'Needs no SSH in the container.';
@@ -1371,15 +1390,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String get diskCapacity => 'Capacity';
+
+  @override
+  String get diskDevice => 'Device';
+
+  @override
   String diskResized(String disk) {
     return '$disk enlarged';
   }
 
   @override
+  String get diskSerial => 'Serial number';
+
+  @override
   String get diskSize => 'Disk size (GiB)';
 
   @override
+  String get diskTemperature => 'Temperature';
+
+  @override
   String get diskUnknown => 'Unknown';
+
+  @override
+  String get diskUsedAs => 'Used for';
+
+  @override
+  String get diskWear => 'Wear';
 
   @override
   String get disks => 'Disks';
@@ -5142,7 +5179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get navInstances => 'Instances';
+  String get navData => 'Data';
 
   @override
   String get navMaintenance => 'Maintenance';
@@ -5152,6 +5189,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get navSystems => 'Systems';
 
   @override
   String get navTerminal => 'Terminal';
@@ -6069,9 +6109,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seabiosHint => 'Classic BIOS; works with almost every OS';
 
   @override
-  String get searchInstances => 'Search name, ID or tag';
-
-  @override
   String get searchTemplates => 'Search templates';
 
   @override
@@ -6152,6 +6189,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get size => 'Size';
+
+  @override
+  String get smartFailing => 'Below limit';
+
+  @override
+  String get smartNone => 'This drive reports no SMART values, or the account may not read them.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Value $value · worst $worst · limit $limit';
+  }
+
+  @override
+  String get smartTitle => 'SMART values';
 
   @override
   String get snapshotBase => 'current base';
@@ -6589,9 +6640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storage => 'Storage';
 
   @override
-  String get storageAndBackups => 'Storage and backups';
-
-  @override
   String storageFree(String free, String total) {
     return '$free free of $total';
   }
@@ -6611,9 +6659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageOpen => 'Open storage';
 
   @override
-  String get storageOverviewHint => 'Pools, disks and storages';
-
-  @override
   String get storagePbs => 'Proxmox Backup Server';
 
   @override
@@ -6627,6 +6672,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchServer => 'Switch server';
+
+  @override
+  String get systemsHint => 'Search name, ID, tag or node';
 
   @override
   String get takeSnapshot => 'Take snapshot';

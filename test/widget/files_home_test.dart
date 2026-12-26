@@ -22,7 +22,6 @@ import 'package:gatget_node/features/files/files_home_page.dart';
 import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/system_list.dart';
-import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/files_app.dart';
@@ -69,7 +68,7 @@ Future<({ProviderContainer app, DemoFiles files})> _demo(WidgetTester tester) as
   );
   await app.read(serversProvider.notifier).addDemo();
   await settle(tester);
-  await _tap(tester, find.text('Files'));
+  await _tap(tester, find.text('Data'));
   return (app: app, files: files);
 }
 
@@ -167,7 +166,7 @@ void main() {
       ],
     );
     final app = t.app;
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     // Nothing is called "root", and two of the same name can be told apart.
     expect(find.text('root'), findsNothing);
     expect(find.widgetWithText(SystemRow, '192.0.2.1'), findsOneWidget);
@@ -227,7 +226,7 @@ void main() {
     }
     systems.close();
     expect(hosts.byId('a')!.displayName, '192.0.2.1');
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     expect(hosts.byId('a')!.name, 'pve');
     expect(hosts.byId('b')!.name, 'Box');
     expect(t.backend.checksOfHosts, 0);
@@ -282,7 +281,7 @@ void main() {
 
   testWidgets('without a connection the page says what it takes', (tester) async {
     await realFilesApp(tester);
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     expect(find.textContaining('All it takes is an SSH connection'), findsOneWidget);
     await _tap(tester, find.text('Add SSH host'));
     await _tap(tester, find.text('Other SSH server'));
@@ -507,23 +506,5 @@ void main() {
       expect(t.app.read(fileHostProvider('node/pve')), isNull);
       await unmountApp(tester);
     });
-  });
-
-  testWidgets('storage and backups are one tap from the overview, and back leads there', (tester) async {
-    final app = await pumpApp(tester, prefs: {'settings': '{"lang":"en","refresh":0}'});
-    await app.read(serversProvider.notifier).addDemo();
-    await settle(tester);
-    await _show(tester, find.text('Storage and backups'));
-    await _tap(tester, find.widgetWithText(NavRow, 'Storage'));
-    expect(find.textContaining('rpool'), findsWidgets);
-    await systemBack(tester);
-    await settle(tester);
-    expect(find.text('Storage and backups'), findsOneWidget);
-    await _tap(tester, find.text('Backup management'));
-    expect(find.text('Storage and backups'), findsNothing);
-    await systemBack(tester);
-    await settle(tester);
-    expect(find.text('Storage and backups'), findsOneWidget);
-    await unmountApp(tester);
   });
 }

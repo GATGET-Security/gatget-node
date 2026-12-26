@@ -87,6 +87,12 @@ final class _Pki {
 }
 
 void main() {
+  test('an idle connection is given up before Proxmox closes it after 5 seconds', () {
+    final client = PinnedHttpClientFactory(host: 'pve.invalid', pinnedFingerprint: null).create();
+    addTearDown(client.close);
+    expect(client.idleTimeout, lessThan(const Duration(seconds: 5)));
+  });
+
   _Pki? pki;
   HttpServer? server;
   late Uri base;

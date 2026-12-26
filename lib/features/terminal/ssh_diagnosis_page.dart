@@ -13,6 +13,7 @@ import '../../app/providers.dart';
 import '../../app/remote_access.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
+import '../../app/ssh_suggestions.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/target.dart';
 import '../../data/ssh/ssh_diagnosis.dart';
@@ -165,6 +166,12 @@ class _SshDiagnosisPageState extends ConsumerState<SshDiagnosisPage> {
     });
   }
 
+  /// Opens the saved host with another address. A new one means a new
+  /// confirmation of the host key, and no stored password goes there.
+  Future<void> _use(SshHost host, String address) async {
+    if (await openSshHostPage(context, host: host, address: address) != null) _start();
+  }
+
   Future<void> _viaNode(MaintenanceTarget target) async {
     final router = GoRouter.of(context);
     final place = await openContainer(context, ref, target);
@@ -210,6 +217,10 @@ class _SshDiagnosisPageState extends ConsumerState<SshDiagnosisPage> {
       DiagnosisStep.signIn => l.dgStepSignIn(host.username),
       DiagnosisStep.files => l.dgStepFiles,
     };
+    // Nobody answers there: perhaps the system moved to another address.
+    final moved = system != null && !host.demo && (d.failed == DiagnosisStep.name || d.failed == DiagnosisStep.port)
+        ? ref.watch(sshSuggestionsProvider(system)).value?.addresses ?? const <String>[]
+        : const <String>[];
     final findings = _inside == null ? const <String>[] : insideFindings(l, _inside!, host, d);
 
     return Scaffold(
@@ -294,6 +305,28 @@ class _SshDiagnosisPageState extends ConsumerState<SshDiagnosisPage> {
             const SizedBox(height: 12),
           ] else if (d.isOver) ...[
             SectionCard(child: Text(l.dgAllGood, style: context.text.bodyMedium)),
+            const SizedBox(height: 12),
+          ],
+          if (moved.isNotEmpty && !moved.contains(host.host.toLowerCase())) ...[
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.dgOtherAddress(system!.name), style: context.text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(l.dgOtherAddressHint(host.host, moved.take(3).join(', ')), style: context.text.bodyMedium),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final a in moved.take(3))
+                        FilledButton.tonal(onPressed: () => unawaited(_use(host, a)), child: Text(l.dgUseAddress(a))),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           if (d.failed != null && system != null) ...[

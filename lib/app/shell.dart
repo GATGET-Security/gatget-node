@@ -151,10 +151,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                   onDestinationSelected: _select,
                   labelTextStyle: _labelStyle(context, [
                     l.navOverview,
-                    l.navInstances,
+                    l.navSystems,
                     l.navMaintenance,
                     l.navTerminal,
-                    l.fmTitle,
+                    l.navData,
                   ]),
                   destinations: [
                     NavigationDestination(
@@ -165,7 +165,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     NavigationDestination(
                       icon: const Icon(LucideIcons.layers),
                       selectedIcon: const Icon(Icons.layers_rounded),
-                      label: l.navInstances,
+                      label: l.navSystems,
                     ),
                     NavigationDestination(
                       icon: wrench(LucideIcons.wrench),
@@ -176,7 +176,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     NavigationDestination(
                       icon: folder(LucideIcons.folder),
                       selectedIcon: folder(Icons.folder_rounded),
-                      label: l.fmTitle,
+                      label: l.navData,
                     ),
                   ],
                 ),

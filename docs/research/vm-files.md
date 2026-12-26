@@ -1,8 +1,8 @@
 # Files of virtual machines through the QEMU guest agent: what is possible
 
-*As of 2026-12-25. An investigation only: nothing of this is in the app, and
-nothing in here was measured. What comes from a source says so; what is a
-conclusion says so too.*
+*Investigated on 2026-12-25, measured on 2026-12-26 with the disposable VM of
+`tool/pve/` (Debian, Proxmox VE 9 and 8 in a nested machine). Nothing of this is
+in the app. Decision: [ADR 0038](../adr/0038-files-of-vms-stay-with-ssh.md).*
 
 ## The question
 
@@ -12,21 +12,70 @@ the same for a VM, with the guest agent it uses for updates already?
 
 ## Answer in short
 
-**Not in the same way.** A container is a process of the node, so the app can
-hold a pipe to a program inside of it. A VM is another computer. The agent
-answers one request at a time, and none of its requests lists a folder.
+**It works, but not well enough to rely on.** SSH stays the way to the files of a VM.
 
-- **Small and useful:** show and save *one known file*, up to 16 MiB for
-  reading and some ten KiB for writing. That is not a file manager.
-- **Possible, not proven:** run the VM's own `sftp-server` for a moment with
-  each request (see "Packets in batches"). It would keep the rules for files the
-  app has, and be slow.
-- **Better today:** SSH in the VM. The app sets it up in a few taps, and the
-  diagnosis of 0.11.0 says what is missing, by looking through the agent.
+A container is a process of the node, so the app can hold a pipe to a program inside
+of it. A VM is another computer. The agent answers one request at a time, and an
+answer that is too large takes it away for everybody.
 
-**Recommendation:** no file manager over the agent. First try "packets in
-batches" with a disposable VM. If it holds, offer it for looking, downloading and
-small changes only.
+What was built for the measurement: the VM's own `sftp-server`, kept running between
+the requests by a small watchdog, and one `agent/exec` for each step. Folders, reading and
+writing came out right to the last byte. Against it:
+
+1. **An answer that is too large (from 2 MiB on 9, from 4 MiB on 8) fails, and the agent is gone for up to
+   17 seconds.** Backups
+   (freezing the file systems), a clean shutdown and the display of addresses use the same
+   agent. In the first run it was still away when the next requests came.
+2. **A lost answer cannot be asked for again.** Proxmox hands the result of a command out
+   once. If the phone loses its connection right then, a write is *unknown* and a session
+   is out of step.
+3. **It stops whenever a backup starts:** while the file systems are frozen, commands are refused.
+4. **Slow:** half a second for each step, 235–443 KiB/s down, 81–90 KiB/s up. 100 MB take about four
+   to seven minutes down and 20 minutes up. SSH in a home network is typically many times faster (not measured here).
+5. **It leaves something in the VM:** a process of root and a folder in `/run`, for up to
+   two and a half minutes if the app vanishes. It also needs Perl or Python there.
+6. **Always root (SYSTEM in Windows),** and nothing in the log of Proxmox: 0 of 50 tasks
+   told of it. With SSH the account decides, and the VM writes down who came.
+
+## Measured
+
+| What | Result |
+|---|---|
+| All 256 byte values as text, in and out | unchanged on 8 and 9 |
+| An empty command | 61–493 ms, one look for the answer is enough |
+| Largest input | 64 KiB; more is refused (`Parameter verification failed`) |
+| Largest answer | PVE 9: 1.5 MiB in 5.0–5.5 s works, 2 MiB does not (`got timeout`). PVE 8: 3 MiB in 6.1 s works, 4 MiB does not |
+| Agent back after an answer of 4 / 8 / 17 MiB | PVE 9: 1.9–3.2 / 5.7–6.4 / 15.9–16.7 s. PVE 8: 0.5 / 0.6 / 4.0 s |
+| Asking twice for an answer | the second time: `PID … does not exist` |
+| 8 commands at once | all right, 0.9–3.0 s |
+| All packets in one request, input closed at the end | useless: 0, 0, 0, 2, 0 of 8 answers. `sftp-server` leaves as soon as its input ends |
+| The same, input held open for a second | 8 of 8, but no handle outlives the request |
+| Session: start, `/etc` (145 entries), a folder with 2,000 files | 1.1–1.5 s, 1.4–1.6 s, 1.9–2.3 s |
+| Session: read 20 MiB, 256 KiB to 1 MiB for each step | PVE 9: 66–87 s, PVE 8: 46–67 s, checksum right |
+| Session: write 2 MiB, 44 KiB for each step | 23–25 s, checksum right |
+| While the file systems are frozen | `guest-exec has been disabled`; goes on afterwards |
+| Session left alone for 150 s | nothing left on 8 and 9. After an orderly end this was not seen: that question failed each time because of the idle connections (fixed in 0.12.0) |
+| `agent/file-write` | 60 KiB at most; writes through a link into its target |
+| `agent/file-read` of 20 MiB | breaks off (`Broken pipe` or no answer in time) |
+
+The session took a second attempt: a minimal Debian has no `MIME::Base64`, so its program
+had to do without. It was measured twice on version 9 and once
+on version 8. The times are those of a slow nested machine; the limits are not.
+
+Repeat it with `PVE_PROBE=1` and `tool/pve/vm_files_probe.dart`.
+
+## What is simpler now instead
+
+Setting up SSH for a VM takes its address from the agent already. Since 0.12.0:
+
+- Addresses of bridges *inside* the VM (Docker, Podman, Kubernetes, libvirt) are left out. Mostly
+  one remains, and nothing has to be chosen.
+- If nobody answers at the saved address, the connection check compares it with the one
+  Proxmox reports, and offers that. The user saves it, and confirms the host key again.
+
+The account and its password or key remain. Putting a key into the VM through the
+agent would do away with that step as well, but it would open a permanent way in as
+root with a right that was given for updates. Not without a decision of its own.
 
 ## What the agent offers
 
@@ -45,7 +94,7 @@ No request lists a folder, renames, deletes, or changes an owner. All of that ne
 `sftp-server` reads packets from its input and answers on its output. It does not
 mind if all packets of a step come at once. So one step of the app could be one
 `agent/exec` of `sftp-server`, with the packets as input and the answers as output.
-A conclusion from how both work, **not tried**:
+A conclusion from how both work, written before the measurement:
 
 - **For:** the same protocol, no path in a command line, no guessing of output.
   The handles, checks and attributes of SFTP stay.
@@ -89,10 +138,9 @@ An API token is enough, unlike with containers. Up to Proxmox VE 8 the right is
 
 ## If it is looked at again
 
-1. Measure with the disposable VM of `tool/pve/`: do all 256 byte values survive `input-data`
-   and `out-data`? Time per step, largest input, several steps at once.
-2. Only if so: a `RemoteFs` over batches, for looking and downloading, and new files.
-3. An ADR of its own that says which of the promises of ADR 0031 do not hold there.
+- Worth a new look if Proxmox streams answers, or offers a channel to a program in the VM.
+- "Get one known file" (`agent/file-read`) might be possible for small files, without the risks of
+  writing. The size that is safe was not measured.
 
 ## Sources
 

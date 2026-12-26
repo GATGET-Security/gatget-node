@@ -310,9 +310,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get appLockUnsupported => 'Kunci layar belum diatur di perangkat ini.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Arsitektur';
 
   @override
@@ -500,12 +497,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Manajemen backup';
-
-  @override
-  String get backupManagementHint => 'Job, jadwal, retensi, arsip';
-
-  @override
   String get backupModeSnapshot => 'Snapshot';
 
   @override
@@ -576,11 +567,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return 'Jalankan “$name” sekarang?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Jadwal $schedule · ke $storage';
   }
 
   @override
@@ -1094,6 +1080,24 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'Semua kartu disembunyikan.';
+
+  @override
+  String get dashCustomize => 'Sesuaikan ringkasan';
+
+  @override
+  String get dashCustomizeHint =>
+      'Seret kartu ke urutan yang kamu mau dan sembunyikan yang tidak diperlukan. Masalah selalu tetap di atas.';
+
+  @override
+  String get dashReset => 'Pulihkan tata letak bawaan';
+
+  @override
+  String dashShowCard(String card) {
+    return 'Tampilkan $card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'data per $time';
   }
@@ -1242,6 +1246,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get dgOk => 'OK';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name punya alamat lain';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'Koneksi ini menuju $saved, tetapi Proxmox melaporkan $found untuk sistem ini. Alamatnya mungkin berubah. Setelah diubah, kamu mengonfirmasi kunci host lagi.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'SSH di sana memakai port $ports. Koneksi memakai port $port.';
   }
@@ -1286,6 +1300,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dgTitle => 'Periksa koneksi SSH';
+
+  @override
+  String dgUseAddress(String address) {
+    return 'Pakai $address';
+  }
 
   @override
   String get dgViaHint => 'Tidak memerlukan SSH di kontainer.';
@@ -1350,15 +1369,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String get diskCapacity => 'Kapasitas';
+
+  @override
+  String get diskDevice => 'Perangkat';
+
+  @override
   String diskResized(String disk) {
     return '$disk diperbesar';
   }
 
   @override
+  String get diskSerial => 'Nomor seri';
+
+  @override
   String get diskSize => 'Ukuran disk (GiB)';
 
   @override
+  String get diskTemperature => 'Suhu';
+
+  @override
   String get diskUnknown => 'Tidak diketahui';
+
+  @override
+  String get diskUsedAs => 'Digunakan untuk';
+
+  @override
+  String get diskWear => 'Keausan';
 
   @override
   String get disks => 'Disk';
@@ -4928,7 +4965,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get name => 'Nama';
 
   @override
-  String get navInstances => 'Instans';
+  String get navData => 'Data';
 
   @override
   String get navMaintenance => 'Perawatan';
@@ -4938,6 +4975,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get navSettings => 'Setelan';
+
+  @override
+  String get navSystems => 'Sistem';
 
   @override
   String get navTerminal => 'Terminal';
@@ -5840,9 +5880,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get seabiosHint => 'BIOS klasik; bekerja dengan hampir semua OS';
 
   @override
-  String get searchInstances => 'Cari nama, ID, atau tag';
-
-  @override
   String get searchTemplates => 'Cari template';
 
   @override
@@ -5923,6 +5960,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get size => 'Ukuran';
+
+  @override
+  String get smartFailing => 'Di bawah batas';
+
+  @override
+  String get smartNone => 'Drive ini tidak memberikan nilai SMART, atau akun tidak boleh membacanya.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Nilai $value · terburuk $worst · batas $limit';
+  }
+
+  @override
+  String get smartTitle => 'Nilai SMART';
 
   @override
   String get snapshotBase => 'basis saat ini';
@@ -6352,9 +6403,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storage => 'Storage';
 
   @override
-  String get storageAndBackups => 'Storage dan backup';
-
-  @override
   String storageFree(String free, String total) {
     return '$free kosong dari $total';
   }
@@ -6374,9 +6422,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storageOpen => 'Buka storage';
 
   @override
-  String get storageOverviewHint => 'Pool, disk, dan storage';
-
-  @override
   String get storagePbs => 'Proxmox Backup Server';
 
   @override
@@ -6390,6 +6435,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get switchServer => 'Ganti server';
+
+  @override
+  String get systemsHint => 'Cari nama, ID, tag, atau node';
 
   @override
   String get takeSnapshot => 'Buat snapshot';

@@ -28,7 +28,7 @@ void main() {
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
 
-    await tester.tap(find.text('Instances').last);
+    await tester.tap(find.text('Systems').last);
     await settle(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester, steps: 4);

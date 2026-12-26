@@ -11,7 +11,7 @@
 | Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry, one of them with a sign-in: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
 | SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one with nothing else, locked into a directory: browse, edit, transfer, delete, full and read-only disks, connections cut at every step of a save and an upload and while undoing; copies between two servers, archives, trash, analysis; another user who swaps files and directories meanwhile; an imitated Proxmox node with containers that are exchanged while they start, talk nonsense or stay silent; real access lists, extended attributes, hard links and capabilities | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
-| Screenshots | the app's look with real fonts | everything else | `tool/screenshots/` | by hand |
+| Screenshots | the app's look with real fonts; the main views also at 320 dp with large text, on a tablet and with a cluster | everything else | `tool/screenshots/` | by hand |
 
 `android.yml`, `vpn.yml`, `proxmox.yml`, `docker.yml` and `sftp.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
@@ -29,6 +29,9 @@ GN_SSH=gn-ssh-a GN_SSH_DIR=/tmp/gn-ssh-a flutter test tool/sftp/sftp_e2e_test.da
 tool/pve/disposable_pve.sh /tmp/pve 9           # or 8; needs KVM, about 25 GB and 5 GB RAM
 GN_PVE_DIR=/tmp/pve flutter test tool/pve/live_e2e_test.dart
 ```
+
+`PVE_PROBE=1` adds the measurement of files of a VM through the guest agent
+([research/vm-files.md](research/vm-files.md)); it takes a quarter of an hour and tests nothing of the app.
 
 The live tests refuse any server that `disposable_pve.sh` did not make, and any
 Docker or SSH server that is not a container named `gn-docker-…` or `gn-ssh-…`.

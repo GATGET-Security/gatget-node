@@ -11,6 +11,7 @@ import '../../core/proxmox/proxmox.dart';
 import '../../data/backups/backup_overview.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
+import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
@@ -19,7 +20,9 @@ import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
 import '../dashboard/dashboard_page.dart' show TaskRow;
+import '../instances/power_actions.dart';
 import '../provisioning/form_widgets.dart';
+import '../session/session_gate.dart';
 import '../tasks/task_runner.dart';
 import 'backup_actions.dart';
 import 'backup_job_page.dart';
@@ -27,16 +30,27 @@ import 'backup_labels.dart';
 
 enum _Tab { jobs, guests, archives }
 
-/// Backup management for the whole cluster: jobs and their targets, the
-/// backup state of every instance, and all archives.
-class BackupManagementPage extends ConsumerStatefulWidget {
+/// The last entry can be scrolled clear of the button.
+const _padding = EdgeInsets.fromLTRB(16, 4, 16, AddButton.clearance);
+
+/// The half "Backups" of the main view "Maintenance", for the whole cluster:
+/// jobs and their targets, the backup state of every instance, and all
+/// archives.
+class BackupManagementPage extends StatelessWidget {
   const BackupManagementPage({super.key});
 
   @override
-  ConsumerState<BackupManagementPage> createState() => _BackupManagementPageState();
+  Widget build(BuildContext context) => const SessionGate(child: _Management());
 }
 
-class _BackupManagementPageState extends ConsumerState<BackupManagementPage> {
+class _Management extends ConsumerStatefulWidget {
+  const _Management();
+
+  @override
+  ConsumerState<_Management> createState() => _ManagementState();
+}
+
+class _ManagementState extends ConsumerState<_Management> {
   _Tab _tab = _Tab.jobs;
 
   @override
@@ -44,42 +58,68 @@ class _BackupManagementPageState extends ConsumerState<BackupManagementPage> {
     final l = context.l10n;
     final backups = ref.watch(backupOverviewProvider);
     final overview = ref.watch(overviewProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.backupManagement)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: ChoiceSegments<_Tab>(
-              showSelectedIcon: false,
-              choices: [
-                Choice(_Tab.jobs, l.backupTabJobs),
-                Choice(_Tab.guests, l.backupTabGuests),
-                Choice(_Tab.archives, l.backupTabArchives),
-              ],
-              selected: _tab,
-              onChanged: (t) => setState(() => _tab = t),
-            ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: ChoiceSegments<_Tab>(
+            showSelectedIcon: false,
+            choices: [
+              Choice(_Tab.jobs, l.backupTabJobs),
+              Choice(_Tab.guests, l.backupTabGuests),
+              Choice(_Tab.archives, l.backupTabArchives),
+            ],
+            selected: _tab,
+            onChanged: (t) => setState(() => _tab = t),
           ),
-          Expanded(
-            child: AsyncView(
-              value: backups,
-              onRetry: () => ref.invalidate(backupOverviewProvider),
-              builder: (context, data, banner) {
-                final o = overview.value?.value;
-                Future<void> refresh() => refreshProvider(ref, backupOverviewProvider.future);
-                return switch (_tab) {
-                  _Tab.jobs => _JobsTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
-                  _Tab.guests => _GuestsTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
-                  _Tab.archives => _ArchivesTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
-                };
-              },
-            ),
+        ),
+        Expanded(
+          child: AsyncView(
+            value: backups,
+            onRetry: () => ref.invalidate(backupOverviewProvider),
+            builder: (context, data, banner) {
+              final o = overview.value?.value;
+              Future<void> refresh() => refreshProvider(ref, backupOverviewProvider.future);
+              return switch (_tab) {
+                _Tab.jobs => _JobsTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
+                _Tab.guests => _GuestsTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
+                _Tab.archives => _ArchivesTab(data: data.value, cluster: o, banner: banner, onRefresh: refresh),
+              };
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+/// Asks for the instance, then for the storage.
+Future<void> pickGuestForBackup(BuildContext context, WidgetRef ref) async {
+  final guests = ref.read(overviewProvider).value?.value.realGuests.toList() ?? const <Guest>[];
+  final picked = await showAppSheet<Guest>(
+    context: context,
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(context.l10n.backupPickGuest, style: context.text.titleLarge),
+          ),
+          for (final g in guests)
+            ListTile(
+              leading: GuestIcon(g, size: 22),
+              title: Text(g.name),
+              subtitle: Text(context.guestCode(g)),
+              onTap: () => Navigator.of(context).pop(g),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked != null && context.mounted) unawaited(showBackupSheet(context, ref, picked));
 }
 
 class _IncompleteNotice extends StatelessWidget {
@@ -112,6 +152,7 @@ class _JobsTab extends ConsumerWidget {
     final runs = [...data.tasks]..sort((a, b) => b.startTime.compareTo(a.startTime));
     return PageList(
       storageKey: 'backups-jobs',
+      padding: _padding,
       onRefresh: onRefresh,
       children: [
         ?banner,
@@ -392,6 +433,7 @@ class _GuestsTabState extends State<_GuestsTab> {
         : all;
     return PageList(
       storageKey: 'backups-guests',
+      padding: _padding,
       onRefresh: widget.onRefresh,
       children: [
         ?widget.banner,
@@ -507,6 +549,7 @@ class _ArchivesTabState extends ConsumerState<_ArchivesTab> {
 
     return PageList(
       storageKey: 'backups-archives',
+      padding: _padding,
       onRefresh: widget.onRefresh,
       children: [
         ?widget.banner,

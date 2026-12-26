@@ -185,6 +185,11 @@ final guestBackupsProvider = FutureProvider.autoDispose.family<List<BackupEntry>
   return repo.guestBackups(guest);
 });
 
+/// Every SMART value of one drive, read when the user opens it.
+final diskSmartProvider = FutureProvider.autoDispose.family<DiskSmart, ({String node, String disk})>(
+  (ref, d) => ref.watch(repositoryProvider).diskSmart(d.node, d.disk),
+);
+
 final taskLogProvider = FutureProvider.autoDispose.family<List<TaskLogLine>, ({String node, String upid})>((
   ref,
   task,

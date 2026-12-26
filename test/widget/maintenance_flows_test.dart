@@ -82,9 +82,9 @@ String screenText(TerminalTab tab) => tab.terminal.buffer.getText();
 
 void main() {
   group('overview', () {
-    testWidgets('dashboard entry leads to the overview and from there to a system', (tester) async {
+    testWidgets('the hint on the overview leads to the maintenance and from there to a system', (tester) async {
       final t = await open(tester, Routes.dashboard);
-      final entry = find.descendant(of: find.byType(DashboardPage), matching: find.text('Maintenance'));
+      final entry = find.descendant(of: find.byType(DashboardPage), matching: find.text('3 systems need maintenance'));
       await scrollTo(tester, entry);
       await tester.tap(entry);
       await settle(tester);
@@ -501,7 +501,7 @@ void main() {
       }
       expect(screenText(tab), contains('Debian GNU/Linux 13'));
 
-      await tester.tap(find.text('Instances').last);
+      await tester.tap(find.text('Systems').last);
       await settle(tester);
       await tapText(tester, 'Check the result');
       expect(find.textContaining('Now running Debian GNU/Linux 13'), findsOneWidget);

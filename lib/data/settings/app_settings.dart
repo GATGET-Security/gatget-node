@@ -1,6 +1,14 @@
 import 'dart:convert';
 
+import 'dashboard_layout.dart';
+
 enum AppThemeMode { system, light, dark }
+
+/// The two halves of the main view "Maintenance".
+enum MaintenanceTab { updates, backups }
+
+/// The two halves of the main view "Data".
+enum DataTab { files, storage }
 
 /// User preferences. Persisted as JSON in the [KeyValueStore].
 final class AppSettings {
@@ -15,6 +23,9 @@ final class AppSettings {
     this.alertsCollapsed = false,
     this.activityExpanded = false,
     this.updateCheck = false,
+    this.maintenanceTab = MaintenanceTab.updates,
+    this.dataTab = DataTab.files,
+    this.dashboard = DashboardLayout.standard,
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -31,6 +42,9 @@ final class AppSettings {
     alertsCollapsed: j['alertsCollapsed'] as bool? ?? false,
     activityExpanded: j['activityExpanded'] as bool? ?? false,
     updateCheck: j['updateCheck'] as bool? ?? false,
+    maintenanceTab: MaintenanceTab.values.asNameMap()[j['maintenanceTab']] ?? MaintenanceTab.updates,
+    dataTab: DataTab.values.asNameMap()[j['dataTab']] ?? DataTab.files,
+    dashboard: DashboardLayout.of([...(j['dashboard'] as List? ?? const []).whereType<String>()]),
   );
 
   static AppSettings decode(String? raw) {
@@ -80,6 +94,13 @@ final class AppSettings {
   /// the update section. Off by default; nothing is contacted while off.
   final bool updateCheck;
 
+  /// Where the user was last in these two main views.
+  final MaintenanceTab maintenanceTab;
+  final DataTab dataTab;
+
+  /// The cards of the overview.
+  final DashboardLayout dashboard;
+
   Duration? get refreshInterval => refreshSeconds <= 0 ? null : Duration(seconds: refreshSeconds);
 
   String encode() => jsonEncode({
@@ -93,6 +114,9 @@ final class AppSettings {
     'alertsCollapsed': alertsCollapsed,
     'activityExpanded': activityExpanded,
     'updateCheck': updateCheck,
+    'maintenanceTab': maintenanceTab.name,
+    'dataTab': dataTab.name,
+    if (!dashboard.isStandard) 'dashboard': dashboard.encode(),
   });
 
   AppSettings copyWith({
@@ -107,6 +131,9 @@ final class AppSettings {
     bool? alertsCollapsed,
     bool? activityExpanded,
     bool? updateCheck,
+    MaintenanceTab? maintenanceTab,
+    DataTab? dataTab,
+    DashboardLayout? dashboard,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
@@ -118,5 +145,8 @@ final class AppSettings {
     alertsCollapsed: alertsCollapsed ?? this.alertsCollapsed,
     activityExpanded: activityExpanded ?? this.activityExpanded,
     updateCheck: updateCheck ?? this.updateCheck,
+    maintenanceTab: maintenanceTab ?? this.maintenanceTab,
+    dataTab: dataTab ?? this.dataTab,
+    dashboard: dashboard ?? this.dashboard,
   );
 }

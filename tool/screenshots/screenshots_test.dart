@@ -37,6 +37,7 @@ import 'package:gatget_node/features/files/file_sheets.dart';
 import 'package:gatget_node/features/files/places.dart';
 import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/trash_page.dart';
+import 'package:gatget_node/features/storage/storage_page.dart';
 import 'package:gatget_node/features/terminal/ssh_diagnosis_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
@@ -337,7 +338,7 @@ void main() {
       await container.read(serversProvider.notifier).addDemo();
       await shot('02_dashboard');
 
-      await tester.tap(find.text('Instanzen').last);
+      await tester.tap(find.text('Systeme').last);
       await shot('03_instances');
 
       await tester.tap(find.byType(FloatingActionButton));
@@ -363,10 +364,6 @@ void main() {
         ..keyInput(TerminalKey.enter);
       await shot('05_terminal');
 
-      container.read(routerProvider).go(Routes.dashboard);
-      await settle(tester);
-      await tester.scrollUntilVisible(find.text('Backup-Verwaltung'), 200, scrollable: find.byType(Scrollable).first);
-      await shot('02b_dashboard_storage');
       container.read(routerProvider).go(Routes.storage);
       await shot('06_storage');
       container.read(routerProvider).go(Routes.dashboard);
@@ -379,6 +376,81 @@ void main() {
       await unmountApp(tester);
       debugDisableShadows = true;
     });
+
+    testWidgets('cluster $mode', (tester) async {
+      debugDisableShadows = false;
+      final container = await pumpApp(
+        tester,
+        size: const Size(360, 780),
+        connector: FakeConnector(demo: ClusterRepository.new),
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+      );
+      final servers = container.read(serversProvider.notifier);
+      await servers.addDemo();
+      final demo = container.read(serversProvider).profiles.single.id;
+      await servers.save(const ServerProfile(id: 'other', name: 'Büro', host: 'office.invalid'));
+      await servers.setActive(demo);
+      container.read(routerProvider).go(Routes.instances);
+      await settle(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/cluster_$mode.png'));
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
+    for (final (name, size, scale) in [
+      ('phone', const Size(393, 852), 1.0),
+      ('small', const Size(320, 640), 1.3),
+      ('tablet', const Size(1100, 760), 1.0),
+    ]) {
+      // The five main views with their halves.
+      testWidgets('areas $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final container = await pumpApp(
+          tester,
+          size: size,
+          prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+        );
+        await container.read(serversProvider.notifier).addDemo();
+        final router = container.read(routerProvider);
+        Future<void> shot(String shot) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/${name}_${mode}_$shot.png'));
+        }
+
+        await shot('1_overview');
+        final entry = find.text('Übersicht anpassen');
+        await tester.scrollUntilVisible(entry, 300, scrollable: find.byType(Scrollable).first);
+        await shot('1b_overview_end');
+        await tester.tap(entry);
+        await shot('1c_customize');
+        await systemBack(tester);
+        for (final (route, title) in [
+          (Routes.instances, '2_systems'),
+          (Routes.updatesArea, '3_updates'),
+          (Routes.backups, '3b_backups'),
+          (Routes.filesArea, '5_files'),
+          (Routes.storage, '5b_storage'),
+        ]) {
+          router.go(route);
+          await shot(title);
+        }
+        final disk = find.byType(DiskRow);
+        await tester.scrollUntilVisible(
+          find.text('Physische Laufwerke'),
+          200,
+          scrollable: find.descendant(of: find.byType(StoragePage), matching: find.byType(Scrollable)).first,
+        );
+        await settle(tester);
+        await tester.ensureVisible(disk.last);
+        await settle(tester);
+        await tester.tap(disk.last);
+        await shot('5c_disk');
+        await unmountApp(tester);
+        debugDisableShadows = true;
+      });
+    }
 
     for (final (name, size, scale, hosts) in [
       ('phone', const Size(393, 852), 1.0, 14),
@@ -682,6 +754,7 @@ void main() {
       await tester.tap(find.byTooltip('Aktionen für config'));
       await settle(tester);
       await tester.ensureVisible(find.text('Löschen'));
+      await settle(tester);
       await tester.tap(find.text('Löschen'));
       await shot('45_delete');
       await tester.tap(find.text('Endgültig löschen'));

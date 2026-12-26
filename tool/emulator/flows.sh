@@ -32,8 +32,43 @@ done
 pki=$({ cat "$dir/0.crt" "$dir/0.key"; printf '#'; cat "$dir/1.crt" "$dir/1.key"; } | base64 -w0)
 
 $adb logcat -c || true
+# On Android 7 "adb install" sometimes never returns (seen four times, always
+# before the app was on the device). Only that is tried again, once: as soon as
+# a test has begun, its result counts, whatever it is.
+stuck_after=${GN_STUCK_AFTER:-180} stuck=
+run_flows() {
+  local log=$dir/flows.log built="" pid shown
+  : >"$log"
+  flutter test integration_test/app_test.dart -d emulator-5554 --dart-define="GN_TEST_PKI=$pki" --reporter expanded \
+    >"$log" 2>&1 &
+  pid=$!
+  tail -n +1 -f --pid=$pid "$log" & shown=$!
+  while kill -0 $pid 2>/dev/null; do
+    if grep -aqE '^[0-9:]+ \+[0-9]+( -[0-9]+)?: ' <(grep -av ': loading ' "$log"); then break; fi
+    if [ -z "$built" ] && grep -aq 'Built build/' "$log"; then built=$SECONDS; fi
+    if [ -n "$built" ] && [ $((SECONDS - built)) -ge "$stuck_after" ]; then
+      kill $pid; wait $pid 2>/dev/null || true; wait $shown || true
+      stuck=1
+      return 1
+    fi
+    sleep 1
+  done
+  local result=0
+  wait $pid || result=$?
+  wait $shown || true
+  return $result
+}
+
 status=0
-flutter test integration_test/app_test.dart -d emulator-5554 --dart-define="GN_TEST_PKI=$pki" --reporter expanded || status=$?
+run_flows || status=$?
+if [ -n "$stuck" ]; then
+  echo "::warning::The installation did not end and no test had begun. Once more."
+  adb kill-server || true
+  timeout 60 adb start-server
+  timeout 60 $adb wait-for-device
+  status=0
+  run_flows || status=$?
+fi
 mkdir -p build/emulator
 $adb logcat -d -t 3000 >build/emulator/logcat.txt || true
 $adb exec-out screencap -p >build/emulator/last.png || true

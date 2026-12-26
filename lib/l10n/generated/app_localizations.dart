@@ -578,12 +578,6 @@ abstract class AppLocalizations {
   /// **'No screen lock is set up on this device.'**
   String get appLockUnsupported;
 
-  /// No description provided for @appTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'GATGET Node'**
-  String get appTitle;
-
   /// No description provided for @architecture.
   ///
   /// In en, this message translates to:
@@ -896,18 +890,6 @@ abstract class AppLocalizations {
   /// **'Latest {when} on {storage}'**
   String backupLatestArchive(String when, String storage);
 
-  /// No description provided for @backupManagement.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup management'**
-  String get backupManagement;
-
-  /// No description provided for @backupManagementHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Jobs, schedules, retention, archives'**
-  String get backupManagementHint;
-
   /// No description provided for @backupModeSnapshot.
   ///
   /// In en, this message translates to:
@@ -1033,12 +1015,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run „{name}“ now?'**
   String backupRunNowTitle(String name);
-
-  /// No description provided for @backupSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule {schedule} · to {storage}'**
-  String backupSchedule(String schedule, String storage);
 
   /// No description provided for @backupScheduleCustom.
   ///
@@ -1904,6 +1880,36 @@ abstract class AppLocalizations {
   /// **'CT {vmid} on {node}'**
   String ctWhere(int vmid, String node);
 
+  /// No description provided for @dashAllHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'All cards are hidden.'**
+  String get dashAllHidden;
+
+  /// No description provided for @dashCustomize.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize overview'**
+  String get dashCustomize;
+
+  /// No description provided for @dashCustomizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the cards into your order and hide what you do not need. Problems always stay at the top.'**
+  String get dashCustomizeHint;
+
+  /// No description provided for @dashReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default layout'**
+  String get dashReset;
+
+  /// No description provided for @dashShowCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {card}'**
+  String dashShowCard(String card);
+
   /// No description provided for @dataAsOf.
   ///
   /// In en, this message translates to:
@@ -2168,6 +2174,18 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get dgOk;
 
+  /// No description provided for @dgOtherAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has another address'**
+  String dgOtherAddress(String name);
+
+  /// No description provided for @dgOtherAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection leads to {saved}, but Proxmox reports {found} for the system. The address may have changed. After the change you confirm the host key again.'**
+  String dgOtherAddressHint(String saved, String found);
+
   /// No description provided for @dgOtherPort.
   ///
   /// In en, this message translates to:
@@ -2245,6 +2263,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check SSH connection'**
   String get dgTitle;
+
+  /// No description provided for @dgUseAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {address}'**
+  String dgUseAddress(String address);
 
   /// No description provided for @dgViaHint.
   ///
@@ -2354,11 +2378,29 @@ abstract class AppLocalizations {
   /// **'Disk'**
   String get disk;
 
+  /// No description provided for @diskCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get diskCapacity;
+
+  /// No description provided for @diskDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get diskDevice;
+
   /// No description provided for @diskResized.
   ///
   /// In en, this message translates to:
   /// **'{disk} enlarged'**
   String diskResized(String disk);
+
+  /// No description provided for @diskSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number'**
+  String get diskSerial;
 
   /// No description provided for @diskSize.
   ///
@@ -2366,11 +2408,29 @@ abstract class AppLocalizations {
   /// **'Disk size (GiB)'**
   String get diskSize;
 
+  /// No description provided for @diskTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get diskTemperature;
+
   /// No description provided for @diskUnknown.
   ///
   /// In en, this message translates to:
   /// **'Unknown'**
   String get diskUnknown;
+
+  /// No description provided for @diskUsedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for'**
+  String get diskUsedAs;
+
+  /// No description provided for @diskWear.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear'**
+  String get diskWear;
 
   /// No description provided for @disks.
   ///
@@ -8360,11 +8420,11 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get name;
 
-  /// No description provided for @navInstances.
+  /// No description provided for @navData.
   ///
   /// In en, this message translates to:
-  /// **'Instances'**
-  String get navInstances;
+  /// **'Data'**
+  String get navData;
 
   /// No description provided for @navMaintenance.
   ///
@@ -8383,6 +8443,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get navSettings;
+
+  /// No description provided for @navSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Systems'**
+  String get navSystems;
 
   /// No description provided for @navTerminal.
   ///
@@ -9908,12 +9974,6 @@ abstract class AppLocalizations {
   /// **'Classic BIOS; works with almost every OS'**
   String get seabiosHint;
 
-  /// No description provided for @searchInstances.
-  ///
-  /// In en, this message translates to:
-  /// **'Search name, ID or tag'**
-  String get searchInstances;
-
   /// No description provided for @searchTemplates.
   ///
   /// In en, this message translates to:
@@ -10063,6 +10123,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size'**
   String get size;
+
+  /// No description provided for @smartFailing.
+  ///
+  /// In en, this message translates to:
+  /// **'Below limit'**
+  String get smartFailing;
+
+  /// No description provided for @smartNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This drive reports no SMART values, or the account may not read them.'**
+  String get smartNone;
+
+  /// No description provided for @smartRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Value {value} · worst {worst} · limit {limit}'**
+  String smartRow(String value, String worst, String limit);
+
+  /// No description provided for @smartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMART values'**
+  String get smartTitle;
 
   /// No description provided for @snapshotBase.
   ///
@@ -10778,12 +10862,6 @@ abstract class AppLocalizations {
   /// **'Storage'**
   String get storage;
 
-  /// No description provided for @storageAndBackups.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage and backups'**
-  String get storageAndBackups;
-
   /// No description provided for @storageFree.
   ///
   /// In en, this message translates to:
@@ -10814,12 +10892,6 @@ abstract class AppLocalizations {
   /// **'Open storage'**
   String get storageOpen;
 
-  /// No description provided for @storageOverviewHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pools, disks and storages'**
-  String get storageOverviewHint;
-
   /// No description provided for @storagePbs.
   ///
   /// In en, this message translates to:
@@ -10849,6 +10921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch server'**
   String get switchServer;
+
+  /// No description provided for @systemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, ID, tag or node'**
+  String get systemsHint;
 
   /// No description provided for @takeSnapshot.
   ///

@@ -50,7 +50,7 @@ void main() {
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
 
-    await tester.tap(find.text('Instances').last);
+    await tester.tap(find.text('Systems').last);
     await settle(tester);
     expect(find.text('Home Assistant'), findsOneWidget);
     expect(find.text('debian-13-cloud'), findsOneWidget);
@@ -68,7 +68,7 @@ void main() {
     await tester.pageBack();
     await settle(tester);
 
-    await tester.tap(find.text('Files').last);
+    await tester.tap(find.text('Data').last);
     await settle(tester);
     expect(find.text('Quick access'), findsOneWidget);
 

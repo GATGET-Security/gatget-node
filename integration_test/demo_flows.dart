@@ -9,6 +9,7 @@ import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/settings/settings_button.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
+import 'package:gatget_node/ui/widgets/area_page.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,7 @@ import 'support.dart';
 /// Android, in the widget tests.
 void demoFlows(Boot boot) {
   Future<void> openGuest(Robot r, String name) async {
-    await r.tab(r.l.navInstances);
+    await r.tab(r.l.navSystems);
     await r.tap(name);
     await r.until('details of $name', () => find.byTooltip(r.l.actions).evaluate().isNotEmpty);
   }
@@ -31,7 +32,7 @@ void demoFlows(Boot boot) {
 
   flow('navigation and settings', boot, (r) async {
     final l = r.l;
-    for (final label in [l.navInstances, l.navMaintenance, l.navTerminal, l.fmTitle, l.navOverview]) {
+    for (final label in [l.navSystems, l.navMaintenance, l.navTerminal, l.navData, l.navOverview]) {
       await r.tab(label);
       expect(find.byType(SettingsButton).hitTestable(), findsOneWidget, reason: label);
     }
@@ -57,7 +58,7 @@ void demoFlows(Boot boot) {
 
   flow('container: create, snapshot, roll back, clone, delete', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navInstances);
+    await r.tab(l.navSystems);
     await r.tap(find.byType(FloatingActionButton));
     await r.tap(l.newContainer);
     await r.type(l.hostname, 'wiki');
@@ -109,7 +110,7 @@ void demoFlows(Boot boot) {
 
   flow('virtual machine: create, change, start, stop', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navInstances);
+    await r.tab(l.navSystems);
     await r.tap(find.byType(FloatingActionButton));
     await r.tap(l.newVm);
     await r.type(l.name, 'build');
@@ -158,8 +159,8 @@ void demoFlows(Boot boot) {
 
   flow('backups: restore as new and over the original, protection, clean-up', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navOverview);
-    await r.tap(l.backupManagement);
+    await r.tab(l.navMaintenance);
+    await r.tap(find.descendant(of: find.byType(AreaTabBar), matching: find.text(l.backups)));
     Finder archives() => find.text(l.backupTabArchives);
     await r.tap(archives(), last: true);
     final before = (await r.ask((s) => s.overview())).guests.length;
@@ -386,7 +387,7 @@ void demoFlows(Boot boot) {
     }
 
     // What to copy, on the node.
-    await r.tab(l.fmTitle);
+    await r.tab(l.navData);
     await r.tap(l.fmPlaceRoot);
     await trust();
     await r.tap('opt');
@@ -446,7 +447,7 @@ void demoFlows(Boot boot) {
       await r.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
     }
 
-    await r.tab(l.fmTitle);
+    await r.tab(l.navData);
     // The history is folded up at first.
     await r.tap(find.textContaining('${l.fmRecent} ('));
     await r.tap('interfaces');
@@ -457,7 +458,7 @@ void demoFlows(Boot boot) {
     await r.back();
     await r.see(find.textContaining('${l.fmRecent} ('));
 
-    await r.tab(l.navInstances);
+    await r.tab(l.navSystems);
     await r.tap('Fileserver');
     await r.tap('SSH · ${SshHost.demoGuestHost.displayName}');
     await trust();
@@ -469,7 +470,7 @@ void demoFlows(Boot boot) {
 
   flow('restart of the node', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navOverview);
+    await r.tab(l.navSystems);
     await r.tap('pve');
     await r.tap(l.nodeReboot);
     await r.until('confirmation', () => find.text(l.rstTitle('pve')).evaluate().isNotEmpty);

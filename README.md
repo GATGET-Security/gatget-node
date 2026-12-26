@@ -38,12 +38,13 @@ GitHub for new releases without any account or token.
 ## Features
 
 - **Overview:**
-  - alerts for full storage, failed or overdue backups, disk/SMART and ZFS problems, offline nodes and connection errors
+  - alerts for full storage, failed or overdue backups, pending updates, disk/SMART and ZFS problems, offline nodes and connection errors; each leads to where it is solved
   - CPU, RAM, storage and network load with history sparklines
   - running and stopped instances (tap to filter), sortable favorites
-  - a compact system summary per node; tap a node for its page
+  - cards you can hide and put in your order
   - task center with filters (node, instance, period, type, result) and full task logs
-- **Instances:**
+- **Systems:**
+  - the Proxmox nodes with status, uptime, CPU and RAM, above their instances
   - search, filter (LXC/VM, running/stopped) and sorting
   - details with resources, IP addresses, hardware, network, backups and task history
   - create containers and VMs with step-by-step wizards; download templates and ISO images
@@ -60,7 +61,7 @@ GitHub for new releases without any account or token.
 - **VM consoles** with screen, touch and keyboard inside the app
 - **Remote access:** a built-in WireGuard VPN, for this app only. It starts by itself when your server cannot be reached another way, and stops at home. Import a file, scan a QR code or type it in; works with the VPN of a FRITZ!Box
 - **Updates and maintenance** for Proxmox nodes, running containers, VMs and other SSH hosts:
-  - a main view of its own, with the number of systems that need you in the navigation bar
+  - a main view together with the backups, with the number of systems that need you in the navigation bar
   - one overview: updates, security updates, needed restarts, outdated systems, time of the last check
   - package list with installed and new version, changelog, download size and security marking where the system provides it
   - install with live progress; the update keeps running on the server when your phone loses the connection, and the app finds it again
@@ -75,7 +76,7 @@ GitHub for new releases without any account or token.
   - start, stop and restart, one container or a whole project
   - newer images are found by your server and show up in the maintenance center
   - updates with a look at what changes, a check afterwards and the former version kept for going back; nothing is ever deleted
-- **Files over SFTP**, a main view of its own that uses the SSH hosts of the terminal:
+- **Files over SFTP**, a main view together with the storage, that uses the SSH hosts of the terminal:
   - all nodes, VMs, containers and other SSH servers on one page, with quick access to important folders, files opened last and running transfers
   - several folders and servers in tabs, on tablets two next to each other
   - copy files and folders from one system to another through the phone, compared at the end, continued after a break; the original stays
@@ -87,8 +88,8 @@ GitHub for new releases without any account or token.
   - edit text and configuration files with syntax colours, search and replace and a look at the changes: owner, permissions, access lists (ACLs) and attributes stay, the former version is kept, changes by others are noticed
   - owner and permissions; nothing is deleted or overwritten without asking
 - **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
-- **Storage**, from the overview: ZFS pool health, physical disks with SMART wear and temperature, storages.
-- **Backup management:** jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
+- **Storage**, next to the files: storages with free space, ZFS pool health, physical disks with temperature, wear and all SMART values.
+- **Backup management**, next to the updates: jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
 - **Robust on the go:** network changes (Wi-Fi, mobile data, VPN) are detected; last known data stays visible and is marked as outdated.
 - **Multiple servers and clusters**, with a quick server switcher.
 - **Security:**

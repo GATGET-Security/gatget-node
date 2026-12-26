@@ -41,5 +41,7 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0034](0034-files-across-systems.md) | Files across systems, tabs, archives, trash | Accepted, layout of the pages superseded by 0035 |
 | [0035](0035-compact-file-pages.md) | Compact file pages, one place for every control | Accepted |
 | [0036](0036-container-files-through-the-node.md) | Files of containers through their node, SSH diagnosis | Accepted |
+| [0037](0037-main-views-with-halves.md) | One place for everything, main views with two halves | Accepted |
+| [0038](0038-files-of-vms-stay-with-ssh.md) | Files of VMs stay with SSH, not the guest agent | Accepted |
 
 Template: Context → Decision → Consequences.

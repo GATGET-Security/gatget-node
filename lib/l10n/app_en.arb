@@ -269,7 +269,6 @@
   "appLockHint": "Fingerprint, face or device PIN when opening the app",
   "appLockTitle": "App lock",
   "appLockUnsupported": "No screen lock is set up on this device.",
-  "appTitle": "GATGET Node",
   "architecture": "Architecture",
   "archiveCount": "{count, plural, =0{no archives} =1{1 archive} other{{count} archives}}",
   "@archiveCount": {
@@ -412,8 +411,6 @@
       }
     }
   },
-  "backupManagement": "Backup management",
-  "backupManagementHint": "Jobs, schedules, retention, archives",
   "backupModeSnapshot": "Snapshot",
   "backupModeStop": "Stop",
   "backupModeSuspend": "Suspend",
@@ -466,17 +463,6 @@
   "@backupRunNowTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "backupSchedule": "Schedule {schedule} · to {storage}",
-  "@backupSchedule": {
-    "placeholders": {
-      "schedule": {
-        "type": "String"
-      },
-      "storage": {
         "type": "String"
       }
     }
@@ -824,6 +810,18 @@
       }
     }
   },
+  "dashAllHidden": "All cards are hidden.",
+  "dashCustomize": "Customize overview",
+  "dashCustomizeHint": "Drag the cards into your order and hide what you do not need. Problems always stay at the top.",
+  "dashReset": "Restore default layout",
+  "dashShowCard": "Show {card}",
+  "@dashShowCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "dataAsOf": "data from {time}",
   "@dataAsOf": {
     "placeholders": {
@@ -913,6 +911,25 @@
   "dgNotInstalled": "No SSH server is installed.",
   "dgNotRunning": "The SSH service is not running.",
   "dgOk": "OK",
+  "dgOtherAddress": "{name} has another address",
+  "@dgOtherAddress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dgOtherAddressHint": "This connection leads to {saved}, but Proxmox reports {found} for the system. The address may have changed. After the change you confirm the host key again.",
+  "@dgOtherAddressHint": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      }
+    }
+  },
   "dgOtherPort": "SSH is set to port {ports} there. The connection uses port {port}.",
   "@dgOtherPort": {
     "placeholders": {
@@ -950,6 +967,14 @@
     }
   },
   "dgTitle": "Check SSH connection",
+  "dgUseAddress": "Use {address}",
+  "@dgUseAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "dgViaHint": "Needs no SSH in the container.",
   "diagnosticsClear": "Clear log",
   "diagnosticsClearConfirm": "Delete all diagnostic entries on this device?",
@@ -982,6 +1007,8 @@
   "diagnosticsTitle": "Diagnostics",
   "disabled": "Disabled",
   "disk": "Disk",
+  "diskCapacity": "Capacity",
+  "diskDevice": "Device",
   "diskResized": "{disk} enlarged",
   "@diskResized": {
     "placeholders": {
@@ -990,8 +1017,12 @@
       }
     }
   },
+  "diskSerial": "Serial number",
   "diskSize": "Disk size (GiB)",
+  "diskTemperature": "Temperature",
   "diskUnknown": "Unknown",
+  "diskUsedAs": "Used for",
+  "diskWear": "Wear",
   "disks": "Disks",
   "dkActionBusy": "Something is already being changed on this system. Wait until it is done.",
   "dkActionFailed": "Docker could not do that",
@@ -3427,10 +3458,11 @@
   "more": "More",
   "moveUp": "Move up",
   "name": "Name",
-  "navInstances": "Instances",
+  "navData": "Data",
   "navMaintenance": "Maintenance",
   "navOverview": "Overview",
   "navSettings": "Settings",
+  "navSystems": "Systems",
   "navTerminal": "Terminal",
   "nesting": "Nesting",
   "nestingHint": "Needed by current systemd distributions and for Docker inside the container",
@@ -4010,7 +4042,6 @@
   "schedulePresetWeekdays": "Mon–Fri 03:00",
   "schedulePresetWeekly": "Sundays 03:00",
   "seabiosHint": "Classic BIOS; works with almost every OS",
-  "searchInstances": "Search name, ID or tag",
   "searchTemplates": "Search templates",
   "secondsShort": "{seconds} s",
   "@secondsShort": {
@@ -4057,6 +4088,23 @@
   "showMore": "Show more",
   "showPassword": "Show",
   "size": "Size",
+  "smartFailing": "Below limit",
+  "smartNone": "This drive reports no SMART values, or the account may not read them.",
+  "smartRow": "Value {value} · worst {worst} · limit {limit}",
+  "@smartRow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartTitle": "SMART values",
   "snapshotBase": "current base",
   "snapshotCreateTitle": "Snapshot {snapshot} of {name}",
   "@snapshotCreateTitle": {
@@ -4350,7 +4398,6 @@
     }
   },
   "storage": "Storage",
-  "storageAndBackups": "Storage and backups",
   "storageFree": "{free} free of {total}",
   "@storageFree": {
     "placeholders": {
@@ -4373,12 +4420,12 @@
   },
   "storageLocations": "Storage locations",
   "storageOpen": "Open storage",
-  "storageOverviewHint": "Pools, disks and storages",
   "storagePbs": "Proxmox Backup Server",
   "storageShared": "shared",
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "systemsHint": "Search name, ID, tag or node",
   "takeSnapshot": "Take snapshot",
   "takeSnapshotOf": "Snapshot of {name}",
   "@takeSnapshotOf": {

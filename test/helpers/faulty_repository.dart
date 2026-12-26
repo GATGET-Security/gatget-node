@@ -27,6 +27,15 @@ base class FaultyRepository extends DemoProxmoxRepository {
   /// Guests whose configuration cannot be read.
   final unreadable = <int>{};
 
+  /// What Proxmox VE 8 answers for a drive without SMART, seen for real.
+  bool noSmart = false;
+
+  @override
+  Future<DiskSmart> diskSmart(String node, String devPath) async {
+    if (noSmart) throw const ProxmoxApiException('Error getting S.M.A.R.T. data: Exit code: 1', statusCode: 500);
+    return super.diskSmart(node, devPath);
+  }
+
   @override
   Future<EditableConfig> editableConfig(GuestRef ref) async {
     if (unreadable.contains(ref.vmid)) throw const ProxmoxConnectionException('timeout');
@@ -161,4 +170,36 @@ final class FaultyConnector implements ServerConnector {
 
   @override
   ProxmoxRepository createRepository(ServerProfile profile, ProxmoxClient? client) => repository;
+}
+
+/// The demo homelab as a cluster of three nodes, one of them switched off.
+base class ClusterRepository extends DemoProxmoxRepository {
+  ClusterRepository() : super(latency: Duration.zero);
+
+  @override
+  Future<ClusterOverview> overview() async {
+    final o = await super.overview();
+    final first = o.nodes.single;
+    return ClusterOverview(
+      clusterName: 'homelab',
+      nodes: [
+        first,
+        NodeSummary(
+          name: 'pve-with-a-rather-long-name',
+          online: true,
+          cpu: 0.93,
+          cpus: 8,
+          mem: 30 << 30,
+          maxmem: 32 << 30,
+          uptime: const Duration(hours: 5),
+        ),
+        const NodeSummary(name: 'pve3', online: false),
+      ],
+      guests: o.guests,
+      storages: o.storages,
+    );
+  }
+
+  @override
+  Future<List<AptUpdate>> aptUpdates(String node) async => node == 'pve' ? super.aptUpdates(node) : const [];
 }

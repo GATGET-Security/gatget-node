@@ -3,18 +3,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/maintenance/target.dart';
-import '../features/backups/backups_page.dart';
+import '../data/settings/app_settings.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/dashboard/tasks_page.dart';
 import '../features/docker/docker_area.dart';
-import '../features/files/files_home_page.dart';
+import '../features/files/data_area.dart';
 import '../features/files/files_page.dart';
 import '../features/files/tabs_page.dart';
 import '../features/instances/instance_detail_page.dart';
 import '../features/instances/instance_sections.dart';
 import '../features/instances/instances_page.dart';
 import '../features/maintenance/areas.dart';
-import '../features/maintenance/maintenance_page.dart';
+import '../features/maintenance/maintenance_area.dart';
 import '../features/maintenance/system_page.dart';
 import '../features/manage/config_page.dart';
 import '../features/manage/snapshots_page.dart';
@@ -26,10 +26,10 @@ import '../features/servers/servers_page.dart';
 import '../features/settings/diagnostics_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/settings/updates_page.dart';
-import '../features/storage/storage_page.dart';
 import '../features/terminal/terminal_page.dart';
 import '../features/vpn/vpn_page.dart';
 import '../features/vpn/vpn_profile_page.dart';
+import '../ui/widgets/area_page.dart';
 import 'providers.dart';
 import 'shell.dart';
 
@@ -41,9 +41,14 @@ abstract final class Routes {
   static String tasksFor({String? node, int? vmid}) => node == null && vmid == null
       ? tasks
       : Uri(path: tasks, queryParameters: {'node': ?node, if (vmid != null) 'vmid': '$vmid'}).toString();
-  static String node(String name) => '/dashboard/node/${Uri.encodeComponent(name)}';
+  static String node(String name) => '$instances/node/${Uri.encodeComponent(name)}';
   static String nodeUpdates(String name) => '${node(name)}/updates';
+
+  /// The half of it that was open last. [updatesArea] and [backups] name one;
+  /// open those with [AreaNavigation.openArea].
   static const maintenance = '/maintenance';
+  static const updatesArea = '$maintenance?tab=updates';
+  static const backups = '$maintenance?tab=backups';
   static const upgrades = '/maintenance/upgrades';
   static const nodeCertificates = '/maintenance/certificates';
   static const templates = '/maintenance/templates';
@@ -52,6 +57,8 @@ abstract final class Routes {
 
   /// [key] as in `MaintenanceTarget.key`, e.g. `guest/100`.
   static String maintenanceOf(String key) => '$maintenance/${key.split('/').map(Uri.encodeComponent).join('/')}';
+
+  /// The main view "Systems": nodes, and the instances on them.
   static const instances = '/instances';
   static String instance(int vmid) => '/instances/$vmid';
   static String instanceUpdates(int vmid) => '${instance(vmid)}/updates';
@@ -61,10 +68,11 @@ abstract final class Routes {
 
   /// The console of a guest, through Proxmox.
   static String guestConsole(int vmid) => Uri(path: terminal, queryParameters: {'target': 'guest:$vmid'}).toString();
-  static const storage = '/dashboard/storage';
-  static const backups = '/dashboard/storage/backups';
 
+  /// The main view "Data", with the half of it that was open last.
   static const files = '/files';
+  static const filesArea = '$files?tab=files';
+  static const storage = '$files?tab=storage';
 
   /// The files of an SSH host in the tab "Files": the home directory, or
   /// [path], with [file] opened in it.
@@ -92,6 +100,31 @@ abstract final class Routes {
   static String editServer(String id) => '/settings/servers/$id';
 }
 
+/// Leads into a main view with two halves. The number makes it a new wish each
+/// time, also when the address is the same as before.
+extension AreaNavigation on BuildContext {
+  void openArea(String location) => go(location, extra: DateTime.now().microsecondsSinceEpoch);
+}
+
+/// Which half of a main view an address asks for; `null` if it does not say.
+/// A page below the view belongs to the first one.
+AreaRequest? _areaOf<T extends Enum>(GoRouterState s, List<T> tabs) {
+  if (s.uri.pathSegments.length > 1) return (tab: 0, stamp: null);
+  final tab = tabs.asNameMap()[s.uri.queryParameters['tab']];
+  return tab == null ? null : (tab: tab.index, stamp: s.extra);
+}
+
+/// Addresses of versions before 0.12.
+String? _moved(Uri uri) {
+  final path = uri.path;
+  if (path == '/dashboard/storage') return Routes.storage;
+  if (path == '/dashboard/storage/backups') return Routes.backups;
+  if (path.startsWith('/dashboard/node/')) {
+    return uri.replace(path: path.replaceFirst('/dashboard', '/instances')).toString();
+  }
+  return null;
+}
+
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Bridges Riverpod → go_router refresh without rebuilding the router.
@@ -115,7 +148,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final onboarding = loc == Routes.welcome || loc == Routes.addServer;
       if (!hasServers && !onboarding) return Routes.welcome;
       if (hasServers && loc == Routes.welcome) return Routes.dashboard;
-      return null;
+      return _moved(state.uri);
     },
     routes: [
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomePage()),
@@ -136,11 +169,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                       vmid: int.tryParse(state.uri.queryParameters['vmid'] ?? ''),
                     ),
                   ),
-                  GoRoute(
-                    path: 'storage',
-                    builder: (_, _) => const StoragePage(),
-                    routes: [GoRoute(path: 'backups', builder: (_, _) => const BackupManagementPage())],
-                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.instances,
+                builder: (_, _) => const InstancesPage(),
+                routes: [
                   GoRoute(
                     path: 'node/:node',
                     builder: (_, state) => NodePage(node: state.pathParameters['node'] ?? ''),
@@ -153,16 +191,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.instances,
-                builder: (_, _) => const InstancesPage(),
-                routes: [
                   GoRoute(
                     path: ':vmid',
                     builder: (_, state) => InstanceDetailPage(vmid: _vmid(state)),
@@ -205,7 +233,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.maintenance,
-                builder: (_, _) => const MaintenancePage(),
+                builder: (_, s) => MaintenanceArea(request: _areaOf(s, MaintenanceTab.values)),
                 routes: [
                   GoRoute(path: 'upgrades', builder: (_, _) => const UpgradesPage()),
                   GoRoute(path: 'certificates', builder: (_, _) => const NodeCertificatesPage()),
@@ -234,7 +262,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.files,
-                builder: (_, _) => const FilesHomePage(),
+                builder: (_, s) =>
+                    DataArea(request: _areaOf(s, DataTab.values), browsing: s.uri.pathSegments.length > 1),
                 routes: [
                   GoRoute(
                     path: ':host',

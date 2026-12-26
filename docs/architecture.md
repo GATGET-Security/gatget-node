@@ -65,6 +65,24 @@ profile.
 - **Adoption.** The add-server flow hands its already authenticated client to the session with `adopt()`, so the user does not have to log in, or enter TFA, twice.
 - **Gating.** `SessionGate` renders the right UI for each state. Data screens are only built when the session is `Connected`.
 
+## Main views
+
+`app/router.dart`, `app/shell.dart`, `ui/widgets/area_page.dart`; reasons:
+[ADR 0037](adr/0037-main-views-with-halves.md).
+
+| Main view | Route | Content |
+|---|---|---|
+| Overview | `/dashboard` | connection, alerts, four cards the user arranges (`DashboardLayout`) |
+| Systems | `/instances` | nodes (`/instances/node/:node`) and instances |
+| Maintenance | `/maintenance?tab=updates\|backups` | `MaintenanceArea` |
+| Terminal | `/terminal` | sessions and SSH hosts |
+| Data | `/files?tab=files\|storage` | `DataArea`; open folders lie on top (`/files/:host`) |
+
+- **`AreaPage`** holds heading, bar and both halves. Both are kept alive; the hidden one is
+  under a muted `TickerMode`, which also pauses its providers.
+- **Links to a half** use `context.openArea(Routes.backups)`: it marks each call as a new wish, so the same
+  link works twice and closes pages on top that have no address of their own.
+
 ## Data flow and refresh
 
 - Screens watch `FutureProvider.autoDispose` providers, e.g. `overviewProvider` and `guestDetailsProvider(vmid)`.
@@ -79,7 +97,7 @@ profile.
   | Network interfaces | 60 | `nodeNetworkProvider` |
   | Package updates | 120 | `aptUpdatesProvider` |
 
-- Cluster-wide data is fetched once: `backupOverviewProvider` serves the backup screen, the storage card, the instance list and the dashboard alerts. After an action, `invalidateBackups` and the task runner refresh only the affected providers.
+- Cluster-wide data is fetched once: `backupOverviewProvider` serves the backup screen, the instance list and the dashboard alerts. After an action, `invalidateBackups` and the task runner refresh only the affected providers.
 - `AsyncView` keeps showing the last data during reloads and errors, and adds a `StaleBanner` instead of blanking the screen.
 - `ProviderScope(retry: null)`: errors are shown with an explicit *Try again*. The app never hammers an unreachable server with automatic retries.
 - **Every write is a tracked Proxmox task** (`features/tasks/task_runner.dart`, `runTask`):
@@ -96,7 +114,7 @@ profile.
 
 ## Backup management
 
-`features/backups/`, route `/dashboard/storage/backups`. `backupOverview()` collects in
+`features/backups/`, route `/maintenance?tab=backups`. `backupOverview()` collects in
 one pass: backup jobs (`/cluster/backup`, flagged unreadable on 403),
 `/cluster/backup-info/not-backed-up`, recent `vzdump` tasks, every node's
 time zone (`/nodes/{node}/time`) and the backup content of every backup
@@ -111,7 +129,7 @@ storage (shared storages once, unreadable ones flagged).
 
 ## Maintenance
 
-`features/maintenance/`, route `/maintenance`, third tab. Reasons:
+`features/maintenance/`, route `/maintenance?tab=updates`, half of the third main view. Reasons:
 [ADR 0015](adr/0015-maintenance-engine.md),
 [0019](adr/0019-root-session-channel.md), [0020](adr/0020-restarts.md),
 [0021](adr/0021-maintenance-as-main-view.md), [0022](adr/0022-consent-before-force.md) and
@@ -178,7 +196,7 @@ and [ADR 0036](adr/0036-container-files-through-the-node.md).
 
 ## Node page
 
-`features/nodes/node_page.dart`, reached from the dashboard's system section.
+`features/nodes/node_page.dart`, reached from the node cards of the systems (`features/instances/node_card.dart`).
 It shows only what the API reports: status (CPU, RAM, swap, load, uptime,
 kernel, PVE version, CPU model), node RRD, interfaces with bridges, VLANs and
 addresses (read-only; the interface the app is connected through is marked),

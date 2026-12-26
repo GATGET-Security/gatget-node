@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,11 +15,14 @@ import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../provisioning/create_sheet.dart';
+import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
+import 'node_card.dart';
 import 'power_actions.dart';
 
 export '../../app/ui_state.dart' show InstanceSort, StateFilter, TypeFilter;
@@ -56,6 +61,18 @@ List<Guest> filterGuests(
   return result;
 }
 
+/// Which nodes to show above the instances: all of them, those that match the
+/// search, or none while a filter asks for something only instances have.
+List<NodeSummary> filterNodes(List<NodeSummary> nodes, InstanceListState list) {
+  if (list.type != TypeFilter.all || list.state != StateFilter.any) return const [];
+  final q = list.query.trim().toLowerCase();
+  return [
+    for (final n in nodes)
+      if (q.isEmpty || n.name.toLowerCase().contains(q)) n,
+  ]..sort((a, b) => a.name.compareTo(b.name));
+}
+
+/// Main view "Systems": the nodes of the server, and all instances on them.
 class InstancesPage extends ConsumerStatefulWidget {
   const InstancesPage({super.key});
 
@@ -83,7 +100,7 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
     });
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.instances),
+        title: Text(l.navSystems),
         actions: [
           PopupMenuButton<InstanceSort>(
             tooltip: l.sortBy,
@@ -117,7 +134,7 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: l.searchInstances,
+                  hintText: l.systemsHint,
                   prefixIcon: const Icon(LucideIcons.search, size: 19),
                   suffixIcon: list.query.isEmpty
                       ? null
@@ -201,41 +218,90 @@ class _InstanceList extends ConsumerWidget {
           state: state.state,
           sort: state.sort,
         );
-        final showNode = o.isCluster;
+        final nodes = filterNodes(o.nodes, state);
+        final searched = state.query.trim().isNotEmpty;
+        final several = ref.watch(serversProvider.select((s) => s.profiles.length > 1));
+        final head = <Widget>[
+          ?banner,
+          if (nodes.isNotEmpty) ...[
+            if (o.isCluster || several) _NodesHeading(cluster: o.isCluster ? o.clusterName : null, several: several),
+            for (final n in nodes) NodeCard(key: ValueKey('node/${n.name}'), node: n),
+            if (guests.isNotEmpty && nodes.length > 1) SectionHeading(context.l10n.instances),
+          ],
+          if (guests.isEmpty && !(searched && nodes.isNotEmpty))
+            EmptyHint(
+              icon: LucideIcons.searchX,
+              text: o.guests.isEmpty ? context.l10n.noInstances : context.l10n.noMatches,
+              action: state.isFiltered
+                  ? TextButton(
+                      onPressed: () => ref.read(instanceListProvider.notifier).clear(),
+                      child: Text(context.l10n.clearFilters),
+                    )
+                  : null,
+            ),
+        ];
         return RefreshIndicator(
           onRefresh: () => refreshProvider(ref, overviewProvider.future),
-          child: guests.isEmpty
-              ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    ?banner,
-                    EmptyHint(
-                      icon: LucideIcons.searchX,
-                      text: o.guests.isEmpty ? context.l10n.noInstances : context.l10n.noMatches,
-                      action: state.isFiltered
-                          ? TextButton(
-                              onPressed: () => ref.read(instanceListProvider.notifier).clear(),
-                              child: Text(context.l10n.clearFilters),
-                            )
-                          : null,
-                    ),
-                  ],
-                )
-              : ListView.builder(
-                  key: const PageStorageKey('instances'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, AddButton.clearance),
-                  itemCount: guests.length + (banner == null ? 0 : 1),
-                  itemBuilder: (context, i) {
-                    if (banner != null && i == 0) return banner;
-                    final g = guests[i - (banner == null ? 0 : 1)];
-                    final first = i == (banner == null ? 0 : 1);
-                    final last = g == guests.last;
-                    return _InstanceRow(guest: g, showNode: showNode, first: first, last: last);
-                  },
-                ),
+          child: ListView.builder(
+            key: const PageStorageKey('instances'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, AddButton.clearance),
+            itemCount: head.length + guests.length,
+            itemBuilder: (context, i) {
+              if (i < head.length) return head[i];
+              final at = i - head.length;
+              return _InstanceRow(
+                guest: guests[at],
+                showNode: o.isCluster,
+                first: at == 0,
+                last: at == guests.length - 1,
+              );
+            },
+          ),
         );
       },
+    );
+  }
+}
+
+/// Names the cluster and, with several servers in the app, the one whose
+/// systems these are. Leads to the others; none of them is asked before.
+class _NodesHeading extends ConsumerWidget {
+  const _NodesHeading({required this.cluster, required this.several});
+  final String? cluster;
+  final bool several;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final name = ref.watch(activeServerProvider.select((s) => s?.displayName)) ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              cluster == null ? l.nodes : '${l.nodes} · $cluster',
+              style: context.text.titleMedium?.copyWith(fontSize: 16),
+            ),
+          ),
+          if (several)
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Tooltip(
+                  message: l.switchServer,
+                  child: TextButton.icon(
+                    onPressed: () => unawaited(showServerPicker(context)),
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(LucideIcons.chevronsUpDown, size: 16),
+                    label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -330,7 +330,9 @@ class _DisksSection extends ConsumerWidget {
               child: EmptyHint(icon: LucideIcons.hardDrive, text: l.nodeNoDiskData),
             )
           else
-            ListCard(children: [for (final d in s.disks) DiskRow(disk: d)]),
+            ListCard(
+              children: [for (final d in s.disks) DiskRow(node: node, disk: d)],
+            ),
         ],
       ],
     );

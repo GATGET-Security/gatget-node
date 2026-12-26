@@ -6,7 +6,7 @@ repository: https://github.com/GATGET-Security/gatget-node
 
 # version: <semver>+<build number>. The build number is the Android
 # versionCode / iOS CFBundleVersion and must grow with every release.
-version: 0.11.0+6
+version: 0.12.0+7
 
 environment:
   sdk: ^3.14.0
