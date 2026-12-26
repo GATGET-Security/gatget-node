@@ -285,10 +285,7 @@ void main() {
       final fs = await (await WebDavConnection.connect(host, password)).open();
       final folder = sides['nextcloud']!.root;
       await fs.makeDirectory(folder);
-      final inside = await stranger.find(
-        address.replace(path: '/remote.php/dav/files/alice$folder'),
-        certificate: pin,
-      );
+      final inside = await stranger.find(address.replace(path: '/remote.php/dav/files/alice$folder'), certificate: pin);
       final below = await stranger.settle(host.copyWith(path: inside.path), password);
       expect(below.path, '/remote.php/dav/files/alice$folder');
 

@@ -106,7 +106,9 @@ Future<void> _folder(Robot r) async {
     [('one.txt', false, 3), ('sub dir', true, 0)],
   );
   final large = Uint8List.fromList(List.generate(5 << 20, (i) => i * 31 >> 3 & 0xff));
-  Future<List<int>> content(String path, [int from = 0]) async => [await for (final c in fs.read(path, offset: from)) ...c];
+  Future<List<int>> content(String path, [int from = 0]) async => [
+    await for (final c in fs.read(path, offset: from)) ...c,
+  ];
   await ops.writeFile(
     target: '/sub dir/large.bin',
     size: large.length,
