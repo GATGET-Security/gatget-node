@@ -767,6 +767,8 @@ final class FileOperations {
   ///
   /// [stay] throws if the directory is no longer the one that was meant.
   ///
+  /// A new file that is not [like] another one gets the date [modified].
+  ///
   /// With [verify] the server has to send back what it wrote before the file
   /// gets its name; anything else than what was read is
   /// [FileFailure.incomplete].
@@ -776,6 +778,7 @@ final class FileOperations {
     required int? size,
     bool overwrite = false,
     RemoteFile? like,
+    DateTime? modified,
     bool keepAccess = false,
     HiddenFiles? resume,
     void Function(HiddenFiles hidden)? onStarted,
@@ -793,7 +796,7 @@ final class FileOperations {
         open: open,
         size: size,
         overwrite: overwrite,
-        like: like,
+        modified: like?.modified ?? modified,
         resume: resume,
         onStarted: onStarted,
         onFinishing: onFinishing,
@@ -839,6 +842,7 @@ final class FileOperations {
             size: size,
             overwrite: overwrite,
             like: like,
+            modified: modified,
             keepAccess: keepAccess,
             onStarted: onStarted,
             onFinishing: onFinishing,
@@ -913,7 +917,11 @@ final class FileOperations {
         return await _finishOverwrite(hidden, now, onFinishing);
       }
       await hash?.check(fs, hidden.data, sent, cancel: cancel, onProgress: onVerify);
-      if (like != null) await copyAttributes(writer, like, keepAccess: keepAccess);
+      if (like != null) {
+        await copyAttributes(writer, like, keepAccess: keepAccess);
+      } else if (modified != null && fs.traits.setsModified) {
+        await tolerate(() => writer!.setModified(modified));
+      }
       onFinishing?.call(await writer.stat());
       await writer.close();
       writer = null;
@@ -938,7 +946,7 @@ final class FileOperations {
     required Stream<Uint8List> Function(int offset) open,
     required int? size,
     required bool overwrite,
-    required RemoteFile? like,
+    required DateTime? modified,
     required HiddenFiles? resume,
     required void Function(HiddenFiles hidden)? onStarted,
     required void Function(RemoteFile written)? onFinishing,
@@ -1037,7 +1045,7 @@ final class FileOperations {
       }
       await hash?.check(fs, hidden.data, sent, cancel: cancel, onProgress: onVerify);
       if (writer != null) {
-        if (like?.modified case final at? when fs.traits.setsModified) await tolerate(() => writer!.setModified(at));
+        if (modified != null && fs.traits.setsModified) await tolerate(() => writer!.setModified(modified));
         there = await writer.stat();
         await writer.close();
         writer = null;
