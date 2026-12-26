@@ -129,19 +129,20 @@ final class WebDavConnection implements FileConnection {
     WebDavPatience? patience,
   }) async {
     final address = addressOf(host);
-    WebDavClient client() => WebDavClient(
+    WebDavClient client({bool answered = false}) => WebDavClient(
       address: address,
       username: host.username,
       password: password,
       pinnedFingerprint: host.certificate,
       trustedContext: trustedContext,
       patience: patience ?? WebDavPatience(connect: timeout),
+      answered: answered,
     );
     final first = client();
     try {
       final top = await first.find('${address.path}/');
       if (!top.self.isDirectory) throw const ShareException(ShareFailure.wrongService, 'a file');
-      return WebDavConnection._(host, client);
+      return WebDavConnection._(host, () => client(answered: true));
     } on WebDavException catch (e) {
       throw ShareException(shareFailureOf(e), e.status?.toString() ?? e.detail);
     } finally {

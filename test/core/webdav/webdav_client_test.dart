@@ -145,6 +145,39 @@ void main() {
   });
   tearDownAll(() => _dir.delete(recursive: true));
 
+  test('a connection that is cut while it is made again is lost, not another kind of server', () async {
+    final server = await _Server.answering((r) => r.response.persistentConnection = false);
+    var down = false;
+    final wire = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(wire.close);
+    wire.listen((a) async {
+      if (down) return a.destroy();
+      final b = await Socket.connect(InternetAddress.loopbackIPv4, server.port);
+      unawaited(a.cast<List<int>>().pipe(b).then((_) {}, onError: (_) {}));
+      unawaited(b.cast<List<int>>().pipe(a).then((_) {}, onError: (_) {}));
+    });
+    WebDavClient client() {
+      final c = WebDavClient(
+        address: WebDavAddress(host: 'localhost', port: wire.port, path: '/dav'),
+        username: 'alice',
+        password: 'secret',
+        trustedContext: _trust,
+        patience: _short,
+      );
+      addTearDown(c.close);
+      return c;
+    }
+
+    Matcher fails(WebDavFailure kind) => throwsA(isA<WebDavException>().having((e) => e.kind, 'kind', kind));
+    final known = client();
+    await known.ask('GET', '/dav/f');
+    down = true;
+    await expectLater(known.ask('GET', '/dav/f'), fails(WebDavFailure.lost));
+    // Whether the change was made is unknown, not denied.
+    await expectLater(known.ask('DELETE', '/dav/f', changes: true), fails(WebDavFailure.lost));
+    await expectLater(client().ask('GET', '/dav/f'), fails(WebDavFailure.notWebDav));
+  });
+
   group('certificate', () {
     test('unknown: nothing is sent, and the certificate can be compared', () async {
       final s = await _Server.answering(_files);

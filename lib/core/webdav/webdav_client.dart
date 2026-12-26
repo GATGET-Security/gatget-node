@@ -63,6 +63,7 @@ final class WebDavClient {
     SecurityContext? trustedContext,
     this.patience = const WebDavPatience(),
     String userAgent = 'GATGET-Node',
+    this._answered = false,
   }) : _credentials = username == null || password == null
            ? null
            : 'Basic ${base64.encode(utf8.encode('$username:$password'))}',
@@ -83,6 +84,9 @@ final class WebDavClient {
   final PinnedHttpClientFactory _tls;
   late final HttpClient _http;
   bool _closed = false;
+
+  /// Whether the server has answered before, so that it speaks TLS.
+  bool _answered;
   bool _refused = false;
 
   /// Whether the server has refused the password.
@@ -166,7 +170,9 @@ final class WebDavClient {
 
   Future<HttpClientResponse> _answer(HttpClientRequest request, Duration wait) async {
     try {
-      return await request.close().timeout(wait);
+      final response = await request.close().timeout(wait);
+      _answered = true;
+      return response;
     } on Object catch (e) {
       request.abort();
       throw _translate(e);
@@ -215,6 +221,8 @@ final class WebDavClient {
       if (isCertificateFailure(e)) {
         return WebDavException(WebDavFailure.certificate, certificate: _tls.observer.lastRejected);
       }
+      // Cut while it was made again. Whether a change was made is unknown.
+      if (_answered) return const WebDavException(WebDavFailure.lost);
       // Plain HTTP on that port, or no common version of TLS.
       return const WebDavException(WebDavFailure.notWebDav, detail: 'tls');
     }
