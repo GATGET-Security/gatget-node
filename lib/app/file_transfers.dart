@@ -67,12 +67,13 @@ final class Transfer {
       ..bytes = j['bytes'] as int? ?? 0
       // Whoever agreed to replace a file did so for what was there then.
       ..status = job.overwrites ? TransferStatus.failed : TransferStatus.interrupted
-      ..error = job.overwrites ? const RemoteFsException(FileFailure.lost) : null;
+      ..error = job.overwrites ? const RemoteFsException(FileFailure.lost) : null
+      .._unanswered = job.overwrites;
   }
 
   /// `null` if it cannot go on after the app has ended.
   Map<String, Object?>? _toJson() {
-    final job = status.isOver || host.demo ? null : _job.save();
+    final job = status.isOver && !_unanswered || host.demo ? null : _job.save();
     return job == null
         ? null
         : {
@@ -105,6 +106,9 @@ final class Transfer {
   final _Job _job;
 
   TransferStatus status = TransferStatus.waiting;
+
+  /// From an earlier run of the app, and nobody has said yet what to do.
+  bool _unanswered = false;
 
   /// `null` while unknown.
   int? total;

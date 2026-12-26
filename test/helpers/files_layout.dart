@@ -243,6 +243,14 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
       showAppSheet<void>(context: context(), showDragHandle: true, builder: (_) => const ConnectionKindSheet()),
     );
     await w.scrollThrough('what to connect to');
+    // The first of them may have scrolled away.
+    tester
+        .state<ScrollableState>(
+          find.descendant(of: find.byType(ConnectionKindSheet), matching: find.byType(Scrollable)),
+        )
+        .position
+        .jumpTo(0);
+    await tester.pump();
     await tester.tap(find.text(l.shKindProxmox));
     await w.scrollThrough('which system');
     await close();
