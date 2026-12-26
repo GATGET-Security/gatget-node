@@ -54,7 +54,7 @@ python3 tool/icons/generate_icons.py  # regenerates launcher icons
 ```
 
 `docs/testing.md` lists all tests and what is simulated.
-`android.yml`, `vpn.yml` (emulators), `proxmox.yml` (disposable Proxmox VE), `docker.yml` (disposable Docker) and `sftp.yml` (disposable SSH servers) run when their files change.
+`android.yml`, `vpn.yml` (emulators), `proxmox.yml` (disposable Proxmox VE), `docker.yml` (disposable Docker), `sftp.yml` (disposable SSH servers) and `shares.yml` (disposable Samba and WebDAV servers) run when their files change.
 
 CI (`.github/workflows/ci.yml`) runs these checks: format, l10n drift,
 analyze, test, and whether the release APK builds. Signed APKs come only from

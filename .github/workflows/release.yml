@@ -104,6 +104,12 @@ jobs:
     if: needs.plan.outputs.version != ''
     uses: ./.github/workflows/sftp.yml
 
+  shares:
+    name: Shares
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/shares.yml
+
   build:
     name: Build
     needs: plan
@@ -147,7 +153,7 @@ jobs:
 
   release:
     name: Sign and publish
-    needs: [plan, ci, android, vpn, proxmox, docker, sftp, build]
+    needs: [plan, ci, android, vpn, proxmox, docker, sftp, shares, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Its secrets exist nowhere else, and only runs of main get them.

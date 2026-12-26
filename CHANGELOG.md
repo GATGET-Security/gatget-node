@@ -30,6 +30,7 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 - **Large files to a Nextcloud** are sent in parts, and go on after a break. Other WebDAV servers cannot do that; there an interrupted upload starts again.
 - **Docker:** rootless Docker and Podman are recognised and named. The app does not manage them and says so. Same for Swarm.
 - The welcome page offers three ways: connect Proxmox, start without, or try the demo.
+- **Tested before each release:** no version is published any more without passing the tests against real Samba, Nextcloud and other WebDAV servers.
 
 ### Fixed
 

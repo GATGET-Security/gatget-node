@@ -23,7 +23,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 |---|---|
 | **0.13.0**, tests | `ci.yml` green on `ee1200c`: format, translations, analysis, all 1220 tests, release APK (ARM only). The code of the app is that of `48f4266`; later commits change tests and docs only |
 | 0.13.0, SMB | Samba 4.15, 4.19 and 4.23: all 77 tests on the code of the candidate. 4.23 was new and found a dangerous gap: a link to a directory was listed as a directory, so deleting or synchronising could have gone on in what it leads to. Fixed; whatever cannot be told apart counts as a link now |
-| 0.13.0, WebDAV and between systems | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo: 104 tests pass, one skipped. Between OpenSSH, Samba, Nextcloud and Apache: all 13 pass |
+| 0.13.0, WebDAV and between systems | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo: 104 tests pass, one skipped. Between OpenSSH, Samba, Nextcloud and Apache: all 13 pass. Since then in `shares.yml`, with the three Samba versions: all green in its first run (51999551304) |
 | 0.13.0, emulators | On `05b3923`: all flows on Android 7, 14 and 16 (16 in the second attempt: Maven Central had refused the downloads of the build with 429). The release build on Android 15 on `ee1200c`. Remote access and the folder of the phone on `48f4266`: Android 10 and 16. `adb install` hung on Android 7 in both attempts of one run; Android is now restarted in between (`flows.sh`) |
 | 0.13.0, scheduled synchronisation | On Android 10 and 16 Android starts it and the files arrive on an SSH server. It failed there before because a test starts from a generated library, without the entry of the service; the service names its library now. In the release build (Android 15) files really move, with the app gone: a phone folder and an SSH server with a stored password, set up through the screens; 3 files there and 1 back (6.6 MB, one of 6 MiB), then a single change; same checksums on both sides, nothing deleted. Android was told to run the job at once; that it does so by itself after an hour was not waited for |
 | 0.13.0, Proxmox VE, Docker, SFTP | Proxmox VE 8 and 9 (27 tests each, one skipped) and SFTP on `48f4266`; Docker 24, 28 and 29 on `2556948`, nothing of it changed since |
@@ -57,7 +57,6 @@ the navigation stays. A new version on `main` is released without an approval (A
 - A real phone: memory card and USB drive as a folder, a folder taken back by Android, scheduled runs over days with the battery savers of Samsung and others, conflicts and a stop in the middle, TalkBack
 - Synchronising tens of thousands of files, several GiB, over mobile data; two systems with clocks that differ
 - Transfers after a real end of the app and a real power failure of the phone
-- The tests for SMB, WebDAV and between systems run by hand only: a workflow of their own needs a pull request for `.github/` and the approval of the owner
 - **TalkBack:** on the page of an SSH host the whole card "Sign-in" is reported as the password field, a double tap in its middle would hit the switch (seen with the release build, older than 0.13.0, not fixed). Likely wherever a form section has a single text field
 - An x86_64 device with the APK that has ARM only
 - Installing 0.13.0 over 0.12.1

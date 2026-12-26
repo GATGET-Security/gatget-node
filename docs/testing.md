@@ -10,13 +10,13 @@
 | Proxmox VE | Proxmox VE 9 and 8, each in a virtual machine: API, permissions, termproxy, SSH, containers and their files through the node (privileged and unprivileged, a cut connection, a stopped and an exchanged container, a user with sudo), a VM with guest agent, backups, updates, restarts, Docker inside a container | the phone: the app's live code runs without a screen | `tool/pve/` | `proxmox.yml` |
 | Docker | Docker 24, 28 and 29 with Compose, each a daemon of its own with a registry, one of them with a sign-in: look, act, update, failure, going back | the way to the system (`docker exec` instead of SSH or a console) | `tool/docker/` | `docker.yml` |
 | SFTP | OpenSSH 8.9 and 9.6, Dropbear, a server without SFTP and one with nothing else, locked into a directory: browse, edit, transfer, delete, full and read-only disks, connections cut at every step of a save and an upload and while undoing; copies between two servers, archives, trash, analysis; another user who swaps files and directories meanwhile; an imitated Proxmox node with containers that are exchanged while they start, talk nonsense or stay silent; real access lists, extended attributes, hard links and capabilities | the phone's file pickers | `tool/sftp/` | `sftp.yml` |
-| SMB | Samba 4.15, 4.19, 4.22 and 4.23 with nine settings (encrypted, SMB 1 only, guests, read-only, …), ksmbd and impacket: signing in, shares, files, broken and forged answers, connections that end anywhere | a NAS, Windows | `tool/smb/` | by hand |
-| WebDAV | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo with TLS: setting up, certificates, files, parts of large files, connections that end or fall silent | the browser of the sign-in | `tool/webdav/` | by hand |
-| Between systems | OpenSSH, Samba, Nextcloud and Apache: setting up as the app does it, copies from each to another that break and go on after a restart, synchronisation with changes, conflicts, deletions and a break in the middle | the folder of the phone (a stand-in for Android's side) | `tool/shares/` | by hand |
+| SMB | Samba 4.15, 4.19, 4.22 and 4.23 with nine settings (encrypted, SMB 1 only, guests, read-only, …), ksmbd and impacket: signing in, shares, files, broken and forged answers, connections that end anywhere | a NAS, Windows | `tool/smb/` | `shares.yml` |
+| WebDAV | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo with TLS: setting up, certificates, files, parts of large files, connections that end or fall silent | the browser of the sign-in | `tool/webdav/` | `shares.yml` |
+| Between systems | OpenSSH, Samba, Nextcloud and Apache: setting up as the app does it, copies from each to another that break and go on after a restart, synchronisation with changes, conflicts, deletions and a break in the middle | the folder of the phone (a stand-in for Android's side) | `tool/shares/` | `shares.yml` |
 | Scripts | apt and dnf in containers, an SSH server | Proxmox | `tool/maintenance/` | by hand |
 | Screenshots | the app's look with real fonts; the main views also at 320 dp with large text, on a tablet and with a cluster | everything else | `tool/screenshots/` | by hand |
 
-`android.yml`, `vpn.yml`, `proxmox.yml`, `docker.yml` and `sftp.yml` run when their files change, or by hand once
+`android.yml`, `vpn.yml`, `proxmox.yml`, `docker.yml`, `sftp.yml` and `shares.yml` run when their files change, or by hand once
 they are on the default branch. No test uses a real homelab or real credentials (ADR 0023).
 Latest results: [STATUS.md](context/STATUS.md).
 
