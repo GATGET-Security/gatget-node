@@ -32,6 +32,9 @@ enum SyncTrouble {
   /// What arrived was not what was sent. It was thrown away.
   damaged,
   failed,
+
+  /// An earlier run overwrote it only in part, and it cannot be repaired now.
+  broken,
 }
 
 /// Everything below a folder at one moment.
@@ -65,7 +68,7 @@ final class SyncTree {
   /// as one of them has none.
   static String keyOf(String below, {required bool fold}) => fold ? below.toLowerCase() : below;
 
-  static final _own = RegExp(r'^\..*\.gatget\.(tmp|bak)$');
+  static final _own = RegExp(r'^\..*\.gatget\.((former\.|ready\.)?tmp|bak)$');
 
   /// Looks through [root]. Throws unless it is a folder that can be read:
   /// one that is gone is not an empty one.

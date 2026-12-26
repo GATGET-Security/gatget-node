@@ -351,17 +351,46 @@ void main() {
       await expectLater(read(await s.fs(), offset: 4), _fails(FileFailure.failed));
     });
 
+    test('the start of a file does not pass for all of it', () async {
+      late void Function(HttpRequest r) answer;
+      final s = await _Server.answering((r) {
+        if (_files(r)) return;
+        r.response.headers.set('etag', '"1"');
+        answer(r);
+      });
+      final fs = await s.fs();
+      void short(HttpRequest r) => r.response
+        ..contentLength = 4
+        ..add(content.sublist(0, 4));
+      answer = short;
+      await expectLater(read(fs), _fails(FileFailure.incomplete));
+      await expectLater(FileOperations(fs).openText('/f'), _fails(FileFailure.incomplete));
+      for (final (range, kind) in [
+        ('bytes 4-6/10', FileFailure.incomplete),
+        ('bytes 4-3/10', FileFailure.failed),
+        ('bytes 4-6/7', FileFailure.changed),
+        ('bytes 4-99999999999999999999999/10', FileFailure.failed),
+        ('bytes 4-9/99999999999999999999999', FileFailure.changed),
+      ]) {
+        answer = (r) => r.response
+          ..statusCode = 206
+          ..headers.set('content-range', range)
+          ..add(content.sublist(4, 7));
+        await expectLater(read(fs, offset: 4), _fails(kind), reason: range);
+      }
+    });
+
     test('another file, less than announced, or packed', () async {
       var etag = '"2"';
       var packed = false;
-      var announced = 10;
+      var announced = 10, breaks = false;
       final s = await _Server.answering((r) async {
         if (_files(r)) return;
         r.response.headers.set('etag', etag);
         if (packed) r.response.headers.set('content-encoding', 'gzip');
-        if (announced == 10) return r.response.add(content);
+        if (announced == 10 && !breaks) return r.response.add(content);
         final socket = await r.response.detachSocket(writeHeaders: false);
-        socket.write('HTTP/1.1 200 OK\r\nEtag: $etag\r\nContent-Length: $announced\r\n\r\n0123456789');
+        socket.write('HTTP/1.1 200 OK\r\nEtag: $etag\r\nContent-Length: $announced\r\n\r\n01234');
         await socket.flush();
         socket.destroy();
       });
@@ -374,6 +403,9 @@ void main() {
       await expectLater(read(fs), throwsA(isA<RemoteFsException>()));
       packed = false;
       announced = 20;
+      await expectLater(read(fs), _fails(FileFailure.changed));
+      announced = 10;
+      breaks = true;
       await expectLater(read(fs), _fails(FileFailure.lost));
     });
   });

@@ -451,22 +451,26 @@ final class WebDavFs implements WholeFileFs {
       var skip = 0;
       if (response.statusCode == 206) {
         final range = RegExp(r'^bytes (\d+)-(\d+)/(\d+|\*)$').firstMatch(response.headers.value('content-range') ?? '');
-        if (range == null || int.parse(range[1]!) != offset) {
+        final last = int.tryParse(range?[2] ?? '');
+        if (last == null || int.tryParse(range![1]!) != offset || last < offset) {
           throw RemoteFsException(FileFailure.failed, path, 'range');
         }
-        left = int.parse(range[2]!) - offset + 1;
-        if (expect != null && range[3] != '*' && int.parse(range[3]!) != expect.size) {
+        left = last - offset + 1;
+        if (range[3] != '*' && int.tryParse(range[3]!) != seen.size) {
           throw RemoteFsException(FileFailure.changed, path);
         }
       } else {
         // The server ignores the range and sends all of it.
         skip = offset;
+        if (response.contentLength > seen.size) throw RemoteFsException(FileFailure.changed, path);
         if (response.contentLength >= 0) left = max(0, response.contentLength - offset);
       }
-      final told = left != null;
-      if (length != null && (left == null || left > length)) left = length;
-      if (length == null && left == null && expect != null) left = expect.size - offset;
-      while ((left == null || left > 0) && await _do(path, parts.moveNext)) {
+      // As long as it was said to be, whatever the answer says of itself:
+      // the start of a file must not pass for all of it.
+      final whole = seen.size - offset, wanted = length == null ? whole : min(length, whole);
+      if (left != null && left < wanted) throw RemoteFsException(FileFailure.incomplete, path);
+      left = wanted;
+      while (left! > 0 && await _do(path, parts.moveNext)) {
         var part = parts.current;
         if (skip > 0) {
           final n = min(skip, part.length);
@@ -474,14 +478,12 @@ final class WebDavFs implements WholeFileFs {
           part = Uint8List.sublistView(part, n);
           if (part.isEmpty) continue;
         }
-        if (left != null) {
-          if (part.length > left) part = Uint8List.sublistView(part, 0, left);
-          left -= part.length;
-        }
+        if (part.length > left) part = Uint8List.sublistView(part, 0, left);
+        left -= part.length;
         yield part;
       }
       // Something may end without the connection breaking.
-      if (left != null && left > 0 && (told || length == null)) throw RemoteFsException(FileFailure.incomplete, path);
+      if (left > 0) throw RemoteFsException(FileFailure.incomplete, path);
     } finally {
       unawaited(Future.sync(parts.cancel).then((_) {}, onError: (Object _) {}));
     }

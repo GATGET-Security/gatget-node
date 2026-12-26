@@ -10214,6 +10214,12 @@ abstract class AppLocalizations {
   /// **'Nextcloud then makes an app password just for this app, also with two-factor sign-in. The app never sees your real password.'**
   String get shBrowserHint;
 
+  /// No description provided for @shBrowserPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser does not know this certificate and will warn you. Compare it there with the fingerprint you confirmed before you enter your password. Or make an app password in Nextcloud yourself and type it in here.'**
+  String get shBrowserPinned;
+
   /// No description provided for @shBrowserWaiting.
   ///
   /// In en, this message translates to:
@@ -12049,6 +12055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap folders'**
   String get sySwap;
+
+  /// No description provided for @syTBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Only partly overwritten when a run broke off, and cannot be repaired right now. It is left alone on both sides.'**
+  String get syTBroken;
 
   /// No description provided for @syTChanged.
   ///

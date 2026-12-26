@@ -6326,6 +6326,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nextcloud crée alors un mot de passe réservé à cette app, même avec la double authentification. L’app ne voit jamais votre vrai mot de passe.';
 
   @override
+  String get shBrowserPinned =>
+      'Votre navigateur ne connaît pas ce certificat et affichera un avertissement. Comparez-le avec l\'empreinte que vous avez confirmée avant de saisir votre mot de passe. Ou créez vous-même un mot de passe d\'application dans Nextcloud et saisissez-le ici.';
+
+  @override
   String get shBrowserWaiting => 'En attente de votre autorisation dans le navigateur…';
 
   @override
@@ -7437,6 +7441,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sySwap => 'Inverser les dossiers';
+
+  @override
+  String get syTBroken =>
+      'Écrasé seulement en partie lors d’une exécution interrompue et impossible à réparer pour l’instant. Il reste intact des deux côtés.';
 
   @override
   String get syTChanged => 'A changé entre-temps ; la prochaine fois';

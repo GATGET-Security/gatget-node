@@ -99,7 +99,12 @@ final class _Wire {
             return end();
           }
           if (n != null) set(n - d.length);
-          if (from == b && silentAfter != null && (silentAfter = silentAfter! - d.length) < 0) silent = true;
+          // One piece can be megabytes: only the first part of it goes on.
+          if (silentAfter case final left? when from == b) {
+            silent = d.length > left;
+            if (silent) d = Uint8List.sublistView(d, 0, left);
+            silentAfter = left - d.length;
+          }
           s.pause();
           try {
             to.add(d);
@@ -841,6 +846,10 @@ void main() {
       });
 
       test('a large file goes on where it broke off, after the app was started again', () async {
+        // Someone else may have left something there.
+        Future<Set<String>> uploads() async =>
+            (await _sh(server.name, 'ls data/alice/uploads 2>/dev/null || true', web: true)).split('\n').toSet();
+        final before = await uploads();
         const size = 65 * 1000 * 1000;
         final sum = await _sum(_content(size));
         final fs = await (await server.connect()).open();
@@ -891,7 +900,7 @@ void main() {
         expect(await fs.resumeCreate('$at/.x', size: size), isNull);
         expect(await fs.resumeCreate('$at/.x', size: size + 1), isNull);
         await ops.delete(await ops.scan([await fs.stat(at)], forDeletion: true));
-        expect(await _sh(server.name, 'ls data/alice/uploads 2>/dev/null | grep gatget || true', web: true), isEmpty);
+        expect((await uploads()).difference(before), isEmpty);
       }, timeout: const Timeout(Duration(minutes: 6)));
 
       test('the answer to the last step gets lost, but the file is there', () async {

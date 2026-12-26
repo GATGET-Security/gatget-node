@@ -154,7 +154,7 @@ class _SharePageState extends ConsumerState<SharePage> {
     if (mounted) setState(() => _hasPassword = has);
   }
 
-  String _lastAddress = '';
+  late String _lastAddress = _address.text;
   void _edited() {
     if (!mounted) return;
     setState(() {
@@ -241,12 +241,13 @@ class _SharePageState extends ConsumerState<SharePage> {
   /// Looks what is at the address, and lets the user judge a certificate
   /// nobody vouches for. Nothing about the user is sent for that.
   Future<DavSite?> _find() async {
-    final uri = parseDavAddress(_address.text);
+    final asked = _address.text;
+    final uri = parseDavAddress(asked);
     if (uri == null) return null;
     final setup = ref.read(shareSetupProvider);
     var pin = uri.host == _old.host && uri.port == _old.port ? _certificate : null;
     var site = await setup.find(uri, certificate: pin);
-    if (!mounted) return null;
+    if (!mounted || _address.text != asked) return null;
     if (site.untrusted case final cert?) {
       final trusted = await showCertificateSheet(
         context,
@@ -259,7 +260,9 @@ class _SharePageState extends ConsumerState<SharePage> {
       site = await setup.find(uri, certificate: pin);
       if (site.untrusted != null) throw const ShareException(ShareFailure.certificate);
     }
-    if (mounted) setState(() => _site = site);
+    // What was found belongs to the address that was asked, and no other.
+    if (!mounted || _address.text != asked) return null;
+    setState(() => _site = site);
     return site;
   }
 
@@ -271,41 +274,49 @@ class _SharePageState extends ConsumerState<SharePage> {
         // A Nextcloud first offers the way through the browser.
         if (site == null || site.nextcloud && _password.text.isEmpty && !_keepPassword) return;
       }
+      // From here on nothing is read from the fields any more: what the user
+      // writes there meanwhile is about something else.
       final typed = _password.text;
+      final host = typed.isEmpty ? _host! : _host!.copyWith(issued: false);
       final password = typed.isNotEmpty || _guest
           ? typed
           : _keepPassword
           ? await ref.read(boundSecretsProvider).read(_old.secretKey, _old.credentialBinding) ?? ''
           : '';
-      if (mounted) await _finish(typed.isEmpty ? _host! : _host!.copyWith(issued: false), password);
+      if (mounted) await _finish(host, password);
     });
   }
 
   /// Saves only what was seen to work.
-  Future<void> _finish(ShareHost host, String password) async {
+  Future<bool> _finish(ShareHost host, String password) async {
     final settled = _dav ? await ref.read(shareSetupProvider).settle(host, password) : host;
     final connection = await ref.read(shareConnectorProvider).connect(settled, password);
     await connection.close();
-    if (mounted) await _save(settled, password);
+    return mounted && await _save(settled, password);
   }
 
-  Future<void> _save(ShareHost host, String? password) async {
+  Future<bool> _save(ShareHost host, String? password) async {
     final l = context.l10n;
     final all = ref.read(shareHostsProvider);
     final same = all.where((h) => h.id != host.id && h.sameIdentity(host)).firstOrNull;
     if (same != null && !_editing) {
       Navigator.of(context).pop(same);
-      return context.showSnack(l.shExists(same.displayName));
+      context.showSnack(l.shExists(same.displayName));
+      return false;
     }
     await ref.read(shareHostsProvider.notifier).save(host, password: host.rememberPassword ? password : '');
-    if (!mounted) return;
+    if (!mounted) return true;
     Navigator.of(context).pop(host);
     context.showSnack(l.shSaved);
+    return true;
   }
 
   Future<void> _signInBrowser(DavSite site) => _run(() async {
-    final signIn = await ref.read(shareSetupProvider).signIn(site);
-    if (!mounted) return signIn.cancel();
+    // The password belongs to the server that makes it. The address may be
+    // another one by the time it arrives.
+    final host = _host!, asked = _address.text, setup = ref.read(shareSetupProvider);
+    final signIn = await setup.signIn(site);
+    if (!mounted || _address.text != asked) return signIn.cancel();
     setState(() => _browser = signIn);
     try {
       if (!await ref.read(browserProvider)(signIn.page)) {
@@ -313,10 +324,17 @@ class _SharePageState extends ConsumerState<SharePage> {
         throw const ShareException(ShareFailure.other);
       }
       final found = await signIn.done;
-      if (!mounted || !identical(_browser, signIn)) return;
-      _user.text = found.user;
-      _remember = true;
-      await _finish(_host!.copyWith(username: found.user, rememberPassword: true, issued: true), found.password);
+      final issued = host.copyWith(username: found.user, rememberPassword: true, issued: true);
+      var kept = false;
+      try {
+        if (!mounted || !identical(_browser, signIn)) return;
+        _user.text = found.user;
+        _remember = true;
+        kept = await _finish(issued.copyWith(name: _name.text.trim()), found.password);
+      } finally {
+        // Nobody would ever use it, and it would stay valid.
+        if (!kept) unawaited(setup.revoke(issued, found.password).catchError((Object _) {}));
+      }
     } finally {
       if (mounted && identical(_browser, signIn)) setState(() => _browser = null);
     }
@@ -439,6 +457,7 @@ class _SharePageState extends ConsumerState<SharePage> {
                   ],
                   const SizedBox(height: 6),
                   Text(l.shBrowserHint, style: muted),
+                  if (site.pinned != null) ...[const SizedBox(height: 8), Text(l.shBrowserPinned, style: muted)],
                   const SizedBox(height: 6),
                   if (_browser == null)
                     Align(
@@ -529,7 +548,11 @@ class _SharePageState extends ConsumerState<SharePage> {
                       TextButton(
                         onPressed: _busy
                             ? null
-                            : () => unawaited(_save(_host!, _password.text.isEmpty ? null : _password.text)),
+                            : () => unawaited(
+                                _password.text.isEmpty
+                                    ? _save(_host!, null)
+                                    : _save(_host!.copyWith(issued: false), _password.text),
+                              ),
                         child: Text(l.shSaveAnyway),
                       ),
                   ],

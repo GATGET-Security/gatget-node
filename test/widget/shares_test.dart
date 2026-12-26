@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/share_providers.dart';
@@ -13,6 +14,7 @@ import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/data/files/share_exception.dart';
 import 'package:gatget_node/data/files/share_setup.dart';
 import 'package:gatget_node/features/files/files_page.dart';
+import 'package:gatget_node/features/files/share_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/files_app.dart';
@@ -32,9 +34,15 @@ final class _Setup implements ShareSetup {
   final asked = <String>[];
   Completer<({String user, String password})>? browser;
 
+  /// Holds back the page to sign in on.
+  Completer<void>? gate;
+  Object? noAnswer;
+  final settled = <String>[];
+
   @override
   Future<DavSite> find(Uri address, {String? certificate}) async {
     asked.add('$address $certificate');
+    if (noAnswer case final e?) throw e;
     return DavSite(
       host: address.host,
       port: address.port,
@@ -54,10 +62,16 @@ final class _Setup implements ShareSetup {
   }
 
   @override
-  Future<BrowserSignIn> signIn(DavSite site) async => _SignIn((browser = Completer()).future);
+  Future<BrowserSignIn> signIn(DavSite site) async {
+    await gate?.future;
+    return _SignIn((browser = Completer()).future);
+  }
 
   @override
-  Future<ShareHost> settle(ShareHost host, String password) async => host.copyWith(path: '/dav/${host.username}');
+  Future<ShareHost> settle(ShareHost host, String password) async {
+    settled.add('${host.host} ${host.certificate} $password');
+    return host.copyWith(path: '/dav/${host.username}');
+  }
 
   @override
   Future<void> revoke(ShareHost host, String password) async => asked.add('revoke ${host.host} $password');
@@ -211,6 +225,86 @@ void main() {
     await app.read(shareHostsProvider.notifier).remove(host.id);
     await settle(tester);
     expect(setup.asked.last, 'revoke cloud.invalid right');
+  });
+
+  testWidgets('a password a server made goes to no other server', (tester) async {
+    final app = await start(tester);
+    await add(tester, 'Nextcloud or WebDAV');
+    await type(tester, 'Address', 'a.invalid');
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byType(FilledButton));
+    setup.gate = Completer();
+    await _tap(tester, find.text('Sign in in the browser'));
+    // The first server takes its time, and the user turns to another one.
+    await type(tester, 'Address', 'b.invalid');
+    setup.gate!.complete();
+    await settle(tester);
+    setup.browser!.complete((user: 'anna', password: 'right'));
+    await settle(tester);
+    expect(setup.settled, isEmpty);
+    expect(opened, isEmpty);
+    expect(app.read(shareHostsProvider), isEmpty);
+  });
+
+  group('a cloud whose password was made in the browser', () {
+    Future<ProviderContainer> edit(WidgetTester tester, {String certificate = _pin}) async {
+      final app = await start(tester);
+      final host = ShareHost(
+        id: 'c',
+        kind: FileHostKind.webdav,
+        name: 'Cloud',
+        host: 'cloud.invalid',
+        port: 443,
+        username: 'anna',
+        path: '/dav/anna',
+        nextcloud: true,
+        issued: true,
+        certificate: certificate,
+      );
+      await app.read(shareHostsProvider.notifier).save(host, password: 'made');
+      await settle(tester);
+      unawaited(openSharePage(tester.element(find.byType(Scaffold).last), kind: host.kind, host: host));
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('one the user types instead is never taken back', (tester) async {
+      final app = await edit(tester);
+      setup.noAnswer = const ShareException(ShareFailure.unreachable);
+      await type(tester, 'App password', 'my own');
+      await _tap(tester, find.text('Connect and save'));
+      await _tap(tester, find.text('Save without a connection'));
+      final host = app.read(shareHostsProvider).single;
+      expect(host.issued, isFalse);
+      expect(setup.asked.last, 'revoke cloud.invalid made', reason: 'nobody uses that one any more');
+      await app.read(shareHostsProvider.notifier).remove(host.id);
+      await settle(tester);
+      expect(setup.asked, isNot(contains(contains('my own'))));
+    });
+
+    testWidgets('a new certificate that was confirmed is the one that counts', (tester) async {
+      final app = await edit(tester, certificate: 'OLD');
+      await type(tester, 'App password', 'right');
+      await _tap(tester, find.text('Connect and save'));
+      expect(setup.settled, isEmpty, reason: 'first the user looks at the certificate');
+      await _tap(tester, find.byType(FilledButton));
+      expect(setup.settled.single, 'cloud.invalid $_pin right');
+      expect(app.read(shareHostsProvider).single.certificate, _pin);
+    });
+  });
+
+  testWidgets('a stricter setting ends the connection that is open', (tester) async {
+    final app = await start(tester);
+    const host = ShareHost(id: 'n', kind: FileHostKind.smb, name: 'NAS', host: 'nas.invalid', port: 445);
+    await app.read(shareHostsProvider.notifier).save(host, password: 'right');
+    final connections = app.read(fileConnectionsProvider)..hold('n');
+    await connections.open('n', prompter: null);
+    await app.read(shareHostsProvider.notifier).save(host.copyWith(encrypted: true), password: 'right');
+    await settle(tester);
+    await connections.open('n', prompter: null);
+    expect([for (final o in opened) o.$1.encrypted], [false, true]);
+    connections.release('n');
+    await tester.pump(const Duration(minutes: 2));
   });
 
   testWidgets('a folder of the phone: added, named and given back', (tester) async {

@@ -31,7 +31,8 @@ final class LiveShareSetup implements ShareSetup {
             ? '${place.address.path}/$_script/webdav${WebDavAddress.encodePath(place.inside)}'
             : place.address.path,
         nextcloud: place.nextcloud,
-        pinned: certificate != null && place.certificate?.sha256 == certificate ? certificate : null,
+        // With it nothing else would have been let through.
+        pinned: certificate,
       );
     } on WebDavException catch (e) {
       final cert = e.certificate;

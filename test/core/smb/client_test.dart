@@ -172,6 +172,15 @@ void main() {
       final fake = _Fake((_, _, _) => (0, _listing(_entry(encodeUtf16('.'), last: true))));
       await expectLater(SmbClient(fake, host: 'x').list(_handle()).drain<void>(), _fails(SmbFailure.protocol));
       expect(fake.asked, lessThan(200));
+      final part = [for (var i = 0; i < 2000; i++) ..._entry(encodeUtf16('$i'), last: i == 1999)];
+      final names = _Fake((_, _, _) => (0, _listing(Uint8List.fromList(part))));
+      await expectLater(SmbClient(names, host: 'x').list(_handle()).drain<void>(), _fails(SmbFailure.protocol));
+      expect(names.asked, SmbClient.maxListed ~/ 2000 + 1);
+    });
+
+    test('a name longer than any can be', () {
+      final long = encodeUtf16('a' * 600);
+      expect(() => SmbClient.parseDirectory(_entry(long, last: true)), _fails(SmbFailure.protocol));
     });
   });
 

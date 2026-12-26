@@ -6287,6 +6287,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Nextcloud cria então uma senha só para este app, também com dois fatores. O app nunca vê sua senha real.';
 
   @override
+  String get shBrowserPinned =>
+      'Seu navegador não conhece este certificado e vai avisar. Compare-o lá com a impressão digital que você confirmou antes de digitar sua senha. Ou crie você mesmo uma senha de aplicativo no Nextcloud e digite-a aqui.';
+
+  @override
   String get shBrowserWaiting => 'Aguardando você permitir o acesso no navegador…';
 
   @override
@@ -7383,6 +7387,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sySwap => 'Trocar pastas';
+
+  @override
+  String get syTBroken =>
+      'Só foi substituído em parte quando uma execução foi interrompida e não pode ser reparado agora. Fica intocado nos dois lados.';
 
   @override
   String get syTChanged => 'Mudou nesse meio-tempo; na próxima vez';

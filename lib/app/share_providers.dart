@@ -60,7 +60,9 @@ class ShareHosts extends Notifier<List<ShareHost>> {
     final secrets = ref.read(boundSecretsProvider);
     final saved = _saved;
     final i = saved.indexWhere((h) => h.id == host.id);
-    final moved = i >= 0 && !saved[i].sameIdentity(host);
+    final old = i < 0 ? null : saved[i];
+    final moved = old != null && !old.sameIdentity(host);
+    if (old != null && old.issued && (password != null || moved)) await _revoke(old, unless: password);
     if (moved) await _forgetFiles(host.id);
     final keep = host.rememberPassword && !host.guest && host.kind != FileHostKind.device;
     if (!keep || password != null && password.isEmpty || password == null && moved) {
@@ -68,7 +70,9 @@ class ShareHosts extends Notifier<List<ShareHost>> {
     } else if (password != null) {
       await secrets.write(host.secretKey, host.credentialBinding, password);
     }
-    i >= 0 ? saved[i] = host : saved.add(host);
+    // Without the password the server made, the next one is the user's own.
+    final now = moved && password == null ? host.copyWith(issued: false) : host;
+    i >= 0 ? saved[i] = now : saved.add(now);
     await _persist(saved);
   }
 
@@ -76,12 +80,7 @@ class ShareHosts extends Notifier<List<ShareHost>> {
     final host = _saved.where((h) => h.id == id).firstOrNull;
     if (host == null || _demoMode) return;
     final secrets = ref.read(boundSecretsProvider);
-    if (host.issued) {
-      // Out of reach, it stays in the list of devices on the server, where
-      // the user can end it as well.
-      final password = await secrets.read(host.secretKey, host.credentialBinding);
-      if (password != null) unawaited(ref.read(shareSetupProvider).revoke(host, password).catchError((Object _) {}));
-    }
+    if (host.issued) await _revoke(host);
     await secrets.delete(host.secretKey);
     await _persist(_saved..removeWhere((h) => h.id == id));
     if (host.kind == FileHostKind.device) await ref.read(deviceFoldersProvider).release(host.path);
@@ -89,6 +88,15 @@ class ShareHosts extends Notifier<List<ShareHost>> {
     final kv = ref.read(keyValueStoreProvider);
     await kv.remove(FileFavorites.keyOf(id));
     await kv.remove(FileConnections.leftoversKey(id));
+  }
+
+  /// Ends the password the server of [host] made for this app, if it is not
+  /// the one that stays. Out of reach, it remains in the list of devices on
+  /// the server, where the user can end it as well.
+  Future<void> _revoke(ShareHost host, {String? unless}) async {
+    final password = await ref.read(boundSecretsProvider).read(host.secretKey, host.credentialBinding);
+    if (password == null || password == unless) return;
+    unawaited(ref.read(shareSetupProvider).revoke(host, password).catchError((Object _) {}));
   }
 
   Future<void> _forgetFiles(String id) async {

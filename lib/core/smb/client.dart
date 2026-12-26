@@ -495,17 +495,21 @@ final class SmbClient {
 
   // --- Directories --------------------------------------------------------------
 
+  /// More than anybody keeps in one directory: a server without an end would
+  /// fill the memory of the phone.
+  static const maxListed = 500000;
+
   /// Everything in the directory [h], in the parts the server sends.
   Stream<List<SmbInfo>> list(SmbHandle h) async* {
     final most = min(session.maxTransact, 256 * 1024);
-    var empty = 0;
+    var empty = 0, all = 0;
     for (var first = true; ; first = false) {
       final answer = await _directory(h, most, first: first);
       if (answer == null) return;
       final part = parseDirectory(answer);
       // It has to come to an end.
       empty = part.isEmpty ? empty + 1 : 0;
-      if (empty > 100) throw const SmbException.protocol('endless directory');
+      if (empty > 100 || (all += part.length) > maxListed) throw const SmbException.protocol('endless directory');
       if (part.isNotEmpty) yield part;
     }
   }
@@ -549,7 +553,10 @@ final class SmbClient {
     final out = <SmbInfo>[];
     for (var at = 0; ;) {
       final next = r.u32(at);
-      final name = r.text(at + 104, r.u32(at + 60));
+      // Longer than any name can be, all of them could be the same bytes.
+      final length = r.u32(at + 60);
+      if (length > 1024) throw const SmbException.protocol('name');
+      final name = r.text(at + 104, length);
       final attributes = r.u32(at + 56);
       if (dots ? name == '..' || name == '.' : isName(name)) {
         out.add(

@@ -5796,6 +5796,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shBrowserHint => 'Nextcloud 会为本应用单独创建应用密码，双重验证也适用。应用不会看到你的真实密码。';
 
   @override
+  String get shBrowserPinned => '浏览器不认识此证书，会显示警告。输入密码之前，请在浏览器中将其与你确认过的指纹进行比对。或者自行在 Nextcloud 中创建应用密码，并在此处输入。';
+
+  @override
   String get shBrowserWaiting => '正在等待你在浏览器中允许访问…';
 
   @override
@@ -6823,6 +6826,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sySwap => '交换文件夹';
+
+  @override
+  String get syTBroken => '上次运行中断时只覆盖了一部分，目前无法修复。两侧都保持不动。';
 
   @override
   String get syTChanged => '期间已更改；下次处理';

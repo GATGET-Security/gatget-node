@@ -17,6 +17,7 @@ String describeSyncTrouble(AppLocalizations l, SyncTrouble t) => switch (t) {
   SyncTrouble.noSpace => l.fmErrNoSpace,
   SyncTrouble.damaged => l.syTDamaged,
   SyncTrouble.failed => l.syTFailed,
+  SyncTrouble.broken => l.syTBroken,
 };
 
 String describeSyncStop(AppLocalizations l, SyncStop s) => switch (s) {

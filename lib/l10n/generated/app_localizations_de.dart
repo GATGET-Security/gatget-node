@@ -6309,6 +6309,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nextcloud erstellt dann ein App-Passwort nur für diese App, auch bei Zwei-Faktor-Anmeldung. Dein eigentliches Passwort sieht die App nie.';
 
   @override
+  String get shBrowserPinned =>
+      'Dein Browser kennt dieses Zertifikat nicht und wird warnen. Vergleiche es dort mit dem bestätigten Fingerabdruck, bevor du dein Passwort eingibst. Oder erstelle in Nextcloud selbst ein App-Passwort und gib es hier ein.';
+
+  @override
   String get shBrowserWaiting => 'Warte, bis du im Browser den Zugriff erlaubst …';
 
   @override
@@ -7410,6 +7414,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sySwap => 'Ordner tauschen';
+
+  @override
+  String get syTBroken =>
+      'Bei einem abgebrochenen Lauf nur teilweise überschrieben und gerade nicht zu reparieren. Sie bleibt auf beiden Seiten unberührt.';
 
   @override
   String get syTChanged => 'Hat sich inzwischen geändert; nächstes Mal';

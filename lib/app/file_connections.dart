@@ -14,6 +14,10 @@ import 'providers.dart';
 import 'share_providers.dart';
 import 'ssh_providers.dart';
 
+/// Where hidden files of broken connections are remembered. A run in the
+/// background has none: only the open app knows which ones it still needs.
+final leftoversStoreProvider = Provider<KeyValueStore?>((ref) => ref.watch(keyValueStoreProvider));
+
 /// Open connections of the file manager. Switching the server ends all of
 /// them, like the terminal sessions.
 final fileConnectionsProvider = Provider<FileConnections>((ref) {
@@ -25,7 +29,7 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
       _ => throw StateError('unknown host'),
     },
     (id) => ref.read(fileHostsProvider).byId(id),
-    store: ref.read(keyValueStoreProvider),
+    store: ref.read(leftoversStoreProvider),
   );
   // An edited or deleted host never keeps its old connection.
   ref
@@ -69,7 +73,14 @@ final class FileConnections {
   final _needed = <String>{};
   bool _disposed = false;
 
-  static String _identity(FileHost h) => '${h.credentialBinding}|${h.hostKeyFingerprint}';
+  static String _identity(FileHost h) =>
+      '${h.credentialBinding}|${h.hostKeyFingerprint}|${h is ShareHost && h.encrypted}';
+
+  /// Whether a connection made for [then] still is one the user wants [now].
+  /// A host key that was confirmed for the first time is no change.
+  static bool _fits(FileHost then, FileHost now) =>
+      _identity(then) == _identity(now) ||
+      then.hostKeyFingerprint == null && now is! ShareHost && then.credentialBinding == now.credentialBinding;
 
   /// Keeps the connection to [hostId] until [release].
   void hold(String hostId) {
@@ -118,7 +129,7 @@ final class FileConnections {
       final connection = await _connect(host, prompter);
       // Accepting a new host key changes the host while connecting.
       final now = _host(hostId);
-      if (_disposed || now == null || now.credentialBinding != host.credentialBinding) {
+      if (_disposed || now == null || !_fits(host, now)) {
         unawaited(connection.close());
         throw const RemoteFsException(FileFailure.lost);
       }

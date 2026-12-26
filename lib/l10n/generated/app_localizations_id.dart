@@ -6023,6 +6023,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Nextcloud lalu membuat kata sandi khusus untuk aplikasi ini, juga dengan dua faktor. Aplikasi tidak pernah melihat kata sandi aslimu.';
 
   @override
+  String get shBrowserPinned =>
+      'Browser Anda tidak mengenal sertifikat ini dan akan memberi peringatan. Bandingkan di sana dengan sidik jari yang Anda konfirmasi sebelum memasukkan kata sandi. Atau buat sendiri kata sandi aplikasi di Nextcloud dan masukkan di sini.';
+
+  @override
   String get shBrowserWaiting => 'Menunggu kamu mengizinkan akses di browser …';
 
   @override
@@ -7086,6 +7090,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sySwap => 'Tukar folder';
+
+  @override
+  String get syTBroken =>
+      'Hanya tertimpa sebagian saat proses terputus, dan belum dapat diperbaiki. Dibiarkan di kedua sisi.';
 
   @override
   String get syTChanged => 'Berubah sementara itu; lain kali';

@@ -5,6 +5,7 @@ import '../data/storage/stores.dart';
 import '../data/sync/sync_pair.dart';
 import '../data/sync/sync_platform.dart';
 import 'container_files.dart';
+import 'file_connections.dart';
 import 'providers.dart';
 import 'ssh_providers.dart';
 import 'sync_providers.dart';
@@ -21,6 +22,7 @@ Future<void> runScheduledSync(KeyValueStore store) async {
     retry: (_, _) => null,
     overrides: [
       keyValueStoreProvider.overrideWithValue(store),
+      leftoversStoreProvider.overrideWithValue(null),
       demoModeProvider.overrideWithValue(false),
       containerHostsProvider.overrideWithBuild((_, _) => const <SshHost>[]),
     ],

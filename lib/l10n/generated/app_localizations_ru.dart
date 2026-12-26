@@ -6498,6 +6498,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Nextcloud создаст пароль только для этого приложения, в том числе при двухфакторном входе. Ваш настоящий пароль приложение не увидит.';
 
   @override
+  String get shBrowserPinned =>
+      'Браузер не знает этот сертификат и покажет предупреждение. Прежде чем вводить пароль, сравните его там с подтверждённым отпечатком. Или создайте пароль приложения в Nextcloud сами и введите его здесь.';
+
+  @override
   String get shBrowserWaiting => 'Ожидание разрешения в браузере…';
 
   @override
@@ -7641,6 +7645,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sySwap => 'Поменять папки местами';
+
+  @override
+  String get syTBroken =>
+      'Перезаписан лишь частично из-за прерванного запуска, и сейчас его нельзя восстановить. На обеих сторонах он не изменяется.';
 
   @override
   String get syTChanged => 'Изменился за это время; в следующий раз';

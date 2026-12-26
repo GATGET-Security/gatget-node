@@ -6308,6 +6308,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nextcloud crea entonces una contraseña solo para esta app, también con doble factor. La app nunca ve tu contraseña real.';
 
   @override
+  String get shBrowserPinned =>
+      'Tu navegador no conoce este certificado y te avisará. Compáralo allí con la huella que confirmaste antes de escribir tu contraseña. O crea tú mismo una contraseña de aplicación en Nextcloud e introdúcela aquí.';
+
+  @override
   String get shBrowserWaiting => 'Esperando a que permitas el acceso en el navegador…';
 
   @override
@@ -7413,6 +7417,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sySwap => 'Intercambiar carpetas';
+
+  @override
+  String get syTBroken =>
+      'Se sobrescribió solo en parte al interrumpirse una ejecución y ahora no se puede reparar. No se toca en ningún lado.';
 
   @override
   String get syTChanged => 'Cambió entretanto; la próxima vez';
