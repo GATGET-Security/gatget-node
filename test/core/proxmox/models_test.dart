@@ -326,6 +326,55 @@ void main() {
       expect(parseSmartTemperature({'type': 'text', 'text': 'nothing'}), isNull);
     });
 
+    test('every SMART value, as a table and as text', () {
+      final ata = DiskSmart.fromJson({
+        'type': 'ata',
+        'health': 'PASSED',
+        'attributes': [
+          {
+            'id': '  5',
+            'name': 'Reallocated_Sector_Ct',
+            'value': 97,
+            'worst': 97,
+            'threshold': 140,
+            'raw': '12',
+            'flags': 'PO--CK',
+            'fail': 'NOW',
+          },
+          {
+            'id': '  9',
+            'name': 'Power_On_Hours',
+            'value': 83,
+            'worst': 83,
+            'threshold': 0,
+            'raw': '12843',
+            'fail': '-',
+          },
+          {'id': ' 10'},
+        ],
+      });
+      expect(ata.attributes, hasLength(2));
+      final a = ata.attributes.first;
+      expect((a.id, a.name, a.value, a.worst, a.threshold, a.raw), (5, 'Reallocated Sector Ct', 97, 97, 140, '12'));
+      expect(ata.attributes.map((a) => a.failing), [true, false]);
+      expect(ata.lines, isEmpty);
+
+      final nvme = DiskSmart.fromJson({
+        'type': 'text',
+        'health': 'PASSED',
+        'text':
+            '\nSMART/Health Information (NVMe Log 0x02)\nCritical Warning:                   0x00\n'
+            'Temperature:                        36 Celsius\nData Units Written:   41,250,118 [21.1 TB]\n\n',
+      });
+      expect(nvme.lines, [
+        ('Critical Warning', '0x00'),
+        ('Temperature', '36 Celsius'),
+        ('Data Units Written', '41,250,118 [21.1 TB]'),
+      ]);
+      expect(DiskSmart.fromJson({'health': 'UNKNOWN', 'type': 'text', 'text': ''}).isEmpty, isTrue);
+      expect(DiskSmart.fromJson(const {}).isEmpty, isTrue);
+    });
+
     test('zfs pool and latest backup per guest', () {
       final pool = ZfsPool.fromJson({
         'name': 'rpool',

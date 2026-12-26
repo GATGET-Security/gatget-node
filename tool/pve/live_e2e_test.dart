@@ -307,10 +307,12 @@ void main() {
         )).any((i) => i.ipv4.any((a) => a.startsWith('10.0.2.100'))),
         isTrue,
       );
-      expect(
-        (await read('storageOverview', () => r.storageOverview(_node))).storages.map((s) => s.storage),
-        containsAll(['local', 'thin']),
-      );
+      final storage = await read('storageOverview', () => r.storageOverview(_node));
+      expect(storage.storages.map((s) => s.storage), containsAll(['local', 'thin']));
+      // A virtual drive has no values, but the request and its answer are real.
+      for (final d in storage.disks) {
+        await read('diskSmart', () => r.diskSmart(_node, d.devPath));
+      }
       expect(
         (await read('storagesFor', () => r.storagesFor(_node, 'rootdir'))).map((s) => s.storage),
         contains('thin'),
