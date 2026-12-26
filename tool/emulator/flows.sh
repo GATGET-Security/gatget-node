@@ -9,14 +9,20 @@ set -euo pipefail
 locale=$1 size=$2 density=$3 font=$4
 adb="adb -s emulator-5554"
 
+restart_android() {
+  $adb shell "setprop ctl.restart zygote"
+  sleep 8
+  local end=$((SECONDS + 180))
+  until [ "$(timeout 20 $adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] &&
+    timeout 20 $adb shell pm path android >/dev/null 2>&1; do
+    [ $SECONDS -lt $end ] || { echo "The emulator did not come back."; exit 1; }
+    sleep 2
+  done
+}
+
 tool/emulator/prepare.sh
-$adb shell "setprop persist.sys.locale $locale; setprop ctl.restart zygote"
-sleep 8
-end=$((SECONDS + 180))
-until [ "$($adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && $adb shell pm path android >/dev/null 2>&1; do
-  [ $SECONDS -lt $end ] || { echo "The emulator did not come back."; exit 1; }
-  sleep 2
-done
+$adb shell "setprop persist.sys.locale $locale"
+restart_android
 $adb shell "wm size $size; wm density $density; settings put system font_scale $font; settings put global hide_error_dialogs 1"
 $adb shell "settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0"
 sleep 3
@@ -32,9 +38,10 @@ done
 pki=$({ cat "$dir/0.crt" "$dir/0.key"; printf '#'; cat "$dir/1.crt" "$dir/1.key"; } | base64 -w0)
 
 $adb logcat -c || true
-# On Android 7 "adb install" sometimes never returns (seen four times, always
-# before the app was on the device). Only that is tried again, once: as soon as
-# a test has begun, its result counts, whatever it is.
+# On Android 7 "adb install" sometimes never returns, always before the app was
+# on the device. A second one often hangs as well, so Android starts anew in
+# between. Only that is tried again, once: as soon as a test has begun, its
+# result counts, whatever it is.
 stuck_after=${GN_STUCK_AFTER:-180} stuck=
 run_flows() {
   local log=$dir/flows.log built="" pid shown
@@ -66,6 +73,8 @@ if [ -n "$stuck" ]; then
   adb kill-server || true
   timeout 60 adb start-server
   timeout 60 $adb wait-for-device
+  restart_android
+  sleep 3
   status=0
   run_flows || status=$?
 fi
