@@ -1070,13 +1070,20 @@ echo made
       await app.maintenance.link(_nodeTarget, app.c.read(sshHostsProvider.notifier).byId('root')!, prompter: prompter);
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    test('files of a VM through the guest agent: measured, not part of the app', () async {
-      final app = await _withToken('full');
-      final vm = await app.guest(200);
-      final repo = app.repo as LiveProxmoxRepository;
-      // ignore: avoid_print
-      await probeVmFiles(repo.client, vm.ref, (line) => print('PROBE $line'));
-    }, timeout: const Timeout(Duration(minutes: 20)));
+    // Only on request (PVE_PROBE=1): takes a quarter of an hour and belongs to
+    // docs/research/vm-files.md, not to the app.
+    test(
+      'files of a VM through the guest agent: measured, not part of the app',
+      () async {
+        final app = await _withToken('full');
+        final vm = await app.guest(200);
+        final repo = app.repo as LiveProxmoxRepository;
+        // ignore: avoid_print
+        await probeVmFiles(repo.client, vm.ref, (line) => print('PROBE $line'));
+      },
+      skip: Platform.environment['PVE_PROBE'] != '1',
+      timeout: const Timeout(Duration(minutes: 20)),
+    );
 
     test('what a look inside says about SSH', () async {
       final backend = app.c.read(maintenanceBackendProvider);

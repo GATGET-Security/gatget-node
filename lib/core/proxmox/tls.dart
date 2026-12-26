@@ -115,7 +115,9 @@ final class PinnedHttpClientFactory {
   HttpClient create() {
     final client = HttpClient(context: securityContext)
       ..connectionTimeout = connectionTimeout
-      ..idleTimeout = const Duration(seconds: 15)
+      // Proxmox closes a connection that rests for 5 seconds. A request sent
+      // at that moment gets no answer, and a write is then of unknown outcome.
+      ..idleTimeout = const Duration(seconds: 3)
       ..userAgent = userAgent
       ..autoUncompress = true;
     client.badCertificateCallback = (cert, requestHost, port) => acceptCertificate(cert, requestHost);

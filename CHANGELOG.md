@@ -28,6 +28,10 @@ settings stay.
 - The storage view no longer repeats the list of backups.
 - **Setting up SSH for a VM or container:** addresses that only exist inside the system, such as those of Docker, are no longer offered.
 
+### Fixed
+
+- Now and then an action failed with "Connection closed" although the server was fine: the app used a connection the server was just closing.
+
 ## [0.11.0] – 2026-12-25
 
 Files of all containers through the SSH access to their Proxmox host, reading
