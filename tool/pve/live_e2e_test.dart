@@ -30,12 +30,15 @@ import 'package:gatget_node/data/connection/server_connector.dart';
 import 'package:gatget_node/data/files/container_command.dart';
 import 'package:gatget_node/data/files/file_connection.dart';
 import 'package:gatget_node/data/live/console_exec.dart';
+import 'package:gatget_node/data/live/live_repository.dart';
 import 'package:gatget_node/data/maintenance/target.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
 import 'package:gatget_node/data/storage/stores.dart';
+
+import 'vm_files_probe.dart';
 
 const _node = 'pve';
 final _nodeTarget = MaintenanceTarget.node(_node);
@@ -1064,6 +1067,14 @@ echo made
       await gone(110);
       await app.maintenance.link(_nodeTarget, app.c.read(sshHostsProvider.notifier).byId('root')!, prompter: prompter);
     }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('files of a VM through the guest agent: measured, not part of the app', () async {
+      final app = await _withToken('full');
+      final vm = await app.guest(200);
+      final repo = app.repo as LiveProxmoxRepository;
+      // ignore: avoid_print
+      await probeVmFiles(repo.client, vm.ref, (line) => print('PROBE $line'));
+    }, timeout: const Timeout(Duration(minutes: 20)));
 
     test('what a look inside says about SSH', () async {
       final backend = app.c.read(maintenanceBackendProvider);
