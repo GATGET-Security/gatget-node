@@ -39,6 +39,19 @@ void main() {
     return out.takeBytes();
   }
 
+  test('a folder is called what the user knows it as', () {
+    String at(String id) => ShareHost(
+      id: 'x',
+      kind: FileHostKind.device,
+      name: 'x',
+      path: 'content://com.android.externalstorage.documents/tree/${Uri.encodeComponent(id)}',
+    ).address;
+    expect(at('primary:Documents/My notes'), 'Documents/My notes');
+    expect(at('home:My notes'), 'Documents/My notes');
+    expect(at('home:'), 'Documents');
+    expect(at('12F3-4567:DCIM'), 'DCIM');
+  });
+
   test('writes, reads, goes on and compares', () async {
     final fs = await open();
     final ops = FileOperations(fs);

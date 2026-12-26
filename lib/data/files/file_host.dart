@@ -235,7 +235,9 @@ final class ShareHost implements FileHost {
   String get _folder {
     final id = Uri.tryParse(path)?.pathSegments.lastOrNull ?? '';
     final at = id.indexOf(':');
-    return at < 0 ? id : id.substring(at + 1);
+    final below = id.substring(at + 1);
+    // Up to Android 10 the documents are a place of their own.
+    return id.startsWith('home:') ? 'Documents${below.isEmpty ? '' : '/$below'}' : below;
   }
 
   @override

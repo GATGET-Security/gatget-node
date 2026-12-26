@@ -263,7 +263,9 @@ class FolderBridge(private val context: Context, messenger: BinaryMessenger) : M
 
     /** Only the internal storage tells without a permission. */
     private fun space(tree: String): Map<String, Any?>? {
-        if (!DocumentsContract.getTreeDocumentId(Uri.parse(tree)).startsWith("primary:")) return null
+        // "home:" are the documents, up to Android 10.
+        val volume = DocumentsContract.getTreeDocumentId(Uri.parse(tree)).substringBefore(':')
+        if (volume != "primary" && volume != "home") return null
         @Suppress("DEPRECATION")
         val disk = StatFs(Environment.getExternalStorageDirectory().path)
         return mapOf("total" to disk.totalBytes, "free" to disk.availableBytes)
