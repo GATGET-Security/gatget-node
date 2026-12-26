@@ -577,22 +577,29 @@ final class SmbClient {
 
   /// The content from [offset] on, several requests ahead of the reader but
   /// never more than fits into a few megabytes.
+  ///
+  /// At the size it had when it was opened the server is asked whether it grew
+  /// since. Reading past the end would tell as well, but ksmbd signs that
+  /// answer wrongly, and then the connection would be over.
   Stream<Uint8List> readAll(SmbHandle h, {int offset = 0, int? length}) async* {
     final end = length == null ? null : offset + length;
-    final known = h.info.size;
+    var known = h.info.size;
     final ahead = Queue<({int at, int size, Future<Uint8List> content})>();
     for (var next = offset; ;) {
-      while (ahead.length < _reading.window && (end == null || next < end)) {
-        // What was not there when it was opened is asked for piece by piece.
-        if (next >= known && ahead.isNotEmpty) break;
-        var size = _reading.sizeFor(session.maxRead, _credits);
-        if (next < known) size = min(size, known - next);
+      while (ahead.length < _reading.window && next < known && (end == null || next < end)) {
+        var size = min(_reading.sizeFor(session.maxRead, _credits), known - next);
         if (end != null) size = min(size, end - next);
-        final content = _reading.time(size, () => read(h, next, size), session.maxRead)..ignore();
-        ahead.add((at: next, size: size, content: content));
+        final at = next;
+        final content = _reading.time(size, () => read(h, at, size), session.maxRead)..ignore();
+        ahead.add((at: at, size: size, content: content));
         next += size;
       }
-      if (ahead.isEmpty) return;
+      if (ahead.isEmpty) {
+        if (end != null && next >= end) return;
+        known = (await info(h)).size;
+        if (next >= known) return;
+        continue;
+      }
       final (:at, :size, :content) = ahead.removeFirst();
       for (var have = 0; have < size;) {
         final part = have == 0 ? await content : await read(h, at + have, size - have);

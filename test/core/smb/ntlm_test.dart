@@ -8,6 +8,7 @@ import 'package:gatget_node/core/smb/ntlm.dart';
 import 'package:gatget_node/core/smb/smb_exception.dart';
 import 'package:gatget_node/core/smb/socket_transport.dart';
 import 'package:gatget_node/core/smb/spnego.dart';
+import 'package:pointycastle/export.dart' show KeyParameter, RC4Engine;
 
 Uint8List _hex(String s) {
   final h = s.replaceAll(RegExp(r'\s'), '');
@@ -115,25 +116,8 @@ void main() {
     final r = ByteReader(n.answer(_challenge()));
     final nt = r.slice(r.u32(24), r.u16(20));
     final base = _hmac(_hex('0c868a403bfd7a93a3001ef22ef02e3f'), nt.sublist(0, 16));
-    // RC4 by hand.
-    final s = List.generate(256, (i) => i);
-    void swap(int i, int j) {
-      final kept = s[i];
-      s[i] = s[j];
-      s[j] = kept;
-    }
-
-    for (var i = 0, j = 0; i < 256; i++) {
-      j = (j + s[i] + base[i % 16]) & 255;
-      swap(i, j);
-    }
     final secret = r.slice(r.u32(56), r.u16(52));
-    final out = <int>[];
-    for (var i = 1, j = 0; i <= 16; i++) {
-      j = (j + s[i]) & 255;
-      swap(i, j);
-      out.add(secret[i - 1] ^ s[(s[i] + s[j]) & 255]);
-    }
+    final out = (RC4Engine()..init(false, KeyParameter(base))).process(secret);
     expect(out, n.sessionKey);
   });
 
