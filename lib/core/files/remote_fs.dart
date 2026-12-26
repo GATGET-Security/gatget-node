@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'remote_file.dart';
+import 'remote_path.dart';
 
 enum FileFailure {
   notFound,
@@ -76,6 +77,62 @@ final class FileSystemInfo {
   final bool readOnly;
 }
 
+/// What a file system can do, and what not. The rules and the pages go by
+/// this and offer nothing that would not be done, or only seem to be
+/// (ADR 0040).
+final class FileTraits {
+  const FileTraits({
+    this.system = false,
+    this.rights = false,
+    this.links = false,
+    this.partialWrites = false,
+    this.setsModified = false,
+    this.caseSensitive = true,
+    this.modifiedStep = const Duration(seconds: 1),
+    this.forbidden = '',
+    this.windowsNames = false,
+  });
+
+  /// The disk of a computer: with `/etc`, `/proc` and what else a system
+  /// needs. Otherwise it is a share or a folder, where a directory of that
+  /// name is one like any other.
+  final bool system;
+
+  /// Permissions and owners as on Unix.
+  final bool rights;
+  final bool links;
+
+  /// A file can be written from any position on, so a broken upload goes on
+  /// where it stopped. If not, a file only arrives as a whole.
+  final bool partialWrites;
+
+  /// A copy can get the date of its original.
+  final bool setsModified;
+
+  /// Whether `a` and `A` are two files.
+  final bool caseSensitive;
+
+  /// The smallest difference between two dates that shows.
+  final Duration modifiedStep;
+
+  /// Characters no name may have here, besides `/`.
+  final String forbidden;
+
+  /// Names must not end with a dot or blank, nor be one of a device (`CON`).
+  final bool windowsNames;
+
+  /// A Unix system, over SFTP.
+  static const unix = FileTraits(system: true, rights: true, links: true, partialWrites: true, setsModified: true);
+
+  /// Whether a file may be called [name] here.
+  bool accepts(String name) {
+    if (!RemotePath.isValidName(name) || name.split('').any(forbidden.contains)) return false;
+    return !windowsNames || !name.endsWith('.') && !name.endsWith(' ') && !_devices.hasMatch(name);
+  }
+
+  static final _devices = RegExp(r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)', caseSensitive: false);
+}
+
 /// A file opened for writing. Chunks go to the end of what was written.
 abstract interface class RemoteWriter {
   Future<void> add(Uint8List chunk);
@@ -110,6 +167,8 @@ abstract interface class RemoteWriter {
 /// [RemoteFsException]. None of them asks, overwrites or deletes more than
 /// its name says; the rules for that are in `file_operations.dart`.
 abstract interface class RemoteFs {
+  FileTraits get traits;
+
   /// The directory a session starts in.
   Future<String> home();
 
@@ -144,7 +203,7 @@ abstract interface class RemoteFs {
   Future<void> setModified(String path, DateTime modified);
 
   /// With [expect] only if it still is a file with that owner and those
-  /// permissions, and not one that took its name: else
+  /// permissions (or that [RemoteFile.version]), and not one that took its name: else
   /// [FileFailure.changed].
   Stream<Uint8List> read(String path, {int offset = 0, int? length, RemoteFile? expect});
 
@@ -153,8 +212,9 @@ abstract interface class RemoteFs {
 
   /// Creates [path], also to be read; fails with [FileFailure.exists] if it is there. The
   /// new file is private (0600) before the first byte is written if
-  /// [private].
-  Future<RemoteWriter> create(String path, {bool private = false});
+  /// [private] and there are such rights. [size] is what will be written, if
+  /// that is known: some protocols have to say it first.
+  Future<RemoteWriter> create(String path, {bool private = false, int? size});
 
   /// Writes into the existing file, starting at [offset]. Nothing is cut.
   Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false});
@@ -163,10 +223,40 @@ abstract interface class RemoteFs {
   Future<void> close();
 }
 
+/// A file system that takes files only as a whole ([FileTraits.partialWrites]
+/// is false): what is there is always complete, the old or the new content.
+///
+/// A file that [create] began is not there before [RemoteWriter.flush], which
+/// ends it: nothing can be added after that. [openForWriting] is not possible.
+abstract interface class WholeFileFs implements RemoteFs {
+  /// Exchanges the content of the existing file [path] in one step, if it
+  /// still is what [was] says ([RemoteFile.version]), else
+  /// [FileFailure.changed]. Returns the file as it is now.
+  Future<RemoteFile> replaceContent(
+    String path,
+    Stream<Uint8List> Function() open,
+    int size, {
+    required RemoteFile was,
+    void Function(int bytes)? onProgress,
+  });
+
+  /// Copies one file without its content passing through this device. Fails
+  /// with [FileFailure.exists] if there is something at [to].
+  Future<void> copyFile(String from, String to);
+
+  /// Goes on with a file that [create] began and a broken connection cut off.
+  /// `null` if the server kept nothing of it, as most do.
+  Future<({RemoteWriter writer, int offset})?> resumeCreate(String path, {required int size});
+
+  /// Gives up what such an attempt left.
+  Future<void> dropCreate(String path);
+}
+
 /// See [RemoteFs.read].
 void checkExpected(RemoteFile? expect, RemoteFile now) {
   if (expect == null) return;
-  if (now.type != expect.type || now.uid != expect.uid || now.gid != expect.gid || now.mode != expect.mode) {
+  final other = now.version != null && expect.version != null && now.version != expect.version;
+  if (other || now.type != expect.type || now.uid != expect.uid || now.gid != expect.gid || now.mode != expect.mode) {
     throw RemoteFsException(FileFailure.changed, now.path);
   }
 }

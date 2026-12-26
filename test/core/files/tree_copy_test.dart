@@ -255,11 +255,14 @@ final class _Changing implements RemoteFs {
   @override
   Future<void> close() => _fs.close();
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) => _fs.create(path, private: private);
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) =>
+      _fs.create(path, private: private, size: size);
   @override
   Future<FileSystemInfo?> fileSystem(String path) => _fs.fileSystem(path);
   @override
   Future<String> home() => _fs.home();
+  @override
+  FileTraits get traits => _fs.traits;
   @override
   bool get isClosed => _fs.isClosed;
   @override

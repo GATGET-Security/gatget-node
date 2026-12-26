@@ -434,6 +434,9 @@ final class _DemoFs implements RemoteFs {
   bool _closed = false;
 
   @override
+  FileTraits get traits => FileTraits.unix;
+
+  @override
   bool get isClosed => _closed || _demo._broken;
 
   @override
@@ -604,7 +607,7 @@ final class _DemoFs implements RemoteFs {
   }
 
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) async {
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) async {
     await _answer(path);
     final node = _Node.file(Uint8List(0), _stamp)..mode = private ? 0x180 : 0x1a4;
     _free(path).children![RemotePath.name(path)] = node;

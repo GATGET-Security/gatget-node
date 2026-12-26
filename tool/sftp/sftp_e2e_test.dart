@@ -1945,6 +1945,8 @@ final class _HookedFs implements RemoteFs {
   }
 
   @override
+  FileTraits get traits => _fs.traits;
+  @override
   bool get isClosed => _fs.isClosed;
   @override
   Future<void> close() => _fs.close();
@@ -1994,8 +1996,8 @@ final class _HookedFs implements RemoteFs {
   Future<RemoteWriter> openForAttributes(String path) =>
       _step(#openForAttributes, path, () => _fs.openForAttributes(path));
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) =>
-      _step(#create, path, () async => _HookedWriter(this, path, await _fs.create(path, private: private)));
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) =>
+      _step(#create, path, () async => _HookedWriter(this, path, await _fs.create(path, private: private, size: size)));
   @override
   Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) => _step(
     #openForWriting,

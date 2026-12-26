@@ -16,6 +16,8 @@ final class RemoteFile {
     this.modified,
     this.target,
     this.targetType,
+    this.version,
+    this.isMarkedHidden = false,
   });
 
   final String path;
@@ -40,8 +42,15 @@ final class RemoteFile {
   /// What a link leads to; `null` while unknown or if it leads nowhere.
   final RemoteFileType? targetType;
 
+  /// Changes with every change of the content, where the server has such a
+  /// mark (the ETag of WebDAV).
+  final String? version;
+
+  /// Hidden by an attribute, as on Windows.
+  final bool isMarkedHidden;
+
   String get name => RemotePath.name(path);
-  bool get isHidden => name.startsWith('.');
+  bool get isHidden => isMarkedHidden || name.startsWith('.');
 
   /// Can be opened like a directory.
   bool get isDirectory => type == RemoteFileType.directory || targetType == RemoteFileType.directory;
@@ -74,6 +83,8 @@ final class RemoteFile {
     modified: modified,
     target: target ?? this.target,
     targetType: targetType ?? this.targetType,
+    version: version,
+    isMarkedHidden: isMarkedHidden,
   );
 
   static String formatMode(int mode) {
