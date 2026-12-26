@@ -327,6 +327,8 @@ void main() {
         await _put(source, '${a.root}/many/$i.txt', utf8.encode('file $i'));
       }
       final wanted = await _tree(source, a.root);
+      final date = DateTime.utc(2021, 3, 4, 5, 6, 8);
+      if (source.traits.setsModified) await source.setModified('${a.root}/many/1.txt', date);
       final hidden = <String>{};
       FileOperations ops(RemoteFs fs) =>
           FileOperations(fs, onHidden: (h, {required exists}) => exists ? hidden.add(h.path) : hidden.remove(h.path));
@@ -353,6 +355,9 @@ void main() {
       }
       expect((copy.unfit, copy.skipped, copy.changed), (0, 0, 0));
       expect(await _tree(target, b.root), wanted);
+      if (source.traits.setsModified && target.traits.setsModified) {
+        expect((await target.stat('${b.root}/many/1.txt')).modified?.toUtc(), date);
+      }
       expect(hidden, isEmpty);
       final around = await target.list(RemotePath.parent(b.root));
       expect(around.where((f) => f.name.endsWith('.gatget.tmp')), isEmpty);

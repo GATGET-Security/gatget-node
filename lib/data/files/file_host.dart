@@ -193,7 +193,7 @@ final class ShareHost implements FileHost {
   @override
   FileTraits get traits => switch (kind) {
     FileHostKind.smb => smbTraits,
-    FileHostKind.webdav => webDavTraits,
+    FileHostKind.webdav => nextcloud ? nextcloudTraits : webDavTraits,
     _ => deviceTraits,
   };
 
@@ -206,6 +206,7 @@ final class ShareHost implements FileHost {
     windowsNames: true,
   );
   static const webDavTraits = FileTraits(forbidden: r'\');
+  static const nextcloudTraits = FileTraits(forbidden: r'\', setsModified: true);
 
   /// Android hands out folders of memory cards as well, which know the names
   /// of Windows only.
