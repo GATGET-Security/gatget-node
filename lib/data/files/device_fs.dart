@@ -72,18 +72,18 @@ final class PlatformDeviceFolders implements DeviceFolders {
     } on RemoteFsException {
       throw const ShareException(ShareFailure.folderGone);
     }
-    return _DeviceConnection(fs);
+    return _DeviceConnection(() => DeviceFs(_folders, folder));
   }
 }
 
 /// There is no connection that could break: the folder is there or not.
 final class _DeviceConnection implements FileConnection {
-  _DeviceConnection(this._fs);
-  final DeviceFs _fs;
+  _DeviceConnection(this._make);
+  final DeviceFs Function() _make;
   bool _closed = false;
 
   @override
-  Future<RemoteFs> open() async => _fs;
+  Future<RemoteFs> open() async => _make();
   @override
   bool get isClosed => _closed;
   @override
@@ -102,11 +102,20 @@ final class DeviceFs implements RemoteFs {
   @override
   FileTraits get traits => ShareHost.deviceTraits;
   @override
-  bool get isClosed => false;
-  @override
-  Future<void> close() async {}
+  bool get isClosed => _closed;
+  bool _closed = false;
 
-  Future<T?> _call<T>(String path, String method, [Map<String, Object?> more = const {}]) async {
+  /// Nothing is begun after this, as with a connection that ended.
+  @override
+  Future<void> close() async => _closed = true;
+
+  Future<T?> _call<T>(
+    String path,
+    String method, [
+    Map<String, Object?> more = const {},
+    bool evenClosed = false,
+  ]) async {
+    if (_closed && !evenClosed) throw RemoteFsException(FileFailure.lost, path);
     try {
       return await _channel.invokeMethod<T>(method, {'tree': _tree, ...more});
     } on PlatformException catch (e) {
@@ -208,7 +217,7 @@ final class DeviceFs implements RemoteFs {
         yield chunk;
       }
     } finally {
-      await _call<void>(path, 'close', {'id': id});
+      await _call<void>(path, 'close', {'id': id}, true);
     }
   }
 
@@ -246,6 +255,7 @@ final class _DeviceWriter implements RemoteWriter {
 
   Future<T?> _call<T>(String method, [Map<String, Object?> more = const {}]) =>
       _fs._call<T>(_path, method, {'id': _id, ...more});
+  Future<void> _free() => _fs._call<void>(_path, 'close', {'id': _id}, true);
 
   @override
   Future<void> add(Uint8List chunk) async {
@@ -293,7 +303,7 @@ final class _DeviceWriter implements RemoteWriter {
     try {
       await flush();
     } finally {
-      await _call<void>('close');
+      await _free();
     }
   }
 
@@ -301,6 +311,6 @@ final class _DeviceWriter implements RemoteWriter {
   Future<void> abort() async {
     if (_closed) return;
     _closed = true;
-    unawaited(_call<void>('close').then((_) {}, onError: (Object _) {}));
+    unawaited(_free().then((_) {}, onError: (Object _) {}));
   }
 }

@@ -48,11 +48,8 @@ final class SyncRunner {
   /// is written twice without looking.
   static const attempts = 3;
 
-  static String _identity(SyncPair pair, FileHost left, FileHost right) => sha256
-      .convert(
-        utf8.encode([left.credentialBinding, pair.left.path, right.credentialBinding, pair.right.path].join('\n')),
-      )
-      .toString();
+  static String _identity(FileHost host, String path) =>
+      sha256.convert(utf8.encode('${host.credentialBinding}\n$path')).toString();
 
   Future<T> _with<T>(
     SyncPair pair,
@@ -74,9 +71,8 @@ final class SyncRunner {
         hold._open.add(fs);
       }
       hold.check();
-      final of = _identity(pair, left, right);
-      var state = await files.state(pair.id);
-      if (state.of != of) state = SyncState(of: of);
+      final state = (await files.state(pair.id))
+          .forFolders((_identity(left, pair.left.path), _identity(right, pair.right.path)));
       return await action(
         SyncEngine(left: open[0], right: open[1], state: state, save: () => files.writeState(pair.id, state)),
       );
@@ -138,6 +134,8 @@ final class SyncRunner {
     final hold = stopper._hold;
     final total = SyncReport();
     var plan = seen, wishes = choices, began = false;
+    // What the user saw, or what nobody had to be asked about.
+    Set<String>? deletions;
     SyncRun done({SyncStop? stop, Set<SyncAlarm> alarms = const {}}) => SyncRun(
       at: start,
       took: DateTime.now().difference(start),
@@ -164,8 +162,14 @@ final class SyncRunner {
                   cancel: hold.cancel,
                   onProgress: onCompare,
                 );
-          if (now.alarms.difference(seen?.alarms ?? const {}).isNotEmpty) {
-            return done(stop: SyncStop.alarm, alarms: now.alarms);
+          final gone = {
+            for (final i in now.items)
+              if (i.act == SyncAct.delete) i.key,
+          };
+          final more = !(deletions ??= gone).containsAll(gone);
+          if (now.alarms.difference(seen?.alarms ?? const {}).isNotEmpty ||
+              more && SyncRules.isMany(total.deleted + gone.length, now.known)) {
+            return done(stop: SyncStop.alarm, alarms: {...now.alarms, if (more) SyncAlarm.manyDeletions});
           }
           if (last != null && !identical(last, now)) wishes = stillMeant(wishes, last, now);
           began = true;
@@ -244,9 +248,11 @@ final class _Hold {
 
   void stop() {
     isStopped = true;
-    if (_open.isEmpty) return cancel.cancel();
+    // First the connections: what is on its way then counts as broken, and
+    // goes on the next time.
     for (final fs in _open.toList()) {
       unawaited(fs.close());
     }
+    cancel.cancel();
   }
 }

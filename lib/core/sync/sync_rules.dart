@@ -189,6 +189,8 @@ final class SyncRules {
     verify: verify ?? this.verify,
   );
 
-  /// So many deletions at once are more likely an accident than a wish.
-  static bool isMany(int deletions, int known) => deletions > max(20, known ~/ 4);
+  /// So many deletions at once are more likely an accident than a wish. Of
+  /// few files, half of them.
+  static bool isMany(int deletions, int known) =>
+      deletions > max(20, known ~/ 4) || deletions >= 5 && deletions * 2 >= known;
 }

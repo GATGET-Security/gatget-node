@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
@@ -369,6 +371,7 @@ final class _Download extends _Job {
       .._skipped = j['skipped']! as int
       .._file = file == null ? null : at(file)
       .._opened = j['opened'] == true
+      .._pieces.addAll([for (final p in j['pieces'] as List? ?? const []) p as String])
       .._folders.addAll({
         for (final MapEntry(:key, :value) in (j['folders']! as Map).entries) key as String: at(value),
       });
@@ -389,6 +392,7 @@ final class _Download extends _Job {
     'skipped': _skipped,
     if (_file case final f?) 'file': [f.ref, f.tree],
     if (_opened) 'opened': true,
+    if (_pieces.isNotEmpty) 'pieces': _pieces,
     'folders': {
       for (final MapEntry(:key, :value) in _folders.entries) key: [value.ref, value.tree],
     },
@@ -412,6 +416,28 @@ final class _Download extends _Job {
 
   /// Of what arrived for the current file, from its beginning.
   ContentHash? _hash;
+
+  /// The sum of each [piece] of it, to know after a restart of the phone
+  /// what of it is there.
+  final _pieces = <String>[];
+  var _now = ContentHash();
+  int _inPiece = 0;
+
+  static int get piece => FileTransfers.piece;
+
+  void _note(Uint8List chunk) {
+    for (var i = 0; i < chunk.length;) {
+      final end = min(chunk.length, i + piece - _inPiece);
+      _now.add(Uint8List.sublistView(chunk, i, end));
+      _inPiece += end - i;
+      i = end;
+      if (_inPiece < piece) continue;
+      _pieces.add(_now.hex);
+      _now = ContentHash();
+      _inPiece = 0;
+      onStep?.call();
+    }
+  }
 
   /// Whether the file on the phone was emptied for this download.
   bool _opened = false;
@@ -470,28 +496,37 @@ final class _Download extends _Job {
   }
 
   /// Finds what an earlier run of the app left of the current file, and goes
-  /// on behind it if its end is the same as in the source.
+  /// on behind the last piece that is what arrived then. If the power failed,
+  /// what was written last may be missing or empty.
   Future<void> _pickUp(RemoteFs fs, DeviceFiles device, TreeScan scan) async {
     final file = _file;
     if (file == null || !_opened || _index >= scan.entries.length) return;
-    final f = scan.entries[_index];
+    final wanted = _pieces.toList();
+    _pieces.clear();
     final there = await device.size(file) ?? 0;
-    if (there <= 0 || there > f.size) return;
-    const length = 64 * 1024;
-    final from = max(0, there - length);
-    final here = BytesBuilder(copy: false), wanted = BytesBuilder(copy: false);
+    final count = min(wanted.length, there ~/ piece);
+    if (count == 0 || there > scan.entries[_index].size) return;
     final hash = ContentHash();
-    var at = 0;
-    await for (final chunk in device.read(DeviceFile(name: '', ref: file.ref, size: there))) {
-      hash.add(chunk);
-      final skip = max(0, from - at);
-      if (skip < chunk.length) here.add(Uint8List.sublistView(chunk, skip));
-      at += chunk.length;
+    final part = BytesBuilder(copy: false);
+    var whole = true;
+    await for (var chunk in device.read(DeviceFile(name: '', ref: file.ref, size: there))) {
+      while (whole && _pieces.length < count && part.length + chunk.length >= piece) {
+        final end = piece - part.length;
+        part.add(Uint8List.sublistView(chunk, 0, end));
+        chunk = Uint8List.sublistView(chunk, end);
+        final bytes = part.takeBytes();
+        final sum = (ContentHash()..add(bytes)).hex;
+        whole = sum == wanted[_pieces.length];
+        if (!whole) break;
+        hash.add(bytes);
+        _pieces.add(sum);
+      }
+      if (!whole || _pieces.length == count) break;
+      part.add(chunk);
     }
-    await fs.read(f.path, offset: from, length: there - from).forEach(wanted.add);
-    if (at != there || !sameBytes(here.takeBytes(), wanted.takeBytes())) return;
-    _writer = await device.write(file, offset: there);
-    _offset = there;
+    if (_pieces.isEmpty) return;
+    _offset = _pieces.length * piece;
+    _writer = await device.write(file, offset: _offset);
     _hash = hash;
   }
 
@@ -525,6 +560,7 @@ final class _Download extends _Job {
         t._cancel.check();
         await (await writer()).add(chunk);
         hash.add(chunk);
+        _note(chunk);
         _offset += chunk.length;
         t._advance(_before + _offset);
         changed();
@@ -544,6 +580,9 @@ final class _Download extends _Job {
     _file = null;
     _writer = null;
     _hash = null;
+    _pieces.clear();
+    _now = ContentHash();
+    _inPiece = 0;
     _opened = false;
   }
 
@@ -773,6 +812,10 @@ class FileTransfers extends Notifier<List<Transfer>> {
   final arrived = StreamController<Transfer>.broadcast();
 
   /// Unfinished transfers, for after the app has ended.
+  /// How much of a download is known to be right at a time.
+  @visibleForTesting
+  static int piece = 8 * 1024 * 1024;
+
   static const journalKey = 'files.transfers';
 
   /// Of those, the ones whose system is not there now, as they were saved.

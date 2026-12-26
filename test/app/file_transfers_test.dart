@@ -542,41 +542,55 @@ void main() {
       }
     });
 
-    testWidgets('a folder comes to the phone to the end', (tester) async {
-      var app = await start(tester);
-      final fs = await files.open();
-      await fs.makeDirectory('/opt/d');
-      await put('/opt/d/a', 1000, 1);
-      await put('/opt/d/b', 3 << 20, 2);
-      await put('/opt/d/c', 1000, 3);
-      files.breaksAfter = 9;
-      app
-          .read(fileTransfersProvider.notifier)
-          .download(
-            _host('one.invalid'),
-            await fs.stat('/opt/d'),
-            const DevicePlace('tree', tree: 'tree'),
-            folder: true,
-          );
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-      files.repair();
-      final part = phone.stored['tree/d/b']!.length;
-      expect(part, inExclusiveRange(0, 3 << 20));
-      app = await again(tester, app);
-      expect(phone.held, {'tree'});
-      app.read(fileTransfersProvider.notifier).resume(only(app));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-      expect(only(app).status, TransferStatus.done);
-      expect(phone.opened, [('tree/d/a', 0), ('tree/d/b', 0), ('tree/d/b', part), ('tree/d/c', 0)]);
-      expect(
-        {for (final e in phone.stored.entries) e.key: (e.value.length, e.value.toSet().single)},
-        {'tree/d/a': (1000, 1), 'tree/d/b': (3 << 20, 2), 'tree/d/c': (1000, 3)},
-      );
-    });
+    for (final damaged in [false, true]) {
+      testWidgets('a folder comes to the phone to the end${damaged ? ', though the power failed' : ''}', (
+        tester,
+      ) async {
+        const piece = 400 * 1024;
+        FileTransfers.piece = piece;
+        addTearDown(() => FileTransfers.piece = 8 << 20);
+        var app = await start(tester);
+        final fs = await files.open();
+        await fs.makeDirectory('/opt/d');
+        await put('/opt/d/a', 1000, 1);
+        await put('/opt/d/b', 3 << 20, 2);
+        await put('/opt/d/c', 1000, 3);
+        files.breaksAfter = 9;
+        app
+            .read(fileTransfersProvider.notifier)
+            .download(
+              _host('one.invalid'),
+              await fs.stat('/opt/d'),
+              const DevicePlace('tree', tree: 'tree'),
+              folder: true,
+            );
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        files.repair();
+        final part = phone.stored['tree/d/b']!.length;
+        expect(part, inExclusiveRange(2 * piece, 3 << 20));
+        // What was written last never reached the storage.
+        if (damaged) phone.stored['tree/d/b']!.fillRange(piece + 1000, piece + 5000, 0);
+        app = await again(tester, app);
+        expect(phone.held, {'tree'});
+        app.read(fileTransfersProvider.notifier).resume(only(app));
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(only(app).status, TransferStatus.done);
+        expect(phone.opened, [
+          ('tree/d/a', 0),
+          ('tree/d/b', 0),
+          ('tree/d/b', damaged ? piece : part ~/ piece * piece),
+          ('tree/d/c', 0),
+        ]);
+        expect(
+          {for (final e in phone.stored.entries) e.key: (e.value.length, e.value.toSet().single)},
+          {'tree/d/a': (1000, 1), 'tree/d/b': (3 << 20, 2), 'tree/d/c': (1000, 3)},
+        );
+      });
+    }
 
     testWidgets('with another system at its place there is nothing to go on with', (tester) async {
       var app = await start(tester);

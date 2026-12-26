@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/sync_runner.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/sync/sync.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
+import 'package:gatget_node/data/storage/stores.dart';
 import 'package:gatget_node/data/sync/sync_files.dart';
 import 'package:gatget_node/data/sync/sync_pair.dart';
 import 'package:gatget_node/data/sync/sync_platform.dart';
@@ -23,11 +26,17 @@ final class _World {
   final platform = NoSyncPlatform();
   Object? refuses;
 
+  /// What happens while a broken connection is opened again.
+  Future<void> Function()? onRepair;
+
   late final files = DiskSyncFiles(() async => '${directory.path}/sync');
   late final connections = FileConnections((h, _) async {
     if (refuses case final e?) throw e;
     final demo = demos[h.id]!;
-    if (demo.isClosed) demo.repair();
+    if (demo.isClosed) {
+      demo.repair();
+      await onRepair?.call();
+    }
     return demo;
   }, (id) => hosts[id]);
   late final runner = SyncRunner(
@@ -92,7 +101,7 @@ void main() {
     expect(await w.names('demo-cloud', '/Out'), await w.names('demo-phone', '/In'));
     // Another start of the app: only what is on the disk counts.
     final again = DiskSyncFiles(() async => '${w.directory.path}/sync');
-    expect((await again.state('p')).of, isNotEmpty);
+    expect((await again.state('p')).of, isNotNull);
     expect((await again.runs('p')).single.report!.toRight, 12);
     final second = await w.run(_pair);
     expect((second.report!.toRight, second.report!.toLeft, second.report!.bytes), (0, 0, 0));
@@ -124,6 +133,67 @@ void main() {
     final seen = await w.run(_pair, seen: plan);
     expect((seen.stop, seen.report!.deleted), (null, 13));
     expect(await w.names('demo-cloud', '/Out'), [SyncTree.removed]);
+  });
+
+  test('more than the user saw is not deleted because a connection broke', () async {
+    for (var i = 12; i < 100; i++) {
+      await w.write('demo-phone', '/In/$i.txt', 'number $i');
+    }
+    await w.run(_pair);
+    Future<void> remove(int from, int to) async {
+      final fs = await w.demos['demo-phone']!.open();
+      for (var i = from; i < to; i++) {
+        await fs.removeFile('/In/$i.txt');
+      }
+      await fs.close();
+    }
+
+    await remove(0, 26);
+    final seen = await w.runner.compare(_pair, prompter: null, stopper: SyncStopper());
+    expect(seen.deletions, 26);
+    expect(seen.alarms, {SyncAlarm.manyDeletions});
+    w.demos['demo-cloud']!.breaksAfter = 10;
+    w.onRepair = () => remove(26, 99);
+    final run = await w.run(_pair, seen: seen);
+    expect(run.stop, SyncStop.alarm);
+    expect(run.alarms, {SyncAlarm.manyDeletions});
+    expect(run.report!.deleted, lessThan(26));
+
+    // Less than that is what they agreed to.
+    final all = await w.runner.compare(_pair, prompter: null, stopper: SyncStopper());
+    w.onRepair = null;
+    w.demos['demo-cloud']!.breaksAfter = 10;
+    expect((await w.run(_pair, seen: all)).stop, isNull);
+    expect(await w.names('demo-cloud', '/Out'), [SyncTree.removed, '99.txt', 'there.txt']);
+  });
+
+  test('a run in the background leaves alone what the open app is writing', () async {
+    final store = MemoryKeyValueStore();
+    const host = ShareHost(id: 'nas', kind: FileHostKind.smb, name: 'NAS', host: 'nas.invalid', port: 445);
+    final demo = DemoFiles.share(FileHostKind.smb, latency: Duration.zero, bytesPerSecond: 0);
+    FileConnections make(KeyValueStore? store) => FileConnections((_, _) async => demo, (_) => host, store: store);
+    final app = make(store), background = make(null);
+    final fs = await app.open('nas', prompter: null);
+    final bytes = Uint8List(64 * 1024);
+    await app
+        .operations('nas', fs)
+        .writeFile(
+          target: '/Documents/upload.bin',
+          size: bytes.length * 4,
+          onStarted: (h) => app.need('nas', h.path),
+          open: (_) async* {
+            for (var i = 0; i < 4; i++) {
+              yield bytes;
+              if (i == 1) await background.open('nas', prompter: null);
+            }
+          },
+        );
+    expect((await fs.stat('/Documents/upload.bin')).size, bytes.length * 4);
+    app.dispose();
+    background.dispose();
+    final container = ProviderContainer(overrides: [leftoversStoreProvider.overrideWithValue(null)]);
+    expect(container.read(leftoversStoreProvider), isNull);
+    container.dispose();
   });
 
   test('other folders are a new beginning: nothing counts as deleted', () async {

@@ -2,12 +2,17 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/app/file_connections.dart';
+import 'package:gatget_node/app/sync_runner.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/sync/sync.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/files/device_fs.dart';
 import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/data/files/share_exception.dart';
+import 'package:gatget_node/data/sync/sync_files.dart';
+import 'package:gatget_node/data/sync/sync_pair.dart';
+import 'package:gatget_node/data/sync/sync_platform.dart';
 
 import '../../helpers/phone_folder.dart';
 
@@ -94,6 +99,47 @@ void main() {
       throwsA(isA<ShareException>().having((e) => e.kind, 'kind', ShareFailure.folderGone)),
     );
     expect(await folders.held(), isEmpty);
+  });
+
+  test('a run that is stopped deletes nothing more', () async {
+    const host = ShareHost(id: 'phone', kind: FileHostKind.device, name: 'Notes', path: PhoneFolder.tree);
+    final connections = FileConnections((_, _) => folders.open(PhoneFolder.tree), (_) => host);
+    final runner = SyncRunner(
+      connections: connections,
+      host: (_) => host,
+      files: DiskSyncFiles(() async => '${temp.path}-state'),
+      platform: NoSyncPlatform(),
+      pause: Duration.zero,
+    );
+    addTearDown(() => Directory('${temp.path}-state').deleteSync(recursive: true));
+    const pair = SyncPair(
+      id: 'p',
+      name: 'p',
+      left: SyncPlace('phone', '/In'),
+      right: SyncPlace('phone', '/Out'),
+      rules: SyncRules(deletion: SyncDeletion.forever),
+    );
+    final left = Directory('${temp.path}/In')..createSync(), right = Directory('${temp.path}/Out')..createSync();
+    for (var i = 0; i < 40; i++) {
+      File('${left.path}/$i.txt').writeAsStringSync('$i');
+    }
+    await runner.run(pair, prompter: null, stopper: SyncStopper());
+    expect(right.listSync(), hasLength(40));
+    for (var i = 0; i < 18; i++) {
+      File('${left.path}/$i.txt').deleteSync();
+    }
+    final stopper = SyncStopper();
+    final run = await runner.run(
+      pair,
+      prompter: null,
+      stopper: stopper,
+      onProgress: (p) => p.done == 2 ? stopper.stop() : null,
+    );
+    expect((run.stop, run.report!.deleted), (SyncStop.cancelled, 2));
+    expect(right.listSync(), hasLength(38));
+    expect((await runner.run(pair, prompter: null, stopper: SyncStopper())).report!.deleted, 16);
+    expect(phone.open, isEmpty);
+    connections.dispose();
   });
 
   test('is kept the same as a folder on a NAS, and a lost folder deletes nothing', () async {

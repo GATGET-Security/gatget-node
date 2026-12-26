@@ -15,13 +15,17 @@ ended the app. The unfinished file stayed on the server, and nobody knew of it.
    connects and goes on.
 3. **Going on is only right if both ends are what they were.** The source must have the same length and
    date (copies: the same list), and what has arrived is compared with the beginning of
-   the source. Otherwise the transfer begins again, never with half of each version.
+   the source. Downloads remember a checksum for every 8 MiB: after a power failure the phone may
+   lack what it was given last, and the transfer goes on behind the last piece that is right. Otherwise the transfer begins again, never with half of each version.
 4. **An answer does not outlive the app.** Who agreed to replace a file agreed for the file that was
    there then. After a restart the app asks again.
 5. **Arrived means compared.** Uploads and copies are read back, downloads are
    compared by checksum, before the file gets its name. Until then it has a hidden one.
 6. **What only arrives as a whole** (WebDAV without parts) starts again after a break.
    On a Nextcloud, large files are sent in parts, and those go on.
+
+7. **A scheduled run in the background knows nothing of transfers** and tidies nothing up: only the
+   open app knows which hidden files it still needs.
 
 ## Consequences
 

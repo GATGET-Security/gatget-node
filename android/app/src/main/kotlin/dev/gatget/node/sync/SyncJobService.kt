@@ -31,8 +31,10 @@ class SyncJobService : JobService() {
         val messenger = engine.dartExecutor.binaryMessenger
         val bridge = SyncBridge(applicationContext, messenger)
         bridge.job = pair
-        bridge.onDone = { again -> main.post { end(params, again) } }
-        runs[params.jobId] = Run(engine, bridge, FolderBridge(applicationContext, messenger))
+        val run = Run(engine, bridge, FolderBridge(applicationContext, messenger))
+        bridge.onDone = { again -> main.post { if (close(params.jobId, run)) jobFinished(params, again) } }
+        // Android may start it again while the one before still writes down how far it came.
+        runs.put(params.jobId, run)?.let { free(it) }
         engine.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "syncInBackground"),
         )
@@ -42,28 +44,30 @@ class SyncJobService : JobService() {
     /** Time is up, or the network is gone. The next run goes on. */
     override fun onStopJob(params: JobParameters): Boolean {
         val run = runs[params.jobId] ?: return false
-        run.bridge.onDone = { main.post { close(params.jobId) } }
+        run.bridge.onDone = { main.post { close(params.jobId, run) } }
         run.bridge.stop()
         // It writes down how far it came, but does not get forever for that.
-        main.postDelayed({ close(params.jobId) }, GRACE)
+        main.postDelayed({ close(params.jobId, run) }, GRACE)
         return true
     }
 
-    private fun end(params: JobParameters, again: Boolean) {
-        if (!runs.containsKey(params.jobId)) return
-        close(params.jobId)
-        jobFinished(params, again)
+    /** Only [run] itself, never a newer one of the same pair. */
+    private fun close(id: Int, run: Run): Boolean {
+        if (runs[id] !== run) return false
+        runs.remove(id)
+        free(run)
+        return true
     }
 
-    private fun close(id: Int) {
-        val run = runs.remove(id) ?: return
+    private fun free(run: Run) {
         run.bridge.dispose()
         run.folders.dispose()
         run.engine.destroy()
     }
 
     override fun onDestroy() {
-        for (id in runs.keys.toList()) close(id)
+        runs.values.forEach { free(it) }
+        runs.clear()
         super.onDestroy()
     }
 

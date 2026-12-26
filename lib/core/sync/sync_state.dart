@@ -28,11 +28,20 @@ final class SyncMark {
 
 /// What the two sides agreed on for one path.
 final class SyncEntry {
-  const SyncEntry.directory() : left = null, right = null, directory = true;
-  const SyncEntry.file(SyncMark this.left, SyncMark this.right) : directory = false;
+  const SyncEntry.directory() : left = null, right = null, directory = true, unread = false, keptRight = null;
+  const SyncEntry.file(SyncMark this.left, SyncMark this.right, {this.unread = false})
+    : directory = false,
+      keptRight = null;
+
+  /// They are different, and the user wants the one stay that the direction
+  /// does not allow to copy. This is no agreement: it never justifies that
+  /// either of them is overwritten or deleted.
+  const SyncEntry.apart(SyncMark this.left, SyncMark this.right, {required bool this.keptRight})
+    : directory = false,
+      unread = false;
 
   /// One side was deleted, and the rules say that the other one stays.
-  const SyncEntry.stays({this.left, this.right}) : directory = false;
+  const SyncEntry.stays({this.left, this.right}) : directory = false, unread = false, keptRight = null;
 
   final bool directory;
 
@@ -40,10 +49,35 @@ final class SyncEntry {
   final SyncMark? left;
   final SyncMark? right;
 
-  Object toJson() => directory ? 0 : [left?.toJson(), right?.toJson()];
+  /// Taken for the same by size and date alone. Should that be wrong, what
+  /// is overwritten or deleted first is kept in any case.
+  final bool unread;
+
+  /// Only of two that are [SyncEntry.apart]: which one the user chose.
+  final bool? keptRight;
+  bool get isApart => keptRight != null;
+
+  Object toJson() => directory
+      ? 0
+      : [
+          left?.toJson(),
+          right?.toJson(),
+          if (unread) 'unread',
+          if (keptRight case final right?) right ? 'keptRight' : 'keptLeft',
+        ];
 
   static SyncEntry? fromJson(Object? j) => switch (j) {
     0 => const SyncEntry.directory(),
+    [final List<Object?> l, final List<Object?> r, 'unread'] => SyncEntry.file(
+      SyncMark.fromJson(l),
+      SyncMark.fromJson(r),
+      unread: true,
+    ),
+    [final List<Object?> l, final List<Object?> r, final String kept && ('keptRight' || 'keptLeft')] => SyncEntry.apart(
+      SyncMark.fromJson(l),
+      SyncMark.fromJson(r),
+      keptRight: kept == 'keptRight',
+    ),
     [final List<Object?>? l, final List<Object?>? r] => SyncEntry.stays(
       left: l == null ? null : SyncMark.fromJson(l),
       right: r == null ? null : SyncMark.fromJson(r),
@@ -112,7 +146,10 @@ final class SyncState {
         },
         pending: SyncPending.fromJson(j['pending']),
         swap: SyncSwap.fromJson(j['swap']),
-        of: j['of'] as String?,
+        of: switch (j['of']) {
+          [final String l, final String r] => (l, r),
+          _ => null,
+        },
       )
       ..differ.addAll({
         for (final MapEntry(:key, :value) in (j['differ'] as Map? ?? const {}).entries)
@@ -133,7 +170,20 @@ final class SyncState {
 
   /// Which two folders this is about. For others it says nothing: what is
   /// not there was not deleted.
-  final String? of;
+  final (String, String)? of;
+
+  /// What still counts if the two folders are [now]: nothing about files, as
+  /// all is compared as for the first time. But what this app left half done
+  /// in a folder that is still the same is brought to an end.
+  SyncState forFolders((String, String) now) {
+    if (of == now) return this;
+    final next = SyncState(of: now);
+    if (of?.$1 == now.$1) next.hiddenLeft.addAll(hiddenLeft);
+    if (of?.$2 == now.$2) next.hiddenRight.addAll(hiddenRight);
+    if (swap case final s? when s.right ? of?.$2 == now.$2 : of?.$1 == now.$1) next.swap = s;
+    return next;
+  }
+
   SyncPending? pending;
   SyncSwap? swap;
 
@@ -146,7 +196,7 @@ final class SyncState {
   Map<String, Object?> toJson() => {
     'v': version,
     'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
-    'of': ?of,
+    if (of case (final l, final r)) 'of': [l, r],
     if (differ.isNotEmpty) 'differ': {for (final e in differ.entries) e.key: e.value.toJson()},
     'pending': ?pending?.toJson(),
     'swap': ?swap?.toJson(),

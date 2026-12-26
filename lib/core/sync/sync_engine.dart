@@ -141,7 +141,7 @@ final class SyncEngine {
     CancelToken? cancel,
     void Function(int left, int right)? onProgress,
   }) async {
-    await _tidy();
+    final broken = await _tidy();
     await _finishSwap();
     final fold = !left.fs.traits.caseSensitive || !right.fs.traits.caseSensitive;
     var l = 0, r = 0;
@@ -163,7 +163,19 @@ final class SyncEngine {
         onProgress: (n) => onProgress?.call(l, r = n),
       ),
     ].wait.onError<ParallelWaitError<Object?, List<AsyncError?>>>((e, _) => throw e.errors.nonNulls.first.error);
-    return SyncPlan.of(trees[0], trees[1], state, rules, fold: fold);
+    return SyncPlan.of(
+      trees[0],
+      trees[1],
+      state,
+      rules,
+      fold: fold,
+      broken: [for (final (:right, :path) in broken) ?_below(trees[right ? 1 : 0].root, path)],
+    );
+  }
+
+  static String? _below(String root, String path) {
+    final top = root == '/' ? root : '$root/';
+    return path.startsWith(top) ? path.substring(top.length) : null;
   }
 
   late SyncPlan _plan;
@@ -264,7 +276,7 @@ final class SyncEngine {
         final toRight = choice == SyncChoice.left;
         if (toRight ? direction.right : direction.left) return i.as(SyncAct.replace, toRight: toRight);
         // Nothing is written against the direction: they may differ.
-        state.entries[i.key] = SyncEntry.file(SyncMark.of(i.left!), SyncMark.of(i.right!));
+        state.entries[i.key] = SyncEntry.apart(SyncMark.of(i.left!), SyncMark.of(i.right!), keptRight: !toRight);
         return null;
     }
   }
@@ -327,7 +339,7 @@ final class SyncEngine {
         await _same(to, f);
         await to.checkRemovable(f.path);
         await _parent(i.toRight, f.path);
-        if (_plan.rules.deletion == SyncDeletion.forever) {
+        if (_plan.rules.deletion == SyncDeletion.forever && !_isUnread(i)) {
           await to.fs.removeFile(f.path);
         } else {
           await to.fs.rename(f.path, await _removedPath(i.toRight, i.path));
@@ -349,6 +361,8 @@ final class SyncEngine {
         break;
     }
   }
+
+  bool _isUnread(SyncItem i) => state.entries[i.key]?.unread ?? false;
 
   void _count(SyncItem i) {
     i.toRight ? _report.toRight++ : _report.toLeft++;
@@ -499,7 +513,7 @@ final class SyncEngine {
     final fs = to.fs;
     await _same(to, target);
     await _parent(i.toRight, target.path);
-    final keeps = i.act == SyncAct.replace && _plan.rules.deletion != SyncDeletion.forever;
+    final keeps = _isUnread(i) || i.act == SyncAct.replace && _plan.rules.deletion != SyncDeletion.forever;
     final fits = source.size <= FileOperations.maxOverwrite && target.size <= FileOperations.maxOverwrite;
     if (fs is WholeFileFs || fits) {
       if (keeps) {
@@ -572,15 +586,21 @@ final class SyncEngine {
     await save();
   }
 
-  /// Removes what a broken run left, except what can still be used.
-  Future<void> _tidy() async {
+  /// Removes what a broken run left, except what can still be used. Returns
+  /// the files that it overwrote only in part and that still are not whole.
+  Future<List<({bool right, String path})>> _tidy() async {
+    final broken = <({bool right, String path})>[];
     for (final (ops, known) in [(left, state.hiddenLeft), (right, state.hiddenRight)]) {
       for (final hidden in known.toList()) {
         if (hidden.path == state.pending?.hidden['at']) continue;
         await ops.discard(hidden);
         if (ops.fs.isClosed) throw RemoteFsException(FileFailure.lost, hidden.path);
+        if (hidden.hasBegun && known.any((h) => h.path == hidden.path)) {
+          broken.add((right: ops == right, path: hidden.target));
+        }
       }
     }
+    return broken;
   }
 
   /// An exchange that broke off between two names. In every state there is a

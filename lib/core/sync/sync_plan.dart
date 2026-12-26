@@ -81,16 +81,28 @@ final class SyncPlan {
   int get bytes => items.fold(0, (n, i) => n + (i.act.index <= SyncAct.keepBoth.index ? i.size : 0));
   bool get isEmpty => items.isEmpty;
 
-  static SyncPlan of(SyncTree left, SyncTree right, SyncState state, SyncRules rules, {required bool fold}) {
+  /// How many files both sides had agreed on.
+  int known = 0;
+
+  /// [broken] are files that were overwritten only in part, and could not be
+  /// made whole: they are left alone on both sides.
+  static SyncPlan of(
+    SyncTree left,
+    SyncTree right,
+    SyncState state,
+    SyncRules rules, {
+    required bool fold,
+    Iterable<String> broken = const [],
+  }) {
     final plan = SyncPlan._(left, right, rules, fold);
-    plan._make(state);
+    plan._make(state, broken);
     return plan;
   }
 
   /// Something above, or itself, that is left alone.
   bool _isApart(String key, Set<String> apart) => apart.contains(key) || SyncTree.above(key).any(apart.contains);
 
-  void _make(SyncState state) {
+  void _make(SyncState state, Iterable<String> broken) {
     final entries = state.entries;
     final keys = {...left.files.keys, ...right.files.keys, ...entries.keys}.toList()..sort(_order);
 
@@ -100,6 +112,9 @@ final class SyncPlan {
       if (blocked.add(key)) trouble.add((path: path, what: what));
     }
 
+    for (final below in broken) {
+      block(SyncTree.keyOf(below, fold: fold), below, SyncTrouble.broken);
+    }
     for (final (tree, other) in [(left, right), (right, left)]) {
       for (final MapEntry(:key, :value) in tree.trouble.entries) {
         block(key, value.path, value.what);
@@ -154,7 +169,7 @@ final class SyncPlan {
     items.addAll(later.where((i) => !stays[i.toRight]!.contains(i.key)));
     _folders(entries);
 
-    final known = entries.values.where((e) => !e.directory && e.left != null && e.right != null).length;
+    known = entries.values.where((e) => !e.directory && e.left != null && e.right != null).length;
     if (known > 0) {
       if (!left.files.values.any(_isFile)) alarms.add(SyncAlarm.leftEmpty);
       if (!right.files.values.any(_isFile)) alarms.add(SyncAlarm.rightEmpty);
@@ -208,9 +223,15 @@ final class SyncPlan {
     if (l != null && r != null) {
       final known = e != null && e.left != null && e.right != null;
       final leftSame = known && e.left!.matches(l), rightSame = known && e.right!.matches(r);
-      if (leftSame && rightSame) return;
-      if (rightSame && direction.right) return add(SyncAct.update, toRight: true);
-      if (leftSame && direction.left) return add(SyncAct.update, toRight: false);
+      if (known && e.isApart) {
+        // As long as the choice of the user cannot be carried out.
+        final possible = e.keptRight! ? direction.left : direction.right;
+        if (leftSame && rightSame && !possible) return;
+      } else {
+        if (leftSame && rightSame) return;
+        if (rightSame && direction.right) return add(SyncAct.update, toRight: true);
+        if (leftSame && direction.left) return add(SyncAct.update, toRight: false);
+      }
       final different = differ != null && differ.left!.matches(l) && differ.right!.matches(r);
       if (l.size == r.size && !different) {
         final a = l.modified, b = r.modified;
@@ -221,7 +242,7 @@ final class SyncPlan {
             a != null &&
             b != null &&
             a.difference(b).abs() < const Duration(seconds: 2)) {
-          agreed[key] = SyncEntry.file(SyncMark.of(l), SyncMark.of(r));
+          agreed[key] = SyncEntry.file(SyncMark.of(l), SyncMark.of(r), unread: true);
           return;
         }
         return add(SyncAct.compare, toRight: direction != SyncDirection.toLeft);
@@ -235,7 +256,9 @@ final class SyncPlan {
     final f = onLeft ? l : r!;
     final spreads = onLeft ? direction.right : direction.left;
     final back = onLeft ? direction.left : direction.right;
-    final mine = onLeft ? e?.left : e?.right, other = onLeft ? e?.right : e?.left;
+    // Where nothing was agreed on, nothing can follow from what is missing.
+    final agreement = e == null || e.isApart ? null : e;
+    final mine = onLeft ? agreement?.left : agreement?.right, other = onLeft ? agreement?.right : agreement?.left;
     if (mine == null) {
       // New here, or what is remembered was the other side.
       if (spreads) return add(SyncAct.create, toRight: onLeft);

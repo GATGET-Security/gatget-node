@@ -69,8 +69,11 @@ class _LossyFs implements RemoteFs {
   Future<RemoteWriter> create(String path, {bool private = false, int? size}) =>
       _fs.create(path, private: private, size: size);
   @override
-  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) =>
-      _fs.openForWriting(path, offset: offset, readable: readable);
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) async {
+    if (_side.inUse.contains(path)) throw RemoteFsException(FileFailure.failed, path, 'in use');
+    return _fs.openForWriting(path, offset: offset, readable: readable);
+  }
+
   @override
   bool get isClosed => _fs.isClosed;
   @override
@@ -86,6 +89,9 @@ class _Side {
   final String root;
   final DemoFiles demo;
   int? losesAfter;
+
+  /// Somebody else holds these open: they can be read, but not written.
+  final inUse = <String>{};
   late RemoteFs fs;
 
   Future<RemoteFs> open() async {
@@ -337,9 +343,24 @@ void main() {
       expect(report.open, 0);
       expect((await p.left.files())['a.txt'], 'one');
       expect((await p.sync()).open, 0);
+
+      // That was no agreement: a new version of the source is a new question.
       await p.left.put('a.txt', 'one, once more');
-      await p.sync();
-      expect((await p.right.files())['a.txt'], 'one, once more');
+      report = await p.sync();
+      expect((report.open, report.didNothing), (1, true));
+      expect((await p.right.files())['a.txt'], 'changed at the destination');
+      report = await p.sync(choices: {'a.txt': SyncChoice.right});
+      // Nor does it follow that it may go, whatever happens to the source.
+      p.rules = p.rules.copyWith(deletion: SyncDeletion.forever);
+      await p.left.delete('a.txt');
+      expect((await p.sync()).didNothing, isTrue);
+      expect((await p.right.files())['a.txt'], 'changed at the destination');
+
+      // As soon as the rules allow to carry the choice out, it is asked again.
+      await p.left.put('a.txt', 'here again');
+      await p.sync(choices: {'a.txt': SyncChoice.right});
+      p.rules = p.rules.copyWith(direction: SyncDirection.both, conflict: SyncConflict.ask);
+      expect((await p.plan()).conflicts.map((c) => c.key), contains('a.txt'));
     });
   });
 
@@ -381,6 +402,101 @@ void main() {
     );
     expect(await p.right.files(), {'ok.txt': 'ok', 'kind/inside.txt': 'in a folder'});
     expect((await p.left.files())['kind'], 'a file');
+  });
+
+  test('a file that is only half overwritten is nobody\'s newer version', () async {
+    final p = await _Pair.of();
+    p.rules = p.rules.copyWith(conflict: SyncConflict.newer, deletion: SyncDeletion.forever);
+    final past = DateTime.utc(2025);
+    const size = 3 * 1024 * 1024;
+    final fresh = 'N' * size;
+    await p.left.put('a.doc', 'o' * size, modified: past);
+    await p.left.put('b.txt', 'b');
+    await p.sync();
+    await p.left.put('a.doc', fresh, modified: past.add(const Duration(days: 1)));
+    Future<bool> isTorn() async {
+      p.right.demo.repair();
+      final now = (await p.right.files())['a.doc']!;
+      return now.contains('o') && now.contains('N');
+    }
+
+    for (var after = 5; after < 400; after++) {
+      p.right.demo.breaksAfter = after;
+      await p.sync();
+      if (await isTorn()) break;
+    }
+    expect(await isTorn(), isTrue);
+    p.right.inUse.add(p.right.at('a.doc'));
+    await p.left.put('c.txt', 'c');
+    final report = await p.sync();
+    expect(report.trouble, [(path: 'a.doc', what: SyncTrouble.broken)]);
+    expect((report.isComplete, report.toLeft, report.toRight), (false, 0, 1));
+    expect((await p.left.files())['a.doc'], fresh);
+
+    p.right.inUse.clear();
+    expect((await p.sync()).isComplete, isTrue);
+    await p.expectSame();
+    expect((await p.left.files())['a.doc'], fresh);
+    expect((await p.right.files(all: true)).keys, isNot(contains(endsWith('.tmp'))));
+  });
+
+  test('what was taken for the same unread is kept once it is replaced or deleted', () async {
+    final p = await _Pair.of(null, null);
+    p.rules = p.rules.copyWith(deletion: SyncDeletion.forever);
+    const size = 1024 * 1024 + 1;
+    final at = DateTime.utc(2025);
+    for (final name in ['a.bin', 'b.bin']) {
+      await p.left.put(name, 'l' * size, modified: at);
+      await p.right.put(name, 'r' * size, modified: at);
+    }
+    expect((await p.sync()).didNothing, isTrue);
+    await p.left.put('a.bin', 'new');
+    await p.left.delete('b.bin');
+    final report = await p.sync();
+    expect((report.toRight, report.deleted, report.isComplete), (1, 1, true));
+    await p.expectSame();
+    final kept = await p.right.files(all: true)
+      ..removeWhere((path, _) => !path.startsWith(SyncTree.removed));
+    expect(kept.values, everyElement('r' * size));
+    expect(kept, hasLength(2));
+    // From now on both were seen to be the same.
+    await p.left.put('a.bin', 'newer');
+    await p.sync();
+    expect((await p.right.files(all: true)).keys.where((k) => k.startsWith(SyncTree.removed)), hasLength(2));
+  });
+
+  test('when so many deletions are strange', () {
+    expect(
+      [
+        for (final n in [1, 4, 5, 9]) SyncRules.isMany(n, 10),
+      ],
+      [false, false, true, true],
+    );
+    expect([SyncRules.isMany(4, 4), SyncRules.isMany(20, 41), SyncRules.isMany(20, 40)], [false, false, true]);
+    expect([SyncRules.isMany(250, 1000), SyncRules.isMany(251, 1000)], [false, true]);
+  });
+
+  test('hidden files of the app are never copied, whatever they are called', () async {
+    final p = await _Pair.of();
+    for (final end in ['tmp', 'former.tmp', 'ready.tmp', 'bak']) {
+      await p.left.put('.a.txt.x1.gatget.$end', 'half');
+    }
+    expect((await p.plan()).items, isEmpty);
+  });
+
+  test('of a folder that is another one now, only the other side is tidied up', () {
+    final hidden = HiddenFiles(path: '/l/.a.gatget.tmp', target: '/l/a', key: 'k');
+    final before = SyncState(of: ('l', 'r'), entries: {'a': const SyncEntry.directory()})
+      ..hiddenLeft.add(hidden)
+      ..swap = const SyncSwap(right: true, target: '/r/b', fresh: '/r/.b.new.gatget.tmp', old: '/r/.b.old.gatget.tmp');
+    expect(before.forFolders(('l', 'r')), same(before));
+    final right = before.forFolders(('l', 'other'));
+    expect((right.entries.isEmpty, right.hiddenLeft.single.path, right.swap), (true, hidden.path, null));
+    final left = SyncState.fromJson(before.forFolders(('other', 'r')).toJson());
+    expect(
+      (left.entries.isEmpty, left.hiddenLeft.isEmpty, left.swap?.target, left.of),
+      (true, true, '/r/b', ('other', 'r')),
+    );
   });
 
   test('a file that changes on its way does not count as copied', () async {
