@@ -112,6 +112,9 @@ def shot(name):
     global shots
     shots += 1
     (OUT / f"{shots:02}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    if name in ("overview", "systems", "maintenance", "data", "storage", "backups", "customize"):
+        import base64  # Only for one run: the artifacts cannot be read everywhere.
+        print(f"PICTURE {name} {base64.b64encode((OUT / f'{shots:02}-{name}.png').read_bytes()).decode()}", flush=True)
 
 
 def start():
