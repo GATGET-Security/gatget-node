@@ -1478,7 +1478,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Perubahan sebelumnya terputus dan meninggalkan kontainer kedua (nama berakhiran .gatget-new atau .gatget-swap). Periksa dulu di sistem.';
+      'Perubahan sebelumnya terputus, misalnya karena listrik padam, dan meninggalkan kontainer kedua: namanya berakhir dengan .gatget-new atau .gatget-swap, atau diawali 12 karakter dan _ (Compose). Periksa dulu di sistem lalu hapus.';
 
   @override
   String get dkBlockManaged => 'Program lain mengelola kontainer ini. Perbarui di sana.';
@@ -1821,6 +1821,9 @@ class AppLocalizationsId extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Kembali ke versi sebelumnya dari $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker berjalan di sini tanpa root, untuk satu pengguna. Aplikasi tidak mengelolanya.';
 
   @override
   String dkRunningOf(int running, int total) {

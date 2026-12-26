@@ -1520,7 +1520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Une modification précédente a été interrompue et a laissé un second conteneur (nom se terminant par .gatget-new ou .gatget-swap). Vérifiez-le d’abord sur le système.';
+      'Une modification précédente a été interrompue, par exemple par une coupure de courant, et a laissé un second conteneur : son nom se termine par .gatget-new ou .gatget-swap, ou commence par 12 caractères et _ (Compose). Examinez-le d’abord sur le système et supprimez-le.';
 
   @override
   String get dkBlockManaged => 'Un autre programme gère ce conteneur. Mettez-le à jour dans ce programme.';
@@ -1886,6 +1886,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Revenir à la version précédente de $name ?';
   }
+
+  @override
+  String get dkRootless => 'Docker fonctionne ici sans root, pour un seul utilisateur. L’app ne le gère pas.';
 
   @override
   String dkRunningOf(int running, int total) {
@@ -6313,23 +6316,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shAppPassword => 'Mot de passe d’application';
 
   @override
-  String get shAppPasswordHelp => 'Dans Nextcloud sous Paramètres › Sécurité. Tu peux l’y révoquer à tout moment.';
+  String get shAppPasswordHelp => 'Dans Nextcloud sous Paramètres › Sécurité. Vous pouvez l’y révoquer à tout moment.';
 
   @override
   String get shBrowser => 'Se connecter dans le navigateur';
 
   @override
   String get shBrowserHint =>
-      'Nextcloud crée alors un mot de passe réservé à cette app, même avec la double authentification. L’app ne voit jamais ton vrai mot de passe.';
+      'Nextcloud crée alors un mot de passe réservé à cette app, même avec la double authentification. L’app ne voit jamais votre vrai mot de passe.';
 
   @override
-  String get shBrowserWaiting => 'En attente de ton autorisation dans le navigateur…';
+  String get shBrowserWaiting => 'En attente de votre autorisation dans le navigateur…';
 
   @override
   String get shByHand => 'Saisir un mot de passe d’application';
 
   @override
-  String get shCertConfirmed => 'Certificat que tu as confirmé';
+  String get shCertConfirmed => 'Certificat que vous avez confirmé';
 
   @override
   String get shCertForget => 'Oublier le certificat';
@@ -6341,7 +6344,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shDavAddress => 'Adresse';
 
   @override
-  String get shDavAddressHelp => 'Pour Nextcloud, l’adresse que tu ouvres dans le navigateur suffit.';
+  String get shDavAddressHelp => 'Pour Nextcloud, l’adresse que vous ouvrez dans le navigateur suffit.';
 
   @override
   String get shDelete => 'Supprimer la connexion';
@@ -6386,21 +6389,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shErrBusy => 'Trop de tentatives';
 
   @override
-  String get shErrBusyHint => 'Le serveur demande de patienter. Réessaie dans quelques minutes.';
+  String get shErrBusyHint => 'Le serveur demande de patienter. Réessayez dans quelques minutes.';
 
   @override
   String get shErrCert => 'Certificat non approuvé';
 
   @override
   String get shErrCertHint =>
-      'Ce n’est pas celui que tu as confirmé, ou personne ne s’en porte garant. Si tu ne l’as pas changé toi-même, ne te connecte pas. Tu peux le voir dans les réglages de la connexion.';
+      'Ce n’est pas celui que vous avez confirmé, ou personne ne s’en porte garant. Si vous ne l’avez pas changé vous-même, ne vous connectez pas. Vous pouvez le voir dans les réglages de la connexion.';
 
   @override
   String get shErrFolder => 'Le dossier n’est pas accessible';
 
   @override
   String get shErrFolderHint =>
-      'Il a été déplacé ou supprimé, la carte manque, ou Android a retiré l’autorisation. Choisis à nouveau le dossier.';
+      'Il a été déplacé ou supprimé, la carte manque, ou Android a retiré l’autorisation. Choisissez à nouveau le dossier.';
 
   @override
   String get shErrForbidden => 'Pas d’accès';
@@ -6413,36 +6416,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shErrGuestHint =>
-      'Le serveur ne connaît pas cet utilisateur et te laisserait entrer comme invité, sans protection. Vérifie le nom.';
+      'Le serveur ne connaît pas cet utilisateur et vous laisserait entrer comme invité, sans protection. Vérifiez le nom.';
 
   @override
-  String get shErrLostHint => 'La connexion a été coupée. Réessaie.';
+  String get shErrLostHint => 'La connexion a été coupée. Réessayez.';
 
   @override
   String get shErrMaintenance => 'Le serveur est en maintenance';
 
   @override
-  String get shErrMaintenanceHint => 'Réessaie quand ce sera terminé.';
+  String get shErrMaintenanceHint => 'Réessayez quand ce sera terminé.';
 
   @override
   String get shErrMissing => 'Introuvable sur le serveur';
 
   @override
-  String get shErrMissingHint => 'Le partage ou l’adresse n’existe pas sur le serveur. Vérifie l’orthographe.';
+  String get shErrMissingHint => 'Le partage ou l’adresse n’existe pas sur le serveur. Vérifiez l’orthographe.';
 
   @override
   String get shErrMoved => 'Le serveur renvoie l’app ailleurs';
 
   @override
   String get shErrMovedHint =>
-      'L’app ne suit pas, pour que ton mot de passe n’aille qu’à l’adresse saisie. Saisis l’adresse finale.';
+      'L’app ne suit pas, pour que votre mot de passe n’aille qu’à l’adresse saisie. Saisissez l’adresse finale.';
 
   @override
   String get shErrOld => 'Uniquement SMB 1';
 
   @override
   String get shErrOldHint =>
-      'Ce serveur ne propose que l’ancien SMB 1, qui n’est pas sûr. Active SMB 2 ou 3 sur le serveur.';
+      'Ce serveur ne propose que l’ancien SMB 1, qui n’est pas sûr. Activez SMB 2 ou 3 sur le serveur.';
 
   @override
   String get shErrPassword => 'Mot de passe nécessaire';
@@ -6455,14 +6458,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shErrPlainHint =>
-      'Tu exiges le chiffrement, mais ce serveur n’en propose pas. Active-le là-bas ou change-le dans cette connexion.';
+      'Vous exigez le chiffrement, mais ce serveur n’en propose pas. Activez-le là-bas ou changez-le dans cette connexion.';
 
   @override
   String get shErrService => 'Autre chose répond à cette adresse';
 
   @override
   String get shErrServiceHint =>
-      'Le serveur est joignable mais ne parle pas ce protocole. Vérifie l’adresse et le port.';
+      'Le serveur est joignable mais ne parle pas ce protocole. Vérifiez l’adresse et le port.';
 
   @override
   String get shErrSignInHint => 'Le serveur refuse ce nom d’utilisateur avec ce mot de passe.';
@@ -6506,7 +6509,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shFolderOther =>
-      'Ce dossier appartient à une autre app. Choisis-en un dans la mémoire interne, sur une carte ou une clé USB.';
+      'Ce dossier appartient à une autre app. Choisissez-en un dans la mémoire interne, sur une carte ou une clé USB.';
 
   @override
   String get shGroup => 'Partages et nuages';
@@ -6523,10 +6526,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shHomeEmpty =>
-      'Gère ici les fichiers de tes serveurs, de ton NAS et de ton nuage, ainsi que des dossiers de ce téléphone : via SSH, SMB, WebDAV ou Proxmox.';
+      'Gérez ici les fichiers de vos serveurs, de votre NAS et de votre nuage, ainsi que des dossiers de ce téléphone : via SSH, SMB, WebDAV ou Proxmox.';
 
   @override
-  String get shHttpsOnly => 'Uniquement https:// – sinon n’importe qui en chemin pourrait lire ton mot de passe.';
+  String get shHttpsOnly => 'Uniquement https:// – sinon n’importe qui en chemin pourrait lire votre mot de passe.';
 
   @override
   String get shKindDav => 'Nextcloud ou WebDAV';
@@ -6538,7 +6541,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shKindDevice => 'Dossier de ce téléphone';
 
   @override
-  String get shKindDeviceHint => 'Tu le choisis dans Android. L’app ne voit rien d’autre.';
+  String get shKindDeviceHint => 'Vous le choisissez dans Android. L’app ne voit rien d’autre.';
 
   @override
   String get shKindProxmox => 'Système de Proxmox';
@@ -6574,7 +6577,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shNoTrashCloud =>
-      'L’app ne peut pas savoir si le serveur garde ce qui est supprimé dans sa propre corbeille. N’y compte pas.';
+      'L’app ne peut pas savoir si le serveur garde ce qui est supprimé dans sa propre corbeille. N’y comptez pas.';
 
   @override
   String get shPassword => 'Mot de passe';
@@ -6619,7 +6622,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shUser => 'Nom d’utilisateur';
 
   @override
-  String get shWhat => 'Que veux-tu ajouter ?';
+  String get shWhat => 'Que voulez-vous ajouter ?';
 
   @override
   String get sharedStorage => 'Stockage partagé';

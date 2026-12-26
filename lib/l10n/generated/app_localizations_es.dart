@@ -1512,7 +1512,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Un cambio anterior se interrumpió y dejó un segundo contenedor (su nombre termina en .gatget-new o .gatget-swap). Revísalo primero en el sistema.';
+      'Un cambio anterior se interrumpió, por ejemplo por un corte de luz, y dejó un segundo contenedor: su nombre termina en .gatget-new o .gatget-swap, o empieza con 12 caracteres y _ (Compose). Revísalo primero en el sistema y elimínalo.';
 
   @override
   String get dkBlockManaged => 'Otro programa gestiona este contenedor. Actualízalo allí.';
@@ -1873,6 +1873,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return '¿Volver a la versión anterior de $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker se ejecuta aquí sin root, para un solo usuario. La app no lo administra.';
 
   @override
   String dkRunningOf(int running, int total) {

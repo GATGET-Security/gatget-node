@@ -17,7 +17,7 @@ for i in "docker:$version-dind" curlimages/curl:8.11.1 registry:2 busybox:1.37; 
   docker image inspect "$i" >/dev/null 2>&1 || docker pull -q "$i"
 done
 # curl is what the app asks registries with; the image has none.
-docker build -q -t "gn-docker:$version" - <<D >/dev/null
+docker build -q --network none -t "gn-docker:$version" - <<D >/dev/null
 FROM curlimages/curl:8.11.1 AS curl
 FROM docker:$version-dind
 COPY --from=curl /usr/bin/curl /usr/bin/curl

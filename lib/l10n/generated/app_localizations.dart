@@ -2579,7 +2579,7 @@ abstract class AppLocalizations {
   /// No description provided for @dkBlockLeftover.
   ///
   /// In en, this message translates to:
-  /// **'An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.'**
+  /// **'An earlier change was cut off, for example by a power failure, and left a second container behind: its name ends in .gatget-new or .gatget-swap, or begins with 12 characters and _ (Compose). Look at it on the system first and remove it.'**
   String get dkBlockLeftover;
 
   /// No description provided for @dkBlockManaged.
@@ -3187,6 +3187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go back to the previous version of {name}?'**
   String dkRestoreTitle(String name);
+
+  /// No description provided for @dkRootless.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker runs here without root, for a single user. The app does not manage it.'**
+  String get dkRootless;
 
   /// No description provided for @dkRunningOf.
   ///

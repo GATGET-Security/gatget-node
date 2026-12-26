@@ -1054,7 +1054,7 @@
   "dkBlockFilesMissing": "The Compose files are not where the project was started from. A management tool may keep them; then update the project there.",
   "dkBlockGone": "This container or project no longer exists.",
   "dkBlockKept": "The version before the last update is still kept. Remove it first if everything works.",
-  "dkBlockLeftover": "An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.",
+  "dkBlockLeftover": "An earlier change was cut off, for example by a power failure, and left a second container behind: its name ends in .gatget-new or .gatget-swap, or begins with 12 characters and _ (Compose). Look at it on the system first and remove it.",
   "dkBlockManaged": "Another program looks after this container. Update it there.",
   "dkBlockName": "The app cannot work with the name of this container or service.",
   "dkBlockNetwork": "This container shares its network or processes with others. Replacing it alone could cut them off.",
@@ -1233,6 +1233,7 @@
       }
     }
   },
+  "dkRootless": "Docker runs here without root, for a single user. The app does not manage it.",
   "dkRunningOf": "{running} of {total} running",
   "@dkRunningOf": {
     "placeholders": {

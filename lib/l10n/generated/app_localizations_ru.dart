@@ -1560,7 +1560,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Предыдущее изменение было прервано и оставило второй контейнер (имя оканчивается на .gatget-new или .gatget-swap). Сначала проверьте его в системе.';
+      'Предыдущее изменение прервалось, например из-за отключения питания, и остался второй контейнер: его имя заканчивается на .gatget-new или .gatget-swap либо начинается с 12 символов и _ (Compose). Сначала посмотрите на него в системе и удалите его.';
 
   @override
   String get dkBlockManaged => 'Этим контейнером управляет другая программа. Обновите его там.';
@@ -1931,6 +1931,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Вернуться к предыдущей версии $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker работает здесь без root, для одного пользователя. Приложение им не управляет.';
 
   @override
   String dkRunningOf(int running, int total) {

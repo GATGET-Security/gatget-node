@@ -1428,7 +1428,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkBlockKept => '上次更新前的版本仍被保留。如果一切正常，请先移除它。';
 
   @override
-  String get dkBlockLeftover => '先前的更改被中断，留下了第二个容器（名称以 .gatget-new 或 .gatget-swap 结尾）。请先在系统上检查。';
+  String get dkBlockLeftover =>
+      '之前的更改被中断（例如断电），留下了第二个容器：名称以 .gatget-new 或 .gatget-swap 结尾，或以 12 个字符加 _ 开头（Compose）。请先在系统上查看并将其删除。';
 
   @override
   String get dkBlockManaged => '此容器由其他程序管理。请在该程序中更新。';
@@ -1758,6 +1759,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return '回退到 $name 的先前版本？';
   }
+
+  @override
+  String get dkRootless => 'Docker 在此以无 root 方式为单个用户运行，应用不管理它。';
 
   @override
   String dkRunningOf(int running, int total) {

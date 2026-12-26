@@ -1498,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.';
+      'An earlier change was cut off, for example by a power failure, and left a second container behind: its name ends in .gatget-new or .gatget-swap, or begins with 12 characters and _ (Compose). Look at it on the system first and remove it.';
 
   @override
   String get dkBlockManaged => 'Another program looks after this container. Update it there.';
@@ -1857,6 +1857,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Go back to the previous version of $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker runs here without root, for a single user. The app does not manage it.';
 
   @override
   String dkRunningOf(int running, int total) {
