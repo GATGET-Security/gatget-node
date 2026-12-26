@@ -302,15 +302,29 @@ def fields():
     return sorted((n for n in nodes() if n[0].endswith("[field]")), key=lambda n: (n[1][1] // 60, n[1][0]))
 
 
-def fill(which, text, clear=0):
-    x1, y1, x2, y2 = fields()[which][1]
-    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-    time.sleep(1.5)
-    if clear:
-        shell("input keyevent 123" + " 67" * clear)
-    shell(f"input text {text}")
-    time.sleep(1)
-    hide_keyboard()
+def fill(which, text, was=""):
+    """Types into a field that holds `was`, or into the one for a secret."""
+    secret = which == "password"
+    for _ in range(6):
+        time.sleep(1)
+        found = [n for n in fields() if n[2].get("password") == "true"] if secret else fields()
+        if not found:
+            break
+        x1, y1, x2, y2 = found[0 if secret else which][1]
+        shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(1.5)
+        # The page moves with the keyboard: only what has the focus counts.
+        now = next((n for n in fields() if n[2].get("focused") == "true"), None)
+        if now and (now[2].get("password") == "true") == secret and now[0].startswith(was):
+            if was:
+                shell("input keyevent 123" + " 67" * len(was))
+            shell(f"input text {text}")
+            time.sleep(1)
+            return hide_keyboard()
+        print(f"  not in field {which} but in {now and now[0]}", flush=True)
+        hide_keyboard()
+    shot("not-filled")
+    raise SystemExit(f"cannot fill {which}: {[(n[0], n[1], n[2].get('focused')) for n in nodes() if n[0]]}")
 
 
 def sums(run, folder):
@@ -328,20 +342,16 @@ wait("Overview")
 tap("^Add connection")
 tap("^SSH server")
 wait("Host name or IP address|^Connection")
-fill(0, "10.0.2.2")
-fill(1, "tester", clear=8)
-fill(2, login["PORT_2222"], clear=5)
 tap("^Remember password")
-if len(fields()) != 5:
-    shot("ssh-form")
-    raise SystemExit(f"unexpected form: {nodes()}")
-fill(-1, login["PASSWORD"])
+fill("password", login["PASSWORD"])
+fill(0, "10.0.2.2")
+fill(1, "tester", was="root")
+fill(2, login["PORT_2222"], was="22")
 shot("ssh-form")
 tap("^Save$", scroll=True)
 wait(re.escape(login["FINGERPRINT"]))
 tap("^Trust and connect")
-wait("tester")
-time.sleep(6)
+wait(r"^sync\b")  # What the server has in the home folder.
 shot("ssh-files")
 tab("Overview")
 tap("^Add connection")
