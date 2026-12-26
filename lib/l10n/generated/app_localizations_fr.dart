@@ -7444,7 +7444,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syTBroken =>
-      'Écrasé seulement en partie lors d’une exécution interrompue et impossible à réparer pour l’instant. Il reste intact des deux côtés.';
+      'Écrasé seulement en partie lors d’une exécution interrompue et impossible à réparer pour l’instant. Il n’est modifié d’aucun des deux côtés.';
 
   @override
   String get syTChanged => 'A changé entre-temps ; la prochaine fois';

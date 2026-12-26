@@ -7417,7 +7417,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syTBroken =>
-      'Bei einem abgebrochenen Lauf nur teilweise überschrieben und gerade nicht zu reparieren. Sie bleibt auf beiden Seiten unberührt.';
+      'Bei einem abgebrochenen Lauf nur teilweise überschrieben und gerade nicht zu reparieren. Die Datei bleibt auf beiden Seiten unberührt.';
 
   @override
   String get syTChanged => 'Hat sich inzwischen geändert; nächstes Mal';
