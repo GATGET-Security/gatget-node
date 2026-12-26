@@ -133,7 +133,7 @@ Future<void> _journey(Robot r) async {
   step('first setup, away from home, with a file');
   await _phone(at: 'away', wifi: false);
   await _lab('/file', {'name': 'home.conf', 'of': 'home'});
-  await r.press(l.addServer);
+  await r.press(l.welcomeProxmox);
   await r.type(l.addressLabel, _server);
   await r.tap(l.vpnWay);
   var outside = _lab('/pick', {'name': 'home.conf'});

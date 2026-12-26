@@ -50,6 +50,7 @@ class JobPage extends ConsumerWidget {
               child: EmptyHint(icon: LucideIcons.serverOff, text: l.mntJobOtherServer),
             )
           : SessionGate(
+              proxmox: false,
               child: PageList(
                 children: [JobProgress(target: target, job: job)],
               ),

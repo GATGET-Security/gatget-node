@@ -24,9 +24,16 @@ import '../vpn/vpn_actions.dart';
 /// connection state with the action that resolves it (log in, enter TFA
 /// code, review certificate, retry, switch server).
 class SessionGate extends ConsumerWidget {
-  const SessionGate({super.key, required this.child});
+  const SessionGate({super.key, required this.child, this.proxmox = true, this.inline = false});
 
   final Widget child;
+
+  /// Whether [child] is only about Proxmox VE. If not, it is also shown to
+  /// those who use the app without a server.
+  final bool proxmox;
+
+  /// Part of a list, which takes care of margins and scrolling.
+  final bool inline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +41,7 @@ class SessionGate extends ConsumerWidget {
     final l = context.l10n;
     final Widget body = switch (session) {
       SessionConnected() => child,
+      SessionIdle() when !proxmox => child,
       SessionIdle() => EmptyHint(
         icon: LucideIcons.server,
         text: l.noServerHint,
@@ -52,7 +60,8 @@ class SessionGate extends ConsumerWidget {
       ),
       SessionFailed(:final profile, :final error) => _FailedView(profile: profile, error: error),
     };
-    if (session is SessionConnected) return body;
+    if (identical(body, child)) return body;
+    if (inline) return body;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

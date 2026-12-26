@@ -30,6 +30,7 @@ import '../features/terminal/terminal_page.dart';
 import '../features/vpn/vpn_page.dart';
 import '../features/vpn/vpn_profile_page.dart';
 import '../ui/widgets/area_page.dart';
+import 'container_files.dart';
 import 'providers.dart';
 import 'shell.dart';
 
@@ -98,6 +99,9 @@ abstract final class Routes {
     queryParameters: path == null && file == null ? null : {'path': ?path, 'file': ?file},
   ).toString();
   static String vpnProfile(String id) => '$vpn/$id';
+
+  /// A system reached over SSH, for those without a Proxmox server.
+  static String sshSystem(String id) => '$instances/ssh/${Uri.encodeComponent(id)}';
   static String editServer(String id) => '/settings/servers/$id';
 }
 
@@ -128,10 +132,20 @@ String? _moved(Uri uri) {
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
+/// Whether there is something to show: a server, or the wish to do without
+/// one. Whoever has connections is not sent back to the beginning when the
+/// last server goes.
+final _startedProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(serversProvider.select((s) => s.profiles.isNotEmpty)) ||
+      ref.watch(settingsProvider.select((s) => s.standalone)) ||
+      ref.watch(fileHostsProvider.select((h) => h.isNotEmpty)),
+);
+
 /// Bridges Riverpod → go_router refresh without rebuilding the router.
 class _ServersListenable extends ChangeNotifier {
   _ServersListenable(Ref ref) {
-    ref.listen(serversProvider.select((s) => s.profiles.isEmpty), (_, _) => notifyListeners());
+    ref.listen(_startedProvider, (_, _) => notifyListeners());
   }
 }
 
@@ -144,11 +158,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: Routes.dashboard,
     refreshListenable: refresh,
     redirect: (context, state) {
-      final hasServers = ref.read(serversProvider).profiles.isNotEmpty;
+      final started = ref.read(_startedProvider);
       final loc = state.matchedLocation;
       final onboarding = loc == Routes.welcome || loc == Routes.addServer;
-      if (!hasServers && !onboarding) return Routes.welcome;
-      if (hasServers && loc == Routes.welcome) return Routes.dashboard;
+      if (!started && !onboarding) return Routes.welcome;
+      if (started && loc == Routes.welcome) return Routes.dashboard;
       return _moved(state.uri);
     },
     routes: [
@@ -180,6 +194,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.instances,
                 builder: (_, _) => const InstancesPage(),
                 routes: [
+                  GoRoute(
+                    path: 'ssh/:id',
+                    builder: (_, state) => SystemMaintenancePage(targetKey: 'ssh/${state.pathParameters['id']}'),
+                  ),
                   GoRoute(
                     path: 'node/:node',
                     builder: (_, state) => NodePage(node: state.pathParameters['node'] ?? ''),

@@ -5108,7 +5108,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noServer => 'Tidak ada server';
 
   @override
-  String get noServerHint => 'Tambahkan server Proxmox VE Anda atau coba demonya.';
+  String get noServerHint => 'Bagian ini milik Proxmox VE. Hubungkan server Anda untuk menggunakannya.';
 
   @override
   String get noSnapshots => 'Belum ada snapshot.';
@@ -5870,6 +5870,18 @@ class AppLocalizationsId extends AppLocalizations {
   String runningCount(int count) {
     return '$count berjalan';
   }
+
+  @override
+  String get saConnections => 'Koneksi';
+
+  @override
+  String get saEmpty => 'Siapkan koneksi pertama Anda: ke server, NAS, cloud, atau folder di ponsel ini.';
+
+  @override
+  String get saProxmoxHint => 'Menambahkan node, container, VM, beban, dan backup';
+
+  @override
+  String get saSystemsEmpty => 'Sistem yang Anda jangkau melalui SSH muncul di sini.';
 
   @override
   String get sameStorage => 'Storage yang sama dengan sumbernya';
@@ -6976,6 +6988,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n pasangan folder');
+    return '$_temp0';
+  }
+
+  @override
   String syPlanBoth(int n) {
     String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file disimpan dalam kedua versi');
     return '$_temp0';
@@ -7906,6 +7924,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get vpnAutomaticValue => 'Otomatis';
 
   @override
+  String get vpnByHandHint =>
+      'Tanpa server Proxmox, Anda menghubungkan secara manual. Semua koneksi aplikasi lalu melewati VPN.';
+
+  @override
   String get vpnChoose => 'Koneksi yang mana?';
 
   @override
@@ -8324,6 +8346,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get vpnUnsupported => 'VPN bawaan hanya tersedia di Android.';
 
   @override
+  String get vpnUpHint =>
+      'Semua koneksi aplikasi melewati VPN sampai Anda memutusnya atau meninggalkan aplikasi lebih lama.';
+
+  @override
   String vpnViaProfile(String name) {
     return 'Sambungkan lewat $name';
   }
@@ -8346,7 +8372,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => 'Demo menggunakan data contoh yang realistis dan tidak memerlukan server.';
+  String get welcomeAlone => 'Mulai tanpa Proxmox';
+
+  @override
+  String get welcomeAloneHint => 'Proxmox VE dapat ditambahkan kapan saja.';
 
   @override
   String get welcomeFeature1 =>
@@ -8369,7 +8398,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get welcomeFeature3Title => 'Gratis & privat';
 
   @override
-  String get welcomeSubtitle => 'Pendamping modern dan open source untuk Proxmox VE.';
+  String get welcomeFiles =>
+      'Server, NAS, Nextcloud, dan folder ponsel ini di satu tempat: edit, salin, dan jaga tetap sinkron.';
+
+  @override
+  String get welcomeFilesTitle => 'Semua file Anda';
+
+  @override
+  String get welcomeProxmox => 'Hubungkan Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => 'Proxmox VE, file, dan terminal untuk server rumah Anda. Open source.';
 
   @override
   String get welcomeTitle => 'Selamat datang di GATGET Node';

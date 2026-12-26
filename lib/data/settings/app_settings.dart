@@ -26,6 +26,7 @@ final class AppSettings {
     this.maintenanceTab = MaintenanceTab.updates,
     this.dataTab = DataTab.files,
     this.verifyUploads = true,
+    this.standalone = false,
     this.dashboard = DashboardLayout.standard,
   });
 
@@ -46,6 +47,7 @@ final class AppSettings {
     maintenanceTab: MaintenanceTab.values.asNameMap()[j['maintenanceTab']] ?? MaintenanceTab.updates,
     dataTab: DataTab.values.asNameMap()[j['dataTab']] ?? DataTab.files,
     verifyUploads: j['verifyUploads'] != false,
+    standalone: j['standalone'] == true,
     dashboard: DashboardLayout.of([...(j['dashboard'] as List? ?? const []).whereType<String>()]),
   );
 
@@ -103,6 +105,9 @@ final class AppSettings {
   /// Servers send back what was uploaded, to compare it.
   final bool verifyUploads;
 
+  /// The user chose to start without a Proxmox server.
+  final bool standalone;
+
   /// The cards of the overview.
   final DashboardLayout dashboard;
 
@@ -122,6 +127,7 @@ final class AppSettings {
     'maintenanceTab': maintenanceTab.name,
     'dataTab': dataTab.name,
     'verifyUploads': verifyUploads,
+    if (standalone) 'standalone': true,
     if (!dashboard.isStandard) 'dashboard': dashboard.encode(),
   });
 
@@ -140,6 +146,7 @@ final class AppSettings {
     MaintenanceTab? maintenanceTab,
     DataTab? dataTab,
     bool? verifyUploads,
+    bool? standalone,
     DashboardLayout? dashboard,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -155,6 +162,7 @@ final class AppSettings {
     maintenanceTab: maintenanceTab ?? this.maintenanceTab,
     dataTab: dataTab ?? this.dataTab,
     verifyUploads: verifyUploads ?? this.verifyUploads,
+    standalone: standalone ?? this.standalone,
     dashboard: dashboard ?? this.dashboard,
   );
 }

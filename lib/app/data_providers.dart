@@ -14,6 +14,12 @@ import 'providers.dart';
 // -----------------------------------------------------------------------------
 
 final overviewProvider = FutureProvider.autoDispose<Timestamped<ClusterOverview>>((ref) async {
+  if (ref.watch(noServerProvider)) {
+    final nothing = Timestamped(ClusterOverview.none, DateTime.now());
+    await null;
+    if (ref.mounted) ref.read(lastSeenProvider.notifier).overview(nothing);
+    return nothing;
+  }
   final repo = ref.watch(repositoryProvider);
   autoRefresh(ref);
   final data = Timestamped(await repo.overview(), DateTime.now());

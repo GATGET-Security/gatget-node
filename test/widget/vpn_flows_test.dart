@@ -232,7 +232,7 @@ void main() {
         overrides: vpnOverrides(phone),
       );
       await settle(tester, 1);
-      await tap(tester, find.text(l.addServer));
+      await tap(tester, find.text(l.welcomeProxmox));
       await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
       await tap(tester, find.text(l.vpnWay));
       await tap(tester, find.text(l.vpnAddQr));
@@ -266,7 +266,7 @@ void main() {
       overrides: vpnOverrides(phone),
     );
     await settle(tester, 1);
-    await tap(tester, find.text(l.addServer));
+    await tap(tester, find.text(l.welcomeProxmox));
     await tester.enterText(find.widgetWithText(TextField, l.addressLabel), '192.168.178.10');
     await tap(tester, find.text(l.vpnWay));
     await tap(tester, find.text(l.vpnAddQr));

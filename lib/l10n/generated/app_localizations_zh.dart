@@ -4926,7 +4926,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noServer => '没有服务器';
 
   @override
-  String get noServerHint => '添加你的 Proxmox VE 服务器，或先体验演示。';
+  String get noServerHint => '此部分属于 Proxmox VE。连接服务器后即可使用。';
 
   @override
   String get noSnapshots => '尚无快照。';
@@ -5645,6 +5645,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String runningCount(int count) {
     return '$count 个运行中';
   }
+
+  @override
+  String get saConnections => '连接';
+
+  @override
+  String get saEmpty => '设置第一个连接：服务器、NAS、云存储或本机文件夹。';
+
+  @override
+  String get saProxmoxHint => '增加节点、容器、虚拟机、负载和备份';
+
+  @override
+  String get saSystemsEmpty => '通过 SSH 访问的系统会显示在这里。';
 
   @override
   String get sameStorage => '与源相同的存储';
@@ -6717,6 +6729,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 对文件夹');
+    return '$_temp0';
+  }
+
+  @override
   String syPlanBoth(int n) {
     String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个文件保留两个版本');
     return '$_temp0';
@@ -7624,6 +7642,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vpnAutomaticValue => '自动';
 
   @override
+  String get vpnByHandHint => '没有 Proxmox 服务器时需手动连接。之后应用的所有连接都经由 VPN。';
+
+  @override
   String get vpnChoose => '选择哪个连接？';
 
   @override
@@ -8027,6 +8048,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vpnUnsupported => '内置 VPN 仅适用于 Android。';
 
   @override
+  String get vpnUpHint => '应用的所有连接都经由 VPN，直到你断开或较长时间离开应用。';
+
+  @override
   String vpnViaProfile(String name) {
     return '通过 $name 连接';
   }
@@ -8049,7 +8073,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => '演示使用逼真的示例数据，无需服务器。';
+  String get welcomeAlone => '不使用 Proxmox 开始';
+
+  @override
+  String get welcomeAloneHint => '可随时添加 Proxmox VE。';
 
   @override
   String get welcomeFeature1 => '负载、实例和备份一目了然 – 轻点一下即可启动、停止或打开控制台。';
@@ -8070,7 +8097,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeFeature3Title => '免费且注重隐私';
 
   @override
-  String get welcomeSubtitle => '现代化的开源 Proxmox VE 助手。';
+  String get welcomeFiles => '服务器、NAS、Nextcloud 与本机文件夹集中一处：编辑、复制、保持同步。';
+
+  @override
+  String get welcomeFilesTitle => '所有文件';
+
+  @override
+  String get welcomeProxmox => '连接 Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => '面向家庭服务器的 Proxmox VE、文件与终端工具，开源。';
 
   @override
   String get welcomeTitle => '欢迎使用 GATGET Node';

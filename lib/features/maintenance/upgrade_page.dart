@@ -61,7 +61,7 @@ class _ServerBoundState extends ConsumerState<_ServerBound> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: same
-          ? SessionGate(child: Builder(builder: widget.builder))
+          ? SessionGate(proxmox: false, child: Builder(builder: widget.builder))
           : Center(
               child: EmptyHint(icon: LucideIcons.serverOff, text: context.l10n.mntJobOtherServer),
             ),

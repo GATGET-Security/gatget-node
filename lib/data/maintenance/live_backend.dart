@@ -27,7 +27,7 @@ typedef ScriptRunner = Future<String> Function(String script, {Duration timeout}
 /// is the assigned one. Connections are closed after [idleTimeout].
 final class LiveMaintenanceBackend implements MaintenanceBackend {
   LiveMaintenanceBackend({
-    required this.repository,
+    required this._repository,
     required this.openSsh,
     required this.hostFor,
     this.idleTimeout = const Duration(seconds: 45),
@@ -35,7 +35,10 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     this.agentSecondLook = const Duration(seconds: 2),
   });
 
-  final ProxmoxRepository repository;
+  /// `null` without a Proxmox server. Then there are only SSH hosts, and
+  /// nothing here asks for it.
+  final ProxmoxRepository? _repository;
+  ProxmoxRepository get repository => _repository ?? (throw StateError('no Proxmox server'));
   final SshExecOpener openSsh;
 
   /// SSH host assigned to a target key (`node/…`, `guest/…`, `ssh/…`).
@@ -58,7 +61,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   bool _hasShell(String node) {
     final at = _noShell[node];
-    return repository.hasRootShell && (at == null || DateTime.now().difference(at).abs() > _noShellFor);
+    return (_repository?.hasRootShell ?? false) && (at == null || DateTime.now().difference(at).abs() > _noShellFor);
   }
 
   bool _disposed = false;

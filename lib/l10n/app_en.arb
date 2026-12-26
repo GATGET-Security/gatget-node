@@ -3551,7 +3551,7 @@
   "noOnlineNode": "No node is online.",
   "noOnlineNodes": "No node is online",
   "noServer": "No server",
-  "noServerHint": "Add your Proxmox VE server or try the demo.",
+  "noServerHint": "This part belongs to Proxmox VE. Connect your server to use it.",
   "noSnapshots": "No snapshots yet.",
   "noStorageFor": "No active storage accepts \"{content}\" on this node.",
   "@noStorageFor": {
@@ -4054,6 +4054,10 @@
       }
     }
   },
+  "saConnections": "Connections",
+  "saEmpty": "Set up your first connection: to a server, a NAS, a cloud or a folder of this phone.",
+  "saProxmoxHint": "Adds nodes, containers, VMs, load and backups",
+  "saSystemsEmpty": "The systems you reach over SSH appear here.",
   "sameStorage": "Same storage as the source",
   "save": "Save",
   "saveAndTest": "Test & save",
@@ -4724,6 +4728,14 @@
       }
     }
   },
+  "syPairs": "{n, plural, one{1 pair of folders} other{{n} pairs of folders}}",
+  "@syPairs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "syPlanBoth": "{n, plural, one{1 file is kept in both versions} other{{n} files are kept in both versions}}",
   "@syPlanBoth": {
     "placeholders": {
@@ -5325,6 +5337,7 @@
   },
   "vpnAutoHint": "Connects only when your server cannot be reached otherwise, and disconnects at home.",
   "vpnAutomaticValue": "Automatic",
+  "vpnByHandHint": "Without a Proxmox server you connect by hand. All connections of the app then go through the VPN.",
   "vpnChoose": "Which connection?",
   "vpnConnect": "Connect",
   "vpnConsentNote": "Android asks once whether GATGET Node may set up a VPN connection. It is used only for the way to your servers.",
@@ -5513,6 +5526,7 @@
   "vpnTitle": "Remote access & VPN",
   "vpnTraffic": "Received / sent",
   "vpnUnsupported": "The built-in VPN is available on Android only.",
+  "vpnUpHint": "All connections of the app go through the VPN until you disconnect or leave the app for longer.",
   "vpnViaProfile": "Connect via {name}",
   "@vpnViaProfile": {
     "placeholders": {
@@ -5533,14 +5547,18 @@
       }
     }
   },
-  "welcomeDemoHint": "The demo uses realistic sample data and needs no server.",
+  "welcomeAlone": "Start without Proxmox",
+  "welcomeAloneHint": "You can add Proxmox VE at any time.",
   "welcomeFeature1": "Load, instances and backups at a glance – start, stop or open a console with one tap.",
   "welcomeFeature1Title": "Your homelab in your pocket",
   "welcomeFeature2": "Direct HTTPS connection with certificate pinning. Secrets stay in the secure storage of your device.",
   "welcomeFeature2Title": "Secure by design",
   "welcomeFeature3": "Free and open source. No account, no cloud, no telemetry, no ads.",
   "welcomeFeature3Title": "Free & private",
-  "welcomeSubtitle": "The modern, open-source companion for Proxmox VE.",
+  "welcomeFiles": "Servers, NAS, Nextcloud and folders of this phone in one place: edit, copy and keep in sync.",
+  "welcomeFilesTitle": "All your files",
+  "welcomeProxmox": "Connect Proxmox VE",
+  "welcomeSubtitle": "Proxmox VE, files and terminal for your home server. Open source.",
   "welcomeTitle": "Welcome to GATGET Node",
   "win11NeedsUefi": "Windows 11 needs UEFI and a TPM; both are added automatically.",
   "windowsHint": "Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.",

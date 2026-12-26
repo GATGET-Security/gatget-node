@@ -23,6 +23,7 @@ import '../../ui/widgets/status.dart';
 import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
+import '../standalone/standalone.dart';
 import '../vpn/vpn_actions.dart';
 import 'alerts_section.dart';
 import 'customize.dart';
@@ -46,6 +47,13 @@ class DashboardPage extends ConsumerWidget {
     final connected = ref.watch(sessionProvider) is SessionConnected;
     final updatedAt = connected ? ref.watch(overviewProvider).value?.at : null;
     final l = context.l10n;
+    if (ref.watch(noServerProvider)) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('GATGET Node'), actions: const [SettingsButton()]),
+        floatingActionButton: const StandaloneAddButton(),
+        body: const StandaloneOverview(),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('GATGET Node'),

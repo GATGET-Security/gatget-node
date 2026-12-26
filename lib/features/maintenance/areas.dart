@@ -34,7 +34,7 @@ class _AreaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
-    body: SessionGate(child: Consumer(builder: (context, ref, _) => builder(context, ref))),
+    body: SessionGate(proxmox: false, child: Consumer(builder: (context, ref, _) => builder(context, ref))),
   );
 }
 
@@ -63,19 +63,20 @@ class UpgradesPage extends StatelessWidget {
         return PageList(
           children: [
             ?banner,
-            const SectionHeading('Proxmox VE'),
-            ListCard(
-              children: [
-                for (final s in nodes)
-                  NavRow(
-                    icon: LucideIcons.server,
-                    title: s.target.name,
-                    subtitle: s.report?.product?.label ?? l.mntPveReadinessHint,
-                    trailing: _dot(context, s, now),
-                    onTap: () => unawaited(openNodeReadinessPage(context, s.target)),
-                  ),
-              ],
-            ),
+            if (nodes.isNotEmpty) const SectionHeading('Proxmox VE'),
+            if (nodes.isNotEmpty)
+              ListCard(
+                children: [
+                  for (final s in nodes)
+                    NavRow(
+                      icon: LucideIcons.server,
+                      title: s.target.name,
+                      subtitle: s.report?.product?.label ?? l.mntPveReadinessHint,
+                      trailing: _dot(context, s, now),
+                      onTap: () => unawaited(openNodeReadinessPage(context, s.target)),
+                    ),
+                ],
+              ),
             SectionHeading(l.mntUpgradesSystems),
             if (due.isEmpty)
               Card(

@@ -59,7 +59,7 @@ void localServerFlow(Boot boot) {
     const secret = '00000000-1111-2222-3333-444444444444';
     final l = r.l;
     var server = await _Server.start(0);
-    await r.press(l.addServer);
+    await r.press(l.welcomeProxmox);
     await r.type(l.addressLabel, '127.0.0.1:${server.port}');
     await r.type(l.tokenIdLabel, 'app@pve!phone');
     await r.type(l.tokenSecretLabel, secret);

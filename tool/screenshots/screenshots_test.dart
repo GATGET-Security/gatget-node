@@ -64,6 +64,7 @@ import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/files_app.dart';
 import '../../test/helpers/fonts.dart';
+import '../../test/helpers/standalone.dart';
 import '../../test/helpers/test_app.dart';
 import '../../test/helpers/vpn_app.dart' hide settle;
 
@@ -411,6 +412,45 @@ void main() {
       ('small', const Size(320, 640), 1.3),
       ('tablet', const Size(1100, 760), 1.0),
     ]) {
+      // Without Proxmox VE.
+      testWidgets('alone $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        Future<void> shot(String shot) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/${name}_${mode}_alone_$shot.png'));
+        }
+
+        await pumpApp(tester, size: size, prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'});
+        await shot('0_welcome');
+        await unmountApp(tester);
+        for (final empty in [true, false]) {
+          final container = await pumpApp(
+            tester,
+            size: size,
+            prefs: standalonePrefs(
+              lang: 'de',
+              theme: mode,
+              hosts: empty ? const [] : const [webHost, mediaHost],
+              shares: empty ? const [] : const [nasShare],
+            ),
+          );
+          for (final (i, route) in [
+            Routes.dashboard,
+            Routes.instances,
+            Routes.maintenance,
+            Routes.terminal,
+            if (!empty) Routes.sshSystem(webHost.id),
+          ].indexed) {
+            container.read(routerProvider).go(route);
+            await shot('${empty ? 'empty' : 'full'}_$i');
+          }
+          await unmountApp(tester);
+        }
+        debugDisableShadows = true;
+      });
+
       // Folders that are kept the same: list, preview, editor, folder.
       testWidgets('sync $name $mode', (tester) async {
         debugDisableShadows = false;

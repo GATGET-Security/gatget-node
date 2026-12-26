@@ -28,7 +28,6 @@ import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
-import '../files/add_connection.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
 import '../vm_console/open_web_ui.dart';
@@ -166,11 +165,6 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     }
   }
 
-  Future<void> _addSsh() async {
-    final host = await addConnection(context, ref, shell: true);
-    if (host is SshHost && mounted) await _open(SshTarget(host), host.displayName);
-  }
-
   Future<void> _open(TerminalTarget target, String title, {bool newSession = false}) async {
     await _sessions.open(target, title, newSession: newSession);
     if (mounted) _focus.requestFocus();
@@ -232,26 +226,30 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     if (active == null && fullscreen) {
       WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(terminalFullscreenProvider.notifier).set(false));
     }
-    final body = SessionGate(
-      child: active == null
-          ? _EmptyTerminal(onOpen: _open, onAddSsh: () => unawaited(_addSsh()))
-          : Column(
-              children: [
-                if (!fullscreen) _SessionChips(state: state),
-                Expanded(
-                  child: _TerminalSurface(
-                    tab: active,
-                    focus: _focus,
-                    scroll: _scroll,
-                    fontSize: fontSize,
-                    fullscreen: fullscreen,
-                  ),
-                ),
-                ConsoleGuideBar(tab: active),
-                ExtraKeys(tab: active, onKeyboard: _toggleKeyboard, fullscreen: fullscreen),
-              ],
+    // SSH needs no server: it may be all there is, or the only thing that
+    // still answers.
+    final Widget body;
+    if (active == null) {
+      body = _EmptyTerminal(onOpen: _open);
+    } else {
+      final session = Column(
+        children: [
+          if (!fullscreen) _SessionChips(state: state),
+          Expanded(
+            child: _TerminalSurface(
+              tab: active,
+              focus: _focus,
+              scroll: _scroll,
+              fontSize: fontSize,
+              fullscreen: fullscreen,
             ),
-    );
+          ),
+          ConsoleGuideBar(tab: active),
+          ExtraKeys(tab: active, onKeyboard: _toggleKeyboard, fullscreen: fullscreen),
+        ],
+      );
+      body = active.target is SshTarget ? session : SessionGate(child: session);
+    }
     return Scaffold(
       appBar: fullscreen
           ? null
@@ -312,7 +310,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                   ),
               ],
             ),
-      floatingActionButton: active == null && ref.watch(sessionConnectedProvider)
+      floatingActionButton: active == null
           ? AddButton(tooltip: l.terminalNewSession, onPressed: () => _pickTarget(context))
           : null,
       // The same tree in both modes, or the terminal would start over at
@@ -697,32 +695,43 @@ Future<void> _showHelp(BuildContext context) => showAppSheet<void>(
 
 /// Shown when no session is open: one tap to the most likely targets.
 class _EmptyTerminal extends ConsumerWidget {
-  const _EmptyTerminal({required this.onOpen, required this.onAddSsh});
+  const _EmptyTerminal({required this.onOpen});
 
   final Future<void> Function(TerminalTarget target, String title) onOpen;
-  final VoidCallback onAddSsh;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ssh = Card(
+      clipBehavior: Clip.antiAlias,
+      child: SshHostList(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
+    );
+    Widget list(List<Widget> children) => ListView(
+      key: const PageStorageKey('terminal-targets'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, AddButton.clearance),
+      children: children,
+    );
+    if (ref.watch(noServerProvider)) return list([ssh]);
+    if (!ref.watch(sessionConnectedProvider)) {
+      // SSH may still work, and comes first where Proxmox does not answer.
+      return list([
+        const SectionHeading('SSH', dense: true),
+        ssh,
+        const SectionHeading('Proxmox VE'),
+        const SessionGate(inline: true, child: SizedBox.shrink()),
+      ]);
+    }
     return AsyncView(
       value: ref.watch(overviewProvider),
       onRetry: () => ref.invalidate(overviewProvider),
-      builder: (context, data, banner) => ListView(
-        key: const PageStorageKey('terminal-targets'),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, AddButton.clearance),
-        children: [
-          ?banner,
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: _TargetList(overview: data.value, onPick: onOpen),
-          ),
-          const SectionHeading('SSH'),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: SshHostList(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
-          ),
-        ],
-      ),
+      builder: (context, data, banner) => list([
+        ?banner,
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: _TargetList(overview: data.value, onPick: onOpen),
+        ),
+        const SectionHeading('SSH'),
+        ssh,
+      ]),
     );
   }
 }
@@ -732,7 +741,8 @@ class _TargetPickerSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final overview = ref.watch(overviewProvider).value?.value;
+    final proxmox = ref.watch(sessionConnectedProvider);
+    final overview = proxmox ? ref.watch(overviewProvider).value?.value : null;
     Future<void> pick(TerminalTarget target, String title) async =>
         Navigator.of(context).pop((target: target, title: title));
     return SafeArea(
@@ -752,11 +762,10 @@ class _TargetPickerSheet extends ConsumerWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    if (overview == null)
-                      const Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator())
-                    else
-                      _TargetList(overview: overview, onPick: pick),
-                    const Divider(),
+                    if (proxmox && overview == null)
+                      const Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
+                    if (overview != null) _TargetList(overview: overview, onPick: pick),
+                    if (proxmox) const Divider(),
                     SshHostList(onOpen: (h) => unawaited(pick(SshTarget(h), h.displayName))),
                   ],
                 ),

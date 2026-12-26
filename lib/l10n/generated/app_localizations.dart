@@ -8669,7 +8669,7 @@ abstract class AppLocalizations {
   /// No description provided for @noServerHint.
   ///
   /// In en, this message translates to:
-  /// **'Add your Proxmox VE server or try the demo.'**
+  /// **'This part belongs to Proxmox VE. Connect your server to use it.'**
   String get noServerHint;
 
   /// No description provided for @noSnapshots.
@@ -9937,6 +9937,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} running'**
   String runningCount(int count);
+
+  /// No description provided for @saConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get saConnections;
+
+  /// No description provided for @saEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your first connection: to a server, a NAS, a cloud or a folder of this phone.'**
+  String get saEmpty;
+
+  /// No description provided for @saProxmoxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds nodes, containers, VMs, load and backups'**
+  String get saProxmoxHint;
+
+  /// No description provided for @saSystemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The systems you reach over SSH appear here.'**
+  String get saSystemsEmpty;
 
   /// No description provided for @sameStorage.
   ///
@@ -11882,6 +11906,12 @@ abstract class AppLocalizations {
   /// **'{name} is reached through its Proxmox server. That works only while the app is open and this server is active.'**
   String syOnlyOpen(String name);
 
+  /// No description provided for @syPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 pair of folders} other{{n} pairs of folders}}'**
+  String syPairs(int n);
+
   /// No description provided for @syPlanBoth.
   ///
   /// In en, this message translates to:
@@ -13496,6 +13526,12 @@ abstract class AppLocalizations {
   /// **'Automatic'**
   String get vpnAutomaticValue;
 
+  /// No description provided for @vpnByHandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a Proxmox server you connect by hand. All connections of the app then go through the VPN.'**
+  String get vpnByHandHint;
+
   /// No description provided for @vpnChoose.
   ///
   /// In en, this message translates to:
@@ -14270,6 +14306,12 @@ abstract class AppLocalizations {
   /// **'The built-in VPN is available on Android only.'**
   String get vpnUnsupported;
 
+  /// No description provided for @vpnUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All connections of the app go through the VPN until you disconnect or leave the app for longer.'**
+  String get vpnUpHint;
+
   /// No description provided for @vpnViaProfile.
   ///
   /// In en, this message translates to:
@@ -14306,11 +14348,17 @@ abstract class AppLocalizations {
   /// **'Wear {value}'**
   String wearout(String value);
 
-  /// No description provided for @welcomeDemoHint.
+  /// No description provided for @welcomeAlone.
   ///
   /// In en, this message translates to:
-  /// **'The demo uses realistic sample data and needs no server.'**
-  String get welcomeDemoHint;
+  /// **'Start without Proxmox'**
+  String get welcomeAlone;
+
+  /// No description provided for @welcomeAloneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add Proxmox VE at any time.'**
+  String get welcomeAloneHint;
 
   /// No description provided for @welcomeFeature1.
   ///
@@ -14348,10 +14396,28 @@ abstract class AppLocalizations {
   /// **'Free & private'**
   String get welcomeFeature3Title;
 
+  /// No description provided for @welcomeFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers, NAS, Nextcloud and folders of this phone in one place: edit, copy and keep in sync.'**
+  String get welcomeFiles;
+
+  /// No description provided for @welcomeFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All your files'**
+  String get welcomeFilesTitle;
+
+  /// No description provided for @welcomeProxmox.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Proxmox VE'**
+  String get welcomeProxmox;
+
   /// No description provided for @welcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The modern, open-source companion for Proxmox VE.'**
+  /// **'Proxmox VE, files and terminal for your home server. Open source.'**
   String get welcomeSubtitle;
 
   /// No description provided for @welcomeTitle.

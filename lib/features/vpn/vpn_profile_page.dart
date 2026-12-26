@@ -60,6 +60,8 @@ class VpnProfilePage extends ConsumerWidget {
     final real = servers.profiles.where((s) => !s.isDemo).toList();
     final linked = real.where((s) => vpn.serverIds.contains(s.id)).toList();
     final target = linked.where((s) => s.id == servers.active?.id).firstOrNull ?? linked.firstOrNull;
+    // Without a server there is nobody to test for or to start for.
+    final alone = servers.active == null;
     final profiles = ref.read(vpnProfilesProvider.notifier);
     void edit() =>
         unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VpnEditorPage(profile: vpn))));
@@ -79,27 +81,34 @@ class VpnProfilePage extends ConsumerWidget {
       body: PageList(
         storageKey: 'vpn-$id',
         children: [
-          _StatusCard(vpn: vpn, active: target != null && target.id == servers.active?.id),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: target == null
-                ? null
-                : () => unawaited(showVpnTest(rootContext: context, vpn: vpn, server: target)),
-            icon: const Icon(LucideIcons.plugZap, size: 18),
-            label: Text(l.vpnTest),
+          _StatusCard(
+            vpn: vpn,
+            active: alone
+                ? ref.watch(remoteAccessProvider).vpnId == id
+                : target != null && target.id == servers.active?.id,
           ),
           const SizedBox(height: 12),
-          ListCard(
-            children: [
-              SwitchListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                title: Text(l.vpnAuto),
-                subtitle: Text(l.vpnAutoHint),
-                value: vpn.auto,
-                onChanged: (on) => unawaited(profiles.change(id, (p) => p.copyWith(auto: on, paused: false))),
-              ),
-            ],
-          ),
+          if (!alone)
+            OutlinedButton.icon(
+              onPressed: target == null
+                  ? null
+                  : () => unawaited(showVpnTest(rootContext: context, vpn: vpn, server: target)),
+              icon: const Icon(LucideIcons.plugZap, size: 18),
+              label: Text(l.vpnTest),
+            ),
+          if (!alone) const SizedBox(height: 12),
+          if (!alone)
+            ListCard(
+              children: [
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  title: Text(l.vpnAuto),
+                  subtitle: Text(l.vpnAutoHint),
+                  value: vpn.auto,
+                  onChanged: (on) => unawaited(profiles.change(id, (p) => p.copyWith(auto: on, paused: false))),
+                ),
+              ],
+            ),
           SectionHeading(l.vpnForServers),
           if (real.isEmpty)
             FormNotice(text: l.vpnNoServersYet)
@@ -168,10 +177,13 @@ class _StatusCard extends ConsumerWidget {
     final problem = active && access.path.usable ? null : access.problem;
     final first = ref.watch(serversProvider).profiles.where((s) => vpn.serverIds.contains(s.id)).firstOrNull;
     final String? hint;
-    if (first == null) {
+    final alone = ref.watch(noServerProvider);
+    if (alone && !(active && problem != null)) {
+      hint = up ? l.vpnUpHint : l.vpnByHandHint;
+    } else if (first == null && !alone) {
       hint = l.vpnAssignFirst;
     } else if (!active) {
-      hint = l.vpnSwitches(first.displayName);
+      hint = l.vpnSwitches(first!.displayName);
     } else if (problem != null) {
       hint = describePathProblem(l, problem).hint;
     } else {
@@ -210,7 +222,7 @@ class _StatusCard extends ConsumerWidget {
             )
           else
             FilledButton.icon(
-              onPressed: first == null ? null : () => unawaited(connectVpn(context, ref, vpn)),
+              onPressed: first == null && !alone ? null : () => unawaited(connectVpn(context, ref, vpn)),
               icon: const Icon(LucideIcons.shieldCheck, size: 18),
               label: Text(l.vpnConnect),
             ),

@@ -5387,7 +5387,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noServer => 'Aucun serveur';
 
   @override
-  String get noServerHint => 'Ajoutez votre serveur Proxmox VE ou essayez la démo.';
+  String get noServerHint => 'Cette partie concerne Proxmox VE. Connectez votre serveur pour l’utiliser.';
 
   @override
   String get noSnapshots => 'Aucun instantané pour l’instant.';
@@ -6172,6 +6172,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String runningCount(int count) {
     return '$count en marche';
   }
+
+  @override
+  String get saConnections => 'Connexions';
+
+  @override
+  String get saEmpty =>
+      'Configurez votre première connexion : à un serveur, un NAS, un cloud ou un dossier de ce téléphone.';
+
+  @override
+  String get saProxmoxHint => 'Ajoute nœuds, conteneurs, VM, charge et sauvegardes';
+
+  @override
+  String get saSystemsEmpty => 'Les systèmes que vous joignez via SSH apparaissent ici.';
 
   @override
   String get sameStorage => 'Même stockage que la source';
@@ -7295,6 +7308,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n paires de dossiers',
+      one: '1 paire de dossiers',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String syPlanBoth(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -8265,6 +8289,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get vpnAutomaticValue => 'Automatique';
 
   @override
+  String get vpnByHandHint =>
+      'Sans serveur Proxmox, vous vous connectez à la main. Toutes les connexions de l’app passent alors par le VPN.';
+
+  @override
   String get vpnChoose => 'Quelle connexion ?';
 
   @override
@@ -8690,6 +8718,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get vpnUnsupported => 'Le VPN intégré n’est disponible que sur Android.';
 
   @override
+  String get vpnUpHint =>
+      'Toutes les connexions de l’app passent par le VPN jusqu’à ce que vous le coupiez ou quittiez l’app plus longtemps.';
+
+  @override
   String vpnViaProfile(String name) {
     return 'Se connecter via $name';
   }
@@ -8712,7 +8744,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => 'La démo utilise des données d’exemple réalistes et ne nécessite aucun serveur.';
+  String get welcomeAlone => 'Commencer sans Proxmox';
+
+  @override
+  String get welcomeAloneHint => 'Proxmox VE peut être ajouté à tout moment.';
 
   @override
   String get welcomeFeature1 =>
@@ -8736,7 +8771,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get welcomeFeature3Title => 'Libre et privée';
 
   @override
-  String get welcomeSubtitle => 'Le compagnon moderne et open source pour Proxmox VE.';
+  String get welcomeFiles =>
+      'Serveurs, NAS, Nextcloud et dossiers de ce téléphone au même endroit : modifiez, copiez et synchronisez.';
+
+  @override
+  String get welcomeFilesTitle => 'Tous vos fichiers';
+
+  @override
+  String get welcomeProxmox => 'Connecter Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => 'Proxmox VE, fichiers et terminal pour votre serveur personnel. Open source.';
 
   @override
   String get welcomeTitle => 'Bienvenue dans GATGET Node';
