@@ -1,0 +1,116 @@
+name: Shares
+
+# SMB, WebDAV and what goes on between systems against real, disposable
+# servers in containers: Samba in three versions, Nextcloud, Apache, nginx,
+# rclone, SFTPGo and OpenSSH (docs/testing.md). Runs when the files change.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'lib/core/files/**'
+      - 'lib/core/smb/**'
+      - 'lib/core/sync/**'
+      - 'lib/core/webdav/**'
+      - 'lib/data/files/**'
+      - 'lib/data/ssh/**'
+      - 'tool/sftp/disposable_ssh.sh'
+      - 'tool/shares/**'
+      - 'tool/smb/**'
+      - 'tool/webdav/**'
+      - '.github/workflows/shares.yml'
+  workflow_dispatch:
+  # release.yml runs it for the commit it is about to sign.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shares-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  smb:
+    name: Real Samba, Ubuntu ${{ matrix.ubuntu }} (disposable)
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['22.04', '24.04', '26.04']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Start the servers in containers
+        run: tool/smb/disposable_samba.sh gn-smb-ci "$RUNNER_TEMP/gn-smb" ${{ matrix.ubuntu }}
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_SMB=gn-smb-ci GN_SMB_DIR="$RUNNER_TEMP/gn-smb" flutter test tool/smb/smb_e2e_test.dart --reporter expanded
+
+  webdav:
+    name: Real WebDAV servers, Nextcloud ${{ matrix.nextcloud }} (disposable)
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: ['stable', '31']
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Start the servers in containers
+        run: tool/webdav/disposable_webdav.sh gn-dav-ci "$RUNNER_TEMP/gn-dav" ${{ matrix.nextcloud }}
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_DAV=gn-dav-ci GN_DAV_DIR="$RUNNER_TEMP/gn-dav" flutter test tool/webdav/webdav_e2e_test.dart --reporter expanded
+
+  between:
+    name: Between real systems (disposable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Start the servers in containers
+        run: |
+          tool/sftp/disposable_ssh.sh gn-ssh-ci "$RUNNER_TEMP/gn-ssh"
+          tool/smb/disposable_samba.sh gn-smb-ci "$RUNNER_TEMP/gn-smb"
+          tool/webdav/disposable_webdav.sh gn-dav-ci "$RUNNER_TEMP/gn-dav" stable
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Live tests
+        run: |
+          flutter pub get
+          GN_SSH_DIR="$RUNNER_TEMP/gn-ssh" GN_SMB_DIR="$RUNNER_TEMP/gn-smb" GN_DAV_DIR="$RUNNER_TEMP/gn-dav" \
+            flutter test tool/shares/shares_e2e_test.dart --reporter expanded

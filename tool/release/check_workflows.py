@@ -26,7 +26,7 @@ SIGNING = [
 # The job itself, without its steps.
 SIGNING_JOB = {
     "name": "Sign and publish",
-    "needs": ["plan", "ci", "android", "vpn", "proxmox", "docker", "sftp", "build"],
+    "needs": ["plan", "ci", "android", "vpn", "proxmox", "docker", "sftp", "shares", "build"],
     "runs-on": "ubuntu-latest",
     "timeout-minutes": 20,
     "environment": "release",
