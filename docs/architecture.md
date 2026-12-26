@@ -355,6 +355,7 @@ and sends touches and keys.
 | Real Proxmox VE | The live code against a disposable installation | `tool/pve/` |
 | Real Docker | The Docker scripts against disposable daemons with a registry of their own | `tool/docker/` |
 | Real SSH servers | The file manager against disposable OpenSSH and Dropbear servers | `tool/sftp/` |
+| Real shares and clouds | SMB, WebDAV and copies between systems against disposable Samba, Nextcloud, Apache, nginx, rclone and SFTPGo | `tool/smb/`, `tool/webdav/`, `tool/shares/` |
 | Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 
