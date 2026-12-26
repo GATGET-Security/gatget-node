@@ -377,6 +377,26 @@ void main() {
       debugDisableShadows = true;
     });
 
+    testWidgets('cluster $mode', (tester) async {
+      debugDisableShadows = false;
+      final container = await pumpApp(
+        tester,
+        size: const Size(360, 780),
+        connector: FakeConnector(demo: ClusterRepository.new),
+        prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
+      );
+      final servers = container.read(serversProvider.notifier);
+      await servers.addDemo();
+      final demo = container.read(serversProvider).profiles.single.id;
+      await servers.save(const ServerProfile(id: 'other', name: 'Büro', host: 'office.invalid'));
+      await servers.setActive(demo);
+      container.read(routerProvider).go(Routes.instances);
+      await settle(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/cluster_$mode.png'));
+      await unmountApp(tester);
+      debugDisableShadows = true;
+    });
+
     for (final (name, size, scale) in [
       ('phone', const Size(393, 852), 1.0),
       ('small', const Size(320, 640), 1.3),

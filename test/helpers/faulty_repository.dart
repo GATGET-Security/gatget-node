@@ -162,3 +162,35 @@ final class FaultyConnector implements ServerConnector {
   @override
   ProxmoxRepository createRepository(ServerProfile profile, ProxmoxClient? client) => repository;
 }
+
+/// The demo homelab as a cluster of three nodes, one of them switched off.
+base class ClusterRepository extends DemoProxmoxRepository {
+  ClusterRepository() : super(latency: Duration.zero);
+
+  @override
+  Future<ClusterOverview> overview() async {
+    final o = await super.overview();
+    final first = o.nodes.single;
+    return ClusterOverview(
+      clusterName: 'homelab',
+      nodes: [
+        first,
+        NodeSummary(
+          name: 'pve-with-a-rather-long-name',
+          online: true,
+          cpu: 0.93,
+          cpus: 8,
+          mem: 30 << 30,
+          maxmem: 32 << 30,
+          uptime: const Duration(hours: 5),
+        ),
+        const NodeSummary(name: 'pve3', online: false),
+      ],
+      guests: o.guests,
+      storages: o.storages,
+    );
+  }
+
+  @override
+  Future<List<AptUpdate>> aptUpdates(String node) async => node == 'pve' ? super.aptUpdates(node) : const [];
+}

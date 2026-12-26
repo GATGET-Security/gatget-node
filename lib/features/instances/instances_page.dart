@@ -286,14 +286,17 @@ class _NodesHeading extends ConsumerWidget {
             ),
           ),
           if (several)
-            Flexible(
-              child: Tooltip(
-                message: l.switchServer,
-                child: TextButton.icon(
-                  onPressed: () => unawaited(showServerPicker(context)),
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(LucideIcons.chevronsUpDown, size: 16),
-                  label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Tooltip(
+                  message: l.switchServer,
+                  child: TextButton.icon(
+                    onPressed: () => unawaited(showServerPicker(context)),
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(LucideIcons.chevronsUpDown, size: 16),
+                    label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ),
               ),
             ),

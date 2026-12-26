@@ -4,6 +4,7 @@ import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/ui_state.dart';
+import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
 import 'package:gatget_node/data/settings/dashboard_layout.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
@@ -20,6 +21,7 @@ import 'package:gatget_node/ui/widgets/area_page.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/faulty_repository.dart';
 import '../helpers/test_app.dart';
 
 Future<void> settle(WidgetTester tester) async {
@@ -189,6 +191,7 @@ void main() {
       await _tap(tester, _tab('Systems'));
       expect(find.byType(NodeCard), findsOneWidget);
       expect(tester.getTopLeft(find.byType(NodeCard)).dy, lessThan(tester.getTopLeft(find.text('Home Assistant')).dy));
+      expect(find.descendant(of: find.byType(NodeCard), matching: find.text('4 updates')), findsOneWidget);
       final list = app.read(instanceListProvider.notifier)..setQuery('assistant');
       await settle(tester);
       expect(find.byType(NodeCard), findsNothing);
@@ -207,6 +210,31 @@ void main() {
       await systemBack(tester);
       await settle(tester);
       expect(find.byType(NodeCard).hitTestable(), findsOneWidget);
+      await unmountApp(tester);
+    });
+  });
+
+  group('systems of a cluster', () {
+    testWidgets('every node, the name of the cluster, and the way to another server', (tester) async {
+      await pumpApp(
+        tester,
+        connector: FakeConnector(demo: ClusterRepository.new),
+        prefs: {'settings': '{"lang":"en","refresh":0}'},
+      ).then((app) async {
+        await app.read(serversProvider.notifier).addDemo();
+        await app
+            .read(serversProvider.notifier)
+            .save(const ServerProfile(id: 'other', name: 'Office', host: 'office.invalid'));
+        final demo = app.read(serversProvider).profiles.firstWhere((p) => p.isDemo);
+        await app.read(serversProvider.notifier).setActive(demo.id);
+      });
+      await settle(tester);
+      await _tap(tester, _tab('Systems'));
+      expect(find.text('Nodes · homelab'), findsOneWidget);
+      expect(find.byType(NodeCard), findsNWidgets(3));
+      expect(find.descendant(of: find.byType(NodeCard), matching: find.textContaining('Offline')), findsOneWidget);
+      await _tap(tester, find.text('Homeserver'));
+      expect(find.text('Office'), findsOneWidget);
       await unmountApp(tester);
     });
   });

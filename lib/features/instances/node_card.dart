@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/data_providers.dart';
 import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../ui/context_ext.dart';
@@ -23,6 +24,7 @@ class NodeCard extends ConsumerWidget {
     final c = context.colors;
     final n = node;
     final accent = n.online ? context.theme.colorScheme.primary : c.danger;
+    final updates = n.online ? ref.watch(aptUpdatesProvider(n.name)).value?.length ?? 0 : 0;
     final state = [
       n.online ? l.online : l.nodeOffline,
       if (n.online && n.uptime > Duration.zero) l.uptimeLabel(context.uptime(n.uptime)),
@@ -46,6 +48,7 @@ class NodeCard extends ConsumerWidget {
           l.mntKindNode,
           n.name,
           ...state,
+          if (updates > 0) l.updatesCount(updates),
           if (n.online) ...['${l.cpu} ${f.percent(n.cpu)}', '${l.ram} ${f.percent(n.memFraction)}'],
         ].join(', '),
         excludeSemantics: true,
@@ -80,6 +83,7 @@ class NodeCard extends ConsumerWidget {
                             l.mntKindNode,
                             style: context.text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w600),
                           ),
+                          if (updates > 0) Pill(label: l.updatesCount(updates), tone: PillTone.info),
                         ],
                       ),
                       const SizedBox(height: 3),

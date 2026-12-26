@@ -14,7 +14,7 @@ settings stay.
 
 - **Customise the overview:** hide cards, put them in your order, go back to the default. Alerts and the state of the connection always stay at the top.
 - **Alert for pending updates** on the overview: how many systems need maintenance, and why. A tap opens the updates.
-- **Systems:** the Proxmox nodes stand above the instances, framed in colour, with status, uptime, CPU and RAM. A tap opens the node. With several servers in the app you see which one this is, and can switch right there.
+- **Systems:** the Proxmox nodes stand above the instances, framed in colour, with status, uptime, CPU, RAM and pending updates. A tap opens the node. With several servers in the app you see which one this is, and can switch right there.
 - **All SMART values of a drive:** tap it in *Data → Storage*. Capacity, temperature, wear and serial number are there too.
 - **SSH connection check:** if nobody answers and Proxmox knows another address for the system, the app offers it. You look it over and save it yourself; the host key is confirmed again, and a saved password is not sent there.
 
