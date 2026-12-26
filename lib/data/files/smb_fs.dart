@@ -188,9 +188,10 @@ final class SmbConnection implements FileConnection {
 
 /// The shares of an SMB server as one tree: `/share/directory/file`.
 ///
-/// * Links of Windows are shown as special files and never followed. Links of
-///   a Samba server cannot be told from what they lead to: it follows them
-///   itself and says nothing.
+/// * Links are special files here, never followed when a tree is copied or
+///   deleted. One that leads to a directory can still be opened like one.
+///   Samba before 4.22 follows its own links and says nothing: there, and
+///   only there, they look like what they lead to.
 /// * There is no [RemoteFile.version]: the dates and numbers a server lists may
 ///   lag behind those of the open file, and would look like a change.
 /// * `in use` is the detail of [FileFailure.failed] when another program has
@@ -209,6 +210,7 @@ final class SmbFs implements RemoteFs {
 
   static const inUse = 'in use';
   static const _slice = 64 * 1024;
+  static const _together = 32;
 
   static const _look = SmbAccess.readAttributes;
   static const _read = SmbAccess.readData | SmbAccess.readAttributes;
@@ -263,6 +265,7 @@ final class SmbFs implements RemoteFs {
       NtStatus.objectPathSyntaxBad ||
       NtStatus.nameTooLong => (FileFailure.unsupported, 'name'),
       NtStatus.notSupported || NtStatus.invalidDeviceRequest => (FileFailure.unsupported, null),
+      NtStatus.reparseTagNotHandled => (FileFailure.unsupported, 'link'),
       final status? => (
         e.kind == SmbFailure.unsupported ? FileFailure.unsupported : FileFailure.failed,
         e.detail ?? '0x${status.toRadixString(16).toUpperCase()}',
@@ -381,6 +384,7 @@ final class SmbFs implements RemoteFs {
         : RemoteFileType.file,
     size: i.isDirectory || i.leadsAway ? 0 : i.size,
     modified: i.modified,
+    targetType: i.leadsAway && i.isDirectory ? RemoteFileType.directory : null,
     isMarkedHidden: i.isHidden,
   );
 
@@ -417,12 +421,42 @@ final class SmbFs implements RemoteFs {
     final parts = StreamIterator(_client.list(h));
     try {
       while (await _do(path, parts.moveNext)) {
-        yield [for (final i in parts.current) _file(RemotePath.join(path, i.name), i)];
+        yield await _tellLinks([for (final i in parts.current) _file(RemotePath.join(path, i.name), i)]);
       }
     } finally {
       unawaited(parts.cancel());
       _client.closeHandle(h).ignore();
     }
+  }
+
+  /// Samba lists a link to a directory as a directory and only says what it
+  /// is when the link itself is opened. Whoever deletes a tree must know.
+  Future<List<RemoteFile>> _tellLinks(List<RemoteFile> files) async {
+    final directories = [
+      for (final (i, f) in files.indexed)
+        if (f.type == RemoteFileType.directory && !f.hasUnreadableName) i,
+    ];
+    Future<void> look(int at) async {
+      final f = files[at];
+      try {
+        if ((await stat(f.path, followLinks: false)).type != RemoteFileType.special) return;
+        files[at] = RemoteFile(
+          path: f.path,
+          type: RemoteFileType.special,
+          targetType: RemoteFileType.directory,
+          modified: f.modified,
+          isMarkedHidden: f.isMarkedHidden,
+        );
+      } on RemoteFsException catch (e) {
+        // One that may not be looked at cannot be looked through either.
+        if (e.kind == FileFailure.lost) rethrow;
+      }
+    }
+
+    for (var i = 0; i < directories.length; i += _together) {
+      await Future.wait(directories.skip(i).take(_together).map(look));
+    }
+    return files;
   }
 
   @override
@@ -496,6 +530,7 @@ final class SmbFs implements RemoteFs {
     if (_isShare(to) || to == RemotePath.root) throw RemoteFsException(FileFailure.unsupported, to);
     final (a, b) = (await _tree(from), await _tree(to));
     if (a.id != b.id) throw RemoteFsException(FileFailure.crossDevice, from);
+    _names.clear();
     await _client.withHandle(
       _openAt(from, access: SmbAccess.delete | _look, itself: true),
       (h) => _client.rename(h, _locate(to).inside),
@@ -664,7 +699,9 @@ final class _SmbWriter implements RemoteWriter {
     await _arrived();
     _check();
     final out = BytesBuilder(copy: false);
-    final chunks = StreamIterator(_client.readAll(_file, length: length));
+    // It may be shorter by now than it was when it was opened.
+    final size = (await stat()).size;
+    final chunks = StreamIterator(_client.readAll(_file, length: min(length, size)));
     while (await _fs._do(_path, chunks.moveNext)) {
       out.add(chunks.current);
     }

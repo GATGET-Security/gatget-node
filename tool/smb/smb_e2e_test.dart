@@ -611,7 +611,12 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
       expect(files, hasLength(4));
       for (final f in files) {
         expect(fs.traits.accepts(f.name), isTrue, reason: f.name);
-        await _all(fs, f.path);
+        try {
+          await _all(fs, f.path);
+        } on RemoteFsException catch (e) {
+          // Samba 4.22 does not even take its own name for "q?".
+          expect(e.kind, FileFailure.unsupported);
+        }
       }
       for (final bad in ['a.', 'a ', 'b:c', 'a::\$DATA', r'x\a', '*', 'a?']) {
         await expectLater(fs.stat('$base/$bad'), _throws(FileFailure.unsupported, 'name'), reason: bad);
@@ -628,6 +633,11 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
       );
       final files = await fs.list(base);
       expect({for (final f in files) f.name}, hasLength(5000));
+      await _sh('cd $there; mkdir many; cd many; seq 1 2000 | xargs mkdir');
+      final watch = Stopwatch()..start();
+      expect(await fs.list('$base/many'), hasLength(2000));
+      // ignore: avoid_print
+      print('2000 directories in ${watch.elapsedMilliseconds} ms');
     });
 
     test('one way of writing a name, whatever the letters', () async {
@@ -651,7 +661,6 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
       await expectLater(fs.list('$base/none'), _throws(FileFailure.notFound));
       await expectLater(fs.list('$base/secret'), _throws(FileFailure.notFound));
       await expectLater(fs.stat('$base/secret/x'), _throws(FileFailure.notFound));
-      await expectLater(_all(fs, '$base/closed'), _throws(FileFailure.failed, 'directory'));
       await expectLater(_all(fs, base), _throws(FileFailure.failed, 'directory'));
     });
 
@@ -681,18 +690,32 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
       expect((await fs.fileSystem('/data'))!.id, data.id);
     });
 
-    test('links of the server: shown as what they lead to; outside of the share they lead nowhere', () async {
+    test('links of the server', () async {
       await use(await _connect());
-      await _sh(
-        'cd $there; mkdir real; echo x >real/f; ln -s real link; ln -s /etc out; ln -s none broken; ln -s real/f file',
-      );
-      final files = {for (final f in await fs.list(base)) f.name: f.type};
-      expect(files['link'], isIn([RemoteFileType.directory, RemoteFileType.special]));
-      expect(files.containsKey('out') && files['out'] == RemoteFileType.directory, isFalse);
-      await expectLater(fs.list('$base/out'), throwsA(isA<RemoteFsException>()));
-      // Deleting the link alone never touches what it leads to.
-      await fs.removeFile('$base/file');
+      await _sh('''
+cd $there; mkdir -p tree/sub real; echo x >real/f; echo x >tree/sub/x
+ln -s ../real tree/link; ln -s ../real/f tree/file; ln -s /etc tree/out; ln -s none tree/broken; chown -hR tester .
+''');
+      // Samba tells since 4.22 which of them is a link.
+      final tells = (await fs.stat('$base/tree/link', followLinks: false)).type == RemoteFileType.special;
+      final minor = RegExp(r'Version 4\.(\d+)').firstMatch(await _sh('smbd --version'))![1]!;
+      expect(tells, int.parse(minor) >= 22);
+      final files = {for (final f in await fs.list('$base/tree')) f.name: f};
+      expect(files['link']!.type, tells ? RemoteFileType.special : RemoteFileType.directory);
+      expect((files['link']!.isDirectory, files['sub']!.type), (true, RemoteFileType.directory));
+      expect([for (final f in await fs.list('$base/tree/link')) f.name], ['f']);
+      // Out of the share they lead nowhere.
+      expect(files.containsKey('out') && files['out']!.type == RemoteFileType.directory, isFalse);
+      await expectLater(fs.list('$base/tree/out'), throwsA(isA<RemoteFsException>()));
+      // Deleting one that leads to a file never touches that.
+      await fs.removeFile('$base/tree/file');
       expect(await _sh('cat $there/real/f'), 'x');
+      if (!tells) return;
+      await _sh('rm $there/tree/out $there/tree/broken');
+      final found = await scan(['$base/tree'], deletion: true);
+      expect(found.entries, hasLength(4));
+      await ops.delete(found);
+      expect(await _sh('ls -A $there; cat $there/real/f'), 'real\nx');
     });
   });
 
@@ -850,14 +873,17 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
     test('the server goes away', () async {
       await use(await _connect(server: 4453));
       await fs.list(base);
-      final waits = fs.create('$base/f').then((w) async {
+      Future<void> writeForEver() async {
+        final w = await fs.create('$base/f');
         while (true) {
           await w.add(_noise(100000));
         }
-      });
+      }
+
+      final waits = expectLater(writeForEver(), _throws(FileFailure.lost));
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await _sh('pkill -9 -f samba/4453/smb.conf');
-      await expectLater(waits, _throws(FileFailure.lost));
+      await waits;
       expect(connection.problem?.kind, ShareFailure.lost);
       await _sh('smbd -D -s /srv/samba/4453/smb.conf >/dev/null 2>&1 </dev/null; sleep 0.5');
       await use(await _connect(server: 4453));

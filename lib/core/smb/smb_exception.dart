@@ -140,6 +140,7 @@ abstract final class NtStatus {
   static const pathNotCovered = 0xC0000257;
   static const networkSessionExpired = 0xC000035C;
   static const logonTypeNotGranted = 0xC000015B;
+  static const reparseTagNotHandled = 0xC0000279;
   static const volumeDismounted = 0xC000026E;
   static const diskQuotaExceeded = 0xC0000802;
 
