@@ -76,6 +76,12 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
             "keepFolder" -> start(
                 KEEP,
                 Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    // Otherwise it begins at the top, which nobody may hand out,
+                    // or in "Downloads" with everything else hidden.
+                    .putExtra(
+                        DocumentsContract.EXTRA_INITIAL_URI,
+                        DocumentsContract.buildDocumentUri(FolderBridge.STORAGE, "primary:Documents"),
+                    )
                     .addFlags(FolderBridge.FLAGS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
                 result,
             )

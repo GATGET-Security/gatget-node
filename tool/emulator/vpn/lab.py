@@ -217,17 +217,10 @@ class Lab:
                      f'printf two >"{folder}/sub dir/two.txt"', check=True)
 
     def pick_folder(self, name):
-        """Hands a folder below Documents to the app, in Android's own dialogs."""
-        phone = {adb('shell', c).strip() for c in ('getprop ro.product.model', 'settings get global device_name')}
-        storage = '|'.join(re.escape(x) for x in phone if x and x != 'null') + '|Internal (shared )?storage'
-        self.press('Show roots|Open navigation drawer')
-        time.sleep(1)
-        self.press(storage)
-        time.sleep(1)
-        self.press('Documents')
+        """Hands a folder below Documents, where the dialog begins, to the app."""
         self.press(re.escape(name))
-        time.sleep(1)
-        self.press('(?i)use this folder|select')
+        time.sleep(2)
+        self.press('(?i)use this folder|allow access to ".*"')
         self.press('(?i)allow')
 
     def synchronise(self):
