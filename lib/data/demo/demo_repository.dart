@@ -962,6 +962,12 @@ base class DemoProxmoxRepository implements ProxmoxRepository {
   }
 
   @override
+  Future<DiskSmart> diskSmart(String node, String devPath) async {
+    await _delay();
+    return DemoData.smart(devPath);
+  }
+
+  @override
   Future<List<BackupEntry>> guestBackups(GuestRef ref) async {
     await _delay();
     return _backups.where((b) => b.vmid == ref.vmid).toList()..sort((a, b) => b.created.compareTo(a.created));

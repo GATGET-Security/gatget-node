@@ -16,6 +16,7 @@ import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../files/open_system.dart';
+import '../maintenance/maintenance_page.dart' show maintenanceHeadline;
 import '../storage/storage_page.dart' show selectedStorageNodeProvider;
 import '../vpn/vpn_actions.dart';
 import 'dashboard_page.dart';
@@ -152,25 +153,26 @@ class _AlertsSummary extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: context.text.titleMedium),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          for (var i = 0; i < parts.length; i++) ...[
-                            if (i > 0)
+                    // Says no more than the title if all are of one kind.
+                    if (parts.length > 1 || parts.single.$2 != title)
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            for (var i = 0; i < parts.length; i++) ...[
+                              if (i > 0)
+                                TextSpan(
+                                  text: ' · ',
+                                  style: TextStyle(color: c.textMuted),
+                                ),
                               TextSpan(
-                                text: ' · ',
-                                style: TextStyle(color: c.textMuted),
+                                text: parts[i].$2,
+                                style: TextStyle(color: tone(parts[i].$1), fontWeight: FontWeight.w600),
                               ),
-                            TextSpan(
-                              text: parts[i].$2,
-                              style: TextStyle(color: tone(parts[i].$1), fontWeight: FontWeight.w600),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
+                        style: context.text.bodyMedium,
                       ),
-                      style: context.text.bodyMedium,
-                    ),
                   ],
                 ),
               ),
@@ -201,14 +203,19 @@ class _AlertRow extends ConsumerWidget {
       AlertSeverity.warning => c.warning,
       AlertSeverity.info => context.theme.colorScheme.primary,
     };
-    final (IconData icon, String title, String subtitle, VoidCallback? onTap) = switch (alert) {
+    final (IconData icon, String title, String subtitle, VoidCallback onTap) = switch (alert) {
       ConnectionAlert(:final lastUpdate, :final error) => (
         LucideIcons.wifiOff,
         l.alertConnection,
         '${describeError(context, error).title} · ${l.dataAsOf(context.when(lastUpdate))}',
         () => DashboardPage.refresh(ref),
       ),
-      NodeOfflineAlert(:final node) => (LucideIcons.serverOff, l.alertNodeOffline(node), l.alertNodeOfflineHint, null),
+      NodeOfflineAlert(:final node) => (
+        LucideIcons.serverOff,
+        l.alertNodeOffline(node),
+        l.alertNodeOfflineHint,
+        () => context.go(Routes.node(node)),
+      ),
       StorageFullAlert(:final storage, :final node, :final fraction, :final shared) => (
         LucideIcons.database,
         l.alertStorageFull(storage, f.percent(fraction)),
@@ -219,7 +226,7 @@ class _AlertRow extends ConsumerWidget {
         LucideIcons.archiveX,
         task.vmid == null ? l.alertBackupJobFailed(task.node) : l.alertBackupFailed(_guestName(ref, task.vmid!)),
         '${context.when(task.startTime)} · ${task.status ?? ''}',
-        () => unawaited(showTaskLog(context, task, title: l.alertBackupJobFailed(task.node))),
+        () => context.openArea(Routes.backups),
       ),
       BackupOverdueAlert(:final guest, :final lastBackup) => (
         LucideIcons.clockAlert,
@@ -243,13 +250,23 @@ class _AlertRow extends ConsumerWidget {
         node,
         () => _openStorage(context, ref, node),
       ),
+      MaintenanceAlert(:final summary) => (
+        LucideIcons.wrench,
+        l.mntAttention(summary.attention),
+        maintenanceHeadline(context, summary),
+        () => context.openArea(Routes.updatesArea),
+      ),
     };
     final directory = switch (alert) {
       StorageFullAlert(:final storage, :final type) => storageDirectory(storage, type),
       _ => null,
     };
+    final failed = switch (alert) {
+      BackupFailedAlert(:final task) => task,
+      _ => null,
+    };
     return ListTile(
-      contentPadding: EdgeInsetsDirectional.only(start: 14, end: directory == null ? 14 : 4),
+      contentPadding: EdgeInsetsDirectional.only(start: 14, end: directory == null && failed == null ? 14 : 4),
       leading: Container(
         width: 36,
         height: 36,
@@ -266,8 +283,12 @@ class _AlertRow extends ConsumerWidget {
                 openSystemSpace(context, ref, MaintenanceTarget.node((alert as StorageFullAlert).node), directory),
               ),
             )
-          : onTap == null
-          ? null
+          : failed != null
+          ? IconButton(
+              tooltip: l.taskLog,
+              icon: const Icon(LucideIcons.scrollText, size: 20),
+              onPressed: () => unawaited(showTaskLog(context, failed, title: l.alertBackupJobFailed(failed.node))),
+            )
           : Icon(Icons.chevron_right_rounded, color: c.textMuted),
       onTap: onTap,
     );
@@ -276,7 +297,7 @@ class _AlertRow extends ConsumerWidget {
   /// In a cluster, the storage of the node it is about.
   void _openStorage(BuildContext context, WidgetRef ref, String node) {
     ref.read(selectedStorageNodeProvider.notifier).select(node);
-    context.go(Routes.storage);
+    context.openArea(Routes.storage);
   }
 
   String _guestName(WidgetRef ref, int vmid) =>

@@ -201,6 +201,9 @@ final class LiveProxmoxRepository implements ProxmoxRepository {
   }
 
   @override
+  Future<DiskSmart> diskSmart(String node, String devPath) => client.diskSmart(node, devPath);
+
+  @override
   Future<List<BackupEntry>> guestBackups(GuestRef ref) async {
     final storages = await client.nodeStorages(ref.node);
     final lists = await Future.wait([

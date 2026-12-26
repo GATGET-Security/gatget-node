@@ -21,7 +21,6 @@ import '../../ui/theme.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/host_badge.dart';
-import '../settings/settings_button.dart';
 import '../terminal/ssh_prompts.dart';
 import '../vpn/vpn_actions.dart';
 import 'add_connection.dart';
@@ -29,8 +28,19 @@ import 'places.dart';
 import 'system_list.dart';
 import 'transfers.dart';
 
-/// Start of the tab "Files": connections, places and files to go on with.
-/// Nothing here connects to a server. It works without a session on the
+/// Whether the search field of [FilesHomePage] is open. The button for it is in
+/// the app bar of the main view.
+final filesHomeSearchProvider = NotifierProvider<FilesHomeSearch, bool>(FilesHomeSearch.new);
+
+class FilesHomeSearch extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool open) => state = open;
+}
+
+/// The half "Files" of the main view "Data": connections, places and files to
+/// go on with. Nothing here connects to a server. It works without a session on the
 /// Proxmox server as well: SSH may be the only thing that still answers.
 class FilesHomePage extends ConsumerStatefulWidget {
   const FilesHomePage({super.key});
@@ -58,7 +68,6 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
   }
 
   final _query = TextEditingController();
-  bool _searching = false;
 
   void _open(SshHost host, {String? path}) => context.go(Routes.filesOf(host.id, path: path));
 
@@ -82,79 +91,65 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
       for (final h in ref.watch(fileHostsProvider))
         if (!other.contains(h.id)) h,
     ];
-    final query = _searching ? _query.text.trim().toLowerCase() : '';
+    final searching = ref.watch(filesHomeSearchProvider);
+    ref.listen(filesHomeSearchProvider, (_, _) => _query.clear());
+    final query = searching ? _query.text.trim().toLowerCase() : '';
     final demo = ref.watch(demoModeProvider);
     return PopScope(
-      canPop: !_searching,
+      canPop: !searching,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) setState(() => _searching = false);
+        if (!popped) ref.read(filesHomeSearchProvider.notifier).set(false);
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l.fmTitle),
-          actions: [
-            IconButton(
-              tooltip: l.fmHomeSearch,
-              icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
-              onPressed: () => setState(() {
-                _searching = !_searching;
-                _query.clear();
-              }),
-            ),
-            const SettingsButton(),
+      child: PageList(
+        storageKey: 'files-home',
+        padding: AppTheme.pagePadding,
+        children: [
+          const ConnectionNotice(),
+          if (searching)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: TextField(
+                controller: _query,
+                autofocus: true,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  hintText: l.fmHomeSearch,
+                  prefixIcon: const Icon(LucideIcons.search, size: 20),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            )
+          else ...[
+            const _TransfersCard(),
+            if (hosts.isEmpty)
+              Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: EmptyHint(
+                  icon: LucideIcons.folderOpen,
+                  text: l.fmHomeEmpty,
+                  action: FilledButton.icon(
+                    onPressed: () => unawaited(_add()),
+                    icon: const Icon(LucideIcons.plus, size: 18),
+                    label: Text(l.sshAddHost),
+                  ),
+                ),
+              ),
           ],
-        ),
-        body: PageList(
-          storageKey: 'files-home',
-          padding: AppTheme.pagePadding,
-          children: [
-            const ConnectionNotice(),
-            if (_searching)
+          SystemList(hosts: hosts, query: query, onAdd: demo || hosts.isEmpty ? null : () => unawaited(_add())),
+          if (!searching && hosts.isNotEmpty) ...[
+            if (demo)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: TextField(
-                  controller: _query,
-                  autofocus: true,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    hintText: l.fmHomeSearch,
-                    prefixIcon: const Icon(LucideIcons.search, size: 20),
-                  ),
-                  onChanged: (_) => setState(() {}),
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l.sshDemoOnlyHint,
+                  textAlign: TextAlign.center,
+                  style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
                 ),
-              )
-            else ...[
-              const _TransfersCard(),
-              if (hosts.isEmpty)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: EmptyHint(
-                    icon: LucideIcons.folderOpen,
-                    text: l.fmHomeEmpty,
-                    action: FilledButton.icon(
-                      onPressed: () => unawaited(_add()),
-                      icon: const Icon(LucideIcons.plus, size: 18),
-                      label: Text(l.sshAddHost),
-                    ),
-                  ),
-                ),
-            ],
-            SystemList(hosts: hosts, query: query, onAdd: demo || hosts.isEmpty ? null : () => unawaited(_add())),
-            if (!_searching && hosts.isNotEmpty) ...[
-              if (demo)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    l.sshDemoOnlyHint,
-                    textAlign: TextAlign.center,
-                    style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
-                  ),
-                ),
-              _QuickAccess(hosts: hosts, onOpen: _open),
-              _RecentFiles(hosts: hosts),
-            ],
+              ),
+            _QuickAccess(hosts: hosts, onOpen: _open),
+            _RecentFiles(hosts: hosts),
           ],
-        ),
+        ],
       ),
     );
   }

@@ -6,11 +6,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
-import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/ui_state.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/settings/dashboard_layout.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/labels.dart';
@@ -20,12 +20,12 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
-import '../maintenance/maintenance_page.dart';
 import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
 import '../vpn/vpn_actions.dart';
 import 'alerts_section.dart';
+import 'customize.dart';
 import 'favorites_order.dart';
 import 'history_data.dart';
 import 'history_page.dart';
@@ -94,6 +94,7 @@ class _DashboardContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final overview = ref.watch(overviewProvider);
+    final layout = ref.watch(settingsProvider.select((s) => s.dashboard));
     return AsyncView(
       value: overview,
       onRetry: () => DashboardPage.refresh(ref),
@@ -111,12 +112,31 @@ class _DashboardContent extends ConsumerWidget {
           children: [
             const ConnectionNotice(),
             const AlertsSection(),
-            _LoadCard(overview: o),
-            _InstanceCounters(overview: o),
-            _StorageSection(overview: o),
-            _NodesSection(overview: o),
-            _FavoritesSection(overview: o),
-            const _ActivitySection(),
+            for (final (i, card) in layout.shown.indexed)
+              KeyedSubtree(
+                key: ValueKey(card),
+                child: switch (card) {
+                  DashboardCard.load => Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+                    child: _LoadCard(overview: o),
+                  ),
+                  DashboardCard.instances => _InstanceCounters(overview: o),
+                  DashboardCard.favorites => _FavoritesSection(overview: o),
+                  DashboardCard.activity => const _ActivitySection(),
+                },
+              ),
+            if (layout.shown.isEmpty)
+              Card(
+                child: EmptyHint(icon: LucideIcons.layoutDashboard, text: context.l10n.dashAllHidden),
+              ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => unawaited(showDashboardCustomize(context)),
+                icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
+                label: Text(context.l10n.dashCustomize),
+              ),
+            ),
           ],
         );
       },
@@ -174,7 +194,7 @@ class _LoadCard extends ConsumerWidget {
             fraction: overview.storageFraction,
             history: const [],
             tapHint: l.storageOpen,
-            onTap: () => context.go(Routes.storage),
+            onTap: () => context.openArea(Routes.storage),
           ),
           if (NetworkRow.hasData(rrd))
             NetworkRow(rrd: rrd, onTap: () => openHistoryPage(context, HistoryMetric.network)),
@@ -235,139 +255,6 @@ class _InstanceCounters extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// The ways into storage and backups, with the numbers that matter most.
-class _StorageSection extends ConsumerWidget {
-  const _StorageSection({required this.overview});
-  final ClusterOverview overview;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final f = context.fmt;
-    final storage = overview.guestStorage;
-    // Already loaded for the alerts above.
-    final backups = ref.watch(backupOverviewProvider).value?.value;
-    final latest = backups?.latestPerGuest.firstOrNull;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(l.storageAndBackups),
-        ListCard(
-          children: [
-            NavRow(
-              icon: LucideIcons.database,
-              title: l.storage,
-              subtitle: storage.total > 0
-                  ? l.usedOf(f.bytes(storage.used), f.bytes(storage.total))
-                  : l.storageOverviewHint,
-              onTap: () => context.go(Routes.storage),
-            ),
-            NavRow(
-              icon: LucideIcons.archive,
-              title: l.backupManagement,
-              subtitle: backups == null
-                  ? l.backupManagementHint
-                  : latest == null
-                  ? l.noBackupsYet
-                  : l.lastBackupAt(context.when(latest.created)),
-              onTap: () => context.push(Routes.backups),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Compact system state: one row per node, opening the node page. Problems
-/// themselves are listed in the alerts above; here only a status dot and
-/// the number of available updates, so nothing is shown twice.
-class _NodesSection extends ConsumerWidget {
-  const _NodesSection({required this.overview});
-  final ClusterOverview overview;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final f = context.fmt;
-    final c = context.colors;
-    final heading = !overview.isCluster
-        ? l.nodeSystem
-        : overview.clusterName == null
-        ? l.nodes
-        : '${l.nodes} · ${overview.clusterName}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(heading),
-        ListCard(
-          children: [
-            for (final n in overview.nodes)
-              () {
-                final storage = n.online ? ref.watch(storageOverviewProvider(n.name)).value : null;
-                final updates = n.online ? ref.watch(aptUpdatesProvider(n.name)).value : null;
-                final levels = [
-                  for (final p in storage?.zfsPools ?? const <ZfsPool>[]) p.healthLevel,
-                  for (final d in storage?.disks ?? const <PhysicalDisk>[]) d.healthLevel,
-                ];
-                final color = !n.online || levels.contains(HealthLevel.critical)
-                    ? c.danger
-                    : levels.contains(HealthLevel.warning)
-                    ? c.warning
-                    : c.success;
-                return NavRow(
-                  icon: LucideIcons.server,
-                  title: n.name,
-                  subtitle: n.online
-                      ? [
-                          '${l.cpu} ${f.percent(n.cpu)}',
-                          '${l.ram} ${f.percent(n.memFraction)}',
-                          if (n.uptime > Duration.zero) l.uptimeLabel(context.uptime(n.uptime)),
-                        ].join(' · ')
-                      : l.nodeOffline,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (updates != null && updates.isNotEmpty) ...[
-                        Flexible(
-                          child: Pill(label: l.updatesCount(updates.length), tone: PillTone.info),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      StatusDot(color: color),
-                    ],
-                  ),
-                  onTap: () => context.go(Routes.node(n.name)),
-                );
-              }(),
-            const _MaintenanceEntry(),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// One line about updates of all systems, from remembered results: opening
-/// the dashboard never asks a system.
-class _MaintenanceEntry extends ConsumerWidget {
-  const _MaintenanceEntry();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(maintenanceSummaryProvider).value;
-    final urgent = summary != null && (summary.count(MaintenanceStatus.failed) > 0 || summary.withSecurity > 0);
-    final due = summary?.attention ?? 0;
-    return NavRow(
-      icon: LucideIcons.wrench,
-      title: context.l10n.navMaintenance,
-      subtitle: summary == null ? null : maintenanceHeadline(context, summary),
-      trailing: due == 0 ? null : Pill(label: '$due', tone: urgent ? PillTone.warning : PillTone.info),
-      onTap: () => context.go(Routes.maintenance),
     );
   }
 }

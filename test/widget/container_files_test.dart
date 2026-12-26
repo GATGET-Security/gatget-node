@@ -60,7 +60,7 @@ void main() {
   testWidgets('a container opens through its node after the risks were read, and says so', (tester) async {
     final app = await _demo(tester);
     final server = app.read(activeServerProvider)!.id;
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     expect(app.read(containerFilesProvider(server)).enabled, isFalse);
     expect(app.read(containerHostsProvider), isEmpty);
 
@@ -114,7 +114,7 @@ void main() {
 
   testWidgets('a real server: without SSH to the node it is said and set up, for this server only', (tester) async {
     final t = await realFilesApp(tester);
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     final offer = find.textContaining('could open via Proxmox');
     if (offer.evaluate().isEmpty) {
       // Only offered where the node has a connection already.
@@ -203,7 +203,7 @@ void main() {
     const nas = SshHost(id: 'nas', name: 'NAS', host: 'nas.invalid', username: 'files');
     final t = await realFilesApp(tester, hosts: [nas]);
     await t.app.read(sshHostsProvider.notifier).save(nas, password: 'not-a-real-password');
-    await _tap(tester, find.text('Files'));
+    await _tap(tester, find.text('Data'));
     final menu = find.byTooltip('Actions for NAS');
     await _show(tester, menu);
     await _tap(tester, menu);

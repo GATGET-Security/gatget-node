@@ -25,7 +25,7 @@ void main() {
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
 
-    await tester.tap(find.text('Instances').last);
+    await tester.tap(find.text('Systems').last);
     await settle(tester);
     await tester.tap(find.text('Fileserver'));
     await settle(tester);
@@ -70,9 +70,9 @@ void main() {
     expect(find.text('Windows 11'), findsOneWidget);
     expect(find.text('Fileserver'), findsNothing);
 
-    await tester.tap(find.text('Files').last);
+    await tester.tap(find.text('Data').last);
     await settle(tester);
-    await tester.tap(find.text('Instances').last);
+    await tester.tap(find.text('Systems').last);
     await settle(tester);
     expect(find.text('Fileserver'), findsNothing);
     expect(find.text('Windows 11'), findsOneWidget);

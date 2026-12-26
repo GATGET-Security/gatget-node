@@ -180,6 +180,9 @@ abstract interface class ProxmoxRepository {
   Future<List<ClusterTask>> guestTasks(GuestRef ref);
 
   Future<StorageOverview> storageOverview(String node);
+
+  /// All SMART values of a drive. Reads them from it, so only on request.
+  Future<DiskSmart> diskSmart(String node, String devPath);
   Future<List<BackupEntry>> guestBackups(GuestRef ref);
 
   /// Starts a backup; returns the task id (UPID).

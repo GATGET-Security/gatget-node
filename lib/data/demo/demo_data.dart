@@ -250,6 +250,35 @@ abstract final class DemoData {
     ),
   ];
 
+  static DiskSmart smart(String devPath) => switch (devPath) {
+    '/dev/sda' => const DiskSmart(
+      health: 'PASSED',
+      attributes: [
+        SmartAttribute(id: 1, name: 'Raw Read Error Rate', value: 200, worst: 200, threshold: 51, raw: '0'),
+        SmartAttribute(id: 5, name: 'Reallocated Sector Ct', value: 200, worst: 200, threshold: 140, raw: '0'),
+        SmartAttribute(id: 9, name: 'Power On Hours', value: 83, worst: 83, threshold: 0, raw: '12843'),
+        SmartAttribute(id: 12, name: 'Power Cycle Count', value: 100, worst: 100, threshold: 0, raw: '41'),
+        SmartAttribute(id: 194, name: 'Temperature Celsius', value: 112, worst: 104, threshold: 0, raw: '38'),
+        SmartAttribute(id: 197, name: 'Current Pending Sector', value: 200, worst: 200, threshold: 0, raw: '0'),
+      ],
+    ),
+    '/dev/nvme0n1' || '/dev/nvme1n1' => DiskSmart(
+      health: 'PASSED',
+      lines: [
+        ('Critical Warning', '0x00'),
+        ('Temperature', devPath == '/dev/nvme0n1' ? '36 Celsius' : '34 Celsius'),
+        ('Available Spare', '100%'),
+        ('Available Spare Threshold', '10%'),
+        ('Percentage Used', devPath == '/dev/nvme0n1' ? '3%' : '0%'),
+        ('Data Units Written', '41.250.118 [21,1 TB]'),
+        ('Power On Hours', '4.310'),
+        ('Unsafe Shutdowns', '3'),
+        ('Media and Data Integrity Errors', '0'),
+      ],
+    ),
+    _ => const DiskSmart(),
+  };
+
   static const isoImages = <String>[
     'debian-13.2.0-amd64-netinst.iso',
     'ubuntu-24.04.3-live-server-amd64.iso',

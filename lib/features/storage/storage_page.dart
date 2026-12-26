@@ -1,27 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/data_providers.dart';
 import '../../app/providers.dart';
-import '../../app/router.dart';
 import '../../core/proxmox/proxmox.dart';
 import '../../data/maintenance/target.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
-import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
-import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/metrics.dart';
 import '../../ui/widgets/status.dart';
-import '../backups/backup_labels.dart';
 import '../files/open_system.dart';
-import '../instances/power_actions.dart';
 import '../session/session_gate.dart';
+import 'disk_sheet.dart';
 
 /// Selected node on the storage page (cluster only).
 final selectedStorageNodeProvider = NotifierProvider<_SelectedNode, String?>(_SelectedNode.new);
@@ -36,17 +31,13 @@ class _SelectedNode extends Notifier<String?> {
   void select(String node) => state = node;
 }
 
-/// Pools, disks, storages and backups, reached from the overview.
-class StoragePage extends ConsumerWidget {
+/// The half "Storage" of the main view "Data": storages, pools and drives of a
+/// node. Backups have their own place in the maintenance.
+class StoragePage extends StatelessWidget {
   const StoragePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.storage)),
-      body: const SessionGate(child: _StorageBody()),
-    );
-  }
+  Widget build(BuildContext context) => const SessionGate(child: _StorageBody());
 }
 
 class _StorageBody extends ConsumerWidget {
@@ -88,9 +79,7 @@ class _StorageBody extends ConsumerWidget {
                   ],
                 ),
               ),
-            Expanded(
-              child: _NodeStorage(node: node, overview: o),
-            ),
+            Expanded(child: _NodeStorage(node: node)),
           ],
         );
       },
@@ -99,9 +88,8 @@ class _StorageBody extends ConsumerWidget {
 }
 
 class _NodeStorage extends ConsumerWidget {
-  const _NodeStorage({required this.node, required this.overview});
+  const _NodeStorage({required this.node});
   final String node;
-  final ClusterOverview overview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,25 +104,23 @@ class _NodeStorage extends ConsumerWidget {
         onRefresh: () => refreshProvider(ref, storageOverviewProvider(node).future),
         children: [
           ?banner,
-          for (final pool in s.zfsPools) ...[ZfsPoolCard(pool: pool), const SizedBox(height: 14)],
-          if (s.disks.isNotEmpty) ...[
-            ListCard(
-              title: l.physicalDisks,
-              icon: LucideIcons.hardDrive,
-              children: [for (final d in s.disks) DiskRow(disk: d)],
-            ),
-            const SizedBox(height: 14),
-          ],
-          _BackupsCard(overview: overview),
-          const SizedBox(height: 14),
           ListCard(
             title: l.storageLocations,
-            icon: LucideIcons.hardDrive,
+            icon: LucideIcons.database,
             children: [
               if (s.storages.isEmpty) EmptyHint(icon: LucideIcons.database, text: l.noStorages),
               for (final st in s.storages) _StorageRow(node: node, storage: st),
             ],
           ),
+          for (final pool in s.zfsPools) ...[const SizedBox(height: 14), ZfsPoolCard(pool: pool)],
+          if (s.disks.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            ListCard(
+              title: l.physicalDisks,
+              icon: LucideIcons.hardDrive,
+              children: [for (final d in s.disks) DiskRow(node: node, disk: d)],
+            ),
+          ],
         ],
       ),
     );
@@ -152,7 +138,7 @@ class ZfsPoolCard extends StatelessWidget {
     final level = pool.healthLevel;
     return SectionCard(
       title: '${l.zfsPool} · ${pool.name}',
-      icon: LucideIcons.database,
+      icon: LucideIcons.layers,
       trailing: Pill(
         label: level == HealthLevel.good ? l.healthy : pool.health,
         tone: healthTone(level),
@@ -178,7 +164,8 @@ class ZfsPoolCard extends StatelessWidget {
 }
 
 class DiskRow extends StatelessWidget {
-  const DiskRow({super.key, required this.disk});
+  const DiskRow({super.key, required this.node, required this.disk});
+  final String node;
   final PhysicalDisk disk;
 
   @override
@@ -198,101 +185,8 @@ class DiskRow extends StatelessWidget {
         if (disk.temperature != null) '${f.number(disk.temperature!)} °C',
       ].join(' · '),
       trailing: Pill(label: context.healthLabel(level), tone: healthTone(level)),
-      showChevron: false,
+      onTap: () => unawaited(showDiskSheet(context, node: node, disk: disk)),
     );
-  }
-}
-
-/// Cluster-wide backup summary (loaded once for all nodes) with the way
-/// into the backup management.
-class _BackupsCard extends ConsumerWidget {
-  const _BackupsCard({required this.overview});
-  final ClusterOverview overview;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final backups = ref.watch(backupOverviewProvider);
-    final data = backups.value?.value;
-    final latest = data?.latestPerGuest.take(6).toList() ?? const <BackupEntry>[];
-    final job = data?.jobs.where((j) => j.enabled).firstOrNull;
-    return ListCard(
-      title: l.backups,
-      icon: LucideIcons.calendarClock,
-      children: [
-        if (data == null && backups.hasError)
-          EmptyHint(icon: LucideIcons.eyeOff, text: l.backupIncompleteNote)
-        else if (data == null)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: LoadingPanel()),
-          ),
-        if (job != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l.backupSchedule(job.schedule ?? '–', job.storage ?? '–'),
-              style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
-            ),
-          ),
-        if (data != null && latest.isEmpty) EmptyHint(icon: LucideIcons.archive, text: l.noBackupsYet),
-        for (final b in latest)
-          () {
-            final guest = overview.guestById(b.vmid ?? -1);
-            // States what is known: the archive exists; "verified" only when
-            // Proxmox Backup Server verified it.
-            return NavRow(
-              leading: guest == null ? const Icon(LucideIcons.folder, size: 24) : GuestIcon(guest, size: 24),
-              title: guest?.name ?? 'ID ${b.vmid}',
-              subtitle: '${context.when(b.created)} · ${b.storage}',
-              trailing: VerifyPill(b.verify),
-              onTap: guest == null ? null : () => context.go('${Routes.instance(guest.vmid)}/backups'),
-            );
-          }(),
-        NavRow(
-          icon: LucideIcons.calendarCog,
-          title: l.backupManagement,
-          subtitle: l.backupManagementHint,
-          onTap: () => context.push(Routes.backups),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: FilledButton.icon(
-            onPressed: () => _pickGuestForBackup(context, ref, overview),
-            icon: const Icon(LucideIcons.cloudUpload, size: 20),
-            label: Text(l.createBackup),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _pickGuestForBackup(BuildContext context, WidgetRef ref, ClusterOverview o) async {
-    final guests = o.realGuests.toList();
-    final picked = await showAppSheet<Guest>(
-      context: context,
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(context.l10n.backupPickGuest, style: context.text.titleLarge),
-            ),
-            for (final g in guests)
-              ListTile(
-                leading: GuestIcon(g, size: 22),
-                title: Text(g.name),
-                subtitle: Text(context.guestCode(g)),
-                onTap: () => Navigator.of(context).pop(g),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (picked != null && context.mounted) unawaited(showBackupSheet(context, ref, picked));
   }
 }
 
@@ -330,7 +224,9 @@ class _StorageRow extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${context.storageTypeLabel(s.type)} · ${f.bytes(s.total)}',
+                  s.active && s.total > 0
+                      ? '${context.storageTypeLabel(s.type)} · ${l.storageFree(f.bytes(s.available), f.bytes(s.total))}'
+                      : context.storageTypeLabel(s.type),
                   style: context.text.bodySmall?.copyWith(color: context.colors.textMuted, fontSize: 13),
                 ),
                 if (s.active && s.total > 0) ...[const SizedBox(height: 8), UsageBar(fraction: s.fraction, height: 6)],

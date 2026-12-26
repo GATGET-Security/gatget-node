@@ -444,6 +444,9 @@ final class ProxmoxClient {
     }
   }
 
+  Future<DiskSmart> diskSmart(String node, String devPath) async =>
+      DiskSmart.fromJson(asMap(await get('${_node(node)}/disks/smart', query: {'disk': devPath})));
+
   Future<List<ZfsPool>> zfsPools(String node) async {
     try {
       final data = await get('${_node(node)}/disks/zfs');

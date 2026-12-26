@@ -501,7 +501,7 @@ void main() {
       }
       expect(screenText(tab), contains('Debian GNU/Linux 13'));
 
-      await tester.tap(find.text('Instances').last);
+      await tester.tap(find.text('Systems').last);
       await settle(tester);
       await tapText(tester, 'Check the result');
       expect(find.textContaining('Now running Debian GNU/Linux 13'), findsOneWidget);

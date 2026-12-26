@@ -1114,6 +1114,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'Todos os cartões estão ocultos.';
+
+  @override
+  String get dashCustomize => 'Personalizar o resumo';
+
+  @override
+  String get dashCustomizeHint =>
+      'Arraste os cartões para a ordem desejada e oculte o que não precisa. Os avisos de problemas ficam sempre no topo.';
+
+  @override
+  String get dashReset => 'Restaurar layout padrão';
+
+  @override
+  String dashShowCard(String card) {
+    return 'Mostrar $card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'dados de $time';
   }
@@ -1376,15 +1394,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get disk => 'Disco';
 
   @override
+  String get diskCapacity => 'Capacidade';
+
+  @override
+  String get diskDevice => 'Dispositivo';
+
+  @override
   String diskResized(String disk) {
     return '$disk ampliado';
   }
 
   @override
+  String get diskSerial => 'Número de série';
+
+  @override
   String get diskSize => 'Tamanho do disco (GiB)';
 
   @override
+  String get diskTemperature => 'Temperatura';
+
+  @override
   String get diskUnknown => 'Desconhecido';
+
+  @override
+  String get diskUsedAs => 'Uso';
+
+  @override
+  String get diskWear => 'Desgaste';
 
   @override
   String get disks => 'Discos';
@@ -5166,7 +5202,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get name => 'Nome';
 
   @override
-  String get navInstances => 'Instâncias';
+  String get navData => 'Dados';
 
   @override
   String get navMaintenance => 'Manutenção';
@@ -5176,6 +5212,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get navSettings => 'Ajustes';
+
+  @override
+  String get navSystems => 'Sistemas';
 
   @override
   String get navTerminal => 'Terminal';
@@ -6186,6 +6225,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get size => 'Tamanho';
 
   @override
+  String get smartFailing => 'Abaixo do limite';
+
+  @override
+  String get smartNone => 'Esta unidade não fornece valores SMART ou a conta não pode lê-los.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Valor $value · pior $worst · limite $limit';
+  }
+
+  @override
+  String get smartTitle => 'Valores SMART';
+
+  @override
   String get snapshotBase => 'base atual';
 
   @override
@@ -6661,6 +6714,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get switchServer => 'Trocar de servidor';
+
+  @override
+  String get systemsHint => 'Buscar nome, ID, tag ou nó';
 
   @override
   String get takeSnapshot => 'Criar snapshot';

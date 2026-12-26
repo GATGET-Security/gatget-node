@@ -4,6 +4,7 @@ import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/backups/backup_overview.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
+import 'package:gatget_node/ui/widgets/area_page.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -119,7 +120,7 @@ void main() {
 
     testWidgets('jobs show targets, last runs and warnings', (tester) async {
       await openBackups(tester);
-      expect(find.text('Backup management'), findsOneWidget);
+      expect(find.widgetWithText(AreaTabBar, 'Backups'), findsOneWidget);
       expect(find.text('pbs-offsite'), findsWidgets);
       expect(find.text('Getting full'), findsWidgets);
       await scrollTo(tester, find.text('Nightly backup'));

@@ -35,12 +35,12 @@ void main() {
     final app = await _open(tester);
     expect(tester.widgetList<NavigationDestination>(find.byType(NavigationDestination)).map((d) => d.label), [
       'Overview',
-      'Instances',
+      'Systems',
       'Maintenance',
       'Terminal',
-      'Files',
+      'Data',
     ]);
-    for (final label in ['Overview', 'Instances', 'Maintenance', 'Terminal', 'Files']) {
+    for (final label in ['Overview', 'Systems', 'Maintenance', 'Terminal', 'Data']) {
       await tester.tap(_tab(label));
       await settle(tester);
       expect(find.byType(SettingsButton), findsOneWidget, reason: label);
@@ -58,8 +58,6 @@ void main() {
       Routes.nodeCertificates,
       Routes.templates,
       Routes.updateHistory,
-      Routes.storage,
-      Routes.backups,
       Routes.filesOf(SshHost.demoHost.id),
     ]) {
       app.read(routerProvider).go(route);
@@ -73,13 +71,17 @@ void main() {
   testWidgets('everything of the settings is still there, and leaving them changes nothing', (tester) async {
     await _open(tester, size: const Size(412, 700));
     // Each tab somewhere else than at its start.
-    await tester.tap(_tab('Instances'));
+    await tester.tap(_tab('Systems'));
     await settle(tester);
     await tester.tap(find.text('Fileserver').first);
     await settle(tester);
     await tester.tap(_tab('Maintenance'));
     await settle(tester);
-    await tester.scrollUntilVisible(find.text('Update history'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Update history'),
+      200,
+      scrollable: find.descendant(of: find.byType(MaintenancePage), matching: find.byType(Scrollable)).first,
+    );
     await settle(tester);
     final place = tester.getRect(find.text('Update history'));
 
@@ -114,7 +116,7 @@ void main() {
     await settle(tester);
 
     expect(tester.getRect(find.text('Update history')), place);
-    await tester.tap(_tab('Instances'));
+    await tester.tap(_tab('Systems'));
     await settle(tester);
     expect(find.text('Resources'), findsOneWidget, reason: 'the open instance');
     await unmountApp(tester);
@@ -191,7 +193,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, size: const Size(360, 640));
-    await tester.tap(_tab('Instances'));
+    await tester.tap(_tab('Systems'));
     await settle(tester);
     final other = tester.getRect(find.byType(FloatingActionButton));
     final style = tester.widget<FloatingActionButton>(find.byType(FloatingActionButton));
@@ -219,7 +221,7 @@ void main() {
     expect(inBar, findsOneWidget);
     expect(find.byType(SettingsButton), findsNothing);
     // Other tabs keep theirs.
-    await tester.tap(_tab('Instances'));
+    await tester.tap(_tab('Systems'));
     await settle(tester);
     expect(find.descendant(of: find.byType(InstancesPage), matching: find.byType(SettingsButton)), findsOneWidget);
     await unmountApp(tester);
@@ -235,7 +237,7 @@ void main() {
       ]) {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         await _open(tester, size: size, lang: lang);
-        for (final label in [l.navOverview, l.navInstances, l.navMaintenance, l.navTerminal, l.fmTitle]) {
+        for (final label in [l.navOverview, l.navSystems, l.navMaintenance, l.navTerminal, l.navData]) {
           final text = tester.renderObject<RenderBox>(_tab(label));
           expect(text.size.width, lessThanOrEqualTo(size.width / 5), reason: '$label $size $scale');
           // One line is about 1.5 times the largest font size.

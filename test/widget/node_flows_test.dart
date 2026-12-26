@@ -5,6 +5,7 @@ import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
 import 'package:gatget_node/features/dashboard/tasks_page.dart';
+import 'package:gatget_node/features/instances/node_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
@@ -105,12 +106,13 @@ void main() {
   });
 
   group('screens', () {
-    testWidgets('dashboard opens the node page with system, network and updates', (tester) async {
+    testWidgets('the systems open the node page with system, network and updates', (tester) async {
       final container = await pumpApp(tester, prefs: {});
       await container.read(serversProvider.notifier).addDemo();
       await settle(tester);
-      await scrollTo(tester, find.text('System'));
-      await tester.tap(find.text('pve').first);
+      await tester.tap(find.text('Systems').last);
+      await settle(tester);
+      await tester.tap(find.byType(NodeCard));
       await settle(tester);
       expect(find.text('Proxmox VE'), findsOneWidget);
       expect(find.text('9.1.2'), findsOneWidget);

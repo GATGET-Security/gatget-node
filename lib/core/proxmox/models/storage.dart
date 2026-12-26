@@ -149,6 +149,75 @@ int? parseLifeRemaining(Object? raw) {
   return v.round();
 }
 
+/// One SMART value of a drive.
+final class SmartAttribute {
+  const SmartAttribute({
+    required this.id,
+    required this.name,
+    this.value,
+    this.worst,
+    this.threshold,
+    this.raw,
+    this.failing = false,
+  });
+
+  factory SmartAttribute.fromJson(JsonMap j) {
+    final fail = asString(j['fail'])?.trim() ?? '-';
+    return SmartAttribute(
+      id: asInt(j['id']),
+      name: (asString(j['name']) ?? '').replaceAll('_', ' ').trim(),
+      value: asInt(j['value']),
+      worst: asInt(j['worst']),
+      threshold: asInt(j['threshold']),
+      raw: asString(j['raw'])?.trim(),
+      // `-` for fine, otherwise when it went below the limit.
+      failing: fail.isNotEmpty && fail != '-',
+    );
+  }
+
+  final int? id;
+  final String name;
+
+  /// Normalized by the drive, usually 100 or 200 when new. Smaller is worse.
+  final int? value;
+  final int? worst;
+  final int? threshold;
+  final String? raw;
+  final bool failing;
+}
+
+/// `/nodes/{node}/disks/smart`: a table for ATA drives, plain lines for NVMe
+/// and SAS.
+final class DiskSmart {
+  const DiskSmart({this.health, this.attributes = const [], this.lines = const []});
+
+  factory DiskSmart.fromJson(JsonMap j) => DiskSmart(
+    health: asString(j['health']),
+    attributes: [
+      for (final a in asMapList(j['attributes']))
+        if ((asString(a['name']) ?? '').trim().isNotEmpty) SmartAttribute.fromJson(a),
+    ],
+    lines: _smartLines(asString(j['text']) ?? ''),
+  );
+
+  final String? health;
+  final List<SmartAttribute> attributes;
+
+  /// Names and values as `smartctl` prints them.
+  final List<(String, String)> lines;
+
+  bool get isEmpty => attributes.isEmpty && lines.isEmpty;
+}
+
+/// Lines like `Available Spare:   100%`. Headings and explanations are left out.
+List<(String, String)> _smartLines(String text) {
+  final line = RegExp(r'^\s*([A-Za-z][^:]{1,60}):\s+(\S.*?)\s*$');
+  return [
+    for (final raw in text.split('\n').take(200))
+      if (line.firstMatch(raw) case final m?) (m.group(1)!, m.group(2)!),
+  ];
+}
+
 /// Extracts the drive temperature from `/nodes/{node}/disks/smart` output.
 ///
 /// NVMe/`text` reports contain a line like `Temperature: 36 Celsius`; ATA

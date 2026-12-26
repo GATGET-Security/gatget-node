@@ -1094,6 +1094,24 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'Semua kartu disembunyikan.';
+
+  @override
+  String get dashCustomize => 'Sesuaikan ringkasan';
+
+  @override
+  String get dashCustomizeHint =>
+      'Seret kartu ke urutan yang kamu mau dan sembunyikan yang tidak diperlukan. Masalah selalu tetap di atas.';
+
+  @override
+  String get dashReset => 'Pulihkan tata letak bawaan';
+
+  @override
+  String dashShowCard(String card) {
+    return 'Tampilkan $card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'data per $time';
   }
@@ -1350,15 +1368,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String get diskCapacity => 'Kapasitas';
+
+  @override
+  String get diskDevice => 'Perangkat';
+
+  @override
   String diskResized(String disk) {
     return '$disk diperbesar';
   }
 
   @override
+  String get diskSerial => 'Nomor seri';
+
+  @override
   String get diskSize => 'Ukuran disk (GiB)';
 
   @override
+  String get diskTemperature => 'Suhu';
+
+  @override
   String get diskUnknown => 'Tidak diketahui';
+
+  @override
+  String get diskUsedAs => 'Digunakan untuk';
+
+  @override
+  String get diskWear => 'Keausan';
 
   @override
   String get disks => 'Disk';
@@ -4928,7 +4964,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get name => 'Nama';
 
   @override
-  String get navInstances => 'Instans';
+  String get navData => 'Data';
 
   @override
   String get navMaintenance => 'Perawatan';
@@ -4938,6 +4974,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get navSettings => 'Setelan';
+
+  @override
+  String get navSystems => 'Sistem';
 
   @override
   String get navTerminal => 'Terminal';
@@ -5925,6 +5964,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get size => 'Ukuran';
 
   @override
+  String get smartFailing => 'Di bawah batas';
+
+  @override
+  String get smartNone => 'Drive ini tidak memberikan nilai SMART, atau akun tidak boleh membacanya.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Nilai $value · terburuk $worst · batas $limit';
+  }
+
+  @override
+  String get smartTitle => 'Nilai SMART';
+
+  @override
   String get snapshotBase => 'basis saat ini';
 
   @override
@@ -6390,6 +6443,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get switchServer => 'Ganti server';
+
+  @override
+  String get systemsHint => 'Cari nama, ID, tag, atau node';
 
   @override
   String get takeSnapshot => 'Buat snapshot';

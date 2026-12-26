@@ -1119,6 +1119,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'Alle Karten sind ausgeblendet.';
+
+  @override
+  String get dashCustomize => 'Übersicht anpassen';
+
+  @override
+  String get dashCustomizeHint =>
+      'Ziehe die Karten in deine Reihenfolge und blende aus, was du nicht brauchst. Hinweise auf Probleme bleiben immer oben.';
+
+  @override
+  String get dashReset => 'Standard wiederherstellen';
+
+  @override
+  String dashShowCard(String card) {
+    return '$card anzeigen';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'Daten von $time';
   }
@@ -1381,15 +1399,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get disk => 'Disk';
 
   @override
+  String get diskCapacity => 'Kapazität';
+
+  @override
+  String get diskDevice => 'Gerät';
+
+  @override
   String diskResized(String disk) {
     return '$disk vergrößert';
   }
 
   @override
+  String get diskSerial => 'Seriennummer';
+
+  @override
   String get diskSize => 'Festplattengröße (GiB)';
 
   @override
+  String get diskTemperature => 'Temperatur';
+
+  @override
   String get diskUnknown => 'Unbekannt';
+
+  @override
+  String get diskUsedAs => 'Verwendet für';
+
+  @override
+  String get diskWear => 'Verschleiß';
 
   @override
   String get disks => 'Festplatten';
@@ -4460,7 +4496,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Pakete brachten neue Versionen mit. Deine waren geändert und bleiben aktiv, die neuen liegen daneben:';
 
   @override
-  String get mntKindNode => 'Proxmox-Knoten';
+  String get mntKindNode => 'Proxmox-Node';
 
   @override
   String get mntKindSsh => 'SSH-Host';
@@ -5186,7 +5222,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get navInstances => 'Instanzen';
+  String get navData => 'Daten';
 
   @override
   String get navMaintenance => 'Wartung';
@@ -5196,6 +5232,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navSettings => 'Einstellungen';
+
+  @override
+  String get navSystems => 'Systeme';
 
   @override
   String get navTerminal => 'Terminal';
@@ -6207,6 +6246,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get size => 'Größe';
 
   @override
+  String get smartFailing => 'Unter Grenzwert';
+
+  @override
+  String get smartNone => 'Dieses Laufwerk liefert keine SMART-Werte, oder dein Zugang darf sie nicht lesen.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Wert $value · schlechtester $worst · Grenze $limit';
+  }
+
+  @override
+  String get smartTitle => 'SMART-Werte';
+
+  @override
   String get snapshotBase => 'aktuelle Basis';
 
   @override
@@ -6681,6 +6734,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get switchServer => 'Server wechseln';
+
+  @override
+  String get systemsHint => 'Name, ID, Tag oder Node suchen';
 
   @override
   String get takeSnapshot => 'Snapshot erstellen';

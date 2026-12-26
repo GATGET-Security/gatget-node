@@ -20,7 +20,6 @@ import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../session/session_gate.dart';
-import '../settings/settings_button.dart';
 import 'access_setup.dart';
 import 'guided_page.dart';
 import 'restart_flow.dart';
@@ -49,8 +48,8 @@ enum SystemFilter {
   };
 }
 
-/// Main view "maintenance": what is due, the systems, and further areas.
-/// Shows remembered results; systems are asked only when the user starts a
+/// The half "Updates" of the main view "Maintenance": what is due, the
+/// systems, and further areas. Shows remembered results; systems are asked only when the user starts a
 /// check.
 class MaintenancePage extends ConsumerStatefulWidget {
   const MaintenancePage({super.key});
@@ -71,15 +70,12 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(openJobsProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navMaintenance), actions: const [SettingsButton()]),
-      body: SessionGate(
-        child: Consumer(
-          builder: (context, ref, _) => AsyncView(
-            value: ref.watch(maintenanceSummaryProvider),
-            onRetry: () => ref.invalidate(overviewProvider),
-            builder: (context, summary, banner) => _content(context, summary, banner),
-          ),
+    return SessionGate(
+      child: Consumer(
+        builder: (context, ref, _) => AsyncView(
+          value: ref.watch(maintenanceSummaryProvider),
+          onRetry: () => ref.invalidate(overviewProvider),
+          builder: (context, summary, banner) => _content(context, summary, banner),
         ),
       ),
     );

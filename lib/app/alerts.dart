@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/proxmox/proxmox.dart';
 import '../data/backups/backup_overview.dart';
 import 'data_providers.dart';
+import 'maintenance_summary.dart';
 
 export '../data/backups/backup_overview.dart' show expectedBackupInterval;
 
@@ -87,6 +88,20 @@ final class ZfsAlert extends HealthAlert {
   String get id => 'zfs:$node:${pool.name}';
 }
 
+/// Updates and restarts that wait, for all systems together. Without it nobody
+/// would see them on the overview; the maintenance lists them one by one.
+final class MaintenanceAlert extends HealthAlert {
+  MaintenanceAlert(this.summary)
+    : super(
+        summary.count(MaintenanceStatus.failed) > 0 || summary.withSecurity > 0
+            ? AlertSeverity.warning
+            : AlertSeverity.info,
+      );
+  final MaintenanceSummary summary;
+  @override
+  String get id => 'maintenance';
+}
+
 const storageWarningFraction = 0.85;
 const storageCriticalFraction = 0.95;
 
@@ -106,12 +121,15 @@ const backupFailureWindow = Duration(days: 7);
 /// * SMART `FAILED`, life used ≥ 80 % (warning) / ≥ 90 % (critical);
 ///   unknown wear data never raises an alert;
 /// * ZFS pools that are not `ONLINE`;
+/// * systems with updates, a restart that is due or a failed update, as one
+///   entry: a notice, or a warning with security updates or a failure;
 /// * offline nodes, and a failed refresh while older data is shown.
 List<HealthAlert> computeAlerts({
   required ClusterOverview overview,
   List<ClusterTask> tasks = const [],
   List<StorageOverview> storage = const [],
   BackupOverview? backups,
+  MaintenanceSummary? maintenance,
   DateTime? lastUpdate,
   Object? refreshError,
   DateTime? now,
@@ -156,6 +174,8 @@ List<HealthAlert> computeAlerts({
     }
   }
 
+  if (maintenance != null && maintenance.attention > 0) alerts.add(MaintenanceAlert(maintenance));
+
   final unique = <String, HealthAlert>{for (final a in alerts) a.id: a};
   return unique.values.toList()..sort(compareAlerts);
 }
@@ -183,6 +203,7 @@ int _kindRank(HealthAlert a) => switch (a) {
   StorageFullAlert() => 4,
   BackupFailedAlert() => 5,
   BackupOverdueAlert() => 6,
+  MaintenanceAlert() => 7,
 };
 
 /// The most urgent severity among [alerts], or `null` without alerts.
@@ -240,6 +261,7 @@ final alertsProvider = Provider.autoDispose<List<HealthAlert>>((ref) {
     tasks: ref.watch(recentTasksProvider).value ?? const [],
     storage: ref.watch(nodeStorageProvider),
     backups: ref.watch(backupOverviewProvider).value?.value,
+    maintenance: ref.watch(maintenanceSummaryProvider).value,
     lastUpdate: data.at,
     refreshError: overview.hasError ? overview.error : null,
   );

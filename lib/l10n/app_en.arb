@@ -824,6 +824,18 @@
       }
     }
   },
+  "dashAllHidden": "All cards are hidden.",
+  "dashCustomize": "Customize overview",
+  "dashCustomizeHint": "Drag the cards into your order and hide what you do not need. Problems always stay at the top.",
+  "dashReset": "Restore default layout",
+  "dashShowCard": "Show {card}",
+  "@dashShowCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "dataAsOf": "data from {time}",
   "@dataAsOf": {
     "placeholders": {
@@ -982,6 +994,8 @@
   "diagnosticsTitle": "Diagnostics",
   "disabled": "Disabled",
   "disk": "Disk",
+  "diskCapacity": "Capacity",
+  "diskDevice": "Device",
   "diskResized": "{disk} enlarged",
   "@diskResized": {
     "placeholders": {
@@ -990,8 +1004,12 @@
       }
     }
   },
+  "diskSerial": "Serial number",
   "diskSize": "Disk size (GiB)",
+  "diskTemperature": "Temperature",
   "diskUnknown": "Unknown",
+  "diskUsedAs": "Used for",
+  "diskWear": "Wear",
   "disks": "Disks",
   "dkActionBusy": "Something is already being changed on this system. Wait until it is done.",
   "dkActionFailed": "Docker could not do that",
@@ -3427,10 +3445,11 @@
   "more": "More",
   "moveUp": "Move up",
   "name": "Name",
-  "navInstances": "Instances",
+  "navData": "Data",
   "navMaintenance": "Maintenance",
   "navOverview": "Overview",
   "navSettings": "Settings",
+  "navSystems": "Systems",
   "navTerminal": "Terminal",
   "nesting": "Nesting",
   "nestingHint": "Needed by current systemd distributions and for Docker inside the container",
@@ -4057,6 +4076,23 @@
   "showMore": "Show more",
   "showPassword": "Show",
   "size": "Size",
+  "smartFailing": "Below limit",
+  "smartNone": "This drive reports no SMART values, or the account may not read them.",
+  "smartRow": "Value {value} · worst {worst} · limit {limit}",
+  "@smartRow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartTitle": "SMART values",
   "snapshotBase": "current base",
   "snapshotCreateTitle": "Snapshot {snapshot} of {name}",
   "@snapshotCreateTitle": {
@@ -4379,6 +4415,7 @@
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "systemsHint": "Search name, ID, tag or node",
   "takeSnapshot": "Take snapshot",
   "takeSnapshotOf": "Snapshot of {name}",
   "@takeSnapshotOf": {

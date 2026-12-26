@@ -1058,6 +1058,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => '所有卡片都已隐藏。';
+
+  @override
+  String get dashCustomize => '自定义概览';
+
+  @override
+  String get dashCustomizeHint => '拖动卡片调整顺序，隐藏不需要的卡片。问题提示始终显示在顶部。';
+
+  @override
+  String get dashReset => '恢复默认布局';
+
+  @override
+  String dashShowCard(String card) {
+    return '显示$card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return '数据截至 $time';
   }
@@ -1307,15 +1324,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disk => '磁盘';
 
   @override
+  String get diskCapacity => '容量';
+
+  @override
+  String get diskDevice => '设备';
+
+  @override
   String diskResized(String disk) {
     return '$disk 已扩容';
   }
 
   @override
+  String get diskSerial => '序列号';
+
+  @override
   String get diskSize => '磁盘大小（GiB）';
 
   @override
+  String get diskTemperature => '温度';
+
+  @override
   String get diskUnknown => '未知';
+
+  @override
+  String get diskUsedAs => '用途';
+
+  @override
+  String get diskWear => '磨损';
 
   @override
   String get disks => '磁盘';
@@ -4752,7 +4787,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get name => '名称';
 
   @override
-  String get navInstances => '实例';
+  String get navData => '数据';
 
   @override
   String get navMaintenance => '维护';
@@ -4762,6 +4797,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navSettings => '设置';
+
+  @override
+  String get navSystems => '系统';
 
   @override
   String get navTerminal => '终端';
@@ -5703,6 +5741,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get size => '大小';
 
   @override
+  String get smartFailing => '低于阈值';
+
+  @override
+  String get smartNone => '此硬盘未提供 SMART 数据，或当前账户无权读取。';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return '当前值 $value · 最差 $worst · 阈值 $limit';
+  }
+
+  @override
+  String get smartTitle => 'SMART 数据';
+
+  @override
   String get snapshotBase => '当前基准';
 
   @override
@@ -6150,6 +6202,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get switchServer => '切换服务器';
+
+  @override
+  String get systemsHint => '搜索名称、ID、标签或节点';
 
   @override
   String get takeSnapshot => '创建快照';

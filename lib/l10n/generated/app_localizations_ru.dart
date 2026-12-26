@@ -1164,6 +1164,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get dashAllHidden => 'Все карточки скрыты.';
+
+  @override
+  String get dashCustomize => 'Настроить обзор';
+
+  @override
+  String get dashCustomizeHint =>
+      'Перетащите карточки в нужном порядке и скройте лишнее. Сообщения о проблемах всегда остаются сверху.';
+
+  @override
+  String get dashReset => 'Восстановить стандартный вид';
+
+  @override
+  String dashShowCard(String card) {
+    return 'Показывать: $card';
+  }
+
+  @override
   String dataAsOf(String time) {
     return 'последние данные: $time';
   }
@@ -1434,15 +1452,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disk => 'Диск';
 
   @override
+  String get diskCapacity => 'Ёмкость';
+
+  @override
+  String get diskDevice => 'Устройство';
+
+  @override
   String diskResized(String disk) {
     return 'Диск $disk увеличен';
   }
 
   @override
+  String get diskSerial => 'Серийный номер';
+
+  @override
   String get diskSize => 'Размер диска (GiB)';
 
   @override
+  String get diskTemperature => 'Температура';
+
+  @override
   String get diskUnknown => 'Неизвестно';
+
+  @override
+  String get diskUsedAs => 'Используется как';
+
+  @override
+  String get diskWear => 'Износ';
 
   @override
   String get disks => 'Диски';
@@ -5371,7 +5407,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get name => 'Имя';
 
   @override
-  String get navInstances => 'Экземпляры';
+  String get navData => 'Данные';
 
   @override
   String get navMaintenance => 'Сервис';
@@ -5381,6 +5417,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navSettings => 'Настройки';
+
+  @override
+  String get navSystems => 'Системы';
 
   @override
   String get navTerminal => 'Терминал';
@@ -6397,6 +6436,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get size => 'Размер';
 
   @override
+  String get smartFailing => 'Ниже порога';
+
+  @override
+  String get smartNone => 'Диск не сообщает значения SMART, или у учётной записи нет прав на их чтение.';
+
+  @override
+  String smartRow(String value, String worst, String limit) {
+    return 'Значение $value · худшее $worst · порог $limit';
+  }
+
+  @override
+  String get smartTitle => 'Значения SMART';
+
+  @override
   String get snapshotBase => 'текущая основа';
 
   @override
@@ -6879,6 +6932,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get switchServer => 'Сменить сервер';
+
+  @override
+  String get systemsHint => 'Поиск: имя, ID, тег или узел';
 
   @override
   String get takeSnapshot => 'Создать снимок';
