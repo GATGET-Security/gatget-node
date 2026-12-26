@@ -3,17 +3,21 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-25 · **Version:** 0.11.0 (beta, pre-release)
+**Last updated:** 2026-12-26 · **Version:** 0.12.0 as a candidate on the branch
+`claude/lucid-noether-sx1199`, **not released**; public is 0.11.0 (beta, pre-release)
 
 ## State
 
-0.11.0 opens the files of containers **through their node** (ADR 0036): reading and
-writing with the container's own `sftp-server`, started over the SSH access to the
-node, off until switched on per server. With it: questions for files a system
-depends on, a change of the owner, an SSH diagnosis, deleting SSH connections from
-their menu, an eye in every password field, a two-row key bar for the terminal in full
-screen, a folded "Recent activity". Files of VMs through the guest agent were
-investigated, not built: [vm-files.md](../research/vm-files.md).
+0.12.0 gives the app five new main views: Overview, Systems, Maintenance, Terminal,
+Data (ADR 0037). Maintenance has the halves Updates and Backups, Data has Files and
+Storage. The overview shows health only and can be arranged; nodes stand on top of
+Systems. Files of VMs through the guest agent were measured on real Proxmox VE and
+are **not** built: SSH stays the way (ADR 0038, [vm-files.md](../research/vm-files.md)).
+
+**The owner wants no publication yet.** `main` with `version: 0.12.0+7` would start
+`release.yml` and publish. So: no merge before the owner says so.
+
+0.11.0 opens the files of containers through their node (ADR 0036).
 
 0.10.1 made the file pages compact (ADR 0035).
 
@@ -45,6 +49,9 @@ What is simulated and what is real: [testing.md](../testing.md).
 | 0.11.0 in pictures | risks, list, container, owner, questions, diagnosis, SSH menu and key bars: 320 dp with text ×1.3, 393 dp, tablet; dark and light |
 | Release 0.11.0 | public on 2026-12-25 with the second run. The first stopped before signing: Maven refused a download (429), and on a very busy Proxmox VE 8 the proof of the node took longer than its limit (corrected). Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.10.1 finds and downloads it, and reports 0.11.0 as up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
+| 0.12.0, tests | the whole local suite (971) and the headless flows passed on `5535f2a`; the later changes (one label for screen readers, idle connections) only with their own tests so far, CI for them is running |
+| 0.12.0, Proxmox VE | first run green on 9 and 8. Second run green on 9, red on 8: a request got no answer on a connection Proxmox was closing (the app kept idle ones too long, fixed), which left a container behind that three later tests ran into; and twice in a row Proxmox gave up on a forced stop after its own 10 seconds. The run with the fix is still open |
+| 0.12.0, emulators | flows pass on Android 14 and 16; Android 7 and the release build on Android 15 are still open (the latter failed once because a screen reader heard the name of a card twice, fixed) |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
@@ -57,6 +64,12 @@ What is simulated and what is real: [testing.md](../testing.md).
 - GPU, macvlan, IPv6 and `network_mode: service:` setups; projects with dozens of containers
 - A power failure in the middle of a Compose update
 - A real phone: long lists, logs, TalkBack
+
+**New views of 0.12.0** (likewise):
+
+- A real phone: swiping between the halves with gesture navigation, TalkBack, a long list of nodes
+- Real clusters and several servers: nodes on top of Systems (tested with imitations)
+- SMART of real SATA, SAS and NVMe drives (the format is from documents and earlier answers; the virtual drives have none)
 
 **Files** (likewise):
 
@@ -118,10 +131,11 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
-2. Docker and SFTP debt above, reports from the public beta.
-3. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR); files of VMs through the guest agent (measure first, see [vm-files.md](../research/vm-files.md)).
-4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
+1. **0.12.0:** after the owner's approval, date its section in `CHANGELOG.md`, open the pull request, merge (this publishes), then look at the release from outside.
+2. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
+3. Docker and SFTP debt above, reports from the public beta.
+4. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
+5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 
