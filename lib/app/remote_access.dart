@@ -11,6 +11,8 @@ import '../data/vpn/vpn_platform.dart';
 import '../data/vpn/vpn_profile.dart';
 import '../features/terminal/terminal_sessions.dart';
 import 'data_providers.dart';
+import 'file_transfers.dart';
+import 'sync_providers.dart';
 import 'diagnostics.dart';
 import 'maintenance_providers.dart';
 import 'providers.dart';
@@ -101,6 +103,7 @@ final class RemoteAccess {
     this.problem,
     this.network = const NetworkSnapshot(),
     this.serverId,
+    this.vpnId,
     this.route = 0,
     this.tunnelSince,
   });
@@ -111,6 +114,9 @@ final class RemoteAccess {
 
   /// The server [path] is about.
   final String? serverId;
+
+  /// The VPN profile the user connected without a Proxmox server.
+  final String? vpnId;
 
   /// Increases when connections have to be made anew.
   final int route;
@@ -208,7 +214,9 @@ final connectionBusyProvider = Provider<bool Function()>(
           ref.read(pendingActionsProvider).isNotEmpty ||
           ref.read(restartProvider).values.any((r) => r.phase.isActive) ||
           ref.read(maintenanceProvider).checking.isNotEmpty ||
-          ref.read(maintenanceProvider).starting.isNotEmpty,
+          ref.read(maintenanceProvider).starting.isNotEmpty ||
+          ref.read(fileTransfersProvider).any((t) => t.status.isActive) ||
+          ref.read(syncProvider).values.any((v) => v.isBusy),
 );
 
 /// Number of VM consoles on the screen.
@@ -282,6 +290,10 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   /// The user connected by hand: the tunnel stays, even at home.
   bool _forced = false;
 
+  /// The profile the user connected without a Proxmox server. There is
+  /// nobody to ask for on the other side, so nothing starts by itself.
+  String? _byHand;
+
   /// The user decided to replace the other VPN, once.
   bool _replaceOther = false;
   bool _displaced = false;
@@ -319,7 +331,10 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
         a,
         b,
       ) {
-        if (a?.$1 != b?.$1) _forced = false;
+        if (a?.$1 != b?.$1) {
+          _forced = false;
+          _byHand = null;
+        }
         _home.clear();
         _outdate(_Trigger.user);
       })
@@ -383,12 +398,15 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
 
   /// Connects by hand. Replaces the VPN of another app only with
   /// [replaceOther], after the user agreed to exactly that.
-  Future<VpnConsent> connect({bool replaceOther = false}) async {
-    final vpn = _vpn;
+  ///
+  /// [alone] is the profile to use without a Proxmox server.
+  Future<VpnConsent> connect({bool replaceOther = false, VpnProfile? alone}) async {
+    final vpn = ref.read(noServerProvider) ? alone : _vpn;
     if (vpn == null) return VpnConsent.unsupported;
     final consent = await _platform.requestConsent(replaceOther: replaceOther);
     if (consent != VpnConsent.granted || !ref.mounted) return consent;
     _forced = true;
+    _byHand = ref.read(noServerProvider) ? vpn.id : null;
     _replaceOther = replaceOther;
     _epoch++;
     await _setPaused(vpn, false);
@@ -408,7 +426,9 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     _epoch++;
     final vpn = _vpn;
     if (vpn == null) {
+      _byHand = null;
       await _platform.down();
+      await _check(_Trigger.user);
       return;
     }
     await _setPaused(vpn, true);
@@ -543,6 +563,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     if (!ref.mounted) return;
     _log('the tunnel was stopped from outside');
     _forced = false;
+    _byHand = null;
     _epoch++;
     state = _copy(path: ServerPath.checking, clearProblem: true, tunnelDown: true);
     // Checks wait for the answer, whatever else happens meanwhile.
@@ -597,6 +618,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
       return;
     }
     _forced = false;
+    _byHand = null;
     _epoch++;
     _settle?.cancel();
     unawaited(_events?.cancel());
@@ -662,7 +684,13 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     var active = await _platform.activeTunnel();
     _alive(epoch);
     _noteOther(net);
-    if (server?.id != state.serverId || state.path == ServerPath.none) {
+    if (server == null) {
+      final alone = ref.read(vpnProfilesProvider).where((p) => p.id == _byHand).firstOrNull;
+      if (alone != null) return _alone(alone, net, active, epoch);
+      _byHand = null;
+      _forced = false;
+    }
+    if (server?.id != state.serverId || state.vpnId != null || state.path == ServerPath.none) {
       final managed = vpn != null && server != null && !server.isDemo;
       state = RemoteAccess(
         network: net,
@@ -695,6 +723,46 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     }
     if (active != null && await _checkTunnel(server, net, epoch)) return;
     await _checkWithoutTunnel(server, vpn, net, trigger, epoch);
+  }
+
+  /// Without a server: the tunnel stays up until the user ends it, leaves the
+  /// app for longer, or adds a server. Whether anything answers behind it is
+  /// not known, only that it is up.
+  Future<void> _alone(VpnProfile vpn, NetworkSnapshot net, String? active, int epoch) async {
+    if (state.vpnId != vpn.id) {
+      state = RemoteAccess(network: net, vpnId: vpn.id, route: state.route, path: ServerPath.checking);
+    } else {
+      state = _copy(network: net);
+    }
+    if (active != null && (active != vpn.id || _isOutdated(vpn))) {
+      await _platform.down();
+      _alive(epoch);
+      active = null;
+    }
+    if (!net.online) return _emit(ServerPath.unreachable, PathProblem.offline);
+    if (active != null) return _emit(ServerPath.tunnel);
+    if (net.otherVpn && !_replaceOther) return _blocked();
+    if (!_forced && state.path == ServerPath.blocked) {
+      // The other VPN is gone. Only the user starts this one.
+      _byHand = null;
+      state = RemoteAccess(network: net, route: state.route);
+      return;
+    }
+    if (!_foreground || !_forced) return _emit(ServerPath.unreachable, state.problem);
+    _emit(ServerPath.starting);
+    final (start, problem) = await _up(vpn, replaceOther: _replaceOther);
+    _replaceOther = false;
+    _alive(epoch);
+    switch (start) {
+      case TunnelStart.up:
+        _emit(ServerPath.tunnel);
+      case TunnelStart.otherVpn:
+        _forced = false;
+        _blocked();
+      case TunnelStart.consent || TunnelStart.config || TunnelStart.dns || TunnelStart.service:
+        _forced = false;
+        _emit(ServerPath.unreachable, problem);
+    }
   }
 
   /// The tunnel is up: is it still needed, and does it still work? Returns
@@ -943,7 +1011,8 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
   void _emit(ServerPath path, [PathProblem? problem]) {
     var route = state.route;
     if (path.usable) {
-      final now = '${path == ServerPath.local ? ServerPath.direct : path}|${state.network.key}|${state.serverId}';
+      final now =
+          '${path == ServerPath.local ? ServerPath.direct : path}|${state.network.key}|${state.serverId ?? state.vpnId}';
       if (_route != null && _route != now) route++;
       _route = now;
     }
@@ -957,6 +1026,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
       problem: problem,
       network: state.network,
       serverId: state.serverId,
+      vpnId: state.vpnId,
       route: route,
       tunnelSince: up ? state.tunnelSince ?? DateTime.now() : null,
     );
@@ -972,6 +1042,7 @@ class RemoteAccessController extends Notifier<RemoteAccess> {
     problem: clearProblem || path != null ? null : state.problem,
     network: network ?? state.network,
     serverId: state.serverId,
+    vpnId: state.vpnId,
     route: state.route,
     tunnelSince: tunnelDown ? null : state.tunnelSince,
   );

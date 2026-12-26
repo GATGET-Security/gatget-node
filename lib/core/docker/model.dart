@@ -59,7 +59,11 @@ enum DockerState {
   /// The user may not talk to the service.
   denied,
 
-  /// Podman behind the `docker` command: recognised, not managed.
+  /// Docker of an ordinary user, without root: recognised, not managed.
+  rootless,
+
+  /// Podman, also behind the `docker` command or the socket of Docker:
+  /// recognised, not managed.
   podman;
 
   static DockerState parse(String? v) => switch (v) {
@@ -67,6 +71,7 @@ enum DockerState {
     'none' => none,
     'no-cli' => noCli,
     'denied' => denied,
+    'rootless' => rootless,
     'podman' => podman,
     _ => down,
   };

@@ -63,6 +63,7 @@ class _ContainerPageState extends ConsumerState<ContainerPage> {
               ),
             )
           : SessionGate(
+              proxmox: false,
               child: _Body(page: this, target: target, inventory: i, container: c, view: view),
             ),
     );

@@ -83,10 +83,10 @@ Future<void> deleteMaintenanceRecords(Ref ref, String scope) async {
 /// Where the records of a system are kept.
 String recordsScope(String serverId, String key) => key.startsWith('ssh/') ? MaintenanceStore.sshScope : serverId;
 
-/// Records of the active server and – with a real server – the SSH hosts.
+/// Records of the active server and the SSH hosts; the demo has only its own.
 final maintenanceViewProvider = Provider<MaintenanceRecords>((ref) {
   final server = ref.watch(activeServerProvider);
-  if (server == null) return const MaintenanceRecords();
+  if (server == null) return ref.watch(maintenanceRecordsProvider(MaintenanceStore.sshScope));
   final own = ref.watch(maintenanceRecordsProvider(server.id));
   if (server.isDemo) return own;
   final ssh = ref.watch(maintenanceRecordsProvider(MaintenanceStore.sshScope));
@@ -113,7 +113,7 @@ SshHost? linkedHost(Ref ref, String serverId, String key) {
 }
 
 final maintenanceBackendProvider = Provider<MaintenanceBackend>((ref) {
-  final repo = ref.watch(repositoryProvider);
+  final repo = ref.watch(noServerProvider) ? null : ref.watch(repositoryProvider);
   final serverId = ref.watch(activeServerProvider.select((s) => s?.id)) ?? '';
   final MaintenanceBackend backend = repo is DemoProxmoxRepository
       ? DemoMaintenanceBackend(repo)

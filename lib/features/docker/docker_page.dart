@@ -112,7 +112,7 @@ class _DockerPageState extends ConsumerState<DockerPage> {
           ? Center(
               child: EmptyHint(icon: LucideIcons.serverOff, text: l.mntJobOtherServer),
             )
-          : SessionGate(child: Consumer(builder: (context, ref, _) => _body(context, ref))),
+          : SessionGate(proxmox: false, child: Consumer(builder: (context, ref, _) => _body(context, ref))),
     );
   }
 

@@ -1478,7 +1478,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Perubahan sebelumnya terputus dan meninggalkan kontainer kedua (nama berakhiran .gatget-new atau .gatget-swap). Periksa dulu di sistem.';
+      'Perubahan sebelumnya terputus, misalnya karena listrik padam, dan meninggalkan kontainer kedua: namanya berakhir dengan .gatget-new atau .gatget-swap, atau diawali 12 karakter dan _ (Compose). Periksa dulu di sistem lalu hapus.';
 
   @override
   String get dkBlockManaged => 'Program lain mengelola kontainer ini. Perbarui di sana.';
@@ -1821,6 +1821,9 @@ class AppLocalizationsId extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Kembali ke versi sebelumnya dari $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker berjalan di sini tanpa root, untuk satu pengguna. Aplikasi tidak mengelolanya.';
 
   @override
   String dkRunningOf(int running, int total) {
@@ -2538,6 +2541,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmFindSpace => 'Apa yang memakan ruang?';
 
   @override
+  String fmFirst(String name) {
+    return '$name berikutnya';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count folder');
     return '$_temp0';
@@ -2577,10 +2585,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Nama yang diawali titik, termasuk cadangan aplikasi ini';
-
-  @override
-  String get fmHomeEmpty =>
-      'Lihat file server, VM, dan kontainer Anda lewat SFTP. Cukup satu koneksi SSH, sama seperti untuk terminal.';
 
   @override
   String get fmHomeFolder => 'Folder pribadi';
@@ -2795,6 +2799,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmPathInvalid => 'Jalur diawali dengan /';
 
   @override
+  String fmPause(String name) {
+    return 'Jeda $name';
+  }
+
+  @override
+  String get fmPauseAll => 'Jeda semua';
+
+  @override
+  String fmPaused(String amount) {
+    return 'Dijeda pada $amount';
+  }
+
+  @override
   String get fmPermissions => 'Izin';
 
   @override
@@ -2950,6 +2967,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Ganti dengan';
+
+  @override
+  String get fmResumeAll => 'Lanjutkan semua';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3188,7 +3208,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Biarkan aplikasi terbuka selama transfer.';
+  String get fmTransfersHint =>
+      'Biarkan aplikasi terbuka selama transfer. Yang terputus bisa dilanjutkan nanti, juga setelah dimulai ulang.';
 
   @override
   String get fmTransfersOk => 'Tanpa kesalahan';
@@ -3268,6 +3289,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmUndo => 'Urungkan';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nama tidak bisa dipakai di sana dan dilewati',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'Lepas sematan';
 
   @override
@@ -3288,6 +3319,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmVerified => 'diperiksa';
+
+  @override
+  String get fmVerifyUploads => 'Baca ulang unggahan';
+
+  @override
+  String get fmVerifyUploadsHint => 'Membandingkan yang sampai dengan file. Memakai data sebanyak itu lagi.';
 
   @override
   String fmVerifying(String amount) {
@@ -3317,6 +3354,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmWaiting => 'Menunggu';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'Menunggu, urutan $n';
+  }
 
   @override
   String get fmWorldWritable => 'Setiap pengguna sistem dapat mengubahnya.';
@@ -5069,7 +5111,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noServer => 'Tidak ada server';
 
   @override
-  String get noServerHint => 'Tambahkan server Proxmox VE Anda atau coba demonya.';
+  String get noServerHint => 'Bagian ini milik Proxmox VE. Hubungkan server Anda untuk menggunakannya.';
 
   @override
   String get noSnapshots => 'Belum ada snapshot.';
@@ -5833,6 +5875,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get saConnections => 'Koneksi';
+
+  @override
+  String get saEmpty => 'Siapkan koneksi pertama Anda: ke server, NAS, cloud, atau folder di ponsel ini.';
+
+  @override
+  String get saProxmoxHint => 'Menambahkan node, container, VM, beban, dan backup';
+
+  @override
+  String get saSystemsEmpty => 'Sistem yang Anda jangkau melalui SSH muncul di sini.';
+
+  @override
   String get sameStorage => 'Storage yang sama dengan sumbernya';
 
   @override
@@ -5945,6 +5999,330 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSecurity => 'Keamanan';
+
+  @override
+  String get shAdd => 'Tambah koneksi';
+
+  @override
+  String get shAddressInvalid => 'Alamat ini tidak valid';
+
+  @override
+  String get shAllGood => 'Semua berfungsi: koneksi, proses masuk, dan file.';
+
+  @override
+  String get shAppPassword => 'Kata sandi aplikasi';
+
+  @override
+  String get shAppPasswordHelp => 'Di Nextcloud pada Setelan › Keamanan. Kamu bisa mencabutnya di sana kapan saja.';
+
+  @override
+  String get shBrowser => 'Masuk lewat browser';
+
+  @override
+  String get shBrowserHint =>
+      'Nextcloud lalu membuat kata sandi khusus untuk aplikasi ini, juga dengan dua faktor. Aplikasi tidak pernah melihat kata sandi aslimu.';
+
+  @override
+  String get shBrowserPinned =>
+      'Browser Anda tidak mengenal sertifikat ini dan akan memberi peringatan. Bandingkan di sana dengan sidik jari yang Anda konfirmasi sebelum memasukkan kata sandi. Atau buat sendiri kata sandi aplikasi di Nextcloud dan masukkan di sini.';
+
+  @override
+  String get shBrowserWaiting => 'Menunggu kamu mengizinkan akses di browser …';
+
+  @override
+  String get shByHand => 'Masukkan kata sandi aplikasi sendiri';
+
+  @override
+  String get shCertConfirmed => 'Sertifikat yang kamu konfirmasi';
+
+  @override
+  String get shCertForget => 'Lupakan sertifikat';
+
+  @override
+  String get shConnectSave => 'Hubungkan dan simpan';
+
+  @override
+  String get shDavAddress => 'Alamat';
+
+  @override
+  String get shDavAddressHelp => 'Untuk Nextcloud cukup alamat yang kamu buka di browser.';
+
+  @override
+  String get shDelete => 'Hapus koneksi';
+
+  @override
+  String get shDeleteBody =>
+      'Hanya koneksi yang disimpan di aplikasi ini beserta kata sandinya yang hilang. Tidak ada satu file pun yang dihapus.';
+
+  @override
+  String get shDeleteDevice => 'Lepas folder';
+
+  @override
+  String get shDeleteDeviceBody => 'Aplikasi melepaskan aksesnya ke folder ini. File tetap di tempatnya.';
+
+  @override
+  String get shDiagnose => 'Periksa koneksi';
+
+  @override
+  String get shDomain => 'Domain';
+
+  @override
+  String get shDomainHelp => 'Hanya untuk akun domain Windows';
+
+  @override
+  String get shEdit => 'Edit koneksi';
+
+  @override
+  String get shEncrypted => 'Hanya dengan enkripsi';
+
+  @override
+  String get shEncryptedHint =>
+      'Menolak server tanpa enkripsi SMB 3. Tanpa opsi ini, isi selalu terlindung dari perubahan, dan dienkripsi jika server mampu.';
+
+  @override
+  String get shErrAccount => 'Akun tidak boleh masuk';
+
+  @override
+  String get shErrAccountHint =>
+      'Akun terkunci, dinonaktifkan, atau kata sandinya harus diganti dulu. Itu hanya bisa diatasi di server.';
+
+  @override
+  String get shErrBusy => 'Terlalu banyak percobaan';
+
+  @override
+  String get shErrBusyHint => 'Server meminta menunggu. Coba lagi beberapa menit lagi.';
+
+  @override
+  String get shErrCert => 'Sertifikat tidak tepercaya';
+
+  @override
+  String get shErrCertHint =>
+      'Bukan yang kamu konfirmasi, atau tidak ada yang menjaminnya. Jika bukan kamu yang menggantinya, jangan terhubung. Kamu bisa melihatnya di setelan koneksi.';
+
+  @override
+  String get shErrFolder => 'Folder tidak bisa dijangkau';
+
+  @override
+  String get shErrFolderHint =>
+      'Folder dipindah atau dihapus, kartu memori dilepas, atau Android mencabut izinnya. Pilih folder lagi.';
+
+  @override
+  String get shErrForbidden => 'Tidak ada akses';
+
+  @override
+  String get shErrForbiddenHint => 'Proses masuk berhasil, tetapi pengguna ini tidak boleh membukanya.';
+
+  @override
+  String get shErrGuest => 'Hanya masuk sebagai tamu';
+
+  @override
+  String get shErrGuestHint =>
+      'Server tidak mengenal pengguna ini dan akan memasukkanmu sebagai tamu tanpa perlindungan. Periksa nama pengguna.';
+
+  @override
+  String get shErrLostHint => 'Koneksi terputus. Coba lagi.';
+
+  @override
+  String get shErrMaintenance => 'Server sedang dalam pemeliharaan';
+
+  @override
+  String get shErrMaintenanceHint => 'Coba lagi setelah selesai.';
+
+  @override
+  String get shErrMissing => 'Tidak ditemukan di server';
+
+  @override
+  String get shErrMissingHint => 'Folder bersama atau alamat itu tidak ada di server. Periksa penulisannya.';
+
+  @override
+  String get shErrMoved => 'Server mengalihkan aplikasi ke tempat lain';
+
+  @override
+  String get shErrMovedHint =>
+      'Aplikasi tidak mengikutinya agar kata sandimu hanya sampai ke alamat yang kamu masukkan. Masukkan alamat akhirnya.';
+
+  @override
+  String get shErrOld => 'Hanya SMB 1';
+
+  @override
+  String get shErrOldHint =>
+      'Server ini hanya menawarkan SMB 1 yang usang dan tidak aman. Aktifkan SMB 2 atau 3 di server.';
+
+  @override
+  String get shErrPassword => 'Perlu kata sandi';
+
+  @override
+  String get shErrPasswordHint => 'Tidak ada kata sandi tersimpan untuk koneksi ini.';
+
+  @override
+  String get shErrPlain => 'Server tidak mengenkripsi';
+
+  @override
+  String get shErrPlainHint =>
+      'Kamu meminta enkripsi, tetapi server ini tidak menawarkannya. Aktifkan di sana, atau ubah di koneksi ini.';
+
+  @override
+  String get shErrService => 'Yang menjawab di sana bukan layanan ini';
+
+  @override
+  String get shErrServiceHint => 'Server terjangkau tetapi tidak memakai protokol ini. Periksa alamat dan port.';
+
+  @override
+  String get shErrSignInHint => 'Server menolak nama pengguna dengan kata sandi ini.';
+
+  @override
+  String get shErrTampered => 'Ada yang diubah di perjalanan';
+
+  @override
+  String get shErrTamperedHint =>
+      'Sebuah jawaban tidak memiliki tanda tangan yang benar. Aplikasi memutus koneksi. Jika terulang, mungkin ada yang mengganggu.';
+
+  @override
+  String get shErrUnsafe => 'Koneksi aman tidak memungkinkan';
+
+  @override
+  String get shErrUnsafeHint =>
+      'Aplikasi dan server tidak menyepakati metode yang aman. Aplikasi tidak menerima yang lebih rendah.';
+
+  @override
+  String shExists(String name) {
+    return '$name sudah disiapkan';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, terenkripsi';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, tanpa perlindungan (tamu)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, terlindung dari perubahan, tetapi tidak terenkripsi';
+  }
+
+  @override
+  String get shFolderAgain => 'Pilih folder lagi';
+
+  @override
+  String get shFolderOther =>
+      'Folder ini milik aplikasi lain. Pilih yang ada di penyimpanan internal, kartu memori, atau drive USB.';
+
+  @override
+  String get shGroup => 'Folder bersama dan cloud';
+
+  @override
+  String get shGroupDevice => 'Ponsel ini';
+
+  @override
+  String get shGuest => 'Tanpa pengguna (tamu)';
+
+  @override
+  String get shGuestHint =>
+      'Tamu tidak terlindungi: siapa pun di jaringan yang sama bisa membaca atau mengubah yang dikirim. Hanya untuk file yang memang publik.';
+
+  @override
+  String get shHomeEmpty =>
+      'Kelola file server, NAS, dan cloud-mu di sini, juga folder di ponsel ini: lewat SSH, SMB, WebDAV, atau Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Hanya https:// – jika tidak, siapa pun di jalur bisa membaca kata sandimu.';
+
+  @override
+  String get shKindDav => 'Nextcloud atau WebDAV';
+
+  @override
+  String get shKindDavHint => 'Penyimpanan cloud lewat HTTPS';
+
+  @override
+  String get shKindDevice => 'Folder di ponsel ini';
+
+  @override
+  String get shKindDeviceHint => 'Kamu memilihnya di Android. Aplikasi tidak melihat yang lain.';
+
+  @override
+  String get shKindProxmox => 'Sistem dari Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Node, mesin virtual, atau kontainer';
+
+  @override
+  String get shKindSmb => 'Folder jaringan (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba, atau Windows';
+
+  @override
+  String get shKindSsh => 'Server SSH';
+
+  @override
+  String get shKindSshHint => 'File dan terminal server Linux, NAS, atau VPS';
+
+  @override
+  String get shMore => 'Opsi lainnya';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'Tidak bisa di sistem ini: $chars, nama seperti CON, serta titik atau spasi di akhir';
+  }
+
+  @override
+  String get shNeedsPassword => 'Tanpa kata sandi tersimpan, sinkronisasi latar belakang tidak bisa.';
+
+  @override
+  String get shNoTrash => 'Di sini tidak ada tempat sampah yang bisa dipakai aplikasi ini. Yang dihapus akan hilang.';
+
+  @override
+  String get shNoTrashCloud =>
+      'Aplikasi tidak bisa memastikan apakah server menyimpan file terhapus di tempat sampahnya. Jangan mengandalkannya.';
+
+  @override
+  String get shPassword => 'Kata sandi';
+
+  @override
+  String get shPlaceRoot => 'Semua file';
+
+  @override
+  String get shPlaceShares => 'Semua folder bersama';
+
+  @override
+  String get shSaveAnyway => 'Simpan tanpa koneksi';
+
+  @override
+  String get shSaved => 'Koneksi disimpan';
+
+  @override
+  String get shServer => 'Server';
+
+  @override
+  String get shShares => 'Folder bersama lainnya';
+
+  @override
+  String get shSharesHelp => 'Nama dipisah koma, jika server tidak menampilkannya sendiri';
+
+  @override
+  String get shSmbAddressHelp => 'Nama atau alamat, bisa juga \\\\nas\\folder';
+
+  @override
+  String get shStepCertificate => 'Sertifikat';
+
+  @override
+  String get shStepFiles => 'File ditampilkan';
+
+  @override
+  String get shStepSafe => 'Koneksi aman disepakati';
+
+  @override
+  String get shStepService => 'WebDAV menjawab';
+
+  @override
+  String get shUser => 'Nama pengguna';
+
+  @override
+  String get shWhat => 'Apa yang ingin kamu tambahkan?';
 
   @override
   String get sharedStorage => 'Storage bersama';
@@ -6186,32 +6564,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get sshKeyInvalidHint => 'Periksa kunci privat dan passphrase-nya di setelan host.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dikenal, nama dan alamat diisi otomatis',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Kontainer LXC';
-
-  @override
   String get sshKindNode => 'Host Proxmox';
-
-  @override
-  String get sshKindNone => 'Tidak ada yang dikenal di server ini';
-
-  @override
-  String get sshKindOther => 'Server SSH lain';
-
-  @override
-  String get sshKindOtherHint => 'Server Linux, NAS, atau VPS apa pun. Anda memasukkan alamatnya sendiri.';
-
-  @override
-  String get sshKindVm => 'Mesin virtual';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6309,9 +6662,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Nama ini tidak dikenal';
-
-  @override
-  String get sshWhat => 'Anda ingin terhubung ke mana?';
 
   @override
   String sshWhichAddress(String name) {
@@ -6438,6 +6788,378 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get switchServer => 'Ganti server';
+
+  @override
+  String get syAccess => 'Bawa izin';
+
+  @override
+  String get syAccessHint => 'Jika tidak, hanya pengguna Anda di sana yang bisa membaca file baru.';
+
+  @override
+  String get syAdd => 'Sinkronisasi baru';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name tidak lagi berisi file. Apakah disk terhubung?';
+  }
+
+  @override
+  String get syAlarmMany => 'Sangat banyak file akan dihapus. Periksa daftarnya dulu.';
+
+  @override
+  String get syBoth => 'Keduanya';
+
+  @override
+  String get syBothWays => 'Dua arah';
+
+  @override
+  String get syBothWaysHint => 'Perubahan di satu sisi diteruskan ke sisi lain.';
+
+  @override
+  String get syBusy => 'Sinkronisasi lain sedang berjalan. Coba lagi sebentar lagi.';
+
+  @override
+  String get syCharging => 'Hanya saat mengisi daya';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Membandingkan: $a dan $b entri sejauh ini';
+  }
+
+  @override
+  String get syConfAsk => 'Tanya saya';
+
+  @override
+  String get syConfBoth => 'Simpan keduanya';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Yang dari $name dipertahankan';
+  }
+
+  @override
+  String get syConfKept => 'Versi yang kalah disimpan di folder “.gatget-removed”, kecuali Anda menghapus permanen.';
+
+  @override
+  String get syConfNewer => 'Yang lebih baru dipertahankan';
+
+  @override
+  String get syConfirm => 'Benar-benar sinkronkan?';
+
+  @override
+  String get syConfirmBody => 'Ini lebih dari sekadar menyalin file baru dan berubah:';
+
+  @override
+  String get syConflict => 'Jika file berubah di kedua sisi';
+
+  @override
+  String get syConflictBody => 'File ini berbeda di kedua sisi. Versi mana yang dipertahankan?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n konflik');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Sekali sehari';
+
+  @override
+  String get syDelForever => 'Hapus permanen di sana';
+
+  @override
+  String get syDelKeep => 'Pindahkan ke “.gatget-removed” di sana';
+
+  @override
+  String get syDelNever => 'Biarkan di sisi lain';
+
+  @override
+  String get syDelete => 'Hapus sinkronisasi';
+
+  @override
+  String get syDeleteBody => 'File di kedua sisi tetap seperti adanya. Hanya setelan dan riwayat yang hilang.';
+
+  @override
+  String get syDeletion => 'Jika file dihapus di satu sisi';
+
+  @override
+  String get syDirection => 'Arah';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n dihapus');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Tidak ada pekerjaan';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n ke $name';
+  }
+
+  @override
+  String get syEdit => 'Edit sinkronisasi';
+
+  @override
+  String get syEmpty =>
+      'Samakan dua folder: di ponsel ini, NAS, cloud, atau server. Tidak ada yang dihapus kecuali Anda memilihnya.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Setiap $n jam', one: 'Setiap jam');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Setiap $n menit';
+  }
+
+  @override
+  String get syExchange => 'Ganti file besar yang berubah';
+
+  @override
+  String get syExchangeHint =>
+      'Di atas 8 MiB file tidak bisa ditimpa dengan aman. File baru menggantikannya: pemilik dan izin tetap, daftar akses (ACL) tidak.';
+
+  @override
+  String get syExclude => 'Lewati';
+
+  @override
+  String get syExcludeHelp => 'Satu per baris, misalnya *.tmp, cache/ atau foto/raw/*';
+
+  @override
+  String get syFilter => 'Yang disertakan';
+
+  @override
+  String get syFolderA => 'Folder pertama';
+
+  @override
+  String get syFolderB => 'Folder kedua';
+
+  @override
+  String get syForAll => 'Untuk semua';
+
+  @override
+  String get syHidden => 'Sertakan file tersembunyi';
+
+  @override
+  String get syHistory => 'Riwayat';
+
+  @override
+  String get syLater => 'Nanti';
+
+  @override
+  String get syMaxSize => 'File terbesar (MiB)';
+
+  @override
+  String get syNested => 'Satu folder berada di dalam yang lain. Pilih dua yang terpisah.';
+
+  @override
+  String get syNever => 'Hanya saat saya ketuk';
+
+  @override
+  String get syNeverRan => 'Belum disinkronkan';
+
+  @override
+  String get syNoFolders => 'Tidak ada folder di sini';
+
+  @override
+  String get syNoLimit => 'Kosong berarti tanpa batas';
+
+  @override
+  String get syNotWhole => 'Pilih satu folder, bukan semuanya.';
+
+  @override
+  String get syNothing => 'Tidak ada yang perlu dilakukan.';
+
+  @override
+  String get syNow => 'Sinkronkan';
+
+  @override
+  String syNowOf(String name) {
+    return 'Sinkronkan $name';
+  }
+
+  @override
+  String get syOneWay => 'Satu arah';
+
+  @override
+  String get syOneWayHint => 'Folder pertama adalah aslinya dan tidak pernah diubah.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name diakses melalui server Proxmox-nya. Ini hanya berfungsi saat aplikasi terbuka dan server itu aktif.';
+  }
+
+  @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n pasangan folder');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file disimpan dalam kedua versi');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file berubah ke $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file berukuran sama dibandingkan');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file akan dihapus di $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n file dipindah ke “.gatget-removed” di $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n file baru ke $name');
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Pratinjau';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done dari $total';
+  }
+
+  @override
+  String get sySchedule => 'Otomatis';
+
+  @override
+  String get syScheduleHint =>
+      'Android menentukan kapan tepatnya. Satu proses boleh sepuluh menit; berikutnya melanjutkan. Hal mencurigakan, konflik, dan kata sandi tidak diputuskan tanpa Anda.';
+
+  @override
+  String get syScheduled => 'terjadwal';
+
+  @override
+  String get syStop => 'Hentikan';
+
+  @override
+  String get syStopAlarm => 'Menunggu Anda: ada yang tampak salah';
+
+  @override
+  String get syStopCancelled => 'Dihentikan';
+
+  @override
+  String get syStopGone => 'Sebuah folder tidak ada';
+
+  @override
+  String get syStopLost => 'Koneksi putus; proses berikutnya melanjutkan';
+
+  @override
+  String get syStopNoHost => 'Koneksi tidak ada atau servernya tidak aktif';
+
+  @override
+  String get syStopOffline => 'Tidak terjangkau';
+
+  @override
+  String get syStopSignIn => 'Perlu masuk';
+
+  @override
+  String get syStopTooMany => 'Lebih dari 200.000 file; pilih folder yang lebih kecil';
+
+  @override
+  String get syStopTrust => 'Server membuktikan diri secara berbeda';
+
+  @override
+  String get sySwap => 'Tukar folder';
+
+  @override
+  String get syTBroken =>
+      'Hanya tertimpa sebagian saat proses terputus, dan belum dapat diperbaiki. Dibiarkan di kedua sisi.';
+
+  @override
+  String get syTChanged => 'Berubah sementara itu; lain kali';
+
+  @override
+  String get syTDamaged => 'Tidak sampai utuh dan dibuang';
+
+  @override
+  String get syTFailed => 'Gagal';
+
+  @override
+  String get syTKind => 'Di sini file, di sana folder';
+
+  @override
+  String get syTLarge => 'Berubah dan di atas 8 MiB; lihat “Ganti file besar yang berubah”';
+
+  @override
+  String get syTLink => 'Tautan; tidak diikuti maupun disalin';
+
+  @override
+  String get syTName => 'Sisi lain tidak mengizinkan nama ini';
+
+  @override
+  String get syTPermission => 'Tidak diizinkan';
+
+  @override
+  String get syTSameName => 'Nama lain hanya berbeda huruf besar-kecil';
+
+  @override
+  String get syTUnreadable => 'Tidak bisa dibuka';
+
+  @override
+  String get syTab => 'Sinkron';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n dilewati');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'Tidak lewat data seluler';
+
+  @override
+  String get syUseFolder => 'Gunakan folder ini';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n sinkronisasi tidak akan berfungsi lagi');
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Periksa setiap file setelah disalin';
+
+  @override
+  String get syVerifyHint => 'Membaca kembali yang sudah sampai. Ini memakai data sebanyak itu lagi.';
+
+  @override
+  String get syVpnHint => 'Yang hanya bisa dijangkau lewat VPN aplikasi ini disinkronkan saat aplikasi terbuka.';
+
+  @override
+  String get syWeekly => 'Sekali seminggu';
+
+  @override
+  String get syWhere => 'Di mana foldernya?';
 
   @override
   String get systemsHint => 'Cari nama, ID, tag, atau node';
@@ -7213,6 +7935,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get vpnAutomaticValue => 'Otomatis';
 
   @override
+  String get vpnByHandHint =>
+      'Tanpa server Proxmox, Anda menghubungkan secara manual. Semua koneksi aplikasi lalu melewati VPN.';
+
+  @override
   String get vpnChoose => 'Koneksi yang mana?';
 
   @override
@@ -7631,6 +8357,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get vpnUnsupported => 'VPN bawaan hanya tersedia di Android.';
 
   @override
+  String get vpnUpHint =>
+      'Semua koneksi aplikasi melewati VPN sampai Anda memutusnya atau meninggalkan aplikasi lebih lama.';
+
+  @override
   String vpnViaProfile(String name) {
     return 'Sambungkan lewat $name';
   }
@@ -7653,7 +8383,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => 'Demo menggunakan data contoh yang realistis dan tidak memerlukan server.';
+  String get welcomeAlone => 'Mulai tanpa Proxmox';
+
+  @override
+  String get welcomeAloneHint => 'Proxmox VE dapat ditambahkan kapan saja.';
 
   @override
   String get welcomeFeature1 =>
@@ -7676,7 +8409,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get welcomeFeature3Title => 'Gratis & privat';
 
   @override
-  String get welcomeSubtitle => 'Pendamping modern dan open source untuk Proxmox VE.';
+  String get welcomeFiles =>
+      'Server, NAS, Nextcloud, dan folder ponsel ini di satu tempat: edit, salin, dan jaga tetap sinkron.';
+
+  @override
+  String get welcomeFilesTitle => 'Semua file Anda';
+
+  @override
+  String get welcomeProxmox => 'Hubungkan Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => 'Proxmox VE, file, dan terminal untuk server rumah Anda. Open source.';
 
   @override
   String get welcomeTitle => 'Selamat datang di GATGET Node';

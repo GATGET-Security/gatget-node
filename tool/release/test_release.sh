@@ -306,6 +306,8 @@ edit release.yml 's/^    environment: release/&\n    if: always()/'
 refuses "signing after failed tests" "differs from what it has to be" guard
 edit release.yml 's/build\]$/build, x]/; s/needs: \[plan, ci, /needs: [plan, /'
 refuses "signing without waiting for all tests" "differs from what it has to be" guard
+edit release.yml 's/sftp, shares, build\]$/sftp, build]/'
+refuses "signing without the tests of SMB and WebDAV" "differs from what it has to be" guard
 edit release.yml 's/^      APK_SHA256:/      BASH_ENV: x\n&/'
 refuses "a variable that runs code" "differs from what it has to be" guard
 edit release.yml "s/^  FLUTTER_VERSION:/  BASH_ENV: x\n&/"

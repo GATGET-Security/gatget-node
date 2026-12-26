@@ -1,13 +1,15 @@
 import 'dart:convert';
 
+import '../../core/files/remote_fs.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../files/file_host.dart';
 import '../storage/bound_secrets.dart';
 
 enum SshAuthMethod { password, key }
 
 /// A saved direct SSH connection. Holds no secrets: the password, private
 /// key and passphrase live in the SecretStore under [secretKey].
-final class SshHost {
+final class SshHost implements FileHost {
   const SshHost({
     required this.id,
     required this.name,
@@ -75,10 +77,12 @@ final class SshHost {
   /// `MaintenanceTarget.key`.
   static const demoSystems = {'node/pve': 'demo', 'guest/100': 'demo-files'};
 
+  @override
   final String id;
   final String name;
   final String host;
   final int port;
+  @override
   final String username;
   final SshAuthMethod auth;
 
@@ -88,30 +92,33 @@ final class SshHost {
   /// Pinned host key (trust on first use), e.g. `ssh-ed25519` and
   /// `SHA256:…` as OpenSSH prints it.
   final String? hostKeyType;
+  @override
   final String? hostKeyFingerprint;
+  @override
   final bool demo;
 
-  /// Set for the files of a container.
+  @override
   final ContainerPlace? container;
+
+  @override
+  FileHostKind get kind => container == null ? FileHostKind.ssh : FileHostKind.container;
+  @override
+  FileTraits get traits => FileTraits.unix;
 
   /// Whether the user or the system gave it a name. "root" for root is none:
   /// every other host would be called the same.
+  @override
   bool get hasName => name.trim().isNotEmpty && name.trim() != username;
 
+  @override
   String get displayName => hasName ? name : host;
 
-  /// [displayName], with what tells it apart if another one of [all] is
-  /// called the same.
-  String nameAmong(Iterable<SshHost> all) {
-    final same = all.where((h) => h.id != id && h.displayName == displayName);
-    if (same.isEmpty) return displayName;
-    return '$displayName (${same.any((h) => h.username == username) ? address : username})';
-  }
-
   /// The machine this leads to, whoever signs in.
+  @override
   String get place => '${host.toLowerCase()}:$port${container == null ? '' : '/ct/${container!.vmid}'}';
 
   /// For a container also who acts there, and which node it is on.
+  @override
   String get address => container != null
       ? '$username@CT ${container!.vmid} · ${container!.node}'
       : port == 22
@@ -125,12 +132,11 @@ final class SshHost {
   ///
   /// For a container: which one it is and the way there. Anything else that
   /// answers under this id is another system.
+  @override
   String get credentialBinding => switch (container) {
     null => BoundSecrets.binding(['ssh', host.toLowerCase(), port, username, auth.name]),
     final c => BoundSecrets.binding(['container', id, c.vmid, c.node, c.nodeHost.id, c.nodeHost.credentialBinding]),
   };
-
-  bool sameIdentity(SshHost other) => credentialBinding == other.credentialBinding;
 
   /// Whether this is the same login on the same server, however it signs in.
   bool sameAccount(String host, int port, String username) =>

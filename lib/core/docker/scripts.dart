@@ -105,13 +105,29 @@ COMPOSE_REMOVE_ORPHANS=false
 HOME=${HOME:-/root}
 export PATH DOCKER_HOST DOCKER_CLI_HINTS COMPOSE_PROGRESS COMPOSE_MENU COMPOSE_REMOVE_ORPHANS HOME
 docker_state() {
+  # A Docker without root has its own socket, one for each user.
+  own=
+  for f in /run/user/*/docker.sock; do [ -S "$f" ] && own=$f; done
   if ! has docker; then
-    if [ -S "$SOCK" ]; then echo no-cli; else echo none; fi
+    if [ -S "$SOCK" ]; then echo no-cli
+    elif [ -n "$own" ]; then echo rootless
+    elif has podman; then echo podman
+    else echo none; fi
     return
   fi
   case "$(docker --version 2>/dev/null)" in *[Pp]odman*) echo podman; return ;; esac
-  if e=$(timeout 20 docker version --format '{{.Server.Version}}' 2>&1); then echo ok; return; fi
-  case "$e" in *'permission denied'*) echo denied ;; *) echo down ;; esac
+  if e=$(timeout 20 docker version --format '{{.Server.Version}}' 2>&1); then
+    # Podman can also answer behind the socket of Docker.
+    case "$(timeout 20 docker version --format '{{range .Server.Components}}{{.Name}} {{end}}' 2>/dev/null)" in
+      *[Pp]odman*) echo podman ;;
+      *) echo ok ;;
+    esac
+    return
+  fi
+  case "$e" in
+    *'permission denied'*) echo denied ;;
+    *) if [ ! -S "$SOCK" ] && [ -n "$own" ]; then echo rootless; else echo down; fi ;;
+  esac
 }
 ''';
 
@@ -396,6 +412,9 @@ plan_project() {
     v=$(docker inspect --type container --format '{{.State.Status}}|{{index .Config.Labels "com.docker.compose.service"}}|{{index .Config.Labels "com.docker.compose.config-hash"}}|{{.Image}}|{{.Config.Image}}' "$i" 2>/dev/null)
     s=${v%%|*}; v=${v#*|}; svc=${v%%|*}; v=${v#*|}; h=${v%%|*}; v=${v#*|}; img=${v%%|*}; ref=${v#*|}
     case "$svc" in ''|[!a-zA-Z0-9]*|*[!a-zA-Z0-9._-]*) block name; return ;; esac
+    # A replacement Compose had made when it was cut off, e.g. by a power
+    # failure. The one it was made for still runs.
+    if [ "$s" = created ] && [ -n "$(label com.docker.compose.replace "$i")" ]; then block leftover; return; fi
     if [ "$ACT" = restore ]; then
       p=$(image_id "$(prev_image "$svc")")
       case "${ref##*/}" in *:*) n=$ref ;; *) n=$ref:latest ;; esac

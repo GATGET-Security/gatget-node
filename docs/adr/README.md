@@ -44,5 +44,12 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0037](0037-main-views-with-halves.md) | One place for everything, main views with two halves | Accepted |
 | [0038](0038-files-of-vms-stay-with-ssh.md) | Files of VMs stay with SSH, not the guest agent | Accepted |
 | [0039](0039-one-second-look-at-a-silent-agent.md) | A silent guest agent is asked once more, only for reading | Accepted |
+| [0040](0040-one-file-manager-for-all-kinds-of-storage.md) | One file manager for servers, shares, clouds and the phone | Accepted |
+| [0041](0041-folders-of-the-phone.md) | Folders of the phone without a storage permission | Accepted |
+| [0042](0042-folder-synchronisation.md) | Synchronising two folders | Accepted |
+| [0043](0043-transfers-that-survive-the-app.md) | Transfers that survive a restart of the app | Accepted |
+| [0044](0044-without-a-proxmox-server.md) | Using the app without a Proxmox server | Accepted |
+| [0045](0045-own-smb-client.md) | An SMB client of our own | Accepted |
+| [0046](0046-own-webdav-client.md) | A WebDAV client of our own, and Nextcloud | Accepted |
 
 Template: Context → Decision → Consequences.

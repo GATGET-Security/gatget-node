@@ -13,31 +13,30 @@ import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../data/maintenance/target.dart';
 import '../../data/servers/server_profile.dart';
+import '../../data/files/file_host.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../../ui/widgets/status.dart';
 import '../manage/confirm_sheet.dart';
-import '../terminal/ssh_delete.dart';
-import '../terminal/ssh_diagnosis_page.dart';
-import '../terminal/ssh_host_page.dart';
 import 'container_access.dart';
 import 'file_access.dart';
+import 'host_pages.dart';
 import 'places.dart';
 import 'space_page.dart';
 import 'system_labels.dart';
 
 /// A line of the list: a system of a server, an SSH host, or both. [viaNode]
 /// for a container that opens through its Proxmox host.
-typedef _Entry = ({ServerProfile? server, KnownSystem? system, SshHost? host, bool viaNode});
+typedef _Entry = ({ServerProfile? server, KnownSystem? system, FileHost? host, bool viaNode});
 
 /// Everything with files, in one list without groups to open first: what has
 /// an SSH connection on top, the rest folded up below. Nothing here connects
 /// to anything.
 class SystemList extends ConsumerStatefulWidget {
   const SystemList({super.key, required this.hosts, required this.query, this.onAdd});
-  final List<SshHost> hosts;
+  final List<FileHost> hosts;
 
   /// Lower case; empty without a search.
   final String query;
@@ -56,8 +55,8 @@ class _SystemListState extends ConsumerState<SystemList> {
 
   /// [host], if it still is [system]. Numbers of guests and addresses are
   /// used again: when nobody can tell, the user decides.
-  Future<SshHost?> _check(ServerProfile server, KnownSystem system, SshHost? host) async {
-    if (host == null || host.container != null) return openContainer(context, ref, system.target);
+  Future<FileHost?> _check(ServerProfile server, KnownSystem system, FileHost? host) async {
+    if (host is! SshHost || host.container != null) return openContainer(context, ref, system.target);
     if (server.isDemo) return host;
     if (ref.read(activeServerProvider)?.id == server.id) return confirmFileHost(context, ref, system.target, host);
     final l = context.l10n;
@@ -72,7 +71,7 @@ class _SystemListState extends ConsumerState<SystemList> {
   }
 
   /// Opens the files of [system], over [host] or one to be chosen.
-  Future<void> _open(ServerProfile server, KnownSystem system, SshHost? host, {required bool viaNode}) async {
+  Future<void> _open(ServerProfile server, KnownSystem system, FileHost? host, {required bool viaNode}) async {
     final l = context.l10n;
     if (viaNode) {
       final container = await openContainer(context, ref, system.target);
@@ -107,7 +106,7 @@ class _SystemListState extends ConsumerState<SystemList> {
       if (withServer && server != null) server.name,
       if (system != null) systemCode(context, system),
       if (viaNode) '${l.ctVia} · ${system!.target.node}' else if (host != null) host.address,
-      if (host != null && system == null && host.hostKeyFingerprint == null) l.sshHostKeyUnknown,
+      if (host?.kind == FileHostKind.ssh && system == null && host!.hostKeyFingerprint == null) l.sshHostKeyUnknown,
       if (!online && system?.running == false) l.fmStateOff,
       if (tabs > 0) l.fmTabCount(tabs),
     ].join(' · ');
@@ -256,7 +255,18 @@ class _SystemListState extends ConsumerState<SystemList> {
               ),
           ],
         ),
-      (l.fmExternal, [for (final e in external) _row(e)]),
+      for (final (name, wanted) in [
+        (l.fmExternal, const {FileHostKind.ssh, FileHostKind.container}),
+        (l.shGroup, const {FileHostKind.smb, FileHostKind.webdav}),
+        (l.shGroupDevice, const {FileHostKind.device}),
+      ])
+        (
+          name,
+          [
+            for (final e in external)
+              if (wanted.contains(e.host.kind)) _row(e),
+          ],
+        ),
     ].where((g) => g.$2.isNotEmpty).toList();
     final captions = several || groups.length > 1;
     if (searching && none && rest.isEmpty) {
@@ -291,7 +301,7 @@ class _SystemListState extends ConsumerState<SystemList> {
           ],
           if (widget.onAdd case final add? when !searching) ...[
             const Divider(indent: 16, endIndent: 16),
-            _FootRow(icon: LucideIcons.plus, text: l.sshAddHost, onTap: add, primary: true),
+            _FootRow(icon: LucideIcons.plus, text: l.shAdd, onTap: add, primary: true),
           ],
         ],
       ),
@@ -371,7 +381,7 @@ class SystemRow extends ConsumerWidget {
   final String title;
   final String subtitle;
   final bool connected;
-  final SshHost? host;
+  final FileHost? host;
   final VoidCallback onTap;
 
   /// A container that opens through its Proxmox host. [host] is missing until
@@ -386,22 +396,22 @@ class SystemRow extends ConsumerWidget {
 
   /// Whether [host] still is the system of this row, before anything is
   /// opened under its name. Returns the host to use.
-  final Future<SshHost?> Function()? check;
+  final Future<FileHost?> Function()? check;
 
   /// Chooses another SSH connection for the system.
   final VoidCallback? onChange;
 
-  Future<void> _checked(BuildContext context, SshHost? host, FutureOr<void> Function(SshHost) open) async {
+  Future<void> _checked(BuildContext context, FileHost? host, FutureOr<void> Function(FileHost) open) async {
     final found = check == null ? host : await check!();
     if (found != null && context.mounted) await open(found);
   }
 
-  Future<void> _places(BuildContext context, SshHost host) async {
+  Future<void> _places(BuildContext context, FileHost host) async {
     final path = await showPlacesSheet(context, host);
     if (path != null && context.mounted) context.go(Routes.filesOf(host.id, path: path));
   }
 
-  Future<void> _space(BuildContext context, SshHost host) async {
+  Future<void> _space(BuildContext context, FileHost host) async {
     final path = await openSpacePage(context, host, '/');
     if (path != null && context.mounted) context.go(Routes.filesOf(host.id, path: path));
   }
@@ -477,13 +487,14 @@ class SystemRow extends ConsumerWidget {
         icon: Icon(Icons.more_vert_rounded, color: muted),
         itemBuilder: (_) => [
           item(LucideIcons.folderHeart, l.fmPlaces, () => unawaited(_checked(context, h, (h) => _places(context, h)))),
-          item(
-            LucideIcons.squareTerminal,
-            l.fmTerminalOf(title),
-            () => consoleOf == null
-                ? unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id))))
-                : context.go(Routes.guestConsole(consoleOf!)),
-          ),
+          if (h == null || !h.kind.isShare)
+            item(
+              LucideIcons.squareTerminal,
+              l.fmTerminalOf(title),
+              () => consoleOf == null
+                  ? unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id))))
+                  : context.go(Routes.guestConsole(consoleOf!)),
+            ),
           item(LucideIcons.chartPie, l.fmFindSpace, () => unawaited(_checked(context, h, (h) => _space(context, h)))),
           if (h != null)
             item(
@@ -494,9 +505,27 @@ class SystemRow extends ConsumerWidget {
           if (onChange case final change?) item(LucideIcons.arrowLeftRight, l.fmAccessChange, change),
           if (onContainers case final containers?) item(LucideIcons.box, l.ctAccessTitle, containers),
           if (h != null && !h.demo && h.container == null) ...[
-            item(LucideIcons.stethoscope, l.dgTitle, () => unawaited(openSshDiagnosis(context, h))),
-            item(LucideIcons.pencil, l.sshEditHost, () => unawaited(openSshHostPage(context, host: h))),
-            item(LucideIcons.trash2, l.sshDelete, () => unawaited(deleteSshHost(context, ref, h)), danger: true),
+            if (h.kind != FileHostKind.device)
+              item(
+                LucideIcons.stethoscope,
+                h.kind.isShare ? l.shDiagnose : l.dgTitle,
+                () => unawaited(diagnoseFileHost(context, h)),
+              ),
+            item(
+              LucideIcons.pencil,
+              h.kind.isShare ? l.shEdit : l.sshEditHost,
+              () => unawaited(editFileHost(context, h)),
+            ),
+            item(
+              LucideIcons.trash2,
+              switch (h.kind) {
+                FileHostKind.device => l.shDeleteDevice,
+                FileHostKind.smb || FileHostKind.webdav => l.shDelete,
+                _ => l.sshDelete,
+              },
+              () => unawaited(deleteFileHost(context, ref, h)),
+              danger: true,
+            ),
           ],
         ],
       ),

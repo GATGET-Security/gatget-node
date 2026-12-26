@@ -1512,7 +1512,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Un cambio anterior se interrumpió y dejó un segundo contenedor (su nombre termina en .gatget-new o .gatget-swap). Revísalo primero en el sistema.';
+      'Un cambio anterior se interrumpió, por ejemplo por un corte de luz, y dejó un segundo contenedor: su nombre termina en .gatget-new o .gatget-swap, o empieza con 12 caracteres y _ (Compose). Revísalo primero en el sistema y elimínalo.';
 
   @override
   String get dkBlockManaged => 'Otro programa gestiona este contenedor. Actualízalo allí.';
@@ -1873,6 +1873,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return '¿Volver a la versión anterior de $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker se ejecuta aquí sin root, para un solo usuario. La app no lo administra.';
 
   @override
   String dkRunningOf(int running, int total) {
@@ -2622,6 +2625,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmFindSpace => '¿Qué ocupa el espacio?';
 
   @override
+  String fmFirst(String name) {
+    return '$name a continuación';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count carpetas', one: '$count carpeta');
     return '$_temp0';
@@ -2666,10 +2674,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Nombres que empiezan por punto, también las copias de esta app';
-
-  @override
-  String get fmHomeEmpty =>
-      'Mira los archivos de tus servidores, VM y contenedores por SFTP. Solo hace falta una conexión SSH, la misma que para la terminal.';
 
   @override
   String get fmHomeFolder => 'Carpeta personal';
@@ -2895,6 +2899,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmPathInvalid => 'Una ruta empieza por /';
 
   @override
+  String fmPause(String name) {
+    return 'Pausar $name';
+  }
+
+  @override
+  String get fmPauseAll => 'Pausar todo';
+
+  @override
+  String fmPaused(String amount) {
+    return 'En pausa en $amount';
+  }
+
+  @override
   String get fmPermissions => 'Permisos';
 
   @override
@@ -3055,6 +3072,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Reemplazar por';
+
+  @override
+  String get fmResumeAll => 'Reanudar todo';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3313,7 +3333,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Mantén la app abierta mientras se transfiere algo.';
+  String get fmTransfersHint =>
+      'Mantén la app abierta durante la transferencia. Lo interrumpido puede seguir después, también tras reiniciar.';
 
   @override
   String get fmTransfersOk => 'Sin errores';
@@ -3399,6 +3420,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fmUndo => 'Deshacer';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nombres no son posibles allí y se omitieron',
+      one: '1 nombre no es posible allí y se omitió',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'No fijar';
 
   @override
@@ -3419,6 +3451,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmVerified => 'comprobado';
+
+  @override
+  String get fmVerifyUploads => 'Releer lo subido';
+
+  @override
+  String get fmVerifyUploadsHint => 'Compara lo que llegó con el archivo. Consume los mismos datos otra vez.';
 
   @override
   String fmVerifying(String amount) {
@@ -3448,6 +3486,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fmWaiting => 'En espera';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'En espera, puesto $n';
+  }
 
   @override
   String get fmWorldWritable => 'Cualquier usuario del sistema podría cambiarlo.';
@@ -5331,7 +5374,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noServer => 'Sin servidor';
 
   @override
-  String get noServerHint => 'Añade tu servidor Proxmox VE o prueba la demo.';
+  String get noServerHint => 'Esta sección es de Proxmox VE. Conecta tu servidor para usarla.';
 
   @override
   String get noSnapshots => 'Aún no hay instantáneas.';
@@ -6117,6 +6160,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get saConnections => 'Conexiones';
+
+  @override
+  String get saEmpty =>
+      'Configura tu primera conexión: a un servidor, un NAS, una nube o una carpeta de este teléfono.';
+
+  @override
+  String get saProxmoxHint => 'Añade nodos, contenedores, VM, carga y copias de seguridad';
+
+  @override
+  String get saSystemsEmpty => 'Aquí aparecen los sistemas a los que accedes por SSH.';
+
+  @override
   String get sameStorage => 'El mismo almacenamiento que el origen';
 
   @override
@@ -6228,6 +6284,330 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSecurity => 'Seguridad';
+
+  @override
+  String get shAdd => 'Añadir conexión';
+
+  @override
+  String get shAddressInvalid => 'Esta dirección no es válida';
+
+  @override
+  String get shAllGood => 'Todo funciona: la conexión, el inicio de sesión y los archivos.';
+
+  @override
+  String get shAppPassword => 'Contraseña de aplicación';
+
+  @override
+  String get shAppPasswordHelp => 'En Nextcloud, en Ajustes › Seguridad. Ahí puedes retirarla cuando quieras.';
+
+  @override
+  String get shBrowser => 'Iniciar sesión en el navegador';
+
+  @override
+  String get shBrowserHint =>
+      'Nextcloud crea entonces una contraseña solo para esta app, también con doble factor. La app nunca ve tu contraseña real.';
+
+  @override
+  String get shBrowserPinned =>
+      'Tu navegador no conoce este certificado y te avisará. Compáralo allí con la huella que confirmaste antes de escribir tu contraseña. O crea tú mismo una contraseña de aplicación en Nextcloud e introdúcela aquí.';
+
+  @override
+  String get shBrowserWaiting => 'Esperando a que permitas el acceso en el navegador…';
+
+  @override
+  String get shByHand => 'Introducir una contraseña de aplicación';
+
+  @override
+  String get shCertConfirmed => 'Certificado que confirmaste';
+
+  @override
+  String get shCertForget => 'Olvidar certificado';
+
+  @override
+  String get shConnectSave => 'Conectar y guardar';
+
+  @override
+  String get shDavAddress => 'Dirección';
+
+  @override
+  String get shDavAddressHelp => 'En Nextcloud basta con la dirección que abres en el navegador.';
+
+  @override
+  String get shDelete => 'Eliminar conexión';
+
+  @override
+  String get shDeleteBody =>
+      'Solo desaparece la conexión guardada en esta app, con su contraseña. No se borra ningún archivo.';
+
+  @override
+  String get shDeleteDevice => 'Quitar carpeta';
+
+  @override
+  String get shDeleteDeviceBody => 'La app devuelve su acceso a esta carpeta. Los archivos se quedan donde están.';
+
+  @override
+  String get shDiagnose => 'Comprobar conexión';
+
+  @override
+  String get shDomain => 'Dominio';
+
+  @override
+  String get shDomainHelp => 'Solo para cuentas de un dominio de Windows';
+
+  @override
+  String get shEdit => 'Editar conexión';
+
+  @override
+  String get shEncrypted => 'Solo con cifrado';
+
+  @override
+  String get shEncryptedHint =>
+      'Rechaza servidores sin cifrado SMB 3. Sin esta opción, el contenido siempre está protegido contra cambios y se cifra si el servidor puede.';
+
+  @override
+  String get shErrAccount => 'La cuenta no puede iniciar sesión';
+
+  @override
+  String get shErrAccountHint =>
+      'Está bloqueada, desactivada o hay que cambiar antes la contraseña. Solo se arregla en el servidor.';
+
+  @override
+  String get shErrBusy => 'Demasiados intentos';
+
+  @override
+  String get shErrBusyHint => 'El servidor pide esperar. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get shErrCert => 'Certificado no fiable';
+
+  @override
+  String get shErrCertHint =>
+      'No es el que confirmaste, o nadie responde por él. Si no lo cambiaste tú, no te conectes. Puedes verlo en los ajustes de la conexión.';
+
+  @override
+  String get shErrFolder => 'No se puede acceder a la carpeta';
+
+  @override
+  String get shErrFolderHint =>
+      'Se movió o eliminó, falta la tarjeta o Android retiró el permiso. Elige la carpeta de nuevo.';
+
+  @override
+  String get shErrForbidden => 'Sin acceso';
+
+  @override
+  String get shErrForbiddenHint => 'El inicio de sesión funcionó, pero este usuario no puede abrirlo.';
+
+  @override
+  String get shErrGuest => 'Solo como invitado';
+
+  @override
+  String get shErrGuestHint =>
+      'El servidor no conoce a este usuario y te dejaría entrar como invitado, sin protección. Revisa el nombre.';
+
+  @override
+  String get shErrLostHint => 'La conexión se interrumpió. Inténtalo de nuevo.';
+
+  @override
+  String get shErrMaintenance => 'El servidor está en mantenimiento';
+
+  @override
+  String get shErrMaintenanceHint => 'Inténtalo de nuevo cuando termine.';
+
+  @override
+  String get shErrMissing => 'No encontrado en el servidor';
+
+  @override
+  String get shErrMissingHint => 'El recurso o la dirección no existe en el servidor. Revisa cómo está escrito.';
+
+  @override
+  String get shErrMoved => 'El servidor envía la app a otro sitio';
+
+  @override
+  String get shErrMovedHint =>
+      'La app no lo sigue, para que tu contraseña solo llegue a la dirección que escribiste. Escribe la dirección final.';
+
+  @override
+  String get shErrOld => 'Solo SMB 1';
+
+  @override
+  String get shErrOldHint =>
+      'Este servidor solo ofrece el antiguo SMB 1, que no es seguro. Activa SMB 2 o 3 en el servidor.';
+
+  @override
+  String get shErrPassword => 'Se necesita la contraseña';
+
+  @override
+  String get shErrPasswordHint => 'No hay contraseña guardada para esta conexión.';
+
+  @override
+  String get shErrPlain => 'El servidor no cifra';
+
+  @override
+  String get shErrPlainHint =>
+      'Pediste cifrado, pero este servidor no lo ofrece. Actívalo allí o cámbialo en esta conexión.';
+
+  @override
+  String get shErrService => 'Allí responde otra cosa';
+
+  @override
+  String get shErrServiceHint =>
+      'El servidor es accesible, pero no habla este protocolo. Revisa la dirección y el puerto.';
+
+  @override
+  String get shErrSignInHint => 'El servidor rechaza este usuario con esta contraseña.';
+
+  @override
+  String get shErrTampered => 'Algo se modificó por el camino';
+
+  @override
+  String get shErrTamperedHint =>
+      'Una respuesta no llevaba la firma correcta. La app cerró la conexión. Si se repite, puede que alguien esté interfiriendo.';
+
+  @override
+  String get shErrUnsafe => 'No es posible una conexión segura';
+
+  @override
+  String get shErrUnsafeHint => 'La app y el servidor no acordaron un método seguro. La app no acepta menos.';
+
+  @override
+  String shExists(String name) {
+    return '$name ya está configurado';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, cifrado';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, sin ninguna protección (invitado)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, protegido contra cambios, pero sin cifrar';
+  }
+
+  @override
+  String get shFolderAgain => 'Elegir la carpeta de nuevo';
+
+  @override
+  String get shFolderOther =>
+      'Esta carpeta es de otra app. Elige una del almacenamiento interno, una tarjeta o una unidad USB.';
+
+  @override
+  String get shGroup => 'Recursos y nubes';
+
+  @override
+  String get shGroupDevice => 'Este teléfono';
+
+  @override
+  String get shGuest => 'Sin usuario (invitado)';
+
+  @override
+  String get shGuestHint =>
+      'Los invitados no tienen protección: cualquiera en la misma red podría leer o cambiar lo que se envía. Solo para archivos que ya son públicos.';
+
+  @override
+  String get shHomeEmpty =>
+      'Gestiona aquí los archivos de tus servidores, NAS y nube, y carpetas de este teléfono: por SSH, SMB, WebDAV o Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Solo https://; si no, cualquiera en el camino podría leer tu contraseña.';
+
+  @override
+  String get shKindDav => 'Nextcloud o WebDAV';
+
+  @override
+  String get shKindDavHint => 'Almacenamiento en la nube por HTTPS';
+
+  @override
+  String get shKindDevice => 'Carpeta de este teléfono';
+
+  @override
+  String get shKindDeviceHint => 'La eliges en Android. La app no ve nada más.';
+
+  @override
+  String get shKindProxmox => 'Sistema de Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Nodo, máquina virtual o contenedor';
+
+  @override
+  String get shKindSmb => 'Recurso compartido (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba o Windows';
+
+  @override
+  String get shKindSsh => 'Servidor SSH';
+
+  @override
+  String get shKindSshHint => 'Archivos y terminal de un servidor Linux, NAS o VPS';
+
+  @override
+  String get shMore => 'Más opciones';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'No es posible en este sistema: $chars, nombres como CON, ni un punto o espacio al final';
+  }
+
+  @override
+  String get shNeedsPassword => 'Sin contraseña guardada no es posible sincronizar en segundo plano.';
+
+  @override
+  String get shNoTrash => 'Aquí no hay una papelera que esta app pueda usar. Lo eliminado se pierde.';
+
+  @override
+  String get shNoTrashCloud =>
+      'La app no puede saber si el servidor guarda lo eliminado en su propia papelera. No cuentes con ello.';
+
+  @override
+  String get shPassword => 'Contraseña';
+
+  @override
+  String get shPlaceRoot => 'Todos los archivos';
+
+  @override
+  String get shPlaceShares => 'Todos los recursos';
+
+  @override
+  String get shSaveAnyway => 'Guardar sin conexión';
+
+  @override
+  String get shSaved => 'Conexión guardada';
+
+  @override
+  String get shServer => 'Servidor';
+
+  @override
+  String get shShares => 'Otros recursos';
+
+  @override
+  String get shSharesHelp => 'Nombres separados por comas, si el servidor no los muestra';
+
+  @override
+  String get shSmbAddressHelp => 'Nombre o dirección, también como \\\\nas\\recurso';
+
+  @override
+  String get shStepCertificate => 'Certificado';
+
+  @override
+  String get shStepFiles => 'Se listan los archivos';
+
+  @override
+  String get shStepSafe => 'Conexión segura acordada';
+
+  @override
+  String get shStepService => 'WebDAV responde';
+
+  @override
+  String get shUser => 'Nombre de usuario';
+
+  @override
+  String get shWhat => '¿Qué quieres añadir?';
 
   @override
   String get sharedStorage => 'Almacenamiento compartido';
@@ -6477,33 +6857,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sshKeyInvalidHint => 'Comprueba la clave privada y su frase de contraseña en los ajustes del host.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count conocidos, el nombre y la dirección se rellenan',
-      one: '$count conocido, el nombre y la dirección se rellenan',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Contenedor LXC';
-
-  @override
   String get sshKindNode => 'Host Proxmox';
-
-  @override
-  String get sshKindNone => 'Ninguno conocido en este servidor';
-
-  @override
-  String get sshKindOther => 'Otro servidor SSH';
-
-  @override
-  String get sshKindOtherHint => 'Cualquier servidor Linux, NAS o VPS. Tú introduces la dirección.';
-
-  @override
-  String get sshKindVm => 'Máquina virtual';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6602,9 +6956,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Este nombre es desconocido';
-
-  @override
-  String get sshWhat => '¿A qué quieres conectarte?';
 
   @override
   String sshWhichAddress(String name) {
@@ -6731,6 +7082,416 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get switchServer => 'Cambiar de servidor';
+
+  @override
+  String get syAccess => 'Conservar permisos';
+
+  @override
+  String get syAccessHint => 'Si no, solo tu usuario de allí puede leer los archivos nuevos.';
+
+  @override
+  String get syAdd => 'Nueva sincronización';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name ya no tiene archivos. ¿Está conectado el disco?';
+  }
+
+  @override
+  String get syAlarmMany => 'Se borrarían muchísimos archivos. Revisa primero la lista.';
+
+  @override
+  String get syBoth => 'Ambos';
+
+  @override
+  String get syBothWays => 'Ambos sentidos';
+
+  @override
+  String get syBothWaysHint => 'Los cambios de un lado pasan al otro.';
+
+  @override
+  String get syBusy => 'Hay otra sincronización en marcha. Inténtalo en un momento.';
+
+  @override
+  String get syCharging => 'Solo mientras se carga';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Comparando: $a y $b entradas hasta ahora';
+  }
+
+  @override
+  String get syConfAsk => 'Preguntarme';
+
+  @override
+  String get syConfBoth => 'Conservar ambos';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Queda el de $name';
+  }
+
+  @override
+  String get syConfKept =>
+      'La versión descartada se conserva en la carpeta «.gatget-removed», salvo que elijas borrar definitivamente.';
+
+  @override
+  String get syConfNewer => 'Queda el más nuevo';
+
+  @override
+  String get syConfirm => '¿Sincronizar de verdad?';
+
+  @override
+  String get syConfirmBody => 'Esto va más allá de copiar archivos nuevos y modificados:';
+
+  @override
+  String get syConflict => 'Si un archivo cambió en ambos lados';
+
+  @override
+  String get syConflictBody => 'Estos difieren en ambos lados. ¿Qué versión queda?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n conflictos', one: '1 conflicto');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Una vez al día';
+
+  @override
+  String get syDelForever => 'Borrarlo allí definitivamente';
+
+  @override
+  String get syDelKeep => 'Moverlo allí a «.gatget-removed»';
+
+  @override
+  String get syDelNever => 'Dejarlo en el otro lado';
+
+  @override
+  String get syDelete => 'Eliminar sincronización';
+
+  @override
+  String get syDeleteBody =>
+      'Los archivos de ambos lados se quedan como están. Solo se eliminan los ajustes y el historial.';
+
+  @override
+  String get syDeletion => 'Si un archivo se borró en un lado';
+
+  @override
+  String get syDirection => 'Dirección';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n borrados', one: '1 borrado');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Nada que hacer';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n a $name';
+  }
+
+  @override
+  String get syEdit => 'Editar sincronización';
+
+  @override
+  String get syEmpty =>
+      'Mantén iguales dos carpetas: en este teléfono, un NAS, una nube o un servidor. No se borra nada salvo que lo elijas.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Cada $n horas', one: 'Cada hora');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Cada $n minutos';
+  }
+
+  @override
+  String get syExchange => 'Reemplazar archivos grandes modificados';
+
+  @override
+  String get syExchangeHint =>
+      'Por encima de 8 MiB no se puede sobrescribir con seguridad. Uno nuevo ocupa su lugar: propietario y permisos se conservan, las listas de acceso (ACL) no.';
+
+  @override
+  String get syExclude => 'Omitir';
+
+  @override
+  String get syExcludeHelp => 'Uno por línea, p. ej. *.tmp, cache/ o fotos/raw/*';
+
+  @override
+  String get syFilter => 'Qué se incluye';
+
+  @override
+  String get syFolderA => 'Primera carpeta';
+
+  @override
+  String get syFolderB => 'Segunda carpeta';
+
+  @override
+  String get syForAll => 'Para todos';
+
+  @override
+  String get syHidden => 'Incluir archivos ocultos';
+
+  @override
+  String get syHistory => 'Historial';
+
+  @override
+  String get syLater => 'Después';
+
+  @override
+  String get syMaxSize => 'Archivo más grande (MiB)';
+
+  @override
+  String get syNested => 'Una carpeta está dentro de la otra. Elige dos separadas.';
+
+  @override
+  String get syNever => 'Solo cuando lo pida';
+
+  @override
+  String get syNeverRan => 'Aún sin sincronizar';
+
+  @override
+  String get syNoFolders => 'No hay carpetas aquí';
+
+  @override
+  String get syNoLimit => 'Vacío: sin límite';
+
+  @override
+  String get syNotWhole => 'Elige una carpeta, no todo el contenido.';
+
+  @override
+  String get syNothing => 'No hay nada que hacer.';
+
+  @override
+  String get syNow => 'Sincronizar';
+
+  @override
+  String syNowOf(String name) {
+    return 'Sincronizar $name';
+  }
+
+  @override
+  String get syOneWay => 'Un sentido';
+
+  @override
+  String get syOneWayHint => 'La primera carpeta es el original y nunca se modifica.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return 'Se accede a $name a través de su servidor Proxmox. Solo funciona con la app abierta y ese servidor activo.';
+  }
+
+  @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pares de carpetas',
+      one: '1 par de carpetas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n archivos se conservan en ambas versiones',
+      one: '1 archivo se conserva en ambas versiones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n archivos modificados a $name',
+      one: '1 archivo modificado a $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se comparan $n archivos del mismo tamaño',
+      one: 'Se compara 1 archivo del mismo tamaño',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se borrarán $n archivos en $name',
+      one: 'Se borrará 1 archivo en $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n archivos pasan a «.gatget-removed» en $name',
+      one: '1 archivo pasa a «.gatget-removed» en $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n archivos nuevos a $name',
+      one: '1 archivo nuevo a $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Vista previa';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get sySchedule => 'Automáticamente';
+
+  @override
+  String get syScheduleHint =>
+      'Android decide cuándo exactamente. Una ejecución puede durar diez minutos; la siguiente continúa. Nada alarmante, ni conflictos ni contraseñas se deciden sin ti.';
+
+  @override
+  String get syScheduled => 'programada';
+
+  @override
+  String get syStop => 'Detener';
+
+  @override
+  String get syStopAlarm => 'Te espera: algo parece ir mal';
+
+  @override
+  String get syStopCancelled => 'Detenida';
+
+  @override
+  String get syStopGone => 'Falta una carpeta';
+
+  @override
+  String get syStopLost => 'Se cortó la conexión; la próxima vez continúa';
+
+  @override
+  String get syStopNoHost => 'Falta la conexión o su servidor no está activo';
+
+  @override
+  String get syStopOffline => 'No accesible';
+
+  @override
+  String get syStopSignIn => 'Hay que iniciar sesión';
+
+  @override
+  String get syStopTooMany => 'Más de 200 000 archivos; elige una carpeta menor';
+
+  @override
+  String get syStopTrust => 'El servidor se identifica de otra forma';
+
+  @override
+  String get sySwap => 'Intercambiar carpetas';
+
+  @override
+  String get syTBroken =>
+      'Se sobrescribió solo en parte al interrumpirse una ejecución y ahora no se puede reparar. No se toca en ningún lado.';
+
+  @override
+  String get syTChanged => 'Cambió entretanto; la próxima vez';
+
+  @override
+  String get syTDamaged => 'No llegó intacto y se descartó';
+
+  @override
+  String get syTFailed => 'Falló';
+
+  @override
+  String get syTKind => 'Aquí un archivo, allí una carpeta';
+
+  @override
+  String get syTLarge => 'Modificado y de más de 8 MiB; véase «Reemplazar archivos grandes modificados»';
+
+  @override
+  String get syTLink => 'Un enlace; no se sigue ni se copia';
+
+  @override
+  String get syTName => 'El otro lado no permite este nombre';
+
+  @override
+  String get syTPermission => 'Sin permiso';
+
+  @override
+  String get syTSameName => 'Otro nombre solo difiere en mayúsculas y minúsculas';
+
+  @override
+  String get syTUnreadable => 'No se puede leer';
+
+  @override
+  String get syTab => 'Sincronizar';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n omitidos', one: '1 omitido');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'No con datos móviles';
+
+  @override
+  String get syUseFolder => 'Usar esta carpeta';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sincronizaciones dejarán de funcionar',
+      one: '1 sincronización dejará de funcionar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Comprobar cada archivo tras copiarlo';
+
+  @override
+  String get syVerifyHint => 'Vuelve a leer lo que llegó. Eso consume la misma cantidad de datos otra vez.';
+
+  @override
+  String get syVpnHint => 'Lo que solo se alcanza por la VPN de esta app se sincroniza mientras la app está abierta.';
+
+  @override
+  String get syWeekly => 'Una vez a la semana';
+
+  @override
+  String get syWhere => '¿Dónde está la carpeta?';
 
   @override
   String get systemsHint => 'Buscar nombre, ID, etiqueta o nodo';
@@ -7513,6 +8274,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get vpnAutomaticValue => 'Automático';
 
   @override
+  String get vpnByHandHint =>
+      'Sin servidor Proxmox te conectas a mano. Entonces todas las conexiones de la app pasan por la VPN.';
+
+  @override
   String get vpnChoose => '¿Qué conexión?';
 
   @override
@@ -7935,6 +8700,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get vpnUnsupported => 'La VPN integrada solo está disponible en Android.';
 
   @override
+  String get vpnUpHint =>
+      'Todas las conexiones de la app pasan por la VPN hasta que la desconectes o dejes la app un tiempo.';
+
+  @override
   String vpnViaProfile(String name) {
     return 'Conectar por $name';
   }
@@ -7957,7 +8726,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => 'La demo usa datos de ejemplo realistas y no necesita ningún servidor.';
+  String get welcomeAlone => 'Empezar sin Proxmox';
+
+  @override
+  String get welcomeAloneHint => 'Puedes añadir Proxmox VE cuando quieras.';
 
   @override
   String get welcomeFeature1 =>
@@ -7980,7 +8752,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get welcomeFeature3Title => 'Libre y privada';
 
   @override
-  String get welcomeSubtitle => 'El compañero moderno y de código abierto para Proxmox VE.';
+  String get welcomeFiles =>
+      'Servidores, NAS, Nextcloud y carpetas de este teléfono en un solo lugar: edita, copia y mantén sincronizado.';
+
+  @override
+  String get welcomeFilesTitle => 'Todos tus archivos';
+
+  @override
+  String get welcomeProxmox => 'Conectar Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => 'Proxmox VE, archivos y terminal para tu servidor doméstico. De código abierto.';
 
   @override
   String get welcomeTitle => 'Te damos la bienvenida a GATGET Node';

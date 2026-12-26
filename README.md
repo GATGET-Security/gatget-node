@@ -20,17 +20,19 @@ GitHub for new releases without any account or token.
   <img src="docs/images/create.png" width="240" alt="Creating a container (light)">
   <img src="docs/images/docker.png" width="240" alt="Docker containers by Compose project (dark)">
   <img src="docs/images/compose.png" width="240" alt="What an update of a Compose project changes (light)">
-  <img src="docs/images/files_home.png" width="240" alt="Start of the files: nodes, containers via Proxmox, quick access (light)">
+  <img src="docs/images/files_home.png" width="240" alt="Start of the files: servers, shares, a cloud, the phone, quick access (light)">
   <img src="docs/images/files.png" width="240" alt="File manager over SFTP (light)">
   <img src="docs/images/files_tabs.png" width="240" alt="Copying a folder from one system to another (light)">
   <img src="docs/images/files_space.png" width="240" alt="What takes the space (light)">
+  <img src="docs/images/sync.png" width="240" alt="Folders that stay the same on two systems (light)">
 </p>
 
 <sub>Demo mode, simulated data.</sub>
 
 > **Status: beta.** The main flows are
 > tested automatically: in demo mode and with VPN servers made for the test on
-> Android emulators, and against real but disposable Proxmox VE 9 and 8, Docker and SSH servers. The app has seen few phones and few real homelabs yet,
+> Android emulators, and against real but disposable Proxmox VE 9 and 8, Docker, SSH, Samba and
+> WebDAV servers. The app has seen few phones and few real homelabs yet,
 > and no cluster. Keep backups, and try updates on a system you can restore
 > first. See [Known limitations](#known-limitations) and
 > [what has been tested](docs/testing.md).
@@ -76,10 +78,11 @@ GitHub for new releases without any account or token.
   - start, stop and restart, one container or a whole project
   - newer images are found by your server and show up in the maintenance center
   - updates with a look at what changes, a check afterwards and the former version kept for going back; nothing is ever deleted
-- **Files over SFTP**, a main view together with the storage, that uses the SSH hosts of the terminal:
+- **Files** of servers (SFTP), network drives (SMB), clouds (Nextcloud, WebDAV) and this phone, a main view together with sync and storage:
   - all nodes, VMs, containers and other SSH servers on one page, with quick access to important folders, files opened last and running transfers
   - several folders and servers in tabs, on tablets two next to each other
-  - copy files and folders from one system to another through the phone, compared at the end, continued after a break; the original stays
+  - copy files and folders from any system to any other through the phone, compared at the end, continued after a break or a restart of the app; the original stays
+  - SMB 2.1 to 3.1.1, always signed or encrypted, never SMB 1; Nextcloud with a sign-in in the browser and an app password of its own
   - storage analysis, trash, ZIP and TAR archives, pictures
   - containers without SSH of their own, through the SSH access to their Proxmox host: reading and writing, no open port, nothing installed. Off until you switch it on
   - straight from a node, VM or container to its files; the app checks that the SSH host really is that system
@@ -87,6 +90,10 @@ GitHub for new releases without any account or token.
   - browse, search, sort, favorites; upload, download, rename, move, copy, several at once, with progress and resuming
   - edit text and configuration files with syntax colours, search and replace and a look at the changes: owner, permissions, access lists (ACLs) and attributes stay, the former version is kept, changes by others are noticed
   - owner and permissions; nothing is deleted or overwritten without asking
+- **Sync:** keep two folders the same, in one direction or both, on any of these systems
+  - a look at the changes first; conflicts are asked or follow your rule; nothing is deleted unless you switch it on
+  - by hand or by a schedule, on Wi-Fi only or while charging, with filters and a history
+- **Works without Proxmox:** use it for SSH, SMB, WebDAV and the files of your phone alone, and add a server whenever you like.
 - **Node page:** CPU, RAM, swap, load, uptime and versions, network interfaces, bridges and VLANs (read-only), disks with SMART and ZFS, package sources, recent tasks, and confirmed reboot/shutdown.
 - **Storage**, next to the files: storages with free space, ZFS pool health, physical disks with temperature, wear and all SMART values.
 - **Backup management**, next to the updates: jobs with schedule, next and last run, create/edit/enable/run now, retention rules; per-instance status (failed, overdue, not covered, unknown); archives by instance, storage and date with PBS verification state; protect and delete; cleanup only after a preview and a typed confirmation; warnings for full backup targets.
@@ -104,7 +111,7 @@ GitHub for new releases without any account or token.
 
 ## Install
 
-You need Android 7.0 or newer and Proxmox VE 8 or 9.
+You need Android 7.0 or newer. For everything about Proxmox: Proxmox VE 8 or 9.
 
 1. Download `gatget-node-<version>.apk` from the
    [releases page](https://github.com/GATGET-Security/gatget-node/releases).
@@ -186,7 +193,9 @@ or VM you chose. All functions and permissions:
 - **CPU temperature** is not shown: the Proxmox API does not provide it.
 - **A new shell after a reconnect:** use tmux or screen on the server for long work.
 - **Proxmox VE 8** shows the pending updates of a node only to users with `Sys.Modify`. Without it the app asks for access to the node instead.
-- **Docker:** projects whose Compose files are kept inside a tool such as Portainer are updated there. Podman and rootless Docker are not managed. Going back to the former version does not bring data back.
+- **Docker:** projects whose Compose files are kept inside a tool such as Portainer are updated there. Podman, rootless Docker and Swarm are recognised, not managed. Going back to the former version does not bring data back.
+- **SMB** without Kerberos and DFS; **WebDAV** only over HTTPS. Neither shows permissions. Tested with Samba and Nextcloud, not yet with Windows and real NAS systems.
+- **Scheduled sync** runs when Android allows it. Containers via Proxmox and systems behind the VPN of the app are only synchronised while the app is open. It is no backup.
 - **Container files via Proxmox** need root (or `sudo` without a password) over SSH on the host, a running container and `sftp-server` in it. There you are always root of the container.
 - **Files:** transfers need the app open; copies on a server go through the phone; the app has the rights of the SSH user (no `sudo`). Files over 8 MiB are not overwritten, and to another file system the app only copies. Copies do not have the access lists of the original and are private unless you choose otherwise.
 - **Not tested yet:** the file manager with real NAS systems and on tablets (0.10.0 was tried on one phone); Docker in a VM through the guest agent; clusters with several nodes, high availability, Proxmox Backup Server, IPv6 addresses and most phone models. Remote access was used with one FRITZ!Box and one Samsung phone, with the built-in VPN and with the WireGuard app; other routers, phones and VPN apps are open.

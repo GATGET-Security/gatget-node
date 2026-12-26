@@ -57,7 +57,7 @@ class _GuidedMaintenancePageState extends ConsumerState<GuidedMaintenancePage> {
           ? Center(
               child: EmptyHint(icon: LucideIcons.serverOff, text: l.mntJobOtherServer),
             )
-          : SessionGate(child: _selecting ? _selection(context) : _run(context)),
+          : SessionGate(proxmox: false, child: _selecting ? _selection(context) : _run(context)),
     );
   }
 

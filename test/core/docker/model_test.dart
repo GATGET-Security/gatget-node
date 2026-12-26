@@ -174,6 +174,7 @@ void main() {
       ('none', DockerState.none),
       ('no-cli', DockerState.noCli),
       ('denied', DockerState.denied),
+      ('rootless', DockerState.rootless),
       ('podman', DockerState.podman),
       ('down', DockerState.down),
     ]) {

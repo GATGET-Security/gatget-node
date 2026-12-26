@@ -44,7 +44,7 @@ typedef UpgradeKey = ({MaintenanceTarget target, UpgradePath path});
 /// Looks at the system, its backups and its host. Reads only.
 final upgradeAssessmentProvider = FutureProvider.autoDispose.family<UpgradeAssessment, UpgradeKey>((ref, key) async {
   final (:target, :path) = key;
-  final repo = ref.watch(repositoryProvider);
+  final repo = ref.watch(connectedRepositoryProvider);
   final backend = ref.watch(maintenanceBackendProvider);
   // Both refresh on their own every so often. Read them once instead of
   // watching, or the whole system would be examined again each time.
@@ -61,7 +61,7 @@ final upgradeAssessmentProvider = FutureProvider.autoDispose.family<UpgradeAsses
   var nesting = false;
   String? container;
   final guestRef = target.guestRef;
-  if (guestRef != null) {
+  if (guestRef != null && repo != null) {
     EditableConfig? config;
     try {
       config = await repo.editableConfig(guestRef);

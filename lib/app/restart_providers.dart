@@ -308,7 +308,9 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
   }
 
   RestartTiming get _timing => ref.read(restartTimingProvider);
-  String? get _serverId => ref.read(activeServerProvider)?.id;
+
+  /// Empty without a Proxmox server.
+  String get _serverId => ref.read(activeServerProvider)?.id ?? '';
 
   void _wakeAll() {
     for (final c in _wake.values.toList()) {
@@ -515,7 +517,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
   Future<void> _decide(MaintenanceTarget target, Future<void> Function(String serverId) then) async {
     final p = state[target.key];
     final serverId = _serverId;
-    if (p == null || serverId == null || !p.hangs || !_deciding.add(target.key)) return;
+    if (p == null || !p.hangs || !_deciding.add(target.key)) return;
     try {
       final repo = ref.read(repositoryProvider);
       await repo.stopTask(target.node!, p.task!);
@@ -554,7 +556,7 @@ class RestartController extends Notifier<Map<String, RestartProgress>> {
   Future<void> look(MaintenanceTarget target, {SshPrompter? prompter}) async {
     final p = state[target.key];
     final serverId = _serverId;
-    if (p == null || serverId == null || p.phase != RestartPhase.signInNeeded) return;
+    if (p == null || p.phase != RestartPhase.signInNeeded) return;
     _put(RestartProgress(target: target, requestedAt: p.requestedAt, phase: RestartPhase.stopping));
     try {
       // One question per tap; afterwards the open connection is enough.

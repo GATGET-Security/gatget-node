@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 
@@ -208,6 +209,23 @@ void main() {
       expect((await to.list('/etc')).map((f) => f.name), isNot(contains('cron.d')));
     });
 
+    test('names the other system does not allow are left out and counted', () async {
+      final nas = await DemoFiles.share(FileHostKind.smb, latency: Duration.zero, bytesPerSecond: 0).open();
+      final own = FileOperations(from);
+      await from.makeDirectory('/srv/odd');
+      await from.makeDirectory('/srv/odd/a:b');
+      for (final n in ['fine', 'what?', 'Same', 'same', 'a:b/below']) {
+        await own.createText('/srv/odd/$n', utf8.encode(n));
+      }
+      final scan = await own.scan([await from.stat('/srv/odd')]);
+      final copy = TreeCopy(scan, '/Documents/odd', betweenSystems: true);
+      final done = <int>[];
+      await copy.run(from, FileOperations(nas), onProgress: done.add);
+      expect(copy.unfit, 4);
+      expect((await nas.list('/Documents/odd')).map((f) => f.name.toLowerCase()), unorderedEquals(['fine', 'same']));
+      expect(done.last, scan.bytes);
+    });
+
     test('too little room is known before anything is written', () async {
       final f = await from.stat('/opt/homepage/compose.yaml');
       final big = TreeScan([f])..add(f.copyWith(size: 1 << 45));
@@ -255,11 +273,14 @@ final class _Changing implements RemoteFs {
   @override
   Future<void> close() => _fs.close();
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) => _fs.create(path, private: private);
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) =>
+      _fs.create(path, private: private, size: size);
   @override
   Future<FileSystemInfo?> fileSystem(String path) => _fs.fileSystem(path);
   @override
   Future<String> home() => _fs.home();
+  @override
+  FileTraits get traits => _fs.traits;
   @override
   bool get isClosed => _fs.isClosed;
   @override

@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/data_providers.dart';
 import 'package:gatget_node/app/docker_providers.dart';
@@ -161,7 +162,7 @@ final class _Prompter implements SshPrompter {
   }
 
   @override
-  Future<String?> askPassword(SshHost host) async => null;
+  Future<String?> askPassword(FileHost host) async => null;
   @override
   Future<String?> askPassphrase(SshHost host) async => null;
 }
@@ -829,7 +830,7 @@ pct exec 100 -- sh -c 'docker pull -q busybox:1.36; docker tag busybox:1.36 busy
       final marks = containerMarks(await app.repo.editableConfig(MaintenanceTarget.guest(guest).guestRef!));
       final files = app.c.read(containerFilesProvider('t-full').notifier);
       final used = await files.use(MaintenanceTarget.guest(guest), marks);
-      return app.c.read(fileHostsProvider).byId(used.id)!;
+      return app.c.read(containerHostsProvider).byId(used.id)!;
     }
 
     Future<FileConnection> connect(SshHost host) async {

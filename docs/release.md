@@ -72,7 +72,7 @@ You need:
 
 6. **Turn on the protections:** `tool/release/protect_repository.sh`. What it sets, and how to do the same in the browser, is in [Settings on GitHub](#settings-on-github).
 7. **Store the signing secrets:** `tool/release/set_github_secrets.sh`. It asks for the password once, checks it against the keystore, shows the fingerprint and asks before uploading. It refuses an unprotected environment.
-8. **Tests:** the workflows *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
+8. **Tests:** the workflows *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker*, *SFTP* and *Shares* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
 9. **Publish the release** (section "Publishing a release"), from here on in a browser.
 10. Install the APK from the release page on a phone (uninstall a test build first), then check Settings → App updates.
 11. **Tidy up:** delete the clone and working copies of the keystore you do not need.

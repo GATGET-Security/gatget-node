@@ -22,6 +22,7 @@ import '../provisioning/create_sheet.dart';
 import '../servers/server_switcher.dart';
 import '../session/session_gate.dart';
 import '../settings/settings_button.dart';
+import '../standalone/standalone.dart';
 import 'node_card.dart';
 import 'power_actions.dart';
 
@@ -81,7 +82,13 @@ class InstancesPage extends ConsumerStatefulWidget {
 }
 
 class _InstancesPageState extends ConsumerState<InstancesPage> {
-  late final TextEditingController _search = TextEditingController(text: ref.read(instanceListProvider).query);
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.text = ref.read(instanceListProvider).query;
+  }
 
   @override
   void dispose() {
@@ -92,6 +99,13 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (ref.watch(noServerProvider)) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.navSystems), actions: const [SettingsButton()]),
+        floatingActionButton: const StandaloneAddButton(shell: true),
+        body: const StandaloneSystems(),
+      );
+    }
     final list = ref.watch(instanceListProvider);
     final ctrl = ref.read(instanceListProvider.notifier);
     // Keep the field in sync when the dashboard resets the filters.

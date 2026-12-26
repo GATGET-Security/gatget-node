@@ -5,21 +5,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
 import '../data/files/file_connection.dart';
+import '../data/files/file_host.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'container_files.dart';
 import 'providers.dart';
+import 'share_providers.dart';
 import 'ssh_providers.dart';
+
+/// Where hidden files of broken connections are remembered. A run in the
+/// background has none: only the open app knows which ones it still needs.
+final leftoversStoreProvider = Provider<KeyValueStore?>((ref) => ref.watch(keyValueStoreProvider));
 
 /// Open connections of the file manager. Switching the server ends all of
 /// them, like the terminal sessions.
 final fileConnectionsProvider = Provider<FileConnections>((ref) {
   ref.watch(activeServerProvider.select((s) => s?.id));
   final connections = FileConnections(
-    (host, prompter) => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
+    (host, prompter) => switch (host) {
+      SshHost() => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
+      ShareHost() => ref.read(shareConnectorProvider).open(host, prompter: prompter),
+      _ => throw StateError('unknown host'),
+    },
     (id) => ref.read(fileHostsProvider).byId(id),
-    store: ref.read(keyValueStoreProvider),
+    store: ref.read(leftoversStoreProvider),
   );
   // An edited or deleted host never keeps its old connection.
   ref
@@ -33,8 +43,8 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
 final class FileConnections {
   FileConnections(this._connect, this._host, {this.store, this.idle = const Duration(seconds: 45)});
 
-  final Future<FileConnection> Function(SshHost host, SshPrompter? prompter) _connect;
-  final SshHost? Function(String id) _host;
+  final Future<FileConnection> Function(FileHost host, SshPrompter? prompter) _connect;
+  final FileHost? Function(String id) _host;
   final Duration idle;
 
   /// Remembers [_leftovers] when the app ends.
@@ -63,7 +73,14 @@ final class FileConnections {
   final _needed = <String>{};
   bool _disposed = false;
 
-  static String _identity(SshHost h) => '${h.credentialBinding}|${h.hostKeyFingerprint}';
+  static String _identity(FileHost h) =>
+      '${h.credentialBinding}|${h.hostKeyFingerprint}|${h is ShareHost && h.encrypted}';
+
+  /// Whether a connection made for [then] still is one the user wants [now].
+  /// A host key that was confirmed for the first time is no change.
+  static bool _fits(FileHost then, FileHost now) =>
+      _identity(then) == _identity(now) ||
+      then.hostKeyFingerprint == null && now is! ShareHost && then.credentialBinding == now.credentialBinding;
 
   /// Keeps the connection to [hostId] until [release].
   void hold(String hostId) {
@@ -112,7 +129,7 @@ final class FileConnections {
       final connection = await _connect(host, prompter);
       // Accepting a new host key changes the host while connecting.
       final now = _host(hostId);
-      if (_disposed || now == null || now.credentialBinding != host.credentialBinding) {
+      if (_disposed || now == null || !_fits(host, now)) {
         unawaited(connection.close());
         throw const RemoteFsException(FileFailure.lost);
       }
@@ -171,7 +188,7 @@ final class FileConnections {
   }
 
   /// What an earlier run of the app left on [host], if it is still that one.
-  void _recall(SshHost host) {
+  void _recall(FileHost host) {
     if (_known.containsKey(host.id)) return;
     _known[host.id] = host;
     try {
@@ -193,7 +210,7 @@ final class FileConnections {
   }
 
   /// Hosts there was a connection to, as they were then.
-  final _known = <String, SshHost>{};
+  final _known = <String, FileHost>{};
 
   /// Removes what a broken connection left. Only paths this app created,
   /// with random names.

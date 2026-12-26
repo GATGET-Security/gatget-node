@@ -12,6 +12,9 @@
 
     <!-- Remote access: sees whether there is a network and another VPN. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The schedule of a synchronisation the user set up outlasts a restart of
+         the phone. Nothing else is started then. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Only for reading the QR code of a VPN configuration; asked for then. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -55,6 +58,12 @@
                 android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
                 android:value="false" />
         </service>
+        <!-- Runs a synchronisation the user has scheduled; only Android itself
+             can start it (docs/adr/0042). -->
+        <service
+            android:name=".sync.SyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity
             android:name=".vpn.QrScanActivity"
             android:exported="false"

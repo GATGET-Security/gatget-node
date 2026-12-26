@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/data_providers.dart';
 import '../../app/maintenance_providers.dart';
 import '../../app/maintenance_summary.dart';
+import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/maintenance/maintenance.dart';
 import '../../data/maintenance/target.dart';
@@ -71,6 +72,7 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
   Widget build(BuildContext context) {
     ref.watch(openJobsProvider);
     return SessionGate(
+      proxmox: false,
       child: Consumer(
         builder: (context, ref, _) => AsyncView(
           value: ref.watch(maintenanceSummaryProvider),
@@ -98,7 +100,12 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
       onRefresh: () => refreshProvider(ref, overviewProvider.future),
       children: [
         ?banner,
-        _SummaryCard(summary: summary),
+        if (summary.systems.isEmpty)
+          Card(
+            child: EmptyHint(icon: LucideIcons.wrench, text: l.saSystemsEmpty),
+          )
+        else
+          _SummaryCard(summary: summary),
         for (final node in {
           for (final s in summary.systems)
             if (s.needsSetup) s.target.node!,
@@ -115,60 +122,62 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
             ],
           ),
         ],
-        SectionHeading(
-          l.mntSystems,
-          dense: true,
-          trailing: kinds.length < 2
-              ? null
-              : PopupMenuButton<SystemKind?>(
-                  tooltip: l.mntFilterKind,
-                  style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
-                  icon: Icon(LucideIcons.listFilter, color: kind == null ? null : context.theme.colorScheme.primary),
-                  initialValue: kind,
-                  // `null` counts as a dismissed menu, so "all" has its own
-                  // entry with a tap handler.
-                  onSelected: (k) => setState(() => _kind = k),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(onTap: () => setState(() => _kind = null), child: Text(l.mntFilterAll)),
-                    for (final k in SystemKind.values)
-                      if (kinds.contains(k)) PopupMenuItem(value: k, child: Text(context.systemKindLabel(k))),
-                  ],
-                ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final f in SystemFilter.values)
-                if (f == SystemFilter.all || f == _filter || summary.systems.any((s) => f.matches(s, now)))
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(_filterLabel(context, f)),
-                      selected: _filter == f,
-                      onSelected: (_) => setState(() => _filter = f),
-                    ),
+        if (summary.systems.isNotEmpty) ...[
+          SectionHeading(
+            l.mntSystems,
+            dense: true,
+            trailing: kinds.length < 2
+                ? null
+                : PopupMenuButton<SystemKind?>(
+                    tooltip: l.mntFilterKind,
+                    style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+                    icon: Icon(LucideIcons.listFilter, color: kind == null ? null : context.theme.colorScheme.primary),
+                    initialValue: kind,
+                    // `null` counts as a dismissed menu, so "all" has its own
+                    // entry with a tap handler.
+                    onSelected: (k) => setState(() => _kind = k),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(onTap: () => setState(() => _kind = null), child: Text(l.mntFilterAll)),
+                      for (final k in SystemKind.values)
+                        if (kinds.contains(k)) PopupMenuItem(value: k, child: Text(context.systemKindLabel(k))),
+                    ],
                   ),
-            ],
           ),
-        ),
-        const SizedBox(height: 4),
-        if (matching.isEmpty)
-          Card(
-            child: EmptyHint(icon: LucideIcons.circleCheck, text: l.mntFilterEmpty),
-          )
-        else
-          ListCard(
-            children: [
-              for (final s in shown) SystemRow(state: s, offerRestart: _filter == SystemFilter.restart),
-              if (shown.length < matching.length)
-                TextButton(
-                  onPressed: () => setState(() => _all = true),
-                  child: Text(l.mntShowAllPackages(matching.length)),
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final f in SystemFilter.values)
+                  if (f == SystemFilter.all || f == _filter || summary.systems.any((s) => f.matches(s, now)))
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(_filterLabel(context, f)),
+                        selected: _filter == f,
+                        onSelected: (_) => setState(() => _filter = f),
+                      ),
+                    ),
+              ],
+            ),
           ),
+          const SizedBox(height: 4),
+          if (matching.isEmpty)
+            Card(
+              child: EmptyHint(icon: LucideIcons.circleCheck, text: l.mntFilterEmpty),
+            )
+          else
+            ListCard(
+              children: [
+                for (final s in shown) SystemRow(state: s, offerRestart: _filter == SystemFilter.restart),
+                if (shown.length < matching.length)
+                  TextButton(
+                    onPressed: () => setState(() => _all = true),
+                    child: Text(l.mntShowAllPackages(matching.length)),
+                  ),
+              ],
+            ),
+        ],
         SectionHeading(l.mntMore),
         _Areas(summary: summary),
       ],
@@ -188,6 +197,7 @@ class _Areas extends ConsumerWidget {
     final ended = summary.unsupportedReleases(DateTime.now());
     final last = ref.watch(maintenanceViewProvider.select((r) => r.jobs.firstOrNull));
     final docker = summary.withDocker.length;
+    final proxmox = !ref.watch(noServerProvider);
     return ListCard(
       children: [
         NavRow(
@@ -209,18 +219,20 @@ class _Areas extends ConsumerWidget {
           trailing: ended > 0 ? StatusDot(color: context.colors.danger) : null,
           onTap: () => context.go(Routes.upgrades),
         ),
-        NavRow(
-          icon: LucideIcons.shieldCheck,
-          title: l.mntCertificates,
-          subtitle: l.mntCertificatesHint,
-          onTap: () => context.go(Routes.nodeCertificates),
-        ),
-        NavRow(
-          icon: LucideIcons.box,
-          title: l.mntTemplates,
-          subtitle: l.mntTemplatesHint,
-          onTap: () => context.go(Routes.templates),
-        ),
+        if (proxmox)
+          NavRow(
+            icon: LucideIcons.shieldCheck,
+            title: l.mntCertificates,
+            subtitle: l.mntCertificatesHint,
+            onTap: () => context.go(Routes.nodeCertificates),
+          ),
+        if (proxmox)
+          NavRow(
+            icon: LucideIcons.box,
+            title: l.mntTemplates,
+            subtitle: l.mntTemplatesHint,
+            onTap: () => context.go(Routes.templates),
+          ),
         NavRow(
           icon: LucideIcons.history,
           title: l.mntHistory,

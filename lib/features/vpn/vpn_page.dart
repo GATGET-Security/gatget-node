@@ -22,9 +22,12 @@ import 'vpn_import.dart';
 
 /// Status of one profile: only the one of the active server can be in use.
 ({String label, PillTone tone, IconData icon}) profileStatus(AppLocalizations l, WidgetRef ref, VpnProfile vpn) {
-  final active = ref.watch(vpnProfilesProvider.select((p) => vpnProfileFor(p, ref.watch(activeServerProvider))?.id));
   final access = ref.watch(remoteAccessProvider);
-  final idle = vpn.automatic
+  final alone = ref.watch(noServerProvider);
+  final active = alone
+      ? access.vpnId
+      : ref.watch(vpnProfilesProvider.select((p) => vpnProfileFor(p, ref.watch(activeServerProvider))?.id));
+  final idle = vpn.automatic && !alone
       ? (label: l.vpnStReady, tone: PillTone.neutral, icon: LucideIcons.shield)
       : (label: l.vpnStOff, tone: PillTone.neutral, icon: LucideIcons.shieldOff);
   if (active != vpn.id) return idle;
@@ -85,7 +88,7 @@ class VpnPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Fact(LucideIcons.zap, l.vpnAutoHint),
+                  _Fact(LucideIcons.zap, ref.watch(noServerProvider) ? l.vpnByHandHint : l.vpnAutoHint),
                   _Fact(LucideIcons.smartphone, l.vpnHowOnlyApp),
                   _Fact(LucideIcons.arrowLeftRight, l.vpnHowOne),
                   _Fact(LucideIcons.lock, l.vpnHowKeys),
@@ -157,6 +160,7 @@ class _ProfileRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final status = profileStatus(l, ref, profile);
+    final alone = ref.watch(noServerProvider);
     final names = ref
         .watch(serversProvider)
         .profiles
@@ -173,17 +177,20 @@ class _ProfileRow extends ConsumerWidget {
     return NavRow(
       leading: Icon(status.icon, color: color),
       title: profile.name,
-      subtitle: '${status.label} · ${names.isEmpty ? l.vpnNoServer : names.join(', ')}',
+      subtitle: alone ? status.label : '${status.label} · ${names.isEmpty ? l.vpnNoServer : names.join(', ')}',
       showChevron: false,
-      trailing: Semantics(
-        label: l.vpnAutoFor(profile.name),
-        child: Switch(
-          value: profile.auto,
-          onChanged: (on) => unawaited(
-            ref.read(vpnProfilesProvider.notifier).change(profile.id, (p) => p.copyWith(auto: on, paused: false)),
-          ),
-        ),
-      ),
+      // Nothing starts by itself without a server to look for.
+      trailing: alone
+          ? null
+          : Semantics(
+              label: l.vpnAutoFor(profile.name),
+              child: Switch(
+                value: profile.auto,
+                onChanged: (on) => unawaited(
+                  ref.read(vpnProfilesProvider.notifier).change(profile.id, (p) => p.copyWith(auto: on, paused: false)),
+                ),
+              ),
+            ),
       onTap: () => unawaited(context.push(Routes.vpnProfile(profile.id))),
     );
   }

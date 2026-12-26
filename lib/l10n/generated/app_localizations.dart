@@ -2579,7 +2579,7 @@ abstract class AppLocalizations {
   /// No description provided for @dkBlockLeftover.
   ///
   /// In en, this message translates to:
-  /// **'An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.'**
+  /// **'An earlier change was cut off, for example by a power failure, and left a second container behind: its name ends in .gatget-new or .gatget-swap, or begins with 12 characters and _ (Compose). Look at it on the system first and remove it.'**
   String get dkBlockLeftover;
 
   /// No description provided for @dkBlockManaged.
@@ -3187,6 +3187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go back to the previous version of {name}?'**
   String dkRestoreTitle(String name);
+
+  /// No description provided for @dkRootless.
+  ///
+  /// In en, this message translates to:
+  /// **'Docker runs here without root, for a single user. The app does not manage it.'**
+  String get dkRootless;
 
   /// No description provided for @dkRunningOf.
   ///
@@ -4376,6 +4382,12 @@ abstract class AppLocalizations {
   /// **'What takes the space?'**
   String get fmFindSpace;
 
+  /// No description provided for @fmFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} next'**
+  String fmFirst(String name);
+
   /// No description provided for @fmFolders.
   ///
   /// In en, this message translates to:
@@ -4435,12 +4447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Names that start with a dot, also the backups of this app'**
   String get fmHiddenHint;
-
-  /// No description provided for @fmHomeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.'**
-  String get fmHomeEmpty;
 
   /// No description provided for @fmHomeFolder.
   ///
@@ -4802,6 +4808,24 @@ abstract class AppLocalizations {
   /// **'A path starts with /'**
   String get fmPathInvalid;
 
+  /// No description provided for @fmPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name}'**
+  String fmPause(String name);
+
+  /// No description provided for @fmPauseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all'**
+  String get fmPauseAll;
+
+  /// No description provided for @fmPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {amount}'**
+  String fmPaused(String amount);
+
   /// No description provided for @fmPermissions.
   ///
   /// In en, this message translates to:
@@ -5077,6 +5101,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace with'**
   String get fmReplaceWith;
+
+  /// No description provided for @fmResumeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume all'**
+  String get fmResumeAll;
 
   /// No description provided for @fmRetryTransfer.
   ///
@@ -5465,7 +5495,7 @@ abstract class AppLocalizations {
   /// No description provided for @fmTransfersHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep the app open while something is transferred.'**
+  /// **'Keep the app open while something is transferred. What breaks off can go on later, also after a restart.'**
   String get fmTransfersHint;
 
   /// No description provided for @fmTransfersOk.
@@ -5582,6 +5612,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get fmUndo;
 
+  /// No description provided for @fmUnfit.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 name is not possible there and was left out} other{{n} names are not possible there and were left out}}'**
+  String fmUnfit(int n);
+
   /// No description provided for @fmUnpin.
   ///
   /// In en, this message translates to:
@@ -5623,6 +5659,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'checked'**
   String get fmVerified;
+
+  /// No description provided for @fmVerifyUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Read uploads back'**
+  String get fmVerifyUploads;
+
+  /// No description provided for @fmVerifyUploadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares what arrived with the file. Takes the same amount of data again.'**
+  String get fmVerifyUploadsHint;
 
   /// No description provided for @fmVerifying.
   ///
@@ -5671,6 +5719,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting'**
   String get fmWaiting;
+
+  /// No description provided for @fmWaitingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting, place {n}'**
+  String fmWaitingAt(int n);
 
   /// No description provided for @fmWorldWritable.
   ///
@@ -8621,7 +8675,7 @@ abstract class AppLocalizations {
   /// No description provided for @noServerHint.
   ///
   /// In en, this message translates to:
-  /// **'Add your Proxmox VE server or try the demo.'**
+  /// **'This part belongs to Proxmox VE. Connect your server to use it.'**
   String get noServerHint;
 
   /// No description provided for @noSnapshots.
@@ -9890,6 +9944,30 @@ abstract class AppLocalizations {
   /// **'{count} running'**
   String runningCount(int count);
 
+  /// No description provided for @saConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get saConnections;
+
+  /// No description provided for @saEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your first connection: to a server, a NAS, a cloud or a folder of this phone.'**
+  String get saEmpty;
+
+  /// No description provided for @saProxmoxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds nodes, containers, VMs, load and backups'**
+  String get saProxmoxHint;
+
+  /// No description provided for @saSystemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The systems you reach over SSH appear here.'**
+  String get saSystemsEmpty;
+
   /// No description provided for @sameStorage.
   ///
   /// In en, this message translates to:
@@ -10093,6 +10171,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Security'**
   String get settingsSecurity;
+
+  /// No description provided for @shAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add connection'**
+  String get shAdd;
+
+  /// No description provided for @shAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no valid address'**
+  String get shAddressInvalid;
+
+  /// No description provided for @shAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works: the connection, the sign-in and the files.'**
+  String get shAllGood;
+
+  /// No description provided for @shAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'App password'**
+  String get shAppPassword;
+
+  /// No description provided for @shAppPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'In Nextcloud under Settings › Security. You can withdraw it there at any time.'**
+  String get shAppPasswordHelp;
+
+  /// No description provided for @shBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in in the browser'**
+  String get shBrowser;
+
+  /// No description provided for @shBrowserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud then makes an app password just for this app, also with two-factor sign-in. The app never sees your real password.'**
+  String get shBrowserHint;
+
+  /// No description provided for @shBrowserPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser does not know this certificate and will warn you. Compare it there with the fingerprint you confirmed before you enter your password. Or make an app password in Nextcloud yourself and type it in here.'**
+  String get shBrowserPinned;
+
+  /// No description provided for @shBrowserWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to allow access in the browser …'**
+  String get shBrowserWaiting;
+
+  /// No description provided for @shByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an app password yourself'**
+  String get shByHand;
+
+  /// No description provided for @shCertConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate you confirmed'**
+  String get shCertConfirmed;
+
+  /// No description provided for @shCertForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget certificate'**
+  String get shCertForget;
+
+  /// No description provided for @shConnectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect and save'**
+  String get shConnectSave;
+
+  /// No description provided for @shDavAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get shDavAddress;
+
+  /// No description provided for @shDavAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For Nextcloud the address you open in the browser is enough.'**
+  String get shDavAddressHelp;
+
+  /// No description provided for @shDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete connection'**
+  String get shDelete;
+
+  /// No description provided for @shDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the connection saved in this app goes, with its password. Not a single file is deleted.'**
+  String get shDeleteBody;
+
+  /// No description provided for @shDeleteDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder'**
+  String get shDeleteDevice;
+
+  /// No description provided for @shDeleteDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app gives back its access to this folder. The files stay where they are.'**
+  String get shDeleteDeviceBody;
+
+  /// No description provided for @shDiagnose.
+  ///
+  /// In en, this message translates to:
+  /// **'Check connection'**
+  String get shDiagnose;
+
+  /// No description provided for @shDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain'**
+  String get shDomain;
+
+  /// No description provided for @shDomainHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for accounts of a Windows domain'**
+  String get shDomainHelp;
+
+  /// No description provided for @shEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit connection'**
+  String get shEdit;
+
+  /// No description provided for @shEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with encryption'**
+  String get shEncrypted;
+
+  /// No description provided for @shEncryptedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuses servers without SMB 3 encryption. Without this, content is always protected against changes, and encrypted if the server can.'**
+  String get shEncryptedHint;
+
+  /// No description provided for @shErrAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The account may not sign in'**
+  String get shErrAccount;
+
+  /// No description provided for @shErrAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is locked, switched off, or its password has to be changed first. That can only be solved on the server.'**
+  String get shErrAccountHint;
+
+  /// No description provided for @shErrBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts'**
+  String get shErrBusy;
+
+  /// No description provided for @shErrBusyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server asks to wait. Try again in a few minutes.'**
+  String get shErrBusyHint;
+
+  /// No description provided for @shErrCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate not trusted'**
+  String get shErrCert;
+
+  /// No description provided for @shErrCertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not the one you confirmed, or nobody vouches for it. If you did not change it yourself, do not connect. You can look at it in the settings of the connection.'**
+  String get shErrCertHint;
+
+  /// No description provided for @shErrFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder cannot be reached'**
+  String get shErrFolder;
+
+  /// No description provided for @shErrFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It was moved or deleted, the memory card is out, or Android took back the permission. Choose the folder again.'**
+  String get shErrFolderHint;
+
+  /// No description provided for @shErrForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get shErrForbidden;
+
+  /// No description provided for @shErrForbiddenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in worked, but this user may not open it.'**
+  String get shErrForbiddenHint;
+
+  /// No description provided for @shErrGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only signed in as a guest'**
+  String get shErrGuest;
+
+  /// No description provided for @shErrGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not know this user and would let you in as a guest, without protection. Check the user name.'**
+  String get shErrGuestHint;
+
+  /// No description provided for @shErrLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke. Try again.'**
+  String get shErrLostHint;
+
+  /// No description provided for @shErrMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is in maintenance'**
+  String get shErrMaintenance;
+
+  /// No description provided for @shErrMaintenanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again when it is done.'**
+  String get shErrMaintenanceHint;
+
+  /// No description provided for @shErrMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on the server'**
+  String get shErrMissing;
+
+  /// No description provided for @shErrMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The share or the address on the server does not exist. Check how it is written.'**
+  String get shErrMissingHint;
+
+  /// No description provided for @shErrMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The server sends the app elsewhere'**
+  String get shErrMoved;
+
+  /// No description provided for @shErrMovedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not follow, so that your password reaches only the address you entered. Enter the final address.'**
+  String get shErrMovedHint;
+
+  /// No description provided for @shErrOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Only SMB 1'**
+  String get shErrOld;
+
+  /// No description provided for @shErrOldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This server only offers the outdated SMB 1, which is not safe. Turn on SMB 2 or 3 on the server.'**
+  String get shErrOldHint;
+
+  /// No description provided for @shErrPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password needed'**
+  String get shErrPassword;
+
+  /// No description provided for @shErrPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved password for this connection.'**
+  String get shErrPasswordHint;
+
+  /// No description provided for @shErrPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not encrypt'**
+  String get shErrPlain;
+
+  /// No description provided for @shErrPlainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for encryption, but this server offers none. Turn it on there, or change it in this connection.'**
+  String get shErrPlainHint;
+
+  /// No description provided for @shErrService.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else answers there'**
+  String get shErrService;
+
+  /// No description provided for @shErrServiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can be reached but does not speak this protocol. Check the address and port.'**
+  String get shErrServiceHint;
+
+  /// No description provided for @shErrSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses this user name with this password.'**
+  String get shErrSignInHint;
+
+  /// No description provided for @shErrTampered.
+  ///
+  /// In en, this message translates to:
+  /// **'Something was changed on the way'**
+  String get shErrTampered;
+
+  /// No description provided for @shErrTamperedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An answer did not carry the right signature. The app ended the connection. If that happens again, someone may be interfering.'**
+  String get shErrTamperedHint;
+
+  /// No description provided for @shErrUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe connection possible'**
+  String get shErrUnsafe;
+
+  /// No description provided for @shErrUnsafeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app and the server did not agree on a safe method. The app does not go below that.'**
+  String get shErrUnsafeHint;
+
+  /// No description provided for @shExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is set up already'**
+  String shExists(String name);
+
+  /// No description provided for @shFactEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, encrypted'**
+  String shFactEncrypted(String dialect);
+
+  /// No description provided for @shFactOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, without any protection (guest)'**
+  String shFactOpen(String dialect);
+
+  /// No description provided for @shFactSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, protected against changes, but not encrypted'**
+  String shFactSigned(String dialect);
+
+  /// No description provided for @shFolderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the folder again'**
+  String get shFolderAgain;
+
+  /// No description provided for @shFolderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder belongs to another app. Choose one of the internal storage, a memory card or a USB drive.'**
+  String get shFolderOther;
+
+  /// No description provided for @shGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares and clouds'**
+  String get shGroup;
+
+  /// No description provided for @shGroupDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get shGroupDevice;
+
+  /// No description provided for @shGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a user (guest)'**
+  String get shGuest;
+
+  /// No description provided for @shGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests have no protection: anyone in the same network could read or change what is sent. Only for files that are public anyway.'**
+  String get shGuestHint;
+
+  /// No description provided for @shHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the files of your servers, NAS and cloud here, and of folders on this phone: over SSH, SMB, WebDAV or through Proxmox.'**
+  String get shHomeEmpty;
+
+  /// No description provided for @shHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only https:// – otherwise anyone on the way could read your password.'**
+  String get shHttpsOnly;
+
+  /// No description provided for @shKindDav.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud or WebDAV'**
+  String get shKindDav;
+
+  /// No description provided for @shKindDavHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage over HTTPS'**
+  String get shKindDavHint;
+
+  /// No description provided for @shKindDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder on this phone'**
+  String get shKindDevice;
+
+  /// No description provided for @shKindDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose it in Android. The app sees nothing else.'**
+  String get shKindDeviceHint;
+
+  /// No description provided for @shKindProxmox.
+  ///
+  /// In en, this message translates to:
+  /// **'System from Proxmox'**
+  String get shKindProxmox;
+
+  /// No description provided for @shKindProxmoxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Node, virtual machine or container'**
+  String get shKindProxmoxHint;
+
+  /// No description provided for @shKindSmb.
+  ///
+  /// In en, this message translates to:
+  /// **'Network share (SMB)'**
+  String get shKindSmb;
+
+  /// No description provided for @shKindSmbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'NAS, Samba or Windows'**
+  String get shKindSmbHint;
+
+  /// No description provided for @shKindSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH server'**
+  String get shKindSsh;
+
+  /// No description provided for @shKindSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and terminal of a Linux server, NAS or VPS'**
+  String get shKindSshHint;
+
+  /// No description provided for @shMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get shMore;
+
+  /// No description provided for @shNameNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible on this system: {chars} and names such as CON, or a dot or space at the end'**
+  String shNameNotHere(String chars);
+
+  /// No description provided for @shNeedsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a saved password, folder synchronisation in the background is not possible.'**
+  String get shNeedsPassword;
+
+  /// No description provided for @shNoTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no trash here that this app could use. What is deleted is gone.'**
+  String get shNoTrash;
+
+  /// No description provided for @shNoTrashCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the server keeps deleted files in a trash of its own, the app cannot tell. Do not count on it.'**
+  String get shNoTrashCloud;
+
+  /// No description provided for @shPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get shPassword;
+
+  /// No description provided for @shPlaceRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get shPlaceRoot;
+
+  /// No description provided for @shPlaceShares.
+  ///
+  /// In en, this message translates to:
+  /// **'All shares'**
+  String get shPlaceShares;
+
+  /// No description provided for @shSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without a connection'**
+  String get shSaveAnyway;
+
+  /// No description provided for @shSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection saved'**
+  String get shSaved;
+
+  /// No description provided for @shServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get shServer;
+
+  /// No description provided for @shShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Other shares'**
+  String get shShares;
+
+  /// No description provided for @shSharesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Names with commas between them, if the server does not list them itself'**
+  String get shSharesHelp;
+
+  /// No description provided for @shSmbAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or address, also as \\\\nas\\share'**
+  String get shSmbAddressHelp;
+
+  /// No description provided for @shStepCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get shStepCertificate;
+
+  /// No description provided for @shStepFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are listed'**
+  String get shStepFiles;
+
+  /// No description provided for @shStepSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe connection agreed'**
+  String get shStepSafe;
+
+  /// No description provided for @shStepService.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV answers'**
+  String get shStepService;
+
+  /// No description provided for @shUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get shUser;
+
+  /// No description provided for @shWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to add?'**
+  String get shWhat;
 
   /// No description provided for @sharedStorage.
   ///
@@ -10490,47 +11162,11 @@ abstract class AppLocalizations {
   /// **'Check the private key and its passphrase in the host settings.'**
   String get sshKeyInvalidHint;
 
-  /// No description provided for @sshKindKnownHint.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}'**
-  String sshKindKnownHint(int count);
-
-  /// No description provided for @sshKindLxc.
-  ///
-  /// In en, this message translates to:
-  /// **'LXC container'**
-  String get sshKindLxc;
-
   /// No description provided for @sshKindNode.
   ///
   /// In en, this message translates to:
   /// **'Proxmox host'**
   String get sshKindNode;
-
-  /// No description provided for @sshKindNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None known on this server'**
-  String get sshKindNone;
-
-  /// No description provided for @sshKindOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other SSH server'**
-  String get sshKindOther;
-
-  /// No description provided for @sshKindOtherHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Any Linux server, NAS or VPS. You enter the address yourself.'**
-  String get sshKindOtherHint;
-
-  /// No description provided for @sshKindVm.
-  ///
-  /// In en, this message translates to:
-  /// **'Virtual machine'**
-  String get sshKindVm;
 
   /// No description provided for @sshNewHostKeyBody.
   ///
@@ -10693,12 +11329,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This name is unknown'**
   String get sshUnknownNameTitle;
-
-  /// No description provided for @sshWhat.
-  ///
-  /// In en, this message translates to:
-  /// **'What do you want to connect to?'**
-  String get sshWhat;
 
   /// No description provided for @sshWhichAddress.
   ///
@@ -10927,6 +11557,630 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch server'**
   String get switchServer;
+
+  /// No description provided for @syAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over permissions'**
+  String get syAccess;
+
+  /// No description provided for @syAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise only your user there can read new files.'**
+  String get syAccessHint;
+
+  /// No description provided for @syAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New sync'**
+  String get syAdd;
+
+  /// No description provided for @syAlarmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no files any more. Is the disk connected?'**
+  String syAlarmEmpty(String name);
+
+  /// No description provided for @syAlarmMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Unusually many files would be deleted. Please look at the list first.'**
+  String get syAlarmMany;
+
+  /// No description provided for @syBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get syBoth;
+
+  /// No description provided for @syBothWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Both ways'**
+  String get syBothWays;
+
+  /// No description provided for @syBothWaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes on either side go to the other one.'**
+  String get syBothWaysHint;
+
+  /// No description provided for @syBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another synchronisation is running. Try again in a moment.'**
+  String get syBusy;
+
+  /// No description provided for @syCharging.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while charging'**
+  String get syCharging;
+
+  /// No description provided for @syComparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing: {a} and {b} entries so far'**
+  String syComparing(String a, String b);
+
+  /// No description provided for @syConfAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get syConfAsk;
+
+  /// No description provided for @syConfBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get syConfBoth;
+
+  /// No description provided for @syConfFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'The one from {name} stays'**
+  String syConfFrom(String name);
+
+  /// No description provided for @syConfKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The version that loses is kept in the folder “.gatget-removed”, unless you delete for good.'**
+  String get syConfKept;
+
+  /// No description provided for @syConfNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'The newer one stays'**
+  String get syConfNewer;
+
+  /// No description provided for @syConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Really synchronise?'**
+  String get syConfirm;
+
+  /// No description provided for @syConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This goes beyond copying new and changed files:'**
+  String get syConfirmBody;
+
+  /// No description provided for @syConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'If a file changed on both sides'**
+  String get syConflict;
+
+  /// No description provided for @syConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These differ on both sides. Which version stays?'**
+  String get syConflictBody;
+
+  /// No description provided for @syConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 conflict} other{{n} conflicts}}'**
+  String syConflicts(int n);
+
+  /// No description provided for @syDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day'**
+  String get syDaily;
+
+  /// No description provided for @syDelForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it there for good'**
+  String get syDelForever;
+
+  /// No description provided for @syDelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it to “.gatget-removed” there'**
+  String get syDelKeep;
+
+  /// No description provided for @syDelNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it on the other side'**
+  String get syDelNever;
+
+  /// No description provided for @syDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sync'**
+  String get syDelete;
+
+  /// No description provided for @syDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The files on both sides stay as they are. Only the settings and the history go.'**
+  String get syDeleteBody;
+
+  /// No description provided for @syDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'If a file was deleted on one side'**
+  String get syDeletion;
+
+  /// No description provided for @syDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get syDirection;
+
+  /// No description provided for @syDoneDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 deleted} other{{n} deleted}}'**
+  String syDoneDeleted(int n);
+
+  /// No description provided for @syDoneNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do'**
+  String get syDoneNothing;
+
+  /// No description provided for @syDoneTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to {name}'**
+  String syDoneTo(int n, String name);
+
+  /// No description provided for @syEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sync'**
+  String get syEdit;
+
+  /// No description provided for @syEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep two folders the same: on this phone, a NAS, in a cloud or on a server. Nothing is deleted unless you choose that.'**
+  String get syEmpty;
+
+  /// No description provided for @syEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Every hour} other{Every {n} hours}}'**
+  String syEveryHours(int n);
+
+  /// No description provided for @syEveryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} minutes'**
+  String syEveryMinutes(int n);
+
+  /// No description provided for @syExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange large changed files'**
+  String get syExchange;
+
+  /// No description provided for @syExchangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 8 MiB a file cannot be overwritten safely. A new one takes its place: owner and permissions stay, access lists (ACL) do not.'**
+  String get syExchangeHint;
+
+  /// No description provided for @syExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get syExclude;
+
+  /// No description provided for @syExcludeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, such as *.tmp, cache/ or photos/raw/*'**
+  String get syExcludeHelp;
+
+  /// No description provided for @syFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'What takes part'**
+  String get syFilter;
+
+  /// No description provided for @syFolderA.
+  ///
+  /// In en, this message translates to:
+  /// **'First folder'**
+  String get syFolderA;
+
+  /// No description provided for @syFolderB.
+  ///
+  /// In en, this message translates to:
+  /// **'Second folder'**
+  String get syFolderB;
+
+  /// No description provided for @syForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'For all'**
+  String get syForAll;
+
+  /// No description provided for @syHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Include hidden files'**
+  String get syHidden;
+
+  /// No description provided for @syHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get syHistory;
+
+  /// No description provided for @syLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get syLater;
+
+  /// No description provided for @syMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest file (MiB)'**
+  String get syMaxSize;
+
+  /// No description provided for @syNested.
+  ///
+  /// In en, this message translates to:
+  /// **'One folder lies inside the other. Choose two separate ones.'**
+  String get syNested;
+
+  /// No description provided for @syNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when I tap'**
+  String get syNever;
+
+  /// No description provided for @syNeverRan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synchronised yet'**
+  String get syNeverRan;
+
+  /// No description provided for @syNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders in here'**
+  String get syNoFolders;
+
+  /// No description provided for @syNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty means no limit'**
+  String get syNoLimit;
+
+  /// No description provided for @syNotWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder, not everything there is.'**
+  String get syNotWhole;
+
+  /// No description provided for @syNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to do.'**
+  String get syNothing;
+
+  /// No description provided for @syNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise'**
+  String get syNow;
+
+  /// No description provided for @syNowOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise {name}'**
+  String syNowOf(String name);
+
+  /// No description provided for @syOneWay.
+  ///
+  /// In en, this message translates to:
+  /// **'One way'**
+  String get syOneWay;
+
+  /// No description provided for @syOneWayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first folder is the original and is never changed.'**
+  String get syOneWayHint;
+
+  /// No description provided for @syOnlyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is reached through its Proxmox server. That works only while the app is open and this server is active.'**
+  String syOnlyOpen(String name);
+
+  /// No description provided for @syPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 pair of folders} other{{n} pairs of folders}}'**
+  String syPairs(int n);
+
+  /// No description provided for @syPlanBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file is kept in both versions} other{{n} files are kept in both versions}}'**
+  String syPlanBoth(int n);
+
+  /// No description provided for @syPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 changed file to {name}} other{{n} changed files to {name}}}'**
+  String syPlanChanged(int n, String name);
+
+  /// No description provided for @syPlanCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file of the same size is compared} other{{n} files of the same size are compared}}'**
+  String syPlanCompare(int n);
+
+  /// No description provided for @syPlanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file will be deleted on {name}} other{{n} files will be deleted on {name}}}'**
+  String syPlanDeleted(int n, String name);
+
+  /// No description provided for @syPlanMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 file goes to “.gatget-removed” on {name}} other{{n} files go to “.gatget-removed” on {name}}}'**
+  String syPlanMoved(int n, String name);
+
+  /// No description provided for @syPlanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 new file to {name}} other{{n} new files to {name}}}'**
+  String syPlanNew(int n, String name);
+
+  /// No description provided for @syPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get syPreview;
+
+  /// No description provided for @syProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String syProgress(String done, String total);
+
+  /// No description provided for @sySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'By itself'**
+  String get sySchedule;
+
+  /// No description provided for @syScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android decides when exactly. A run may take ten minutes; the next one goes on from there. Nothing alarming, no conflicts and no passwords are decided without you.'**
+  String get syScheduleHint;
+
+  /// No description provided for @syScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled'**
+  String get syScheduled;
+
+  /// No description provided for @syStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get syStop;
+
+  /// No description provided for @syStopAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you: something looks wrong'**
+  String get syStopAlarm;
+
+  /// No description provided for @syStopCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get syStopCancelled;
+
+  /// No description provided for @syStopGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder is not there'**
+  String get syStopGone;
+
+  /// No description provided for @syStopLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke; the next run goes on'**
+  String get syStopLost;
+
+  /// No description provided for @syStopNoHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is missing, or its server is not active'**
+  String get syStopNoHost;
+
+  /// No description provided for @syStopOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable'**
+  String get syStopOffline;
+
+  /// No description provided for @syStopSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in needed'**
+  String get syStopSignIn;
+
+  /// No description provided for @syStopTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 200,000 files; choose a smaller folder'**
+  String get syStopTooMany;
+
+  /// No description provided for @syStopTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'The server proves itself differently than before'**
+  String get syStopTrust;
+
+  /// No description provided for @sySwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap folders'**
+  String get sySwap;
+
+  /// No description provided for @syTBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Only partly overwritten when a run broke off, and cannot be repaired right now. It is left alone on both sides.'**
+  String get syTBroken;
+
+  /// No description provided for @syTChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed meanwhile; next time'**
+  String get syTChanged;
+
+  /// No description provided for @syTDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not arrive intact and was discarded'**
+  String get syTDamaged;
+
+  /// No description provided for @syTFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get syTFailed;
+
+  /// No description provided for @syTKind.
+  ///
+  /// In en, this message translates to:
+  /// **'A file here, a folder there'**
+  String get syTKind;
+
+  /// No description provided for @syTLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed and over 8 MiB; see “Exchange large changed files”'**
+  String get syTLarge;
+
+  /// No description provided for @syTLink.
+  ///
+  /// In en, this message translates to:
+  /// **'A link; those are neither followed nor copied'**
+  String get syTLink;
+
+  /// No description provided for @syTName.
+  ///
+  /// In en, this message translates to:
+  /// **'The other side does not allow this name'**
+  String get syTName;
+
+  /// No description provided for @syTPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Not permitted'**
+  String get syTPermission;
+
+  /// No description provided for @syTSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Another name differs only in upper and lower case'**
+  String get syTSameName;
+
+  /// No description provided for @syTUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be looked into'**
+  String get syTUnreadable;
+
+  /// No description provided for @syTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syTab;
+
+  /// No description provided for @syTrouble.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 left out} other{{n} left out}}'**
+  String syTrouble(int n);
+
+  /// No description provided for @syUnmetered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not over mobile data'**
+  String get syUnmetered;
+
+  /// No description provided for @syUseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get syUseFolder;
+
+  /// No description provided for @syUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 synchronisation will no longer work} other{{n} synchronisations will no longer work}}'**
+  String syUsedBy(int n);
+
+  /// No description provided for @syVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every file after copying'**
+  String get syVerify;
+
+  /// No description provided for @syVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads back what arrived. That takes the same amount of data again.'**
+  String get syVerifyHint;
+
+  /// No description provided for @syVpnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is only reachable through the VPN of this app is synchronised while the app is open.'**
+  String get syVpnHint;
+
+  /// No description provided for @syWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a week'**
+  String get syWeekly;
+
+  /// No description provided for @syWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is the folder?'**
+  String get syWhere;
 
   /// No description provided for @systemsHint.
   ///
@@ -12290,6 +13544,12 @@ abstract class AppLocalizations {
   /// **'Automatic'**
   String get vpnAutomaticValue;
 
+  /// No description provided for @vpnByHandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a Proxmox server you connect by hand. All connections of the app then go through the VPN.'**
+  String get vpnByHandHint;
+
   /// No description provided for @vpnChoose.
   ///
   /// In en, this message translates to:
@@ -13064,6 +14324,12 @@ abstract class AppLocalizations {
   /// **'The built-in VPN is available on Android only.'**
   String get vpnUnsupported;
 
+  /// No description provided for @vpnUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All connections of the app go through the VPN until you disconnect or leave the app for longer.'**
+  String get vpnUpHint;
+
   /// No description provided for @vpnViaProfile.
   ///
   /// In en, this message translates to:
@@ -13100,11 +14366,17 @@ abstract class AppLocalizations {
   /// **'Wear {value}'**
   String wearout(String value);
 
-  /// No description provided for @welcomeDemoHint.
+  /// No description provided for @welcomeAlone.
   ///
   /// In en, this message translates to:
-  /// **'The demo uses realistic sample data and needs no server.'**
-  String get welcomeDemoHint;
+  /// **'Start without Proxmox'**
+  String get welcomeAlone;
+
+  /// No description provided for @welcomeAloneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add Proxmox VE at any time.'**
+  String get welcomeAloneHint;
 
   /// No description provided for @welcomeFeature1.
   ///
@@ -13142,10 +14414,28 @@ abstract class AppLocalizations {
   /// **'Free & private'**
   String get welcomeFeature3Title;
 
+  /// No description provided for @welcomeFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers, NAS, Nextcloud and folders of this phone in one place: edit, copy and keep in sync.'**
+  String get welcomeFiles;
+
+  /// No description provided for @welcomeFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All your files'**
+  String get welcomeFilesTitle;
+
+  /// No description provided for @welcomeProxmox.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Proxmox VE'**
+  String get welcomeProxmox;
+
   /// No description provided for @welcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The modern, open-source companion for Proxmox VE.'**
+  /// **'Proxmox VE, files and terminal for your home server. Open source.'**
   String get welcomeSubtitle;
 
   /// No description provided for @welcomeTitle.

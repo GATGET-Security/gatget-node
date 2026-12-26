@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
-import '../data/ssh/ssh_host.dart';
+import '../data/files/file_host.dart';
 import '../data/ssh/ssh_session.dart';
 import 'container_files.dart';
 import 'file_connections.dart';
@@ -23,7 +23,7 @@ final fileSessionProvider = Provider.autoDispose.family<FileSession, String>((re
 final class FileSession {
   FileSession._(this._connections, this._host, this.hostId);
   final FileConnections _connections;
-  final SshHost? _host;
+  final FileHost? _host;
   final String hostId;
   RemoteFs? _fs;
 

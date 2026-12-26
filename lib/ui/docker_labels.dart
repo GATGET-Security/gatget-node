@@ -16,6 +16,7 @@ extension DockerLabels on BuildContext {
     DockerState.noCli => l10n.dkNoCli,
     DockerState.down => l10n.dkDown,
     DockerState.denied => l10n.dkDenied,
+    DockerState.rootless => l10n.dkRootless,
     DockerState.podman => l10n.dkPodman,
   };
 

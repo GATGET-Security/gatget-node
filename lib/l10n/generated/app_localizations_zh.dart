@@ -1428,7 +1428,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dkBlockKept => '上次更新前的版本仍被保留。如果一切正常，请先移除它。';
 
   @override
-  String get dkBlockLeftover => '先前的更改被中断，留下了第二个容器（名称以 .gatget-new 或 .gatget-swap 结尾）。请先在系统上检查。';
+  String get dkBlockLeftover =>
+      '之前的更改被中断（例如断电），留下了第二个容器：名称以 .gatget-new 或 .gatget-swap 结尾，或以 12 个字符加 _ 开头（Compose）。请先在系统上查看并将其删除。';
 
   @override
   String get dkBlockManaged => '此容器由其他程序管理。请在该程序中更新。';
@@ -1758,6 +1759,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return '回退到 $name 的先前版本？';
   }
+
+  @override
+  String get dkRootless => 'Docker 在此以无 root 方式为单个用户运行，应用不管理它。';
 
   @override
   String dkRunningOf(int running, int total) {
@@ -2450,6 +2454,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmFindSpace => '是什么占用了空间？';
 
   @override
+  String fmFirst(String name) {
+    return '接下来传输 $name';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件夹');
     return '$_temp0';
@@ -2488,9 +2497,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmHiddenHint => '以点开头的名称，包括本应用的备份';
-
-  @override
-  String get fmHomeEmpty => '通过 SFTP 查看服务器、虚拟机和容器中的文件。只需要一个 SSH 连接，与终端使用的相同。';
 
   @override
   String get fmHomeFolder => '个人文件夹';
@@ -2698,6 +2704,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmPathInvalid => '路径必须以 / 开头';
 
   @override
+  String fmPause(String name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String get fmPauseAll => '全部暂停';
+
+  @override
+  String fmPaused(String amount) {
+    return '已暂停：$amount';
+  }
+
+  @override
   String get fmPermissions => '权限';
 
   @override
@@ -2851,6 +2870,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmReplaceWith => '替换为';
+
+  @override
+  String get fmResumeAll => '全部继续';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3084,7 +3106,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => '传输期间请保持应用打开。';
+  String get fmTransfersHint => '传输时请保持应用打开。中断的内容稍后可以继续，重启后也可以。';
 
   @override
   String get fmTransfersOk => '没有错误';
@@ -3158,6 +3180,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmUndo => '撤销';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '有 $n 个名称在那边不可用，已跳过');
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => '取消固定';
 
   @override
@@ -3177,6 +3205,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmVerified => '已校验';
+
+  @override
+  String get fmVerifyUploads => '上传后回读';
+
+  @override
+  String get fmVerifyUploadsHint => '将已到达的内容与文件比较，会再消耗同样多的流量。';
 
   @override
   String fmVerifying(String amount) {
@@ -3205,6 +3239,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmWaiting => '等待中';
+
+  @override
+  String fmWaitingAt(int n) {
+    return '等待中，第 $n 位';
+  }
 
   @override
   String get fmWorldWritable => '系统上的每个用户都可以更改它。';
@@ -4891,7 +4930,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noServer => '没有服务器';
 
   @override
-  String get noServerHint => '添加你的 Proxmox VE 服务器，或先体验演示。';
+  String get noServerHint => '此部分属于 Proxmox VE。连接服务器后即可使用。';
 
   @override
   String get noSnapshots => '尚无快照。';
@@ -5612,6 +5651,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get saConnections => '连接';
+
+  @override
+  String get saEmpty => '设置第一个连接：服务器、NAS、云存储或本机文件夹。';
+
+  @override
+  String get saProxmoxHint => '增加节点、容器、虚拟机、负载和备份';
+
+  @override
+  String get saSystemsEmpty => '通过 SSH 访问的系统会显示在这里。';
+
+  @override
   String get sameStorage => '与源相同的存储';
 
   @override
@@ -5722,6 +5773,313 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSecurity => '安全';
+
+  @override
+  String get shAdd => '添加连接';
+
+  @override
+  String get shAddressInvalid => '地址无效';
+
+  @override
+  String get shAllGood => '一切正常：连接、登录和文件。';
+
+  @override
+  String get shAppPassword => '应用密码';
+
+  @override
+  String get shAppPasswordHelp => '在 Nextcloud 的“设置 › 安全”中创建，可随时在那里撤销。';
+
+  @override
+  String get shBrowser => '在浏览器中登录';
+
+  @override
+  String get shBrowserHint => 'Nextcloud 会为本应用单独创建应用密码，双重验证也适用。应用不会看到你的真实密码。';
+
+  @override
+  String get shBrowserPinned => '浏览器不认识此证书，会显示警告。输入密码之前，请在浏览器中将其与你确认过的指纹进行比对。或者自行在 Nextcloud 中创建应用密码，并在此处输入。';
+
+  @override
+  String get shBrowserWaiting => '正在等待你在浏览器中允许访问…';
+
+  @override
+  String get shByHand => '手动输入应用密码';
+
+  @override
+  String get shCertConfirmed => '你已确认的证书';
+
+  @override
+  String get shCertForget => '忘记证书';
+
+  @override
+  String get shConnectSave => '连接并保存';
+
+  @override
+  String get shDavAddress => '地址';
+
+  @override
+  String get shDavAddressHelp => '对于 Nextcloud，填写你在浏览器中打开的地址即可。';
+
+  @override
+  String get shDelete => '删除连接';
+
+  @override
+  String get shDeleteBody => '只会移除保存在本应用中的连接及其密码，不会删除任何文件。';
+
+  @override
+  String get shDeleteDevice => '移除文件夹';
+
+  @override
+  String get shDeleteDeviceBody => '应用会放弃对此文件夹的访问权限，文件保持不动。';
+
+  @override
+  String get shDiagnose => '检查连接';
+
+  @override
+  String get shDomain => '域';
+
+  @override
+  String get shDomainHelp => '仅用于 Windows 域账户';
+
+  @override
+  String get shEdit => '编辑连接';
+
+  @override
+  String get shEncrypted => '仅限加密连接';
+
+  @override
+  String get shEncryptedHint => '拒绝不支持 SMB 3 加密的服务器。不启用时，内容始终防篡改，并在服务器支持时加密。';
+
+  @override
+  String get shErrAccount => '该账户无法登录';
+
+  @override
+  String get shErrAccountHint => '账户被锁定、停用或需要先修改密码，只能在服务器上解决。';
+
+  @override
+  String get shErrBusy => '尝试次数过多';
+
+  @override
+  String get shErrBusyHint => '服务器要求稍候，请几分钟后重试。';
+
+  @override
+  String get shErrCert => '证书不受信任';
+
+  @override
+  String get shErrCertHint => '它不是你确认过的证书，或无人为其担保。如果不是你自己更换的，请不要连接。可在连接设置中查看。';
+
+  @override
+  String get shErrFolder => '无法访问文件夹';
+
+  @override
+  String get shErrFolderHint => '文件夹被移动或删除、存储卡已取出，或 Android 收回了权限。请重新选择。';
+
+  @override
+  String get shErrForbidden => '没有访问权限';
+
+  @override
+  String get shErrForbiddenHint => '登录成功，但此用户无权打开。';
+
+  @override
+  String get shErrGuest => '仅以访客身份登录';
+
+  @override
+  String get shErrGuestHint => '服务器不认识此用户，会让你以无保护的访客身份进入。请检查用户名。';
+
+  @override
+  String get shErrLostHint => '连接已中断，请重试。';
+
+  @override
+  String get shErrMaintenance => '服务器正在维护';
+
+  @override
+  String get shErrMaintenanceHint => '请在维护结束后重试。';
+
+  @override
+  String get shErrMissing => '服务器上未找到';
+
+  @override
+  String get shErrMissingHint => '服务器上不存在该共享或地址，请检查拼写。';
+
+  @override
+  String get shErrMoved => '服务器将应用重定向到别处';
+
+  @override
+  String get shErrMovedHint => '为确保密码只发送到你输入的地址，应用不会跟随。请输入最终地址。';
+
+  @override
+  String get shErrOld => '仅支持 SMB 1';
+
+  @override
+  String get shErrOldHint => '此服务器仅提供过时且不安全的 SMB 1。请在服务器上启用 SMB 2 或 3。';
+
+  @override
+  String get shErrPassword => '需要密码';
+
+  @override
+  String get shErrPasswordHint => '此连接没有保存密码。';
+
+  @override
+  String get shErrPlain => '服务器不加密';
+
+  @override
+  String get shErrPlainHint => '你要求加密，但此服务器不提供。请在服务器上启用，或在此连接中更改。';
+
+  @override
+  String get shErrService => '那里响应的是其他服务';
+
+  @override
+  String get shErrServiceHint => '服务器可访问，但不支持此协议。请检查地址和端口。';
+
+  @override
+  String get shErrSignInHint => '服务器拒绝此用户名和密码。';
+
+  @override
+  String get shErrTampered => '传输途中内容被更改';
+
+  @override
+  String get shErrTamperedHint => '某个响应的签名不正确，应用已断开连接。如果再次发生，可能有人在干扰。';
+
+  @override
+  String get shErrUnsafe => '无法建立安全连接';
+
+  @override
+  String get shErrUnsafeHint => '应用与服务器未能就安全方式达成一致，应用不会降低要求。';
+
+  @override
+  String shExists(String name) {
+    return '$name 已设置';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect，已加密';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect，无任何保护（访客）';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect，防篡改但未加密';
+  }
+
+  @override
+  String get shFolderAgain => '重新选择文件夹';
+
+  @override
+  String get shFolderOther => '此文件夹属于其他应用。请选择内部存储、存储卡或 U 盘中的文件夹。';
+
+  @override
+  String get shGroup => '共享与云';
+
+  @override
+  String get shGroupDevice => '此手机';
+
+  @override
+  String get shGuest => '不使用账户（访客）';
+
+  @override
+  String get shGuestHint => '访客没有任何保护：同一网络中的任何人都可能读取或篡改传输内容。仅用于本就公开的文件。';
+
+  @override
+  String get shHomeEmpty => '在这里管理服务器、NAS、云端以及此手机文件夹中的文件：通过 SSH、SMB、WebDAV 或 Proxmox。';
+
+  @override
+  String get shHttpsOnly => '仅支持 https://，否则途中任何人都能读到你的密码。';
+
+  @override
+  String get shKindDav => 'Nextcloud 或 WebDAV';
+
+  @override
+  String get shKindDavHint => '通过 HTTPS 访问的云存储';
+
+  @override
+  String get shKindDevice => '此手机上的文件夹';
+
+  @override
+  String get shKindDeviceHint => '由你在 Android 中选择，应用看不到其他内容。';
+
+  @override
+  String get shKindProxmox => '来自 Proxmox 的系统';
+
+  @override
+  String get shKindProxmoxHint => '节点、虚拟机或容器';
+
+  @override
+  String get shKindSmb => '网络共享 (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS、Samba 或 Windows';
+
+  @override
+  String get shKindSsh => 'SSH 服务器';
+
+  @override
+  String get shKindSshHint => 'Linux 服务器、NAS 或 VPS 的文件和终端';
+
+  @override
+  String get shMore => '更多选项';
+
+  @override
+  String shNameNotHere(String chars) {
+    return '此系统不允许：$chars、CON 之类的名称，以及末尾的点或空格';
+  }
+
+  @override
+  String get shNeedsPassword => '未保存密码时无法在后台同步文件夹。';
+
+  @override
+  String get shNoTrash => '此处没有本应用可用的回收站，删除后无法恢复。';
+
+  @override
+  String get shNoTrashCloud => '应用无法确定服务器是否会将已删除文件保留在自己的回收站中，请勿依赖。';
+
+  @override
+  String get shPassword => '密码';
+
+  @override
+  String get shPlaceRoot => '所有文件';
+
+  @override
+  String get shPlaceShares => '所有共享';
+
+  @override
+  String get shSaveAnyway => '不连接直接保存';
+
+  @override
+  String get shSaved => '连接已保存';
+
+  @override
+  String get shServer => '服务器';
+
+  @override
+  String get shShares => '其他共享';
+
+  @override
+  String get shSharesHelp => '如果服务器不自动列出，请用逗号分隔名称';
+
+  @override
+  String get shSmbAddressHelp => '名称或地址，也可以写成 \\\\nas\\共享名';
+
+  @override
+  String get shStepCertificate => '证书';
+
+  @override
+  String get shStepFiles => '可列出文件';
+
+  @override
+  String get shStepSafe => '已协商安全连接';
+
+  @override
+  String get shStepService => 'WebDAV 有响应';
+
+  @override
+  String get shUser => '用户名';
+
+  @override
+  String get shWhat => '你想添加什么？';
 
   @override
   String get sharedStorage => '共享存储';
@@ -5951,28 +6309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshKeyInvalidHint => '请在主机设置中检查私钥及其密码短语。';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已知 $count 个，名称和地址会自动填入');
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'LXC 容器';
-
-  @override
   String get sshKindNode => 'Proxmox 主机';
-
-  @override
-  String get sshKindNone => '此服务器上没有已知项';
-
-  @override
-  String get sshKindOther => '其他 SSH 服务器';
-
-  @override
-  String get sshKindOtherHint => '任何 Linux 服务器、NAS 或 VPS。地址由您自己输入。';
-
-  @override
-  String get sshKindVm => '虚拟机';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6068,9 +6405,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => '名称无法解析';
-
-  @override
-  String get sshWhat => '您要连接到什么？';
 
   @override
   String sshWhichAddress(String name) {
@@ -6197,6 +6531,370 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get switchServer => '切换服务器';
+
+  @override
+  String get syAccess => '保留权限';
+
+  @override
+  String get syAccessHint => '否则只有你在那边的用户能读取新文件。';
+
+  @override
+  String get syAdd => '新建同步';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return '$name 已没有任何文件。磁盘是否已连接？';
+  }
+
+  @override
+  String get syAlarmMany => '将删除异常多的文件。请先查看列表。';
+
+  @override
+  String get syBoth => '两者';
+
+  @override
+  String get syBothWays => '双向';
+
+  @override
+  String get syBothWaysHint => '任一边的更改都会同步到另一边。';
+
+  @override
+  String get syBusy => '另一个同步正在进行，请稍后再试。';
+
+  @override
+  String get syCharging => '仅在充电时';
+
+  @override
+  String syComparing(String a, String b) {
+    return '正在比较：目前 $a 项和 $b 项';
+  }
+
+  @override
+  String get syConfAsk => '询问我';
+
+  @override
+  String get syConfBoth => '两个都保留';
+
+  @override
+  String syConfFrom(String name) {
+    return '保留 $name 的版本';
+  }
+
+  @override
+  String get syConfKept => '被舍弃的版本会保存在“.gatget-removed”文件夹中，除非你选择永久删除。';
+
+  @override
+  String get syConfNewer => '保留较新的';
+
+  @override
+  String get syConfirm => '确定要同步吗？';
+
+  @override
+  String get syConfirmBody => '这不仅仅是复制新的和已更改的文件：';
+
+  @override
+  String get syConflict => '当文件在两边都被更改时';
+
+  @override
+  String get syConflictBody => '两边内容不同。保留哪个版本？';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个冲突');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => '每天一次';
+
+  @override
+  String get syDelForever => '在那边永久删除';
+
+  @override
+  String get syDelKeep => '移到那边的“.gatget-removed”';
+
+  @override
+  String get syDelNever => '在另一边保留';
+
+  @override
+  String get syDelete => '删除同步';
+
+  @override
+  String get syDeleteBody => '两边的文件都保持不变，只删除设置和历史记录。';
+
+  @override
+  String get syDeletion => '当文件在一边被删除时';
+
+  @override
+  String get syDirection => '方向';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '删除 $n 个');
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => '无需操作';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n 个到 $name';
+  }
+
+  @override
+  String get syEdit => '编辑同步';
+
+  @override
+  String get syEmpty => '让两个文件夹保持一致：手机、NAS、云端或服务器。除非你选择，否则不会删除任何内容。';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '每 $n 小时', one: '每小时');
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return '每 $n 分钟';
+  }
+
+  @override
+  String get syExchange => '替换已更改的大文件';
+
+  @override
+  String get syExchangeHint => '超过 8 MiB 的文件无法安全覆盖，会由新文件取代：保留所有者和权限，但不保留访问列表 (ACL)。';
+
+  @override
+  String get syExclude => '排除';
+
+  @override
+  String get syExcludeHelp => '每行一个，例如 *.tmp、cache/ 或 photos/raw/*';
+
+  @override
+  String get syFilter => '包含的内容';
+
+  @override
+  String get syFolderA => '第一个文件夹';
+
+  @override
+  String get syFolderB => '第二个文件夹';
+
+  @override
+  String get syForAll => '全部应用';
+
+  @override
+  String get syHidden => '包含隐藏文件';
+
+  @override
+  String get syHistory => '历史记录';
+
+  @override
+  String get syLater => '稍后';
+
+  @override
+  String get syMaxSize => '最大文件 (MiB)';
+
+  @override
+  String get syNested => '一个文件夹在另一个里面。请选择两个独立的文件夹。';
+
+  @override
+  String get syNever => '仅手动';
+
+  @override
+  String get syNeverRan => '尚未同步';
+
+  @override
+  String get syNoFolders => '此处没有文件夹';
+
+  @override
+  String get syNoLimit => '留空表示不限制';
+
+  @override
+  String get syNotWhole => '请选择一个文件夹，而不是全部。';
+
+  @override
+  String get syNothing => '没有需要处理的内容。';
+
+  @override
+  String get syNow => '同步';
+
+  @override
+  String syNowOf(String name) {
+    return '同步 $name';
+  }
+
+  @override
+  String get syOneWay => '单向';
+
+  @override
+  String get syOneWayHint => '第一个文件夹是原件，绝不会被更改。';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name 通过其 Proxmox 服务器访问，仅在应用打开且该服务器处于活动状态时有效。';
+  }
+
+  @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 对文件夹');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个文件保留两个版本');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个已更改文件到 $name');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '比较 $n 个大小相同的文件');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '将在 $name 删除 $n 个文件');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个文件将移到 $name 的“.gatget-removed”');
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个新文件到 $name');
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => '预览';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get sySchedule => '自动';
+
+  @override
+  String get syScheduleHint => '具体时间由 Android 决定。每次最多运行十分钟，下次会继续。异常情况、冲突和密码都不会在你不在时处理。';
+
+  @override
+  String get syScheduled => '计划';
+
+  @override
+  String get syStop => '停止';
+
+  @override
+  String get syStopAlarm => '等待你处理：有异常';
+
+  @override
+  String get syStopCancelled => '已停止';
+
+  @override
+  String get syStopGone => '文件夹不存在';
+
+  @override
+  String get syStopLost => '连接中断；下次会继续';
+
+  @override
+  String get syStopNoHost => '连接不存在，或其服务器未激活';
+
+  @override
+  String get syStopOffline => '无法访问';
+
+  @override
+  String get syStopSignIn => '需要登录';
+
+  @override
+  String get syStopTooMany => '超过 200,000 个文件；请选择较小的文件夹';
+
+  @override
+  String get syStopTrust => '服务器的身份证明与之前不同';
+
+  @override
+  String get sySwap => '交换文件夹';
+
+  @override
+  String get syTBroken => '上次运行中断时只覆盖了一部分，目前无法修复。两侧都保持不动。';
+
+  @override
+  String get syTChanged => '期间已更改；下次处理';
+
+  @override
+  String get syTDamaged => '未完整到达，已丢弃';
+
+  @override
+  String get syTFailed => '失败';
+
+  @override
+  String get syTKind => '一边是文件，另一边是文件夹';
+
+  @override
+  String get syTLarge => '已更改且超过 8 MiB；参见“替换已更改的大文件”';
+
+  @override
+  String get syTLink => '链接；既不跟随也不复制';
+
+  @override
+  String get syTName => '另一边不允许此名称';
+
+  @override
+  String get syTPermission => '没有权限';
+
+  @override
+  String get syTSameName => '另一个名称仅大小写不同';
+
+  @override
+  String get syTUnreadable => '无法读取';
+
+  @override
+  String get syTab => '同步';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '跳过 $n 项');
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => '不使用移动数据';
+
+  @override
+  String get syUseFolder => '使用此文件夹';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 个同步将无法再使用');
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => '复制后检查每个文件';
+
+  @override
+  String get syVerifyHint => '读回已到达的内容，会再消耗同样多的流量。';
+
+  @override
+  String get syVpnHint => '只能通过本应用 VPN 访问的内容会在应用打开时同步。';
+
+  @override
+  String get syWeekly => '每周一次';
+
+  @override
+  String get syWhere => '文件夹在哪里？';
 
   @override
   String get systemsHint => '搜索名称、ID、标签或节点';
@@ -6954,6 +7652,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vpnAutomaticValue => '自动';
 
   @override
+  String get vpnByHandHint => '没有 Proxmox 服务器时需手动连接。之后应用的所有连接都经由 VPN。';
+
+  @override
   String get vpnChoose => '选择哪个连接？';
 
   @override
@@ -7357,6 +8058,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vpnUnsupported => '内置 VPN 仅适用于 Android。';
 
   @override
+  String get vpnUpHint => '应用的所有连接都经由 VPN，直到你断开或较长时间离开应用。';
+
+  @override
   String vpnViaProfile(String name) {
     return '通过 $name 连接';
   }
@@ -7379,7 +8083,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => '演示使用逼真的示例数据，无需服务器。';
+  String get welcomeAlone => '不使用 Proxmox 开始';
+
+  @override
+  String get welcomeAloneHint => '可随时添加 Proxmox VE。';
 
   @override
   String get welcomeFeature1 => '负载、实例和备份一目了然 – 轻点一下即可启动、停止或打开控制台。';
@@ -7400,7 +8107,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeFeature3Title => '免费且注重隐私';
 
   @override
-  String get welcomeSubtitle => '现代化的开源 Proxmox VE 助手。';
+  String get welcomeFiles => '服务器、NAS、Nextcloud 与本机文件夹集中一处：编辑、复制、保持同步。';
+
+  @override
+  String get welcomeFilesTitle => '所有文件';
+
+  @override
+  String get welcomeProxmox => '连接 Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => '面向家庭服务器的 Proxmox VE、文件与终端工具，开源。';
 
   @override
   String get welcomeTitle => '欢迎使用 GATGET Node';

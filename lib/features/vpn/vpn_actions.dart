@@ -34,13 +34,14 @@ bool reportConsent(BuildContext context, VpnConsent consent) {
 /// Connects by hand. Another VPN ends only after the user agreed.
 Future<void> connectVpn(BuildContext context, WidgetRef ref, VpnProfile vpn) async {
   final servers = ref.read(serversProvider);
+  final alone = servers.active == null ? vpn : null;
   final linked = servers.profiles.where((s) => vpn.serverIds.contains(s.id));
-  if (linked.isEmpty) return;
-  if (!vpn.serverIds.contains(servers.active?.id)) {
+  if (linked.isEmpty && alone == null) return;
+  if (alone == null && !vpn.serverIds.contains(servers.active?.id)) {
     await ref.read(serversProvider.notifier).setActive(linked.first.id);
   }
   final access = ref.read(remoteAccessProvider.notifier);
-  var consent = await access.connect();
+  var consent = await access.connect(alone: alone);
   if (!context.mounted) return;
   if (consent == VpnConsent.otherVpn) {
     final l = context.l10n;
@@ -53,7 +54,7 @@ Future<void> connectVpn(BuildContext context, WidgetRef ref, VpnProfile vpn) asy
       destructive: true,
     );
     if (!ok || !context.mounted) return;
-    consent = await access.connect(replaceOther: true);
+    consent = await access.connect(replaceOther: true, alone: alone);
     if (!context.mounted) return;
   }
   reportConsent(context, consent);

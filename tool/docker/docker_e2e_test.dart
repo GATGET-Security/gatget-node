@@ -751,4 +751,139 @@ adduser -D -G "\$(stat -c %G /var/run/docker.sock)" plain 2>/dev/null || true'''
     expect(await plain(script), contains('@action=ok'));
     await _sh('docker rm -f crowd-1 crowd-2');
   });
+
+  test('services that share a network card are updated together', () async {
+    await _sh('publish vpn 1.0; publish behind 1.0');
+    await project('shared', '''
+services:
+  vpn: {image: $_r/vpn, stop_grace_period: 1s}
+  app: {image: $_r/behind, network_mode: "service:vpn", stop_grace_period: 1s}
+''');
+    await _sh('publish vpn 2.0');
+    final before = (await _backend.inventory(_target)).project('shared')!;
+    final result = await _change(DockerUnit.project(before.name));
+    expect(result.result, JobResult.succeeded);
+    final i = await _backend.inventory(_target, updates: true);
+    final after = i.project('shared')!;
+    expect(after.containers.every((c) => c.isRunning), isTrue);
+    DockerContainer of(String service) => after.containers.firstWhere((c) => c.service == service);
+    expect(i.image(of('vpn').imageId)!.version, '2.0');
+    // The other one hangs on the new container, not on the one that is gone.
+    expect(await _sh("docker inspect -f '{{.HostConfig.NetworkMode}}' ${of('app').id}"), 'container:${of('vpn').id}');
+    expect(await _sh('docker exec ${of('app').id} hostname'), await _sh('docker exec ${of('vpn').id} hostname'));
+    await _sh('cd /srv/shared && docker compose down 2>&1');
+  });
+
+  test('a container with an address of its own: macvlan is refused, IPv6 is kept', () async {
+    await _sh('''
+publish lan 1.0; docker pull -q $_r/lan
+docker network create -d macvlan --subnet 10.99.0.0/24 -o parent=docker0 lannet
+docker run -d --name lan --network lannet --ip 10.99.0.9 $_r/lan
+publish lan 2.0''');
+    // Two containers with the same address would meet in the network.
+    expect((await _backend.plan(_target, DockerUnit.container((await _container('lan')).id))).blocks, [
+      DockerBlock.networks,
+    ]);
+    await _sh('docker rm -f lan; docker network rm lannet');
+
+    // Not every kernel that runs these tests has IPv6.
+    if (await _sh('ls /proc/net/if_inet6 2>/dev/null || true') == '') {
+      markTestSkipped('no IPv6 in this kernel');
+      return;
+    }
+    await _sh('''
+docker network create --ipv6 --subnet fd00:99::/64 six
+docker run -d --name six --stop-timeout 1 --network six --ip6 fd00:99::9 $_r/lan
+publish lan 3.0''');
+    expect((await _change(DockerUnit.container((await _container('six')).id))).result, JobResult.succeeded);
+    expect(
+      await _sh("docker inspect -f '{{range .NetworkSettings.Networks}}{{.GlobalIPv6Address}}{{end}}' six"),
+      'fd00:99::9',
+    );
+    await _sh('docker rm -f -v \$(docker ps -aq --filter name=six); docker network rm six');
+  });
+
+  test('Swarm looks after its containers, the app only shows them', () async {
+    await _sh(
+      'docker swarm init --advertise-addr 127.0.0.1; docker service create --detach --name svc busybox:1.37 sleep 999',
+    );
+    try {
+      DockerContainer? c;
+      for (var i = 0; i < 30 && c == null; i++) {
+        c = (await _backend.inventory(_target)).containers.where((c) => c.name.startsWith('svc.')).firstOrNull;
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      expect(c!.manager, 'Docker Swarm');
+      expect((await _backend.plan(_target, DockerUnit.container(c.id))).blocks, contains(DockerBlock.managed));
+    } finally {
+      await _sh('docker service rm svc; docker swarm leave --force');
+    }
+  });
+
+  test('dozens of containers are listed completely and in time', () async {
+    await _sh('publish many 1.0; docker pull -q $_r/many');
+    await project(
+      'many',
+      'services:\n${[for (var i = 0; i < 60; i++) '  s$i: {image: $_r/many, stop_grace_period: 0s, network_mode: none}'].join('\n')}',
+    );
+    final watch = Stopwatch()..start();
+    final p = (await _backend.inventory(_target, updates: true)).project('many')!;
+    printOnFailure('${watch.elapsed}');
+    expect(p.containers, hasLength(60));
+    expect(p.containers.every((c) => c.isRunning && c.check?.state == ImageState.current), isTrue);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 60)));
+    expect((await _backend.stats(_target)).length, greaterThanOrEqualTo(60));
+    await _sh('cd /srv/many && docker compose down 2>&1');
+  });
+
+  test('the power fails in the middle of an update of a project: nothing is lost, and it can be done again', () async {
+    await _sh('publish power 1.0');
+    await project('power', '''
+services:
+  a: {image: $_r/power, volumes: ["data:/data"], restart: always, stop_grace_period: 1s}
+  b: {image: $_r/power, restart: always, stop_grace_period: 8s, command: ["sh", "-c", "trap '' TERM; while :; do sleep 1; done"]}
+volumes: {data: }
+''');
+    await _sh('docker exec power-a-1 sh -c "echo kept >/data/file"; publish power 2.0');
+    final unit = const DockerUnit.project('power');
+    final plan = await _backend.plan(_target, unit);
+    expect(plan.blocks, isEmpty);
+    final id = newJobId();
+    await _backend.start(_target, unit, jobId: id, plan: plan);
+    // Both are being replaced: one is new already, the other still stops.
+    await _sh(
+      '''
+for i in \$(seq 200); do docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' | grep -q 'power-a-1.*Up' && [ "\$(docker ps -aq --filter label=com.docker.compose.project=power | wc -l)" -gt 2 ] && break; sleep 0.1; done''',
+    );
+    await Process.run('docker', ['kill', '-s', 'KILL', _name]);
+    expect((await Process.run('docker', ['start', _name])).exitCode, 0);
+    for (var i = 0; i < 60; i++) {
+      final up = await Process.run('docker', [
+        'exec',
+        '-e',
+        'DOCKER_HOST=unix:///var/run/docker.sock',
+        _name,
+        'docker',
+        'info',
+      ]);
+      if (up.exitCode == 0) break;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    await _sh('for i in \$(seq 60); do curl -s -o /dev/null http://$_r/v2/ && break; sleep 0.5; done');
+    // Nothing goes on by itself, and nothing is said to have worked.
+    expect((await _follow(id)).result, isNot(JobResult.succeeded));
+    // The old containers run again with their data; what Compose had made
+    // for them is in the way, and the app says so.
+    expect(await _sh('docker exec power-a-1 cat /data/file'), 'kept');
+    final again = await _backend.plan(_target, unit);
+    expect(again.blocks, [DockerBlock.leftover]);
+    await _sh('docker rm \$(docker ps -aq --filter status=created --filter label=com.docker.compose.project=power)');
+    expect((await _change(unit)).result, JobResult.succeeded);
+    final i = await _backend.inventory(_target, updates: true);
+    final after = i.project('power')!;
+    expect(after.containers, hasLength(2));
+    expect(after.containers.every((c) => c.isRunning && i.image(c.imageId)!.version == '2.0'), isTrue);
+    expect(await _sh('docker exec power-a-1 cat /data/file'), 'kept');
+    await _sh('cd /srv/power && docker compose down -v 2>&1');
+  });
 }

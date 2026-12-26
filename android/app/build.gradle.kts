@@ -1,4 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
@@ -16,6 +18,18 @@ val keystoreProperties = Properties().apply {
 }
 val ownStoreFile: String? = keystoreProperties.getProperty("storeFile")
 
+// Plugins bring their libraries for every processor, also for those Flutter
+// builds no code for. Android then takes the app for one of that processor and
+// cannot start it (docs/adr/0010).
+val abiOf = mapOf(
+    "android-arm" to "armeabi-v7a",
+    "android-arm64" to "arm64-v8a",
+    "android-x64" to "x86_64",
+    "android-x86" to "x86",
+)
+val builtAbis: Set<String> =
+    (findProperty("target-platform") as String?)?.split(",")?.mapNotNull { abiOf[it.trim()] }?.toSet().orEmpty()
+
 android {
     namespace = "dev.gatget.node"
     compileSdk = flutter.compileSdkVersion
@@ -32,6 +46,9 @@ android {
         // Programs for rooted phones, under the GPL. The app does not use
         // them, so it does not ship them (docs/adr/0024).
         jniLibs.excludes += listOf("**/libwg.so", "**/libwg-quick.so")
+        if (builtAbis.isNotEmpty()) {
+            jniLibs.excludes += (abiOf.values - builtAbis).map { "**/$it/*.so" }
+        }
     }
 
     defaultConfig {
@@ -64,6 +81,46 @@ android {
         // No Google-encrypted dependency metadata blob (F-Droid friendly).
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+/** Looks at the finished APK: each processor has everything, and there is no other. */
+abstract class CheckApkLibs : DefaultTask() {
+    @get:InputDirectory
+    abstract val apks: DirectoryProperty
+
+    @get:Input
+    abstract val abis: SetProperty<String>
+
+    @TaskAction
+    fun check() {
+        val files = apks.get().asFile.walk().filter { it.extension == "apk" }.toList()
+        check(files.isNotEmpty()) { "There is no APK to check." }
+        for (apk in files) {
+            val libs = ZipFile(apk).use { zip ->
+                zip.entries().asSequence().map { it.name.split("/") }.filter { it.size == 3 && it[0] == "lib" }
+                    .groupBy({ it[1] }, { it[2] })
+            }
+            check(libs.keys == abis.get()) { "${apk.name} is for ${libs.keys}, not for ${abis.get()}." }
+            for ((abi, names) in libs) {
+                val missing = listOf("libapp.so", "libflutter.so", "libwg-go.so") - names.toSet()
+                check(missing.isEmpty()) { "${apk.name} lacks $missing for $abi." }
+                val unwanted = names.filter { it == "libwg.so" || it == "libwg-quick.so" }
+                check(unwanted.isEmpty()) { "${apk.name} contains $unwanted for $abi." }
+            }
+            logger.lifecycle("${apk.name}: ${libs.map { "${it.key} (${it.value.size})" }}")
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (builtAbis.isEmpty()) return@onVariants
+        val checked = tasks.register<CheckApkLibs>("checkReleaseApkLibs") {
+            apks.set(variant.artifacts.get(SingleArtifact.APK))
+            abis.set(builtAbis)
+        }
+        tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(checked) }
     }
 }
 

@@ -95,8 +95,8 @@ class SshHostList extends ConsumerWidget {
             subtitle: l.sshAddHostHint,
             showChevron: false,
             onTap: () async {
-              final host = await addConnection(context, ref);
-              if (host != null) onOpen(host);
+              final host = await addConnection(context, ref, shell: true);
+              if (host is SshHost) onOpen(host);
             },
           ),
       ],

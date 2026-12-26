@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
 import 'file_sheets.dart';
@@ -140,7 +140,7 @@ Future<ExtractWish?> showExtractPage(
   ArchiveListing listing, {
   required String directory,
   required String folder,
-  required SshHost host,
+  required FileHost host,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute(
     fullscreenDialog: true,
@@ -163,7 +163,7 @@ class ExtractPage extends StatefulWidget {
   final String folder;
 
   /// Where it is unpacked.
-  final SshHost host;
+  final FileHost host;
 
   @override
   State<ExtractPage> createState() => _ExtractPageState();
@@ -284,13 +284,14 @@ class _ExtractPageState extends State<ExtractPage> {
                         errorText: badName ? l.fmNameInvalid : null,
                       ),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.fmExtractKeep),
-                      subtitle: Text(l.fmExtractKeepHint),
-                      value: _keepAccess,
-                      onChanged: (v) => setState(() => _keepAccess = v),
-                    ),
+                    if (widget.host.traits.rights)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.fmExtractKeep),
+                        subtitle: Text(l.fmExtractKeepHint),
+                        value: _keepAccess,
+                        onChanged: (v) => setState(() => _keepAccess = v),
+                      ),
                     Text(l.fmExtractHint, style: muted),
                     const Divider(height: 24),
                   ],

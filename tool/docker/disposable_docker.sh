@@ -17,7 +17,7 @@ for i in "docker:$version-dind" curlimages/curl:8.11.1 registry:2 busybox:1.37; 
   docker image inspect "$i" >/dev/null 2>&1 || docker pull -q "$i"
 done
 # curl is what the app asks registries with; the image has none.
-docker build -q -t "gn-docker:$version" - <<D >/dev/null
+docker build -q --network none -t "gn-docker:$version" - <<D >/dev/null
 FROM curlimages/curl:8.11.1 AS curl
 FROM docker:$version-dind
 COPY --from=curl /usr/bin/curl /usr/bin/curl
@@ -25,7 +25,8 @@ COPY --from=curl /usr/lib/ /opt/curl/
 COPY --from=curl /lib/ /opt/curl/
 RUN mv /usr/bin/curl /usr/bin/curl.bin && printf '#!/bin/sh\nLD_LIBRARY_PATH=/opt/curl exec /usr/bin/curl.bin "\$@"\n' >/usr/bin/curl && chmod 755 /usr/bin/curl
 D
-docker run -d --privileged --name "$name" -e DOCKER_TLS_CERTDIR= --hostname "$name" "gn-docker:$version" \
+# /run is empty after a power failure, as on a real system.
+docker run -d --privileged --tmpfs /run --name "$name" -e DOCKER_TLS_CERTDIR= --hostname "$name" "gn-docker:$version" \
   dockerd --host=unix:///var/run/docker.sock >/dev/null
 for _ in $(seq 60); do docker exec -e DOCKER_HOST=unix:///var/run/docker.sock "$name" docker info >/dev/null 2>&1 && break; sleep 1; done
 docker save registry:2 busybox:1.37 -o "$work/images.tar"

@@ -10,6 +10,7 @@ import 'diagnostics.dart';
 import 'file_home.dart';
 import 'file_transfers.dart';
 import 'network_watch.dart';
+import 'sync_clock.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'ui_state.dart';
@@ -50,7 +51,9 @@ class GatgetApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.overlayStyle(Theme.of(context).brightness),
-        child: AppLockGate(child: NetworkWatcher(child: child ?? const SizedBox.shrink())),
+        child: AppLockGate(
+          child: NetworkWatcher(child: SyncClock(child: child ?? const SizedBox.shrink())),
+        ),
       ),
     );
   }

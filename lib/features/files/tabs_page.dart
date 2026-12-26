@@ -10,7 +10,7 @@ import '../../app/file_browser.dart';
 import '../../app/file_tabs.dart';
 import '../../app/router.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -322,7 +322,7 @@ class _Tab extends StatelessWidget {
     required this.onTap,
     required this.onClose,
   });
-  final SshHost host;
+  final FileHost host;
   final String hostName;
   final String title;
   final bool active;

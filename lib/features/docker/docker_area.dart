@@ -48,6 +48,7 @@ class _DockerAreaPageState extends ConsumerState<DockerAreaPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Docker')),
       body: SessionGate(
+        proxmox: false,
         child: Consumer(
           builder: (context, ref, _) => AsyncView(
             value: ref.watch(maintenanceSummaryProvider),

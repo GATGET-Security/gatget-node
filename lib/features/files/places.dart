@@ -8,7 +8,7 @@ import '../../app/file_browser.dart';
 import '../../app/file_home.dart';
 import '../../app/file_places.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -19,7 +19,7 @@ import 'file_sheets.dart';
 /// user first, then the known ones it has.
 class PlaceGrid extends ConsumerWidget {
   const PlaceGrid({super.key, required this.host, required this.onOpen, this.all = false});
-  final SshHost host;
+  final FileHost host;
 
   /// Gets a path; `~` for the home directory.
   final void Function(String path) onOpen;
@@ -53,14 +53,21 @@ class PlaceGrid extends ConsumerWidget {
     final known = ref.watch(filePlacesProvider(host.id));
     final usual = [
       for (final p in _order)
-        if ((p == '~' || p == RemotePath.root || known.contains(p)) && !own.any((o) => o.path == p)) p,
+        // A share has one beginning, and no home besides it.
+        if ((p == '~' && host.traits.system || p == RemotePath.root || known.contains(p)) &&
+            !own.any((o) => o.path == p))
+          p,
     ];
     // One more is shorter than a line that hides it.
     final split = !all && usual.length > _first + 1;
     final open = !split || ref.watch(fileHomeProvider.select((h) => h.toggled.contains(_group)));
     _PlaceTile usualTile(String p) => _PlaceTile(
       icon: p == '~' ? LucideIcons.house : placeIcon(p),
-      name: p == '~' ? l.fmHomeFolder : placeLabel(l, p) ?? p,
+      name: p == '~'
+          ? l.fmHomeFolder
+          : !host.traits.system && p == RemotePath.root
+          ? (host.traits.sharesOnTop ? l.shPlaceShares : l.shPlaceRoot)
+          : placeLabel(l, p) ?? p,
       path: p,
       onTap: () => onOpen(p),
     );
@@ -90,7 +97,7 @@ class PlaceGrid extends ConsumerWidget {
               label: Text(l.fmMorePlaces(usual.length - _first)),
             ),
           ),
-        if (known.isEmpty)
+        if (known.isEmpty && host.traits.system)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(l.fmPlacesHint, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),
@@ -218,7 +225,7 @@ class _PlaceTile extends StatelessWidget {
 }
 
 /// Quick access of the system the user is on. Returns a path, or `~`.
-Future<String?> showPlacesSheet(BuildContext context, SshHost host) => showAppSheet<String>(
+Future<String?> showPlacesSheet(BuildContext context, FileHost host) => showAppSheet<String>(
   context: context,
   showDragHandle: true,
   builder: (context) => SafeArea(
@@ -249,12 +256,12 @@ Future<String?> showPlacesSheet(BuildContext context, SshHost host) => showAppSh
 );
 
 /// Adds, names, sorts and removes the directories of the user on [host].
-Future<void> showPlacesEditor(BuildContext context, SshHost host) =>
+Future<void> showPlacesEditor(BuildContext context, FileHost host) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => PlacesEditor(host: host)));
 
 class PlacesEditor extends ConsumerWidget {
   const PlacesEditor({super.key, required this.host});
-  final SshHost host;
+  final FileHost host;
 
   Future<void> _edit(BuildContext context, WidgetRef ref, [FilePlace? old]) async {
     final place = await showDialog<FilePlace>(

@@ -1560,7 +1560,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dkBlockLeftover =>
-      'Предыдущее изменение было прервано и оставило второй контейнер (имя оканчивается на .gatget-new или .gatget-swap). Сначала проверьте его в системе.';
+      'Предыдущее изменение прервалось, например из-за отключения питания, и остался второй контейнер: его имя заканчивается на .gatget-new или .gatget-swap либо начинается с 12 символов и _ (Compose). Сначала посмотрите на него в системе и удалите его.';
 
   @override
   String get dkBlockManaged => 'Этим контейнером управляет другая программа. Обновите его там.';
@@ -1931,6 +1931,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String dkRestoreTitle(String name) {
     return 'Вернуться к предыдущей версии $name?';
   }
+
+  @override
+  String get dkRootless => 'Docker работает здесь без root, для одного пользователя. Приложение им не управляет.';
 
   @override
   String dkRunningOf(int running, int total) {
@@ -2713,6 +2716,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmFindSpace => 'Что занимает место?';
 
   @override
+  String fmFirst(String name) {
+    return '$name следующим';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2766,10 +2774,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmHiddenHint => 'Имена, начинающиеся с точки, в том числе копии этого приложения';
-
-  @override
-  String get fmHomeEmpty =>
-      'Просматривайте файлы серверов, ВМ и контейнеров по SFTP. Нужно только SSH-подключение, то же, что и для терминала.';
 
   @override
   String get fmHomeFolder => 'Личная папка';
@@ -3001,6 +3005,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmPathInvalid => 'Путь начинается с /';
 
   @override
+  String fmPause(String name) {
+    return 'Приостановить $name';
+  }
+
+  @override
+  String get fmPauseAll => 'Приостановить все';
+
+  @override
+  String fmPaused(String amount) {
+    return 'Приостановлено на $amount';
+  }
+
+  @override
   String get fmPermissions => 'Права';
 
   @override
@@ -3162,6 +3179,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Заменить на';
+
+  @override
+  String get fmResumeAll => 'Продолжить все';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3434,7 +3454,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Не закрывайте приложение во время передачи.';
+  String get fmTransfersHint =>
+      'Не закрывайте приложение во время передачи. Прерванное можно продолжить позже, даже после перезапуска.';
 
   @override
   String get fmTransfersOk => 'Без ошибок';
@@ -3524,6 +3545,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmUndo => 'Отменить';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n имени там невозможны и пропущены',
+      many: '$n имён там невозможны и пропущены',
+      few: '$n имени там невозможны и пропущены',
+      one: '$n имя там невозможно и пропущено',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'Открепить';
 
   @override
@@ -3544,6 +3578,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmVerified => 'проверено';
+
+  @override
+  String get fmVerifyUploads => 'Перечитывать загруженное';
+
+  @override
+  String get fmVerifyUploadsHint => 'Сравнивает то, что пришло, с файлом. Столько же трафика ещё раз.';
 
   @override
   String fmVerifying(String amount) {
@@ -3573,6 +3613,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmWaiting => 'Ожидает';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'Ожидает, место $n';
+  }
 
   @override
   String get fmWorldWritable => 'Любой пользователь системы сможет это изменить.';
@@ -5511,7 +5556,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noServer => 'Нет сервера';
 
   @override
-  String get noServerHint => 'Добавьте свой сервер Proxmox VE или попробуйте демо.';
+  String get noServerHint => 'Этот раздел относится к Proxmox VE. Подключите сервер, чтобы пользоваться им.';
 
   @override
   String get noSnapshots => 'Снимков пока нет.';
@@ -6306,6 +6351,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get saConnections => 'Подключения';
+
+  @override
+  String get saEmpty => 'Настройте первое подключение: к серверу, NAS, облаку или папке этого телефона.';
+
+  @override
+  String get saProxmoxHint => 'Добавит узлы, контейнеры, ВМ, нагрузку и резервные копии';
+
+  @override
+  String get saSystemsEmpty => 'Здесь появятся системы, доступные по SSH.';
+
+  @override
   String get sameStorage => 'То же хранилище, что у оригинала';
 
   @override
@@ -6417,6 +6474,329 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSecurity => 'Безопасность';
+
+  @override
+  String get shAdd => 'Добавить подключение';
+
+  @override
+  String get shAddressInvalid => 'Это недопустимый адрес';
+
+  @override
+  String get shAllGood => 'Всё работает: подключение, вход и файлы.';
+
+  @override
+  String get shAppPassword => 'Пароль приложения';
+
+  @override
+  String get shAppPasswordHelp => 'В Nextcloud: Настройки › Безопасность. Там его можно отозвать в любой момент.';
+
+  @override
+  String get shBrowser => 'Войти в браузере';
+
+  @override
+  String get shBrowserHint =>
+      'Nextcloud создаст пароль только для этого приложения, в том числе при двухфакторном входе. Ваш настоящий пароль приложение не увидит.';
+
+  @override
+  String get shBrowserPinned =>
+      'Браузер не знает этот сертификат и покажет предупреждение. Прежде чем вводить пароль, сравните его там с подтверждённым отпечатком. Или создайте пароль приложения в Nextcloud сами и введите его здесь.';
+
+  @override
+  String get shBrowserWaiting => 'Ожидание разрешения в браузере…';
+
+  @override
+  String get shByHand => 'Ввести пароль приложения вручную';
+
+  @override
+  String get shCertConfirmed => 'Подтверждённый вами сертификат';
+
+  @override
+  String get shCertForget => 'Забыть сертификат';
+
+  @override
+  String get shConnectSave => 'Подключиться и сохранить';
+
+  @override
+  String get shDavAddress => 'Адрес';
+
+  @override
+  String get shDavAddressHelp => 'Для Nextcloud достаточно адреса, который вы открываете в браузере.';
+
+  @override
+  String get shDelete => 'Удалить подключение';
+
+  @override
+  String get shDeleteBody =>
+      'Исчезнет только сохранённое в приложении подключение с паролем. Ни один файл не удаляется.';
+
+  @override
+  String get shDeleteDevice => 'Убрать папку';
+
+  @override
+  String get shDeleteDeviceBody => 'Приложение отказывается от доступа к этой папке. Файлы остаются на месте.';
+
+  @override
+  String get shDiagnose => 'Проверить подключение';
+
+  @override
+  String get shDomain => 'Домен';
+
+  @override
+  String get shDomainHelp => 'Только для учётных записей домена Windows';
+
+  @override
+  String get shEdit => 'Изменить подключение';
+
+  @override
+  String get shEncrypted => 'Только с шифрованием';
+
+  @override
+  String get shEncryptedHint =>
+      'Отклоняет серверы без шифрования SMB 3. Без этого содержимое всегда защищено от изменений и шифруется, если сервер умеет.';
+
+  @override
+  String get shErrAccount => 'Вход для учётной записи закрыт';
+
+  @override
+  String get shErrAccountHint =>
+      'Она заблокирована, отключена или требует смены пароля. Это решается только на сервере.';
+
+  @override
+  String get shErrBusy => 'Слишком много попыток';
+
+  @override
+  String get shErrBusyHint => 'Сервер просит подождать. Повторите через несколько минут.';
+
+  @override
+  String get shErrCert => 'Сертификату нет доверия';
+
+  @override
+  String get shErrCertHint =>
+      'Это не тот, что вы подтвердили, или за него никто не ручается. Если вы его не меняли, не подключайтесь. Посмотреть его можно в настройках подключения.';
+
+  @override
+  String get shErrFolder => 'Папка недоступна';
+
+  @override
+  String get shErrFolderHint =>
+      'Её переместили или удалили, карта извлечена, или Android отозвал разрешение. Выберите папку заново.';
+
+  @override
+  String get shErrForbidden => 'Нет доступа';
+
+  @override
+  String get shErrForbiddenHint => 'Вход выполнен, но этому пользователю доступ закрыт.';
+
+  @override
+  String get shErrGuest => 'Вход только как гость';
+
+  @override
+  String get shErrGuestHint =>
+      'Сервер не знает этого пользователя и впустил бы вас как гостя без защиты. Проверьте имя.';
+
+  @override
+  String get shErrLostHint => 'Соединение прервано. Повторите попытку.';
+
+  @override
+  String get shErrMaintenance => 'Сервер на обслуживании';
+
+  @override
+  String get shErrMaintenanceHint => 'Повторите, когда оно закончится.';
+
+  @override
+  String get shErrMissing => 'Не найдено на сервере';
+
+  @override
+  String get shErrMissingHint => 'Такой папки или адреса на сервере нет. Проверьте написание.';
+
+  @override
+  String get shErrMoved => 'Сервер перенаправляет в другое место';
+
+  @override
+  String get shErrMovedHint =>
+      'Приложение не следует туда, чтобы пароль попал только на введённый адрес. Введите конечный адрес.';
+
+  @override
+  String get shErrOld => 'Только SMB 1';
+
+  @override
+  String get shErrOldHint => 'Сервер предлагает только устаревший небезопасный SMB 1. Включите на сервере SMB 2 или 3.';
+
+  @override
+  String get shErrPassword => 'Нужен пароль';
+
+  @override
+  String get shErrPasswordHint => 'Для этого подключения пароль не сохранён.';
+
+  @override
+  String get shErrPlain => 'Сервер не шифрует';
+
+  @override
+  String get shErrPlainHint =>
+      'Вы требуете шифрование, но сервер его не предлагает. Включите его там или измените это подключение.';
+
+  @override
+  String get shErrService => 'Там отвечает что-то другое';
+
+  @override
+  String get shErrServiceHint => 'Сервер доступен, но не поддерживает этот протокол. Проверьте адрес и порт.';
+
+  @override
+  String get shErrSignInHint => 'Сервер отклоняет это имя с этим паролем.';
+
+  @override
+  String get shErrTampered => 'Что-то изменено по дороге';
+
+  @override
+  String get shErrTamperedHint =>
+      'Ответ не имел верной подписи. Приложение разорвало соединение. Если это повторится, возможно, кто-то вмешивается.';
+
+  @override
+  String get shErrUnsafe => 'Безопасное соединение невозможно';
+
+  @override
+  String get shErrUnsafeHint =>
+      'Приложение и сервер не договорились о безопасном способе. На меньшее приложение не соглашается.';
+
+  @override
+  String shExists(String name) {
+    return '$name уже настроено';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, с шифрованием';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, без защиты (гость)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, защищено от изменений, но не зашифровано';
+  }
+
+  @override
+  String get shFolderAgain => 'Выбрать папку заново';
+
+  @override
+  String get shFolderOther =>
+      'Эта папка принадлежит другому приложению. Выберите папку во внутренней памяти, на карте или USB-накопителе.';
+
+  @override
+  String get shGroup => 'Общие папки и облака';
+
+  @override
+  String get shGroupDevice => 'Этот телефон';
+
+  @override
+  String get shGuest => 'Без пользователя (гость)';
+
+  @override
+  String get shGuestHint =>
+      'У гостей нет защиты: любой в той же сети может прочитать или изменить передаваемое. Только для и так открытых файлов.';
+
+  @override
+  String get shHomeEmpty =>
+      'Управляйте здесь файлами серверов, NAS и облака, а также папками телефона: по SSH, SMB, WebDAV или через Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Только https:// – иначе пароль можно прочитать по дороге.';
+
+  @override
+  String get shKindDav => 'Nextcloud или WebDAV';
+
+  @override
+  String get shKindDavHint => 'Облачное хранилище по HTTPS';
+
+  @override
+  String get shKindDevice => 'Папка на этом телефоне';
+
+  @override
+  String get shKindDeviceHint => 'Вы выбираете её в Android. Больше приложение ничего не видит.';
+
+  @override
+  String get shKindProxmox => 'Система из Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Узел, виртуальная машина или контейнер';
+
+  @override
+  String get shKindSmb => 'Сетевая папка (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba или Windows';
+
+  @override
+  String get shKindSsh => 'SSH-сервер';
+
+  @override
+  String get shKindSshHint => 'Файлы и терминал Linux-сервера, NAS или VPS';
+
+  @override
+  String get shMore => 'Дополнительно';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'В этой системе нельзя: $chars, имена вроде CON, точка или пробел в конце';
+  }
+
+  @override
+  String get shNeedsPassword => 'Без сохранённого пароля фоновая синхронизация невозможна.';
+
+  @override
+  String get shNoTrash => 'Здесь нет корзины, доступной приложению. Удалённое не вернуть.';
+
+  @override
+  String get shNoTrashCloud =>
+      'Приложение не знает, хранит ли сервер удалённое в своей корзине. Не рассчитывайте на это.';
+
+  @override
+  String get shPassword => 'Пароль';
+
+  @override
+  String get shPlaceRoot => 'Все файлы';
+
+  @override
+  String get shPlaceShares => 'Все общие папки';
+
+  @override
+  String get shSaveAnyway => 'Сохранить без подключения';
+
+  @override
+  String get shSaved => 'Подключение сохранено';
+
+  @override
+  String get shServer => 'Сервер';
+
+  @override
+  String get shShares => 'Другие общие папки';
+
+  @override
+  String get shSharesHelp => 'Имена через запятую, если сервер их не показывает';
+
+  @override
+  String get shSmbAddressHelp => 'Имя или адрес, можно в виде \\\\nas\\папка';
+
+  @override
+  String get shStepCertificate => 'Сертификат';
+
+  @override
+  String get shStepFiles => 'Файлы видны';
+
+  @override
+  String get shStepSafe => 'Безопасное соединение согласовано';
+
+  @override
+  String get shStepService => 'WebDAV отвечает';
+
+  @override
+  String get shUser => 'Имя пользователя';
+
+  @override
+  String get shWhat => 'Что вы хотите добавить?';
 
   @override
   String get sharedStorage => 'Общее хранилище';
@@ -6672,35 +7052,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sshKeyInvalidHint => 'Проверьте закрытый ключ и его парольную фразу в настройках хоста.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Известно $count, имя и адрес подставляются',
-      many: 'Известно $count, имя и адрес подставляются',
-      few: 'Известно $count, имя и адрес подставляются',
-      one: 'Известна $count, имя и адрес подставляются',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Контейнер LXC';
-
-  @override
   String get sshKindNode => 'Узел Proxmox';
-
-  @override
-  String get sshKindNone => 'На этом сервере не известны';
-
-  @override
-  String get sshKindOther => 'Другой SSH-сервер';
-
-  @override
-  String get sshKindOtherHint => 'Любой Linux-сервер, NAS или VPS. Адрес вы вводите сами.';
-
-  @override
-  String get sshKindVm => 'Виртуальная машина';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6798,9 +7150,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Это имя неизвестно';
-
-  @override
-  String get sshWhat => 'К чему подключиться?';
 
   @override
   String sshWhichAddress(String name) {
@@ -6927,6 +7276,459 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get switchServer => 'Сменить сервер';
+
+  @override
+  String get syAccess => 'Переносить права';
+
+  @override
+  String get syAccessHint => 'Иначе новые файлы сможет читать только ваш пользователь.';
+
+  @override
+  String get syAdd => 'Новая синхронизация';
+
+  @override
+  String syAlarmEmpty(String name) {
+    return 'В $name больше нет файлов. Диск подключён?';
+  }
+
+  @override
+  String get syAlarmMany => 'Было бы удалено необычно много файлов. Сначала посмотрите список.';
+
+  @override
+  String get syBoth => 'Обе';
+
+  @override
+  String get syBothWays => 'В обе стороны';
+
+  @override
+  String get syBothWaysHint => 'Изменения с одной стороны переходят на другую.';
+
+  @override
+  String get syBusy => 'Идёт другая синхронизация. Повторите чуть позже.';
+
+  @override
+  String get syCharging => 'Только при зарядке';
+
+  @override
+  String syComparing(String a, String b) {
+    return 'Сравнение: пока $a и $b записей';
+  }
+
+  @override
+  String get syConfAsk => 'Спросить меня';
+
+  @override
+  String get syConfBoth => 'Сохранить оба';
+
+  @override
+  String syConfFrom(String name) {
+    return 'Остаётся файл из $name';
+  }
+
+  @override
+  String get syConfKept =>
+      'Отброшенная версия сохраняется в папке «.gatget-removed», если не выбрано удаление навсегда.';
+
+  @override
+  String get syConfNewer => 'Остаётся более новый';
+
+  @override
+  String get syConfirm => 'Точно синхронизировать?';
+
+  @override
+  String get syConfirmBody => 'Это больше, чем копирование новых и изменённых файлов:';
+
+  @override
+  String get syConflict => 'Если файл изменился с обеих сторон';
+
+  @override
+  String get syConflictBody => 'Они различаются с двух сторон. Какая версия остаётся?';
+
+  @override
+  String syConflicts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n конфликта',
+      many: '$n конфликтов',
+      few: '$n конфликта',
+      one: '$n конфликт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syDaily => 'Раз в день';
+
+  @override
+  String get syDelForever => 'Удалить там навсегда';
+
+  @override
+  String get syDelKeep => 'Переместить там в «.gatget-removed»';
+
+  @override
+  String get syDelNever => 'Оставить на другой стороне';
+
+  @override
+  String get syDelete => 'Удалить синхронизацию';
+
+  @override
+  String get syDeleteBody => 'Файлы с обеих сторон остаются как есть. Удаляются только настройки и история.';
+
+  @override
+  String get syDeletion => 'Если файл удалён с одной стороны';
+
+  @override
+  String get syDirection => 'Направление';
+
+  @override
+  String syDoneDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n удалено',
+      many: '$n удалено',
+      few: '$n удалено',
+      one: '$n удалён',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syDoneNothing => 'Нечего делать';
+
+  @override
+  String syDoneTo(int n, String name) {
+    return '$n в $name';
+  }
+
+  @override
+  String get syEdit => 'Изменить синхронизацию';
+
+  @override
+  String get syEmpty =>
+      'Держите две папки одинаковыми: на этом телефоне, NAS, в облаке или на сервере. Ничего не удаляется, если вы сами это не выберете.';
+
+  @override
+  String syEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Каждые $n часа',
+      many: 'Каждые $n часов',
+      few: 'Каждые $n часа',
+      one: 'Каждый $n час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syEveryMinutes(int n) {
+    return 'Каждые $n минут';
+  }
+
+  @override
+  String get syExchange => 'Заменять большие изменённые файлы';
+
+  @override
+  String get syExchangeHint =>
+      'Файл больше 8 MiB нельзя безопасно перезаписать. Его заменяет новый: владелец и права сохраняются, списки доступа (ACL) — нет.';
+
+  @override
+  String get syExclude => 'Пропускать';
+
+  @override
+  String get syExcludeHelp => 'По одному в строке, например *.tmp, cache/ или photos/raw/*';
+
+  @override
+  String get syFilter => 'Что участвует';
+
+  @override
+  String get syFolderA => 'Первая папка';
+
+  @override
+  String get syFolderB => 'Вторая папка';
+
+  @override
+  String get syForAll => 'Для всех';
+
+  @override
+  String get syHidden => 'Включать скрытые файлы';
+
+  @override
+  String get syHistory => 'История';
+
+  @override
+  String get syLater => 'Позже';
+
+  @override
+  String get syMaxSize => 'Наибольший файл (MiB)';
+
+  @override
+  String get syNested => 'Одна папка лежит внутри другой. Выберите две отдельные.';
+
+  @override
+  String get syNever => 'Только вручную';
+
+  @override
+  String get syNeverRan => 'Ещё не синхронизировано';
+
+  @override
+  String get syNoFolders => 'Здесь нет папок';
+
+  @override
+  String get syNoLimit => 'Пусто — без ограничения';
+
+  @override
+  String get syNotWhole => 'Выберите папку, а не всё сразу.';
+
+  @override
+  String get syNothing => 'Делать нечего.';
+
+  @override
+  String get syNow => 'Синхронизировать';
+
+  @override
+  String syNowOf(String name) {
+    return 'Синхронизировать $name';
+  }
+
+  @override
+  String get syOneWay => 'В одну сторону';
+
+  @override
+  String get syOneWayHint => 'Первая папка — оригинал и никогда не меняется.';
+
+  @override
+  String syOnlyOpen(String name) {
+    return '$name доступен через сервер Proxmox. Это работает, только пока приложение открыто и сервер активен.';
+  }
+
+  @override
+  String syPairs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n пары папок',
+      many: '$n пар папок',
+      few: '$n пары папок',
+      one: '$n пара папок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanBoth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла сохраняются в обеих версиях',
+      many: '$n файлов сохраняются в обеих версиях',
+      few: '$n файла сохраняются в обеих версиях',
+      one: '$n файл сохраняется в обеих версиях',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanChanged(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n изменённых файла в $name',
+      many: '$n изменённых файлов в $name',
+      few: '$n изменённых файла в $name',
+      one: '$n изменённый файл в $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanCompare(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Сравниваются $n файла того же размера',
+      many: 'Сравниваются $n файлов того же размера',
+      few: 'Сравниваются $n файла того же размера',
+      one: 'Сравнивается $n файл того же размера',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanDeleted(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла будут удалены на $name',
+      many: '$n файлов будут удалены на $name',
+      few: '$n файла будут удалены на $name',
+      one: '$n файл будет удалён на $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanMoved(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n файла уйдут в «.gatget-removed» на $name',
+      many: '$n файлов уйдут в «.gatget-removed» на $name',
+      few: '$n файла уйдут в «.gatget-removed» на $name',
+      one: '$n файл уйдёт в «.gatget-removed» на $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syPlanNew(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n новых файла в $name',
+      many: '$n новых файлов в $name',
+      few: '$n новых файла в $name',
+      one: '$n новый файл в $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syPreview => 'Просмотр';
+
+  @override
+  String syProgress(String done, String total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get sySchedule => 'Автоматически';
+
+  @override
+  String get syScheduleHint =>
+      'Точное время выбирает Android. Запуск длится до десяти минут, следующий продолжает. Подозрительное, конфликты и пароли без вас не решаются.';
+
+  @override
+  String get syScheduled => 'по расписанию';
+
+  @override
+  String get syStop => 'Остановить';
+
+  @override
+  String get syStopAlarm => 'Ждёт вас: что-то выглядит неправильно';
+
+  @override
+  String get syStopCancelled => 'Остановлено';
+
+  @override
+  String get syStopGone => 'Папка отсутствует';
+
+  @override
+  String get syStopLost => 'Связь прервалась; следующий запуск продолжит';
+
+  @override
+  String get syStopNoHost => 'Подключения нет или его сервер не активен';
+
+  @override
+  String get syStopOffline => 'Недоступно';
+
+  @override
+  String get syStopSignIn => 'Нужен вход';
+
+  @override
+  String get syStopTooMany => 'Более 200 000 файлов; выберите папку меньше';
+
+  @override
+  String get syStopTrust => 'Сервер подтверждает себя иначе, чем раньше';
+
+  @override
+  String get sySwap => 'Поменять папки местами';
+
+  @override
+  String get syTBroken =>
+      'Перезаписан лишь частично из-за прерванного запуска, и сейчас его нельзя восстановить. На обеих сторонах он не изменяется.';
+
+  @override
+  String get syTChanged => 'Изменился за это время; в следующий раз';
+
+  @override
+  String get syTDamaged => 'Пришёл повреждённым и отброшен';
+
+  @override
+  String get syTFailed => 'Не удалось';
+
+  @override
+  String get syTKind => 'Здесь файл, там папка';
+
+  @override
+  String get syTLarge => 'Изменён и больше 8 MiB; см. «Заменять большие изменённые файлы»';
+
+  @override
+  String get syTLink => 'Ссылка; по ним не переходят и их не копируют';
+
+  @override
+  String get syTName => 'Другая сторона не допускает такое имя';
+
+  @override
+  String get syTPermission => 'Нет прав';
+
+  @override
+  String get syTSameName => 'Другое имя отличается только регистром';
+
+  @override
+  String get syTUnreadable => 'Невозможно открыть';
+
+  @override
+  String get syTab => 'Синхр.';
+
+  @override
+  String syTrouble(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n пропущено',
+      many: '$n пропущено',
+      few: '$n пропущено',
+      one: '$n пропущен',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syUnmetered => 'Не через мобильную сеть';
+
+  @override
+  String get syUseFolder => 'Выбрать эту папку';
+
+  @override
+  String syUsedBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n синхронизации перестанут работать',
+      many: '$n синхронизаций перестанут работать',
+      few: '$n синхронизации перестанут работать',
+      one: '$n синхронизация перестанет работать',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syVerify => 'Проверять каждый файл после копирования';
+
+  @override
+  String get syVerifyHint => 'Считывает обратно то, что пришло. Это столько же трафика ещё раз.';
+
+  @override
+  String get syVpnHint => 'То, что доступно только через VPN приложения, синхронизируется, пока приложение открыто.';
+
+  @override
+  String get syWeekly => 'Раз в неделю';
+
+  @override
+  String get syWhere => 'Где находится папка?';
 
   @override
   String get systemsHint => 'Поиск: имя, ID, тег или узел';
@@ -7718,6 +8520,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vpnAutomaticValue => 'Автоматически';
 
   @override
+  String get vpnByHandHint =>
+      'Без сервера Proxmox вы подключаетесь вручную. Тогда все соединения приложения идут через VPN.';
+
+  @override
   String get vpnChoose => 'Какое подключение?';
 
   @override
@@ -8137,6 +8943,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vpnUnsupported => 'Встроенный VPN доступен только на Android.';
 
   @override
+  String get vpnUpHint =>
+      'Все соединения приложения идут через VPN, пока вы его не отключите или надолго не покинете приложение.';
+
+  @override
   String vpnViaProfile(String name) {
     return 'Подключиться через $name';
   }
@@ -8159,7 +8969,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get welcomeDemoHint => 'В демо используются реалистичные примеры данных, сервер не нужен.';
+  String get welcomeAlone => 'Начать без Proxmox';
+
+  @override
+  String get welcomeAloneHint => 'Proxmox VE можно добавить в любой момент.';
 
   @override
   String get welcomeFeature1 =>
@@ -8182,7 +8995,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get welcomeFeature3Title => 'Свободно и приватно';
 
   @override
-  String get welcomeSubtitle => 'Современный помощник с открытым кодом для Proxmox VE.';
+  String get welcomeFiles =>
+      'Серверы, NAS, Nextcloud и папки этого телефона в одном месте: редактируйте, копируйте и синхронизируйте.';
+
+  @override
+  String get welcomeFilesTitle => 'Все ваши файлы';
+
+  @override
+  String get welcomeProxmox => 'Подключить Proxmox VE';
+
+  @override
+  String get welcomeSubtitle => 'Proxmox VE, файлы и терминал для домашнего сервера. Открытый исходный код.';
 
   @override
   String get welcomeTitle => 'Добро пожаловать в GATGET Node';

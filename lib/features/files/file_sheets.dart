@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/file_browser.dart';
 import '../../app/file_clipboard.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -223,17 +223,25 @@ Future<String?> askFileName(
   required String action,
   String initial = '',
   Set<String> taken = const {},
+  FileTraits traits = FileTraits.unix,
 }) => showDialog<String>(
   context: context,
-  builder: (_) => _NameDialog(title: title, action: action, initial: initial, taken: taken),
+  builder: (_) => _NameDialog(title: title, action: action, initial: initial, taken: taken, traits: traits),
 );
 
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.title, required this.action, required this.initial, required this.taken});
+  const _NameDialog({
+    required this.title,
+    required this.action,
+    required this.initial,
+    required this.taken,
+    required this.traits,
+  });
   final String title;
   final String action;
   final String initial;
   final Set<String> taken;
+  final FileTraits traits;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -261,7 +269,12 @@ class _NameDialogState extends State<_NameDialog> {
     final name = _name.text;
     if (name.isEmpty || name == widget.initial) return null;
     if (!RemotePath.isValidName(name)) return l.fmNameInvalid;
-    if (widget.taken.contains(name)) return l.fmNameTaken;
+    final traits = widget.traits;
+    if (!traits.accepts(name)) return l.shNameNotHere(traits.forbidden.split('').join(' '));
+    final same = traits.caseSensitive
+        ? widget.taken.contains(name)
+        : widget.taken.any((t) => t.toLowerCase() == name.toLowerCase());
+    if (same) return l.fmNameTaken;
     return null;
   }
 
@@ -298,7 +311,7 @@ enum Overwriting { possible, notFolders, notByMoving, tooLarge }
 /// What to do with names that exist at the destination.
 Future<OnConflict?> askConflict(
   BuildContext context, {
-  required SshHost host,
+  required FileHost host,
   required String directory,
   required List<String> names,
   required Overwriting overwrite,
@@ -380,7 +393,7 @@ Future<bool?> askCopyAccess(BuildContext context) => showAppSheet<bool>(
 );
 
 /// Whether to delete for good, or into the trash. `null` for neither.
-Future<bool?> askDelete(BuildContext context, String title, SshHost host) => showAppSheet<bool>(
+Future<bool?> askDelete(BuildContext context, String title, FileHost host) => showAppSheet<bool>(
   context: context,
   showDragHandle: true,
   builder: (context) {
@@ -403,7 +416,16 @@ Future<bool?> askDelete(BuildContext context, String title, SshHost host) => sho
               child: Text(title, style: context.text.titleLarge),
             ),
             Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: HostLine(host)),
-            choice(LucideIcons.archiveRestore, l.fmToTrash, l.fmToTrashHint, forever: false),
+            if (host.traits.rights)
+              choice(LucideIcons.archiveRestore, l.fmToTrash, l.fmToTrashHint, forever: false)
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+                child: Text(
+                  host.kind == FileHostKind.device ? l.shNoTrash : '${l.shNoTrash} ${l.shNoTrashCloud}',
+                  style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+                ),
+              ),
             choice(LucideIcons.trash2, l.deletePermanently, l.fmForeverHint, forever: true),
             const SizedBox(height: 8),
           ],
@@ -416,7 +438,7 @@ Future<bool?> askDelete(BuildContext context, String title, SshHost host) => sho
 /// Which system something is about.
 class HostLine extends StatelessWidget {
   const HostLine(this.host, {super.key, this.path});
-  final SshHost host;
+  final FileHost host;
   final String? path;
 
   @override
@@ -444,7 +466,7 @@ class HostLine extends StatelessWidget {
 Future<({bool keepAccess, bool verify})?> askCrossCopy(
   BuildContext context,
   FileClipboard clip,
-  SshHost to,
+  FileHost to,
   String directory,
 ) => showAppSheet(
   context: context,
@@ -455,7 +477,7 @@ Future<({bool keepAccess, bool verify})?> askCrossCopy(
 class _CrossCopySheet extends StatefulWidget {
   const _CrossCopySheet({required this.clip, required this.to, required this.directory});
   final FileClipboard clip;
-  final SshHost to;
+  final FileHost to;
   final String directory;
 
   @override
@@ -516,13 +538,15 @@ class _CrossCopySheetState extends State<_CrossCopySheet> {
               value: _verify,
               onChanged: (v) => setState(() => _verify = v),
             ),
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(l.fmCrossPrivate),
-              subtitle: Text(l.fmCrossPrivateHint),
-              value: _private,
-              onChanged: (v) => setState(() => _private = v),
-            ),
+            // Elsewhere the server decides who may read a file.
+            if (widget.to.traits.rights)
+              SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                title: Text(l.fmCrossPrivate),
+                subtitle: Text(l.fmCrossPrivateHint),
+                value: _private,
+                onChanged: (v) => setState(() => _private = v),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: FilledButton(
@@ -616,7 +640,7 @@ class _PermissionsSheetState extends State<_PermissionsSheet> {
 Future<({int uid, int gid})?> showOwnerSheet(
   BuildContext context,
   RemoteFile f,
-  SshHost host, {
+  FileHost host, {
   required Accounts users,
   required Accounts groups,
 }) => showAppSheet<({int uid, int gid})>(
@@ -628,7 +652,7 @@ Future<({int uid, int gid})?> showOwnerSheet(
 class _OwnerSheet extends StatefulWidget {
   const _OwnerSheet({required this.file, required this.host, required this.users, required this.groups});
   final RemoteFile file;
-  final SshHost host;
+  final FileHost host;
   final Accounts users;
   final Accounts groups;
 

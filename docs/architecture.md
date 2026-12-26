@@ -20,7 +20,8 @@
 │ ssh/SshTerminalSession, SshExec (dartssh2) · ssh/SshHost (no secrets)       │
 │ maintenance/MaintenanceBackend: live (SSH, pct exec, guest agent) + demo    │
 │ docker/DockerBackend: over the same ways + demo                             │
-│ files/SftpConnection (SFTP over dartssh2), DeviceFiles (pickers) + demo     │
+│ files/ SFTP, SMB, WebDAV, folders of the phone, pickers + demo              │
+│ sync/ pairs, history, Android's clock                                       │
 │ storage/ (KeyValueStore, SecretStore) · servers/ServerProfile · settings/   │
 │ connection/ServerConnector (creates clients/repositories; fake in tests)    │
 └───────────────▲─────────────────────────────────────────────────────────────┘
@@ -36,6 +37,8 @@
 │ scripts and models for containers, Compose projects, plans of updates       │
 ├────────────────────────── core/files/ (pure Dart) ──────────────────────────┤
 │ paths, text files, safe saving, deleting, copying (knows no SSH)            │
+├──────────── core/sync/ · core/smb/ · core/webdav/ (pure Dart) ──────────────┤
+│ compare, plan and synchronise two folders · SMB 2.1–3.1.1 · WebDAV          │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -76,7 +79,7 @@ profile.
 | Systems | `/instances` | nodes (`/instances/node/:node`) and instances |
 | Maintenance | `/maintenance?tab=updates\|backups` | `MaintenanceArea` |
 | Terminal | `/terminal` | sessions and SSH hosts |
-| Data | `/files?tab=files\|storage` | `DataArea`; open folders lie on top (`/files/:host`) |
+| Data | `/files?tab=files\|sync\|storage` | `DataArea`; open folders lie on top (`/files/:host`) |
 
 - **`AreaPage`** holds heading, bar and both halves. Both are kept alive; the hidden one is
   under a muted `TickerMode`, which also pauses its providers.
@@ -181,8 +184,11 @@ storage (shared storages once, unreadable ones flagged).
 [ADR 0035](adr/0035-compact-file-pages.md)
 and [ADR 0036](adr/0036-container-files-through-the-node.md).
 
-- **`RemoteFs`** is the small set of steps SFTP offers; `SftpFs` and `DemoFiles` implement it. All rules (no overwriting unasked, counting before deleting, writing into existing files with a way back, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
+- **`RemoteFs`** is the small set of steps every place offers ([ADR 0040](adr/0040-one-file-manager-for-all-kinds-of-storage.md)); `SftpFs`, `SmbFs`, `WebDavFs`, `DeviceFs` and `DemoFiles` implement it. `FileTraits` says what a place cannot do. Those that only take whole files are a `WholeFileFs`. All rules (no overwriting unasked, counting before deleting, writing into existing files with a way back, resuming) are in `FileOperations` above it, so the demo and the tests go through the same ones.
 - **Connections:** `FileConnections` keeps one per host while a page or transfer holds it, and closes it 45 s later. They end with a switch of the server or the removal of the host.
+- **Shares:** a `FileHost` is an `SshHost` or a `ShareHost` (SMB, WebDAV, folder of the phone). `shareHostsProvider` keeps them, `shareOpenersProvider` opens them, `LiveShareSetup` finds, settles and diagnoses them for `share_page.dart`. A new kind is a class and an entry in `shareOpenersProvider`.
+- **SMB** ([ADR 0045](adr/0045-own-smb-client.md)): `SmbClient` over an `SmbTransport`, in the app an isolate of its own. **WebDAV** ([ADR 0046](adr/0046-own-webdav-client.md)): `WebDavClient` on the TLS rules of the Proxmox client; `WebDavFinder` and `NextcloudLogin` for setting up.
+- **Folder of the phone** ([ADR 0041](adr/0041-folders-of-the-phone.md)): `DeviceFs` → `FolderBridge.kt`.
 - **Places:** `/files` is the first page of the tab (`FilesHomePage`), `/files/:host` the files of a host in it, `/host-files/:host` the same page above the tabs, opened from a system or the terminal.
 - **First page:** `recentFilesProvider` (host, path and time, nothing else), `fileFavoritesProvider(hostId)`, `filePlacesProvider(hostId)` (which well-known directories exist) and `fileTransfersProvider`. `SystemList` puts systems and SSH hosts together from `knownSystemsProvider` and `systemHostsProvider`; `fileHomeProvider` keeps what is pinned and unfolded. It opens no connection. `SshHostList` is shared with the terminal.
 - **System → SSH host:** `fileHostProvider(target.key)`: `MaintenanceRecords.fileLinks`, otherwise the host of maintenance. Only a proposal: `FileLinks.check` decides each time before the files open. A host proves itself (`verifyHost`), or the user has confirmed it for the same system (`EditableConfig.identityMarks`, node certificate) and host key. Maintenance and Docker never read `fileLinks`.
@@ -192,11 +198,31 @@ and [ADR 0036](adr/0036-container-files-through-the-node.md).
 - **Browser:** `fileBrowserProvider((host, tab))` holds path, list, filter and selection; `run` executes an operation and never repeats one.
 - **Tabs:** `fileTabsProvider` holds which host and directory each tab shows and which one is beside the other from 720 dp on. Tabs own no connection. `FileTabsPage` hands the row of tabs and the first menu entries to `FilePane`, so bar and menu are the same with one tab and with many; with two panes it shows them once, above both.
 - **Clipboard:** `fileClipboardProvider` is one for all tabs and remembers the host with its address and host key. It empties when the host leads elsewhere.
-- **Transfers:** `fileTransfersProvider` works through a queue, independent of pages. A `_Job` knows whether and where it can go on. Copies to another system use `TreeCopy`: list everything, build under a hidden name (`NewTree`), read back, then rename.
+- **Transfers:** `fileTransfersProvider` works through a queue, independent of pages. A `_Job` knows whether and where it can go on, and is written down for the time after a restart ([ADR 0043](adr/0043-transfers-that-survive-the-app.md)). Copies to another system use `TreeCopy`: list everything, build under a hidden name (`NewTree`), read back, then rename.
 - **Archives, analysis, trash:** `ArchiveReader`, `ArchiveExtraction`, `ArchiveCreation`, `DiskUsage` and `Trash` in the core, all on `RemoteFs`. `Mount` reads `/proc/self/mounts` to stay on one file system.
 - **Setting up SSH:** `sshSuggestionsProvider` collects names and addresses Proxmox knows; `add_connection.dart` is the wizard for terminal and files. `SshObstacle` says why a connection failed.
 - **Phone:** `DeviceFiles` → `FilesBridge.kt`, Android's pickers and content URIs only.
 - **Screens** call `FileActions`, where every question is asked.
+
+## Synchronisation
+
+`core/sync/`, `data/sync/`, `app/sync_*.dart`, `features/sync/`. Reasons:
+[ADR 0042](adr/0042-folder-synchronisation.md).
+
+```
+SyncTree (both sides) + SyncState (what was the same last time) + SyncRules
+   └─▶ SyncPlan (items, trouble, alarms; only reads) ─▶ SyncEngine.run ─▶ SyncReport
+```
+
+- **`SyncRunner`** opens both sides, compares, runs and writes the history; at most one run at a time in the whole
+  app. `SyncController` starts it for a screen and while the app is open.
+- **By schedule:** `SyncBridge.kt` plans jobs, `SyncJobService.kt` starts an engine without a screen that runs
+  `syncInBackground` → `runScheduledSync`. It has no prompter: whatever needs an answer is left.
+
+## Without a Proxmox server
+
+`noServerProvider` ([ADR 0044](adr/0044-without-a-proxmox-server.md)) lets `features/standalone/` take the place of
+the views that need one. Routes and tabs stay the same.
 
 ## Node page
 
@@ -329,6 +355,7 @@ and sends touches and keys.
 | Real Proxmox VE | The live code against a disposable installation | `tool/pve/` |
 | Real Docker | The Docker scripts against disposable daemons with a registry of their own | `tool/docker/` |
 | Real SSH servers | The file manager against disposable OpenSSH and Dropbear servers | `tool/sftp/` |
+| Real shares and clouds | SMB, WebDAV and copies between systems against disposable Samba, Nextcloud, Apache, nginx, rclone and SFTPGo | `tool/smb/`, `tool/webdav/`, `tool/shares/` |
 | Scripts | The real scripts in disposable containers with apt, dnf and an SSH server (manual) | `tool/maintenance/` |
 | Visual | Screenshot renderer with real fonts (manual) | `tool/screenshots/` |
 

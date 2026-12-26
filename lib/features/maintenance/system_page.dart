@@ -41,11 +41,12 @@ class SystemMaintenancePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final connected = ref.watch(sessionProvider) is SessionConnected;
+    final connected = ref.watch(sessionConnectedProvider) || ref.watch(noServerProvider);
     final target = connected ? ref.watch(maintenanceTargetProvider(targetKey)).value : null;
     return Scaffold(
       appBar: AppBar(title: Text(target == null ? l.mntUpdates : l.mntUpdatesOf(target.name))),
       body: SessionGate(
+        proxmox: false,
         child: Consumer(
           builder: (context, ref, _) => AsyncView(
             value: ref.watch(maintenanceTargetProvider(targetKey)),

@@ -19,6 +19,24 @@ import 'text_file.dart';
 final class NewTree {
   NewTree(this.target);
 
+  /// Goes on with what [save] wrote down, with the [directories] that are in
+  /// it already.
+  factory NewTree.restore(String target, Map<String, Object?> saved, Map<String, RemoteFile?> directories) =>
+      NewTree(target)
+        .._hidden = HiddenFiles.fromJson(saved['path']! as String, saved)
+        .._above = saved['above']! as String
+        .._hasModes = saved['modes'] == true
+        .._made = true
+        .._restored = true
+        .._directories.addAll(directories);
+
+  /// `null` before the hidden directory is there.
+  Map<String, Object?>? save() =>
+      _made ? {'path': _hidden!.path, ..._hidden!.toJson(), 'above': _above, 'modes': _hasModes} : null;
+
+  /// Of an earlier run of the app: any file may be there already, in part.
+  bool _restored = false;
+
   final String target;
 
   /// Where it grows; `null` before [begin].
@@ -29,7 +47,8 @@ final class NewTree {
   late String _above;
 
   /// The file system keeps the permissions it is told. Where it does not
-  /// (FAT, SMB, /etc/pve), nothing can be told by them.
+  /// (FAT, /etc/pve) or there are none (SMB, WebDAV), nothing can be told by
+  /// them.
   bool _hasModes = true;
   bool _made = false;
   bool _placed = false;
@@ -63,8 +82,9 @@ final class NewTree {
     if (_placed) return;
     final hidden = _hidden!;
     if (!_made) {
+      _hasModes = fs.traits.rights;
       try {
-        await fs.makeDirectory(hidden.path, mode: FileOperations.ownDirectory);
+        await fs.makeDirectory(hidden.path, mode: _hasModes ? FileOperations.ownDirectory : null);
       } on RemoteFsException catch (e) {
         // Its name is random: it is from the attempt whose answer was lost.
         if (e.kind != FileFailure.exists) rethrow;
@@ -85,16 +105,18 @@ final class NewTree {
       _made = true;
     }
     if (await _isPlaced(ops)) return;
-    _exposed = await ops.isExposed(_above, _hidden!.uid ?? -1);
+    _exposed = !fs.traits.rights || await ops.isExposed(_above, _hidden!.uid ?? -1);
     await guard(ops);
   }
 
   /// Whether the last step had already given it its name.
   Future<bool> _isPlaced(FileOperations ops) async {
-    if (_finished < _directories.length - 1) return false;
+    // It gets its name last, so with the name everything before was done.
+    if (_finished < _directories.length - 1 && !_restored) return false;
     if (await ops.look(_hidden!.path) != null) return false;
     final there = await ops.look(target);
     if (there == null || !_isOwn(there) || there.uid != _hidden!.uid) return false;
+    _finished = _directories.length - 1;
     return _placed = true;
   }
 
@@ -132,6 +154,9 @@ final class NewTree {
   /// Says later what a directory is to be like: an archive may name it after
   /// what is in it.
   void describe(String inside, RemoteFile like) => _directories[inside] = like;
+
+  /// These were never made.
+  void leaveOut(Iterable<String> inside) => inside.forEach(_directories.remove);
 
   bool hasDirectory(String inside) => _directories.containsKey(inside);
 
@@ -189,7 +214,7 @@ final class NewTree {
     RemoteWriter? writer;
     final hash = verify ? ContentHash() : null;
     try {
-      if (_partial.contains(inside)) {
+      if (_restored || _partial.contains(inside)) {
         final there = await ops.look(path);
         if (there != null) {
           if (there.type != RemoteFileType.file) throw RemoteFsException(FileFailure.changed, path);
@@ -201,10 +226,15 @@ final class NewTree {
             if (!await _isWhereItBelongs(ops, path, given: true)) throw RemoteFsException(FileFailure.changed, path);
             await fs.removeFile(path);
           }
+        } else if (fs case final WholeFileFs whole when resumable) {
+          if (await whole.resumeCreate(path, size: size) case final begun?) {
+            writer = begun.writer;
+            sent = begun.offset;
+          }
         }
       }
       _partial.add(inside);
-      writer ??= await fs.create(path, private: true);
+      writer ??= await fs.create(path, private: true, size: size);
       // Before the first byte: its name may have led somewhere else.
       if (!await _isWhereItBelongs(ops, path)) throw RemoteFsException(FileFailure.changed, path);
       onProgress?.call(sent);
@@ -243,8 +273,11 @@ final class NewTree {
   /// is not possible, or if another user could have put something else in its
   /// place: writing into a file that is not ours would destroy it.
   Future<RemoteWriter?> _reopen(FileOperations ops, RemoteFile there, Stream<Uint8List> Function(int) open) async {
+    // It only is there because it is complete: whether it is the right one,
+    // reading it again would tell. Sending it again does not take longer.
+    if (!ops.fs.traits.partialWrites) return null;
     // It was private, and gets other attributes only at the end.
-    if (_exposed && (there.uid != _hidden!.uid || (there.mode ?? 0) & 0xfff != 0x180)) return null;
+    if (_exposed && _hasModes && (there.uid != _hidden!.uid || (there.mode ?? 0) & 0xfff != 0x180)) return null;
     final RemoteWriter writer;
     try {
       writer = await ops.fs.openForWriting(there.path, offset: there.size, readable: _exposed);

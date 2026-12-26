@@ -8,7 +8,7 @@ enum AppThemeMode { system, light, dark }
 enum MaintenanceTab { updates, backups }
 
 /// The two halves of the main view "Data".
-enum DataTab { files, storage }
+enum DataTab { files, sync, storage }
 
 /// User preferences. Persisted as JSON in the [KeyValueStore].
 final class AppSettings {
@@ -25,6 +25,8 @@ final class AppSettings {
     this.updateCheck = false,
     this.maintenanceTab = MaintenanceTab.updates,
     this.dataTab = DataTab.files,
+    this.verifyUploads = true,
+    this.standalone = false,
     this.dashboard = DashboardLayout.standard,
   });
 
@@ -44,6 +46,8 @@ final class AppSettings {
     updateCheck: j['updateCheck'] as bool? ?? false,
     maintenanceTab: MaintenanceTab.values.asNameMap()[j['maintenanceTab']] ?? MaintenanceTab.updates,
     dataTab: DataTab.values.asNameMap()[j['dataTab']] ?? DataTab.files,
+    verifyUploads: j['verifyUploads'] != false,
+    standalone: j['standalone'] == true,
     dashboard: DashboardLayout.of([...(j['dashboard'] as List? ?? const []).whereType<String>()]),
   );
 
@@ -98,6 +102,12 @@ final class AppSettings {
   final MaintenanceTab maintenanceTab;
   final DataTab dataTab;
 
+  /// Servers send back what was uploaded, to compare it.
+  final bool verifyUploads;
+
+  /// The user chose to start without a Proxmox server.
+  final bool standalone;
+
   /// The cards of the overview.
   final DashboardLayout dashboard;
 
@@ -116,6 +126,8 @@ final class AppSettings {
     'updateCheck': updateCheck,
     'maintenanceTab': maintenanceTab.name,
     'dataTab': dataTab.name,
+    'verifyUploads': verifyUploads,
+    if (standalone) 'standalone': true,
     if (!dashboard.isStandard) 'dashboard': dashboard.encode(),
   });
 
@@ -133,6 +145,8 @@ final class AppSettings {
     bool? updateCheck,
     MaintenanceTab? maintenanceTab,
     DataTab? dataTab,
+    bool? verifyUploads,
+    bool? standalone,
     DashboardLayout? dashboard,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -147,6 +161,8 @@ final class AppSettings {
     updateCheck: updateCheck ?? this.updateCheck,
     maintenanceTab: maintenanceTab ?? this.maintenanceTab,
     dataTab: dataTab ?? this.dataTab,
+    verifyUploads: verifyUploads ?? this.verifyUploads,
+    standalone: standalone ?? this.standalone,
     dashboard: dashboard ?? this.dashboard,
   );
 }

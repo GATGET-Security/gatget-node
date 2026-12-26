@@ -1054,7 +1054,7 @@
   "dkBlockFilesMissing": "The Compose files are not where the project was started from. A management tool may keep them; then update the project there.",
   "dkBlockGone": "This container or project no longer exists.",
   "dkBlockKept": "The version before the last update is still kept. Remove it first if everything works.",
-  "dkBlockLeftover": "An earlier change was cut off and left a second container behind (name ending in .gatget-new or .gatget-swap). Look at it on the system first.",
+  "dkBlockLeftover": "An earlier change was cut off, for example by a power failure, and left a second container behind: its name ends in .gatget-new or .gatget-swap, or begins with 12 characters and _ (Compose). Look at it on the system first and remove it.",
   "dkBlockManaged": "Another program looks after this container. Update it there.",
   "dkBlockName": "The app cannot work with the name of this container or service.",
   "dkBlockNetwork": "This container shares its network or processes with others. Replacing it alone could cut them off.",
@@ -1233,6 +1233,7 @@
       }
     }
   },
+  "dkRootless": "Docker runs here without root, for a single user. The app does not manage it.",
   "dkRunningOf": "{running} of {total} running",
   "@dkRunningOf": {
     "placeholders": {
@@ -1756,6 +1757,14 @@
   },
   "fmFind": "Find",
   "fmFindSpace": "What takes the space?",
+  "fmFirst": "{name} next",
+  "@fmFirst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmFolders": "{count, plural, =1{{count} folder} other{{count} folders}}",
   "@fmFolders": {
     "placeholders": {
@@ -1797,7 +1806,6 @@
   "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
-  "fmHomeEmpty": "Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.",
   "fmHomeFolder": "Personal folder",
   "fmHomeSearch": "Search systems",
   "fmInPlaceDo": "Write directly",
@@ -1950,6 +1958,23 @@
   "fmPartStart": "Start of the file",
   "fmPath": "Path",
   "fmPathInvalid": "A path starts with /",
+  "fmPause": "Pause {name}",
+  "@fmPause": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPauseAll": "Pause all",
+  "fmPaused": "Paused at {amount}",
+  "@fmPaused": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fmPermissions": "Permissions",
   "fmPermissionsChange": "Change permissions",
   "fmPermissionsOf": "Permissions of {name}",
@@ -2055,6 +2080,7 @@
   "fmReplace": "Replace",
   "fmReplaceAll": "Replace all",
   "fmReplaceWith": "Replace with",
+  "fmResumeAll": "Resume all",
   "fmRetryTransfer": "Transfer {name} again",
   "@fmRetryTransfer": {
     "placeholders": {
@@ -2250,7 +2276,7 @@
       }
     }
   },
-  "fmTransfersHint": "Keep the app open while something is transferred.",
+  "fmTransfersHint": "Keep the app open while something is transferred. What breaks off can go on later, also after a restart.",
   "fmTransfersOk": "Without errors",
   "fmTransfersOpen": "{count, plural, =1{{count} open transfer} other{{count} open transfers}}",
   "@fmTransfersOpen": {
@@ -2315,6 +2341,14 @@
   "fmTwoPanes": "Two windows",
   "fmType": "Type",
   "fmUndo": "Undo",
+  "fmUnfit": "{n, plural, one{1 name is not possible there and was left out} other{{n} names are not possible there and were left out}}",
+  "@fmUnfit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fmUnpin": "Unpin",
   "fmUnreadableName": "The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.",
   "fmUnsaved": "Not saved",
@@ -2322,6 +2356,8 @@
   "fmUnsavedTitle": "Discard changes?",
   "fmUpload": "Upload from the phone",
   "fmVerified": "checked",
+  "fmVerifyUploads": "Read uploads back",
+  "fmVerifyUploadsHint": "Compares what arrived with the file. Takes the same amount of data again.",
   "fmVerifying": "Checking {amount}",
   "@fmVerifying": {
     "placeholders": {
@@ -2344,6 +2380,14 @@
   },
   "fmView": "View",
   "fmWaiting": "Waiting",
+  "fmWaitingAt": "Waiting, place {n}",
+  "@fmWaitingAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fmWorldWritable": "Every user of the system could change this.",
   "fmWrapLines": "Wrap long lines",
   "fmWrite": "Write",
@@ -3508,7 +3552,7 @@
   "noOnlineNode": "No node is online.",
   "noOnlineNodes": "No node is online",
   "noServer": "No server",
-  "noServerHint": "Add your Proxmox VE server or try the demo.",
+  "noServerHint": "This part belongs to Proxmox VE. Connect your server to use it.",
   "noSnapshots": "No snapshots yet.",
   "noStorageFor": "No active storage accepts \"{content}\" on this node.",
   "@noStorageFor": {
@@ -4011,6 +4055,10 @@
       }
     }
   },
+  "saConnections": "Connections",
+  "saEmpty": "Set up your first connection: to a server, a NAS, a cloud or a folder of this phone.",
+  "saProxmoxHint": "Adds nodes, containers, VMs, load and backups",
+  "saSystemsEmpty": "The systems you reach over SSH appear here.",
   "sameStorage": "Same storage as the source",
   "save": "Save",
   "saveAndTest": "Test & save",
@@ -4083,6 +4131,140 @@
   "settingsData": "Data",
   "settingsGeneral": "General",
   "settingsSecurity": "Security",
+  "shAdd": "Add connection",
+  "shAddressInvalid": "This is no valid address",
+  "shAllGood": "Everything works: the connection, the sign-in and the files.",
+  "shAppPassword": "App password",
+  "shAppPasswordHelp": "In Nextcloud under Settings › Security. You can withdraw it there at any time.",
+  "shBrowser": "Sign in in the browser",
+  "shBrowserHint": "Nextcloud then makes an app password just for this app, also with two-factor sign-in. The app never sees your real password.",
+  "shBrowserPinned": "Your browser does not know this certificate and will warn you. Compare it there with the fingerprint you confirmed before you enter your password. Or make an app password in Nextcloud yourself and type it in here.",
+  "shBrowserWaiting": "Waiting for you to allow access in the browser …",
+  "shByHand": "Enter an app password yourself",
+  "shCertConfirmed": "Certificate you confirmed",
+  "shCertForget": "Forget certificate",
+  "shConnectSave": "Connect and save",
+  "shDavAddress": "Address",
+  "shDavAddressHelp": "For Nextcloud the address you open in the browser is enough.",
+  "shDelete": "Delete connection",
+  "shDeleteBody": "Only the connection saved in this app goes, with its password. Not a single file is deleted.",
+  "shDeleteDevice": "Remove folder",
+  "shDeleteDeviceBody": "The app gives back its access to this folder. The files stay where they are.",
+  "shDiagnose": "Check connection",
+  "shDomain": "Domain",
+  "shDomainHelp": "Only for accounts of a Windows domain",
+  "shEdit": "Edit connection",
+  "shEncrypted": "Only with encryption",
+  "shEncryptedHint": "Refuses servers without SMB 3 encryption. Without this, content is always protected against changes, and encrypted if the server can.",
+  "shErrAccount": "The account may not sign in",
+  "shErrAccountHint": "It is locked, switched off, or its password has to be changed first. That can only be solved on the server.",
+  "shErrBusy": "Too many attempts",
+  "shErrBusyHint": "The server asks to wait. Try again in a few minutes.",
+  "shErrCert": "Certificate not trusted",
+  "shErrCertHint": "It is not the one you confirmed, or nobody vouches for it. If you did not change it yourself, do not connect. You can look at it in the settings of the connection.",
+  "shErrFolder": "The folder cannot be reached",
+  "shErrFolderHint": "It was moved or deleted, the memory card is out, or Android took back the permission. Choose the folder again.",
+  "shErrForbidden": "No access",
+  "shErrForbiddenHint": "The sign-in worked, but this user may not open it.",
+  "shErrGuest": "Only signed in as a guest",
+  "shErrGuestHint": "The server does not know this user and would let you in as a guest, without protection. Check the user name.",
+  "shErrLostHint": "The connection broke. Try again.",
+  "shErrMaintenance": "The server is in maintenance",
+  "shErrMaintenanceHint": "Try again when it is done.",
+  "shErrMissing": "Not found on the server",
+  "shErrMissingHint": "The share or the address on the server does not exist. Check how it is written.",
+  "shErrMoved": "The server sends the app elsewhere",
+  "shErrMovedHint": "The app does not follow, so that your password reaches only the address you entered. Enter the final address.",
+  "shErrOld": "Only SMB 1",
+  "shErrOldHint": "This server only offers the outdated SMB 1, which is not safe. Turn on SMB 2 or 3 on the server.",
+  "shErrPassword": "Password needed",
+  "shErrPasswordHint": "There is no saved password for this connection.",
+  "shErrPlain": "The server does not encrypt",
+  "shErrPlainHint": "You asked for encryption, but this server offers none. Turn it on there, or change it in this connection.",
+  "shErrService": "Something else answers there",
+  "shErrServiceHint": "The server can be reached but does not speak this protocol. Check the address and port.",
+  "shErrSignInHint": "The server refuses this user name with this password.",
+  "shErrTampered": "Something was changed on the way",
+  "shErrTamperedHint": "An answer did not carry the right signature. The app ended the connection. If that happens again, someone may be interfering.",
+  "shErrUnsafe": "No safe connection possible",
+  "shErrUnsafeHint": "The app and the server did not agree on a safe method. The app does not go below that.",
+  "shExists": "{name} is set up already",
+  "@shExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactEncrypted": "{dialect}, encrypted",
+  "@shFactEncrypted": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactOpen": "{dialect}, without any protection (guest)",
+  "@shFactOpen": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactSigned": "{dialect}, protected against changes, but not encrypted",
+  "@shFactSigned": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFolderAgain": "Choose the folder again",
+  "shFolderOther": "This folder belongs to another app. Choose one of the internal storage, a memory card or a USB drive.",
+  "shGroup": "Shares and clouds",
+  "shGroupDevice": "This phone",
+  "shGuest": "Without a user (guest)",
+  "shGuestHint": "Guests have no protection: anyone in the same network could read or change what is sent. Only for files that are public anyway.",
+  "shHomeEmpty": "Manage the files of your servers, NAS and cloud here, and of folders on this phone: over SSH, SMB, WebDAV or through Proxmox.",
+  "shHttpsOnly": "Only https:// – otherwise anyone on the way could read your password.",
+  "shKindDav": "Nextcloud or WebDAV",
+  "shKindDavHint": "Cloud storage over HTTPS",
+  "shKindDevice": "Folder on this phone",
+  "shKindDeviceHint": "You choose it in Android. The app sees nothing else.",
+  "shKindProxmox": "System from Proxmox",
+  "shKindProxmoxHint": "Node, virtual machine or container",
+  "shKindSmb": "Network share (SMB)",
+  "shKindSmbHint": "NAS, Samba or Windows",
+  "shKindSsh": "SSH server",
+  "shKindSshHint": "Files and terminal of a Linux server, NAS or VPS",
+  "shMore": "More options",
+  "shNameNotHere": "Not possible on this system: {chars} and names such as CON, or a dot or space at the end",
+  "@shNameNotHere": {
+    "placeholders": {
+      "chars": {
+        "type": "String"
+      }
+    }
+  },
+  "shNeedsPassword": "Without a saved password, folder synchronisation in the background is not possible.",
+  "shNoTrash": "There is no trash here that this app could use. What is deleted is gone.",
+  "shNoTrashCloud": "Whether the server keeps deleted files in a trash of its own, the app cannot tell. Do not count on it.",
+  "shPassword": "Password",
+  "shPlaceRoot": "All files",
+  "shPlaceShares": "All shares",
+  "shSaveAnyway": "Save without a connection",
+  "shSaved": "Connection saved",
+  "shServer": "Server",
+  "shShares": "Other shares",
+  "shSharesHelp": "Names with commas between them, if the server does not list them itself",
+  "shSmbAddressHelp": "Name or address, also as \\\\nas\\share",
+  "shStepCertificate": "Certificate",
+  "shStepFiles": "Files are listed",
+  "shStepSafe": "Safe connection agreed",
+  "shStepService": "WebDAV answers",
+  "shUser": "User name",
+  "shWhat": "What do you want to add?",
   "sharedStorage": "Shared storage",
   "showAll": "Show all",
   "showInstances": "Show instances",
@@ -4249,20 +4431,7 @@
   "sshHostSaved": "SSH host saved",
   "sshKeyInvalid": "Key cannot be read",
   "sshKeyInvalidHint": "Check the private key and its passphrase in the host settings.",
-  "sshKindKnownHint": "{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}",
-  "@sshKindKnownHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sshKindLxc": "LXC container",
   "sshKindNode": "Proxmox host",
-  "sshKindNone": "None known on this server",
-  "sshKindOther": "Other SSH server",
-  "sshKindOtherHint": "Any Linux server, NAS or VPS. You enter the address yourself.",
-  "sshKindVm": "Virtual machine",
   "sshNewHostKeyBody": "This is the first connection to {address}. The server presents this key:",
   "@sshNewHostKeyBody": {
     "placeholders": {
@@ -4339,7 +4508,6 @@
     }
   },
   "sshUnknownNameTitle": "This name is unknown",
-  "sshWhat": "What do you want to connect to?",
   "sshWhichAddress": "Which address of {name}?",
   "@sshWhichAddress": {
     "placeholders": {
@@ -4426,6 +4594,271 @@
   "storageTypeDir": "Directory",
   "swap": "Swap",
   "switchServer": "Switch server",
+  "syAccess": "Carry over permissions",
+  "syAccessHint": "Otherwise only your user there can read new files.",
+  "syAdd": "New sync",
+  "syAlarmEmpty": "{name} has no files any more. Is the disk connected?",
+  "@syAlarmEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syAlarmMany": "Unusually many files would be deleted. Please look at the list first.",
+  "syBoth": "Both",
+  "syBothWays": "Both ways",
+  "syBothWaysHint": "Changes on either side go to the other one.",
+  "syBusy": "Another synchronisation is running. Try again in a moment.",
+  "syCharging": "Only while charging",
+  "syComparing": "Comparing: {a} and {b} entries so far",
+  "@syComparing": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "syConfAsk": "Ask me",
+  "syConfBoth": "Keep both",
+  "syConfFrom": "The one from {name} stays",
+  "@syConfFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syConfKept": "The version that loses is kept in the folder “.gatget-removed”, unless you delete for good.",
+  "syConfNewer": "The newer one stays",
+  "syConfirm": "Really synchronise?",
+  "syConfirmBody": "This goes beyond copying new and changed files:",
+  "syConflict": "If a file changed on both sides",
+  "syConflictBody": "These differ on both sides. Which version stays?",
+  "syConflicts": "{n, plural, one{1 conflict} other{{n} conflicts}}",
+  "@syConflicts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syDaily": "Once a day",
+  "syDelForever": "Delete it there for good",
+  "syDelKeep": "Move it to “.gatget-removed” there",
+  "syDelNever": "Leave it on the other side",
+  "syDelete": "Delete sync",
+  "syDeleteBody": "The files on both sides stay as they are. Only the settings and the history go.",
+  "syDeletion": "If a file was deleted on one side",
+  "syDirection": "Direction",
+  "syDoneDeleted": "{n, plural, one{1 deleted} other{{n} deleted}}",
+  "@syDoneDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syDoneNothing": "Nothing to do",
+  "syDoneTo": "{n} to {name}",
+  "@syDoneTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syEdit": "Edit sync",
+  "syEmpty": "Keep two folders the same: on this phone, a NAS, in a cloud or on a server. Nothing is deleted unless you choose that.",
+  "syEveryHours": "{n, plural, one{Every hour} other{Every {n} hours}}",
+  "@syEveryHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syEveryMinutes": "Every {n} minutes",
+  "@syEveryMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syExchange": "Exchange large changed files",
+  "syExchangeHint": "Over 8 MiB a file cannot be overwritten safely. A new one takes its place: owner and permissions stay, access lists (ACL) do not.",
+  "syExclude": "Leave out",
+  "syExcludeHelp": "One per line, such as *.tmp, cache/ or photos/raw/*",
+  "syFilter": "What takes part",
+  "syFolderA": "First folder",
+  "syFolderB": "Second folder",
+  "syForAll": "For all",
+  "syHidden": "Include hidden files",
+  "syHistory": "History",
+  "syLater": "Later",
+  "syMaxSize": "Largest file (MiB)",
+  "syNested": "One folder lies inside the other. Choose two separate ones.",
+  "syNever": "Only when I tap",
+  "syNeverRan": "Not synchronised yet",
+  "syNoFolders": "No folders in here",
+  "syNoLimit": "Empty means no limit",
+  "syNotWhole": "Choose a folder, not everything there is.",
+  "syNothing": "There is nothing to do.",
+  "syNow": "Synchronise",
+  "syNowOf": "Synchronise {name}",
+  "@syNowOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syOneWay": "One way",
+  "syOneWayHint": "The first folder is the original and is never changed.",
+  "syOnlyOpen": "{name} is reached through its Proxmox server. That works only while the app is open and this server is active.",
+  "@syOnlyOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPairs": "{n, plural, one{1 pair of folders} other{{n} pairs of folders}}",
+  "@syPairs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syPlanBoth": "{n, plural, one{1 file is kept in both versions} other{{n} files are kept in both versions}}",
+  "@syPlanBoth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syPlanChanged": "{n, plural, one{1 changed file to {name}} other{{n} changed files to {name}}}",
+  "@syPlanChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanCompare": "{n, plural, one{1 file of the same size is compared} other{{n} files of the same size are compared}}",
+  "@syPlanCompare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syPlanDeleted": "{n, plural, one{1 file will be deleted on {name}} other{{n} files will be deleted on {name}}}",
+  "@syPlanDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanMoved": "{n, plural, one{1 file goes to “.gatget-removed” on {name}} other{{n} files go to “.gatget-removed” on {name}}}",
+  "@syPlanMoved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPlanNew": "{n, plural, one{1 new file to {name}} other{{n} new files to {name}}}",
+  "@syPlanNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syPreview": "Preview",
+  "syProgress": "{done} of {total}",
+  "@syProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sySchedule": "By itself",
+  "syScheduleHint": "Android decides when exactly. A run may take ten minutes; the next one goes on from there. Nothing alarming, no conflicts and no passwords are decided without you.",
+  "syScheduled": "scheduled",
+  "syStop": "Stop",
+  "syStopAlarm": "Waiting for you: something looks wrong",
+  "syStopCancelled": "Stopped",
+  "syStopGone": "A folder is not there",
+  "syStopLost": "The connection broke; the next run goes on",
+  "syStopNoHost": "The connection is missing, or its server is not active",
+  "syStopOffline": "Not reachable",
+  "syStopSignIn": "Sign-in needed",
+  "syStopTooMany": "More than 200,000 files; choose a smaller folder",
+  "syStopTrust": "The server proves itself differently than before",
+  "sySwap": "Swap folders",
+  "syTBroken": "Only partly overwritten when a run broke off, and cannot be repaired right now. It is left alone on both sides.",
+  "syTChanged": "Changed meanwhile; next time",
+  "syTDamaged": "Did not arrive intact and was discarded",
+  "syTFailed": "Failed",
+  "syTKind": "A file here, a folder there",
+  "syTLarge": "Changed and over 8 MiB; see “Exchange large changed files”",
+  "syTLink": "A link; those are neither followed nor copied",
+  "syTName": "The other side does not allow this name",
+  "syTPermission": "Not permitted",
+  "syTSameName": "Another name differs only in upper and lower case",
+  "syTUnreadable": "Cannot be looked into",
+  "syTab": "Sync",
+  "syTrouble": "{n, plural, one{1 left out} other{{n} left out}}",
+  "@syTrouble": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syUnmetered": "Not over mobile data",
+  "syUseFolder": "Use this folder",
+  "syUsedBy": "{n, plural, one{1 synchronisation will no longer work} other{{n} synchronisations will no longer work}}",
+  "@syUsedBy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syVerify": "Check every file after copying",
+  "syVerifyHint": "Reads back what arrived. That takes the same amount of data again.",
+  "syVpnHint": "What is only reachable through the VPN of this app is synchronised while the app is open.",
+  "syWeekly": "Once a week",
+  "syWhere": "Where is the folder?",
   "systemsHint": "Search name, ID, tag or node",
   "takeSnapshot": "Take snapshot",
   "takeSnapshotOf": "Snapshot of {name}",
@@ -4907,6 +5340,7 @@
   },
   "vpnAutoHint": "Connects only when your server cannot be reached otherwise, and disconnects at home.",
   "vpnAutomaticValue": "Automatic",
+  "vpnByHandHint": "Without a Proxmox server you connect by hand. All connections of the app then go through the VPN.",
   "vpnChoose": "Which connection?",
   "vpnConnect": "Connect",
   "vpnConsentNote": "Android asks once whether GATGET Node may set up a VPN connection. It is used only for the way to your servers.",
@@ -5095,6 +5529,7 @@
   "vpnTitle": "Remote access & VPN",
   "vpnTraffic": "Received / sent",
   "vpnUnsupported": "The built-in VPN is available on Android only.",
+  "vpnUpHint": "All connections of the app go through the VPN until you disconnect or leave the app for longer.",
   "vpnViaProfile": "Connect via {name}",
   "@vpnViaProfile": {
     "placeholders": {
@@ -5115,14 +5550,18 @@
       }
     }
   },
-  "welcomeDemoHint": "The demo uses realistic sample data and needs no server.",
+  "welcomeAlone": "Start without Proxmox",
+  "welcomeAloneHint": "You can add Proxmox VE at any time.",
   "welcomeFeature1": "Load, instances and backups at a glance – start, stop or open a console with one tap.",
   "welcomeFeature1Title": "Your homelab in your pocket",
   "welcomeFeature2": "Direct HTTPS connection with certificate pinning. Secrets stay in the secure storage of your device.",
   "welcomeFeature2Title": "Secure by design",
   "welcomeFeature3": "Free and open source. No account, no cloud, no telemetry, no ads.",
   "welcomeFeature3Title": "Free & private",
-  "welcomeSubtitle": "The modern, open-source companion for Proxmox VE.",
+  "welcomeFiles": "Servers, NAS, Nextcloud and folders of this phone in one place: edit, copy and keep in sync.",
+  "welcomeFilesTitle": "All your files",
+  "welcomeProxmox": "Connect Proxmox VE",
+  "welcomeSubtitle": "Proxmox VE, files and terminal for your home server. Open source.",
   "welcomeTitle": "Welcome to GATGET Node",
   "win11NeedsUefi": "Windows 11 needs UEFI and a TPM; both are added automatically.",
   "windowsHint": "Windows needs VirtIO drivers for the default disk and network devices. Proxmox defaults for Windows use emulated devices instead.",

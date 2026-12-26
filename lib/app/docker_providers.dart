@@ -14,7 +14,7 @@ import 'providers.dart';
 
 /// Docker uses the ways the maintenance backend has to a system.
 final dockerBackendProvider = Provider<DockerBackend>((ref) {
-  final repo = ref.watch(repositoryProvider);
+  final repo = ref.watch(noServerProvider) ? null : ref.watch(repositoryProvider);
   final maintenance = ref.watch(maintenanceBackendProvider);
   if (repo is DemoProxmoxRepository) return DemoDockerBackend(repo, maintenance);
   if (maintenance is LiveMaintenanceBackend) return LiveDockerBackend(maintenance.runner, reader: maintenance.reader);
@@ -71,10 +71,11 @@ class DockerController extends Notifier<Map<String, DockerView>> {
 
   final _running = <String, Future<void>>{};
 
-  String? get _serverId => ref.read(activeServerProvider)?.id;
+  /// Empty without a Proxmox server.
+  String get _serverId => ref.read(activeServerProvider)?.id ?? '';
   DockerView _view(String key) => state[key] ?? const DockerView();
 
-  void _put(String? server, String key, DockerView Function(DockerView) f) {
+  void _put(String server, String key, DockerView Function(DockerView) f) {
     if (ref.mounted && _serverId == server) state = {...state, key: f(_view(key))};
   }
 
@@ -98,8 +99,7 @@ class DockerController extends Notifier<Map<String, DockerView>> {
     }
   }
 
-  Future<void> _load(String? server, MaintenanceTarget target, {required bool updates, SshPrompter? prompter}) async {
-    if (server == null) return;
+  Future<void> _load(String server, MaintenanceTarget target, {required bool updates, SshPrompter? prompter}) async {
     final key = target.key;
     final records = ref.read(maintenanceRecordsProvider(recordsScope(server, key)).notifier);
     _put(server, key, (v) => v.copyWith(loading: true, checking: updates));

@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../files/device_files.dart';
+import 'demo_files.dart';
 
 /// The phone's side of the demo: two sample files to upload, and downloads
 /// that lead nowhere. The demo neither reads nor writes real files.
@@ -37,14 +39,26 @@ final class DemoDeviceFiles implements DeviceFiles {
       yield Uint8List.sublistView(_yaml, offset);
       return;
     }
-    final chunk = Uint8List(1024 * 1024);
-    for (var at = offset; at < _photo; at += chunk.length) {
-      yield Uint8List.sublistView(chunk, 0, _photo - at < chunk.length ? _photo - at : chunk.length);
+    const length = 128 * 1024;
+    for (var at = offset; at < _photo; at += length) {
+      yield DemoFiles.filler(at, min(length, _photo - at));
     }
   }
 
   @override
-  Future<DeviceWriter> write(DevicePlace file) async => const _Nowhere();
+  Future<DeviceWriter> write(DevicePlace file, {int offset = 0}) async => const _Nowhere();
+
+  @override
+  Future<int?> size(DevicePlace file) async => null;
+
+  @override
+  Future<String?> digest(DevicePlace file) async => null;
+
+  @override
+  Future<bool> keep(String ref, {bool write = false}) async => false;
+
+  @override
+  Future<void> release(String ref) async {}
 
   @override
   Future<void> delete(DevicePlace file, {bool onlyEmpty = false}) async {}

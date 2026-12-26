@@ -9,7 +9,7 @@ import '../../app/file_browser.dart';
 import '../../app/file_editor_options.dart';
 import '../../app/recent_files.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/async_view.dart';
@@ -19,7 +19,7 @@ import 'code_field.dart';
 import 'diff_page.dart';
 import 'file_sheets.dart';
 
-Future<void> openFileEditor(BuildContext context, SshHost host, String path, {required FilesAt at}) =>
+Future<void> openFileEditor(BuildContext context, FileHost host, String path, {required FilesAt at}) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => FileEditorPage(host: host, path: path, at: at),
@@ -31,7 +31,7 @@ Future<void> openFileEditor(BuildContext context, SshHost host, String path, {re
 /// [FileOperations.saveText].
 class FileEditorPage extends ConsumerStatefulWidget {
   const FileEditorPage({super.key, required this.host, required this.path, required this.at});
-  final SshHost host;
+  final FileHost host;
   final String path;
 
   /// The browser whose connection it uses.

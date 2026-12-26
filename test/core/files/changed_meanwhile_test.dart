@@ -20,9 +20,9 @@ final class _Hooked implements RemoteFs {
   Future<RemoteWriter> Function(String path, Future<RemoteWriter> Function() open)? aroundReopening;
 
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) async {
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) async {
     await beforeCreate?.call(path);
-    return _fs.create(path, private: private);
+    return _fs.create(path, private: private, size: size);
   }
 
   @override
@@ -66,6 +66,8 @@ final class _Hooked implements RemoteFs {
     return aroundReopening?.call(path, open) ?? open();
   }
 
+  @override
+  FileTraits get traits => _fs.traits;
   @override
   bool get isClosed => _fs.isClosed;
   @override

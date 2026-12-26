@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/files/files.dart';
 import '../data/files/container_command.dart';
+import '../data/files/file_host.dart';
 import '../data/files/sftp_fs.dart';
+import '../data/files/share_exception.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'context_ext.dart';
 
@@ -26,6 +28,7 @@ import 'context_ext.dart';
       },
     );
   }
+  if (error is ShareException) return describeShareFailure(l, error.kind);
   if (error is! RemoteFsException) return null;
   final path = shown(error.path ?? '');
   return switch (error.kind) {
@@ -59,6 +62,54 @@ import 'context_ext.dart';
     FileFailure.failed => (title: l.fmErrFailed, hint: path),
   };
 }
+
+({String title, String hint}) describeShareFailure(AppLocalizations l, ShareFailure kind) => switch (kind) {
+  ShareFailure.unreachable => (title: l.errorConnectionTitle, hint: l.errorConnectionHint),
+  ShareFailure.timeout => (title: l.errorTimeoutTitle, hint: l.errorConnectionHint),
+  ShareFailure.wrongService => (title: l.shErrService, hint: l.shErrServiceHint),
+  ShareFailure.outdated => (title: l.shErrOld, hint: l.shErrOldHint),
+  ShareFailure.unsafe => (title: l.shErrUnsafe, hint: l.shErrUnsafeHint),
+  ShareFailure.notEncrypted => (title: l.shErrPlain, hint: l.shErrPlainHint),
+  ShareFailure.tampered => (title: l.shErrTampered, hint: l.shErrTamperedHint),
+  ShareFailure.signIn => (title: l.errorAuthTitle, hint: l.shErrSignInHint),
+  ShareFailure.passwordRequired => (title: l.shErrPassword, hint: l.shErrPasswordHint),
+  ShareFailure.account => (title: l.shErrAccount, hint: l.shErrAccountHint),
+  ShareFailure.guest => (title: l.shErrGuest, hint: l.shErrGuestHint),
+  ShareFailure.forbidden => (title: l.shErrForbidden, hint: l.shErrForbiddenHint),
+  ShareFailure.notFound => (title: l.shErrMissing, hint: l.shErrMissingHint),
+  ShareFailure.certificate => (title: l.shErrCert, hint: l.shErrCertHint),
+  ShareFailure.redirected => (title: l.shErrMoved, hint: l.shErrMovedHint),
+  ShareFailure.tooManyRequests => (title: l.shErrBusy, hint: l.shErrBusyHint),
+  ShareFailure.maintenance => (title: l.shErrMaintenance, hint: l.shErrMaintenanceHint),
+  ShareFailure.folderGone => (title: l.shErrFolder, hint: l.shErrFolderHint),
+  ShareFailure.lost => (title: l.fmErrLost, hint: l.shErrLostHint),
+  ShareFailure.other => (title: l.errorConnectionTitle, hint: l.errorConnectionHint),
+};
+
+IconData shareErrorIcon(ShareFailure kind) => switch (kind) {
+  ShareFailure.unreachable || ShareFailure.timeout || ShareFailure.lost => LucideIcons.wifiOff,
+  ShareFailure.certificate ||
+  ShareFailure.unsafe ||
+  ShareFailure.outdated ||
+  ShareFailure.notEncrypted ||
+  ShareFailure.tampered => LucideIcons.shieldAlert,
+  ShareFailure.signIn ||
+  ShareFailure.passwordRequired ||
+  ShareFailure.account ||
+  ShareFailure.guest => LucideIcons.keyRound,
+  ShareFailure.forbidden => LucideIcons.lock,
+  _ => LucideIcons.circleAlert,
+};
+
+/// What stands for a connection where the letter of its name does not say
+/// what it is.
+IconData? hostIcon(FileHostKind kind) => switch (kind) {
+  FileHostKind.smb => LucideIcons.hardDrive,
+  FileHostKind.webdav => LucideIcons.cloud,
+  FileHostKind.device => LucideIcons.smartphone,
+  FileHostKind.container => LucideIcons.box,
+  FileHostKind.ssh => null,
+};
 
 /// Why a container could not be opened through its node.
 ({String title, String hint}) describeContainerProblem(AppLocalizations l, ContainerProblem problem) =>

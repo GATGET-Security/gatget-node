@@ -8,7 +8,8 @@ import '../../app/router.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/logo.dart';
 
-/// First start: connect a server or explore the demo homelab.
+/// First start: connect a server, start without one, or explore the demo
+/// homelab.
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
 
@@ -26,6 +27,7 @@ class WelcomePage extends ConsumerWidget {
         Text(l.welcomeSubtitle, style: context.text.bodyLarge?.copyWith(color: c.textMuted)),
         const SizedBox(height: 32),
         _Feature(icon: LucideIcons.layoutDashboard, title: l.welcomeFeature1Title, text: l.welcomeFeature1),
+        _Feature(icon: LucideIcons.folderSync, title: l.welcomeFilesTitle, text: l.welcomeFiles),
         _Feature(icon: LucideIcons.shieldCheck, title: l.welcomeFeature2Title, text: l.welcomeFeature2),
         _Feature(icon: LucideIcons.heartHandshake, title: l.welcomeFeature3Title, text: l.welcomeFeature3),
       ],
@@ -36,22 +38,31 @@ class WelcomePage extends ConsumerWidget {
         FilledButton.icon(
           onPressed: () => context.push(Routes.addServer),
           icon: const Icon(LucideIcons.plus),
-          label: Text(l.addServer),
+          label: Text(l.welcomeProxmox),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
+          onPressed: () async {
+            await ref.read(settingsProvider.notifier).update((s) => s.copyWith(standalone: true));
+            if (context.mounted) context.go(Routes.dashboard);
+          },
+          icon: const Icon(LucideIcons.folderOpen),
+          label: Text(l.welcomeAlone),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l.welcomeAloneHint,
+          textAlign: TextAlign.center,
+          style: context.text.bodySmall?.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: 4),
+        TextButton.icon(
           onPressed: () async {
             await ref.read(serversProvider.notifier).addDemo();
             if (context.mounted) context.go(Routes.dashboard);
           },
-          icon: const Icon(LucideIcons.flaskConical),
+          icon: const Icon(LucideIcons.flaskConical, size: 18),
           label: Text(l.tryDemo),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l.welcomeDemoHint,
-          textAlign: TextAlign.center,
-          style: context.text.bodySmall?.copyWith(color: c.textMuted),
         ),
       ],
     );
@@ -74,7 +85,11 @@ class WelcomePage extends ConsumerWidget {
                     Expanded(
                       child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 32, 24, 8), child: text),
                     ),
-                    Padding(padding: const EdgeInsets.fromLTRB(24, 12, 24, 24), child: buttons),
+                    // Large text on a small phone: both parts scroll.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.62),
+                      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 12, 24, 16), child: buttons),
+                    ),
                   ],
                 ),
         ),

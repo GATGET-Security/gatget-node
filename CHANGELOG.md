@@ -4,6 +4,48 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.13.0] – 2026-12-26
+
+The files of your NAS, your cloud and your phone next to those of your servers,
+folders that stay the same on both sides, and an app that is useful without a Proxmox
+server too. This is a beta: synchronise folders you have a backup of first. Servers,
+SSH hosts, VPN profiles, places, tabs and settings stay.
+
+### Added
+
+- **SMB:** network drives of Samba, Windows and NAS systems. The app finds the shares by itself or you name them. SMB 2.1 to 3.1.1, always signed or encrypted; the old SMB 1 is not in the app at all. A connection check says which step fails.
+- **WebDAV and Nextcloud:** sign in to your Nextcloud in the browser; the app gets a password of its own and gives it back when you delete the connection. An app password typed in works too, and so do other WebDAV servers. HTTPS only; you confirm a self-signed certificate once.
+- **Folders of this phone** in the file manager: internal storage, memory card, USB drive. You pick them in Android's own dialog; the app still has no storage permission.
+- **The same file manager for all of them:** tabs, two panes, favourites, search, editor, archives, and copies from any system to any other. What a system cannot do, such as permissions on SMB, is not offered there.
+- **Sync** as the third part of *Data*: keep two folders the same, on any of these systems, in one direction or both.
+  - You see what will happen before it does.
+  - Changed on both sides? The app asks, or follows the rule you chose. The version that loses is kept in the folder `.gatget-removed`.
+  - Nothing is deleted unless you switch that on. If a folder is suddenly empty or much would be deleted, the run stops and asks you.
+  - By hand or every 15 minutes to 7 days, on Wi-Fi only and while charging if you like. With filters and a history.
+- **Without a Proxmox server:** the app starts with SSH, SMB, WebDAV or a folder of the phone just as well. The overview then shows your connections, synchronisation and VPN. You can add a server at any time.
+
+### Changed
+
+- **Transfers survive the end of the app.** Interrupted ones are listed when you open it again and go on with a tap where they stopped, if the file is still the same. They show speed and remaining time. Uploads and copies are read back and compared before they count as arrived.
+- **Large files to a Nextcloud** are sent in parts, and go on after a break. Other WebDAV servers cannot do that; there an interrupted upload starts again.
+- **Docker:** rootless Docker and Podman are recognised and named. The app does not manage them and says so. Same for Swarm.
+- The welcome page offers three ways: connect Proxmox, start without, or try the demo.
+- **Tested before each release:** no version is published any more without passing the tests against real Samba, Nextcloud and other WebDAV servers.
+
+### Fixed
+
+- **The APK contained small libraries for x86_64** although the app is made for ARM. On such a device, for example some Chromebooks, it would probably not have started. They are gone, and every build checks that.
+- **Read-only files** (mode 0400) copied without root go on after a break too, instead of starting again.
+- **Docker:** after a power failure in the middle of an update of a Compose project, the app called the project "stopped". Now it recognises the half-finished replacement and says what to do.
+
+### Known limitations
+
+- SMB: no Kerberos (domains without NTLM) and no DFS. Permissions and owners are not shown. On Samba before 4.22, links to folders are left alone.
+- WebDAV cannot tell the app when somebody else changes a file at the same moment, except on Nextcloud and Apache.
+- Android decides when a scheduled sync really starts; the battery savers of some makers prevent it. Containers through Proxmox and systems behind the VPN of the app are only synchronised while the app is open.
+- Screen readers: when you add an SSH server, the whole card "Sign-in" is read out as the password field.
+- Sync is no backup.
+
 ## [0.12.1] – 2026-12-26
 
 Less empty space, and more within reach of one thumb. Servers, SSH hosts, VPN

@@ -44,7 +44,7 @@ Future<SystemReport?> checkSystem(
 /// Returns the job, or `null` if nothing was started.
 Future<UpdateJob?> confirmAndInstall(BuildContext context, WidgetRef ref, MaintenanceTarget target) async {
   final serverId = activeServerId(ref);
-  if (serverId == null) return null;
+  if (serverId == null && target.kind != SystemKind.ssh) return null;
   var report = ref.read(maintenanceViewProvider).reports[target.key];
   final open = ref.read(maintenanceViewProvider).openJobOf(target.key);
   if (open != null && open.kind.isDocker) {
@@ -92,7 +92,7 @@ Future<UpdateJob?> confirmAndInstall(BuildContext context, WidgetRef ref, Mainte
           .startUpdate(
             target,
             plan,
-            serverId: serverId,
+            serverId: serverId ?? '',
             prompter: DialogSshPrompter(() => context.mounted ? context : null),
           );
     } on Object catch (e) {

@@ -47,7 +47,7 @@ Future<void> runDockerAction(
 }) async {
   final l = context.l10n;
   final serverId = activeServerId(ref);
-  if (serverId == null) return;
+  if (serverId == null && target.kind != SystemKind.ssh) return;
   Haptics.tap(ref);
   final confirm = switch (action) {
     DockerAction.start => null,
@@ -74,7 +74,7 @@ Future<void> runDockerAction(
           target,
           unit,
           action,
-          serverId: serverId,
+          serverId: serverId ?? '',
           prompter: DialogSshPrompter(() => context.mounted ? context : null),
         );
     if (!context.mounted) return;
@@ -114,7 +114,7 @@ Future<void> changeDockerUnit(
   bool restore = false,
 }) async {
   final serverId = activeServerId(ref);
-  if (serverId == null) return;
+  if (serverId == null && target.kind != SystemKind.ssh) return;
   Haptics.tap(ref);
   final kind = restore ? JobKind.dockerRestore : JobKind.dockerUpdate;
   final open = ref.read(maintenanceViewProvider).openJobOf(target.key);
@@ -147,7 +147,15 @@ Future<void> changeDockerUnit(
     try {
       final job = await ref
           .read(maintenanceProvider.notifier)
-          .startDocker(target, unit, confirmed, name: name, serverId: serverId, restore: restore, prompter: prompter);
+          .startDocker(
+            target,
+            unit,
+            confirmed,
+            name: name,
+            serverId: serverId ?? '',
+            restore: restore,
+            prompter: prompter,
+          );
       if (context.mounted) await openJobPage(context, target, job);
     } on Object catch (e) {
       if (context.mounted) await showErrorDetails(context, e, title: context.l10n.mntNotStarted);

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
-import '../data/ssh/ssh_host.dart';
+import '../data/files/file_host.dart';
 import 'container_files.dart';
 import 'providers.dart';
 
@@ -48,6 +48,8 @@ class FilePlaces extends Notifier<List<String>> {
 
   /// Asks the host. Nobody waits for it, and a failure changes nothing.
   Future<void> look(RemoteFs fs) async {
+    // A share has no directories everybody knows.
+    if (!fs.traits.system) return;
     final found = <String>[];
     for (final path in importantPlaces) {
       try {

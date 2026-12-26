@@ -186,6 +186,9 @@ final class SftpFs implements RemoteFs {
   static const _chunk = 32 * 1024;
 
   @override
+  FileTraits get traits => FileTraits.unix;
+
+  @override
   bool get isClosed => _closed || _client.isClosed;
 
   @override
@@ -445,7 +448,7 @@ final class SftpFs implements RemoteFs {
   }
 
   @override
-  Future<RemoteWriter> create(String path, {bool private = false}) async {
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) async {
     final SftpFile file;
     try {
       file = await _do(

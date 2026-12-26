@@ -42,6 +42,8 @@ final class ContentHash {
     return Uint8List.fromList(_out.value!.bytes);
   }();
 
+  String get hex => sum.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
   bool matches(Uint8List content) => sameBytes(Uint8List.fromList(sha256.convert(content).bytes), sum);
 
   /// Reads the file [path] back and compares.

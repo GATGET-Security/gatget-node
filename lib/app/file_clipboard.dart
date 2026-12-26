@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
-import '../data/ssh/ssh_host.dart';
+import '../data/files/file_host.dart';
 import 'container_files.dart';
 import 'providers.dart';
 
@@ -10,7 +10,7 @@ final class FileClipboard {
   const FileClipboard(this.host, this.files, {required this.move});
 
   /// Where the files are, as the host was when they were picked.
-  final SshHost host;
+  final FileHost host;
   final List<RemoteFile> files;
 
   /// Only within [host]: from one system to another the original stays.
@@ -41,7 +41,7 @@ class FileClipboardController extends Notifier<FileClipboard?> {
     return null;
   }
 
-  void take(SshHost host, List<RemoteFile> files, {required bool move}) =>
+  void take(FileHost host, List<RemoteFile> files, {required bool move}) =>
       state = FileClipboard(host, files, move: move);
 
   void clear() => state = null;

@@ -282,9 +282,9 @@ void main() {
   testWidgets('without a connection the page says what it takes', (tester) async {
     await realFilesApp(tester);
     await _tap(tester, find.text('Data'));
-    expect(find.textContaining('All it takes is an SSH connection'), findsOneWidget);
-    await _tap(tester, find.text('Add SSH host'));
-    await _tap(tester, find.text('Other SSH server'));
+    expect(find.textContaining('over SSH, SMB, WebDAV'), findsOneWidget);
+    await _tap(tester, find.text('Add connection'));
+    await _tap(tester, find.text('SSH server'));
     expect(find.byType(TextField), findsWidgets);
     await unmountApp(tester);
   });

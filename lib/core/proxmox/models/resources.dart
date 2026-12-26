@@ -261,6 +261,9 @@ final class ClusterOverview {
     return ClusterOverview(nodes: nodes, guests: guests, storages: storages, clusterName: clusterName);
   }
 
+  /// Nothing at all, for those who use no Proxmox VE.
+  static const none = ClusterOverview(nodes: [], guests: [], storages: []);
+
   final List<NodeSummary> nodes;
   final List<Guest> guests;
   final List<StorageSummary> storages;

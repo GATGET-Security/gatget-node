@@ -142,6 +142,10 @@ class ServersController extends Notifier<ServersState> {
 
 final activeServerProvider = Provider<ServerProfile?>((ref) => ref.watch(serversProvider.select((s) => s.active)));
 
+/// Whether the app is used without Proxmox VE right now: SSH hosts, shares
+/// and folders only. What does not need a server works all the same.
+final noServerProvider = Provider<bool>((ref) => ref.watch(activeServerProvider) == null);
+
 // -----------------------------------------------------------------------------
 // Session (connection state machine for the active server)
 // -----------------------------------------------------------------------------

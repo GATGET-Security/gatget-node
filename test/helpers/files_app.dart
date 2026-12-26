@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/container_files.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
@@ -45,6 +47,8 @@ Future<({ProviderContainer app, ProvingBackend backend})> realFilesApp(
   String settings = '{"lang":"en","refresh":0}',
   Map<String, String> prefs = const {},
   Size size = const Size(412, 915),
+  // Instead of the simulated files for every host.
+  List<Override>? connections,
 }) async {
   final backend = ProvingBackend(DemoMaintenanceBackend(DemoProxmoxRepository(latency: Duration.zero)));
   final app = await pumpApp(
@@ -59,13 +63,16 @@ Future<({ProviderContainer app, ProvingBackend backend})> realFilesApp(
     prefs: {'settings': settings, 'ssh.hosts': SshHost.encodeList(hosts), ...prefs},
     overrides: [
       maintenanceBackendProvider.overrideWithValue(backend),
-      fileConnectionsProvider.overrideWith((ref) {
-        ref.watch(activeServerProvider.select((s) => s?.id));
-        final files = DemoFiles(latency: latency, bytesPerSecond: 0);
-        final all = FileConnections((_, _) async => files, (id) => ref.read(fileHostsProvider).byId(id));
-        ref.onDispose(all.dispose);
-        return all;
-      }),
+      if (connections != null)
+        ...connections
+      else
+        fileConnectionsProvider.overrideWith((ref) {
+          ref.watch(activeServerProvider.select((s) => s?.id));
+          final files = DemoFiles(latency: latency, bytesPerSecond: 0);
+          final all = FileConnections((_, _) async => files, (id) => ref.read(fileHostsProvider).byId(id));
+          ref.onDispose(all.dispose);
+          return all;
+        }),
     ],
   );
   await app.read(serversProvider.notifier).save(homeServer);
