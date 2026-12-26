@@ -190,8 +190,9 @@ final class SmbConnection implements FileConnection {
 ///
 /// * Links are special files here, never followed when a tree is copied or
 ///   deleted. One that leads to a directory can still be opened like one.
-///   Samba before 4.22 follows its own links and says nothing: there, and
-///   only there, they look like what they lead to.
+///   Samba before 4.22 follows its own links and says nothing. Those that
+///   lead to a directory give themselves away by where that lies ([_Links]);
+///   those that lead to a file look like it.
 /// * There is no [RemoteFile.version]: the dates and numbers a server lists may
 ///   lag behind those of the open file, and would look like a change.
 /// * `in use` is the detail of [FileFailure.failed] when another program has
@@ -395,8 +396,48 @@ final class SmbFs implements RemoteFs {
       await _tree(path);
       return RemoteFile(path: path, type: RemoteFileType.directory);
     }
-    return _client.withHandle(_openAt(path, access: _look, itself: !followLinks), (h) => _describe(path, h));
+    final file = await _client.withHandle(
+      _openAt(path, access: _look, itself: !followLinks),
+      (h) => _describe(path, h),
+    );
+    if (followLinks || file.type != RemoteFileType.directory) return file;
+    // Whoever deletes this one must know whether it is one.
+    final parent = RemotePath.parent(path);
+    final links = _Links();
+    final around = await _openAt(parent, access: _read, kind: SmbKind.directory);
+    await _client.withHandle(Future.value(around), (h) async {
+      links.home = (await _client.dots(h)).self;
+      await for (final part in _client.list(h)) {
+        links.add(part);
+      }
+    });
+    return await _isLink(path, links) ? _asLink(file) : file;
   });
+
+  static RemoteFile _asLink(RemoteFile f) => RemoteFile(
+    path: f.path,
+    type: RemoteFileType.special,
+    targetType: RemoteFileType.directory,
+    modified: f.modified,
+    isMarkedHidden: f.isMarkedHidden,
+  );
+
+  Future<bool> _isLink(String path, _Links links) async {
+    final SmbHandle h;
+    try {
+      h = await _openAt(path, access: _read, itself: true);
+    } on SmbException catch (e) {
+      if (e.status != NtStatus.accessDenied) rethrow;
+      // One that may not be looked through can still say what it is.
+      return _client.withHandle(_openAt(path, access: _look, itself: true), (h) async {
+        return (await _describe(path, h)).type == RemoteFileType.special;
+      });
+    }
+    return _client.withHandle(Future.value(h), (h) async {
+      if ((await _describe(path, h)).type == RemoteFileType.special) return true;
+      return h.info.isDirectory && links.leadAway(await _client.dots(h));
+    });
+  }
 
   /// [h] as it was opened: that answer already has everything.
   Future<RemoteFile> _describe(String path, SmbHandle h) async {
@@ -418,43 +459,53 @@ final class SmbFs implements RemoteFs {
       return;
     }
     final h = await _do(path, () => _openAt(path, access: _read, kind: SmbKind.directory));
+    final links = _Links();
+    final all = <List<RemoteFile>>[];
     final parts = StreamIterator(_client.list(h));
     try {
+      links.home = (await _do(path, () => _client.dots(h))).self;
       while (await _do(path, parts.moveNext)) {
-        yield await _tellLinks([for (final i in parts.current) _file(RemotePath.join(path, i.name), i)]);
+        links.add(parts.current);
+        final files = [for (final i in parts.current) _file(RemotePath.join(path, i.name), i)];
+        // Nobody waits for the directories to see the files.
+        final directories = [
+          for (final f in files)
+            if (f.type == RemoteFileType.directory) f,
+        ];
+        if (directories.isNotEmpty) all.add(directories);
+        if (directories.length < files.length) {
+          yield [
+            for (final f in files)
+              if (f.type != RemoteFileType.directory) f,
+          ];
+        }
       }
     } finally {
       unawaited(parts.cancel());
       _client.closeHandle(h).ignore();
     }
+    for (final part in all) {
+      yield await _tellLinks(part, links);
+    }
   }
 
   /// Samba lists a link to a directory as a directory and only says what it
-  /// is when the link itself is opened. Whoever deletes a tree must know.
-  Future<List<RemoteFile>> _tellLinks(List<RemoteFile> files) async {
-    final directories = [
-      for (final (i, f) in files.indexed)
-        if (f.type == RemoteFileType.directory && !f.hasUnreadableName) i,
-    ];
+  /// is when the link itself is opened, or not even then. Whoever deletes a
+  /// tree must know.
+  Future<List<RemoteFile>> _tellLinks(List<RemoteFile> files, _Links links) async {
     Future<void> look(int at) async {
       final f = files[at];
+      if (f.hasUnreadableName) return;
       try {
-        if ((await stat(f.path, followLinks: false)).type != RemoteFileType.special) return;
-        files[at] = RemoteFile(
-          path: f.path,
-          type: RemoteFileType.special,
-          targetType: RemoteFileType.directory,
-          modified: f.modified,
-          isMarkedHidden: f.isMarkedHidden,
-        );
+        if (await _do(f.path, () => _isLink(f.path, links))) files[at] = _asLink(f);
       } on RemoteFsException catch (e) {
         // One that may not be looked at cannot be looked through either.
         if (e.kind == FileFailure.lost) rethrow;
       }
     }
 
-    for (var i = 0; i < directories.length; i += _together) {
-      await Future.wait(directories.skip(i).take(_together).map(look));
+    for (var i = 0; i < files.length; i += _together) {
+      await Future.wait([for (var n = i; n < min(i + _together, files.length); n++) look(n)]);
     }
     return files;
   }
@@ -753,4 +804,25 @@ final class _SmbWriter implements RemoteWriter {
       // Nothing was promised.
     }
   }
+}
+
+/// Finds the links to directories a server keeps to itself, by the numbers of
+/// the directories: what a link leads to lies in another directory than the
+/// link, or has the same number as something next to it. In that case nobody
+/// can tell which of the two is the link, and both are taken for one: nothing
+/// is copied or deleted by mistake.
+final class _Links {
+  /// The directory everything is looked at in.
+  int home = 0;
+  final _seen = <int>{};
+  final _twice = <int>{};
+
+  void add(List<SmbInfo> part) {
+    for (final i in part) {
+      if (i.isDirectory && i.id != 0 && !_seen.add(i.id)) _twice.add(i.id);
+    }
+  }
+
+  bool leadAway(({int self, int parent}) at) =>
+      home != 0 && at.parent != 0 && at.parent != home || at.self != 0 && _twice.contains(at.self);
 }

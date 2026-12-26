@@ -35,8 +35,16 @@ RUN useradd -m -u 3000 tester && useradd -m -u 3001 other && useradd -m -u 3002 
 D
 fi
 ports=(4450 4451 4452 4453 4454 4455 4456 4457 4458 4459 4460 4461 4462 4470)
-docker run -d --init --name "$name" --hostname "$name" \
-  $(printf -- '-p 127.0.0.1::%s ' "${ports[@]}") \
+# A Docker without a network of its own shares that of the computer; the
+# servers then only listen to the computer itself.
+if docker network inspect bridge >/dev/null 2>&1; then
+  shared=
+  net=(--hostname "$name" $(printf -- '-p 127.0.0.1::%s ' "${ports[@]}"))
+else
+  shared=1
+  net=(--network host)
+fi
+docker run -d --init --name "$name" -e SHARED="$shared" "${net[@]}" \
   --tmpfs /srv/small:size=2m,mode=1777 "$image" sleep infinity >/dev/null
 docker exec -i "$name" bash -es >"$out/server.env" <<'S'
 umask 022
@@ -67,6 +75,7 @@ server() { # port, settings
   printing = bsd
   printcap name = /dev/null
 C
+    [ -z "$SHARED" ] || printf '  %s\n' 'interfaces = lo' 'bind interfaces only = yes'
     printf '  %s\n' "$@"
     cat <<C
 [data]
@@ -122,17 +131,20 @@ if python3 -c 'import impacket.smbserver' 2>/dev/null; then
 import sys
 from impacket import smbserver
 from impacket.ntlm import compute_lmhash, compute_nthash
-s = smbserver.SimpleSMBServer('0.0.0.0', 4470)
+s = smbserver.SimpleSMBServer(sys.argv[2], 4470)
 s.addShare('DATA', '/srv/impacket', 'not Samba')
 s.setSMB2Support(True)
 s.addCredential('tester', 0, compute_lmhash(sys.argv[1]), compute_nthash(sys.argv[1]))
 s.start()
 P
-  nohup python3 /srv/not_samba.py "$password" >/srv/impacket.log 2>&1 &
+  nohup python3 /srv/not_samba.py "$password" "$([ -z "$SHARED" ] && echo 0.0.0.0 || echo 127.0.0.1)" >/srv/impacket.log 2>&1 &
   echo IMPACKET=1
 fi
 echo "PASSWORD=$password"
 S
 chmod 600 "$out"/*
-for p in "${ports[@]}"; do echo "PORT_$p=$(docker port "$name" "$p/tcp" | head -n1 | sed 's/.*://')" >>"$out/server.env"; done
+for p in "${ports[@]}"; do
+  if [ -n "$shared" ]; then at=$p; else at=$(docker port "$name" "$p/tcp" | head -n1 | sed 's/.*://'); fi
+  echo "PORT_$p=$at" >>"$out/server.env"
+done
 echo "$name: Samba $(docker exec "$name" smbd --version)"

@@ -22,7 +22,14 @@ final class SmbTree {
 
 /// What the server knows about a file or directory (MS-FSCC).
 final class SmbInfo {
-  const SmbInfo({required this.attributes, required this.size, required this.written, this.name = '', this.tag});
+  const SmbInfo({
+    required this.attributes,
+    required this.size,
+    required this.written,
+    this.name = '',
+    this.tag,
+    this.id = 0,
+  });
   final String name;
   final int attributes;
   final int size;
@@ -32,6 +39,9 @@ final class SmbInfo {
 
   /// What a reparse point is, if that is known.
   final int? tag;
+
+  /// Number of the file in its volume; 0 if the server has none.
+  final int id;
 
   bool get isDirectory => attributes & SmbAttribute.directory != 0;
   bool get isHidden => attributes & (SmbAttribute.hidden | SmbAttribute.system) != 0;
@@ -489,28 +499,10 @@ final class SmbClient {
   Stream<List<SmbInfo>> list(SmbHandle h) async* {
     final most = min(session.maxTransact, 256 * 1024);
     var empty = 0;
-    while (true) {
-      final body = ByteWriter()
-        ..u16(33)
-        ..u8(37)
-        ..u8(0)
-        ..u32(0)
-        ..add(h.id)
-        ..u16(96)
-        ..u16(2)
-        ..u32(most)
-        ..u16(0x2a);
-      final r = await _call(
-        SmbCommand.queryDirectory,
-        body.take(),
-        tree: h.tree,
-        answer: most,
-        size: 9,
-        also: const {NtStatus.noMoreFiles, NtStatus.noSuchFile},
-      );
-      final status = r.u32(8);
-      if (status != NtStatus.success) return;
-      final part = parseDirectory(r.slice(r.u16(66), r.u32(68)));
+    for (var first = true; ; first = false) {
+      final answer = await _directory(h, most, first: first);
+      if (answer == null) return;
+      final part = parseDirectory(answer);
       // It has to come to an end.
       empty = part.isEmpty ? empty + 1 : 0;
       if (empty > 100) throw const SmbException.protocol('endless directory');
@@ -518,22 +510,55 @@ final class SmbClient {
     }
   }
 
+  /// Numbers of the directory [h] itself and of the one it lies in, 0 if the
+  /// server does not tell. Whoever lists [h] after that begins at the start.
+  Future<({int self, int parent})> dots(SmbHandle h) async {
+    final answer = await _directory(h, 1024, first: true);
+    final all = answer == null ? const <SmbInfo>[] : parseDirectory(answer, dots: true);
+    int of(String name) => all.where((i) => i.name == name).firstOrNull?.id ?? 0;
+    return (self: of('.'), parent: of('..'));
+  }
+
+  /// `null` when there is nothing more.
+  Future<Uint8List?> _directory(SmbHandle h, int most, {required bool first}) async {
+    final body = ByteWriter()
+      ..u16(33)
+      ..u8(37)
+      ..u8(first ? 1 : 0)
+      ..u32(0)
+      ..add(h.id)
+      ..u16(96)
+      ..u16(2)
+      ..u32(most)
+      ..u16(0x2a);
+    final r = await _call(
+      SmbCommand.queryDirectory,
+      body.take(),
+      tree: h.tree,
+      answer: most,
+      size: 9,
+      also: const {NtStatus.noMoreFiles, NtStatus.noSuchFile},
+    );
+    return r.u32(8) == NtStatus.success ? r.slice(r.u16(66), r.u32(68)) : null;
+  }
+
   /// FileIdBothDirectoryInformation. Names that are no single name are left
   /// out: a path made of them would lead somewhere else.
-  static List<SmbInfo> parseDirectory(Uint8List bytes) {
+  static List<SmbInfo> parseDirectory(Uint8List bytes, {bool dots = false}) {
     final r = ByteReader(bytes);
     final out = <SmbInfo>[];
     for (var at = 0; ;) {
       final next = r.u32(at);
       final name = r.text(at + 104, r.u32(at + 60));
       final attributes = r.u32(at + 56);
-      if (isName(name)) {
+      if (dots ? name == '..' || name == '.' : isName(name)) {
         out.add(
           SmbInfo(
             name: name,
             written: r.u64(at + 24),
             size: r.size64(at + 40),
             attributes: attributes,
+            id: r.u64(at + 96),
             // The place for the size of extended attributes says it here.
             tag: attributes & SmbAttribute.reparsePoint == 0 ? null : r.u32(at + 64),
           ),

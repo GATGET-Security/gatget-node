@@ -696,13 +696,14 @@ touch -d '2024-02-29 12:34:56.789 UTC' 'with space.txt'; chown -R tester .
 cd $there; mkdir -p tree/sub real; echo x >real/f; echo x >tree/sub/x
 ln -s ../real tree/link; ln -s ../real/f tree/file; ln -s /etc tree/out; ln -s none tree/broken; chown -hR tester .
 ''');
-      // Samba tells since 4.22 which of them is a link.
-      final tells = (await fs.stat('$base/tree/link', followLinks: false)).type == RemoteFileType.special;
-      final minor = RegExp(r'Version 4\.(\d+)').firstMatch(await _sh('smbd --version'))![1]!;
-      expect(tells, int.parse(minor) >= 22);
+      // Samba tells since 4.22 which of them is a link. Before, where they
+      // lead to gives them away.
+      expect((await fs.stat('$base/tree/link', followLinks: false)).type, RemoteFileType.special);
+      expect((await fs.stat('$base/tree/sub', followLinks: false)).type, RemoteFileType.directory);
+      expect((await fs.stat(base, followLinks: false)).type, RemoteFileType.directory);
       final files = {for (final f in await fs.list('$base/tree')) f.name: f};
-      expect(files['link']!.type, tells ? RemoteFileType.special : RemoteFileType.directory);
-      expect((files['link']!.isDirectory, files['sub']!.type), (true, RemoteFileType.directory));
+      expect((files['link']!.type, files['link']!.isDirectory), (RemoteFileType.special, true));
+      expect((files['sub']!.type, files['sub']!.isDirectory), (RemoteFileType.directory, true));
       expect([for (final f in await fs.list('$base/tree/link')) f.name], ['f']);
       // Out of the share they lead nowhere.
       expect(files.containsKey('out') && files['out']!.type == RemoteFileType.directory, isFalse);
@@ -710,12 +711,31 @@ ln -s ../real tree/link; ln -s ../real/f tree/file; ln -s /etc tree/out; ln -s n
       // Deleting one that leads to a file never touches that.
       await fs.removeFile('$base/tree/file');
       expect(await _sh('cat $there/real/f'), 'x');
-      if (!tells) return;
       await _sh('rm $there/tree/out $there/tree/broken');
       final found = await scan(['$base/tree'], deletion: true);
       expect(found.entries, hasLength(4));
-      await ops.delete(found);
-      expect(await _sh('ls -A $there; cat $there/real/f'), 'real\nx');
+      final tells = int.parse(RegExp(r'Version 4\.(\d+)').firstMatch(await _sh('smbd --version'))![1]!) >= 22;
+      if (tells) {
+        await ops.delete(found);
+        expect(await _sh('ls -A $there; cat $there/real/f'), 'real\nx');
+      } else {
+        // It cannot delete such a link. What it leads to stays, in any case.
+        await expectLater(ops.delete(found), throwsA(isA<RemoteFsException>()));
+        expect(await _sh('cat $there/real/f; readlink $there/tree/link'), 'x\n../real');
+      }
+    });
+
+    test('a link to a neighbour: neither of the two is walked through', () async {
+      await use(await _connect());
+      await _sh('cd $there; mkdir -p v2/a v3; echo x >v2/a/f; echo y >v3/f; ln -s v2 latest; chown -hR tester .');
+      final files = {for (final f in await fs.list(base)) f.name: f.type};
+      expect(files['latest'], RemoteFileType.special);
+      expect(files['v3'], RemoteFileType.directory);
+      expect((await fs.stat('$base/latest', followLinks: false)).type, RemoteFileType.special);
+      final found = await scan(['$base/latest'], deletion: true);
+      expect(found.entries, hasLength(1));
+      await ops.delete(found).then((_) {}, onError: (Object _) {});
+      expect(await _sh('cat $there/v2/a/f'), 'x');
     });
   });
 
