@@ -310,9 +310,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get appLockUnsupported => 'Kunci layar belum diatur di perangkat ini.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Arsitektur';
 
   @override
@@ -500,12 +497,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Manajemen backup';
-
-  @override
-  String get backupManagementHint => 'Job, jadwal, retensi, arsip';
-
-  @override
   String get backupModeSnapshot => 'Snapshot';
 
   @override
@@ -576,11 +567,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return 'Jalankan “$name” sekarang?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Jadwal $schedule · ke $storage';
   }
 
   @override
@@ -1260,6 +1246,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get dgOk => 'OK';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name punya alamat lain';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'Koneksi ini menuju $saved, tetapi Proxmox melaporkan $found untuk sistem ini. Alamatnya mungkin berubah. Setelah diubah, kamu mengonfirmasi kunci host lagi.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'SSH di sana memakai port $ports. Koneksi memakai port $port.';
   }
@@ -1304,6 +1300,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dgTitle => 'Periksa koneksi SSH';
+
+  @override
+  String dgUseAddress(String address) {
+    return 'Pakai $address';
+  }
 
   @override
   String get dgViaHint => 'Tidak memerlukan SSH di kontainer.';
@@ -5879,9 +5880,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get seabiosHint => 'BIOS klasik; bekerja dengan hampir semua OS';
 
   @override
-  String get searchInstances => 'Cari nama, ID, atau tag';
-
-  @override
   String get searchTemplates => 'Cari template';
 
   @override
@@ -6405,9 +6403,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storage => 'Storage';
 
   @override
-  String get storageAndBackups => 'Storage dan backup';
-
-  @override
   String storageFree(String free, String total) {
     return '$free kosong dari $total';
   }
@@ -6425,9 +6420,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storageOpen => 'Buka storage';
-
-  @override
-  String get storageOverviewHint => 'Pool, disk, dan storage';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

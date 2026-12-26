@@ -303,9 +303,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appLockUnsupported => '此设备未设置屏幕锁定。';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => '架构';
 
   @override
@@ -489,12 +486,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => '备份管理';
-
-  @override
-  String get backupManagementHint => '作业、计划、保留规则、归档';
-
-  @override
   String get backupModeSnapshot => '快照';
 
   @override
@@ -565,11 +556,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return '立即运行“$name”？';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return '计划 $schedule · 备份到 $storage';
   }
 
   @override
@@ -1219,6 +1205,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dgOk => '正常';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name 的地址不同';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return '此连接指向 $saved，但 Proxmox 报告该系统的地址为 $found。地址可能已更改。更改后需要重新确认主机密钥。';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return '那里的 SSH 使用端口 $ports，而此连接使用端口 $port。';
   }
@@ -1262,6 +1258,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dgTitle => '检查 SSH 连接';
+
+  @override
+  String dgUseAddress(String address) {
+    return '使用 $address';
+  }
 
   @override
   String get dgViaHint => '无需容器内的 SSH。';
@@ -5657,9 +5658,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seabiosHint => '传统 BIOS；几乎适用于所有操作系统';
 
   @override
-  String get searchInstances => '搜索名称、ID 或标签';
-
-  @override
   String get searchTemplates => '搜索模板';
 
   @override
@@ -6164,9 +6162,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storage => '存储';
 
   @override
-  String get storageAndBackups => '存储与备份';
-
-  @override
   String storageFree(String free, String total) {
     return '可用 $free，共 $total';
   }
@@ -6184,9 +6179,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageOpen => '打开存储';
-
-  @override
-  String get storageOverviewHint => '存储池、磁盘和存储';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

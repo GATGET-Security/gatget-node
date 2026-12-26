@@ -49,6 +49,12 @@ SshSuggestions suggestSshHosts(List<SshHost> hosts, {required String name, requi
   return SshSuggestions(matching: matching, others: hosts.where((h) => score(h) == 0).toList(), addresses: addresses);
 }
 
+/// Bridges for the containers and machines inside a system, by the names Docker,
+/// Podman, Kubernetes and libvirt give them. Nobody outside reaches it there.
+bool isInnerInterface(String name) =>
+    RegExp(r'^(lo|docker\d+|docker_gwbridge|br-[0-9a-f]{12}|veth.*|virbr\d+(-nic)?|podman\d+|cni.*|flannel.*|cali.*)$')
+        .hasMatch(name);
+
 final sshSuggestionsProvider = FutureProvider.autoDispose.family<SshSuggestions, MaintenanceTarget>((
   ref,
   target,
@@ -71,11 +77,15 @@ final sshSuggestionsProvider = FutureProvider.autoDispose.family<SshSuggestions,
     }
   } else if (target.guestRef case final guest?) {
     try {
-      for (final i in await ref.read(guestInterfacesProvider(guest).future)) {
+      final reported = await ref.read(guestInterfacesProvider(guest).future);
+      final outside = reported.where((i) => !isInnerInterface(i.name)).toList();
+      // Only inner ones: better than nothing.
+      final interfaces = outside.any((i) => i.ipv4.isNotEmpty || i.ipv6.isNotEmpty) ? outside : reported;
+      for (final i in interfaces) {
         if (i.name == 'lo') continue;
         addresses.addAll(i.ipv4.map((a) => a.split('/').first).where((a) => !a.startsWith('127.')));
       }
-      for (final i in await ref.read(guestInterfacesProvider(guest).future)) {
+      for (final i in interfaces) {
         if (i.name == 'lo') continue;
         // Link-local ones do not work without naming an interface.
         addresses.addAll(

@@ -26,10 +26,11 @@ typedef SshHostDraft = ({String address, String name, String user});
 
 /// Opens the editor for a saved SSH host, or for a new one. Returns the
 /// host that was saved – or the existing one with the same address and user.
-Future<SshHost?> openSshHostPage(BuildContext context, {SshHost? host, SshHostDraft? draft}) =>
+/// [address] is a new one for a saved host, to look over and save.
+Future<SshHost?> openSshHostPage(BuildContext context, {SshHost? host, SshHostDraft? draft, String? address}) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<SshHost>(
-        builder: (_) => SshHostPage(host: host, draft: draft),
+        builder: (_) => SshHostPage(host: host, draft: draft, address: address),
       ),
     );
 
@@ -39,10 +40,11 @@ String _newId() {
 }
 
 class SshHostPage extends ConsumerStatefulWidget {
-  const SshHostPage({super.key, this.host, this.draft});
+  const SshHostPage({super.key, this.host, this.draft, this.address});
 
   final SshHost? host;
   final SshHostDraft? draft;
+  final String? address;
 
   @override
   ConsumerState<SshHostPage> createState() => _SshHostPageState();
@@ -51,7 +53,7 @@ class SshHostPage extends ConsumerStatefulWidget {
 class _SshHostPageState extends ConsumerState<SshHostPage> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.host?.name ?? widget.draft?.name ?? '');
-  late final _address = TextEditingController(text: widget.host?.host ?? widget.draft?.address ?? '');
+  late final _address = TextEditingController(text: widget.address ?? widget.host?.host ?? widget.draft?.address ?? '');
   late final _port = TextEditingController(text: '${widget.host?.port ?? 22}');
   late final _user = TextEditingController(text: widget.host?.username ?? widget.draft?.user ?? 'root');
   final _password = TextEditingController();

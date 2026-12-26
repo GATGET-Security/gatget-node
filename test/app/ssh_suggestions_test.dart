@@ -26,6 +26,15 @@ void main() {
     expect(s.address, isNull);
   });
 
+  test('bridges for containers inside a system are no way to it', () {
+    for (final inner in ['lo', 'docker0', 'br-0123456789ab', 'veth12ab', 'virbr0', 'cni0', 'podman0']) {
+      expect(isInnerInterface(inner), isTrue, reason: inner);
+    }
+    for (final outer in ['eth0', 'ens18', 'enp6s18', 'br-lan', 'br0', 'wg0', 'tailscale0', 'Ethernet']) {
+      expect(isInnerInterface(outer), isFalse, reason: outer);
+    }
+  });
+
   test('the same account is recognised however it signs in', () {
     final h = host('a', 'PVE.example.invalid');
     expect(h.sameAccount('pve.example.invalid', 22, 'root'), isTrue);

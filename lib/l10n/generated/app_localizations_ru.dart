@@ -352,9 +352,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appLockUnsupported => 'На этом устройстве не настроена блокировка экрана.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Архитектура';
 
   @override
@@ -563,12 +560,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Резервное копирование';
-
-  @override
-  String get backupManagementHint => 'Задания, расписания, хранение, архивы';
-
-  @override
   String get backupModeSnapshot => 'Снимок';
 
   @override
@@ -640,11 +631,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return 'Запустить «$name» сейчас?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Расписание $schedule · в $storage';
   }
 
   @override
@@ -1330,6 +1316,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dgOk => 'В порядке';
 
   @override
+  String dgOtherAddress(String name) {
+    return 'У $name другой адрес';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'Это подключение ведёт к $saved, но Proxmox сообщает для системы $found. Возможно, адрес изменился. После изменения ключ хоста нужно подтвердить заново.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'Там для SSH задан порт $ports. Подключение использует порт $port.';
   }
@@ -1373,6 +1369,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dgTitle => 'Проверить SSH-подключение';
+
+  @override
+  String dgUseAddress(String address) {
+    return 'Использовать $address';
+  }
 
   @override
   String get dgViaHint => 'SSH в контейнере не нужен.';
@@ -6351,9 +6352,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seabiosHint => 'Классический BIOS; работает почти с любой ОС';
 
   @override
-  String get searchInstances => 'Поиск по имени, ID или тегу';
-
-  @override
   String get searchTemplates => 'Поиск шаблонов';
 
   @override
@@ -6894,9 +6892,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storage => 'Хранилище';
 
   @override
-  String get storageAndBackups => 'Хранилище и резервные копии';
-
-  @override
   String storageFree(String free, String total) {
     return '$free из $total свободно';
   }
@@ -6914,9 +6909,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageOpen => 'Открыть хранилище';
-
-  @override
-  String get storageOverviewHint => 'Пулы, диски и хранилища';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

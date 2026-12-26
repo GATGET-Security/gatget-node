@@ -269,7 +269,6 @@
   "appLockHint": "Fingerprint, face or device PIN when opening the app",
   "appLockTitle": "App lock",
   "appLockUnsupported": "No screen lock is set up on this device.",
-  "appTitle": "GATGET Node",
   "architecture": "Architecture",
   "archiveCount": "{count, plural, =0{no archives} =1{1 archive} other{{count} archives}}",
   "@archiveCount": {
@@ -412,8 +411,6 @@
       }
     }
   },
-  "backupManagement": "Backup management",
-  "backupManagementHint": "Jobs, schedules, retention, archives",
   "backupModeSnapshot": "Snapshot",
   "backupModeStop": "Stop",
   "backupModeSuspend": "Suspend",
@@ -466,17 +463,6 @@
   "@backupRunNowTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "backupSchedule": "Schedule {schedule} · to {storage}",
-  "@backupSchedule": {
-    "placeholders": {
-      "schedule": {
-        "type": "String"
-      },
-      "storage": {
         "type": "String"
       }
     }
@@ -925,6 +911,25 @@
   "dgNotInstalled": "No SSH server is installed.",
   "dgNotRunning": "The SSH service is not running.",
   "dgOk": "OK",
+  "dgOtherAddress": "{name} has another address",
+  "@dgOtherAddress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dgOtherAddressHint": "This connection leads to {saved}, but Proxmox reports {found} for the system. The address may have changed. After the change you confirm the host key again.",
+  "@dgOtherAddressHint": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      }
+    }
+  },
   "dgOtherPort": "SSH is set to port {ports} there. The connection uses port {port}.",
   "@dgOtherPort": {
     "placeholders": {
@@ -962,6 +967,14 @@
     }
   },
   "dgTitle": "Check SSH connection",
+  "dgUseAddress": "Use {address}",
+  "@dgUseAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "dgViaHint": "Needs no SSH in the container.",
   "diagnosticsClear": "Clear log",
   "diagnosticsClearConfirm": "Delete all diagnostic entries on this device?",
@@ -4029,7 +4042,6 @@
   "schedulePresetWeekdays": "Mon–Fri 03:00",
   "schedulePresetWeekly": "Sundays 03:00",
   "seabiosHint": "Classic BIOS; works with almost every OS",
-  "searchInstances": "Search name, ID or tag",
   "searchTemplates": "Search templates",
   "secondsShort": "{seconds} s",
   "@secondsShort": {
@@ -4386,7 +4398,6 @@
     }
   },
   "storage": "Storage",
-  "storageAndBackups": "Storage and backups",
   "storageFree": "{free} free of {total}",
   "@storageFree": {
     "placeholders": {
@@ -4409,7 +4420,6 @@
   },
   "storageLocations": "Storage locations",
   "storageOpen": "Open storage",
-  "storageOverviewHint": "Pools, disks and storages",
   "storagePbs": "Proxmox Backup Server",
   "storageShared": "shared",
   "storageTypeDir": "Directory",

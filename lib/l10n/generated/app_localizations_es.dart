@@ -325,9 +325,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appLockUnsupported => 'Este dispositivo no tiene configurado ningún bloqueo de pantalla.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Arquitectura';
 
   @override
@@ -525,12 +522,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Gestión de copias';
-
-  @override
-  String get backupManagementHint => 'Trabajos, programación, retención, copias';
-
-  @override
   String get backupModeSnapshot => 'Instantánea';
 
   @override
@@ -601,11 +592,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return '¿Ejecutar “$name” ahora?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Programación $schedule · en $storage';
   }
 
   @override
@@ -1288,6 +1274,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dgOk => 'Correcto';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name tiene otra dirección';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'Esta conexión lleva a $saved, pero Proxmox indica $found para el sistema. Puede que la dirección haya cambiado. Tras el cambio vuelves a confirmar la clave del host.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'SSH está configurado allí en el puerto $ports. La conexión usa el puerto $port.';
   }
@@ -1332,6 +1328,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dgTitle => 'Comprobar la conexión SSH';
+
+  @override
+  String dgUseAddress(String address) {
+    return 'Usar $address';
+  }
 
   @override
   String get dgViaHint => 'No necesita SSH en el contenedor.';
@@ -6162,9 +6163,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seabiosHint => 'BIOS clásica; funciona con casi cualquier sistema operativo';
 
   @override
-  String get searchInstances => 'Buscar nombre, ID o etiqueta';
-
-  @override
   String get searchTemplates => 'Buscar plantillas';
 
   @override
@@ -6698,9 +6696,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storage => 'Almacenamiento';
 
   @override
-  String get storageAndBackups => 'Almacenamiento y copias de seguridad';
-
-  @override
   String storageFree(String free, String total) {
     return '$free libres de $total';
   }
@@ -6718,9 +6713,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storageOpen => 'Abrir almacenamiento';
-
-  @override
-  String get storageOverviewHint => 'Pools, discos y almacenamientos';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';

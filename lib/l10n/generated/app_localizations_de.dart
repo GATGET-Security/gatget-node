@@ -320,9 +320,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appLockUnsupported => 'Auf diesem Gerät ist keine Displaysperre eingerichtet.';
 
   @override
-  String get appTitle => 'GATGET Node';
-
-  @override
   String get architecture => 'Architektur';
 
   @override
@@ -519,12 +516,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get backupManagement => 'Backup-Verwaltung';
-
-  @override
-  String get backupManagementHint => 'Aufträge, Zeitpläne, Aufbewahrung, Archive';
-
-  @override
   String get backupModeSnapshot => 'Snapshot';
 
   @override
@@ -596,11 +587,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String backupRunNowTitle(String name) {
     return '„$name“ jetzt ausführen?';
-  }
-
-  @override
-  String backupSchedule(String schedule, String storage) {
-    return 'Zeitplan $schedule · nach $storage';
   }
 
   @override
@@ -1285,6 +1271,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dgOk => 'In Ordnung';
 
   @override
+  String dgOtherAddress(String name) {
+    return '$name hat eine andere Adresse';
+  }
+
+  @override
+  String dgOtherAddressHint(String saved, String found) {
+    return 'Diese Verbindung führt zu $saved, Proxmox meldet für das System aber $found. Vielleicht hat sich die Adresse geändert. Nach dem Ändern bestätigst du den Host-Schlüssel neu.';
+  }
+
+  @override
   String dgOtherPort(String ports, int port) {
     return 'SSH ist dort auf Port $ports eingestellt. Die Verbindung nutzt Port $port.';
   }
@@ -1329,6 +1325,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dgTitle => 'SSH-Verbindung prüfen';
+
+  @override
+  String dgUseAddress(String address) {
+    return '$address übernehmen';
+  }
 
   @override
   String get dgViaHint => 'Braucht kein SSH im Container.';
@@ -6161,9 +6162,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seabiosHint => 'Klassisches BIOS; funktioniert mit fast jedem Betriebssystem';
 
   @override
-  String get searchInstances => 'Name, ID oder Tag suchen';
-
-  @override
   String get searchTemplates => 'Vorlagen durchsuchen';
 
   @override
@@ -6696,9 +6694,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storage => 'Speicher';
 
   @override
-  String get storageAndBackups => 'Speicher und Backups';
-
-  @override
   String storageFree(String free, String total) {
     return '$free frei von $total';
   }
@@ -6716,9 +6711,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storageOpen => 'Speicher öffnen';
-
-  @override
-  String get storageOverviewHint => 'Pools, Laufwerke und Speicherorte';
 
   @override
   String get storagePbs => 'Proxmox Backup Server';
