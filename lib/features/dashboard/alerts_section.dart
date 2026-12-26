@@ -119,7 +119,11 @@ class _AlertsSummary extends StatelessWidget {
             },
           ),
     ];
-    final title = highest == AlertSeverity.info ? l.alertsCount(alerts.length) : l.alertsCritical(alerts.length);
+    final title = parts.length == 1
+        ? parts.single.$2
+        : highest == AlertSeverity.info
+        ? l.alertsCount(alerts.length)
+        : l.alertsCritical(alerts.length);
     return Semantics(
       button: true,
       expanded: !collapsed,
@@ -154,7 +158,7 @@ class _AlertsSummary extends StatelessWidget {
                   children: [
                     Text(title, style: context.text.titleMedium),
                     // Says no more than the title if all are of one kind.
-                    if (parts.length > 1 || parts.single.$2 != title)
+                    if (parts.length > 1)
                       Text.rich(
                         TextSpan(
                           children: [

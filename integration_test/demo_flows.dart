@@ -470,7 +470,7 @@ void demoFlows(Boot boot) {
 
   flow('restart of the node', boot, (r) async {
     final l = r.l;
-    await r.tab(l.navOverview);
+    await r.tab(l.navSystems);
     await r.tap('pve');
     await r.tap(l.nodeReboot);
     await r.until('confirmation', () => find.text(l.rstTitle('pve')).evaluate().isNotEmpty);

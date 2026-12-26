@@ -18,7 +18,7 @@ void main() {
     final sorted = [...alerts]..sort(compareAlerts);
     expect(alerts.map((a) => a.id), sorted.map((a) => a.id), reason: 'most urgent first');
 
-    final summary = find.bySemanticsLabel(RegExp('alert|notice', caseSensitive: false));
+    final summary = find.bySemanticsLabel(RegExp('alert|notice|warning|critical', caseSensitive: false));
     expect(summary, findsWidgets);
     final firstAlertCount = find.byType(ListTile).evaluate().length;
     expect(firstAlertCount, greaterThanOrEqualTo(alerts.length));

@@ -62,9 +62,14 @@ setsid /bin/sh -c '
 
 /// One step: hands over the requests and waits for as many answers.
 const _step = r'''
-use strict; use MIME::Base64; use Fcntl; use IO::Select;
+use strict; use Fcntl; use IO::Select;
+# Minimal systems have no MIME::Base64.
+sub dec { my $b = shift; my $o = ""; $b =~ tr#A-Za-z0-9+/##cd; $b =~ tr#A-Za-z0-9+/# -_#;
+  $o .= unpack("u", chr(32 + int(length($1) * 3 / 4)) . $1) while $b =~ /(.{1,60})/gs; $o }
+sub enc { my $t = ""; while ($_[0] =~ /(.{1,45})/gs) { $t .= substr(pack("u", $1), 1); chop $t; }
+  $t =~ tr#` -_#AA-Za-z0-9+/#; my $p = (3 - length($_[0]) % 3) % 3; $t =~ s/.{$p}$/"=" x $p/e if $p; $t }
 my ($d, $want) = @ARGV; chdir $d or exit 91; utime undef, undef, "alive";
-local $/; my $in = decode_base64(<STDIN>); $/ = "\n";
+local $/; my $in = dec(<STDIN>); $/ = "\n";
 sysopen(my $w, "in", O_RDWR | O_NONBLOCK) or exit 92; sysopen(my $r, "out", O_RDWR | O_NONBLOCK) or exit 93;
 my ($out, $at, $n, $sr, $sw, $end) = ("", 0, 0, IO::Select->new($r), IO::Select->new($w), time + 30);
 while ($n < $want && time < $end) {
@@ -75,7 +80,7 @@ while ($n < $want && time < $end) {
     $at += 4 + unpack("N", substr($out, $at, 4)); $n++;
   }
 }
-print encode_base64($out, ""); exit($n < $want ? 94 : 0);
+print enc($out); exit($n < $want ? 94 : 0);
 ''';
 
 final class _Agent {
@@ -157,7 +162,7 @@ final class _Session {
     return n;
   }
 
-  Future<Uint8List> read(String path, int size, {int batch = 256}) async {
+  Future<Uint8List> read(String path, int size, {int batch = 16}) async {
     const chunk = 32 * 1024;
     final h = _handle(
       (await ask([
@@ -249,13 +254,6 @@ Future<void> probeVmFiles(ProxmoxClient client, GuestRef vm, void Function(Strin
       return '${s.stdout.trim()} bytes in ${ms(w)}';
     });
   }
-  for (final mib in [1, 4, 8, 15, 17, 24]) {
-    await attempt('output of $mib MiB', () async {
-      final w = Stopwatch()..start();
-      final s = await agent.run(['/usr/bin/head', '-c', '${mib * 1024 * 1024}', '/dev/zero']);
-      return '${s.stdout.length} bytes, truncated: ${s.truncated}, ${ms(w)}, ${speed(s.stdout.length, w)}';
-    });
-  }
   await attempt('answer asked for twice', () async {
     final pid = await client.agentExec(vm, ['/bin/echo', 'x']);
     await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -274,16 +272,6 @@ Future<void> probeVmFiles(ProxmoxClient client, GuestRef vm, void Function(Strin
     ]);
     return '${r.where((x) => x).length} right in ${ms(w)}';
   });
-  await attempt('during an output of 15 MiB, another one', () async {
-    final big = agent
-        .run(['/usr/bin/head', '-c', '${15 * 1024 * 1024}', '/dev/zero'])
-        .then((_) => 0, onError: (_) => 1);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    final w = Stopwatch()..start();
-    await agent.run(['/bin/true']);
-    return '${ms(w)}, big one failed: ${await big}';
-  });
-
   // The way the investigation proposed: everything in one call.
   final batch = base64.encode([
     ..._packet(1, [_u32(3)]),
@@ -321,7 +309,7 @@ Future<void> probeVmFiles(ProxmoxClient client, GuestRef vm, void Function(Strin
       return '$n entries, ${s.steps - from} steps, ${ms(w)}';
     });
   }
-  for (final batch in [64, 256]) {
+  for (final batch in [8, 16, 24, 32]) {
     await attempt('session: read 20 MiB, $batch blocks a step', () async {
       final w = Stopwatch()..start();
       final data = await s.read('/root/probe-20m', 20 * 1024 * 1024, batch: batch);
@@ -405,4 +393,31 @@ Future<void> probeVmFiles(ProxmoxClient client, GuestRef vm, void Function(Strin
     final t = await client.nodeTasks(vm.node);
     return '${t.where((t) => t.type.contains('agent') || t.type.contains('exec')).length} of ${t.length}';
   });
+
+  // Last, because it takes the agent away for a while.
+  Future<String> back() async {
+    final w = Stopwatch()..start();
+    while (w.elapsed < const Duration(minutes: 3)) {
+      try {
+        await agent.run(['/bin/true']);
+        return 'agent answers again after ${ms(w)}';
+      } on Object {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+    return 'AGENT GONE for three minutes';
+  }
+
+  for (final kib in [1024, 1536, 2048, 3072, 4096, 8192, 17408]) {
+    await attempt('output of $kib KiB', () async {
+      final w = Stopwatch()..start();
+      try {
+        final s = await agent.run(['/usr/bin/head', '-c', '${kib * 1024}', '/dev/zero']);
+        return '${s.stdout.length} bytes, truncated: ${s.truncated}, ${ms(w)}, ${speed(s.stdout.length, w)}';
+      } on Object catch (e) {
+        final first = ms(w);
+        return 'failed after $first: $e; ${await back()}';
+      }
+    });
+  }
 }
