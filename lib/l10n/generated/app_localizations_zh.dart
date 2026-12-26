@@ -2450,6 +2450,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmFindSpace => '是什么占用了空间？';
 
   @override
+  String fmFirst(String name) {
+    return '接下来传输 $name';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个文件夹');
     return '$_temp0';
@@ -2695,6 +2700,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmPathInvalid => '路径必须以 / 开头';
 
   @override
+  String fmPause(String name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String get fmPauseAll => '全部暂停';
+
+  @override
+  String fmPaused(String amount) {
+    return '已暂停：$amount';
+  }
+
+  @override
   String get fmPermissions => '权限';
 
   @override
@@ -2848,6 +2866,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmReplaceWith => '替换为';
+
+  @override
+  String get fmResumeAll => '全部继续';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3081,7 +3102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => '传输期间请保持应用打开。';
+  String get fmTransfersHint => '传输时请保持应用打开。中断的内容稍后可以继续，重启后也可以。';
 
   @override
   String get fmTransfersOk => '没有错误';
@@ -3155,6 +3176,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmUndo => '撤销';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '有 $n 个名称在那边不可用，已跳过');
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => '取消固定';
 
   @override
@@ -3174,6 +3201,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmVerified => '已校验';
+
+  @override
+  String get fmVerifyUploads => '上传后回读';
+
+  @override
+  String get fmVerifyUploadsHint => '将已到达的内容与文件比较，会再消耗同样多的流量。';
 
   @override
   String fmVerifying(String amount) {
@@ -3202,6 +3235,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fmWaiting => '等待中';
+
+  @override
+  String fmWaitingAt(int n) {
+    return '等待中，第 $n 位';
+  }
 
   @override
   String get fmWorldWritable => '系统上的每个用户都可以更改它。';

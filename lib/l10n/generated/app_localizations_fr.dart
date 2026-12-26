@@ -2638,6 +2638,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmFindSpace => 'Qu’est-ce qui prend la place ?';
 
   @override
+  String fmFirst(String name) {
+    return '$name ensuite';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dossiers', one: '$count dossier');
     return '$_temp0';
@@ -2907,6 +2912,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmPathInvalid => 'Un chemin commence par /';
 
   @override
+  String fmPause(String name) {
+    return 'Mettre $name en pause';
+  }
+
+  @override
+  String get fmPauseAll => 'Tout mettre en pause';
+
+  @override
+  String fmPaused(String amount) {
+    return 'En pause à $amount';
+  }
+
+  @override
   String get fmPermissions => 'Droits';
 
   @override
@@ -3068,6 +3086,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Remplacer par';
+
+  @override
+  String get fmResumeAll => 'Tout reprendre';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3321,7 +3342,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Gardez l’app ouverte pendant un transfert.';
+  String get fmTransfersHint =>
+      'Gardez l’app ouverte pendant un transfert. Ce qui est interrompu peut reprendre plus tard, même après un redémarrage.';
 
   @override
   String get fmTransfersOk => 'Sans erreur';
@@ -3407,6 +3429,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fmUndo => 'Annuler la saisie';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n noms sont impossibles là-bas et ont été ignorés',
+      one: '1 nom est impossible là-bas et a été ignoré',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'Désépingler';
 
   @override
@@ -3427,6 +3460,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmVerified => 'vérifié';
+
+  @override
+  String get fmVerifyUploads => 'Relire les envois';
+
+  @override
+  String get fmVerifyUploadsHint => 'Compare ce qui est arrivé avec le fichier. Consomme encore autant de données.';
 
   @override
   String fmVerifying(String amount) {
@@ -3456,6 +3495,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fmWaiting => 'En attente';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'En attente, place $n';
+  }
 
   @override
   String get fmWorldWritable => 'Tout utilisateur du système pourrait le modifier.';

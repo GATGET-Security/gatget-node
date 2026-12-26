@@ -1756,6 +1756,14 @@
   },
   "fmFind": "Find",
   "fmFindSpace": "What takes the space?",
+  "fmFirst": "{name} next",
+  "@fmFirst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fmFolders": "{count, plural, =1{{count} folder} other{{count} folders}}",
   "@fmFolders": {
     "placeholders": {
@@ -1949,6 +1957,23 @@
   "fmPartStart": "Start of the file",
   "fmPath": "Path",
   "fmPathInvalid": "A path starts with /",
+  "fmPause": "Pause {name}",
+  "@fmPause": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fmPauseAll": "Pause all",
+  "fmPaused": "Paused at {amount}",
+  "@fmPaused": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fmPermissions": "Permissions",
   "fmPermissionsChange": "Change permissions",
   "fmPermissionsOf": "Permissions of {name}",
@@ -2054,6 +2079,7 @@
   "fmReplace": "Replace",
   "fmReplaceAll": "Replace all",
   "fmReplaceWith": "Replace with",
+  "fmResumeAll": "Resume all",
   "fmRetryTransfer": "Transfer {name} again",
   "@fmRetryTransfer": {
     "placeholders": {
@@ -2249,7 +2275,7 @@
       }
     }
   },
-  "fmTransfersHint": "Keep the app open while something is transferred.",
+  "fmTransfersHint": "Keep the app open while something is transferred. What breaks off can go on later, also after a restart.",
   "fmTransfersOk": "Without errors",
   "fmTransfersOpen": "{count, plural, =1{{count} open transfer} other{{count} open transfers}}",
   "@fmTransfersOpen": {
@@ -2314,6 +2340,14 @@
   "fmTwoPanes": "Two windows",
   "fmType": "Type",
   "fmUndo": "Undo",
+  "fmUnfit": "{n, plural, one{1 name is not possible there and was left out} other{{n} names are not possible there and were left out}}",
+  "@fmUnfit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fmUnpin": "Unpin",
   "fmUnreadableName": "The app cannot represent this name exactly. To be safe, it changes nothing here; use the terminal.",
   "fmUnsaved": "Not saved",
@@ -2321,6 +2355,8 @@
   "fmUnsavedTitle": "Discard changes?",
   "fmUpload": "Upload from the phone",
   "fmVerified": "checked",
+  "fmVerifyUploads": "Read uploads back",
+  "fmVerifyUploadsHint": "Compares what arrived with the file. Takes the same amount of data again.",
   "fmVerifying": "Checking {amount}",
   "@fmVerifying": {
     "placeholders": {
@@ -2343,6 +2379,14 @@
   },
   "fmView": "View",
   "fmWaiting": "Waiting",
+  "fmWaitingAt": "Waiting, place {n}",
+  "@fmWaitingAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fmWorldWritable": "Every user of the system could change this.",
   "fmWrapLines": "Wrap long lines",
   "fmWrite": "Write",

@@ -2713,6 +2713,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmFindSpace => 'Что занимает место?';
 
   @override
+  String fmFirst(String name) {
+    return '$name следующим';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2997,6 +3002,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmPathInvalid => 'Путь начинается с /';
 
   @override
+  String fmPause(String name) {
+    return 'Приостановить $name';
+  }
+
+  @override
+  String get fmPauseAll => 'Приостановить все';
+
+  @override
+  String fmPaused(String amount) {
+    return 'Приостановлено на $amount';
+  }
+
+  @override
   String get fmPermissions => 'Права';
 
   @override
@@ -3158,6 +3176,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Заменить на';
+
+  @override
+  String get fmResumeAll => 'Продолжить все';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3430,7 +3451,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Не закрывайте приложение во время передачи.';
+  String get fmTransfersHint =>
+      'Не закрывайте приложение во время передачи. Прерванное можно продолжить позже, даже после перезапуска.';
 
   @override
   String get fmTransfersOk => 'Без ошибок';
@@ -3520,6 +3542,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmUndo => 'Отменить';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n имени там невозможны и пропущены',
+      many: '$n имён там невозможны и пропущены',
+      few: '$n имени там невозможны и пропущены',
+      one: '$n имя там невозможно и пропущено',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'Открепить';
 
   @override
@@ -3540,6 +3575,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmVerified => 'проверено';
+
+  @override
+  String get fmVerifyUploads => 'Перечитывать загруженное';
+
+  @override
+  String get fmVerifyUploadsHint => 'Сравнивает то, что пришло, с файлом. Столько же трафика ещё раз.';
 
   @override
   String fmVerifying(String amount) {
@@ -3569,6 +3610,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fmWaiting => 'Ожидает';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'Ожидает, место $n';
+  }
 
   @override
   String get fmWorldWritable => 'Любой пользователь системы сможет это изменить.';

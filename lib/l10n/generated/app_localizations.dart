@@ -4376,6 +4376,12 @@ abstract class AppLocalizations {
   /// **'What takes the space?'**
   String get fmFindSpace;
 
+  /// No description provided for @fmFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} next'**
+  String fmFirst(String name);
+
   /// No description provided for @fmFolders.
   ///
   /// In en, this message translates to:
@@ -4796,6 +4802,24 @@ abstract class AppLocalizations {
   /// **'A path starts with /'**
   String get fmPathInvalid;
 
+  /// No description provided for @fmPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name}'**
+  String fmPause(String name);
+
+  /// No description provided for @fmPauseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all'**
+  String get fmPauseAll;
+
+  /// No description provided for @fmPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {amount}'**
+  String fmPaused(String amount);
+
   /// No description provided for @fmPermissions.
   ///
   /// In en, this message translates to:
@@ -5071,6 +5095,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace with'**
   String get fmReplaceWith;
+
+  /// No description provided for @fmResumeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume all'**
+  String get fmResumeAll;
 
   /// No description provided for @fmRetryTransfer.
   ///
@@ -5459,7 +5489,7 @@ abstract class AppLocalizations {
   /// No description provided for @fmTransfersHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep the app open while something is transferred.'**
+  /// **'Keep the app open while something is transferred. What breaks off can go on later, also after a restart.'**
   String get fmTransfersHint;
 
   /// No description provided for @fmTransfersOk.
@@ -5576,6 +5606,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get fmUndo;
 
+  /// No description provided for @fmUnfit.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 name is not possible there and was left out} other{{n} names are not possible there and were left out}}'**
+  String fmUnfit(int n);
+
   /// No description provided for @fmUnpin.
   ///
   /// In en, this message translates to:
@@ -5617,6 +5653,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'checked'**
   String get fmVerified;
+
+  /// No description provided for @fmVerifyUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Read uploads back'**
+  String get fmVerifyUploads;
+
+  /// No description provided for @fmVerifyUploadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares what arrived with the file. Takes the same amount of data again.'**
+  String get fmVerifyUploadsHint;
 
   /// No description provided for @fmVerifying.
   ///
@@ -5665,6 +5713,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting'**
   String get fmWaiting;
+
+  /// No description provided for @fmWaitingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting, place {n}'**
+  String fmWaitingAt(int n);
 
   /// No description provided for @fmWorldWritable.
   ///

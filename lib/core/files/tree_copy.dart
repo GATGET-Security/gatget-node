@@ -30,6 +30,59 @@ final class TreeCopy {
     this.betweenSystems = false,
   }) : root = scan.roots.single;
 
+  /// Goes on with what [save] wrote down before the app ended. `null` if the
+  /// source is not the same any more: half of each would be neither.
+  static TreeCopy? restore(
+    Map<String, Object?> saved,
+    TreeScan scan,
+    String to, {
+    bool keepAccess = false,
+    bool verify = false,
+    bool betweenSystems = false,
+  }) {
+    final next = saved['next']! as int;
+    if (saved['digest'] != scan.digest || next > scan.entries.length) return null;
+    final copy = TreeCopy(scan, to, keepAccess: keepAccess, verify: verify, betweenSystems: betweenSystems)
+      .._next = next
+      .._restored = true
+      .._asked = saved['asked'] == true
+      ..skipped = saved['skipped']! as int
+      ..linksOut = saved['linksOut']! as int
+      ..unfit = saved['unfit']! as int
+      ..changed = saved['changed']! as int;
+    for (final f in scan.entries.take(next)) {
+      if (f.type == RemoteFileType.file) copy._before += f.size;
+    }
+    if (saved['written'] case final Map<String, Object?> w) copy._written = RemoteFile.fromJson(w);
+    if (saved['hidden'] case final Map<String, Object?> h) {
+      copy._hidden = HiddenFiles.fromJson(h['path']! as String, h);
+    }
+    if (saved['tree'] case final Map<String, Object?> t) {
+      copy._tree = NewTree.restore(to, t, {
+        '': copy._like(copy.root),
+        for (final f in scan.entries.take(next))
+          if (f.type == RemoteFileType.directory && f.path != copy.root.path) copy._inside(f): copy._like(f),
+      });
+    }
+    return copy;
+  }
+
+  /// What it takes to go on after the app has ended.
+  Map<String, Object?> save() => {
+    'digest': scan.digest,
+    'next': _next,
+    'skipped': skipped,
+    'linksOut': linksOut,
+    'unfit': unfit,
+    'changed': changed,
+    if (_asked) 'asked': true,
+    if (_written case final w?) 'written': w.toJson(),
+    if (_hidden case final h?) 'hidden': {'path': h.path, ...h.toJson()},
+    'tree': ?_tree?.save(),
+  };
+
+  bool _restored = false;
+
   final TreeScan scan;
   final RemoteFile root;
 
@@ -48,6 +101,11 @@ final class TreeCopy {
 
   /// Links that were left out.
   int linksOut = 0;
+
+  /// What the other system cannot store under its name, or not next to one
+  /// that differs only in upper and lower case.
+  int unfit = 0;
+  Set<String>? _unfit;
 
   /// Files that changed while they were read.
   int changed = 0;
@@ -209,6 +267,8 @@ final class TreeCopy {
   ) async {
     if (overwrite) throw RemoteFsException(FileFailure.exists, to);
     final tree = _tree ??= NewTree(to);
+    final unfit = _unfit ??= _findUnfit(target.fs.traits);
+    if (_restored) tree.leaveOut(unfit.map(_insidePath));
     await tree.begin(target, like: _like(root), onStarted: onStarted);
     final entries = scan.entries;
     final running = <String, int>{};
@@ -218,7 +278,7 @@ final class TreeCopy {
       final inside = _inside(f);
       if (!_done.contains(inside)) {
         // A file that changed since is sent anew, not continued.
-        final resumable = _begun.add(inside) || await _isUnchanged(source, f);
+        final resumable = _begun.add(inside) && !_restored || await _isUnchanged(source, f);
         await tree.file(
           target,
           inside,
@@ -248,6 +308,13 @@ final class TreeCopy {
         _next++;
         continue;
       }
+      if (unfit.contains(f.path)) {
+        this.unfit++;
+        if (f.type == RemoteFileType.file) _before += f.size;
+        _next++;
+        progress();
+        continue;
+      }
       switch (f.type) {
         case RemoteFileType.directory:
           await tree.directory(target, _inside(f), like: _like(f));
@@ -266,7 +333,7 @@ final class TreeCopy {
         case RemoteFileType.file:
           var end = _next + 1;
           if (f.size <= _small) {
-            bool follows(RemoteFile g) => g.type == RemoteFileType.file && g.size <= _small;
+            bool follows(RemoteFile g) => g.type == RemoteFileType.file && g.size <= _small && !unfit.contains(g.path);
             while (end < min(entries.length, _next + _together) && follows(entries[end])) {
               end++;
             }
@@ -297,7 +364,21 @@ final class TreeCopy {
     }
   }
 
-  String _inside(RemoteFile f) => f.path.substring(root.path == RemotePath.root ? 1 : root.path.length + 1);
+  /// Paths [traits] have no room for, with everything below them.
+  Set<String> _findUnfit(FileTraits traits) {
+    final out = <String>{}, seen = <String>{};
+    for (final f in scan.entries) {
+      if (f.path == root.path) continue;
+      final folded = traits.caseSensitive ? f.path : f.path.toLowerCase();
+      // A name that is none at all is a lie of the source: that ends the copy.
+      if (!NewTree.isPlainName(f.name)) continue;
+      if (out.contains(RemotePath.parent(f.path)) || !traits.accepts(f.name) || !seen.add(folded)) out.add(f.path);
+    }
+    return out;
+  }
+
+  String _inside(RemoteFile f) => _insidePath(f.path);
+  String _insidePath(String path) => path.substring(root.path == RemotePath.root ? 1 : root.path.length + 1);
 
   /// Whether a link at [inside] surely leads to something in the same tree:
   /// first up, then only down. What lies on the way down may be another link,

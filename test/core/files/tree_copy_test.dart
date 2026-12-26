@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 
@@ -206,6 +207,23 @@ void main() {
         );
       }
       expect((await to.list('/etc')).map((f) => f.name), isNot(contains('cron.d')));
+    });
+
+    test('names the other system does not allow are left out and counted', () async {
+      final nas = await DemoFiles.share(FileHostKind.smb, latency: Duration.zero, bytesPerSecond: 0).open();
+      final own = FileOperations(from);
+      await from.makeDirectory('/srv/odd');
+      await from.makeDirectory('/srv/odd/a:b');
+      for (final n in ['fine', 'what?', 'Same', 'same', 'a:b/below']) {
+        await own.createText('/srv/odd/$n', utf8.encode(n));
+      }
+      final scan = await own.scan([await from.stat('/srv/odd')]);
+      final copy = TreeCopy(scan, '/Documents/odd', betweenSystems: true);
+      final done = <int>[];
+      await copy.run(from, FileOperations(nas), onProgress: done.add);
+      expect(copy.unfit, 4);
+      expect((await nas.list('/Documents/odd')).map((f) => f.name.toLowerCase()), unorderedEquals(['fine', 'same']));
+      expect(done.last, scan.bytes);
     });
 
     test('too little room is known before anything is written', () async {

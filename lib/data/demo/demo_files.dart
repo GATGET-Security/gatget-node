@@ -57,6 +57,9 @@ final class DemoFiles implements FileConnection {
     _build();
   }
 
+  /// What large files of the demo consist of: nobody has to keep it.
+  static Uint8List filler(int at, int size) => _DemoFs._filler(at, size);
+
   final bool _guest;
   String? _hostname;
   FileHostKind? _share;

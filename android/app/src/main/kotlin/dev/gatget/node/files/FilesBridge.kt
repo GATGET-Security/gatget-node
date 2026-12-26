@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.system.ErrnoException
@@ -15,8 +16,10 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.Collections
 import java.util.concurrent.Executors
 
@@ -59,10 +62,16 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
                 Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("*/*")
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true),
+                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
                 result,
             )
-            "pickFolder" -> start(FOLDER, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), result)
+            "pickFolder" -> start(
+                FOLDER,
+                Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .addFlags(FolderBridge.FLAGS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
+                result,
+            )
             // For good: docs/adr/0041.
             "keepFolder" -> start(
                 KEEP,
@@ -76,7 +85,8 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     // A more precise type would make the system append endings.
                     .setType(BINARY)
-                    .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name").orEmpty()),
+                    .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name").orEmpty())
+                    .addFlags(FolderBridge.FLAGS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
                 result,
             )
             "create" -> run(result) {
@@ -100,7 +110,28 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
                 if (n <= 0) ByteArray(0) else if (n == buffer.size) buffer else buffer.copyOf(n)
             }
             "openWrite" -> run(result) {
-                keep(activity.contentResolver.openOutputStream(chosen(call.argument<String>("uri")!!), "wt")!!)
+                val uri = chosen(call.argument<String>("uri")!!)
+                val offset = call.argument<Number>("offset")?.toLong() ?: 0
+                keep(if (offset == 0L) activity.contentResolver.openOutputStream(uri, "wt")!! else append(uri, offset))
+            }
+            "size" -> run(result) { describe(chosen(call.argument<String>("uri")!!))["size"] }
+            "digest" -> run(result) { digest(chosen(call.argument<String>("uri")!!)) }
+            "keep" -> run(result) {
+                val uri = Uri.parse(call.argument<String>("uri")!!)
+                require(uri.toString() in chosen)
+                val flags = if (call.argument<Boolean>("write") == true) FolderBridge.FLAGS else Intent.FLAG_GRANT_READ_URI_PERMISSION
+                val held = activity.contentResolver.persistedUriPermissions.any { it.uri == uri }
+                activity.contentResolver.takePersistableUriPermission(uri, flags)
+                if (held) "held" else "new"
+            }
+            "release" -> run(result) {
+                val uri = Uri.parse(call.argument<String>("uri")!!)
+                activity.contentResolver.persistedUriPermissions.find { it.uri == uri }?.let {
+                    var flags = 0
+                    if (it.isReadPermission) flags = flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    if (it.isWritePermission) flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    activity.contentResolver.releasePersistableUriPermission(uri, flags)
+                }
             }
             "write" -> run(result) {
                 (open.getValue(call.argument<Int>("id")!!) as OutputStream).write(call.argument<ByteArray>("bytes")!!)
@@ -125,9 +156,47 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
         }
     }
 
+    /** Chosen since the app started, or before that and remembered by Android for a transfer. */
     private fun chosen(uri: String): Uri {
-        require(uri in chosen)
-        return Uri.parse(uri)
+        val parsed = Uri.parse(uri)
+        require(uri in chosen || isRemembered(parsed))
+        return parsed
+    }
+
+    private fun isRemembered(uri: Uri): Boolean = activity.contentResolver.persistedUriPermissions.any {
+        it.uri == uri || uri.authority == it.uri.authority && DocumentsContract.isTreeUri(it.uri) &&
+            DocumentsContract.isTreeUri(uri) &&
+            DocumentsContract.getTreeDocumentId(uri) == DocumentsContract.getTreeDocumentId(it.uri)
+    }
+
+    /** Goes on behind the first [offset] bytes. What is behind them is dropped. */
+    private fun append(uri: Uri, offset: Long): OutputStream {
+        val file = activity.contentResolver.openFileDescriptor(uri, "rw")!!
+        val stream = ParcelFileDescriptor.AutoCloseOutputStream(file)
+        try {
+            check(stream.channel.size() >= offset)
+            stream.channel.truncate(offset).position(offset)
+        } catch (e: IOException) {
+            stream.close()
+            throw e
+        } catch (e: IllegalStateException) {
+            stream.close()
+            throw e
+        }
+        return stream
+    }
+
+    private fun digest(uri: Uri): String {
+        val sum = MessageDigest.getInstance("SHA-256")
+        activity.contentResolver.openInputStream(uri)!!.use {
+            val buffer = ByteArray(MAX_PIECE)
+            while (true) {
+                val n = it.read(buffer)
+                if (n < 0) break
+                sum.update(buffer, 0, n)
+            }
+        }
+        return sum.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun choose(uri: Uri): String? = uri.toString().takeIf { uri.scheme == "content" }?.also { chosen.add(it) }

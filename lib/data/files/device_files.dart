@@ -46,7 +46,20 @@ abstract interface class DeviceFiles {
   Future<DevicePlace> createFile(DevicePlace folder, String name);
   Future<DevicePlace> createFolder(DevicePlace folder, String name);
   Stream<Uint8List> read(DeviceFile file, {int offset = 0});
-  Future<DeviceWriter> write(DevicePlace file);
+
+  /// Empties the file; with [offset] what is there up to it stays instead.
+  Future<DeviceWriter> write(DevicePlace file, {int offset = 0});
+
+  /// `null` if the system does not say.
+  Future<int?> size(DevicePlace file);
+
+  /// SHA-256 of what is really there, in hex; `null` if nobody can tell.
+  Future<String?> digest(DevicePlace file);
+
+  /// Asks Android to remember the permission for what the user chose until
+  /// [release], also after the app has ended. Returns whether this is new.
+  Future<bool> keep(String ref, {bool write = false});
+  Future<void> release(String ref);
 
   /// With [onlyEmpty] a file with content stays.
   Future<void> delete(DevicePlace file, {bool onlyEmpty = false});
@@ -120,8 +133,33 @@ final class PlatformDeviceFiles implements DeviceFiles {
   }
 
   @override
-  Future<DeviceWriter> write(DevicePlace file) async =>
-      _PlatformWriter(this, await _call<int>('openWrite', {'uri': file.ref}) ?? 0);
+  Future<DeviceWriter> write(DevicePlace file, {int offset = 0}) async =>
+      _PlatformWriter(this, await _call<int>('openWrite', {'uri': file.ref, 'offset': offset}) ?? 0);
+
+  @override
+  Future<int?> size(DevicePlace file) => _call<int>('size', {'uri': file.ref});
+
+  @override
+  Future<String?> digest(DevicePlace file) => _call<String>('digest', {'uri': file.ref});
+
+  @override
+  Future<bool> keep(String ref, {bool write = false}) async {
+    try {
+      return await _call<String>('keep', {'uri': ref, 'write': write}) == 'new';
+    } on RemoteFsException {
+      // Not every app that offers files allows that.
+      return false;
+    }
+  }
+
+  @override
+  Future<void> release(String ref) async {
+    try {
+      await _call<void>('release', {'uri': ref});
+    } on RemoteFsException {
+      // It was not held any more.
+    }
+  }
 
   @override
   Future<void> delete(DevicePlace file, {bool onlyEmpty = false}) =>

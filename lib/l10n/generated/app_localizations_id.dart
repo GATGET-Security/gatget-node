@@ -2538,6 +2538,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmFindSpace => 'Apa yang memakan ruang?';
 
   @override
+  String fmFirst(String name) {
+    return '$name berikutnya';
+  }
+
+  @override
   String fmFolders(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count folder');
     return '$_temp0';
@@ -2791,6 +2796,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmPathInvalid => 'Jalur diawali dengan /';
 
   @override
+  String fmPause(String name) {
+    return 'Jeda $name';
+  }
+
+  @override
+  String get fmPauseAll => 'Jeda semua';
+
+  @override
+  String fmPaused(String amount) {
+    return 'Dijeda pada $amount';
+  }
+
+  @override
   String get fmPermissions => 'Izin';
 
   @override
@@ -2946,6 +2964,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmReplaceWith => 'Ganti dengan';
+
+  @override
+  String get fmResumeAll => 'Lanjutkan semua';
 
   @override
   String fmRetryTransfer(String name) {
@@ -3184,7 +3205,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get fmTransfersHint => 'Biarkan aplikasi terbuka selama transfer.';
+  String get fmTransfersHint =>
+      'Biarkan aplikasi terbuka selama transfer. Yang terputus bisa dilanjutkan nanti, juga setelah dimulai ulang.';
 
   @override
   String get fmTransfersOk => 'Tanpa kesalahan';
@@ -3264,6 +3286,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmUndo => 'Urungkan';
 
   @override
+  String fmUnfit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nama tidak bisa dipakai di sana dan dilewati',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get fmUnpin => 'Lepas sematan';
 
   @override
@@ -3284,6 +3316,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmVerified => 'diperiksa';
+
+  @override
+  String get fmVerifyUploads => 'Baca ulang unggahan';
+
+  @override
+  String get fmVerifyUploadsHint => 'Membandingkan yang sampai dengan file. Memakai data sebanyak itu lagi.';
 
   @override
   String fmVerifying(String amount) {
@@ -3313,6 +3351,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fmWaiting => 'Menunggu';
+
+  @override
+  String fmWaitingAt(int n) {
+    return 'Menunggu, urutan $n';
+  }
 
   @override
   String get fmWorldWritable => 'Setiap pengguna sistem dapat mengubahnya.';

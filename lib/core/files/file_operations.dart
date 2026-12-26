@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' show sha256;
+
 import 'content_hash.dart';
 import 'critical_path.dart';
 import 'mounts.dart';
@@ -64,6 +66,18 @@ final class TreeScan {
   /// Where each directory really is. Until the deletion, a link may have
   /// taken its place.
   final _real = <String, String>{};
+
+  /// The same as long as nothing in it changed: name, kind, size and date.
+  late final String digest = sha256
+      .convert(
+        utf8.encode(
+          [
+            for (final f in entries)
+              jsonEncode([f.path, f.type.index, f.size, f.modified?.millisecondsSinceEpoch, f.version]),
+          ].join('\n'),
+        ),
+      )
+      .toString();
 
   void add(RemoteFile f) {
     entries.add(f);

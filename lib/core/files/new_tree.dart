@@ -19,6 +19,24 @@ import 'text_file.dart';
 final class NewTree {
   NewTree(this.target);
 
+  /// Goes on with what [save] wrote down, with the [directories] that are in
+  /// it already.
+  factory NewTree.restore(String target, Map<String, Object?> saved, Map<String, RemoteFile?> directories) =>
+      NewTree(target)
+        .._hidden = HiddenFiles.fromJson(saved['path']! as String, saved)
+        .._above = saved['above']! as String
+        .._hasModes = saved['modes'] == true
+        .._made = true
+        .._restored = true
+        .._directories.addAll(directories);
+
+  /// `null` before the hidden directory is there.
+  Map<String, Object?>? save() =>
+      _made ? {'path': _hidden!.path, ..._hidden!.toJson(), 'above': _above, 'modes': _hasModes} : null;
+
+  /// Of an earlier run of the app: any file may be there already, in part.
+  bool _restored = false;
+
   final String target;
 
   /// Where it grows; `null` before [begin].
@@ -93,10 +111,12 @@ final class NewTree {
 
   /// Whether the last step had already given it its name.
   Future<bool> _isPlaced(FileOperations ops) async {
-    if (_finished < _directories.length - 1) return false;
+    // It gets its name last, so with the name everything before was done.
+    if (_finished < _directories.length - 1 && !_restored) return false;
     if (await ops.look(_hidden!.path) != null) return false;
     final there = await ops.look(target);
     if (there == null || !_isOwn(there) || there.uid != _hidden!.uid) return false;
+    _finished = _directories.length - 1;
     return _placed = true;
   }
 
@@ -134,6 +154,9 @@ final class NewTree {
   /// Says later what a directory is to be like: an archive may name it after
   /// what is in it.
   void describe(String inside, RemoteFile like) => _directories[inside] = like;
+
+  /// These were never made.
+  void leaveOut(Iterable<String> inside) => inside.forEach(_directories.remove);
 
   bool hasDirectory(String inside) => _directories.containsKey(inside);
 
@@ -191,7 +214,7 @@ final class NewTree {
     RemoteWriter? writer;
     final hash = verify ? ContentHash() : null;
     try {
-      if (_partial.contains(inside)) {
+      if (_restored || _partial.contains(inside)) {
         final there = await ops.look(path);
         if (there != null) {
           if (there.type != RemoteFileType.file) throw RemoteFsException(FileFailure.changed, path);

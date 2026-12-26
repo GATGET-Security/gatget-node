@@ -20,6 +20,36 @@ final class RemoteFile {
     this.isMarkedHidden = false,
   });
 
+  /// What tells this version of a file from others. No names of people.
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'type': type.name,
+    'size': size,
+    if (mode != null) 'mode': mode,
+    if (uid != null) 'uid': uid,
+    if (gid != null) 'gid': gid,
+    if (modified case final m?) 'modified': m.millisecondsSinceEpoch,
+    if (target != null) 'target': target,
+    if (targetType case final t?) 'targetType': t.name,
+    if (version != null) 'version': version,
+  };
+
+  factory RemoteFile.fromJson(Map<String, Object?> j) => RemoteFile(
+    path: j['path']! as String,
+    type: RemoteFileType.values.byName(j['type']! as String),
+    size: j['size']! as int,
+    mode: j['mode'] as int?,
+    uid: j['uid'] as int?,
+    gid: j['gid'] as int?,
+    modified: switch (j['modified']) {
+      final int m => DateTime.fromMillisecondsSinceEpoch(m, isUtc: true),
+      _ => null,
+    },
+    target: j['target'] as String?,
+    targetType: RemoteFileType.values.asNameMap()[j['targetType']],
+    version: j['version'] as String?,
+  );
+
   final String path;
   final RemoteFileType type;
   final int size;

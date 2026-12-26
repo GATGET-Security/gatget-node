@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:crypto/crypto.dart' show sha256;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:gatget_node/app/app.dart';
 import 'package:gatget_node/app/file_connections.dart';
 import 'package:gatget_node/app/file_transfers.dart';
@@ -28,14 +30,25 @@ final class _Phone implements DeviceFiles {
   int tail = 0;
   bool readOnly = false;
 
+  /// What was downloaded.
+  final stored = <String, List<int>>{};
+  final opened = <(String, int)>[];
+
   @override
-  Future<DeviceWriter> write(DevicePlace file) async {
+  Future<DeviceWriter> write(DevicePlace file, {int offset = 0}) async {
     if (readOnly) throw const RemoteFsException(FileFailure.device);
-    return _Sink();
+    final kept = stored[file.ref];
+    stored[file.ref] = offset == 0 ? [] : kept!.sublist(0, offset);
+    opened.add((file.ref, offset));
+    return _Sink(stored[file.ref]!);
   }
 
   @override
   Stream<Uint8List> read(DeviceFile f, {int offset = 0}) async* {
+    if (stored[f.ref] case final there?) {
+      yield Uint8List.fromList(there.sublist(offset));
+      return;
+    }
     for (var i = offset; i < f.size!; i += 1000) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       reads++;
@@ -44,6 +57,22 @@ final class _Phone implements DeviceFiles {
     if (tail > 0) await Future<void>.delayed(Duration(seconds: tail));
   }
 
+  final held = <String>{};
+  @override
+  Future<bool> keep(String ref, {bool write = false}) async => held.add(ref);
+  @override
+  Future<void> release(String ref) async => held.remove(ref);
+  @override
+  Future<int?> size(DevicePlace file) async => stored[file.ref]?.length;
+  @override
+  Future<String?> digest(DevicePlace file) async =>
+      damages ? 'something else' : '${sha256.convert(stored[file.ref] ?? const [])}';
+  @override
+  Future<DevicePlace> createFile(DevicePlace folder, String name) async =>
+      DevicePlace('${folder.ref}/$name', tree: folder.tree);
+  @override
+  Future<DevicePlace> createFolder(DevicePlace folder, String name) => createFile(folder, name);
+  bool damages = false;
   @override
   Future<int?> modified(DeviceFile file) async => changedAt;
   @override
@@ -55,8 +84,10 @@ final class _Phone implements DeviceFiles {
 }
 
 final class _Sink implements DeviceWriter {
+  _Sink(this._into);
+  final List<int> _into;
   @override
-  Future<void> add(Uint8List bytes) async {}
+  Future<void> add(Uint8List bytes) async => _into.addAll(bytes);
   @override
   Future<void> close() async {}
 }
@@ -102,13 +133,21 @@ void main() {
   late List<String> connected;
   late List<_Connection> connections;
 
-  Future<ProviderContainer> start(WidgetTester tester, {Duration latency = Duration.zero}) async {
-    phone = _Phone();
-    files = DemoFiles(latency: latency, bytesPerSecond: 0);
+  var address = 'one.invalid';
+  Future<ProviderContainer> start(
+    WidgetTester tester, {
+    Duration latency = Duration.zero,
+    Map<String, String> prefs = const {},
+    DemoFiles? server,
+    _Phone? device,
+  }) async {
+    phone = device ?? _Phone();
+    files = server ?? DemoFiles(latency: latency, bytesPerSecond: 0);
     connected = [];
     connections = [];
     final app = await pumpApp(
       tester,
+      prefs: prefs,
       overrides: [
         deviceFilesProvider.overrideWithValue(phone),
         fileConnectionsProvider.overrideWith((ref) {
@@ -133,7 +172,7 @@ void main() {
     for (final id in ['b', 'a']) {
       await app.read(serversProvider.notifier).save(ServerProfile(id: id, name: id, host: '$id.invalid'));
     }
-    await app.read(sshHostsProvider.notifier).save(_host('one.invalid'), password: 'x');
+    await app.read(sshHostsProvider.notifier).save(_host(address), password: 'x');
     await tester.pump(const Duration(milliseconds: 100));
     return app;
   }
@@ -394,5 +433,196 @@ void main() {
       await connections.last.close();
     }
     expect(torn, greaterThan(1));
+  });
+
+  group('after the app has ended', () {
+    /// The same storage with a new app, as after Android stopped it: nobody
+    /// could tidy up.
+    Future<ProviderContainer> again(WidgetTester tester, ProviderContainer app) async {
+      final store = app.read(keyValueStoreProvider);
+      final journal = store.getString(FileTransfers.journalKey)!;
+      final leftovers = store.getString(FileConnections.leftoversKey('h'));
+      final server = files, before = phone;
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+      await tester.pump(const Duration(seconds: 30));
+      final next = await start(
+        tester,
+        prefs: {FileTransfers.journalKey: journal, FileConnections.leftoversKey('h'): ?leftovers},
+        server: server,
+        device: before,
+      );
+      return next;
+    }
+
+    Transfer only(ProviderContainer app) => app.read(fileTransfersProvider).single;
+
+    testWidgets('an upload goes on where it was, when the user says so', (tester) async {
+      var app = await start(tester);
+      app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x');
+      await tester.pump(const Duration(seconds: 3));
+      expect(phone.reads, greaterThan(10));
+      expect(phone.held, {'x'});
+      app = await again(tester, app);
+      expect(only(app).status, TransferStatus.interrupted);
+      expect(connected, isEmpty, reason: 'nothing connects by itself');
+      // Another page connects first: it must not tidy the half away.
+      final other = await waitFor(tester, app.read(fileConnectionsProvider).open('h', prompter: null));
+      expect(await names(), contains(startsWith('.')));
+      await other.close();
+      final read = phone.reads;
+      app.read(fileTransfersProvider.notifier).resume(only(app));
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(only(app).status, TransferStatus.done);
+      // Once for the sum of what was there, once for the rest.
+      expect(phone.reads - read, lessThan(62));
+      expect((await (await files.open()).stat('/tmp/x')).size, 60000);
+      expect(await names(), everyElement(isNot(startsWith('.'))));
+      await tester.pump(const Duration(seconds: 5));
+      expect(app.read(keyValueStoreProvider).getString(FileTransfers.journalKey), isNull);
+      expect(phone.held, isEmpty);
+    });
+
+    testWidgets('replacing a file takes a new answer', (tester) async {
+      var app = await start(tester);
+      await put('/tmp/x', 100, 7);
+      app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x', overwrite: true);
+      await tester.pump(const Duration(seconds: 3));
+      app = await again(tester, app);
+      expect((only(app).status, only(app).canRetry, only(app).overwrites), (TransferStatus.failed, true, true));
+      final fs = await waitFor(tester, app.read(fileConnectionsProvider).open('h', prompter: null));
+      expect((await fs.stat('/tmp/x')).size, 100);
+      expect(await names(), everyElement(isNot(startsWith('.'))));
+    });
+
+    testWidgets('a folder is copied to the end, unless the original changed', (tester) async {
+      for (final changes in [false, true]) {
+        var app = await start(tester);
+        final fs = await files.open();
+        await fs.makeDirectory('/opt/many');
+        await fs.makeDirectory('/opt/many/inside');
+        for (var i = 0; i < 40; i++) {
+          await put('/opt/many/inside/$i', 300 * 1024, i);
+        }
+        files = files..breaksAfter = 170;
+        app
+            .read(fileTransfersProvider.notifier)
+            .copy(_host('one.invalid'), await fs.stat('/opt/many'), '/tmp/many', keepAccess: true);
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        files.repair();
+        app = await again(tester, app);
+        expect(only(app).status, TransferStatus.interrupted);
+        final hidden = (await names()).single;
+        expect(hidden, startsWith('.'));
+        if (changes) await put('/opt/many/inside/new', 5, 1);
+        app.read(fileTransfersProvider.notifier).resume(only(app));
+        for (var i = 0; i < 50; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        if (changes) {
+          expect((only(app).error! as RemoteFsException).kind, FileFailure.changed);
+          expect(await names(), isEmpty);
+          expect(only(app).canRetry, isTrue);
+        } else {
+          expect(only(app).status, TransferStatus.done);
+          expect(await names(), ['many']);
+          final now = await files.open();
+          final all = await now.list('/tmp/many/inside');
+          expect(all, hasLength(40));
+          for (final f in all) {
+            final first = await now.read(f.path, length: 1).first;
+            expect((f.size, first.single), (300 * 1024, int.parse(f.name)));
+          }
+        }
+        await unmountApp(tester);
+      }
+    });
+
+    testWidgets('a folder comes to the phone to the end', (tester) async {
+      var app = await start(tester);
+      final fs = await files.open();
+      await fs.makeDirectory('/opt/d');
+      await put('/opt/d/a', 1000, 1);
+      await put('/opt/d/b', 3 << 20, 2);
+      await put('/opt/d/c', 1000, 3);
+      files.breaksAfter = 9;
+      app
+          .read(fileTransfersProvider.notifier)
+          .download(
+            _host('one.invalid'),
+            await fs.stat('/opt/d'),
+            const DevicePlace('tree', tree: 'tree'),
+            folder: true,
+          );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      files.repair();
+      final part = phone.stored['tree/d/b']!.length;
+      expect(part, inExclusiveRange(0, 3 << 20));
+      app = await again(tester, app);
+      expect(phone.held, {'tree'});
+      app.read(fileTransfersProvider.notifier).resume(only(app));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(only(app).status, TransferStatus.done);
+      expect(phone.opened, [('tree/d/a', 0), ('tree/d/b', 0), ('tree/d/b', part), ('tree/d/c', 0)]);
+      expect(
+        {for (final e in phone.stored.entries) e.key: (e.value.length, e.value.toSet().single)},
+        {'tree/d/a': (1000, 1), 'tree/d/b': (3 << 20, 2), 'tree/d/c': (1000, 3)},
+      );
+    });
+
+    testWidgets('with another system at its place there is nothing to go on with', (tester) async {
+      var app = await start(tester);
+      app.read(fileTransfersProvider.notifier).upload(_host('one.invalid'), file, '/tmp/x');
+      await tester.pump(const Duration(seconds: 3));
+      address = 'two.invalid';
+      app = await again(tester, app);
+      expect(app.read(fileTransfersProvider), isEmpty);
+      address = 'one.invalid';
+    });
+  });
+
+  testWidgets('pausing keeps what arrived; the queue can be changed', (tester) async {
+    final app = await start(tester);
+    final transfers = app.read(fileTransfersProvider.notifier);
+    for (final n in ['a', 'b', 'c']) {
+      transfers.upload(_host('one.invalid'), file, '/tmp/$n');
+    }
+    List<Transfer> all() => app.read(fileTransfersProvider);
+    await tester.pump(const Duration(seconds: 2));
+    transfers.first(all().last);
+    expect([for (final t in all()) '${t.name}${transfers.placeOf(t)}'], ['a0', 'c1', 'b2']);
+    transfers.pauseAll();
+    await tester.pump(const Duration(seconds: 2));
+    expect(all().map((t) => t.isPaused), everyElement(isTrue));
+    expect(all().first.bytes, greaterThan(5000));
+    final read = phone.reads;
+    await tester.pump(const Duration(seconds: 30));
+    expect(phone.reads, read);
+    transfers.resumeAll();
+    for (var i = 0; i < 150; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(all().map((t) => t.status), everyElement(TransferStatus.done));
+    expect(await names(), unorderedEquals(['a', 'b', 'c']));
+  });
+
+  testWidgets('a download that did not arrive intact is no download', (tester) async {
+    final app = await start(tester);
+    phone.damages = true;
+    app
+        .read(fileTransfersProvider.notifier)
+        .download(_host('one.invalid'), await put('/tmp/r', 5000, 1), const DevicePlace('picked'), folder: false);
+    await tester.pump(const Duration(seconds: 5));
+    final t = app.read(fileTransfersProvider).single;
+    expect((t.status, (t.error! as RemoteFsException).kind), (TransferStatus.failed, FileFailure.incomplete));
+    expect(phone.deleted, [('picked', false)]);
   });
 }

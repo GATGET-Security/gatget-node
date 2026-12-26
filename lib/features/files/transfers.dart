@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_transfers.dart';
+import '../../app/providers.dart';
 import '../../core/files/files.dart';
 import '../../data/files/file_host.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../manage/confirm_sheet.dart';
+import '../provisioning/form_widgets.dart';
 
 IconData _icon(TransferKind k) => switch (k) {
   TransferKind.upload => LucideIcons.upload,
@@ -22,10 +24,11 @@ IconData _icon(TransferKind k) => switch (k) {
   TransferKind.compress => LucideIcons.archive,
 };
 
-String _status(BuildContext context, AppLocalizations l, Transfer t) {
+String _status(BuildContext context, AppLocalizations l, Transfer t, {int place = 0}) {
   final f = context.fmt;
   final amount = t.total == null ? f.bytes(t.bytes) : f.bytesOf(t.bytes, t.total!);
   return switch (t.status) {
+    TransferStatus.waiting when place > 0 => l.fmWaitingAt(place),
     TransferStatus.waiting => l.fmWaiting,
     TransferStatus.running when t.error != null => l.fmReconnecting,
     TransferStatus.running => [
@@ -33,7 +36,7 @@ String _status(BuildContext context, AppLocalizations l, Transfer t) {
       if (t.speed > 0) f.rate(t.speed),
       if (t.remaining case final left?) l.fmTimeLeft(f.duration(left)),
     ].join(' · '),
-    TransferStatus.interrupted => l.fmInterrupted(amount),
+    TransferStatus.interrupted => t.isPaused ? l.fmPaused(amount) : l.fmInterrupted(amount),
     TransferStatus.cancelled => l.fmCancelled,
     TransferStatus.failed => () {
       final d = describeError(context, t.error!);
@@ -44,6 +47,7 @@ String _status(BuildContext context, AppLocalizations l, Transfer t) {
       if (t.verified) l.fmVerified,
       if (t.skipped > 0) l.fmSkipped(t.skipped),
       if (t.linksOut > 0) l.fmLinksOut(t.linksOut),
+      if (t.unfit > 0) l.fmUnfit(t.unfit),
       if (t.refused > 0) l.fmRefused(t.refused),
       if (t.sourceChanged) l.fmSourceChanged,
     ].join(' · '),
@@ -163,7 +167,35 @@ class _TransfersSheet extends ConsumerWidget {
                 style: context.text.bodySmall?.copyWith(color: context.colors.textMuted),
               ),
             ),
+            if (all.where((t) => !t.status.isOver).length > 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: all.any((t) => t.canPause)
+                      ? TextButton.icon(
+                          onPressed: transfers.pauseAll,
+                          icon: const Icon(LucideIcons.pause, size: 18),
+                          label: Text(l.fmPauseAll),
+                        )
+                      : TextButton.icon(
+                          onPressed: transfers.resumeAll,
+                          icon: const Icon(LucideIcons.play, size: 18),
+                          label: Text(l.fmResumeAll),
+                        ),
+                ),
+              ),
             for (final t in all.reversed) TransferTile(transfer: t),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SwitchRow(
+                title: l.fmVerifyUploads,
+                subtitle: l.fmVerifyUploadsHint,
+                value: ref.watch(settingsProvider.select((s) => s.verifyUploads)),
+                onChanged: (v) =>
+                    unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(verifyUploads: v))),
+              ),
+            ),
             const SizedBox(height: 12),
           ],
         ),
@@ -227,7 +259,7 @@ class TransferTile extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: LinearProgressIndicator(value: t.progress, minHeight: 3),
             ),
-          Text(_status(context, l, t)),
+          Text(_status(context, l, t, place: transfers.placeOf(t))),
         ],
       ),
       trailing: Row(
@@ -238,6 +270,18 @@ class TransferTile extends ConsumerWidget {
               tooltip: l.actionResume,
               icon: const Icon(LucideIcons.play, size: 20),
               onPressed: () => transfers.resume(t),
+            ),
+          if (transfers.placeOf(t) > 1)
+            IconButton(
+              tooltip: l.fmFirst(shown(t.name)),
+              icon: const Icon(LucideIcons.arrowUpToLine, size: 20),
+              onPressed: () => transfers.first(t),
+            ),
+          if (t.canPause && t.status == TransferStatus.running)
+            IconButton(
+              tooltip: l.fmPause(shown(t.name)),
+              icon: const Icon(LucideIcons.pause, size: 20),
+              onPressed: () => transfers.pause(t),
             ),
           if (t.canRetry)
             IconButton(

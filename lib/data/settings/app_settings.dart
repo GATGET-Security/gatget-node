@@ -25,6 +25,7 @@ final class AppSettings {
     this.updateCheck = false,
     this.maintenanceTab = MaintenanceTab.updates,
     this.dataTab = DataTab.files,
+    this.verifyUploads = true,
     this.dashboard = DashboardLayout.standard,
   });
 
@@ -44,6 +45,7 @@ final class AppSettings {
     updateCheck: j['updateCheck'] as bool? ?? false,
     maintenanceTab: MaintenanceTab.values.asNameMap()[j['maintenanceTab']] ?? MaintenanceTab.updates,
     dataTab: DataTab.values.asNameMap()[j['dataTab']] ?? DataTab.files,
+    verifyUploads: j['verifyUploads'] != false,
     dashboard: DashboardLayout.of([...(j['dashboard'] as List? ?? const []).whereType<String>()]),
   );
 
@@ -98,6 +100,9 @@ final class AppSettings {
   final MaintenanceTab maintenanceTab;
   final DataTab dataTab;
 
+  /// Servers send back what was uploaded, to compare it.
+  final bool verifyUploads;
+
   /// The cards of the overview.
   final DashboardLayout dashboard;
 
@@ -116,6 +121,7 @@ final class AppSettings {
     'updateCheck': updateCheck,
     'maintenanceTab': maintenanceTab.name,
     'dataTab': dataTab.name,
+    'verifyUploads': verifyUploads,
     if (!dashboard.isStandard) 'dashboard': dashboard.encode(),
   });
 
@@ -133,6 +139,7 @@ final class AppSettings {
     bool? updateCheck,
     MaintenanceTab? maintenanceTab,
     DataTab? dataTab,
+    bool? verifyUploads,
     DashboardLayout? dashboard,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -147,6 +154,7 @@ final class AppSettings {
     updateCheck: updateCheck ?? this.updateCheck,
     maintenanceTab: maintenanceTab ?? this.maintenanceTab,
     dataTab: dataTab ?? this.dataTab,
+    verifyUploads: verifyUploads ?? this.verifyUploads,
     dashboard: dashboard ?? this.dashboard,
   );
 }
