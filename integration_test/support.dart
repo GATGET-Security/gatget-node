@@ -183,6 +183,11 @@ final class Robot {
     }
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(500);
+    // A slow phone may miss it if it opens its keyboard only now.
+    for (var i = 0; i < 5 && tester.view.viewInsets.bottom != 0; i++) {
+      await settle(1500);
+      if (tester.view.viewInsets.bottom != 0) await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+    }
     await until('keyboard closed', () => tester.view.viewInsets.bottom == 0, seconds: 10);
   }
 

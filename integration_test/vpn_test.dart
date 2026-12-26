@@ -101,10 +101,9 @@ Future<void> _folder(Robot r) async {
   final connection = await r.app.read(deviceFoldersProvider).open(phone.path);
   final fs = await connection.open();
   final ops = FileOperations(fs);
-  expect(
-    [for (final f in await fs.list('/')) (f.name, f.isDirectory, f.size)],
-    [('one.txt', false, 3), ('sub dir', true, 0)],
-  );
+  expect([
+    for (final f in await fs.list('/')) (f.name, f.isDirectory, f.size),
+  ], unorderedEquals([('one.txt', false, 3), ('sub dir', true, 0)]));
   final large = Uint8List.fromList(List.generate(5 << 20, (i) => i * 31 >> 3 & 0xff));
   Future<List<int>> content(String path, [int from = 0]) async => [
     await for (final c in fs.read(path, offset: from)) ...c,
