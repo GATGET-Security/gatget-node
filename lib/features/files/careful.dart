@@ -3,12 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../manage/confirm_sheet.dart';
 
 /// Where something happens, for questions: the system and how it is reached.
-String hostLabel(SshHost host) => '${host.displayName} · ${host.address}';
+String hostLabel(FileHost host) => '${host.displayName} · ${host.address}';
 
 /// A storage that is not the disk of the system: others may use it too.
 String storageHint(BuildContext context, Mount m) =>
@@ -18,7 +18,7 @@ String storageHint(BuildContext context, Mount m) =>
 /// Everything else goes on without a question.
 Future<bool> confirmCritical(
   BuildContext context,
-  SshHost host,
+  FileHost host,
   List<PathConcern> concerns, {
   required String title,
   required String confirmLabel,
@@ -58,7 +58,7 @@ String typedFor(List<RemoteFile> files, int count) {
 /// warning: administrators work like this on purpose.
 class RootSign extends ConsumerWidget {
   const RootSign(this.host, {super.key});
-  final SshHost host;
+  final FileHost host;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

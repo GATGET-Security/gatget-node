@@ -115,7 +115,7 @@ void main() {
           ref.watch(activeServerProvider.select((s) => s?.id));
           final all = FileConnections(
             (host, _) async {
-              connected.add(host.host);
+              connected.add((host as SshHost).host);
               final c = _Connection(files);
               connections.add(c);
               return c;

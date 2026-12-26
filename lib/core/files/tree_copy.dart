@@ -55,6 +55,9 @@ final class TreeCopy {
   HiddenFiles? _hidden;
   HiddenFiles? get hidden => _tree?.hidden ?? _hidden;
   RemoteFile? _written;
+
+  /// The server was asked to copy it.
+  bool _asked = false;
   NewTree? _tree;
   int _next = 0;
   int _before = 0;
@@ -135,6 +138,24 @@ final class TreeCopy {
       throw RemoteFsException(FileFailure.changed, to);
     }
     final f = root;
+    if (_onServer(target)) {
+      // The server does it alone, in one step.
+      if (!await _isUnchanged(source, f)) throw RemoteFsException(FileFailure.changed, f.path);
+      final again = _asked;
+      _asked = true;
+      try {
+        await (target.fs as WholeFileFs).copyFile(f.path, to);
+      } on RemoteFsException catch (e) {
+        // Only the answer to the first request was lost.
+        if (!again || e.kind != FileFailure.exists) rethrow;
+      }
+      if ((await target.fs.stat(to, followLinks: false)).size != f.size) {
+        throw RemoteFsException(FileFailure.incomplete, to);
+      }
+      onProgress?.call(f.size);
+      if (verify) onVerify?.call(f.size);
+      return;
+    }
     await target.writeFile(
       target: to,
       open: (offset) async* {
@@ -159,6 +180,8 @@ final class TreeCopy {
     );
     await _checkSource(source, f);
   }
+
+  bool _onServer(FileOperations target) => !betweenSystems && !overwrite && target.fs is WholeFileFs;
 
   /// That a file changed is no reason to give up the copy, as with logs; the
   /// user should know.

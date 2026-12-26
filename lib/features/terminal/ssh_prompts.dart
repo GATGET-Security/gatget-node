@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/files/file_host.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -51,7 +52,7 @@ final class DialogSshPrompter implements SshPrompter {
   }
 
   @override
-  Future<String?> askPassword(SshHost host) => _askSecret((l) => l.sshPasswordFor(host.address), (l) => l.password);
+  Future<String?> askPassword(FileHost host) => _askSecret((l) => l.sshPasswordFor(host.address), (l) => l.password);
 
   @override
   Future<String?> askPassphrase(SshHost host) =>

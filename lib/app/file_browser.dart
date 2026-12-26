@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
-import '../data/ssh/ssh_host.dart';
+import '../data/files/file_host.dart';
 import '../data/ssh/ssh_session.dart';
 import 'container_files.dart';
 import 'file_clipboard.dart';

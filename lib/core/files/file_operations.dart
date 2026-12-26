@@ -93,6 +93,10 @@ typedef PathConcern = ({bool critical, String real, Mount? storage});
 ///   to it: with them a broken attempt is finished or undone;
 /// * what the app creates from the content of an existing file is private,
 ///   as nobody can tell who was allowed to read that one;
+/// * where the server takes files only as a whole ([WholeFileFs]), it
+///   exchanges the content of an existing file itself, in one step and only
+///   if nobody changed it. Shares have no private files: whoever may use the
+///   directory may read what is hidden in it (ADR 0040);
 /// * nothing is overwritten unless the caller says so;
 /// * no write is repeated on its own. After [FileFailure.lost] only the
 ///   server knows whether the last step took effect.
@@ -202,6 +206,14 @@ final class FileOperations {
       throw RemoteFsException(FileFailure.changed, path);
     }
 
+    if (fs case final WholeFileFs whole) {
+      if (backup) await _keepVersion(path, path, whole.copyFile);
+      return _reopen(
+        opened,
+        content,
+        () => whole.replaceContent(path, () => _pieces(content), content.length, was: now),
+      );
+    }
     if (!backup) {
       await _checkRoom(path, content.length);
       return _reopen(opened, content, () => _writeInto(path, content, former: current, was: now));
@@ -225,7 +237,7 @@ final class FileOperations {
 
   /// A new file with [content]; fails with [FileFailure.exists].
   Future<void> createText(String path, Uint8List content) async {
-    final writer = await fs.create(path);
+    final writer = await fs.create(path, size: content.length);
     try {
       await _send(writer, content);
       await writer.close();
@@ -276,6 +288,11 @@ final class FileOperations {
   /// is not the one that was made, and nothing [private] goes there.
   Future<void> _prepare(HiddenFiles hidden, {required bool private}) async {
     onHidden?.call(hidden, exists: true);
+    // Without such rights, whoever may use the directory sees everything in it.
+    if (!fs.traits.rights) {
+      hidden.isDirectory = false;
+      return;
+    }
     try {
       await fs.makeDirectory(hidden.path, mode: onlyOwner);
       final made = await fs.stat(hidden.path, followLinks: false);
@@ -298,6 +315,7 @@ final class FileOperations {
   /// Whether files at [path], where nothing is yet, get the permissions
   /// they are given.
   Future<bool> keepsModes(String path) async {
+    if (!fs.traits.rights) return false;
     final file = await fs.create(path);
     try {
       final mode = (await file.stat()).mode;
@@ -312,8 +330,8 @@ final class FileOperations {
 
   /// Creates [path], one of the [hidden] files. If [private], it is empty
   /// until it is certain that nobody else could open it.
-  Future<(RemoteWriter, RemoteFile)> _create(HiddenFiles hidden, String path, {bool private = true}) async {
-    final writer = await fs.create(path, private: private);
+  Future<(RemoteWriter, RemoteFile)> _create(HiddenFiles hidden, String path, {bool private = true, int? size}) async {
+    final writer = await fs.create(path, private: private, size: size);
     try {
       final made = await writer.stat();
       if (hidden.isDirectory!) {
@@ -376,6 +394,7 @@ final class FileOperations {
         onHidden?.call(hidden, exists: false);
         return;
       }
+      if (fs case final WholeFileFs whole) await whole.dropCreate(hidden.data);
       final top = await look(hidden.path);
       hidden.isDirectory ??= top?.type == RemoteFileType.directory;
       if (hidden.hasBegun && await look(hidden.ready) != null) await _recover(hidden);
@@ -410,7 +429,9 @@ final class FileOperations {
 
   /// Whether the content of an interrupted attempt is no longer in its
   /// hidden place. Only the last step takes it away.
-  Future<bool> isGone(HiddenFiles hidden) async => await look(hidden.data) == null && await look(hidden.ready) == null;
+  Future<bool> isGone(HiddenFiles hidden) async =>
+      // A file that only arrives as a whole is not there before.
+      (fs is! WholeFileFs || hidden.finishing) && await look(hidden.data) == null && await look(hidden.ready) == null;
 
   /// Whether the interrupted attempt [hidden] can go on: what is there must
   /// surely be what this app left. In a directory its name says so.
@@ -422,7 +443,7 @@ final class FileOperations {
   /// Writes [content] into the new private file [path] of [hidden]. It may
   /// get the owner of [owner], but never its permissions.
   Future<void> _put(HiddenFiles hidden, String path, Uint8List content, {RemoteFile? owner}) async {
-    final (writer, made) = await _create(hidden, path);
+    final (writer, made) = await _create(hidden, path, size: content.length);
     try {
       await _send(writer, content);
       if (!sameBytes(await writer.read(content.length + 1), content)) {
@@ -439,10 +460,16 @@ final class FileOperations {
   }
 
   Future<void> _send(RemoteWriter writer, Uint8List content) async {
-    for (var i = 0; i < content.length; i += chunkSize) {
-      await writer.add(Uint8List.sublistView(content, i, min(i + chunkSize, content.length)));
+    await for (final piece in _pieces(content)) {
+      await writer.add(piece);
     }
     await writer.flush();
+  }
+
+  static Stream<Uint8List> _pieces(Uint8List content) async* {
+    for (var i = 0; i < content.length; i += chunkSize) {
+      yield Uint8List.sublistView(content, i, min(i + chunkSize, content.length));
+    }
   }
 
   // --- Overwriting ----------------------------------------------------------
@@ -657,19 +684,21 @@ final class FileOperations {
       a.modified == b.modified &&
       a.mode == b.mode &&
       a.uid == b.uid &&
-      a.gid == b.gid;
+      a.gid == b.gid &&
+      (a.version == b.version || a.version == null || b.version == null);
 
   // --- Former versions ------------------------------------------------------
 
-  /// Gives the hidden file [from] the name of a former version of [path].
-  Future<void> _keepVersion(String from, String path) async {
+  /// Gives the hidden file [from] the name of a former version of [path], or
+  /// what [put] makes of it.
+  Future<void> _keepVersion(String from, String path, [Future<void> Function(String from, String to)? put]) async {
     final t = _clock().toUtc();
     String two(int n) => n.toString().padLeft(2, '0');
     final stamp = '${t.year}${two(t.month)}${two(t.day)}-${two(t.hour)}${two(t.minute)}${two(t.second)}';
     final base = RemotePath.join(RemotePath.parent(path), '.${_short(RemotePath.name(path))}.$stamp');
     for (var n = 1; ; n++) {
       try {
-        return await fs.rename(from, '$base${n == 1 ? '' : '-$n'}.gatget.bak');
+        return await (put ?? fs.rename)(from, '$base${n == 1 ? '' : '-$n'}.gatget.bak');
       } on RemoteFsException catch (e) {
         if (e.kind != FileFailure.exists || n >= 20) rethrow;
       }
@@ -757,8 +786,26 @@ final class FileOperations {
     void Function(int bytes)? onVerify,
     CancelToken? cancel,
   }) async {
+    if (fs case final WholeFileFs whole) {
+      return _writeWhole(
+        whole,
+        target: target,
+        open: open,
+        size: size,
+        overwrite: overwrite,
+        like: like,
+        resume: resume,
+        onStarted: onStarted,
+        onFinishing: onFinishing,
+        stay: stay,
+        verify: verify,
+        onProgress: onProgress,
+        onVerify: onVerify,
+        cancel: cancel,
+      );
+    }
     final hidden = resume ?? hiddenFor(target);
-    final hash = verify ? ContentHash() : null;
+    var hash = verify ? ContentHash() : null;
     var sent = 0;
     RemoteWriter? writer;
     try {
@@ -777,7 +824,7 @@ final class FileOperations {
         await stay();
         // In a directory of its own the permissions may be the usual ones.
         final RemoteFile made;
-        (writer, made) = await _create(hidden, hidden.data, private: private);
+        (writer, made) = await _create(hidden, hidden.data, private: private, size: size);
         hidden.uid = made.uid;
         onStarted?.call(hidden);
       } else {
@@ -820,7 +867,15 @@ final class FileOperations {
         final there = await fs.stat(hidden.data, followLinks: false);
         sent = there.size;
         if (size != null && sent > size) throw RemoteFsException(FileFailure.incomplete, target);
-        writer = await fs.openForWriting(hidden.data, offset: sent, readable: overwrite);
+        try {
+          writer = await fs.openForWriting(hidden.data, offset: sent, readable: overwrite);
+        } on RemoteFsException catch (e) {
+          // It may be read-only already, like the original: then it was
+          // complete, and only its name is missing. Its content proves it.
+          if (e.kind != FileFailure.permission || overwrite || sent != size) rethrow;
+          writer = await fs.openForAttributes(hidden.data);
+          hash ??= ContentHash();
+        }
         // Really that file, and not where someone let its name lead.
         if (!isSame(await writer.stat(), there)) throw RemoteFsException(FileFailure.changed, target);
       }
@@ -874,6 +929,132 @@ final class FileOperations {
     onHidden?.call(hidden, exists: false);
   }
 
+  /// The same where a file only arrives as a whole. A new one gets its name
+  /// when it is complete, too; an existing one is exchanged in one step by the
+  /// server, so there is nothing to finish or to take back.
+  Future<void> _writeWhole(
+    WholeFileFs whole, {
+    required String target,
+    required Stream<Uint8List> Function(int offset) open,
+    required int? size,
+    required bool overwrite,
+    required RemoteFile? like,
+    required HiddenFiles? resume,
+    required void Function(HiddenFiles hidden)? onStarted,
+    required void Function(RemoteFile written)? onFinishing,
+    required Future<void> Function()? stay,
+    required bool verify,
+    required void Function(int bytes)? onProgress,
+    required void Function(int bytes)? onVerify,
+    required CancelToken? cancel,
+  }) async {
+    final hidden = resume ?? hiddenFor(target)
+      ..isDirectory = false;
+    var hash = verify || overwrite ? ContentHash() : null;
+    var sent = 0;
+    Stream<Uint8List> counted(int offset) async* {
+      await for (final chunk in open(offset)) {
+        cancel?.check();
+        yield chunk;
+        hash?.add(chunk);
+        sent += chunk.length;
+        onProgress?.call(sent);
+      }
+    }
+
+    RemoteWriter? writer;
+    try {
+      cancel?.check();
+      await stay?.call();
+      if (overwrite) {
+        final now = await look(target);
+        if (now == null) throw RemoteFsException(FileFailure.notFound, target);
+        if (now.type != RemoteFileType.file) throw RemoteFsException(FileFailure.exists, target);
+        final was = hidden.was ??= now;
+        if (resume == null) onStarted?.call(hidden);
+        if (!isSame(now, was)) {
+          // The answer to the last attempt was lost. Did it arrive?
+          if (size == null || now.size != size) throw RemoteFsException(FileFailure.changed, target);
+          await hash!.addStart(open, size, cancel);
+          await hash.check(fs, target, size, cancel: cancel, onProgress: onVerify);
+          return onFinishing?.call(now);
+        }
+        final RemoteFile written;
+        if (size == null) {
+          final all = BytesBuilder(copy: false);
+          await for (final chunk in counted(0)) {
+            all.add(chunk);
+            if (all.length > maxOverwrite) throw RemoteFsException(FileFailure.unsafe, target);
+          }
+          final content = all.takeBytes();
+          written = await whole.replaceContent(target, () => _pieces(content), content.length, was: was);
+        } else {
+          written = await whole.replaceContent(target, () => counted(0), size, was: was);
+        }
+        if (written.size != sent || size != null && sent != size) {
+          throw RemoteFsException(FileFailure.incomplete, target);
+        }
+        if (verify) await hash!.check(fs, target, sent, cancel: cancel, onProgress: onVerify);
+        return onFinishing?.call(written);
+      }
+
+      RemoteFile? there;
+      if (resume == null) {
+        onHidden?.call(hidden, exists: true);
+        onStarted?.call(hidden);
+      } else {
+        there = await look(hidden.data);
+        if (there != null && (size == null || there.size != size)) {
+          await fs.removeFile(hidden.data);
+          there = null;
+        }
+        if (there == null && size != null) {
+          if (await whole.resumeCreate(hidden.data, size: size) case final begun?) {
+            writer = begun.writer;
+            sent = begun.offset;
+          }
+        }
+      }
+      if (there == null) {
+        writer ??= await fs.create(hidden.data, size: size);
+        onProgress?.call(sent);
+        await hash?.addStart(open, sent, cancel);
+        if (sent != size) {
+          await for (final chunk in counted(sent)) {
+            await writer.add(chunk);
+          }
+        }
+        cancel?.check();
+        await writer.flush();
+        there = await writer.stat();
+        if (there.size != sent || size != null && sent != size) {
+          throw RemoteFsException(FileFailure.incomplete, target);
+        }
+      } else {
+        // All of it had arrived. By whom, only its content tells.
+        hash ??= ContentHash();
+        await hash.addStart(open, sent = there.size, cancel);
+      }
+      await hash?.check(fs, hidden.data, sent, cancel: cancel, onProgress: onVerify);
+      if (writer != null) {
+        if (like?.modified case final at? when fs.traits.setsModified) await tolerate(() => writer!.setModified(at));
+        there = await writer.stat();
+        await writer.close();
+        writer = null;
+      }
+      hidden.finishing = true;
+      onFinishing?.call(there);
+      await stay?.call();
+      cancel?.check();
+      await fs.rename(hidden.data, target);
+    } on Object catch (e) {
+      await writer?.abort();
+      if (!isLost(e) && !overwrite) await discard(hidden);
+      rethrow;
+    }
+    onHidden?.call(hidden, exists: false);
+  }
+
   Future<void> _finishOverwrite(
     HiddenFiles hidden,
     RemoteFile now,
@@ -894,14 +1075,16 @@ final class FileOperations {
   /// may have been stricter than its permissions say.
   Future<void> copyAttributes(RemoteWriter file, RemoteFile like, {required bool keepAccess}) async {
     final mode = like.mode;
-    if (keepAccess) {
+    if (!fs.traits.rights) {
+      // Nothing to set.
+    } else if (keepAccess) {
       final own = await _adopt(file, like);
       if (!own && mode != null) await tolerate(() => file.setMode(mode & 0x1ff));
     } else {
       if (like.uid != null) await tolerate(() => file.setOwner(like.uid!, like.gid!));
       if (mode != null) await tolerate(() => file.setMode(_privateMode(mode)));
     }
-    if (like.modified case final at?) await tolerate(() => file.setModified(at));
+    if (like.modified case final at? when fs.traits.setsModified) await tolerate(() => file.setModified(at));
   }
 
   /// Whether [directory] still leads to [real].
@@ -964,7 +1147,8 @@ final class FileOperations {
     ]);
     // Two places of one disk look the same to the server, so its own list is
     // needed to see that a directory was put into another one.
-    final mounts = forDeletion ? await Mount.read(fs) : null;
+    final system = fs.traits.system;
+    final mounts = forDeletion && system ? await Mount.read(fs) : null;
     for (final root in scan.roots) {
       if (root.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, root.path);
       if (forDeletion) await checkRemovable(root.path);
@@ -976,11 +1160,11 @@ final class FileOperations {
         final inside = mounts?.where((m) => RemotePath.isWithin(m.path, real)).firstOrNull;
         if (inside != null) throw RemoteFsException(FileFailure.mountPoint, inside.path);
         scan.storage ??= _storageOf(real, mounts);
-        scan.critical = scan.critical || CriticalPath.matches(real);
+        scan.critical = scan.critical || system && CriticalPath.matches(real);
       }
       if (top.type != RemoteFileType.directory) continue;
-      final home = forDeletion ? await fs.fileSystem(above) : null;
-      if (forDeletion && home == null) scan.mountsUnknown = true;
+      final home = forDeletion && system ? await fs.fileSystem(above) : null;
+      if (forDeletion && system && home == null) scan.mountsUnknown = true;
       final open = [top.path];
       while (open.isNotEmpty) {
         cancel?.check();
@@ -998,7 +1182,7 @@ final class FileOperations {
           for (final f in part) {
             if (f.hasUnreadableName) throw RemoteFsException(FileFailure.unsupported, f.path);
             scan.add(f);
-            if (forDeletion && !scan.critical) {
+            if (forDeletion && system && !scan.critical) {
               scan.critical = CriticalPath.matches(RemotePath.join(scan._real[directory]!, f.name));
             }
             if (f.type == RemoteFileType.directory) open.add(f.path);
@@ -1057,6 +1241,7 @@ final class FileOperations {
 
   /// [concerns] of many at once.
   Future<List<PathConcern>> concernsOf(Iterable<String> paths) async {
+    if (!fs.traits.system) return [for (final p in paths) (critical: false, real: p, storage: null)];
     final mounts = await Mount.read(fs);
     final parents = <String, String>{};
     final reals = <(String, String)>[];
@@ -1101,7 +1286,8 @@ final class FileOperations {
     final real = path == RemotePath.root
         ? path
         : RemotePath.join(await fs.resolve(RemotePath.parent(path)), RemotePath.name(path));
-    if (_isSystem(real)) throw RemoteFsException(FileFailure.protected, path);
+    final top = real == RemotePath.root || fs.traits.sharesOnTop && RemotePath.parent(real) == RemotePath.root;
+    if (top || fs.traits.system && _isSystem(real)) throw RemoteFsException(FileFailure.protected, path);
   }
 
   /// Renames or moves within one file system. It stays the same file with
@@ -1281,7 +1467,7 @@ final class FileOperations {
         if (f.name.toLowerCase().contains(needle)) yield f;
         if (f.type == RemoteFileType.directory &&
             !f.hasUnreadableName &&
-            !const {'/proc', '/sys', '/dev'}.contains(f.path)) {
+            !(fs.traits.system && const {'/proc', '/sys', '/dev'}.contains(f.path))) {
           open.add(f.path);
         }
       }
@@ -1308,6 +1494,7 @@ final class HiddenFiles {
     this.directory,
     this.undo = false,
     this.tree = false,
+    this.finishing = false,
   });
 
   factory HiddenFiles.fromJson(String path, Map<String, Object?> json) => HiddenFiles(
@@ -1319,13 +1506,17 @@ final class HiddenFiles {
     directory: json['in'] as String?,
     undo: json['undo'] == true,
     tree: json['tree'] == true,
+    finishing: json['finishing'] == true,
     was: switch (json['was']) {
-      [final int? mode, final int? uid, final int? gid] => RemoteFile(
+      [final int? mode, final int? uid, final int? gid, ...final rest] => RemoteFile(
         path: json['target']! as String,
         type: RemoteFileType.file,
         mode: mode,
         uid: uid,
         gid: gid,
+        size: rest.elementAtOrNull(0) as int? ?? 0,
+        modified: DateTime.tryParse('${rest.elementAtOrNull(1)}'),
+        version: rest.elementAtOrNull(2) as String?,
       ),
       _ => null,
     },
@@ -1339,7 +1530,8 @@ final class HiddenFiles {
     if (undo) 'undo': true,
     if (tree) 'tree': true,
     if (directory != null) 'in': directory,
-    if (was case final f?) 'was': [f.mode, f.uid, f.gid],
+    if (finishing) 'finishing': true,
+    if (was case final f?) 'was': [f.mode, f.uid, f.gid, f.size, f.modified?.toIso8601String(), f.version],
   };
 
   final String path;
@@ -1365,6 +1557,9 @@ final class HiddenFiles {
 
   /// Whether a broken overwriting is to be taken back instead of finished.
   bool undo;
+
+  /// Whether the complete file was about to get its name.
+  bool finishing;
 
   /// Whether [path] is a whole directory being built (see [NewTree]).
   final bool tree;

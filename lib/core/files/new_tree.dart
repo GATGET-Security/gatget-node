@@ -29,7 +29,8 @@ final class NewTree {
   late String _above;
 
   /// The file system keeps the permissions it is told. Where it does not
-  /// (FAT, SMB, /etc/pve), nothing can be told by them.
+  /// (FAT, /etc/pve) or there are none (SMB, WebDAV), nothing can be told by
+  /// them.
   bool _hasModes = true;
   bool _made = false;
   bool _placed = false;
@@ -63,8 +64,9 @@ final class NewTree {
     if (_placed) return;
     final hidden = _hidden!;
     if (!_made) {
+      _hasModes = fs.traits.rights;
       try {
-        await fs.makeDirectory(hidden.path, mode: FileOperations.ownDirectory);
+        await fs.makeDirectory(hidden.path, mode: _hasModes ? FileOperations.ownDirectory : null);
       } on RemoteFsException catch (e) {
         // Its name is random: it is from the attempt whose answer was lost.
         if (e.kind != FileFailure.exists) rethrow;
@@ -85,7 +87,7 @@ final class NewTree {
       _made = true;
     }
     if (await _isPlaced(ops)) return;
-    _exposed = await ops.isExposed(_above, _hidden!.uid ?? -1);
+    _exposed = !fs.traits.rights || await ops.isExposed(_above, _hidden!.uid ?? -1);
     await guard(ops);
   }
 
@@ -201,10 +203,15 @@ final class NewTree {
             if (!await _isWhereItBelongs(ops, path, given: true)) throw RemoteFsException(FileFailure.changed, path);
             await fs.removeFile(path);
           }
+        } else if (fs case final WholeFileFs whole when resumable) {
+          if (await whole.resumeCreate(path, size: size) case final begun?) {
+            writer = begun.writer;
+            sent = begun.offset;
+          }
         }
       }
       _partial.add(inside);
-      writer ??= await fs.create(path, private: true);
+      writer ??= await fs.create(path, private: true, size: size);
       // Before the first byte: its name may have led somewhere else.
       if (!await _isWhereItBelongs(ops, path)) throw RemoteFsException(FileFailure.changed, path);
       onProgress?.call(sent);
@@ -243,8 +250,11 @@ final class NewTree {
   /// is not possible, or if another user could have put something else in its
   /// place: writing into a file that is not ours would destroy it.
   Future<RemoteWriter?> _reopen(FileOperations ops, RemoteFile there, Stream<Uint8List> Function(int) open) async {
+    // It only is there because it is complete: whether it is the right one,
+    // reading it again would tell. Sending it again does not take longer.
+    if (!ops.fs.traits.partialWrites) return null;
     // It was private, and gets other attributes only at the end.
-    if (_exposed && (there.uid != _hidden!.uid || (there.mode ?? 0) & 0xfff != 0x180)) return null;
+    if (_exposed && _hasModes && (there.uid != _hidden!.uid || (there.mode ?? 0) & 0xfff != 0x180)) return null;
     final RemoteWriter writer;
     try {
       writer = await ops.fs.openForWriting(there.path, offset: there.size, readable: _exposed);

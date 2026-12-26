@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_transfers.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -259,7 +259,7 @@ class TransferTile extends ConsumerWidget {
 
 class _Place extends StatelessWidget {
   const _Place({required this.host, required this.path, this.arrow = false});
-  final SshHost host;
+  final FileHost host;
   final String path;
   final bool arrow;
 

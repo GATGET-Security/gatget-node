@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/files/files.dart';
 import '../data/files/file_connection.dart';
+import '../data/files/file_host.dart';
 import '../data/ssh/ssh_host.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'container_files.dart';
 import 'providers.dart';
+import 'share_providers.dart';
 import 'ssh_providers.dart';
 
 /// Open connections of the file manager. Switching the server ends all of
@@ -17,7 +19,11 @@ import 'ssh_providers.dart';
 final fileConnectionsProvider = Provider<FileConnections>((ref) {
   ref.watch(activeServerProvider.select((s) => s?.id));
   final connections = FileConnections(
-    (host, prompter) => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
+    (host, prompter) => switch (host) {
+      SshHost() => ref.read(sshConnectorProvider).openFiles(host, prompter: prompter),
+      ShareHost() => ref.read(shareConnectorProvider).open(host, prompter: prompter),
+      _ => throw StateError('unknown host'),
+    },
     (id) => ref.read(fileHostsProvider).byId(id),
     store: ref.read(keyValueStoreProvider),
   );
@@ -33,8 +39,8 @@ final fileConnectionsProvider = Provider<FileConnections>((ref) {
 final class FileConnections {
   FileConnections(this._connect, this._host, {this.store, this.idle = const Duration(seconds: 45)});
 
-  final Future<FileConnection> Function(SshHost host, SshPrompter? prompter) _connect;
-  final SshHost? Function(String id) _host;
+  final Future<FileConnection> Function(FileHost host, SshPrompter? prompter) _connect;
+  final FileHost? Function(String id) _host;
   final Duration idle;
 
   /// Remembers [_leftovers] when the app ends.
@@ -63,7 +69,7 @@ final class FileConnections {
   final _needed = <String>{};
   bool _disposed = false;
 
-  static String _identity(SshHost h) => '${h.credentialBinding}|${h.hostKeyFingerprint}';
+  static String _identity(FileHost h) => '${h.credentialBinding}|${h.hostKeyFingerprint}';
 
   /// Keeps the connection to [hostId] until [release].
   void hold(String hostId) {
@@ -171,7 +177,7 @@ final class FileConnections {
   }
 
   /// What an earlier run of the app left on [host], if it is still that one.
-  void _recall(SshHost host) {
+  void _recall(FileHost host) {
     if (_known.containsKey(host.id)) return;
     _known[host.id] = host;
     try {
@@ -193,7 +199,7 @@ final class FileConnections {
   }
 
   /// Hosts there was a connection to, as they were then.
-  final _known = <String, SshHost>{};
+  final _known = <String, FileHost>{};
 
   /// Removes what a broken connection left. Only paths this app created,
   /// with random names.

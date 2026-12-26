@@ -15,6 +15,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gatget_node/data/files/file_host.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/data/files/container_command.dart';
 import 'package:gatget_node/data/files/sftp_fs.dart';
@@ -51,7 +52,7 @@ final class _Prompter implements SshPrompter {
   @override
   Future<String?> askPassphrase(SshHost host) async => null;
   @override
-  Future<String?> askPassword(SshHost host) async => null;
+  Future<String?> askPassword(FileHost host) async => null;
 }
 
 Future<SftpConnection> _connect({bool root = false, int server = 2222, String? pin, int? port, _Prompter? prompter}) =>

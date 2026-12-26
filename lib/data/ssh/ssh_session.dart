@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dartssh2/dartssh2.dart';
 
+import '../files/file_host.dart';
 import '../repository.dart';
 import '../terminal_output.dart';
 import 'ssh_host.dart';
@@ -16,7 +17,7 @@ abstract interface class SshPrompter {
   Future<bool> confirmHostKey(SshHost host, SshHostKey key);
 
   /// Asked when no password is stored. `null` cancels.
-  Future<String?> askPassword(SshHost host);
+  Future<String?> askPassword(FileHost host);
 
   /// Asked for an encrypted private key without stored passphrase.
   Future<String?> askPassphrase(SshHost host);

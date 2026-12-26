@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/file_browser.dart';
 import '../../app/file_clipboard.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -298,7 +298,7 @@ enum Overwriting { possible, notFolders, notByMoving, tooLarge }
 /// What to do with names that exist at the destination.
 Future<OnConflict?> askConflict(
   BuildContext context, {
-  required SshHost host,
+  required FileHost host,
   required String directory,
   required List<String> names,
   required Overwriting overwrite,
@@ -380,7 +380,7 @@ Future<bool?> askCopyAccess(BuildContext context) => showAppSheet<bool>(
 );
 
 /// Whether to delete for good, or into the trash. `null` for neither.
-Future<bool?> askDelete(BuildContext context, String title, SshHost host) => showAppSheet<bool>(
+Future<bool?> askDelete(BuildContext context, String title, FileHost host) => showAppSheet<bool>(
   context: context,
   showDragHandle: true,
   builder: (context) {
@@ -416,7 +416,7 @@ Future<bool?> askDelete(BuildContext context, String title, SshHost host) => sho
 /// Which system something is about.
 class HostLine extends StatelessWidget {
   const HostLine(this.host, {super.key, this.path});
-  final SshHost host;
+  final FileHost host;
   final String? path;
 
   @override
@@ -444,7 +444,7 @@ class HostLine extends StatelessWidget {
 Future<({bool keepAccess, bool verify})?> askCrossCopy(
   BuildContext context,
   FileClipboard clip,
-  SshHost to,
+  FileHost to,
   String directory,
 ) => showAppSheet(
   context: context,
@@ -455,7 +455,7 @@ Future<({bool keepAccess, bool verify})?> askCrossCopy(
 class _CrossCopySheet extends StatefulWidget {
   const _CrossCopySheet({required this.clip, required this.to, required this.directory});
   final FileClipboard clip;
-  final SshHost to;
+  final FileHost to;
   final String directory;
 
   @override
@@ -616,7 +616,7 @@ class _PermissionsSheetState extends State<_PermissionsSheet> {
 Future<({int uid, int gid})?> showOwnerSheet(
   BuildContext context,
   RemoteFile f,
-  SshHost host, {
+  FileHost host, {
   required Accounts users,
   required Accounts groups,
 }) => showAppSheet<({int uid, int gid})>(
@@ -628,7 +628,7 @@ Future<({int uid, int gid})?> showOwnerSheet(
 class _OwnerSheet extends StatefulWidget {
   const _OwnerSheet({required this.file, required this.host, required this.users, required this.groups});
   final RemoteFile file;
-  final SshHost host;
+  final FileHost host;
   final Accounts users;
   final Accounts groups;
 

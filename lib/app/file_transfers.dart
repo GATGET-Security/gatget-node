@@ -6,8 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/files/files.dart';
 import '../data/demo/demo_device_files.dart';
 import '../data/files/device_files.dart';
-import '../data/ssh/ssh_host.dart';
+import '../data/files/file_host.dart';
 import '../data/ssh/ssh_session.dart';
+import 'connection_errors.dart';
 import 'file_connections.dart';
 import 'ssh_providers.dart';
 
@@ -38,10 +39,10 @@ final class Transfer {
   final int id;
 
   /// Where it goes to; for a download, where it comes from.
-  final SshHost host;
+  final FileHost host;
 
   /// The other system it is copied from, if it is another one.
-  final SshHost? source;
+  final FileHost? source;
   final String? sourcePlace;
   final TransferKind kind;
   final String name;
@@ -534,13 +535,13 @@ class FileTransfers extends Notifier<List<Transfer>> {
   });
 
   Transfer _add(
-    SshHost host,
+    FileHost host,
     TransferKind kind,
     String name,
     String place,
     _Job job, {
     int? total,
-    SshHost? source,
+    FileHost? source,
     String? sourcePlace,
   }) {
     final t = Transfer._(_next++, host, kind, name, place, job, source: source, sourcePlace: sourcePlace)
@@ -551,7 +552,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
     return t;
   }
 
-  void upload(SshHost host, DeviceFile file, String target, {bool overwrite = false}) => _add(
+  void upload(FileHost host, DeviceFile file, String target, {bool overwrite = false}) => _add(
     host,
     TransferKind.upload,
     RemotePath.name(target),
@@ -560,7 +561,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
     total: file.size,
   );
 
-  void download(SshHost host, RemoteFile file, DevicePlace place, {required bool folder}) => _add(
+  void download(FileHost host, RemoteFile file, DevicePlace place, {required bool folder}) => _add(
     host,
     TransferKind.download,
     file.name,
@@ -572,10 +573,10 @@ class FileTransfers extends Notifier<List<Transfer>> {
   /// Copies [file] to the path [to] on [host], from [source] if that is
   /// another system. With [verify] everything is read back and compared.
   void copy(
-    SshHost host,
+    FileHost host,
     RemoteFile file,
     String to, {
-    SshHost? source,
+    FileHost? source,
     bool overwrite = false,
     bool keepAccess = false,
     bool verify = false,
@@ -594,7 +595,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
   }
 
   /// Unpacks [file] into the new directory [to].
-  void extract(SshHost host, RemoteFile file, ArchiveFormat format, String to, {bool keepAccess = false}) => _add(
+  void extract(FileHost host, RemoteFile file, ArchiveFormat format, String to, {bool keepAccess = false}) => _add(
     host,
     TransferKind.extract,
     file.name,
@@ -604,7 +605,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
   );
 
   /// Packs [files] into the new archive [to].
-  void compress(SshHost host, List<RemoteFile> files, ArchiveFormat format, String to) =>
+  void compress(FileHost host, List<RemoteFile> files, ArchiveFormat format, String to) =>
       _add(host, TransferKind.compress, RemotePath.name(to), RemotePath.parent(to), _Compress(files, format, to));
 
   Future<void> _work() async {
@@ -641,7 +642,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
     while (true) {
       final before = t.bytes + t.checked;
       RemoteFs? fs, other;
-      Future<RemoteFs> open(SshHost host) => connections.open(
+      Future<RemoteFs> open(FileHost host) => connections.open(
         host.id,
         prompter: attempt == 0 ? _prompters.lastOrNull : null,
         binding: host.credentialBinding,
@@ -678,10 +679,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
           _giveUp(t, connections);
           return;
         }
-        final lost =
-            e is RemoteFsException && e.kind == FileFailure.lost ||
-            e is SshException && (e.kind == SshFailure.connection || e.kind == SshFailure.timeout) ||
-            attempt > 0 && e is SshException;
+        final lost = isConnectionLoss(e) || attempt > 0 && isSignInProblem(e);
         t.error = e;
         if (!lost || !t._job.resumable) {
           t.status = TransferStatus.failed;
@@ -692,7 +690,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
           return;
         }
         if (t.bytes + t.checked > before) attempt = 0;
-        if (attempt >= retries.length || e is SshException && e.kind == SshFailure.authFailed) {
+        if (attempt >= retries.length || isWrongPassword(e)) {
           t.status = TransferStatus.interrupted;
           return;
         }
@@ -757,7 +755,7 @@ class FileTransfers extends Notifier<List<Transfer>> {
 
   /// The hidden half of an upload the user gave up. If the host is out of
   /// reach, it goes with the next connection.
-  Future<void> _removeRemote(FileConnections connections, SshHost host, HiddenFiles hidden) async {
+  Future<void> _removeRemote(FileConnections connections, FileHost host, HiddenFiles hidden) async {
     connections.hold(host.id);
     try {
       final fs = await connections.open(host.id, prompter: null, binding: host.credentialBinding);

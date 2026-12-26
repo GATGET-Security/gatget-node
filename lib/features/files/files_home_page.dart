@@ -13,7 +13,7 @@ import '../../app/recent_files.dart';
 import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/labels.dart';
@@ -69,7 +69,7 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
 
   final _query = TextEditingController();
 
-  void _open(SshHost host, {String? path}) => context.go(Routes.filesOf(host.id, path: path));
+  void _open(FileHost host, {String? path}) => context.go(Routes.filesOf(host.id, path: path));
 
   Future<void> _add() async {
     final host = await addConnection(context, ref);
@@ -190,8 +190,8 @@ class _TransfersCard extends ConsumerWidget {
 /// One tap to the directories that are needed often, for one host at a time.
 class _QuickAccess extends ConsumerStatefulWidget {
   const _QuickAccess({required this.hosts, required this.onOpen});
-  final List<SshHost> hosts;
-  final void Function(SshHost host, {String? path}) onOpen;
+  final List<FileHost> hosts;
+  final void Function(FileHost host, {String? path}) onOpen;
 
   @override
   ConsumerState<_QuickAccess> createState() => _QuickAccessState();
@@ -204,7 +204,7 @@ class _QuickAccessState extends ConsumerState<_QuickAccess> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final hosts = widget.hosts;
-    SshHost? find(String? id) => hosts.where((h) => h.id == id).firstOrNull;
+    FileHost? find(String? id) => hosts.where((h) => h.id == id).firstOrNull;
     // Without a choice, where the user worked last.
     final host =
         find(_picked) ??
@@ -236,8 +236,8 @@ class _QuickAccessState extends ConsumerState<_QuickAccess> {
 /// called the same.
 class _HostPicker extends StatelessWidget {
   const _HostPicker({required this.hosts, required this.host, required this.onPicked});
-  final List<SshHost> hosts;
-  final SshHost host;
+  final List<FileHost> hosts;
+  final FileHost host;
   final ValueChanged<String?> onPicked;
 
   @override
@@ -273,7 +273,7 @@ class _HostPicker extends StatelessWidget {
 
 class _RecentFiles extends ConsumerStatefulWidget {
   const _RecentFiles({required this.hosts});
-  final List<SshHost> hosts;
+  final List<FileHost> hosts;
 
   @override
   ConsumerState<_RecentFiles> createState() => _RecentFilesState();

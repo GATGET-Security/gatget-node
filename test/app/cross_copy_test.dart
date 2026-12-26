@@ -50,7 +50,7 @@ void main() {
           ref.watch(activeServerProvider.select((s) => s?.id));
           final all = FileConnections(
             (host, _) async {
-              connected.add(host.host);
+              connected.add((host as SshHost).host);
               return _Connection(host.id == 'from' ? from : to);
             },
             (id) => ref.read(sshHostsProvider.notifier).byId(id),

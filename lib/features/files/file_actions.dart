@@ -15,7 +15,7 @@ import '../../app/router.dart';
 import '../../core/files/files.dart';
 import '../../data/files/device_files.dart';
 import '../../data/repository.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets/async_view.dart';
@@ -35,7 +35,7 @@ final class FileActions {
   const FileActions(this.context, this.ref, this.host, {required this.at});
   final BuildContext context;
   final WidgetRef ref;
-  final SshHost host;
+  final FileHost host;
 
   /// The place these actions are about.
   final FilesAt at;

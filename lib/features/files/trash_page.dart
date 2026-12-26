@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_session.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
@@ -19,7 +19,7 @@ import 'careful.dart';
 import 'file_actions.dart';
 import 'file_progress.dart';
 
-Future<void> openTrashPage(BuildContext context, SshHost host) =>
+Future<void> openTrashPage(BuildContext context, FileHost host) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => TrashPage(host: host)));
 
 /// Why something cannot go into the trash.
@@ -40,7 +40,7 @@ Future<void> showTrashProblem(BuildContext context, TrashException e) {
 /// What was moved to the trash of the signed-in user on one system.
 class TrashPage extends ConsumerStatefulWidget {
   const TrashPage({super.key, required this.host});
-  final SshHost host;
+  final FileHost host;
 
   @override
   ConsumerState<TrashPage> createState() => _TrashPageState();

@@ -102,7 +102,7 @@ Future<SshHost?> openContainer(BuildContext context, WidgetRef ref, MaintenanceT
   final used = await ref.read(containerFilesProvider(serverId).notifier).use(target, marks);
   if (!context.mounted || !sameServer(context, ref, serverId)) return null;
   if (used.replaced) context.showSnack(l.ctReplaced(target.vmid!));
-  return ref.read(fileHostsProvider).byId(used.id);
+  return ref.read(containerHostsProvider).byId(used.id);
 }
 
 const _patience = Duration(seconds: 8);

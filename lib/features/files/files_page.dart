@@ -19,6 +19,8 @@ import '../../core/files/files.dart';
 import '../../data/files/container_command.dart';
 import '../../data/files/sftp_fs.dart';
 import '../../data/maintenance/target.dart';
+import '../../data/files/file_host.dart';
+import '../../data/files/share_exception.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
@@ -28,8 +30,6 @@ import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/host_badge.dart';
-import '../terminal/ssh_diagnosis_page.dart';
-import '../terminal/ssh_host_page.dart';
 import '../terminal/ssh_prompts.dart';
 import '../vpn/vpn_actions.dart';
 import 'careful.dart';
@@ -38,6 +38,7 @@ import 'file_access.dart';
 import 'file_actions.dart';
 import 'file_editor_page.dart';
 import 'file_sheets.dart';
+import 'host_pages.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -334,18 +335,21 @@ class FilePaneState extends ConsumerState<FilePane> {
   }
 
   /// What helps against [error], as far as the app can tell.
-  List<Widget> _errorActions(SshHost host, Object error) {
+  List<Widget> _errorActions(FileHost host, Object error) {
     final l = context.l10n;
     // A container has no connection of its own: that is the one of its node.
-    final way = host.container?.nodeHost ?? host;
     final container = host.container;
+    final way = container?.nodeHost ?? host;
     Widget button(String label, VoidCallback onPressed) => OutlinedButton(onPressed: onPressed, child: Text(label));
     final edit = [
-      if (!way.demo) button(l.sshEditHost, () => unawaited(openSshHostPage(context, host: way))),
-      if (!way.demo) button(l.dgTitle, () => unawaited(openSshDiagnosis(context, way))),
+      if (!way.demo) ...[
+        button(l.sshEditHost, () => unawaited(editFileHost(context, way))),
+        if (way.kind != FileHostKind.device) button(l.dgTitle, () => unawaited(diagnoseFileHost(context, way))),
+      ],
     ];
     return switch (error) {
-      SshException() => [...pathActions(context, ref, ref.watch(connectionStatusProvider).problem), ...edit],
+      SshException() ||
+      ShareException() => [...pathActions(context, ref, ref.watch(connectionStatusProvider).problem), ...edit],
       ContainerException(problem: ContainerProblem.stopped) => [
         button(l.ctToContainer, () => unawaited(context.push(Routes.instance(container!.vmid)))),
       ],
@@ -363,7 +367,7 @@ class FilePaneState extends ConsumerState<FilePane> {
 
   /// Looks for the container of [host] again: it may have moved to another
   /// node, or be another one by now. With [own] over SSH of its own.
-  Future<void> _reopen(SshHost host, {bool own = false}) async {
+  Future<void> _reopen(FileHost host, {bool own = false}) async {
     final server = ref.read(activeServerProvider)?.id;
     if (server == null) return;
     if (!own) {
@@ -386,7 +390,7 @@ class FilePaneState extends ConsumerState<FilePane> {
     context.go(Routes.filesOf(next.id));
   }
 
-  PreferredSizeWidget _bar(SshHost host, BrowserState s) {
+  PreferredSizeWidget _bar(FileHost host, BrowserState s) {
     final l = context.l10n;
     return AppBar(
       automaticallyImplyLeading: false,
@@ -638,7 +642,7 @@ class _PathDialogState extends State<_PathDialog> {
 /// in view.
 class _PathBar extends ConsumerWidget {
   const _PathBar({required this.host, required this.path, required this.onOpen, required this.onHome});
-  final SshHost host;
+  final FileHost host;
   final String path;
   final void Function(String) onOpen;
   final VoidCallback onHome;
@@ -975,7 +979,7 @@ class _ClipboardBar extends ConsumerWidget {
   final FileClipboard clipboard;
 
   /// The system the button copies to.
-  final SshHost here;
+  final FileHost here;
   final bool busy;
   final Future<void> Function() onPaste;
 

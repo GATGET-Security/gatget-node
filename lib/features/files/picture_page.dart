@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_browser.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/async_view.dart';
 
-Future<void> openPicture(BuildContext context, SshHost host, RemoteFile file, {required FilesAt at}) =>
+Future<void> openPicture(BuildContext context, FileHost host, RemoteFile file, {required FilesAt at}) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => PicturePage(host: host, file: file, at: at),
@@ -27,7 +27,7 @@ Future<void> openPicture(BuildContext context, SshHost host, RemoteFile file, {r
 /// thousands of millions of pixels.
 class PicturePage extends ConsumerStatefulWidget {
   const PicturePage({super.key, required this.host, required this.file, required this.at});
-  final SshHost host;
+  final FileHost host;
   final RemoteFile file;
   final FilesAt at;
 

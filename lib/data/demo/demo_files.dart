@@ -10,6 +10,7 @@ import '../../core/files/remote_fs.dart';
 import '../../core/files/remote_path.dart';
 import '../../core/files/text_file.dart';
 import '../files/file_connection.dart';
+import '../files/file_host.dart';
 
 /// The file system of a demo host in memory: a small Proxmox node, or a
 /// container that serves files. It follows the same rules as a real one
@@ -43,8 +44,20 @@ final class DemoFiles implements FileConnection {
     _build();
   }
 
+  /// A share: nothing but the files of the user.
+  DemoFiles.share(
+    FileHostKind this._share, {
+    this.latency = const Duration(milliseconds: 60),
+    this.bytesPerSecond = 40 * 1024 * 1024,
+    DateTime? now,
+  }) : _guest = true,
+       _now = (now ?? DateTime.now()).toUtc() {
+    _build();
+  }
+
   final bool _guest;
   String? _hostname;
+  FileHostKind? _share;
 
   /// Delay of every answer, and the simulated speed; 0 is "at once".
   final Duration latency;
@@ -63,7 +76,7 @@ final class DemoFiles implements FileConnection {
   }
 
   @override
-  Future<RemoteFs> open() async => _DemoFs(this);
+  Future<RemoteFs> open() async => _share == FileHostKind.webdav ? _DemoDav(this) : _DemoFs(this);
 
   @override
   bool get isClosed => _broken;
@@ -112,6 +125,37 @@ final class DemoFiles implements FileConnection {
     void link(String path, String target) =>
         _parent(path).children![RemotePath.name(path)] = _Node.link(target, _ago(days: 200));
 
+    switch (_share) {
+      case FileHostKind.smb:
+        dir('/Media/Movies', days: 30);
+        dir('/Media/Music', days: 12);
+        dir('/Media/Photos', days: 4);
+        dir('/Documents/Notes', days: 3);
+        dir('/Backup', days: 9);
+        large('/Media/Movies/holiday.mp4', 940 * 1024 * 1024, days: 30);
+        large('/Media/Music/live-set.flac', 210 * 1024 * 1024, days: 12);
+        data('/Media/Photos/evening.png', _evening);
+        text('/Documents/insurance.txt', 'Policy 12-345, renews in March\n', days: 60);
+        text('/Documents/Notes/garden.md', '# Garden\n\n- [ ] Order seeds\n', days: 3);
+        large('/Backup/notebook-2026-12.zip', 1300 * 1024 * 1024, days: 9);
+        return;
+      case FileHostKind.webdav:
+        dir('/Notes', days: 1);
+        dir('/Photos', days: 4);
+        text('/Notes/shopping.md', '- Coffee\n- Cables\n', days: 1);
+        text('/Notes/ideas.md', '# Ideas\n\nLabel the patch panel.\n', days: 5);
+        data('/Photos/evening.png', _evening);
+        text('/Readme.md', 'Welcome to your cloud.\n', days: 120);
+        large('/Photos/2026-summer.mov', 318 * 1024 * 1024, days: 4);
+        return;
+      case FileHostKind.device:
+        dir('/Notes', days: 2);
+        dir('/Camera', days: 2);
+        text('/Notes/shopping.md', '- Coffee\n', days: 2);
+        data('/Camera/evening.png', _evening);
+        return;
+      default:
+    }
     for (final d in ['boot', 'dev', 'home', 'media', 'opt', 'proc/self', 'run', 'srv', 'sys', 'usr/bin', 'usr/lib']) {
       dir('/$d', days: 200);
     }
@@ -290,10 +334,16 @@ final class DemoFiles implements FileConnection {
   _Node? _find(String path) {
     _Node? at = _root;
     for (final part in path.split('/').where((p) => p.isNotEmpty)) {
-      at = at?.children?[part];
+      at = at?.children?[_spelled(at, part)];
     }
     return at;
   }
+
+  /// Where the names of a share are the same in capitals, the one that is
+  /// there counts.
+  String _spelled(_Node at, String name) => _share == null || _share == FileHostKind.webdav
+      ? name
+      : at.children?.keys.where((k) => k.toLowerCase() == name.toLowerCase()).firstOrNull ?? name;
 
   _Node _parent(String path) {
     final at = _find(_real(RemotePath.parent(path)));
@@ -328,11 +378,16 @@ final class DemoFiles implements FileConnection {
       path: path,
       type: n.type,
       size: size ?? target?.size ?? n.size,
-      mode: n.type == RemoteFileType.link ? 0x1ff : n.mode,
-      uid: n.uid,
-      gid: n.gid,
-      owner: _names[n.uid],
-      group: _names[n.gid],
+      version: _share == FileHostKind.webdav && n.children == null ? '"${n.serial}"' : null,
+      mode: _share != null
+          ? null
+          : n.type == RemoteFileType.link
+          ? 0x1ff
+          : n.mode,
+      uid: _share != null ? null : n.uid,
+      gid: _share != null ? null : n.gid,
+      owner: _share != null ? null : _names[n.uid],
+      group: _share != null ? null : _names[n.gid],
       modified: n.modified,
       target: n.target,
       targetType: target?.type,
@@ -422,19 +477,32 @@ final class _Node {
   /// `null` for large files: they only have a size.
   Uint8List? bytes;
   int size = 0;
+
+  /// Counts the contents all files ever had.
+  int serial = _serials++;
+  static int _serials = 1;
   int mode;
   int uid = 0;
   int gid = 0;
   DateTime modified;
 }
 
-final class _DemoFs implements RemoteFs {
+base class _DemoFs implements RemoteFs {
   _DemoFs(this._demo);
   final DemoFiles _demo;
   bool _closed = false;
 
   @override
-  FileTraits get traits => FileTraits.unix;
+  FileTraits get traits => switch (_demo._share) {
+    null => FileTraits.unix,
+    FileHostKind.smb => ShareHost.smbTraits,
+    FileHostKind.webdav => ShareHost.webDavTraits,
+    _ => ShareHost.deviceTraits,
+  };
+
+  void _needs(bool able, String path) {
+    if (!able) throw RemoteFsException(FileFailure.unsupported, path);
+  }
 
   @override
   bool get isClosed => _closed || _demo._broken;
@@ -446,6 +514,7 @@ final class _DemoFs implements RemoteFs {
 
   @override
   Future<String> home() async {
+    if (_demo._share != null) return '/';
     await _answer('/root');
     return '/root';
   }
@@ -496,8 +565,13 @@ final class _DemoFs implements RemoteFs {
   }
 
   _Node _free(String path) {
+    if (_demo._share != null && !traits.accepts(RemotePath.name(path))) {
+      throw RemoteFsException(FileFailure.failed, path, 'name');
+    }
     final parent = _demo._parent(path);
-    if (parent.children!.containsKey(RemotePath.name(path))) throw RemoteFsException(FileFailure.exists, path);
+    if (parent.children!.containsKey(_demo._spelled(parent, RemotePath.name(path)))) {
+      throw RemoteFsException(FileFailure.exists, path);
+    }
     return parent;
   }
 
@@ -516,6 +590,7 @@ final class _DemoFs implements RemoteFs {
 
   @override
   Future<void> makeLink(String path, String target) async {
+    _needs(traits.links, path);
     await _answer(path);
     _free(path).children![RemotePath.name(path)] = _Node.link(target, _stamp);
   }
@@ -526,15 +601,19 @@ final class _DemoFs implements RemoteFs {
       throw RemoteFsException(FileFailure.failed, from);
     }
     final target = _demo._parent(to);
-    _demo._parent(from).children!.remove(RemotePath.name(from));
+    final above = _demo._parent(from);
+    above.children!.remove(_demo._spelled(above, RemotePath.name(from)));
     target.children![RemotePath.name(to)] = node;
   }
 
   @override
   Future<void> rename(String from, String to) async {
     await _answer(from);
-    _demo._node(from);
-    _free(to);
+    final moved = _demo._node(from);
+    // Only other capitals of the same name.
+    if (_demo._share == null || _demo._find(to) != moved) {
+      _free(to);
+    }
     _move(from, to);
   }
 
@@ -556,12 +635,14 @@ final class _DemoFs implements RemoteFs {
 
   @override
   Future<void> setMode(String path, int mode) async {
+    _needs(traits.rights, path);
     await _answer(path);
     _demo._node(path, followLinks: true).mode = mode;
   }
 
   @override
   Future<void> setOwner(String path, int uid, int gid) async {
+    _needs(traits.rights, path);
     await _answer(path);
     _demo._node(path, followLinks: true)
       ..uid = uid
@@ -570,6 +651,7 @@ final class _DemoFs implements RemoteFs {
 
   @override
   Future<void> setModified(String path, DateTime modified) async {
+    _needs(traits.setsModified, path);
     await _answer(path);
     _demo._node(path, followLinks: true).modified = modified;
   }
@@ -624,8 +706,67 @@ final class _DemoFs implements RemoteFs {
   }
 }
 
+/// As with WebDAV: a file is there when it is complete, and is exchanged as a
+/// whole.
+final class _DemoDav extends _DemoFs implements WholeFileFs {
+  _DemoDav(super.demo);
+
+  @override
+  Future<RemoteWriter> create(String path, {bool private = false, int? size}) async {
+    await _answer(path);
+    _free(path);
+    return _DemoWriter(this, path, _Node.file(Uint8List(0), _stamp), 0, place: () => _free(path));
+  }
+
+  @override
+  Future<RemoteWriter> openForWriting(String path, {int offset = 0, bool readable = false}) async =>
+      throw RemoteFsException(FileFailure.unsupported, path);
+
+  @override
+  Future<RemoteFile> replaceContent(
+    String path,
+    Stream<Uint8List> Function() open,
+    int size, {
+    required RemoteFile was,
+    void Function(int bytes)? onProgress,
+  }) async {
+    final next = _Node.file(Uint8List(0), _stamp);
+    final writer = _DemoWriter(this, path, next, 0);
+    await for (final chunk in open()) {
+      await writer.add(chunk);
+      onProgress?.call(next.size);
+    }
+    await _answer(path);
+    final node = _demo._node(path);
+    if (_demo._describe(path, node).version != was.version) throw RemoteFsException(FileFailure.changed, path);
+    if (next.size != size) throw RemoteFsException(FileFailure.incomplete, path);
+    final parent = _demo._parent(path);
+    parent.children![RemotePath.name(path)] = next;
+    return _demo._describe(path, next);
+  }
+
+  @override
+  Future<void> copyFile(String from, String to) async {
+    await _answer(from);
+    final node = _demo._node(from);
+    _free(to).children![RemotePath.name(to)] = switch (node.bytes) {
+      null => _Node.large(node.size, _stamp),
+      final bytes => _Node.file(bytes, _stamp),
+    };
+  }
+
+  @override
+  Future<({RemoteWriter writer, int offset})?> resumeCreate(String path, {required int size}) async => null;
+
+  @override
+  Future<void> dropCreate(String path) async {}
+}
+
 final class _DemoWriter implements RemoteWriter {
-  _DemoWriter(this._fs, this._path, this._node, this._offset);
+  _DemoWriter(this._fs, this._path, this._node, this._offset, {this._place});
+
+  /// Where the complete file goes, if it is not there before.
+  _Node Function()? _place;
   final _DemoFs _fs;
   final String _path;
   final _Node _node;
@@ -654,6 +795,7 @@ final class _DemoWriter implements RemoteWriter {
     }
     _offset = end;
     _node
+      ..serial = _Node._serials++
       ..size = max(_node.size, end)
       ..modified = _fs._stamp;
   }
@@ -664,7 +806,13 @@ final class _DemoWriter implements RemoteWriter {
       sameBytes(Uint8List.sublistView(old, 0, 64), Uint8List.sublistView(_DemoFs._block, 0, 64));
 
   @override
-  Future<void> flush() => _fs._answer(_path);
+  Future<void> flush() async {
+    await _fs._answer(_path);
+    final place = _place;
+    if (place == null) return;
+    _place = null;
+    place().children![RemotePath.name(_path)] = _node;
+  }
 
   @override
   Future<void> restart() async => _offset = 0;
@@ -692,12 +840,14 @@ final class _DemoWriter implements RemoteWriter {
 
   @override
   Future<void> setMode(int mode) async {
+    _fs._needs(_fs.traits.rights, _path);
     await _fs._answer(_path);
     _node.mode = mode;
   }
 
   @override
   Future<void> setOwner(int uid, int gid) async {
+    _fs._needs(_fs.traits.rights, _path);
     await _fs._answer(_path);
     _node
       ..uid = uid
@@ -706,6 +856,7 @@ final class _DemoWriter implements RemoteWriter {
 
   @override
   Future<void> setModified(DateTime modified) async {
+    _fs._needs(_fs.traits.setsModified, _path);
     await _fs._answer(_path);
     _node.modified = modified;
   }
@@ -723,4 +874,36 @@ final class _DemoWriter implements RemoteWriter {
 
   @override
   Future<void> abort() async {}
+}
+
+/// The shares of the demo.
+abstract final class DemoShares {
+  static const hosts = [
+    ShareHost(
+      id: 'demo-nas',
+      kind: FileHostKind.smb,
+      name: 'NAS',
+      host: 'nas.example',
+      port: 445,
+      username: 'demo',
+      demo: true,
+    ),
+    ShareHost(
+      id: 'demo-cloud',
+      kind: FileHostKind.webdav,
+      name: 'Nextcloud',
+      host: 'cloud.example',
+      port: 443,
+      username: 'demo',
+      nextcloud: true,
+      demo: true,
+    ),
+    ShareHost(
+      id: 'demo-phone',
+      kind: FileHostKind.device,
+      name: 'GATGET',
+      path: 'content://demo/tree/primary%3ADocuments%2FGATGET',
+      demo: true,
+    ),
+  ];
 }

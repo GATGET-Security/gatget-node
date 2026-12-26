@@ -83,6 +83,7 @@ final class FileSystemInfo {
 final class FileTraits {
   const FileTraits({
     this.system = false,
+    this.sharesOnTop = false,
     this.rights = false,
     this.links = false,
     this.partialWrites = false,
@@ -97,6 +98,9 @@ final class FileTraits {
   /// needs. Otherwise it is a share or a folder, where a directory of that
   /// name is one like any other.
   final bool system;
+
+  /// What `/` lists are shares, which are not the user's to rename or delete.
+  final bool sharesOnTop;
 
   /// Permissions and owners as on Unix.
   final bool rights;

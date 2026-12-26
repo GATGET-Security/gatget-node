@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/proxmox/proxmox.dart';
 import '../data/files/container_command.dart';
+import '../data/files/file_host.dart';
 import '../data/maintenance/target.dart';
 import '../data/ssh/ssh_host.dart';
 import 'file_browser.dart' show FileFavorites;
@@ -16,6 +17,7 @@ import 'file_places.dart';
 import 'maintenance_providers.dart';
 import 'providers.dart';
 import 'recent_files.dart';
+import 'share_providers.dart';
 import 'ssh_providers.dart';
 
 /// A container whose files were opened through its node.
@@ -227,8 +229,8 @@ class ContainerHosts extends Notifier<List<SshHost>> {
           .join('\n');
 }
 
-/// Everything the file manager can open: SSH hosts, and containers through
-/// their node. Terminal and maintenance know only `sshHostsProvider`.
-final fileHostsProvider = Provider<List<SshHost>>(
-  (ref) => [...ref.watch(sshHostsProvider), ...ref.watch(containerHostsProvider)],
+/// Everything the file manager can open: SSH hosts, containers through their
+/// node, and shares. Terminal and maintenance know only `sshHostsProvider`.
+final fileHostsProvider = Provider<List<FileHost>>(
+  (ref) => [...ref.watch(sshHostsProvider), ...ref.watch(containerHostsProvider), ...ref.watch(shareHostsProvider)],
 );

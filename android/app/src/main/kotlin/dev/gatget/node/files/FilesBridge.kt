@@ -63,6 +63,13 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
                 result,
             )
             "pickFolder" -> start(FOLDER, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), result)
+            // For good: docs/adr/0041.
+            "keepFolder" -> start(
+                KEEP,
+                Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .addFlags(FolderBridge.FLAGS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
+                result,
+            )
             "pickDestination" -> start(
                 DESTINATION,
                 Intent(Intent.ACTION_CREATE_DOCUMENT)
@@ -176,7 +183,7 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
 
     /** Returns whether the result was for this class. */
     fun onActivityResult(code: Int, resultCode: Int, data: Intent?): Boolean {
-        if (code !in listOf(PICK, FOLDER, DESTINATION)) return false
+        if (code !in listOf(PICK, FOLDER, DESTINATION, KEEP)) return false
         val result = waiting.remove(code) ?: return true
         if (resultCode != Activity.RESULT_OK || data == null) {
             result.success(null)
@@ -184,6 +191,13 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
             val clip = data.clipData
             val uris = if (clip != null) (0 until clip.itemCount).map { clip.getItemAt(it).uri } else listOfNotNull(data.data)
             run(result) { uris.filter { choose(it) != null }.map(::describe) }
+        } else if (code == KEEP) {
+            val uri = data.data
+            if (uri?.authority != FolderBridge.STORAGE) return true.also { result.error("otherApp", null, null) }
+            run(result) {
+                activity.contentResolver.takePersistableUriPermission(uri, FolderBridge.FLAGS)
+                uri.toString()
+            }
         } else {
             result.success(data.data?.let(::choose))
         }
@@ -208,6 +222,7 @@ class FilesBridge(private val activity: Activity, messenger: BinaryMessenger) : 
         const val PICK = 0x6711
         const val FOLDER = 0x6712
         const val DESTINATION = 0x6713
+        const val KEEP = 0x6714
         const val BINARY = "application/octet-stream"
         const val MAX_PIECE = 1024 * 1024
     }

@@ -277,6 +277,8 @@ final class _Small implements RemoteFs {
   _Small(this._fs);
   final RemoteFs _fs;
   @override
+  FileTraits get traits => _fs.traits;
+  @override
   Future<FileSystemInfo?> fileSystem(String path) async => const FileSystemInfo(id: 'small', total: 2000, free: 150);
   @override
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();

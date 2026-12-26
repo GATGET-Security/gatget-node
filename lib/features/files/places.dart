@@ -8,7 +8,7 @@ import '../../app/file_browser.dart';
 import '../../app/file_home.dart';
 import '../../app/file_places.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
 import '../../ui/widgets/app_sheet.dart';
@@ -19,7 +19,7 @@ import 'file_sheets.dart';
 /// user first, then the known ones it has.
 class PlaceGrid extends ConsumerWidget {
   const PlaceGrid({super.key, required this.host, required this.onOpen, this.all = false});
-  final SshHost host;
+  final FileHost host;
 
   /// Gets a path; `~` for the home directory.
   final void Function(String path) onOpen;
@@ -218,7 +218,7 @@ class _PlaceTile extends StatelessWidget {
 }
 
 /// Quick access of the system the user is on. Returns a path, or `~`.
-Future<String?> showPlacesSheet(BuildContext context, SshHost host) => showAppSheet<String>(
+Future<String?> showPlacesSheet(BuildContext context, FileHost host) => showAppSheet<String>(
   context: context,
   showDragHandle: true,
   builder: (context) => SafeArea(
@@ -249,12 +249,12 @@ Future<String?> showPlacesSheet(BuildContext context, SshHost host) => showAppSh
 );
 
 /// Adds, names, sorts and removes the directories of the user on [host].
-Future<void> showPlacesEditor(BuildContext context, SshHost host) =>
+Future<void> showPlacesEditor(BuildContext context, FileHost host) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => PlacesEditor(host: host)));
 
 class PlacesEditor extends ConsumerWidget {
   const PlacesEditor({super.key, required this.host});
-  final SshHost host;
+  final FileHost host;
 
   Future<void> _edit(BuildContext context, WidgetRef ref, [FilePlace? old]) async {
     final place = await showDialog<FilePlace>(

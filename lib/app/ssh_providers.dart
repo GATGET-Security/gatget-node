@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/files/file_host.dart';
 import '../data/demo/demo_files.dart';
 import '../data/demo/demo_shell.dart';
 import '../data/files/container_command.dart';
@@ -243,7 +244,7 @@ final class SshConnector {
   /// connection that will be used, the machine first proves to be the node.
   Future<FileConnection> _openContainer(SshHost stale, SshPrompter? prompter) async {
     SshHost current() {
-      final now = _ref.read(fileHostsProvider).byId(stale.id);
+      final now = _ref.read(containerHostsProvider).byId(stale.id);
       if (now == null || now.credentialBinding != stale.credentialBinding) {
         throw const SshException(SshFailure.connection, 'host not available');
       }
@@ -395,7 +396,7 @@ final class _NoPrompter implements SshPrompter {
   Future<bool> confirmHostKey(SshHost host, SshHostKey key) async => false;
 
   @override
-  Future<String?> askPassword(SshHost host) async => null;
+  Future<String?> askPassword(FileHost host) async => null;
 
   @override
   Future<String?> askPassphrase(SshHost host) async => null;

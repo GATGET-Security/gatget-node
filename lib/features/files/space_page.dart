@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/file_session.dart';
 import '../../core/files/files.dart';
-import '../../data/ssh/ssh_host.dart';
+import '../../data/files/file_host.dart';
 import '../../data/ssh/ssh_session.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
@@ -17,7 +17,7 @@ import '../terminal/ssh_prompts.dart';
 
 /// Looks for what takes the space below [path]. Returns a directory the user
 /// wants to go to.
-Future<String?> openSpacePage(BuildContext context, SshHost host, String path) =>
+Future<String?> openSpacePage(BuildContext context, FileHost host, String path) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<String>(
         builder: (_) => SpacePage(host: host, path: path),
@@ -28,7 +28,7 @@ enum _View { folders, files, single }
 
 class SpacePage extends ConsumerStatefulWidget {
   const SpacePage({super.key, required this.host, required this.path});
-  final SshHost host;
+  final FileHost host;
   final String path;
 
   @override
