@@ -7,16 +7,12 @@ Finished items move to CHANGELOG.md.*
 
 ## State
 
-0.13.0 is ready on `claude/lucid-noether-sx1199`; the owner decides on the merge, which
-publishes it. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
+0.13.0 is ready in pull request #23 (`claude/lucid-noether-sx1199`); the owner decides on the
+merge, which publishes it. Pull request #24 on top of it makes releases wait for the tests of SMB,
+WebDAV and between systems. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
 servers, shares, clouds and the phone (0040, 0041), synchronisation (0042), transfers that
 survive the app (0043), use without Proxmox (0044), Docker kinds that are recognised, and an
 APK without libraries for x86_64.
-
-0.12.1 is a compact update for one-handed use: less empty space in Systems and
-Maintenance, a second tap on Maintenance or Data changes the half, cards of the
-overview are moved by press and hold, settings regrouped, terminal lists like those of
-the maintenance. The owner approved its publication on 2026-12-26.
 
 0.12.0 brought the five main views (ADR 0037); files of VMs stay with SSH (ADR 0038,
 [vm-files.md](../research/vm-files.md)). The owner tried it on a Galaxy S26 Ultra: very positive,
@@ -25,11 +21,11 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 | Check | Result |
 |---|---|
-| **0.13.0**, tests | `ci.yml` green on `233c1db`: format, translations, analysis, all 1220 tests, release APK (ARM only). The code of the app is that of `48f4266`; later commits change tests and docs only |
+| **0.13.0**, tests | `ci.yml` green on `ee1200c`: format, translations, analysis, all 1220 tests, release APK (ARM only). The code of the app is that of `48f4266`; later commits change tests and docs only |
 | 0.13.0, SMB | Samba 4.15, 4.19 and 4.23: all 77 tests on the code of the candidate. 4.23 was new and found a dangerous gap: a link to a directory was listed as a directory, so deleting or synchronising could have gone on in what it leads to. Fixed; whatever cannot be told apart counts as a link now |
 | 0.13.0, WebDAV and between systems | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo: 104 tests pass, one skipped. Between OpenSSH, Samba, Nextcloud and Apache: all 13 pass |
-| 0.13.0, emulators | On `233c1db`: all flows on Android 7, 14 and 16, the release build on Android 15. Remote access and the folder of the phone on `48f4266`: Android 10 and 16. `adb install` hung on Android 7 in both attempts of one run; Android is now restarted in between (`flows.sh`) |
-| 0.13.0, scheduled synchronisation | On Android 10 and 16 Android starts it and the files arrive on an SSH server. It failed there before because a test starts from a generated library, without the entry of the service; the service names its library now. In the release build (Android 15) it starts with the app gone; only the start is proven there, with folders that do not exist |
+| 0.13.0, emulators | On `05b3923`: all flows on Android 7, 14 and 16 (16 in the second attempt: Maven Central had refused the downloads of the build with 429). The release build on Android 15 on `ee1200c`. Remote access and the folder of the phone on `48f4266`: Android 10 and 16. `adb install` hung on Android 7 in both attempts of one run; Android is now restarted in between (`flows.sh`) |
+| 0.13.0, scheduled synchronisation | On Android 10 and 16 Android starts it and the files arrive on an SSH server. It failed there before because a test starts from a generated library, without the entry of the service; the service names its library now. In the release build (Android 15) files really move, with the app gone: a phone folder and an SSH server with a stored password, set up through the screens; 3 files there and 1 back (6.6 MB, one of 6 MiB), then a single change; same checksums on both sides, nothing deleted. Android was told to run the job at once; that it does so by itself after an hour was not waited for |
 | 0.13.0, Proxmox VE, Docker, SFTP | Proxmox VE 8 and 9 (27 tests each, one skipped) and SFTP on `48f4266`; Docker 24, 28 and 29 on `2556948`, nothing of it changed since |
 | Security reviews of 0.13.0 by two independent agents | One for synchronisation and transfers, one for connections and secrets. Found, among others: a destination the user wanted to keep was overwritten later, half a file counted as the newer version, stopping did not stop deletions on the phone, a confirmed alarm covered any later number of deletions, a run in the background removed what the open app still needed, a password could go to another address typed in meanwhile. All fixed with tests (`ecbfa13`, `cce8360`); the fixes were read again afterwards, without a finding, but not attacked by another independent agent |
 | `flutter analyze`, `flutter test` | clean; all pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
@@ -62,6 +58,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 - Synchronising tens of thousands of files, several GiB, over mobile data; two systems with clocks that differ
 - Transfers after a real end of the app and a real power failure of the phone
 - The tests for SMB, WebDAV and between systems run by hand only: a workflow of their own needs a pull request for `.github/` and the approval of the owner
+- **TalkBack:** on the page of an SSH host the whole card "Sign-in" is reported as the password field, a double tap in its middle would hit the switch (seen with the release build, older than 0.13.0, not fixed). Likely wherever a form section has a single text field
 - An x86_64 device with the APK that has ARM only
 - Installing 0.13.0 over 0.12.1
 
@@ -143,9 +140,9 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 ## Next steps
 
-1. **0.13.0:** the owner tries the candidate, best with a folder that may break, and decides on the merge. Before it: date the section in `CHANGELOG.md` and adapt this file. The merge into `main` starts the release by itself.
+1. **0.13.0:** the owner tries the candidate, best with a folder that may break, and decides on the order of #24 and #23: #24 into the branch of #23 first, then its tests guard this release already. Before it: date the section in `CHANGELOG.md` and adapt this file. The merge into `main` starts the release by itself.
 2. After the release: look at it from outside (`release.md`), install it over 0.12.1.
-3. A workflow for the SMB, WebDAV and shares tests (pull request of its own, `.github/`).
+3. The password field for screen readers (see validation debt).
 4. Validation debt of 0.13.0, reports from the public beta.
 5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
