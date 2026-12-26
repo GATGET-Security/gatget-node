@@ -42,6 +42,7 @@ SSH hosts, VPN profiles, places, tabs and settings stay.
 - SMB: no Kerberos (domains without NTLM) and no DFS. Permissions and owners are not shown. On Samba before 4.22, links to folders are left alone.
 - WebDAV cannot tell the app when somebody else changes a file at the same moment, except on Nextcloud and Apache.
 - Android decides when a scheduled sync really starts; the battery savers of some makers prevent it. Containers through Proxmox and systems behind the VPN of the app are only synchronised while the app is open.
+- Screen readers: when you add an SSH server, the whole card "Sign-in" is read out as the password field.
 - Sync is no backup.
 
 ## [0.12.1] – 2026-12-26
