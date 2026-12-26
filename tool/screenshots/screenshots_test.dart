@@ -754,6 +754,7 @@ void main() {
       await tester.tap(find.byTooltip('Aktionen für config'));
       await settle(tester);
       await tester.ensureVisible(find.text('Löschen'));
+      await settle(tester);
       await tester.tap(find.text('Löschen'));
       await shot('45_delete');
       await tester.tap(find.text('Endgültig löschen'));

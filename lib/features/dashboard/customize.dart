@@ -106,10 +106,13 @@ class _CardRow extends StatelessWidget {
         children: [
           Icon(icon, size: 21, color: visible ? null : context.colors.textMuted),
           const SizedBox(width: 12),
+          // The switch says the name.
           Expanded(
-            child: Text(
-              name,
-              style: context.text.bodyLarge?.copyWith(color: visible ? null : context.colors.textMuted),
+            child: ExcludeSemantics(
+              child: Text(
+                name,
+                style: context.text.bodyLarge?.copyWith(color: visible ? null : context.colors.textMuted),
+              ),
             ),
           ),
           // Without dragging, for those who cannot.
