@@ -32,6 +32,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     required this.hostFor,
     this.idleTimeout = const Duration(seconds: 45),
     this.agentPollInterval = const Duration(seconds: 1),
+    this.agentSecondLook = const Duration(seconds: 2),
   });
 
   final ProxmoxRepository repository;
@@ -41,6 +42,9 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   final SshHost? Function(String targetKey) hostFor;
   final Duration idleTimeout;
   final Duration agentPollInterval;
+
+  /// Pause before a reading query asks a guest agent once more.
+  final Duration agentSecondLook;
 
   final _pool = <String, _PooledConnection>{};
   final _opening = <String, Future<_PooledConnection>>{};
@@ -66,7 +70,8 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     if (target.kind == SystemKind.node && !canReachNode(target.node!)) return _nodeViaApi(target.node!, refresh);
     final ScriptRunner run;
     try {
-      run = await runner(target, prompter);
+      // Fetching new package lists changes the system: not repeated.
+      run = await (refresh ? runner : reader)(target, prompter);
     } on MaintenanceException catch (e) {
       // Without a shell the API still knows the updates.
       if (target.kind != SystemKind.node || e.problem != AccessProblem.nodeNotLinked) rethrow;
@@ -105,7 +110,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<JobStatus> status(MaintenanceTarget target, String jobId, {SshPrompter? prompter}) async {
-    final run = await runner(target, prompter);
+    final run = await reader(target, prompter);
     return JobStatus.fromOutput(_parse(await run(buildStatusScript(jobId), timeout: const Duration(seconds: 45))));
   }
 
@@ -114,14 +119,14 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     if (target.kind == SystemKind.node) {
       return (await repository.aptChangelog(target.node!, update.name, version: update.to)).split('\n');
     }
-    final run = await runner(target, null);
+    final run = await reader(target, null);
     final out = _parse(await run(buildChangelogScript(update.name), timeout: const Duration(seconds: 60)));
     return out.section('changelog');
   }
 
   @override
   Future<ReadinessFacts> readiness(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await runner(target, prompter);
+    final run = await reader(target, prompter);
     return ReadinessFacts.fromOutput(_parse(await run(buildReadinessScript(), timeout: const Duration(minutes: 2))));
   }
 
@@ -166,7 +171,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<SshServerFacts> sshServer(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await runner(target, prompter);
+    final run = await reader(target, prompter);
     return SshServerFacts.fromOutput(_parse(await run(buildSshServerScript(), timeout: const Duration(seconds: 40))));
   }
 
@@ -178,8 +183,15 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
   // --- Ways to a system -----------------------------------------------------
 
   /// The way to [target], after the machine proved to be it. Also used for
-  /// Docker.
-  Future<ScriptRunner> runner(MaintenanceTarget target, SshPrompter? prompter) async {
+  /// Docker. Nothing is ever sent twice.
+  Future<ScriptRunner> runner(MaintenanceTarget target, SshPrompter? prompter) => _runner(target, prompter);
+
+  /// The same, only for scripts that change nothing: a guest agent that is
+  /// just too busy to answer is asked once more (ADR 0039).
+  Future<ScriptRunner> reader(MaintenanceTarget target, SshPrompter? prompter) =>
+      _runner(target, prompter, reads: true);
+
+  Future<ScriptRunner> _runner(MaintenanceTarget target, SshPrompter? prompter, {bool reads = false}) async {
     if (_disposed) throw const ProxmoxConnectionException('server was switched');
     switch (target.kind) {
       case SystemKind.node:
@@ -205,7 +217,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
         );
       case SystemKind.qemu:
         final host = hostFor(target.key);
-        if (host == null) return _agent(target.guestRef!);
+        if (host == null) return _agent(target.guestRef!, reads: reads);
         final connection = await _connection(host, prompter);
         await _prove(connection, target);
         return _ssh(connection, (_) => '${connection.root!.prefix}/bin/sh -s');
@@ -263,10 +275,17 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
     }
   }
 
-  ScriptRunner _agent(GuestRef ref) => (script, {timeout = const Duration(minutes: 2)}) async {
+  ScriptRunner _agent(GuestRef ref, {required bool reads}) => (script, {timeout = const Duration(minutes: 2)}) async {
+    Future<int> send() => repository.agentExec(ref, const ['/bin/sh', '-s'], input: script);
+    Future<int> sendAgain(ProxmoxApiException e) async {
+      if (!reads || !_agentSilent(e)) throw e;
+      await Future<void>.delayed(agentSecondLook);
+      return send();
+    }
+
     final int pid;
     try {
-      pid = await repository.agentExec(ref, const ['/bin/sh', '-s'], input: script);
+      pid = await send().onError<ProxmoxApiException>((e, _) => sendAgain(e));
     } on ProxmoxPermissionException catch (e) {
       throw MaintenanceException(AccessProblem.agentForbidden, e.message);
     } on ProxmoxApiException catch (e) {
@@ -292,6 +311,12 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
       await Future<void>.delayed(agentPollInterval);
     }
   };
+
+  /// Proxmox pings the agent for 3 seconds before it hands over a command. This
+  /// answer means that the ping failed and nothing was sent; a busy VM looks
+  /// the same as one without a running agent. A timeout of the command itself
+  /// is something else: that one may be running.
+  static bool _agentSilent(ProxmoxApiException e) => e.message.toLowerCase().contains('guest agent is not running');
 
   /// Whether the guest agent only failed to answer in time.
   static bool isTimeout(String? text) => text != null && text.toLowerCase().contains('timeout');
@@ -429,7 +454,7 @@ final class LiveMaintenanceBackend implements MaintenanceBackend {
 
   @override
   Future<BootState> bootState(MaintenanceTarget target, {SshPrompter? prompter}) async {
-    final run = await runner(target, prompter);
+    final run = await reader(target, prompter);
     return BootState.fromOutput(_parse(await run(buildBootScript(), timeout: const Duration(seconds: 30))));
   }
 
