@@ -3,13 +3,13 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, release candidate, **not merged and not released**. Public: 0.12.1 (beta)
+**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, ready to publish, **not merged and not released**. Public: 0.12.1 (beta)
 
 ## State
 
 0.13.0 is ready in pull request #23 (`claude/lucid-noether-sx1199`); the owner decides on the
-merge, which publishes it. Pull request #24 on top of it makes releases wait for the tests of SMB,
-WebDAV and between systems. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
+merge, which publishes it. It contains #24: releases wait for the tests of SMB, WebDAV
+and between systems. So the check *Release process* waits for the owner's approval. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
 servers, shares, clouds and the phone (0040, 0041), synchronisation (0042), transfers that
 survive the app (0043), use without Proxmox (0044), Docker kinds that are recognised, and an
 APK without libraries for x86_64.
@@ -139,7 +139,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 ## Next steps
 
-1. **0.13.0:** the owner tries the candidate, best with a folder that may break, and decides on the order of #24 and #23: #24 into the branch of #23 first, then its tests guard this release already. Before it: date the section in `CHANGELOG.md` and adapt this file. The merge into `main` starts the release by itself.
+1. **0.13.0:** the owner approves *Release process* in #23, then it can be merged. If that is not on 2026-12-26, correct the date in `CHANGELOG.md` first. The merge into `main` starts the release by itself.
 2. After the release: look at it from outside (`release.md`), install it over 0.12.1.
 3. The password field for screen readers (see validation debt).
 4. Validation debt of 0.13.0, reports from the public beta.

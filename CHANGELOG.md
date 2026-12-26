@@ -4,7 +4,7 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
-## [0.13.0] – not released yet
+## [0.13.0] – 2026-12-26
 
 The files of your NAS, your cloud and your phone next to those of your servers,
 folders that stay the same on both sides, and an app that is useful without a Proxmox
