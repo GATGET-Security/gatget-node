@@ -3,7 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.12.0 (beta, pre-release)
+**Last updated:** 2026-12-26 · **Version:** 0.12.0 (beta, pre-release, public)
 
 ## State
 
@@ -50,6 +50,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 | 0.12.0, tests | `ci.yml` green on `7da22b1`: format, translations, analysis, all tests, release APK builds. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster with a node that is offline; dark and light |
 | 0.12.0, Proxmox VE 9 and 8 | all live tests pass on `7da22b1`. On the way there: requests without an answer on connections Proxmox was closing (the app kept idle ones too long; fixed, not seen since), and version 8 answers with an error for drives without SMART (the app explains it, test added). Once, on 8, Proxmox gave up twice in a row on a forced stop after its own 10 seconds |
 | 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
+| Release 0.12.0 | public on 2026-12-26 with the first run, all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `a750fa5`, checksum right, same certificate, package and permissions as 0.11.0, higher version code (517565 after 516713). The update code of 0.11.0 finds and downloads it. Not installed over 0.11.0 on a device yet |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
@@ -98,7 +99,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 - Node network page with bonds and pending changes
 - Terminal: SSH key formats, keyboard-interactive, reconnect after Wi-Fi ↔ mobile ↔ VPN and long pauses
 - Samsung phone: font, keyboard, share sheet, recents preview with app lock
-- Installing an update from inside the app, 0.10.1 → 0.11.0 (finding and downloading it is tested against GitHub)
+- Installing an update from inside the app, 0.11.0 → 0.12.0 (finding and downloading it is tested against GitHub)
 - ACME certificate, IPv6 literal host
 - iOS has not been built yet (no macOS runner)
 
