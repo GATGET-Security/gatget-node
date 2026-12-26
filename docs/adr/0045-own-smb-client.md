@@ -34,4 +34,4 @@ Status: Accepted (0.13.0).
   VPN helps; the app says so.
 - AES with tables is not constant in time. Somebody who measures the phone from inside
   could learn from it; over the network nothing is known.
-- Tested with Samba 4.15, 4.19 and 4.22, ksmbd and impacket. Never with Windows or a real NAS.
+- Tested with Samba 4.15, 4.19, 4.22 and 4.23, ksmbd and impacket. Never with Windows or a real NAS.

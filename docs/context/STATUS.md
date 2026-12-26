@@ -3,36 +3,35 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.12.1 (beta, pre-release, public)
+**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, release candidate, **not merged and not released**. Public: 0.12.1 (beta)
 
 ## State
+
+0.13.0 is ready on `claude/lucid-noether-sx1199`; the owner decides on the merge, which
+publishes it. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
+servers, shares, clouds and the phone (0040, 0041), synchronisation (0042), transfers that
+survive the app (0043), use without Proxmox (0044), Docker kinds that are recognised, and an
+APK without libraries for x86_64.
 
 0.12.1 is a compact update for one-handed use: less empty space in Systems and
 Maintenance, a second tap on Maintenance or Data changes the half, cards of the
 overview are moved by press and hold, settings regrouped, terminal lists like those of
 the maintenance. The owner approved its publication on 2026-12-26.
 
-0.12.0 gives the app five new main views: Overview, Systems, Maintenance, Terminal,
-Data (ADR 0037). Maintenance has the halves Updates and Backups, Data has Files and
-Storage. The overview shows health only and can be arranged; nodes stand on top of
-Systems. Files of VMs through the guest agent were measured on real Proxmox VE and
-are **not** built: SSH stays the way (ADR 0038, [vm-files.md](../research/vm-files.md)).
-
-The owner tried 0.12.0 on a Galaxy S26 Ultra: very positive, the navigation stays.
-
-0.11.0 opens the files of containers through their node (ADR 0036); 0.10.1 made the file pages compact (ADR 0035).
-
-0.10.0 makes the file manager work **across systems** (ADR 0034): all nodes, VMs
-and containers on the first page, a wizard for SSH, quick access, tabs and two
-panes, copies from one system to another, storage analysis, archives, trash, an
-editor with colours, search and a look at the changes, links from alerts, Docker
-and failed updates. The rules for writing and deleting files are those of
-ADR 0029 and 0031, the proof of an SSH host that of ADR 0032. A new version on
-`main` is released without an approval (ADR 0033, [release.md](../release.md)).
-What is simulated and what is real: [testing.md](../testing.md).
+0.12.0 brought the five main views (ADR 0037); files of VMs stay with SSH (ADR 0038,
+[vm-files.md](../research/vm-files.md)). The owner tried it on a Galaxy S26 Ultra: very positive,
+the navigation stays. A new version on `main` is released without an approval (ADR 0033,
+[release.md](../release.md)). What is simulated and what is real: [testing.md](../testing.md).
 
 | Check | Result |
 |---|---|
+| **0.13.0**, tests | `flutter analyze`, format and all 1220 tests pass locally (on `74575db`); `ci.yml` was green for the tests there. Still to be seen on the last commit |
+| 0.13.0, SMB | Samba 4.15, 4.19 and 4.23: all 77 tests on the code of the candidate. 4.23 was new and found a dangerous gap: a link to a directory was listed as a directory, so deleting or synchronising could have gone on in what it leads to. Fixed; whatever cannot be told apart counts as a link now |
+| 0.13.0, WebDAV and between systems | Between OpenSSH, Samba, Nextcloud and Apache: all pass. WebDAV: Apache, nginx, rclone and SFTPGo pass, one test skipped; Nextcloud still running |
+| 0.13.0, emulators | On `2556948`: flows on Android 14 and 16 and the release build on Android 15 pass, Android 7 was still running. Running again on `48f4266` |
+| 0.13.0, scheduled synchronisation | Failed on Android 10 and 16 up to `2556948`: the test starts from a generated library, in which the entry of the service does not exist. The service names its library since `48f4266`, and the release build is checked too. **Not confirmed yet** |
+| 0.13.0, Proxmox VE, Docker, SFTP | Docker 24, 28 and 29 and SFTP pass on `2556948`. Proxmox VE 8 and 9 passed on `6aaafe4`, running again on `48f4266` |
+| Security reviews of 0.13.0 by two independent agents | One for synchronisation and transfers, one for connections and secrets. Found, among others: a destination the user wanted to keep was overwritten later, half a file counted as the newer version, stopping did not stop deletions on the phone, a confirmed alarm covered any later number of deletions, a run in the background removed what the open app still needed, a password could go to another address typed in meanwhile. All fixed with tests (`ecbfa13`, `cce8360`); the fixes were read again afterwards, without a finding, but not attacked by another independent agent |
 | `flutter analyze`, `flutter test` | clean; all pass, eight languages, 320–393 dp, up to text ×1.5, dark and light |
 | Real Docker 24, 28 and 29, Compose 2.29, 2.40 and 5.8 (disposable) | all 17 tests pass: inventory, private registry with a sign-in, images for several processors, actions, updates and ways back of projects and containers, everything that is refused, cut-off jobs, side effects of Compose |
 | Disposable Proxmox VE 9 | all live tests pass (27 with 0.11.0), among them Docker in a container through the root console. In the first attempt of the 0.10.0 release the forced restart of a hanging container failed: Proxmox itself gave up after 10 seconds (`container did not stop`) in the nested machine, and the app said so. It came back once on 8.4 before 0.10.1: Proxmox waits 10 seconds for a container it has switched off, then reports an error and leaves it off. The test now demands that the app reports this, starts the container and demands that the second attempt succeeds |
@@ -41,33 +40,37 @@ What is simulated and what is real: [testing.md](../testing.md).
 | Real SSH servers (OpenSSH 8.9 and 9.6, Dropbear, SFTP only in a chroot) | all SFTP tests pass: saving, transfers, cut connections, deletion, hostile neighbours in the same directory, real ACLs, attributes and capabilities (ADR 0031); new in 0.10.0: copies between two servers, analysis, trash, archives. 9.6 looked at before the merge, 8.9 in `sftp.yml` |
 | Security review of the file manager by an independent agent | 15 findings, then a recheck that found 8 gaps in the fixes; all fixed with tests, ACLs solved later (ADR 0031). The last fixes were not reviewed again |
 | Security review of overwriting files (ADR 0031) by an independent agent | 9 findings (owners of a directory reading files of root, mixed files after an interrupted undo), then a recheck that found 4 more; all fixed with tests |
-| Security review of 0.10.0 (ADR 0034) by two independent agents, one for the file operations, one for app and SSH | 18 findings, most shown with tests of their own; the worst: a copy continued after the source had changed was a mixture of both versions, a tiny archive could use up the memory, the menu of a system skipped the check whether the host still is that system. All fixed with tests. A recheck of the file operations found 5 gaps in the fixes; those are fixed with tests as well. A last check found nothing to hold the release for. Left over: a single read-only file (0400) copied without root has to be started again, instead of going on, if the connection breaks right before it gets its name (`FileOperations`, reopening fails with `permission`) |
+| Security review of 0.10.0 (ADR 0034) by two independent agents, one for the file operations, one for app and SSH | 18 findings, most shown with tests of their own; the worst: a copy continued after the source had changed was a mixture of both versions, a tiny archive could use up the memory, the menu of a system skipped the check whether the host still is that system. All fixed with tests. A recheck of the file operations found 5 gaps in the fixes; those are fixed with tests as well. A last check found nothing to hold the release for. The gap left over then (read-only files after a break) is closed in 0.13.0 |
 | Review of the files tab (ADR 0032) by an independent agent, reading only | 8 findings (above all: a list and clipboard that outlived a change of the SSH host's address); fixed. A second review with tests of its own: 7 of 8 fixes hold; found that a clone with the same host key at the same address went unnoticed. Hosts now prove themselves each time |
 | Security review of the automatic releases (ADR 0033) by an independent agent | 6 findings, the worst: a link in the checkout could have brought foreign programs next to the key; fixed with tests. Open by design: with one account, the approval for changes of the process stops mistakes, not intent. |
-| 0.10.1 | looked at in pictures: 320 dp with text ×1.3, 360 and 393 dp, tablet; two servers, long names, one, two and seven tabs; dark and light. The menu keeps its place with one, two and six tabs (test) |
 | Files of containers (0.11.0) | 27 live tests on real Proxmox VE 9 and 8 (`proxmox.yml`), privileged and unprivileged: every kind of change, a cut connection, restart, exchange, bind mounts, `sudo`; nothing on the node touched, no process left |
 | Security review of 0.11.0 (ADR 0036) by an independent agent, with attacks on a real SSH server and an imitated node | 9 findings: 1 high (the new owner change could be led to `/etc/passwd`), 2 medium, 6 low; all fixed with tests. Two rechecks of the fixes found one more of the same kind (permissions by name), also fixed: about 29,000 attempts to exchange the name, none got through |
-| 0.11.0 in pictures | risks, list, container, owner, questions, diagnosis, SSH menu and key bars: 320 dp with text ×1.3, 393 dp, tablet; dark and light |
-| Release 0.11.0 | public on 2026-12-25 with the second run. The first stopped before signing: Maven refused a download (429), and on a very busy Proxmox VE 8 the proof of the node took longer than its limit (corrected). Looked at from outside: pre-release, immutable, tag at the tested commit, checksum and certificate right. The update code of 0.10.1 finds and downloads it, and reports 0.11.0 as up to date |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | 0.12.0, tests | `ci.yml` green on `7da22b1`: format, translations, analysis, all tests, release APK builds. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster with a node that is offline; dark and light |
 | 0.12.0, Proxmox VE 9 and 8 | all live tests pass on `7da22b1`. On the way there: requests without an answer on connections Proxmox was closing (the app kept idle ones too long; fixed, not seen since), and version 8 answers with an error for drives without SMART (the app explains it, test added). Once, on 8, Proxmox gave up twice in a row on a forced stop after its own 10 seconds |
 | 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
-| Release 0.12.0 | public on 2026-12-26 with the first run, all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `a750fa5`, checksum right, same certificate, package and permissions as 0.11.0, higher version code (517565 after 516713). The update code of 0.11.0 finds and downloads it. Not installed over 0.11.0 on a device yet |
 | Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
 | Release 0.12.1 | public on 2026-12-26 with the first run, all its tests green (Android 7, 14, 15, 16, remote access, Proxmox VE 8 and 9, Docker, SFTP). Looked at from outside: pre-release, immutable, tag at the tested commit `e28776e`, checksum and certificate right, version code 517790 after 517565. The update code of 0.12.0 finds and downloads it. Not installed over 0.12.0 on a device by us. Before the merge `adb install` hung on Android 7 in both attempts of one run, before any test; that job was run again and passed. If it comes back: restart Android before the second attempt (`tool/emulator/flows.sh`) |
-| 0.12.1 | all tests pass. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster; dark and light; a card while it is dragged |
-| 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
+
+**New in 0.13.0** (never against the production homelab):
+
+- Windows and real NAS systems (Synology, QNAP, TrueNAS, FRITZ!Box) over SMB; domains, very large shares
+- Real Nextclouds with a second factor, behind a proxy, with their own limits; other WebDAV services
+- A real phone: memory card and USB drive as a folder, a folder taken back by Android, scheduled runs over days with the battery savers of Samsung and others, conflicts and a stop in the middle, TalkBack
+- Synchronising tens of thousands of files, several GiB, over mobile data; two systems with clocks that differ
+- Transfers after a real end of the app and a real power failure of the phone
+- The tests for SMB, WebDAV and between systems run by hand only: a workflow of their own needs a pull request for `.github/` and the approval of the owner
+- An x86_64 device with the APK that has ARM only
+- Installing 0.13.0 over 0.12.1
 
 **Docker** (open when 0.9.0 was prepared, named in its release notes; all against real systems, never the production homelab):
 
 - Docker in a VM through the guest agent, and on a host of its own through SSH: the ways are tested, Docker behind them only with imitations
 - Rate limits of Docker Hub
-- Portainer, Dockge, Home Assistant, Swarm, Podman, rootless and snap Docker: recognised from their labels and names, never seen for real
-- GPU, macvlan, IPv6 and `network_mode: service:` setups; projects with dozens of containers
-- A power failure in the middle of a Compose update
+- Portainer, Dockge, Home Assistant, Podman, rootless and snap Docker: recognised from their labels and names, never seen for real
+- GPU and IPv6 setups
 - A real phone: long lists, logs, TalkBack
 
 **New views of 0.12.0 and 0.12.1** (likewise):
@@ -131,6 +134,8 @@ What is simulated and what is real: [testing.md](../testing.md).
 - **Reconnect** opens a new shell; programs from the old one are not resumed. tmux/screen on the server keeps them running.
 - **SSH:** no port forwarding or agent forwarding.
 - **Files of containers through the node:** always as root of the container; it has to run and have `sftp-server`; the way ends with a restart or migration and is opened again. A container without a network card is only known by the name of its disk, which is used again with its number; the app says so once. The list of files a system depends on is a help against slips, not complete.
+- **Shares:** SMB without Kerberos and DFS, WebDAV over HTTPS only; neither shows permissions. Only a Nextcloud goes on with an interrupted upload. Without conditions of the server (rclone, SFTPGo), a change within the same moment is lost.
+- **Synchronisation** is no backup. Android decides when a schedule runs; what needs the VPN of the app or a container through its node waits for the open app. Same length and date counts as unchanged.
 - **Files:** with the rights of the SSH user, no `sudo`. Copies, archives and copies to another system go through the phone; owners and ACLs do not reach another system, and nothing is moved there. Unpacking only into a new folder. No PDF view. Folder storages other than `local` do not lead to the analysis (path unknown). That an SSH host belongs to a system is checked each time; without a shell in it (nodes: root) only the user can say so, and a clone with the same host key and address goes unnoticed then. Transfers need the app open.
 - **VPN:** one at a time on Android, and only while the app is used. A VPN of another app that is just connecting is invisible to the app and could lose its place (ADR 0024).
 - **VM consoles:** no sound, no shared clipboard, layouts US, German and French; the browser cannot use the app's VPN.
@@ -138,10 +143,10 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. **0.12.1:** what the owner finds on their phone (Galaxy S26 Ultra).
-2. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
-3. Docker and SFTP debt above, reports from the public beta.
-4. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
+1. **0.13.0:** the owner tries the candidate, best with a folder that may break, and decides on the merge. Before it: date the section in `CHANGELOG.md` and adapt this file. The merge into `main` starts the release by itself.
+2. After the release: look at it from outside (`release.md`), install it over 0.12.1.
+3. A workflow for the SMB, WebDAV and shares tests (pull request of its own, `.github/`).
+4. Validation debt of 0.13.0, reports from the public beta.
 5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
