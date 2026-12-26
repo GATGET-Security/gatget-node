@@ -29,6 +29,7 @@
 | dartssh2 | Direct SSH in the terminal (ADR 0008). Pure Dart; pulls in `pointycastle` (MIT) and `pinenacl` (MIT) | MIT |
 | pinenacl | X25519, to show the public key of a WireGuard profile (ADR 0024). Was already there through dartssh2 | MIT |
 | pointycastle | DES for the sign-in of VNC consoles (ADR 0025). Was already there through dartssh2 | MIT |
+| xml | Reads the lists of WebDAV servers piece by piece. XML from a server is hostile input, no place for a parser of our own. Pure Dart, no network; pulls in `petitparser` (MIT) | MIT |
 
 Dev: flutter_test, flutter_lints, integration_test (part of the Flutter SDK;
 runs the flows on a device, not part of the app).
