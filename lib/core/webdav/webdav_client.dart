@@ -229,7 +229,13 @@ final class WebDavClient {
   // --- What an answer means -----------------------------------------------------
 
   /// The failure behind the status of [answer].
-  static WebDavException failure(DavAnswer answer) => failureOf(answer.status, answer.headers);
+  static WebDavException failure(DavAnswer answer) {
+    // The pages of Nextcloud have a header for it, its WebDAV only this.
+    if (answer.status == 503 && latin1.decode(answer.body).contains('ServerMaintenanceMode')) {
+      return const WebDavException(WebDavFailure.maintenance, status: 503);
+    }
+    return failureOf(answer.status, answer.headers);
+  }
 
   static WebDavException failureOf(int status, HttpHeaders headers) {
     final kind = switch (status) {
@@ -385,8 +391,7 @@ final class WebDavClient {
     }
     if (response.statusCode == 200 || response.statusCode == 206) return response;
     if (response.statusCode == 401) _refused = true;
-    await _read(response, _maxAnswer);
-    throw failureOf(response.statusCode, response.headers);
+    throw failure(DavAnswer(response.statusCode, response.headers, await _read(response, _maxAnswer), null));
   }
 
   /// Begins to send a file. Without [length] it goes in pieces of unknown
