@@ -1,11 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/demo/demo_files.dart';
+import '../data/files/device_fs.dart';
 import '../data/files/file_connection.dart';
 import '../data/files/file_host.dart';
 import '../data/files/share_exception.dart';
+import '../data/files/share_setup.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'file_browser.dart' show FileFavorites;
@@ -70,6 +73,7 @@ class ShareHosts extends Notifier<List<ShareHost>> {
     if (host == null || _demoMode) return;
     await ref.read(boundSecretsProvider).delete(host.secretKey);
     await _persist(_saved..removeWhere((h) => h.id == id));
+    if (host.kind == FileHostKind.device) await ref.read(deviceFoldersProvider).release(host.path);
     await _forgetFiles(id);
     final kv = ref.read(keyValueStoreProvider);
     await kv.remove(FileFavorites.keyOf(id));
@@ -92,7 +96,19 @@ final demoShareFilesProvider = Provider.family<DemoFiles, String>((ref, id) {
 /// Signs in to one kind of share. Throws only [ShareException].
 typedef ShareOpener = Future<FileConnection> Function(ShareHost host, String password);
 
-final shareOpenersProvider = Provider<Map<FileHostKind, ShareOpener>>((ref) => const {});
+final shareOpenersProvider = Provider<Map<FileHostKind, ShareOpener>>(
+  (ref) => {FileHostKind.device: (host, _) => ref.read(deviceFoldersProvider).open(host.path)},
+);
+
+/// Finds out what is needed to set up a share. Replaced in tests.
+final shareSetupProvider = Provider<ShareSetup>((ref) => throw UnimplementedError());
+
+final browserProvider = Provider<Future<bool> Function(Uri page)>(
+  (ref) =>
+      (page) => launchUrl(page, mode: LaunchMode.externalApplication),
+);
+
+final deviceFoldersProvider = Provider<DeviceFolders>((ref) => const PlatformDeviceFolders());
 
 /// Opens shares: finds the password, or asks for it.
 final shareConnectorProvider = Provider<ShareConnector>(ShareConnector.new);
@@ -111,6 +127,15 @@ final class ShareConnector {
   /// With a host that need not be saved yet, for trying it out.
   Future<FileConnection> connect(ShareHost host, String password) =>
       (_ref.read(shareOpenersProvider)[host.kind] ?? (throw const ShareException(ShareFailure.other)))(host, password);
+
+  /// `null` if there is none, or if nobody answers.
+  Future<String?> passwordOf(ShareHost host, {SshPrompter? prompter}) async {
+    try {
+      return await _password(host, prompter);
+    } on ShareException {
+      return null;
+    }
+  }
 
   Future<String> _password(ShareHost host, SshPrompter? prompter) async {
     if (host.kind == FileHostKind.device || host.guest) return '';

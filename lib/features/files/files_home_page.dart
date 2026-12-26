@@ -126,11 +126,11 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
                 margin: const EdgeInsets.only(bottom: 12),
                 child: EmptyHint(
                   icon: LucideIcons.folderOpen,
-                  text: l.fmHomeEmpty,
+                  text: l.shHomeEmpty,
                   action: FilledButton.icon(
                     onPressed: () => unawaited(_add()),
                     icon: const Icon(LucideIcons.plus, size: 18),
-                    label: Text(l.sshAddHost),
+                    label: Text(l.shAdd),
                   ),
                 ),
               ),

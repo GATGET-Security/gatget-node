@@ -52,7 +52,7 @@ final class FileActions {
   }
 
   Future<void> show(RemoteFile f) async {
-    final action = await showFileSheet(context, f, tabs: at.tab != 0, terminal: host.container == null);
+    final action = await showFileSheet(context, f, tabs: at.tab != 0, terminal: host.kind == FileHostKind.ssh);
     if (action == null || !context.mounted) return;
     switch (action) {
       case FileAction.open:
@@ -182,7 +182,7 @@ final class FileActions {
     final l = context.l10n;
     final at = _path;
     if (at == null) return;
-    final name = await askFileName(context, title: l.fmNewFolder, action: l.create, taken: _names);
+    final name = await askFileName(context, title: l.fmNewFolder, action: l.create, taken: _names, traits: host.traits);
     if (name == null || !context.mounted) return;
     if (!await _careful([RemotePath.join(at, name)], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
     try {
@@ -197,7 +197,7 @@ final class FileActions {
     final l = context.l10n;
     final at = _path;
     if (at == null) return;
-    final name = await askFileName(context, title: l.fmNewFile, action: l.create, taken: _names);
+    final name = await askFileName(context, title: l.fmNewFile, action: l.create, taken: _names, traits: host.traits);
     if (name == null || !context.mounted) return;
     final path = RemotePath.join(at, name);
     if (!await _careful([path], title: l.fmCriticalAdd, confirmLabel: l.create)) return;
@@ -218,6 +218,7 @@ final class FileActions {
       title: l.fmRenameTitle(shown(f.name)),
       action: l.fmRename,
       initial: f.name,
+      traits: host.traits,
       taken: RemotePath.parent(f.path) == _path ? _names.difference({f.name}) : const {},
     );
     if (name == null || !context.mounted) return;
@@ -395,9 +396,8 @@ final class FileActions {
     final items = [
       for (final f in picked)
         () {
-          // The phone may name files in ways no other system accepts.
-          final clean = f.name.replaceAll(RegExp(r'[/\x00-\x1f\x7f]'), '_');
-          final name = RemotePath.free(RemotePath.isValidName(clean) ? clean : 'upload', names.contains);
+          // The phone may name files in ways the other system does not accept.
+          final name = RemotePath.free(host.traits.adapt(f.name), names.contains);
           names.add(name);
           return (file: f, name: name);
         }(),

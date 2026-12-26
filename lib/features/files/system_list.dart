@@ -106,7 +106,7 @@ class _SystemListState extends ConsumerState<SystemList> {
       if (withServer && server != null) server.name,
       if (system != null) systemCode(context, system),
       if (viaNode) '${l.ctVia} · ${system!.target.node}' else if (host != null) host.address,
-      if (host != null && system == null && host.hostKeyFingerprint == null) l.sshHostKeyUnknown,
+      if (host?.kind == FileHostKind.ssh && system == null && host!.hostKeyFingerprint == null) l.sshHostKeyUnknown,
       if (!online && system?.running == false) l.fmStateOff,
       if (tabs > 0) l.fmTabCount(tabs),
     ].join(' · ');
@@ -255,7 +255,18 @@ class _SystemListState extends ConsumerState<SystemList> {
               ),
           ],
         ),
-      (l.fmExternal, [for (final e in external) _row(e)]),
+      for (final (name, wanted) in [
+        (l.fmExternal, const {FileHostKind.ssh, FileHostKind.container}),
+        (l.shGroup, const {FileHostKind.smb, FileHostKind.webdav}),
+        (l.shGroupDevice, const {FileHostKind.device}),
+      ])
+        (
+          name,
+          [
+            for (final e in external)
+              if (wanted.contains(e.host.kind)) _row(e),
+          ],
+        ),
     ].where((g) => g.$2.isNotEmpty).toList();
     final captions = several || groups.length > 1;
     if (searching && none && rest.isEmpty) {
@@ -290,7 +301,7 @@ class _SystemListState extends ConsumerState<SystemList> {
           ],
           if (widget.onAdd case final add? when !searching) ...[
             const Divider(indent: 16, endIndent: 16),
-            _FootRow(icon: LucideIcons.plus, text: l.sshAddHost, onTap: add, primary: true),
+            _FootRow(icon: LucideIcons.plus, text: l.shAdd, onTap: add, primary: true),
           ],
         ],
       ),
@@ -476,13 +487,14 @@ class SystemRow extends ConsumerWidget {
         icon: Icon(Icons.more_vert_rounded, color: muted),
         itemBuilder: (_) => [
           item(LucideIcons.folderHeart, l.fmPlaces, () => unawaited(_checked(context, h, (h) => _places(context, h)))),
-          item(
-            LucideIcons.squareTerminal,
-            l.fmTerminalOf(title),
-            () => consoleOf == null
-                ? unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id))))
-                : context.go(Routes.guestConsole(consoleOf!)),
-          ),
+          if (h == null || !h.kind.isShare)
+            item(
+              LucideIcons.squareTerminal,
+              l.fmTerminalOf(title),
+              () => consoleOf == null
+                  ? unawaited(_checked(context, h, (h) => context.go(Routes.sshTerminal(h.id))))
+                  : context.go(Routes.guestConsole(consoleOf!)),
+            ),
           item(LucideIcons.chartPie, l.fmFindSpace, () => unawaited(_checked(context, h, (h) => _space(context, h)))),
           if (h != null)
             item(
@@ -494,9 +506,26 @@ class SystemRow extends ConsumerWidget {
           if (onContainers case final containers?) item(LucideIcons.box, l.ctAccessTitle, containers),
           if (h != null && !h.demo && h.container == null) ...[
             if (h.kind != FileHostKind.device)
-              item(LucideIcons.stethoscope, l.dgTitle, () => unawaited(diagnoseFileHost(context, h))),
-            item(LucideIcons.pencil, l.sshEditHost, () => unawaited(editFileHost(context, h))),
-            item(LucideIcons.trash2, l.sshDelete, () => unawaited(deleteFileHost(context, ref, h)), danger: true),
+              item(
+                LucideIcons.stethoscope,
+                h.kind.isShare ? l.shDiagnose : l.dgTitle,
+                () => unawaited(diagnoseFileHost(context, h)),
+              ),
+            item(
+              LucideIcons.pencil,
+              h.kind.isShare ? l.shEdit : l.sshEditHost,
+              () => unawaited(editFileHost(context, h)),
+            ),
+            item(
+              LucideIcons.trash2,
+              switch (h.kind) {
+                FileHostKind.device => l.shDeleteDevice,
+                FileHostKind.smb || FileHostKind.webdav => l.shDelete,
+                _ => l.sshDelete,
+              },
+              () => unawaited(deleteFileHost(context, ref, h)),
+              danger: true,
+            ),
           ],
         ],
       ),

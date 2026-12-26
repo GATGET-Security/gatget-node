@@ -167,8 +167,8 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
   }
 
   Future<void> _addSsh() async {
-    final host = await addConnection(context, ref);
-    if (host != null && mounted) await _open(SshTarget(host), host.displayName);
+    final host = await addConnection(context, ref, shell: true);
+    if (host is SshHost && mounted) await _open(SshTarget(host), host.displayName);
   }
 
   Future<void> _open(TerminalTarget target, String title, {bool newSession = false}) async {

@@ -343,8 +343,9 @@ class FilePaneState extends ConsumerState<FilePane> {
     Widget button(String label, VoidCallback onPressed) => OutlinedButton(onPressed: onPressed, child: Text(label));
     final edit = [
       if (!way.demo) ...[
-        button(l.sshEditHost, () => unawaited(editFileHost(context, way))),
-        if (way.kind != FileHostKind.device) button(l.dgTitle, () => unawaited(diagnoseFileHost(context, way))),
+        button(way.kind.isShare ? l.shEdit : l.sshEditHost, () => unawaited(editFileHost(context, way))),
+        if (way.kind != FileHostKind.device)
+          button(way.kind.isShare ? l.shDiagnose : l.dgTitle, () => unawaited(diagnoseFileHost(context, way))),
       ],
     ];
     return switch (error) {
@@ -476,14 +477,16 @@ class FilePaneState extends ConsumerState<FilePane> {
           if (mounted) context.showSnack(l.copied);
         }),
         const PopupMenuDivider(),
-        item(
-          LucideIcons.squareTerminal,
-          host.container == null ? l.fmTerminalHere : l.ctConsole,
-          () => actions.terminal(path),
-        ),
+        if (!host.kind.isShare)
+          item(
+            LucideIcons.squareTerminal,
+            host.container == null ? l.fmTerminalHere : l.ctConsole,
+            () => actions.terminal(path),
+          ),
         item(LucideIcons.chartPie, l.fmFindSpace, () => actions.space(path)),
       ],
-      item(LucideIcons.trash2, l.fmTrash, actions.trash),
+      // Only where nobody else can look into it.
+      if (host.traits.rights) item(LucideIcons.trash2, l.fmTrash, actions.trash),
       item(LucideIcons.arrowDownUp, l.fmTransfers, () => unawaited(showTransfersSheet(context))),
     ];
   }

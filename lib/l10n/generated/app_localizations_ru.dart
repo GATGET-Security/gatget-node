@@ -2768,10 +2768,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fmHiddenHint => 'Имена, начинающиеся с точки, в том числе копии этого приложения';
 
   @override
-  String get fmHomeEmpty =>
-      'Просматривайте файлы серверов, ВМ и контейнеров по SFTP. Нужно только SSH-подключение, то же, что и для терминала.';
-
-  @override
   String get fmHomeFolder => 'Личная папка';
 
   @override
@@ -6419,6 +6415,325 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSecurity => 'Безопасность';
 
   @override
+  String get shAdd => 'Добавить подключение';
+
+  @override
+  String get shAddressInvalid => 'Это недопустимый адрес';
+
+  @override
+  String get shAllGood => 'Всё работает: подключение, вход и файлы.';
+
+  @override
+  String get shAppPassword => 'Пароль приложения';
+
+  @override
+  String get shAppPasswordHelp => 'В Nextcloud: Настройки › Безопасность. Там его можно отозвать в любой момент.';
+
+  @override
+  String get shBrowser => 'Войти в браузере';
+
+  @override
+  String get shBrowserHint =>
+      'Nextcloud создаст пароль только для этого приложения, в том числе при двухфакторном входе. Ваш настоящий пароль приложение не увидит.';
+
+  @override
+  String get shBrowserWaiting => 'Ожидание разрешения в браузере…';
+
+  @override
+  String get shByHand => 'Ввести пароль приложения вручную';
+
+  @override
+  String get shCertConfirmed => 'Подтверждённый вами сертификат';
+
+  @override
+  String get shCertForget => 'Забыть сертификат';
+
+  @override
+  String get shConnectSave => 'Подключиться и сохранить';
+
+  @override
+  String get shDavAddress => 'Адрес';
+
+  @override
+  String get shDavAddressHelp => 'Для Nextcloud достаточно адреса, который вы открываете в браузере.';
+
+  @override
+  String get shDelete => 'Удалить подключение';
+
+  @override
+  String get shDeleteBody =>
+      'Исчезнет только сохранённое в приложении подключение с паролем. Ни один файл не удаляется.';
+
+  @override
+  String get shDeleteDevice => 'Убрать папку';
+
+  @override
+  String get shDeleteDeviceBody => 'Приложение отказывается от доступа к этой папке. Файлы остаются на месте.';
+
+  @override
+  String get shDiagnose => 'Проверить подключение';
+
+  @override
+  String get shDomain => 'Домен';
+
+  @override
+  String get shDomainHelp => 'Только для учётных записей домена Windows';
+
+  @override
+  String get shEdit => 'Изменить подключение';
+
+  @override
+  String get shEncrypted => 'Только с шифрованием';
+
+  @override
+  String get shEncryptedHint =>
+      'Отклоняет серверы без шифрования SMB 3. Без этого содержимое всегда защищено от изменений и шифруется, если сервер умеет.';
+
+  @override
+  String get shErrAccount => 'Вход для учётной записи закрыт';
+
+  @override
+  String get shErrAccountHint =>
+      'Она заблокирована, отключена или требует смены пароля. Это решается только на сервере.';
+
+  @override
+  String get shErrBusy => 'Слишком много попыток';
+
+  @override
+  String get shErrBusyHint => 'Сервер просит подождать. Повторите через несколько минут.';
+
+  @override
+  String get shErrCert => 'Сертификату нет доверия';
+
+  @override
+  String get shErrCertHint =>
+      'Это не тот, что вы подтвердили, или за него никто не ручается. Если вы его не меняли, не подключайтесь. Посмотреть его можно в настройках подключения.';
+
+  @override
+  String get shErrFolder => 'Папка недоступна';
+
+  @override
+  String get shErrFolderHint =>
+      'Её переместили или удалили, карта извлечена, или Android отозвал разрешение. Выберите папку заново.';
+
+  @override
+  String get shErrForbidden => 'Нет доступа';
+
+  @override
+  String get shErrForbiddenHint => 'Вход выполнен, но этому пользователю доступ закрыт.';
+
+  @override
+  String get shErrGuest => 'Вход только как гость';
+
+  @override
+  String get shErrGuestHint =>
+      'Сервер не знает этого пользователя и впустил бы вас как гостя без защиты. Проверьте имя.';
+
+  @override
+  String get shErrLostHint => 'Соединение прервано. Повторите попытку.';
+
+  @override
+  String get shErrMaintenance => 'Сервер на обслуживании';
+
+  @override
+  String get shErrMaintenanceHint => 'Повторите, когда оно закончится.';
+
+  @override
+  String get shErrMissing => 'Не найдено на сервере';
+
+  @override
+  String get shErrMissingHint => 'Такой папки или адреса на сервере нет. Проверьте написание.';
+
+  @override
+  String get shErrMoved => 'Сервер перенаправляет в другое место';
+
+  @override
+  String get shErrMovedHint =>
+      'Приложение не следует туда, чтобы пароль попал только на введённый адрес. Введите конечный адрес.';
+
+  @override
+  String get shErrOld => 'Только SMB 1';
+
+  @override
+  String get shErrOldHint => 'Сервер предлагает только устаревший небезопасный SMB 1. Включите на сервере SMB 2 или 3.';
+
+  @override
+  String get shErrPassword => 'Нужен пароль';
+
+  @override
+  String get shErrPasswordHint => 'Для этого подключения пароль не сохранён.';
+
+  @override
+  String get shErrPlain => 'Сервер не шифрует';
+
+  @override
+  String get shErrPlainHint =>
+      'Вы требуете шифрование, но сервер его не предлагает. Включите его там или измените это подключение.';
+
+  @override
+  String get shErrService => 'Там отвечает что-то другое';
+
+  @override
+  String get shErrServiceHint => 'Сервер доступен, но не поддерживает этот протокол. Проверьте адрес и порт.';
+
+  @override
+  String get shErrSignInHint => 'Сервер отклоняет это имя с этим паролем.';
+
+  @override
+  String get shErrTampered => 'Что-то изменено по дороге';
+
+  @override
+  String get shErrTamperedHint =>
+      'Ответ не имел верной подписи. Приложение разорвало соединение. Если это повторится, возможно, кто-то вмешивается.';
+
+  @override
+  String get shErrUnsafe => 'Безопасное соединение невозможно';
+
+  @override
+  String get shErrUnsafeHint =>
+      'Приложение и сервер не договорились о безопасном способе. На меньшее приложение не соглашается.';
+
+  @override
+  String shExists(String name) {
+    return '$name уже настроено';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, с шифрованием';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, без защиты (гость)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, защищено от изменений, но не зашифровано';
+  }
+
+  @override
+  String get shFolderAgain => 'Выбрать папку заново';
+
+  @override
+  String get shFolderOther =>
+      'Эта папка принадлежит другому приложению. Выберите папку во внутренней памяти, на карте или USB-накопителе.';
+
+  @override
+  String get shGroup => 'Общие папки и облака';
+
+  @override
+  String get shGroupDevice => 'Этот телефон';
+
+  @override
+  String get shGuest => 'Без пользователя (гость)';
+
+  @override
+  String get shGuestHint =>
+      'У гостей нет защиты: любой в той же сети может прочитать или изменить передаваемое. Только для и так открытых файлов.';
+
+  @override
+  String get shHomeEmpty =>
+      'Управляйте здесь файлами серверов, NAS и облака, а также папками телефона: по SSH, SMB, WebDAV или через Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Только https:// – иначе пароль можно прочитать по дороге.';
+
+  @override
+  String get shKindDav => 'Nextcloud или WebDAV';
+
+  @override
+  String get shKindDavHint => 'Облачное хранилище по HTTPS';
+
+  @override
+  String get shKindDevice => 'Папка на этом телефоне';
+
+  @override
+  String get shKindDeviceHint => 'Вы выбираете её в Android. Больше приложение ничего не видит.';
+
+  @override
+  String get shKindProxmox => 'Система из Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Узел, виртуальная машина или контейнер';
+
+  @override
+  String get shKindSmb => 'Сетевая папка (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba или Windows';
+
+  @override
+  String get shKindSsh => 'SSH-сервер';
+
+  @override
+  String get shKindSshHint => 'Файлы и терминал Linux-сервера, NAS или VPS';
+
+  @override
+  String get shMore => 'Дополнительно';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'В этой системе нельзя: $chars, имена вроде CON, точка или пробел в конце';
+  }
+
+  @override
+  String get shNeedsPassword => 'Без сохранённого пароля фоновая синхронизация невозможна.';
+
+  @override
+  String get shNoTrash => 'Здесь нет корзины, доступной приложению. Удалённое не вернуть.';
+
+  @override
+  String get shNoTrashCloud =>
+      'Приложение не знает, хранит ли сервер удалённое в своей корзине. Не рассчитывайте на это.';
+
+  @override
+  String get shPassword => 'Пароль';
+
+  @override
+  String get shPlaceRoot => 'Все файлы';
+
+  @override
+  String get shPlaceShares => 'Все общие папки';
+
+  @override
+  String get shSaveAnyway => 'Сохранить без подключения';
+
+  @override
+  String get shSaved => 'Подключение сохранено';
+
+  @override
+  String get shServer => 'Сервер';
+
+  @override
+  String get shShares => 'Другие общие папки';
+
+  @override
+  String get shSharesHelp => 'Имена через запятую, если сервер их не показывает';
+
+  @override
+  String get shSmbAddressHelp => 'Имя или адрес, можно в виде \\\\nas\\папка';
+
+  @override
+  String get shStepCertificate => 'Сертификат';
+
+  @override
+  String get shStepFiles => 'Файлы видны';
+
+  @override
+  String get shStepSafe => 'Безопасное соединение согласовано';
+
+  @override
+  String get shStepService => 'WebDAV отвечает';
+
+  @override
+  String get shUser => 'Имя пользователя';
+
+  @override
+  String get shWhat => 'Что вы хотите добавить?';
+
+  @override
   String get sharedStorage => 'Общее хранилище';
 
   @override
@@ -6672,35 +6987,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sshKeyInvalidHint => 'Проверьте закрытый ключ и его парольную фразу в настройках хоста.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Известно $count, имя и адрес подставляются',
-      many: 'Известно $count, имя и адрес подставляются',
-      few: 'Известно $count, имя и адрес подставляются',
-      one: 'Известна $count, имя и адрес подставляются',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Контейнер LXC';
-
-  @override
   String get sshKindNode => 'Узел Proxmox';
-
-  @override
-  String get sshKindNone => 'На этом сервере не известны';
-
-  @override
-  String get sshKindOther => 'Другой SSH-сервер';
-
-  @override
-  String get sshKindOtherHint => 'Любой Linux-сервер, NAS или VPS. Адрес вы вводите сами.';
-
-  @override
-  String get sshKindVm => 'Виртуальная машина';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6798,9 +7085,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Это имя неизвестно';
-
-  @override
-  String get sshWhat => 'К чему подключиться?';
 
   @override
   String sshWhichAddress(String name) {

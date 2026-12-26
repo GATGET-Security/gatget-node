@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/files/file_host.dart';
+import '../file_labels.dart';
 
-/// A letter on a color of its own for each SSH host, the same everywhere:
+/// A letter on a color of its own for each connection, the same everywhere:
 /// on tabs, the clipboard and transfers it tells systems apart at a glance.
 /// Never the only sign, the name always stands next to it.
 class HostBadge extends StatelessWidget {
@@ -29,6 +30,7 @@ class HostBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = host.displayName.trim();
+    final icon = this.icon ?? (host.kind.isShare ? hostIcon(host.kind) : null);
     return ExcludeSemantics(
       child: Container(
         width: size,

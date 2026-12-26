@@ -243,8 +243,8 @@ Future<void> checkFilesLayout(WidgetTester tester, LayoutConfig c) async {
       showAppSheet<void>(context: context(), showDragHandle: true, builder: (_) => const ConnectionKindSheet()),
     );
     await w.scrollThrough('what to connect to');
-    await tester.tap(find.text(l.sshKindLxc));
-    await w.scrollThrough('which container');
+    await tester.tap(find.text(l.shKindProxmox));
+    await w.scrollThrough('which system');
     await close();
     await app.read(recentFilesProvider.notifier).setEnabled(enabled: false);
     await app.read(fileFavoritesProvider(id).notifier).toggle('/var/lib/vz/template/iso');

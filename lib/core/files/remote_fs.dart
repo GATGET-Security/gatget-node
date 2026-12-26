@@ -134,6 +134,22 @@ final class FileTraits {
     return !windowsNames || !name.endsWith('.') && !name.endsWith(' ') && !_devices.hasMatch(name);
   }
 
+  /// [name] as it can be written here, for files whose names come from
+  /// somewhere else and that the user has not named themselves.
+  String adapt(String name) {
+    if (accepts(name)) return name;
+    var n = name
+        .replaceAll(RegExp(r'[/\x00-\x1f\x7f]'), '_')
+        .split('')
+        .map((c) => forbidden.contains(c) ? '_' : c)
+        .join();
+    if (windowsNames) {
+      n = n.replaceFirst(RegExp(r'[. ]+$'), '_');
+      if (_devices.hasMatch(n)) n = '_$n';
+    }
+    return accepts(n) ? n : 'file';
+  }
+
   static final _devices = RegExp(r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)', caseSensitive: false);
 }
 

@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/remote_access.dart';
 import '../../core/files/files.dart';
 import '../../core/proxmox/proxmox.dart';
+import '../../data/files/share_exception.dart';
 import '../../data/files/container_command.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../context_ext.dart';
@@ -62,6 +63,7 @@ import '../vpn_labels.dart';
 
 IconData errorIcon(Object error) => switch (error) {
   RemoteFsException(:final kind) => fileErrorIcon(kind),
+  ShareException(:final kind) => shareErrorIcon(kind),
   ContainerException(problem: ContainerProblem.stopped) => LucideIcons.powerOff,
   ContainerException() => LucideIcons.box,
   ServerPathException(problem: PathProblem.otherVpn || PathProblem.displaced) => LucideIcons.shieldAlert,

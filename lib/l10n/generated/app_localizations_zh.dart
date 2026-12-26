@@ -2490,9 +2490,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fmHiddenHint => '以点开头的名称，包括本应用的备份';
 
   @override
-  String get fmHomeEmpty => '通过 SFTP 查看服务器、虚拟机和容器中的文件。只需要一个 SSH 连接，与终端使用的相同。';
-
-  @override
   String get fmHomeFolder => '个人文件夹';
 
   @override
@@ -5724,6 +5721,310 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSecurity => '安全';
 
   @override
+  String get shAdd => '添加连接';
+
+  @override
+  String get shAddressInvalid => '地址无效';
+
+  @override
+  String get shAllGood => '一切正常：连接、登录和文件。';
+
+  @override
+  String get shAppPassword => '应用密码';
+
+  @override
+  String get shAppPasswordHelp => '在 Nextcloud 的“设置 › 安全”中创建，可随时在那里撤销。';
+
+  @override
+  String get shBrowser => '在浏览器中登录';
+
+  @override
+  String get shBrowserHint => 'Nextcloud 会为本应用单独创建应用密码，双重验证也适用。应用不会看到你的真实密码。';
+
+  @override
+  String get shBrowserWaiting => '正在等待你在浏览器中允许访问…';
+
+  @override
+  String get shByHand => '手动输入应用密码';
+
+  @override
+  String get shCertConfirmed => '你已确认的证书';
+
+  @override
+  String get shCertForget => '忘记证书';
+
+  @override
+  String get shConnectSave => '连接并保存';
+
+  @override
+  String get shDavAddress => '地址';
+
+  @override
+  String get shDavAddressHelp => '对于 Nextcloud，填写你在浏览器中打开的地址即可。';
+
+  @override
+  String get shDelete => '删除连接';
+
+  @override
+  String get shDeleteBody => '只会移除保存在本应用中的连接及其密码，不会删除任何文件。';
+
+  @override
+  String get shDeleteDevice => '移除文件夹';
+
+  @override
+  String get shDeleteDeviceBody => '应用会放弃对此文件夹的访问权限，文件保持不动。';
+
+  @override
+  String get shDiagnose => '检查连接';
+
+  @override
+  String get shDomain => '域';
+
+  @override
+  String get shDomainHelp => '仅用于 Windows 域账户';
+
+  @override
+  String get shEdit => '编辑连接';
+
+  @override
+  String get shEncrypted => '仅限加密连接';
+
+  @override
+  String get shEncryptedHint => '拒绝不支持 SMB 3 加密的服务器。不启用时，内容始终防篡改，并在服务器支持时加密。';
+
+  @override
+  String get shErrAccount => '该账户无法登录';
+
+  @override
+  String get shErrAccountHint => '账户被锁定、停用或需要先修改密码，只能在服务器上解决。';
+
+  @override
+  String get shErrBusy => '尝试次数过多';
+
+  @override
+  String get shErrBusyHint => '服务器要求稍候，请几分钟后重试。';
+
+  @override
+  String get shErrCert => '证书不受信任';
+
+  @override
+  String get shErrCertHint => '它不是你确认过的证书，或无人为其担保。如果不是你自己更换的，请不要连接。可在连接设置中查看。';
+
+  @override
+  String get shErrFolder => '无法访问文件夹';
+
+  @override
+  String get shErrFolderHint => '文件夹被移动或删除、存储卡已取出，或 Android 收回了权限。请重新选择。';
+
+  @override
+  String get shErrForbidden => '没有访问权限';
+
+  @override
+  String get shErrForbiddenHint => '登录成功，但此用户无权打开。';
+
+  @override
+  String get shErrGuest => '仅以访客身份登录';
+
+  @override
+  String get shErrGuestHint => '服务器不认识此用户，会让你以无保护的访客身份进入。请检查用户名。';
+
+  @override
+  String get shErrLostHint => '连接已中断，请重试。';
+
+  @override
+  String get shErrMaintenance => '服务器正在维护';
+
+  @override
+  String get shErrMaintenanceHint => '请在维护结束后重试。';
+
+  @override
+  String get shErrMissing => '服务器上未找到';
+
+  @override
+  String get shErrMissingHint => '服务器上不存在该共享或地址，请检查拼写。';
+
+  @override
+  String get shErrMoved => '服务器将应用重定向到别处';
+
+  @override
+  String get shErrMovedHint => '为确保密码只发送到你输入的地址，应用不会跟随。请输入最终地址。';
+
+  @override
+  String get shErrOld => '仅支持 SMB 1';
+
+  @override
+  String get shErrOldHint => '此服务器仅提供过时且不安全的 SMB 1。请在服务器上启用 SMB 2 或 3。';
+
+  @override
+  String get shErrPassword => '需要密码';
+
+  @override
+  String get shErrPasswordHint => '此连接没有保存密码。';
+
+  @override
+  String get shErrPlain => '服务器不加密';
+
+  @override
+  String get shErrPlainHint => '你要求加密，但此服务器不提供。请在服务器上启用，或在此连接中更改。';
+
+  @override
+  String get shErrService => '那里响应的是其他服务';
+
+  @override
+  String get shErrServiceHint => '服务器可访问，但不支持此协议。请检查地址和端口。';
+
+  @override
+  String get shErrSignInHint => '服务器拒绝此用户名和密码。';
+
+  @override
+  String get shErrTampered => '传输途中内容被更改';
+
+  @override
+  String get shErrTamperedHint => '某个响应的签名不正确，应用已断开连接。如果再次发生，可能有人在干扰。';
+
+  @override
+  String get shErrUnsafe => '无法建立安全连接';
+
+  @override
+  String get shErrUnsafeHint => '应用与服务器未能就安全方式达成一致，应用不会降低要求。';
+
+  @override
+  String shExists(String name) {
+    return '$name 已设置';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect，已加密';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect，无任何保护（访客）';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect，防篡改但未加密';
+  }
+
+  @override
+  String get shFolderAgain => '重新选择文件夹';
+
+  @override
+  String get shFolderOther => '此文件夹属于其他应用。请选择内部存储、存储卡或 U 盘中的文件夹。';
+
+  @override
+  String get shGroup => '共享与云';
+
+  @override
+  String get shGroupDevice => '此手机';
+
+  @override
+  String get shGuest => '不使用账户（访客）';
+
+  @override
+  String get shGuestHint => '访客没有任何保护：同一网络中的任何人都可能读取或篡改传输内容。仅用于本就公开的文件。';
+
+  @override
+  String get shHomeEmpty => '在这里管理服务器、NAS、云端以及此手机文件夹中的文件：通过 SSH、SMB、WebDAV 或 Proxmox。';
+
+  @override
+  String get shHttpsOnly => '仅支持 https://，否则途中任何人都能读到你的密码。';
+
+  @override
+  String get shKindDav => 'Nextcloud 或 WebDAV';
+
+  @override
+  String get shKindDavHint => '通过 HTTPS 访问的云存储';
+
+  @override
+  String get shKindDevice => '此手机上的文件夹';
+
+  @override
+  String get shKindDeviceHint => '由你在 Android 中选择，应用看不到其他内容。';
+
+  @override
+  String get shKindProxmox => '来自 Proxmox 的系统';
+
+  @override
+  String get shKindProxmoxHint => '节点、虚拟机或容器';
+
+  @override
+  String get shKindSmb => '网络共享 (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS、Samba 或 Windows';
+
+  @override
+  String get shKindSsh => 'SSH 服务器';
+
+  @override
+  String get shKindSshHint => 'Linux 服务器、NAS 或 VPS 的文件和终端';
+
+  @override
+  String get shMore => '更多选项';
+
+  @override
+  String shNameNotHere(String chars) {
+    return '此系统不允许：$chars、CON 之类的名称，以及末尾的点或空格';
+  }
+
+  @override
+  String get shNeedsPassword => '未保存密码时无法在后台同步文件夹。';
+
+  @override
+  String get shNoTrash => '此处没有本应用可用的回收站，删除后无法恢复。';
+
+  @override
+  String get shNoTrashCloud => '应用无法确定服务器是否会将已删除文件保留在自己的回收站中，请勿依赖。';
+
+  @override
+  String get shPassword => '密码';
+
+  @override
+  String get shPlaceRoot => '所有文件';
+
+  @override
+  String get shPlaceShares => '所有共享';
+
+  @override
+  String get shSaveAnyway => '不连接直接保存';
+
+  @override
+  String get shSaved => '连接已保存';
+
+  @override
+  String get shServer => '服务器';
+
+  @override
+  String get shShares => '其他共享';
+
+  @override
+  String get shSharesHelp => '如果服务器不自动列出，请用逗号分隔名称';
+
+  @override
+  String get shSmbAddressHelp => '名称或地址，也可以写成 \\\\nas\\共享名';
+
+  @override
+  String get shStepCertificate => '证书';
+
+  @override
+  String get shStepFiles => '可列出文件';
+
+  @override
+  String get shStepSafe => '已协商安全连接';
+
+  @override
+  String get shStepService => 'WebDAV 有响应';
+
+  @override
+  String get shUser => '用户名';
+
+  @override
+  String get shWhat => '你想添加什么？';
+
+  @override
   String get sharedStorage => '共享存储';
 
   @override
@@ -5951,28 +6252,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshKeyInvalidHint => '请在主机设置中检查私钥及其密码短语。';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已知 $count 个，名称和地址会自动填入');
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'LXC 容器';
-
-  @override
   String get sshKindNode => 'Proxmox 主机';
-
-  @override
-  String get sshKindNone => '此服务器上没有已知项';
-
-  @override
-  String get sshKindOther => '其他 SSH 服务器';
-
-  @override
-  String get sshKindOtherHint => '任何 Linux 服务器、NAS 或 VPS。地址由您自己输入。';
-
-  @override
-  String get sshKindVm => '虚拟机';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6068,9 +6348,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => '名称无法解析';
-
-  @override
-  String get sshWhat => '您要连接到什么？';
 
   @override
   String sshWhichAddress(String name) {

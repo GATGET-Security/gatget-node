@@ -1797,7 +1797,6 @@
   "fmGroupAclHint": "If this entry has an access list (ACL), group permissions also apply to the users and groups in it.",
   "fmHidden": "Hidden files",
   "fmHiddenHint": "Names that start with a dot, also the backups of this app",
-  "fmHomeEmpty": "Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.",
   "fmHomeFolder": "Personal folder",
   "fmHomeSearch": "Search systems",
   "fmInPlaceDo": "Write directly",
@@ -4083,6 +4082,139 @@
   "settingsData": "Data",
   "settingsGeneral": "General",
   "settingsSecurity": "Security",
+  "shAdd": "Add connection",
+  "shAddressInvalid": "This is no valid address",
+  "shAllGood": "Everything works: the connection, the sign-in and the files.",
+  "shAppPassword": "App password",
+  "shAppPasswordHelp": "In Nextcloud under Settings › Security. You can withdraw it there at any time.",
+  "shBrowser": "Sign in in the browser",
+  "shBrowserHint": "Nextcloud then makes an app password just for this app, also with two-factor sign-in. The app never sees your real password.",
+  "shBrowserWaiting": "Waiting for you to allow access in the browser …",
+  "shByHand": "Enter an app password yourself",
+  "shCertConfirmed": "Certificate you confirmed",
+  "shCertForget": "Forget certificate",
+  "shConnectSave": "Connect and save",
+  "shDavAddress": "Address",
+  "shDavAddressHelp": "For Nextcloud the address you open in the browser is enough.",
+  "shDelete": "Delete connection",
+  "shDeleteBody": "Only the connection saved in this app goes, with its password. Not a single file is deleted.",
+  "shDeleteDevice": "Remove folder",
+  "shDeleteDeviceBody": "The app gives back its access to this folder. The files stay where they are.",
+  "shDiagnose": "Check connection",
+  "shDomain": "Domain",
+  "shDomainHelp": "Only for accounts of a Windows domain",
+  "shEdit": "Edit connection",
+  "shEncrypted": "Only with encryption",
+  "shEncryptedHint": "Refuses servers without SMB 3 encryption. Without this, content is always protected against changes, and encrypted if the server can.",
+  "shErrAccount": "The account may not sign in",
+  "shErrAccountHint": "It is locked, switched off, or its password has to be changed first. That can only be solved on the server.",
+  "shErrBusy": "Too many attempts",
+  "shErrBusyHint": "The server asks to wait. Try again in a few minutes.",
+  "shErrCert": "Certificate not trusted",
+  "shErrCertHint": "It is not the one you confirmed, or nobody vouches for it. If you did not change it yourself, do not connect. You can look at it in the settings of the connection.",
+  "shErrFolder": "The folder cannot be reached",
+  "shErrFolderHint": "It was moved or deleted, the memory card is out, or Android took back the permission. Choose the folder again.",
+  "shErrForbidden": "No access",
+  "shErrForbiddenHint": "The sign-in worked, but this user may not open it.",
+  "shErrGuest": "Only signed in as a guest",
+  "shErrGuestHint": "The server does not know this user and would let you in as a guest, without protection. Check the user name.",
+  "shErrLostHint": "The connection broke. Try again.",
+  "shErrMaintenance": "The server is in maintenance",
+  "shErrMaintenanceHint": "Try again when it is done.",
+  "shErrMissing": "Not found on the server",
+  "shErrMissingHint": "The share or the address on the server does not exist. Check how it is written.",
+  "shErrMoved": "The server sends the app elsewhere",
+  "shErrMovedHint": "The app does not follow, so that your password reaches only the address you entered. Enter the final address.",
+  "shErrOld": "Only SMB 1",
+  "shErrOldHint": "This server only offers the outdated SMB 1, which is not safe. Turn on SMB 2 or 3 on the server.",
+  "shErrPassword": "Password needed",
+  "shErrPasswordHint": "There is no saved password for this connection.",
+  "shErrPlain": "The server does not encrypt",
+  "shErrPlainHint": "You asked for encryption, but this server offers none. Turn it on there, or change it in this connection.",
+  "shErrService": "Something else answers there",
+  "shErrServiceHint": "The server can be reached but does not speak this protocol. Check the address and port.",
+  "shErrSignInHint": "The server refuses this user name with this password.",
+  "shErrTampered": "Something was changed on the way",
+  "shErrTamperedHint": "An answer did not carry the right signature. The app ended the connection. If that happens again, someone may be interfering.",
+  "shErrUnsafe": "No safe connection possible",
+  "shErrUnsafeHint": "The app and the server did not agree on a safe method. The app does not go below that.",
+  "shExists": "{name} is set up already",
+  "@shExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactEncrypted": "{dialect}, encrypted",
+  "@shFactEncrypted": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactOpen": "{dialect}, without any protection (guest)",
+  "@shFactOpen": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFactSigned": "{dialect}, protected against changes, but not encrypted",
+  "@shFactSigned": {
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      }
+    }
+  },
+  "shFolderAgain": "Choose the folder again",
+  "shFolderOther": "This folder belongs to another app. Choose one of the internal storage, a memory card or a USB drive.",
+  "shGroup": "Shares and clouds",
+  "shGroupDevice": "This phone",
+  "shGuest": "Without a user (guest)",
+  "shGuestHint": "Guests have no protection: anyone in the same network could read or change what is sent. Only for files that are public anyway.",
+  "shHomeEmpty": "Manage the files of your servers, NAS and cloud here, and of folders on this phone: over SSH, SMB, WebDAV or through Proxmox.",
+  "shHttpsOnly": "Only https:// – otherwise anyone on the way could read your password.",
+  "shKindDav": "Nextcloud or WebDAV",
+  "shKindDavHint": "Cloud storage over HTTPS",
+  "shKindDevice": "Folder on this phone",
+  "shKindDeviceHint": "You choose it in Android. The app sees nothing else.",
+  "shKindProxmox": "System from Proxmox",
+  "shKindProxmoxHint": "Node, virtual machine or container",
+  "shKindSmb": "Network share (SMB)",
+  "shKindSmbHint": "NAS, Samba or Windows",
+  "shKindSsh": "SSH server",
+  "shKindSshHint": "Files and terminal of a Linux server, NAS or VPS",
+  "shMore": "More options",
+  "shNameNotHere": "Not possible on this system: {chars} and names such as CON, or a dot or space at the end",
+  "@shNameNotHere": {
+    "placeholders": {
+      "chars": {
+        "type": "String"
+      }
+    }
+  },
+  "shNeedsPassword": "Without a saved password, folder synchronisation in the background is not possible.",
+  "shNoTrash": "There is no trash here that this app could use. What is deleted is gone.",
+  "shNoTrashCloud": "Whether the server keeps deleted files in a trash of its own, the app cannot tell. Do not count on it.",
+  "shPassword": "Password",
+  "shPlaceRoot": "All files",
+  "shPlaceShares": "All shares",
+  "shSaveAnyway": "Save without a connection",
+  "shSaved": "Connection saved",
+  "shServer": "Server",
+  "shShares": "Other shares",
+  "shSharesHelp": "Names with commas between them, if the server does not list them itself",
+  "shSmbAddressHelp": "Name or address, also as \\\\nas\\share",
+  "shStepCertificate": "Certificate",
+  "shStepFiles": "Files are listed",
+  "shStepSafe": "Safe connection agreed",
+  "shStepService": "WebDAV answers",
+  "shUser": "User name",
+  "shWhat": "What do you want to add?",
   "sharedStorage": "Shared storage",
   "showAll": "Show all",
   "showInstances": "Show instances",
@@ -4249,20 +4381,7 @@
   "sshHostSaved": "SSH host saved",
   "sshKeyInvalid": "Key cannot be read",
   "sshKeyInvalidHint": "Check the private key and its passphrase in the host settings.",
-  "sshKindKnownHint": "{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}",
-  "@sshKindKnownHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sshKindLxc": "LXC container",
   "sshKindNode": "Proxmox host",
-  "sshKindNone": "None known on this server",
-  "sshKindOther": "Other SSH server",
-  "sshKindOtherHint": "Any Linux server, NAS or VPS. You enter the address yourself.",
-  "sshKindVm": "Virtual machine",
   "sshNewHostKeyBody": "This is the first connection to {address}. The server presents this key:",
   "@sshNewHostKeyBody": {
     "placeholders": {
@@ -4339,7 +4458,6 @@
     }
   },
   "sshUnknownNameTitle": "This name is unknown",
-  "sshWhat": "What do you want to connect to?",
   "sshWhichAddress": "Which address of {name}?",
   "@sshWhichAddress": {
     "placeholders": {

@@ -23,6 +23,7 @@ import '../../ui/context_ext.dart';
 import '../../ui/vpn_labels.dart';
 import '../../ui/widgets/async_view.dart';
 import '../../ui/widgets/cards.dart';
+import '../../ui/widgets/step_list.dart';
 import '../files/container_access.dart';
 import '../files/file_sheets.dart' show HostLine;
 import '../tasks/task_runner.dart';
@@ -245,48 +246,19 @@ class _SshDiagnosisPageState extends ConsumerState<SshDiagnosisPage> {
             const SizedBox(height: 12),
           ],
           SectionCard(
-            child: Column(
-              children: [
-                for (final s in DiagnosisStep.values)
-                  Semantics(
-                    container: true,
-                    label: d.done.contains(s)
-                        ? l.dgOk
-                        : d.failed == s
-                        ? l.dgFailed
-                        : null,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      child: Row(
-                        children: [
-                          SizedBox.square(
-                            dimension: 22,
-                            child: d.done.contains(s)
-                                ? Icon(LucideIcons.circleCheck, size: 20, color: c.success)
-                                : d.failed == s
-                                ? Icon(LucideIcons.circleX, size: 20, color: c.danger)
-                                : _running && s == next
-                                ? const Padding(
-                                    padding: EdgeInsets.all(3),
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : Icon(LucideIcons.circleDashed, size: 20, color: c.textMuted),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              label(s),
-                              style: d.done.contains(s) || d.failed == s || _running && s == next
-                                  ? null
-                                  : TextStyle(color: c.textMuted),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            child: StepList([
+              for (final s in DiagnosisStep.values)
+                (
+                  label(s),
+                  d.done.contains(s)
+                      ? StepMark.done
+                      : d.failed == s
+                      ? StepMark.failed
+                      : _running && s == next
+                      ? StepMark.running
+                      : StepMark.waiting,
+                ),
+            ]),
           ),
           const SizedBox(height: 12),
           if (d.failed != null) ...[

@@ -223,17 +223,25 @@ Future<String?> askFileName(
   required String action,
   String initial = '',
   Set<String> taken = const {},
+  FileTraits traits = FileTraits.unix,
 }) => showDialog<String>(
   context: context,
-  builder: (_) => _NameDialog(title: title, action: action, initial: initial, taken: taken),
+  builder: (_) => _NameDialog(title: title, action: action, initial: initial, taken: taken, traits: traits),
 );
 
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.title, required this.action, required this.initial, required this.taken});
+  const _NameDialog({
+    required this.title,
+    required this.action,
+    required this.initial,
+    required this.taken,
+    required this.traits,
+  });
   final String title;
   final String action;
   final String initial;
   final Set<String> taken;
+  final FileTraits traits;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -261,7 +269,12 @@ class _NameDialogState extends State<_NameDialog> {
     final name = _name.text;
     if (name.isEmpty || name == widget.initial) return null;
     if (!RemotePath.isValidName(name)) return l.fmNameInvalid;
-    if (widget.taken.contains(name)) return l.fmNameTaken;
+    final traits = widget.traits;
+    if (!traits.accepts(name)) return l.shNameNotHere(traits.forbidden.split('').join(' '));
+    final same = traits.caseSensitive
+        ? widget.taken.contains(name)
+        : widget.taken.any((t) => t.toLowerCase() == name.toLowerCase());
+    if (same) return l.fmNameTaken;
     return null;
   }
 
@@ -403,7 +416,16 @@ Future<bool?> askDelete(BuildContext context, String title, FileHost host) => sh
               child: Text(title, style: context.text.titleLarge),
             ),
             Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: HostLine(host)),
-            choice(LucideIcons.archiveRestore, l.fmToTrash, l.fmToTrashHint, forever: false),
+            if (host.traits.rights)
+              choice(LucideIcons.archiveRestore, l.fmToTrash, l.fmToTrashHint, forever: false)
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+                child: Text(
+                  host.kind == FileHostKind.device ? l.shNoTrash : '${l.shNoTrash} ${l.shNoTrashCloud}',
+                  style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted),
+                ),
+              ),
             choice(LucideIcons.trash2, l.deletePermanently, l.fmForeverHint, forever: true),
             const SizedBox(height: 8),
           ],
@@ -516,13 +538,15 @@ class _CrossCopySheetState extends State<_CrossCopySheet> {
               value: _verify,
               onChanged: (v) => setState(() => _verify = v),
             ),
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(l.fmCrossPrivate),
-              subtitle: Text(l.fmCrossPrivateHint),
-              value: _private,
-              onChanged: (v) => setState(() => _private = v),
-            ),
+            // Elsewhere the server decides who may read a file.
+            if (widget.to.traits.rights)
+              SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                title: Text(l.fmCrossPrivate),
+                subtitle: Text(l.fmCrossPrivateHint),
+                value: _private,
+                onChanged: (v) => setState(() => _private = v),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: FilledButton(

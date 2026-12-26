@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import '../../core/proxmox/proxmox.dart';
+import '../files/share_exception.dart';
 import '../ssh/ssh_host.dart';
 
 /// Describes [error] for the diagnostics log with explicitly allowed,
@@ -38,6 +39,9 @@ String describeError(Object error) {
       type = 'ProxmoxProtocolException';
     case SshException(:final kind):
       type = 'SshException';
+      fields['kind'] = kind.name;
+    case ShareException(:final kind):
+      type = 'ShareException';
       fields['kind'] = kind.name;
     case SocketException(:final osError):
       type = 'SocketException';

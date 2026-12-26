@@ -2655,10 +2655,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fmHiddenHint => 'Nomes que começam com ponto, também as cópias deste app';
 
   @override
-  String get fmHomeEmpty =>
-      'Veja os arquivos dos seus servidores, VMs e contêineres por SFTP. Basta uma conexão SSH, a mesma do terminal.';
-
-  @override
   String get fmHomeFolder => 'Pasta pessoal';
 
   @override
@@ -6208,6 +6204,324 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSecurity => 'Segurança';
 
   @override
+  String get shAdd => 'Adicionar conexão';
+
+  @override
+  String get shAddressInvalid => 'Este endereço não é válido';
+
+  @override
+  String get shAllGood => 'Tudo funciona: a conexão, o login e os arquivos.';
+
+  @override
+  String get shAppPassword => 'Senha de app';
+
+  @override
+  String get shAppPasswordHelp =>
+      'No Nextcloud em Configurações › Segurança. Lá você pode revogá-la a qualquer momento.';
+
+  @override
+  String get shBrowser => 'Entrar pelo navegador';
+
+  @override
+  String get shBrowserHint =>
+      'O Nextcloud cria então uma senha só para este app, também com dois fatores. O app nunca vê sua senha real.';
+
+  @override
+  String get shBrowserWaiting => 'Aguardando você permitir o acesso no navegador…';
+
+  @override
+  String get shByHand => 'Digitar uma senha de app';
+
+  @override
+  String get shCertConfirmed => 'Certificado que você confirmou';
+
+  @override
+  String get shCertForget => 'Esquecer certificado';
+
+  @override
+  String get shConnectSave => 'Conectar e salvar';
+
+  @override
+  String get shDavAddress => 'Endereço';
+
+  @override
+  String get shDavAddressHelp => 'No Nextcloud basta o endereço que você abre no navegador.';
+
+  @override
+  String get shDelete => 'Excluir conexão';
+
+  @override
+  String get shDeleteBody => 'Só some a conexão salva neste app, com a senha. Nenhum arquivo é excluído.';
+
+  @override
+  String get shDeleteDevice => 'Remover pasta';
+
+  @override
+  String get shDeleteDeviceBody => 'O app devolve o acesso a esta pasta. Os arquivos ficam onde estão.';
+
+  @override
+  String get shDiagnose => 'Verificar conexão';
+
+  @override
+  String get shDomain => 'Domínio';
+
+  @override
+  String get shDomainHelp => 'Só para contas de um domínio Windows';
+
+  @override
+  String get shEdit => 'Editar conexão';
+
+  @override
+  String get shEncrypted => 'Só com criptografia';
+
+  @override
+  String get shEncryptedHint =>
+      'Recusa servidores sem criptografia SMB 3. Sem esta opção, o conteúdo sempre fica protegido contra alterações e é criptografado se o servidor puder.';
+
+  @override
+  String get shErrAccount => 'A conta não pode entrar';
+
+  @override
+  String get shErrAccountHint =>
+      'Está bloqueada, desativada ou precisa trocar a senha antes. Isso só se resolve no servidor.';
+
+  @override
+  String get shErrBusy => 'Tentativas demais';
+
+  @override
+  String get shErrBusyHint => 'O servidor pede para esperar. Tente de novo em alguns minutos.';
+
+  @override
+  String get shErrCert => 'Certificado não confiável';
+
+  @override
+  String get shErrCertHint =>
+      'Não é o que você confirmou, ou ninguém responde por ele. Se não foi você que trocou, não conecte. Você pode vê-lo nas configurações da conexão.';
+
+  @override
+  String get shErrFolder => 'A pasta não está acessível';
+
+  @override
+  String get shErrFolderHint =>
+      'Foi movida ou excluída, falta o cartão ou o Android retirou a permissão. Escolha a pasta de novo.';
+
+  @override
+  String get shErrForbidden => 'Sem acesso';
+
+  @override
+  String get shErrForbiddenHint => 'O login funcionou, mas este usuário não pode abrir isso.';
+
+  @override
+  String get shErrGuest => 'Entrou só como convidado';
+
+  @override
+  String get shErrGuestHint =>
+      'O servidor não conhece este usuário e deixaria você entrar como convidado, sem proteção. Verifique o nome.';
+
+  @override
+  String get shErrLostHint => 'A conexão caiu. Tente de novo.';
+
+  @override
+  String get shErrMaintenance => 'O servidor está em manutenção';
+
+  @override
+  String get shErrMaintenanceHint => 'Tente de novo quando terminar.';
+
+  @override
+  String get shErrMissing => 'Não encontrado no servidor';
+
+  @override
+  String get shErrMissingHint => 'O compartilhamento ou endereço não existe no servidor. Verifique a grafia.';
+
+  @override
+  String get shErrMoved => 'O servidor manda o app para outro lugar';
+
+  @override
+  String get shErrMovedHint =>
+      'O app não segue, para que sua senha chegue só ao endereço digitado. Digite o endereço final.';
+
+  @override
+  String get shErrOld => 'Só SMB 1';
+
+  @override
+  String get shErrOldHint => 'Este servidor só oferece o antigo SMB 1, que não é seguro. Ative SMB 2 ou 3 no servidor.';
+
+  @override
+  String get shErrPassword => 'Senha necessária';
+
+  @override
+  String get shErrPasswordHint => 'Não há senha salva para esta conexão.';
+
+  @override
+  String get shErrPlain => 'O servidor não criptografa';
+
+  @override
+  String get shErrPlainHint =>
+      'Você pediu criptografia, mas este servidor não oferece. Ative lá ou altere nesta conexão.';
+
+  @override
+  String get shErrService => 'Outra coisa responde ali';
+
+  @override
+  String get shErrServiceHint => 'O servidor está acessível, mas não fala este protocolo. Verifique endereço e porta.';
+
+  @override
+  String get shErrSignInHint => 'O servidor recusa este usuário com esta senha.';
+
+  @override
+  String get shErrTampered => 'Algo foi alterado no caminho';
+
+  @override
+  String get shErrTamperedHint =>
+      'Uma resposta não tinha a assinatura correta. O app encerrou a conexão. Se acontecer de novo, alguém pode estar interferindo.';
+
+  @override
+  String get shErrUnsafe => 'Nenhuma conexão segura possível';
+
+  @override
+  String get shErrUnsafeHint => 'O app e o servidor não chegaram a um método seguro. O app não aceita menos que isso.';
+
+  @override
+  String shExists(String name) {
+    return '$name já está configurado';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, criptografado';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, sem nenhuma proteção (convidado)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, protegido contra alterações, mas sem criptografia';
+  }
+
+  @override
+  String get shFolderAgain => 'Escolher a pasta de novo';
+
+  @override
+  String get shFolderOther =>
+      'Esta pasta é de outro app. Escolha uma do armazenamento interno, de um cartão ou de um pendrive.';
+
+  @override
+  String get shGroup => 'Compartilhamentos e nuvens';
+
+  @override
+  String get shGroupDevice => 'Este telefone';
+
+  @override
+  String get shGuest => 'Sem usuário (convidado)';
+
+  @override
+  String get shGuestHint =>
+      'Convidados não têm proteção: qualquer um na mesma rede poderia ler ou alterar o que é enviado. Só para arquivos que já são públicos.';
+
+  @override
+  String get shHomeEmpty =>
+      'Gerencie aqui os arquivos dos seus servidores, NAS e nuvem, e pastas deste telefone: por SSH, SMB, WebDAV ou Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Só https:// – senão qualquer um no caminho poderia ler sua senha.';
+
+  @override
+  String get shKindDav => 'Nextcloud ou WebDAV';
+
+  @override
+  String get shKindDavHint => 'Armazenamento em nuvem via HTTPS';
+
+  @override
+  String get shKindDevice => 'Pasta deste telefone';
+
+  @override
+  String get shKindDeviceHint => 'Você escolhe no Android. O app não vê mais nada.';
+
+  @override
+  String get shKindProxmox => 'Sistema do Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Nó, máquina virtual ou contêiner';
+
+  @override
+  String get shKindSmb => 'Compartilhamento de rede (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba ou Windows';
+
+  @override
+  String get shKindSsh => 'Servidor SSH';
+
+  @override
+  String get shKindSshHint => 'Arquivos e terminal de um servidor Linux, NAS ou VPS';
+
+  @override
+  String get shMore => 'Mais opções';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'Não é possível neste sistema: $chars, nomes como CON, nem ponto ou espaço no final';
+  }
+
+  @override
+  String get shNeedsPassword => 'Sem senha salva, não há sincronização em segundo plano.';
+
+  @override
+  String get shNoTrash => 'Aqui não há lixeira que este app possa usar. O que for excluído se perde.';
+
+  @override
+  String get shNoTrashCloud =>
+      'O app não consegue saber se o servidor guarda o que foi excluído em uma lixeira própria. Não conte com isso.';
+
+  @override
+  String get shPassword => 'Senha';
+
+  @override
+  String get shPlaceRoot => 'Todos os arquivos';
+
+  @override
+  String get shPlaceShares => 'Todos os compartilhamentos';
+
+  @override
+  String get shSaveAnyway => 'Salvar sem conexão';
+
+  @override
+  String get shSaved => 'Conexão salva';
+
+  @override
+  String get shServer => 'Servidor';
+
+  @override
+  String get shShares => 'Outros compartilhamentos';
+
+  @override
+  String get shSharesHelp => 'Nomes separados por vírgula, se o servidor não os listar';
+
+  @override
+  String get shSmbAddressHelp => 'Nome ou endereço, também como \\\\nas\\pasta';
+
+  @override
+  String get shStepCertificate => 'Certificado';
+
+  @override
+  String get shStepFiles => 'Os arquivos são listados';
+
+  @override
+  String get shStepSafe => 'Conexão segura acertada';
+
+  @override
+  String get shStepService => 'WebDAV responde';
+
+  @override
+  String get shUser => 'Nome de usuário';
+
+  @override
+  String get shWhat => 'O que você quer adicionar?';
+
+  @override
   String get sharedStorage => 'Armazenamento compartilhado';
 
   @override
@@ -6454,33 +6768,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sshKeyInvalidHint => 'Verifique a chave privada e a frase secreta dela nas configurações do host.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count conhecidos, nome e endereço são preenchidos',
-      one: '$count conhecido, nome e endereço são preenchidos',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Contêiner LXC';
-
-  @override
   String get sshKindNode => 'Host Proxmox';
-
-  @override
-  String get sshKindNone => 'Nenhum conhecido neste servidor';
-
-  @override
-  String get sshKindOther => 'Outro servidor SSH';
-
-  @override
-  String get sshKindOtherHint => 'Qualquer servidor Linux, NAS ou VPS. Você informa o endereço.';
-
-  @override
-  String get sshKindVm => 'Máquina virtual';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6580,9 +6868,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Este nome é desconhecido';
-
-  @override
-  String get sshWhat => 'A que você quer se conectar?';
 
   @override
   String sshWhichAddress(String name) {

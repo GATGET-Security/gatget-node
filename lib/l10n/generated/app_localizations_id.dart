@@ -2579,10 +2579,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get fmHiddenHint => 'Nama yang diawali titik, termasuk cadangan aplikasi ini';
 
   @override
-  String get fmHomeEmpty =>
-      'Lihat file server, VM, dan kontainer Anda lewat SFTP. Cukup satu koneksi SSH, sama seperti untuk terminal.';
-
-  @override
   String get fmHomeFolder => 'Folder pribadi';
 
   @override
@@ -5947,6 +5943,326 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSecurity => 'Keamanan';
 
   @override
+  String get shAdd => 'Tambah koneksi';
+
+  @override
+  String get shAddressInvalid => 'Alamat ini tidak valid';
+
+  @override
+  String get shAllGood => 'Semua berfungsi: koneksi, proses masuk, dan file.';
+
+  @override
+  String get shAppPassword => 'Kata sandi aplikasi';
+
+  @override
+  String get shAppPasswordHelp => 'Di Nextcloud pada Setelan › Keamanan. Kamu bisa mencabutnya di sana kapan saja.';
+
+  @override
+  String get shBrowser => 'Masuk lewat browser';
+
+  @override
+  String get shBrowserHint =>
+      'Nextcloud lalu membuat kata sandi khusus untuk aplikasi ini, juga dengan dua faktor. Aplikasi tidak pernah melihat kata sandi aslimu.';
+
+  @override
+  String get shBrowserWaiting => 'Menunggu kamu mengizinkan akses di browser …';
+
+  @override
+  String get shByHand => 'Masukkan kata sandi aplikasi sendiri';
+
+  @override
+  String get shCertConfirmed => 'Sertifikat yang kamu konfirmasi';
+
+  @override
+  String get shCertForget => 'Lupakan sertifikat';
+
+  @override
+  String get shConnectSave => 'Hubungkan dan simpan';
+
+  @override
+  String get shDavAddress => 'Alamat';
+
+  @override
+  String get shDavAddressHelp => 'Untuk Nextcloud cukup alamat yang kamu buka di browser.';
+
+  @override
+  String get shDelete => 'Hapus koneksi';
+
+  @override
+  String get shDeleteBody =>
+      'Hanya koneksi yang disimpan di aplikasi ini beserta kata sandinya yang hilang. Tidak ada satu file pun yang dihapus.';
+
+  @override
+  String get shDeleteDevice => 'Lepas folder';
+
+  @override
+  String get shDeleteDeviceBody => 'Aplikasi melepaskan aksesnya ke folder ini. File tetap di tempatnya.';
+
+  @override
+  String get shDiagnose => 'Periksa koneksi';
+
+  @override
+  String get shDomain => 'Domain';
+
+  @override
+  String get shDomainHelp => 'Hanya untuk akun domain Windows';
+
+  @override
+  String get shEdit => 'Edit koneksi';
+
+  @override
+  String get shEncrypted => 'Hanya dengan enkripsi';
+
+  @override
+  String get shEncryptedHint =>
+      'Menolak server tanpa enkripsi SMB 3. Tanpa opsi ini, isi selalu terlindung dari perubahan, dan dienkripsi jika server mampu.';
+
+  @override
+  String get shErrAccount => 'Akun tidak boleh masuk';
+
+  @override
+  String get shErrAccountHint =>
+      'Akun terkunci, dinonaktifkan, atau kata sandinya harus diganti dulu. Itu hanya bisa diatasi di server.';
+
+  @override
+  String get shErrBusy => 'Terlalu banyak percobaan';
+
+  @override
+  String get shErrBusyHint => 'Server meminta menunggu. Coba lagi beberapa menit lagi.';
+
+  @override
+  String get shErrCert => 'Sertifikat tidak tepercaya';
+
+  @override
+  String get shErrCertHint =>
+      'Bukan yang kamu konfirmasi, atau tidak ada yang menjaminnya. Jika bukan kamu yang menggantinya, jangan terhubung. Kamu bisa melihatnya di setelan koneksi.';
+
+  @override
+  String get shErrFolder => 'Folder tidak bisa dijangkau';
+
+  @override
+  String get shErrFolderHint =>
+      'Folder dipindah atau dihapus, kartu memori dilepas, atau Android mencabut izinnya. Pilih folder lagi.';
+
+  @override
+  String get shErrForbidden => 'Tidak ada akses';
+
+  @override
+  String get shErrForbiddenHint => 'Proses masuk berhasil, tetapi pengguna ini tidak boleh membukanya.';
+
+  @override
+  String get shErrGuest => 'Hanya masuk sebagai tamu';
+
+  @override
+  String get shErrGuestHint =>
+      'Server tidak mengenal pengguna ini dan akan memasukkanmu sebagai tamu tanpa perlindungan. Periksa nama pengguna.';
+
+  @override
+  String get shErrLostHint => 'Koneksi terputus. Coba lagi.';
+
+  @override
+  String get shErrMaintenance => 'Server sedang dalam pemeliharaan';
+
+  @override
+  String get shErrMaintenanceHint => 'Coba lagi setelah selesai.';
+
+  @override
+  String get shErrMissing => 'Tidak ditemukan di server';
+
+  @override
+  String get shErrMissingHint => 'Folder bersama atau alamat itu tidak ada di server. Periksa penulisannya.';
+
+  @override
+  String get shErrMoved => 'Server mengalihkan aplikasi ke tempat lain';
+
+  @override
+  String get shErrMovedHint =>
+      'Aplikasi tidak mengikutinya agar kata sandimu hanya sampai ke alamat yang kamu masukkan. Masukkan alamat akhirnya.';
+
+  @override
+  String get shErrOld => 'Hanya SMB 1';
+
+  @override
+  String get shErrOldHint =>
+      'Server ini hanya menawarkan SMB 1 yang usang dan tidak aman. Aktifkan SMB 2 atau 3 di server.';
+
+  @override
+  String get shErrPassword => 'Perlu kata sandi';
+
+  @override
+  String get shErrPasswordHint => 'Tidak ada kata sandi tersimpan untuk koneksi ini.';
+
+  @override
+  String get shErrPlain => 'Server tidak mengenkripsi';
+
+  @override
+  String get shErrPlainHint =>
+      'Kamu meminta enkripsi, tetapi server ini tidak menawarkannya. Aktifkan di sana, atau ubah di koneksi ini.';
+
+  @override
+  String get shErrService => 'Yang menjawab di sana bukan layanan ini';
+
+  @override
+  String get shErrServiceHint => 'Server terjangkau tetapi tidak memakai protokol ini. Periksa alamat dan port.';
+
+  @override
+  String get shErrSignInHint => 'Server menolak nama pengguna dengan kata sandi ini.';
+
+  @override
+  String get shErrTampered => 'Ada yang diubah di perjalanan';
+
+  @override
+  String get shErrTamperedHint =>
+      'Sebuah jawaban tidak memiliki tanda tangan yang benar. Aplikasi memutus koneksi. Jika terulang, mungkin ada yang mengganggu.';
+
+  @override
+  String get shErrUnsafe => 'Koneksi aman tidak memungkinkan';
+
+  @override
+  String get shErrUnsafeHint =>
+      'Aplikasi dan server tidak menyepakati metode yang aman. Aplikasi tidak menerima yang lebih rendah.';
+
+  @override
+  String shExists(String name) {
+    return '$name sudah disiapkan';
+  }
+
+  @override
+  String shFactEncrypted(String dialect) {
+    return '$dialect, terenkripsi';
+  }
+
+  @override
+  String shFactOpen(String dialect) {
+    return '$dialect, tanpa perlindungan (tamu)';
+  }
+
+  @override
+  String shFactSigned(String dialect) {
+    return '$dialect, terlindung dari perubahan, tetapi tidak terenkripsi';
+  }
+
+  @override
+  String get shFolderAgain => 'Pilih folder lagi';
+
+  @override
+  String get shFolderOther =>
+      'Folder ini milik aplikasi lain. Pilih yang ada di penyimpanan internal, kartu memori, atau drive USB.';
+
+  @override
+  String get shGroup => 'Folder bersama dan cloud';
+
+  @override
+  String get shGroupDevice => 'Ponsel ini';
+
+  @override
+  String get shGuest => 'Tanpa pengguna (tamu)';
+
+  @override
+  String get shGuestHint =>
+      'Tamu tidak terlindungi: siapa pun di jaringan yang sama bisa membaca atau mengubah yang dikirim. Hanya untuk file yang memang publik.';
+
+  @override
+  String get shHomeEmpty =>
+      'Kelola file server, NAS, dan cloud-mu di sini, juga folder di ponsel ini: lewat SSH, SMB, WebDAV, atau Proxmox.';
+
+  @override
+  String get shHttpsOnly => 'Hanya https:// – jika tidak, siapa pun di jalur bisa membaca kata sandimu.';
+
+  @override
+  String get shKindDav => 'Nextcloud atau WebDAV';
+
+  @override
+  String get shKindDavHint => 'Penyimpanan cloud lewat HTTPS';
+
+  @override
+  String get shKindDevice => 'Folder di ponsel ini';
+
+  @override
+  String get shKindDeviceHint => 'Kamu memilihnya di Android. Aplikasi tidak melihat yang lain.';
+
+  @override
+  String get shKindProxmox => 'Sistem dari Proxmox';
+
+  @override
+  String get shKindProxmoxHint => 'Node, mesin virtual, atau kontainer';
+
+  @override
+  String get shKindSmb => 'Folder jaringan (SMB)';
+
+  @override
+  String get shKindSmbHint => 'NAS, Samba, atau Windows';
+
+  @override
+  String get shKindSsh => 'Server SSH';
+
+  @override
+  String get shKindSshHint => 'File dan terminal server Linux, NAS, atau VPS';
+
+  @override
+  String get shMore => 'Opsi lainnya';
+
+  @override
+  String shNameNotHere(String chars) {
+    return 'Tidak bisa di sistem ini: $chars, nama seperti CON, serta titik atau spasi di akhir';
+  }
+
+  @override
+  String get shNeedsPassword => 'Tanpa kata sandi tersimpan, sinkronisasi latar belakang tidak bisa.';
+
+  @override
+  String get shNoTrash => 'Di sini tidak ada tempat sampah yang bisa dipakai aplikasi ini. Yang dihapus akan hilang.';
+
+  @override
+  String get shNoTrashCloud =>
+      'Aplikasi tidak bisa memastikan apakah server menyimpan file terhapus di tempat sampahnya. Jangan mengandalkannya.';
+
+  @override
+  String get shPassword => 'Kata sandi';
+
+  @override
+  String get shPlaceRoot => 'Semua file';
+
+  @override
+  String get shPlaceShares => 'Semua folder bersama';
+
+  @override
+  String get shSaveAnyway => 'Simpan tanpa koneksi';
+
+  @override
+  String get shSaved => 'Koneksi disimpan';
+
+  @override
+  String get shServer => 'Server';
+
+  @override
+  String get shShares => 'Folder bersama lainnya';
+
+  @override
+  String get shSharesHelp => 'Nama dipisah koma, jika server tidak menampilkannya sendiri';
+
+  @override
+  String get shSmbAddressHelp => 'Nama atau alamat, bisa juga \\\\nas\\folder';
+
+  @override
+  String get shStepCertificate => 'Sertifikat';
+
+  @override
+  String get shStepFiles => 'File ditampilkan';
+
+  @override
+  String get shStepSafe => 'Koneksi aman disepakati';
+
+  @override
+  String get shStepService => 'WebDAV menjawab';
+
+  @override
+  String get shUser => 'Nama pengguna';
+
+  @override
+  String get shWhat => 'Apa yang ingin kamu tambahkan?';
+
+  @override
   String get sharedStorage => 'Storage bersama';
 
   @override
@@ -6186,32 +6502,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get sshKeyInvalidHint => 'Periksa kunci privat dan passphrase-nya di setelan host.';
 
   @override
-  String sshKindKnownHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dikenal, nama dan alamat diisi otomatis',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sshKindLxc => 'Kontainer LXC';
-
-  @override
   String get sshKindNode => 'Host Proxmox';
-
-  @override
-  String get sshKindNone => 'Tidak ada yang dikenal di server ini';
-
-  @override
-  String get sshKindOther => 'Server SSH lain';
-
-  @override
-  String get sshKindOtherHint => 'Server Linux, NAS, atau VPS apa pun. Anda memasukkan alamatnya sendiri.';
-
-  @override
-  String get sshKindVm => 'Mesin virtual';
 
   @override
   String sshNewHostKeyBody(String address) {
@@ -6309,9 +6600,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sshUnknownNameTitle => 'Nama ini tidak dikenal';
-
-  @override
-  String get sshWhat => 'Anda ingin terhubung ke mana?';
 
   @override
   String sshWhichAddress(String name) {

@@ -4436,12 +4436,6 @@ abstract class AppLocalizations {
   /// **'Names that start with a dot, also the backups of this app'**
   String get fmHiddenHint;
 
-  /// No description provided for @fmHomeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Look at the files of your servers, VMs and containers over SFTP. All it takes is an SSH connection, the same as for the terminal.'**
-  String get fmHomeEmpty;
-
   /// No description provided for @fmHomeFolder.
   ///
   /// In en, this message translates to:
@@ -10094,6 +10088,594 @@ abstract class AppLocalizations {
   /// **'Security'**
   String get settingsSecurity;
 
+  /// No description provided for @shAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add connection'**
+  String get shAdd;
+
+  /// No description provided for @shAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no valid address'**
+  String get shAddressInvalid;
+
+  /// No description provided for @shAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works: the connection, the sign-in and the files.'**
+  String get shAllGood;
+
+  /// No description provided for @shAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'App password'**
+  String get shAppPassword;
+
+  /// No description provided for @shAppPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'In Nextcloud under Settings › Security. You can withdraw it there at any time.'**
+  String get shAppPasswordHelp;
+
+  /// No description provided for @shBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in in the browser'**
+  String get shBrowser;
+
+  /// No description provided for @shBrowserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud then makes an app password just for this app, also with two-factor sign-in. The app never sees your real password.'**
+  String get shBrowserHint;
+
+  /// No description provided for @shBrowserWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to allow access in the browser …'**
+  String get shBrowserWaiting;
+
+  /// No description provided for @shByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an app password yourself'**
+  String get shByHand;
+
+  /// No description provided for @shCertConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate you confirmed'**
+  String get shCertConfirmed;
+
+  /// No description provided for @shCertForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget certificate'**
+  String get shCertForget;
+
+  /// No description provided for @shConnectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect and save'**
+  String get shConnectSave;
+
+  /// No description provided for @shDavAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get shDavAddress;
+
+  /// No description provided for @shDavAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For Nextcloud the address you open in the browser is enough.'**
+  String get shDavAddressHelp;
+
+  /// No description provided for @shDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete connection'**
+  String get shDelete;
+
+  /// No description provided for @shDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the connection saved in this app goes, with its password. Not a single file is deleted.'**
+  String get shDeleteBody;
+
+  /// No description provided for @shDeleteDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder'**
+  String get shDeleteDevice;
+
+  /// No description provided for @shDeleteDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app gives back its access to this folder. The files stay where they are.'**
+  String get shDeleteDeviceBody;
+
+  /// No description provided for @shDiagnose.
+  ///
+  /// In en, this message translates to:
+  /// **'Check connection'**
+  String get shDiagnose;
+
+  /// No description provided for @shDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain'**
+  String get shDomain;
+
+  /// No description provided for @shDomainHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for accounts of a Windows domain'**
+  String get shDomainHelp;
+
+  /// No description provided for @shEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit connection'**
+  String get shEdit;
+
+  /// No description provided for @shEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with encryption'**
+  String get shEncrypted;
+
+  /// No description provided for @shEncryptedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuses servers without SMB 3 encryption. Without this, content is always protected against changes, and encrypted if the server can.'**
+  String get shEncryptedHint;
+
+  /// No description provided for @shErrAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The account may not sign in'**
+  String get shErrAccount;
+
+  /// No description provided for @shErrAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is locked, switched off, or its password has to be changed first. That can only be solved on the server.'**
+  String get shErrAccountHint;
+
+  /// No description provided for @shErrBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts'**
+  String get shErrBusy;
+
+  /// No description provided for @shErrBusyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server asks to wait. Try again in a few minutes.'**
+  String get shErrBusyHint;
+
+  /// No description provided for @shErrCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate not trusted'**
+  String get shErrCert;
+
+  /// No description provided for @shErrCertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not the one you confirmed, or nobody vouches for it. If you did not change it yourself, do not connect. You can look at it in the settings of the connection.'**
+  String get shErrCertHint;
+
+  /// No description provided for @shErrFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder cannot be reached'**
+  String get shErrFolder;
+
+  /// No description provided for @shErrFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It was moved or deleted, the memory card is out, or Android took back the permission. Choose the folder again.'**
+  String get shErrFolderHint;
+
+  /// No description provided for @shErrForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get shErrForbidden;
+
+  /// No description provided for @shErrForbiddenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in worked, but this user may not open it.'**
+  String get shErrForbiddenHint;
+
+  /// No description provided for @shErrGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only signed in as a guest'**
+  String get shErrGuest;
+
+  /// No description provided for @shErrGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not know this user and would let you in as a guest, without protection. Check the user name.'**
+  String get shErrGuestHint;
+
+  /// No description provided for @shErrLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke. Try again.'**
+  String get shErrLostHint;
+
+  /// No description provided for @shErrMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is in maintenance'**
+  String get shErrMaintenance;
+
+  /// No description provided for @shErrMaintenanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again when it is done.'**
+  String get shErrMaintenanceHint;
+
+  /// No description provided for @shErrMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on the server'**
+  String get shErrMissing;
+
+  /// No description provided for @shErrMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The share or the address on the server does not exist. Check how it is written.'**
+  String get shErrMissingHint;
+
+  /// No description provided for @shErrMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The server sends the app elsewhere'**
+  String get shErrMoved;
+
+  /// No description provided for @shErrMovedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not follow, so that your password reaches only the address you entered. Enter the final address.'**
+  String get shErrMovedHint;
+
+  /// No description provided for @shErrOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Only SMB 1'**
+  String get shErrOld;
+
+  /// No description provided for @shErrOldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This server only offers the outdated SMB 1, which is not safe. Turn on SMB 2 or 3 on the server.'**
+  String get shErrOldHint;
+
+  /// No description provided for @shErrPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password needed'**
+  String get shErrPassword;
+
+  /// No description provided for @shErrPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved password for this connection.'**
+  String get shErrPasswordHint;
+
+  /// No description provided for @shErrPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not encrypt'**
+  String get shErrPlain;
+
+  /// No description provided for @shErrPlainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for encryption, but this server offers none. Turn it on there, or change it in this connection.'**
+  String get shErrPlainHint;
+
+  /// No description provided for @shErrService.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else answers there'**
+  String get shErrService;
+
+  /// No description provided for @shErrServiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can be reached but does not speak this protocol. Check the address and port.'**
+  String get shErrServiceHint;
+
+  /// No description provided for @shErrSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses this user name with this password.'**
+  String get shErrSignInHint;
+
+  /// No description provided for @shErrTampered.
+  ///
+  /// In en, this message translates to:
+  /// **'Something was changed on the way'**
+  String get shErrTampered;
+
+  /// No description provided for @shErrTamperedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An answer did not carry the right signature. The app ended the connection. If that happens again, someone may be interfering.'**
+  String get shErrTamperedHint;
+
+  /// No description provided for @shErrUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe connection possible'**
+  String get shErrUnsafe;
+
+  /// No description provided for @shErrUnsafeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app and the server did not agree on a safe method. The app does not go below that.'**
+  String get shErrUnsafeHint;
+
+  /// No description provided for @shExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is set up already'**
+  String shExists(String name);
+
+  /// No description provided for @shFactEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, encrypted'**
+  String shFactEncrypted(String dialect);
+
+  /// No description provided for @shFactOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, without any protection (guest)'**
+  String shFactOpen(String dialect);
+
+  /// No description provided for @shFactSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{dialect}, protected against changes, but not encrypted'**
+  String shFactSigned(String dialect);
+
+  /// No description provided for @shFolderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the folder again'**
+  String get shFolderAgain;
+
+  /// No description provided for @shFolderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder belongs to another app. Choose one of the internal storage, a memory card or a USB drive.'**
+  String get shFolderOther;
+
+  /// No description provided for @shGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares and clouds'**
+  String get shGroup;
+
+  /// No description provided for @shGroupDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get shGroupDevice;
+
+  /// No description provided for @shGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a user (guest)'**
+  String get shGuest;
+
+  /// No description provided for @shGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests have no protection: anyone in the same network could read or change what is sent. Only for files that are public anyway.'**
+  String get shGuestHint;
+
+  /// No description provided for @shHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the files of your servers, NAS and cloud here, and of folders on this phone: over SSH, SMB, WebDAV or through Proxmox.'**
+  String get shHomeEmpty;
+
+  /// No description provided for @shHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only https:// – otherwise anyone on the way could read your password.'**
+  String get shHttpsOnly;
+
+  /// No description provided for @shKindDav.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud or WebDAV'**
+  String get shKindDav;
+
+  /// No description provided for @shKindDavHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage over HTTPS'**
+  String get shKindDavHint;
+
+  /// No description provided for @shKindDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder on this phone'**
+  String get shKindDevice;
+
+  /// No description provided for @shKindDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose it in Android. The app sees nothing else.'**
+  String get shKindDeviceHint;
+
+  /// No description provided for @shKindProxmox.
+  ///
+  /// In en, this message translates to:
+  /// **'System from Proxmox'**
+  String get shKindProxmox;
+
+  /// No description provided for @shKindProxmoxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Node, virtual machine or container'**
+  String get shKindProxmoxHint;
+
+  /// No description provided for @shKindSmb.
+  ///
+  /// In en, this message translates to:
+  /// **'Network share (SMB)'**
+  String get shKindSmb;
+
+  /// No description provided for @shKindSmbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'NAS, Samba or Windows'**
+  String get shKindSmbHint;
+
+  /// No description provided for @shKindSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH server'**
+  String get shKindSsh;
+
+  /// No description provided for @shKindSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and terminal of a Linux server, NAS or VPS'**
+  String get shKindSshHint;
+
+  /// No description provided for @shMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get shMore;
+
+  /// No description provided for @shNameNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible on this system: {chars} and names such as CON, or a dot or space at the end'**
+  String shNameNotHere(String chars);
+
+  /// No description provided for @shNeedsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a saved password, folder synchronisation in the background is not possible.'**
+  String get shNeedsPassword;
+
+  /// No description provided for @shNoTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no trash here that this app could use. What is deleted is gone.'**
+  String get shNoTrash;
+
+  /// No description provided for @shNoTrashCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the server keeps deleted files in a trash of its own, the app cannot tell. Do not count on it.'**
+  String get shNoTrashCloud;
+
+  /// No description provided for @shPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get shPassword;
+
+  /// No description provided for @shPlaceRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get shPlaceRoot;
+
+  /// No description provided for @shPlaceShares.
+  ///
+  /// In en, this message translates to:
+  /// **'All shares'**
+  String get shPlaceShares;
+
+  /// No description provided for @shSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without a connection'**
+  String get shSaveAnyway;
+
+  /// No description provided for @shSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection saved'**
+  String get shSaved;
+
+  /// No description provided for @shServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get shServer;
+
+  /// No description provided for @shShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Other shares'**
+  String get shShares;
+
+  /// No description provided for @shSharesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Names with commas between them, if the server does not list them itself'**
+  String get shSharesHelp;
+
+  /// No description provided for @shSmbAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or address, also as \\\\nas\\share'**
+  String get shSmbAddressHelp;
+
+  /// No description provided for @shStepCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get shStepCertificate;
+
+  /// No description provided for @shStepFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are listed'**
+  String get shStepFiles;
+
+  /// No description provided for @shStepSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe connection agreed'**
+  String get shStepSafe;
+
+  /// No description provided for @shStepService.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV answers'**
+  String get shStepService;
+
+  /// No description provided for @shUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get shUser;
+
+  /// No description provided for @shWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to add?'**
+  String get shWhat;
+
   /// No description provided for @sharedStorage.
   ///
   /// In en, this message translates to:
@@ -10490,47 +11072,11 @@ abstract class AppLocalizations {
   /// **'Check the private key and its passphrase in the host settings.'**
   String get sshKeyInvalidHint;
 
-  /// No description provided for @sshKindKnownHint.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} known, name and address are filled in} other{{count} known, name and address are filled in}}'**
-  String sshKindKnownHint(int count);
-
-  /// No description provided for @sshKindLxc.
-  ///
-  /// In en, this message translates to:
-  /// **'LXC container'**
-  String get sshKindLxc;
-
   /// No description provided for @sshKindNode.
   ///
   /// In en, this message translates to:
   /// **'Proxmox host'**
   String get sshKindNode;
-
-  /// No description provided for @sshKindNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None known on this server'**
-  String get sshKindNone;
-
-  /// No description provided for @sshKindOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other SSH server'**
-  String get sshKindOther;
-
-  /// No description provided for @sshKindOtherHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Any Linux server, NAS or VPS. You enter the address yourself.'**
-  String get sshKindOtherHint;
-
-  /// No description provided for @sshKindVm.
-  ///
-  /// In en, this message translates to:
-  /// **'Virtual machine'**
-  String get sshKindVm;
 
   /// No description provided for @sshNewHostKeyBody.
   ///
@@ -10693,12 +11239,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This name is unknown'**
   String get sshUnknownNameTitle;
-
-  /// No description provided for @sshWhat.
-  ///
-  /// In en, this message translates to:
-  /// **'What do you want to connect to?'**
-  String get sshWhat;
 
   /// No description provided for @sshWhichAddress.
   ///

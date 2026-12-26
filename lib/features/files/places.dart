@@ -53,14 +53,21 @@ class PlaceGrid extends ConsumerWidget {
     final known = ref.watch(filePlacesProvider(host.id));
     final usual = [
       for (final p in _order)
-        if ((p == '~' || p == RemotePath.root || known.contains(p)) && !own.any((o) => o.path == p)) p,
+        // A share has one beginning, and no home besides it.
+        if ((p == '~' && host.traits.system || p == RemotePath.root || known.contains(p)) &&
+            !own.any((o) => o.path == p))
+          p,
     ];
     // One more is shorter than a line that hides it.
     final split = !all && usual.length > _first + 1;
     final open = !split || ref.watch(fileHomeProvider.select((h) => h.toggled.contains(_group)));
     _PlaceTile usualTile(String p) => _PlaceTile(
       icon: p == '~' ? LucideIcons.house : placeIcon(p),
-      name: p == '~' ? l.fmHomeFolder : placeLabel(l, p) ?? p,
+      name: p == '~'
+          ? l.fmHomeFolder
+          : !host.traits.system && p == RemotePath.root
+          ? (host.traits.sharesOnTop ? l.shPlaceShares : l.shPlaceRoot)
+          : placeLabel(l, p) ?? p,
       path: p,
       onTap: () => onOpen(p),
     );
@@ -90,7 +97,7 @@ class PlaceGrid extends ConsumerWidget {
               label: Text(l.fmMorePlaces(usual.length - _first)),
             ),
           ),
-        if (known.isEmpty)
+        if (known.isEmpty && host.traits.system)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(l.fmPlacesHint, style: context.text.bodySmall?.copyWith(color: context.colors.textMuted)),

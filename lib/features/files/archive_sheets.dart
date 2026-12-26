@@ -284,13 +284,14 @@ class _ExtractPageState extends State<ExtractPage> {
                         errorText: badName ? l.fmNameInvalid : null,
                       ),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.fmExtractKeep),
-                      subtitle: Text(l.fmExtractKeepHint),
-                      value: _keepAccess,
-                      onChanged: (v) => setState(() => _keepAccess = v),
-                    ),
+                    if (widget.host.traits.rights)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.fmExtractKeep),
+                        subtitle: Text(l.fmExtractKeepHint),
+                        value: _keepAccess,
+                        onChanged: (v) => setState(() => _keepAccess = v),
+                      ),
                     Text(l.fmExtractHint, style: muted),
                     const Divider(height: 24),
                   ],
