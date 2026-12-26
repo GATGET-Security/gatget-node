@@ -309,9 +309,14 @@ void main() {
       );
       final storage = await read('storageOverview', () => r.storageOverview(_node));
       expect(storage.storages.map((s) => s.storage), containsAll(['local', 'thin']));
-      // A virtual drive has no values, but the request and its answer are real.
+      // A virtual drive has no values. Proxmox VE 9 answers without any, 8 with
+      // this error; the app says the same in both cases.
       for (final d in storage.disks) {
-        await read('diskSmart', () => r.diskSmart(_node, d.devPath));
+        try {
+          await r.diskSmart(_node, d.devPath);
+        } on ProxmoxApiException catch (e) {
+          expect(e.message, startsWith('Error getting S.M.A.R.T. data: Exit code'));
+        }
       }
       expect(
         (await read('storagesFor', () => r.storagesFor(_node, 'rootdir'))).map((s) => s.storage),

@@ -10,7 +10,7 @@ QEMU guest agent. It was tried with a disposable VM on real Proxmox VE 9 and 8:
 
 ## Decision
 
-1. **No file manager through the guest agent.** It can be made to work, but an answer of 2 MiB takes
+1. **No file manager through the guest agent.** It can be made to work, but an answer of a few MiB takes
    the agent away for seconds, from backups and clean shutdowns too; the answer to a write
    can get lost for good; it stops during every backup; and it is slow. A file manager that is right most of the time is
    not good enough for the files of a server (ADR 0029, ADR 0031).

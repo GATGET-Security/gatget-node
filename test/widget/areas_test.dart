@@ -183,6 +183,24 @@ void main() {
       expect(find.text('Value 200 · worst 200 · limit 140'), findsOneWidget);
       await unmountApp(tester);
     });
+
+    testWidgets('a drive without SMART is explained, not reported as an error', (tester) async {
+      final app = await pumpApp(
+        tester,
+        connector: FakeConnector(demo: () => FaultyRepository()..noSmart = true),
+        prefs: {'settings': '{"lang":"en","refresh":0}'},
+      );
+      await app.read(serversProvider.notifier).addDemo();
+      app.read(routerProvider).go(Routes.storage);
+      await settle(tester);
+      await tester.ensureVisible(find.text('Samsung SSD 990 PRO 4TB').first);
+      await settle(tester);
+      await tester.tap(find.text('Samsung SSD 990 PRO 4TB').first);
+      await settle(tester);
+      expect(find.text('SMART values'), findsOneWidget);
+      expect(find.textContaining('This drive reports no SMART values'), findsOneWidget);
+      expect(find.textContaining('Exit code'), findsNothing);
+    });
   });
 
   group('systems', () {

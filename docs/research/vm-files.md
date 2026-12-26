@@ -22,15 +22,16 @@ What was built for the measurement: the VM's own `sftp-server`, kept running bet
 the requests by a small watchdog, and one `agent/exec` for each step. Folders, reading and
 writing came out right to the last byte. Against it:
 
-1. **An answer of 2 MiB or more fails, and the agent is gone for 1 to 16 seconds.** Backups
+1. **An answer that is too large (from 2 MiB on 9, from 4 MiB on 8) fails, and the agent is gone for up to
+   17 seconds.** Backups
    (freezing the file systems), a clean shutdown and the display of addresses use the same
    agent. In the first run it was still away when the next requests came.
 2. **A lost answer cannot be asked for again.** Proxmox hands the result of a command out
    once. If the phone loses its connection right then, a write is *unknown* and a session
    is out of step.
 3. **It stops whenever a backup starts:** while the file systems are frozen, commands are refused.
-4. **Slow:** half a second for each step, 235–310 KiB/s down, 81 KiB/s up. 100 MB take about
-   six minutes down and 20 minutes up. SSH in a home network is typically many times faster (not measured here).
+4. **Slow:** half a second for each step, 235–443 KiB/s down, 81–90 KiB/s up. 100 MB take about four
+   to seven minutes down and 20 minutes up. SSH in a home network is typically many times faster (not measured here).
 5. **It leaves something in the VM:** a process of root and a folder in `/run`, for up to
    two and a half minutes if the app vanishes. It also needs Perl or Python there.
 6. **Always root (SYSTEM in Windows),** and nothing in the log of Proxmox: 0 of 50 tasks
@@ -43,23 +44,23 @@ writing came out right to the last byte. Against it:
 | All 256 byte values as text, in and out | unchanged on 8 and 9 |
 | An empty command | 61–493 ms, one look for the answer is enough |
 | Largest input | 64 KiB; more is refused (`Parameter verification failed`) |
-| Largest answer | 1.5 MiB in 5.0 s works, 2 MiB does not (`got timeout`, PVE 9); 1 MiB works, 4 MiB does not (PVE 8, nothing tried in between) |
-| Agent back after an answer of 2 / 4 / 8 / 17 MiB | 0.7 / 3.2 / 6.4 / 15.9 s |
+| Largest answer | PVE 9: 1.5 MiB in 5.0–5.5 s works, 2 MiB does not (`got timeout`). PVE 8: 3 MiB in 6.1 s works, 4 MiB does not |
+| Agent back after an answer of 4 / 8 / 17 MiB | PVE 9: 1.9–3.2 / 5.7–6.4 / 15.9–16.7 s. PVE 8: 0.5 / 0.6 / 4.0 s |
 | Asking twice for an answer | the second time: `PID … does not exist` |
 | 8 commands at once | all right, 0.9–3.0 s |
 | All packets in one request, input closed at the end | useless: 0, 0, 0, 2, 0 of 8 answers. `sftp-server` leaves as soon as its input ends |
 | The same, input held open for a second | 8 of 8, but no handle outlives the request |
-| Session: start, `/etc` (145 entries), a folder with 2,000 files | 1.5 s, 1.6 s, 2.3 s |
-| Session: read 20 MiB, 256 KiB to 1 MiB for each step | 66–87 s, checksum right |
-| Session: write 2 MiB, 44 KiB for each step | 25 s, checksum right |
+| Session: start, `/etc` (145 entries), a folder with 2,000 files | 1.1–1.5 s, 1.4–1.6 s, 1.9–2.3 s |
+| Session: read 20 MiB, 256 KiB to 1 MiB for each step | PVE 9: 66–87 s, PVE 8: 46–67 s, checksum right |
+| Session: write 2 MiB, 44 KiB for each step | 23–25 s, checksum right |
 | While the file systems are frozen | `guest-exec has been disabled`; goes on afterwards |
-| Session closed, or left alone for 150 s | nothing left (closed: seen on 8, abandoned: seen on 9) |
+| Session left alone for 150 s | nothing left on 8 and 9. After an orderly end this was not seen: that question failed each time because of the idle connections (fixed in 0.12.0) |
 | `agent/file-write` | 60 KiB at most; writes through a link into its target |
 | `agent/file-read` of 20 MiB | breaks off (`Broken pipe` or no answer in time) |
 
-The session was measured on version 9 only: in the first run the VM had no
-`MIME::Base64` (a minimal Debian does not), and in the second one the tests on version 8
-ended before it. The times are those of a slow nested machine; the limits are not.
+The session took a second attempt: a minimal Debian has no `MIME::Base64`, so its program
+had to do without. It was measured twice on version 9 and once
+on version 8. The times are those of a slow nested machine; the limits are not.
 
 Repeat it with `PVE_PROBE=1` and `tool/pve/vm_files_probe.dart`.
 

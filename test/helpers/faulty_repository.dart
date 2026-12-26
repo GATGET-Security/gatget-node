@@ -27,6 +27,15 @@ base class FaultyRepository extends DemoProxmoxRepository {
   /// Guests whose configuration cannot be read.
   final unreadable = <int>{};
 
+  /// What Proxmox VE 8 answers for a drive without SMART, seen for real.
+  bool noSmart = false;
+
+  @override
+  Future<DiskSmart> diskSmart(String node, String devPath) async {
+    if (noSmart) throw const ProxmoxApiException('Error getting S.M.A.R.T. data: Exit code: 1', statusCode: 500);
+    return super.diskSmart(node, devPath);
+  }
+
   @override
   Future<EditableConfig> editableConfig(GuestRef ref) async {
     if (unreadable.contains(ref.vmid)) throw const ProxmoxConnectionException('timeout');
