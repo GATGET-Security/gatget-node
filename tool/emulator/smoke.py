@@ -311,6 +311,9 @@ def fill(which, text, was=""):
         if not found:
             break
         x1, y1, x2, y2 = found[0 if secret else which][1]
+        if secret:  # The app reports its whole card: the field is below the switch.
+            y1 = wait("^Remember password")[1][3]
+            y2 = y1 + 180
         shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
         time.sleep(1.5)
         # The page moves with the keyboard: only what has the focus counts.
