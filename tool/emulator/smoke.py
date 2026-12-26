@@ -6,15 +6,20 @@
 The other emulator tests run a debug build from the inside. This one uses the
 shrunk release build like a person does: touch, back key, rotation, killed
 process, device PIN. It sets a PIN on the device and wipes the app, so it
-only talks to emulator-5554. English system language, demo data only.
+only talks to emulator-5554. English system language, demo data and an SSH
+server made for the run (needs Docker).
 """
 
+import atexit
+import hashlib
 import html
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 
@@ -276,24 +281,91 @@ wait("Homeserver|Overview")
 shot("unlocked")
 shell(f"locksettings clear --old {PIN}")
 
-step("the clock of Android synchronises without a screen")
-# The entry for that is only found in the shrunk build if it was kept there. A
-# pair whose folders are gone is enough: the run says so in its history.
-data, pair = f"/data/data/{APP}", "smoke"
-prefs, runs = f"{data}/shared_prefs/FlutterSharedPreferences.xml", f"{data}/files/sync/{pair}.runs.json"
+step("the clock of Android moves files without the app")
+# Set up like a person does it: a throw-away SSH server on this computer, its
+# password in the key store of the device, and a folder from Android's dialog.
+work = pathlib.Path(tempfile.mkdtemp())
+SSH, FOLDER, THERE = "gn-ssh-smoke", "/sdcard/Documents/gatget-smoke", "/home/tester/sync"
+atexit.register(subprocess.run, ["docker", "rm", "-f", "-v", SSH], capture_output=True)
+subprocess.run([str(pathlib.Path(__file__).parents[1] / "sftp/disposable_ssh.sh"), SSH, str(work / "ssh")], check=True, timeout=300)
+login = dict(x.split("=", 1) for x in (work / "ssh/server.env").read_text().splitlines() if "=" in x)
+
+
+def server(cmd):
+    r = subprocess.run(["docker", "exec", SSH, "bash", "-ec", cmd], capture_output=True, text=True, timeout=60)
+    if r.returncode:
+        raise SystemExit(f"{cmd}: {r.stderr}")
+    return r.stdout
+
+
+def fields():
+    return sorted((n for n in nodes() if n[0].endswith("[field]")), key=lambda n: (n[1][1] // 60, n[1][0]))
+
+
+def fill(which, text, clear=0):
+    x1, y1, x2, y2 = fields()[which][1]
+    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(1.5)
+    if clear:
+        shell("input keyevent 123" + " 67" * clear)
+    shell(f"input text {text}")
+    time.sleep(1)
+    hide_keyboard()
+
+
+def sums(run, folder):
+    """The content of each file, without what the app keeps for itself."""
+    out = run(f"cd {folder} && find . -type f -not -path './.gatget-removed/*' -exec sha256sum {{}} +")
+    return {name[2:]: sum_ for sum_, name in (x.split(None, 1) for x in out.splitlines())}
+
+
+server(f"install -d -o tester -g tester {THERE}")
+shell(f"rm -rf {FOLDER}; mkdir -p {FOLDER}")
 shell(f"pm clear {APP}")
 start()
 tap("Start without Proxmox")
 wait("Overview")
+tap("^Add connection")
+tap("^SSH server")
+wait("Host name or IP address|^Connection")
+fill(0, "10.0.2.2")
+fill(1, "tester", clear=8)
+fill(2, login["PORT_2222"], clear=5)
+tap("^Remember password")
+if len(fields()) != 5:
+    shot("ssh-form")
+    raise SystemExit(f"unexpected form: {nodes()}")
+fill(-1, login["PASSWORD"])
+shot("ssh-form")
+tap("^Save$", scroll=True)
+wait(re.escape(login["FINGERPRINT"]))
+tap("^Trust and connect")
+wait("tester")
+time.sleep(6)
+shot("ssh-files")
+tab("Overview")
+tap("^Add connection")
+tap("^Folder on this phone")
+tap(f"^{FOLDER.rsplit('/', 1)[1]}")
+tap("(?i)^use this folder")
+tap("(?i)^allow$")
+time.sleep(5)
+shot("phone-folder")
+
+# The pair itself goes into the settings of the app by hand.
+prefs = f"/data/data/{APP}/shared_prefs/FlutterSharedPreferences.xml"
+history = f"/data/data/{APP}/files/sync/smoke.runs.json"
 shell(f"am force-stop {APP}")
-value = json.dumps([{"id": pair, "name": "Smoke", "left": {"host": "gone", "path": "/"},
-                     "right": {"host": "gone-too", "path": "/"}, "schedule": {"minutes": 60, "unmetered": False}}])
-line = f'<string name="flutter.sync.pairs">{html.escape(value)}</string>'
 xml = shell(f"cat {prefs}")
-if "</map>" not in xml:
-    raise SystemExit(f"unexpected settings: {xml}")
-(OUT / "prefs.xml").write_text(xml.replace("</map>", f"{line}</map>"))
-adb("push", str(OUT / "prefs.xml"), "/data/local/tmp/prefs.xml")
+saved = {n.get("name"): n.text for n in ET.fromstring(xml).iter("string")}
+if any(login["PASSWORD"] in x for x in saved.values()):
+    raise SystemExit("the password is in the settings")
+ids = [json.loads(saved[f"flutter.{k}"])[0]["id"] for k in ("files.shares", "ssh.hosts")]
+pair = {"id": "smoke", "name": "Smoke", "left": {"host": ids[0], "path": "/"}, "right": {"host": ids[1], "path": THERE},
+        "rules": {"direction": "both"}, "schedule": {"minutes": 60, "unmetered": False}}
+line = f'<string name="flutter.sync.pairs">{html.escape(json.dumps([pair]))}</string>'
+(work / "prefs.xml").write_text(xml.replace("</map>", f"{line}</map>"))
+adb("push", str(work / "prefs.xml"), "/data/local/tmp/prefs.xml")
 shell(f"cat /data/local/tmp/prefs.xml > {prefs}")  # Keeps the owner of the file.
 start()
 wait("Overview")
@@ -304,25 +376,61 @@ for _ in range(20):
     time.sleep(1)
 else:
     raise SystemExit("nothing was planned")
-# Without the app, as at night. A forced stop would take the job along.
+# Android may run it at once, with nothing to do yet. A forced stop would take
+# the job along.
 shell("input keyevent 3")
-time.sleep(3)
-shell(f"am kill {APP}")
-time.sleep(2)
-if shell(f"pidof {APP}", check=False).strip():
+
+
+def without_app():
+    for _ in range(30):
+        time.sleep(2)
+        shell(f"am kill {APP}")
+        if not shell(f"pidof {APP}", check=False).strip():
+            return
     raise SystemExit("the app still runs")
-# Android may have run it already, as soon as it was planned. That is not
-# proof enough: the app was open then.
-shell(f"rm -f {runs}")
-print("  " + shell(f"cmd jobscheduler run -f {APP} {job[1]}").strip(), flush=True)
-for _ in range(60):
-    ran = shell(f"cat {runs}", check=False)
-    if '"scheduled":true' in ran:
-        break
-    time.sleep(1)
-else:
+
+
+def by_clock():
+    """One run by Android with the app gone, and what the history says of it."""
+    without_app()
+    shell(f"rm -f {history}")  # Otherwise it would not be due yet.
+    print("  " + shell(f"cmd jobscheduler run -f {APP} {job[1]}").strip(), flush=True)
+    for _ in range(90):
+        ran = shell(f"cat {history}", check=False)
+        if ran.strip().endswith("]"):
+            print(f"  {ran.strip()}", flush=True)
+            return json.loads(ran)[0]
+        time.sleep(1)
     raise SystemExit("it never ran:\n" + shell("logcat -d | grep -iE 'flutter|jobs' | tail -40", check=False))
-print(f"  {ran.strip()}", flush=True)
+
+
+def expect(run, right, left):
+    report = run.get("report") or {}
+    if (run.get("scheduled"), run.get("stop"), report.get("toRight"), report.get("toLeft"), report.get("deleted"),
+            report.get("trouble")) != (True, None, right, left, 0, None):
+        raise SystemExit(f"unexpected run: {run}")
+
+
+without_app()
+# Nothing of this was there while the app was open.
+(work / "large.bin").write_bytes(os.urandom(6 << 20))
+adb("push", str(work / "large.bin"), f"{FOLDER}/large.bin")
+shell(f"mkdir '{FOLDER}/sub dir'; echo one > '{FOLDER}/sub dir/Größe.txt'; echo two > {FOLDER}/change.txt")
+server(f"cd {THERE}; mkdir back; head -c 300000 /dev/urandom > back/server.bin; chown -R tester:tester .")
+expect(by_clock(), right=3, left=1)
+here, there = sums(shell, FOLDER), sums(server, THERE)
+if here != there or len(here) != 4 or here["large.bin"] != hashlib.sha256((work / "large.bin").read_bytes()).hexdigest():
+    raise SystemExit(f"not the same:\n{here}\n{there}")
+# A change arrives, and what is gone on one side is not deleted on the other.
+shell(f"echo changed >> {FOLDER}/change.txt")
+server(f"rm {THERE}/back/server.bin")
+expect(by_clock(), right=1, left=0)
+here, there = sums(shell, FOLDER), sums(server, THERE)
+if here.pop("back/server.bin", None) is None or here != there or server(f"cat {THERE}/change.txt") != "two\nchanged\n":
+    raise SystemExit(f"not the same after a change:\n{here}\n{there}")
+if left := server(f"find {THERE} -name '*.gatget.*'") + shell(f"find {FOLDER} -name '*.gatget.*'"):
+    raise SystemExit(f"left behind: {left}")
+print(f"  the same on both sides: {sorted(here)}", flush=True)
 
 step("log")
 log = adb("logcat", "-d")
