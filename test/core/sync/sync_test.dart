@@ -87,19 +87,11 @@ class _Side {
   final DemoFiles demo;
   int? losesAfter;
   late RemoteFs fs;
-  final _hidden = <String, HiddenFiles>{};
-  String? needed;
-  void _note(HiddenFiles h, {required bool exists}) => exists ? _hidden[h.path] = h : _hidden.remove(h.path);
 
-  Future<FileOperations> open() async {
+  Future<RemoteFs> open() async {
     if (demo.isClosed) demo.repair();
     fs = await demo.open();
-    // What a broken connection left is tidied up first, as the app does.
-    final tidy = FileOperations(fs, onHidden: _note);
-    for (final h in _hidden.values.toList()) {
-      if (h.path != needed) await tidy.discard(h);
-    }
-    return FileOperations(fs is WholeFileFs ? fs : _LossyFs(fs, this), onHidden: _note);
+    return fs is WholeFileFs ? fs : _LossyFs(fs, this);
   }
 
   String at(String path) => '$root/$path';
@@ -162,7 +154,6 @@ class _Pair {
 
   Future<SyncPlan> plan() async {
     var saved = jsonEncode(state.toJson());
-    left.needed = right.needed = state.pending?.hidden['at'] as String?;
     // As after a new start of the app: only what was written down counts.
     engine = SyncEngine(
       left: await left.open(),
@@ -507,6 +498,7 @@ void main() {
             }
           }
           await p.expectSame();
+          expect([...p.state.hiddenLeft, ...p.state.hiddenRight], isEmpty);
           final after = {...(await p.left.files(all: true)).values, ...(await p.right.files(all: true)).values};
           final only = {...before[0].values, ...before[1].values}.difference(common);
           // One side may still have had the version both agreed on before.

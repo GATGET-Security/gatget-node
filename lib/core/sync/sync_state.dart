@@ -1,3 +1,4 @@
+import '../files/file_operations.dart';
 import '../files/remote_file.dart';
 
 /// How a file looked on one side when both were the same.
@@ -96,16 +97,24 @@ final class SyncSwap {
 final class SyncState {
   SyncState({Map<String, SyncEntry>? entries, this.pending, this.swap}) : entries = entries ?? {};
 
+  static HiddenFiles? _hidden(Object? j) => switch (j) {
+    {'at': final String at, 'target': String _, 'key': String _} when at.endsWith('.gatget.tmp') =>
+      HiddenFiles.fromJson(at, (j as Map).cast()),
+    _ => null,
+  };
+
   factory SyncState.fromJson(Map<String, Object?> j) {
     if (j['v'] != version) return SyncState();
     return SyncState(
-      entries: {
-        for (final MapEntry(:key, :value) in (j['entries'] as Map? ?? const {}).entries)
-          key as String: ?SyncEntry.fromJson(value),
-      },
-      pending: SyncPending.fromJson(j['pending']),
-      swap: SyncSwap.fromJson(j['swap']),
-    );
+        entries: {
+          for (final MapEntry(:key, :value) in (j['entries'] as Map? ?? const {}).entries)
+            key as String: ?SyncEntry.fromJson(value),
+        },
+        pending: SyncPending.fromJson(j['pending']),
+        swap: SyncSwap.fromJson(j['swap']),
+      )
+      ..hiddenLeft.addAll([for (final h in j['hiddenLeft'] as List? ?? const []) ?_hidden(h)])
+      ..hiddenRight.addAll([for (final h in j['hiddenRight'] as List? ?? const []) ?_hidden(h)]);
   }
 
   static const version = 1;
@@ -115,10 +124,24 @@ final class SyncState {
   SyncPending? pending;
   SyncSwap? swap;
 
+  /// What lies next to files that are being written, on each side. If the
+  /// connection or the app ends, the next run tidies it up, and makes a file
+  /// whole that was overwritten only in part.
+  final hiddenLeft = <HiddenFiles>{};
+  final hiddenRight = <HiddenFiles>{};
+
   Map<String, Object?> toJson() => {
     'v': version,
     'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
     'pending': ?pending?.toJson(),
     'swap': ?swap?.toJson(),
+    if (hiddenLeft.isNotEmpty)
+      'hiddenLeft': [
+        for (final h in hiddenLeft) {...h.toJson(), 'at': h.path},
+      ],
+    if (hiddenRight.isNotEmpty)
+      'hiddenRight': [
+        for (final h in hiddenRight) {...h.toJson(), 'at': h.path},
+      ],
   };
 }

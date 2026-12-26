@@ -95,15 +95,27 @@ final class SyncReport {
 ///   are the same, never a deletion.
 final class SyncEngine {
   SyncEngine({
-    required this.left,
-    required this.right,
+    required RemoteFs left,
+    required RemoteFs right,
     required this.state,
     required this.save,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now {
+    FileOperations on(RemoteFs fs, Set<HiddenFiles> known) => FileOperations(
+      fs,
+      clock: clock,
+      onHidden: (hidden, {required exists}) {
+        known.removeWhere((h) => h.path == hidden.path);
+        if (exists) known.add(hidden);
+      },
+      remember: (_) => save(),
+    );
+    this.left = on(left, state.hiddenLeft);
+    this.right = on(right, state.hiddenRight);
+  }
 
-  final FileOperations left;
-  final FileOperations right;
+  late final FileOperations left;
+  late final FileOperations right;
   final SyncState state;
 
   /// Writes [state] down, before the next step.
@@ -129,6 +141,7 @@ final class SyncEngine {
     CancelToken? cancel,
     void Function(int left, int right)? onProgress,
   }) async {
+    await _tidy();
     await _finishSwap();
     final fold = !left.fs.traits.caseSensitive || !right.fs.traits.caseSensitive;
     var l = 0, r = 0;
@@ -555,6 +568,17 @@ final class SyncEngine {
     if (!keeps) await fs.removeFile(old);
     state.swap = null;
     await save();
+  }
+
+  /// Removes what a broken run left, except what can still be used.
+  Future<void> _tidy() async {
+    for (final (ops, known) in [(left, state.hiddenLeft), (right, state.hiddenRight)]) {
+      for (final hidden in known.toList()) {
+        if (hidden.path == state.pending?.hidden['at']) continue;
+        await ops.discard(hidden);
+        if (ops.fs.isClosed) throw RemoteFsException(FileFailure.lost, hidden.path);
+      }
+    }
   }
 
   /// An exchange that broke off between two names. In every state there is a
