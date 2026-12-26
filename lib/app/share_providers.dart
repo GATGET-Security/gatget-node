@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,8 +8,11 @@ import '../data/demo/demo_files.dart';
 import '../data/files/device_fs.dart';
 import '../data/files/file_connection.dart';
 import '../data/files/file_host.dart';
+import '../data/files/live_share_setup.dart';
 import '../data/files/share_exception.dart';
 import '../data/files/share_setup.dart';
+import '../data/files/smb_fs.dart';
+import '../data/files/webdav_fs.dart';
 import '../data/ssh/ssh_session.dart';
 import '../data/storage/stores.dart';
 import 'file_browser.dart' show FileFavorites;
@@ -71,7 +75,14 @@ class ShareHosts extends Notifier<List<ShareHost>> {
   Future<void> remove(String id) async {
     final host = _saved.where((h) => h.id == id).firstOrNull;
     if (host == null || _demoMode) return;
-    await ref.read(boundSecretsProvider).delete(host.secretKey);
+    final secrets = ref.read(boundSecretsProvider);
+    if (host.issued) {
+      // Out of reach, it stays in the list of devices on the server, where
+      // the user can end it as well.
+      final password = await secrets.read(host.secretKey, host.credentialBinding);
+      if (password != null) unawaited(ref.read(shareSetupProvider).revoke(host, password).catchError((Object _) {}));
+    }
+    await secrets.delete(host.secretKey);
     await _persist(_saved..removeWhere((h) => h.id == id));
     if (host.kind == FileHostKind.device) await ref.read(deviceFoldersProvider).release(host.path);
     await _forgetFiles(id);
@@ -97,11 +108,15 @@ final demoShareFilesProvider = Provider.family<DemoFiles, String>((ref, id) {
 typedef ShareOpener = Future<FileConnection> Function(ShareHost host, String password);
 
 final shareOpenersProvider = Provider<Map<FileHostKind, ShareOpener>>(
-  (ref) => {FileHostKind.device: (host, _) => ref.read(deviceFoldersProvider).open(host.path)},
+  (ref) => {
+    FileHostKind.device: (host, _) => ref.read(deviceFoldersProvider).open(host.path),
+    FileHostKind.smb: SmbConnection.connect,
+    FileHostKind.webdav: WebDavConnection.connect,
+  },
 );
 
 /// Finds out what is needed to set up a share. Replaced in tests.
-final shareSetupProvider = Provider<ShareSetup>((ref) => throw UnimplementedError());
+final shareSetupProvider = Provider<ShareSetup>((ref) => const LiveShareSetup());
 
 final browserProvider = Provider<Future<bool> Function(Uri page)>(
   (ref) =>

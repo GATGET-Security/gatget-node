@@ -41,7 +41,8 @@ final class DavSite {
   final String host;
   final int port;
 
-  /// Where the files begin; for a Nextcloud, where it is installed.
+  /// Where the files begin; for a Nextcloud, where it is installed or an
+  /// address in it. [ShareSetup.settle] makes the final one of it.
   final String path;
   final bool nextcloud;
 
@@ -74,6 +75,9 @@ abstract interface class ShareSetup {
   /// Signs in and fills in what only the server knows, such as where the
   /// files of the user begin.
   Future<ShareHost> settle(ShareHost host, String password);
+
+  /// Takes back on the server the password it made for this app.
+  Future<void> revoke(ShareHost host, String password);
   Stream<ShareDiagnosis> diagnose(ShareHost host, String password);
 }
 

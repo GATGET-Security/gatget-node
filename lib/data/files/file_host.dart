@@ -85,6 +85,7 @@ final class ShareHost implements FileHost {
     this.guest = false,
     this.rememberPassword = true,
     this.nextcloud = false,
+    this.issued = false,
     this.certificate,
     this.demo = false,
   });
@@ -136,6 +137,7 @@ final class ShareHost implements FileHost {
         guest: j['guest'] == true,
         rememberPassword: j['remember'] != false,
         nextcloud: j['nextcloud'] == true,
+        issued: j['issued'] == true,
         certificate: j['cert'] as String?,
       );
     } on Object {
@@ -170,6 +172,10 @@ final class ShareHost implements FileHost {
   final bool guest;
   final bool rememberPassword;
   final bool nextcloud;
+
+  /// The password is one the server made for this app alone. It is taken back
+  /// when the share is deleted.
+  final bool issued;
 
   /// SHA-256 of the certificate the user confirmed; without it the system
   /// decides whom to trust.
@@ -257,6 +263,7 @@ final class ShareHost implements FileHost {
     bool? guest,
     bool? rememberPassword,
     bool? nextcloud,
+    bool? issued,
     String? certificate,
     bool clearCertificate = false,
   }) => ShareHost(
@@ -273,6 +280,7 @@ final class ShareHost implements FileHost {
     guest: guest ?? this.guest,
     rememberPassword: rememberPassword ?? this.rememberPassword,
     nextcloud: nextcloud ?? this.nextcloud,
+    issued: issued ?? this.issued,
     certificate: clearCertificate ? null : certificate ?? this.certificate,
     demo: demo,
   );
@@ -291,6 +299,7 @@ final class ShareHost implements FileHost {
     if (guest) 'guest': true,
     if (!rememberPassword) 'remember': false,
     if (nextcloud) 'nextcloud': true,
+    if (issued) 'issued': true,
     'cert': ?certificate,
   };
 

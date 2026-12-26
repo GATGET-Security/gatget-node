@@ -13,6 +13,7 @@
 # `pct`, `lxc-info` and /etc/pve are imitated, everything else is real. What
 # real Proxmox does with it is looked at in tool/pve.
 #
+# GN_SSH_NETWORK names a Docker network if the usual one cannot be used.
 # Only reachable from this computer. Remove it with: docker rm -f -v <name>
 set -euo pipefail
 name=${1:?name}
@@ -23,14 +24,16 @@ mkdir -p "$out"
 
 image=gn-ssh:$version-perl
 if ! docker image inspect "$image" >/dev/null 2>&1; then
-  docker build -q -t "$image" - <<D >/dev/null
+  docker build -q ${GN_SSH_NETWORK:+--network host} -t "$image" - <<D >/dev/null
 FROM ubuntu:$version
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssh-server dropbear-bin acl attr libcap2-bin perl sudo zip unzip >/dev/null
 RUN mkdir -p /run/sshd /etc/dropbear && rm -f /etc/ssh/ssh_host_*
 RUN useradd -m -u 3000 -s /bin/bash tester && useradd -m -u 3001 -s /bin/bash other && groupadd -g 2000 team && usermod -aG team tester
 D
 fi
-docker run -d --init --name "$name" --hostname "$name" \
+network=()
+[ -z "${GN_SSH_NETWORK:-}" ] || network=(--network "$GN_SSH_NETWORK")
+docker run -d --init "${network[@]}" --name "$name" --hostname "$name" \
   -p 127.0.0.1::2222 -p 127.0.0.1::2223 -p 127.0.0.1::2224 -p 127.0.0.1::2225 \
   --tmpfs /small:size=2m,mode=1777 --tmpfs /elsewhere:size=64m,mode=1777 --tmpfs /readonly:ro \
   "$image" sleep infinity >/dev/null

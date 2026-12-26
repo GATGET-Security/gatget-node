@@ -60,6 +60,9 @@ final class _Setup implements ShareSetup {
   Future<ShareHost> settle(ShareHost host, String password) async => host.copyWith(path: '/dav/${host.username}');
 
   @override
+  Future<void> revoke(ShareHost host, String password) async => asked.add('revoke ${host.host} $password');
+
+  @override
   Stream<ShareDiagnosis> diagnose(ShareHost host, String password) async* {
     var d = const ShareDiagnosis([ShareStep.name, ShareStep.port, ShareStep.safe, ShareStep.signIn, ShareStep.files]);
     yield d = d.passed(ShareStep.name);
@@ -202,6 +205,12 @@ void main() {
     final host = app.read(shareHostsProvider).single;
     expect((host.path, host.username, host.nextcloud, host.certificate), ('/dav/anna', 'anna', true, _pin));
     expect({for (final o in opened) o.$2}, {'right'});
+
+    // The server made this password for the app: it ends with the connection.
+    expect(host.issued, isTrue);
+    await app.read(shareHostsProvider.notifier).remove(host.id);
+    await settle(tester);
+    expect(setup.asked.last, 'revoke cloud.invalid right');
   });
 
   testWidgets('a folder of the phone: added, named and given back', (tester) async {

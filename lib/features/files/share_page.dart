@@ -277,7 +277,7 @@ class _SharePageState extends ConsumerState<SharePage> {
           : _keepPassword
           ? await ref.read(boundSecretsProvider).read(_old.secretKey, _old.credentialBinding) ?? ''
           : '';
-      if (mounted) await _finish(_host!, password);
+      if (mounted) await _finish(typed.isEmpty ? _host! : _host!.copyWith(issued: false), password);
     });
   }
 
@@ -316,7 +316,7 @@ class _SharePageState extends ConsumerState<SharePage> {
       if (!mounted || !identical(_browser, signIn)) return;
       _user.text = found.user;
       _remember = true;
-      await _finish(_host!.copyWith(username: found.user, rememberPassword: true), found.password);
+      await _finish(_host!.copyWith(username: found.user, rememberPassword: true, issued: true), found.password);
     } finally {
       if (mounted && identical(_browser, signIn)) setState(() => _browser = null);
     }
