@@ -3,7 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.12.1 (beta, pre-release)
+**Last updated:** 2026-12-26 · **Version:** 0.12.1 (beta, pre-release, public)
 
 ## State
 
@@ -55,7 +55,8 @@ What is simulated and what is real: [testing.md](../testing.md).
 | 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
 | Release 0.12.0 | public on 2026-12-26 with the first run, all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `a750fa5`, checksum right, same certificate, package and permissions as 0.11.0, higher version code (517565 after 516713). The update code of 0.11.0 finds and downloads it. Not installed over 0.11.0 on a device yet |
 | Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
-| 0.12.1 | all local tests pass. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster; dark and light; a card while it is dragged |
+| Release 0.12.1 | public on 2026-12-26 with the first run, all its tests green (Android 7, 14, 15, 16, remote access, Proxmox VE 8 and 9, Docker, SFTP). Looked at from outside: pre-release, immutable, tag at the tested commit `e28776e`, checksum and certificate right, version code 517790 after 517565. The update code of 0.12.0 finds and downloads it. Not installed over 0.12.0 on a device by us. Before the merge `adb install` hung on Android 7 in both attempts of one run, before any test; that job was run again and passed. If it comes back: restart Android before the second attempt (`tool/emulator/flows.sh`) |
+| 0.12.1 | all tests pass. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster; dark and light; a card while it is dragged |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
