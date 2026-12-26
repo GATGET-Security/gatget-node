@@ -4,7 +4,7 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
-## [0.12.0] – not released yet
+## [0.12.0] – 2026-12-26
 
 A clearer structure: the overview shows how your homelab is doing, and everything
 else has exactly one place. Servers, SSH hosts, VPN profiles, places, tabs and

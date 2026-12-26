@@ -3,8 +3,7 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.12.0 as a candidate on the branch
-`claude/lucid-noether-sx1199`, **not released**; public is 0.11.0 (beta, pre-release)
+**Last updated:** 2026-12-26 · **Version:** 0.12.0 (beta, pre-release)
 
 ## State
 
@@ -14,8 +13,7 @@ Storage. The overview shows health only and can be arranged; nodes stand on top 
 Systems. Files of VMs through the guest agent were measured on real Proxmox VE and
 are **not** built: SSH stays the way (ADR 0038, [vm-files.md](../research/vm-files.md)).
 
-**The owner wants no publication yet.** `main` with `version: 0.12.0+7` would start
-`release.yml` and publish. So: no merge before the owner says so.
+The owner approved the publication on 2026-12-26; their test on a phone follows.
 
 0.11.0 opens the files of containers through their node (ADR 0036).
 
@@ -131,7 +129,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. **0.12.0:** after the owner's approval, date its section in `CHANGELOG.md`, open the pull request, merge (this publishes), then look at the release from outside.
+1. **0.12.0:** what the owner finds on their phone (Galaxy S26 Ultra).
 2. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 3. Docker and SFTP debt above, reports from the public beta.
 4. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).
