@@ -205,6 +205,8 @@ void main() {
         await container.read(containerFilesProvider(server).notifier).setEnabled(enabled: true);
         router.go(Routes.files);
         await shot('files_home');
+        router.go(Routes.sync);
+        await shot('sync');
         router.go(Routes.filesOf(id, path: '/opt'));
         await settle(tester);
         router.go(Routes.filesOf(SshHost.demoGuestHost.id, path: '/srv/media/photos'));
