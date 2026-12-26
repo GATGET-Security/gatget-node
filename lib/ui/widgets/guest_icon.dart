@@ -46,7 +46,7 @@ IconData iconForGuest(Guest guest) {
 }
 
 class GuestIcon extends StatelessWidget {
-  const GuestIcon(this.guest, {super.key, this.size = 26});
+  const GuestIcon(this.guest, {super.key, this.size = 24});
   final Guest guest;
   final double size;
 

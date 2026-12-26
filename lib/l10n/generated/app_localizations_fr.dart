@@ -1122,7 +1122,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashCustomizeHint =>
-      'Faites glisser les cartes dans l’ordre voulu et masquez ce dont vous n’avez pas besoin. Les problèmes restent toujours en haut.';
+      'Faites glisser les cartes dans l’ordre voulu et masquez ce dont vous n’avez pas besoin. Dans l’aperçu même, maintenez une carte appuyée pour la déplacer. Les problèmes restent toujours en haut.';
 
   @override
   String get dashReset => 'Rétablir la disposition par défaut';
@@ -6233,16 +6233,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAbout => 'À propos';
 
   @override
+  String get settingsAppUpdates => 'Mises à jour de l’app';
+
+  @override
   String get settingsAppearance => 'Apparence';
 
   @override
   String get settingsData => 'Données';
 
   @override
-  String get settingsSecurity => 'Sécurité';
+  String get settingsGeneral => 'Général';
 
   @override
-  String get settingsServers => 'Serveurs';
+  String get settingsSecurity => 'Sécurité';
 
   @override
   String get sharedStorage => 'Stockage partagé';
@@ -6931,6 +6934,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get terminalGaveUp => 'Connexion perdue. Reconnexion au retour du réseau.';
 
   @override
+  String get terminalGraphical => 'Console graphique';
+
+  @override
+  String get terminalHelp => 'Aide du terminal';
+
+  @override
   String get terminalHideHint => 'Masquer';
 
   @override
@@ -6938,7 +6947,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get terminalIntro =>
-      'Ouvrez un shell sur un nœud ou la console d’un conteneur en marche. Les VM utilisent la console graphique dans le navigateur.';
+      'Ouvrez un shell sur un nœud ou la console d’un conteneur en marche. Les VM ouvrent leur console graphique.';
+
+  @override
+  String get terminalIntroSessions =>
+      'Les sessions restent ouvertes pendant que vous utilisez d’autres vues. Le gestionnaire de fichiers utilise les mêmes connexions SSH.';
 
   @override
   String get terminalKeyDown => 'Flèche bas';
@@ -7004,9 +7017,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get terminalTitle => 'Terminal';
-
-  @override
-  String get terminalVmHint => 'VM · console graphique';
 
   @override
   String get terminalWaitingForNetwork => 'Connexion interrompue, reconnexion…';
@@ -7236,9 +7246,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updatesSubtitle => 'Rechercher une nouvelle version sur GitHub';
-
-  @override
-  String get updatesTitle => 'Mises à jour';
 
   @override
   String get updatesUnreadable => 'Android ne peut pas lire l’APK ou sa signature.';

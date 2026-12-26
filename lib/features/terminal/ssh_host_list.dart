@@ -9,6 +9,7 @@ import '../../app/router.dart';
 import '../../app/ssh_providers.dart';
 import '../../data/ssh/ssh_host.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/host_badge.dart';
 import '../files/add_connection.dart';
 import 'ssh_delete.dart';
@@ -39,16 +40,18 @@ class SshHostList extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final h in hosts) ...[
-          ListTile(
-            leading: h.demo ? const Icon(LucideIcons.flaskConical) : HostBadge(h, size: 26),
-            title: Text(h.displayName),
-            subtitle: Text([h.address, if (h.hostKeyFingerprint == null) l.sshHostKeyUnknown].join(' · ')),
-            contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+          NavRow(
+            leading: h.demo ? const Icon(LucideIcons.flaskConical, size: 22) : HostBadge(h, size: 24),
+            title: h.displayName,
+            subtitle: [h.address, if (h.hostKeyFingerprint == null) l.sshHostKeyUnknown].join(' · '),
+            showChevron: false,
+            end: 2,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   tooltip: l.fmFilesOf(h.displayName),
+                  visualDensity: VisualDensity.compact,
                   icon: const Icon(LucideIcons.folderOpen, size: 20),
                   onPressed: () => openFilesAbove(context, h),
                 ),
@@ -56,7 +59,8 @@ class SshHostList extends ConsumerWidget {
                   // The same entries as in the files, in the same order.
                   PopupMenuButton<void Function()>(
                     tooltip: l.more,
-                    icon: const Icon(Icons.more_vert_rounded, size: 20),
+                    style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+                    icon: Icon(Icons.more_vert_rounded, color: context.colors.textMuted),
                     onSelected: (action) => action(),
                     itemBuilder: (_) => [
                       for (final (icon, label, danger, action) in [
@@ -80,19 +84,16 @@ class SshHostList extends ConsumerWidget {
             ),
             onTap: () => onOpen(h),
           ),
-          const Divider(indent: 16, endIndent: 16),
+          const Divider(indent: 14, endIndent: 14),
         ],
         if (demo)
-          ListTile(
-            leading: const Icon(LucideIcons.flaskConical),
-            title: Text(l.sshDemoOnlyTitle),
-            subtitle: Text(l.sshDemoOnlyHint),
-          )
+          NavRow(icon: LucideIcons.flaskConical, title: l.sshDemoOnlyTitle, subtitle: l.sshDemoOnlyHint)
         else
-          ListTile(
-            leading: const Icon(LucideIcons.plus),
-            title: Text(l.sshAddHost),
-            subtitle: Text(l.sshAddHostHint),
+          NavRow(
+            icon: LucideIcons.plus,
+            title: l.sshAddHost,
+            subtitle: l.sshAddHostHint,
+            showChevron: false,
             onTap: () async {
               final host = await addConnection(context, ref);
               if (host != null) onOpen(host);

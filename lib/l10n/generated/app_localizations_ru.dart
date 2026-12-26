@@ -1157,7 +1157,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashCustomizeHint =>
-      'Перетащите карточки в нужном порядке и скройте лишнее. Сообщения о проблемах всегда остаются сверху.';
+      'Перетащите карточки в нужном порядке и скройте лишнее. На самом обзоре удерживайте карточку, чтобы переместить её. Сообщения о проблемах всегда остаются сверху.';
 
   @override
   String get dashReset => 'Восстановить стандартный вид';
@@ -6404,16 +6404,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAbout => 'О приложении';
 
   @override
+  String get settingsAppUpdates => 'Обновления приложения';
+
+  @override
   String get settingsAppearance => 'Внешний вид';
 
   @override
   String get settingsData => 'Данные';
 
   @override
-  String get settingsSecurity => 'Безопасность';
+  String get settingsGeneral => 'Общие';
 
   @override
-  String get settingsServers => 'Серверы';
+  String get settingsSecurity => 'Безопасность';
 
   @override
   String get sharedStorage => 'Общее хранилище';
@@ -7109,6 +7112,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get terminalGaveUp => 'Соединение потеряно. Оно восстановится, когда появится сеть.';
 
   @override
+  String get terminalGraphical => 'Графическая консоль';
+
+  @override
+  String get terminalHelp => 'Справка по терминалу';
+
+  @override
   String get terminalHideHint => 'Скрыть';
 
   @override
@@ -7116,7 +7125,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get terminalIntro =>
-      'Откройте оболочку узла или консоль работающего контейнера. Для VM используется графическая консоль в браузере.';
+      'Откройте оболочку узла или консоль работающего контейнера. Для VM открывается графическая консоль.';
+
+  @override
+  String get terminalIntroSessions =>
+      'Сеансы остаются открытыми, пока вы пользуетесь другими разделами. Файловый менеджер использует те же SSH-подключения.';
 
   @override
   String get terminalKeyDown => 'Стрелка вниз';
@@ -7189,9 +7202,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get terminalTitle => 'Терминал';
-
-  @override
-  String get terminalVmHint => 'ВМ · графическая консоль';
 
   @override
   String get terminalWaitingForNetwork => 'Соединение прервано, переподключение…';
@@ -7422,9 +7432,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updatesSubtitle => 'Поиск новой версии на GitHub';
-
-  @override
-  String get updatesTitle => 'Обновления';
 
   @override
   String get updatesUnreadable => 'Android не может прочитать APK или его подпись.';

@@ -1050,7 +1050,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashCustomize => '自定义概览';
 
   @override
-  String get dashCustomizeHint => '拖动卡片调整顺序，隐藏不需要的卡片。问题提示始终显示在顶部。';
+  String get dashCustomizeHint => '拖动卡片调整顺序，隐藏不需要的卡片。在概览中长按卡片即可直接移动。问题提示始终显示在顶部。';
 
   @override
   String get dashReset => '恢复默认布局';
@@ -5709,16 +5709,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAbout => '关于';
 
   @override
+  String get settingsAppUpdates => '应用更新';
+
+  @override
   String get settingsAppearance => '外观';
 
   @override
   String get settingsData => '数据';
 
   @override
-  String get settingsSecurity => '安全';
+  String get settingsGeneral => '通用';
 
   @override
-  String get settingsServers => '服务器';
+  String get settingsSecurity => '安全';
 
   @override
   String get sharedStorage => '共享存储';
@@ -6378,13 +6381,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalGaveUp => '连接已断开。网络恢复后会重新连接。';
 
   @override
+  String get terminalGraphical => '图形控制台';
+
+  @override
+  String get terminalHelp => '终端帮助';
+
+  @override
   String get terminalHideHint => '隐藏';
 
   @override
   String get terminalInterrupt => '中断（Ctrl+C）';
 
   @override
-  String get terminalIntro => '打开节点的 Shell 或运行中容器的控制台。虚拟机使用浏览器中的图形控制台。';
+  String get terminalIntro => '打开节点的 Shell 或运行中容器的控制台。虚拟机会打开其图形控制台。';
+
+  @override
+  String get terminalIntroSessions => '使用其他页面时，会话会保持打开。文件管理器使用相同的 SSH 连接。';
 
   @override
   String get terminalKeyDown => '下箭头';
@@ -6449,9 +6461,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get terminalTitle => '终端';
-
-  @override
-  String get terminalVmHint => '虚拟机 · 图形控制台';
 
   @override
   String get terminalWaitingForNetwork => '连接中断，正在重新连接…';
@@ -6669,9 +6678,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updatesSubtitle => '在 GitHub 上查找新版本';
-
-  @override
-  String get updatesTitle => '更新';
 
   @override
   String get updatesUnreadable => 'Android 无法读取此 APK 或其签名。';

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/router.dart';
 import 'package:gatget_node/app/updates.dart';
+import 'package:gatget_node/features/settings/settings_page.dart';
 import 'package:gatget_node/features/dashboard/history_data.dart';
 import 'package:gatget_node/features/dashboard/history_page.dart';
 import 'package:gatget_node/features/provisioning/download_page.dart';
@@ -30,7 +31,17 @@ Future<void> checkMainLayout(WidgetTester tester, LayoutConfig c) =>
       await w.visit('${Routes.instance(201)}/config', 'config VM');
       await w.visit('${Routes.instance(100)}/snapshots', 'snapshots');
       await w.visit(Routes.storage, 'storage');
+      await w.visit(Routes.backups, 'backup jobs');
       await w.visit(Routes.settings, 'settings');
+      final about = find.text(l.settingsAbout);
+      await tester.scrollUntilVisible(
+        about,
+        200,
+        scrollable: find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable)).first,
+      );
+      await reveal(tester, about);
+      await tester.tap(about);
+      await w.scrollThrough('settings about');
       await w.visit(Routes.servers, 'servers');
       await w.visit(Routes.certificates, 'certificates');
       await w.visit(Routes.diagnostics, 'diagnostics');

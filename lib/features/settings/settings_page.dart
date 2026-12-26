@@ -12,6 +12,7 @@ import '../../app/router.dart';
 import '../../app/updates.dart';
 import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
+import '../../ui/haptics.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/choice_segments.dart';
@@ -56,7 +57,7 @@ class SettingsPage extends ConsumerWidget {
       body: PageList(
         storageKey: 'settings',
         children: [
-          SectionHeading(l.settingsServers),
+          SectionHeading(l.settingsGeneral),
           ListCard(
             children: [
               NavRow(
@@ -67,10 +68,14 @@ class SettingsPage extends ConsumerWidget {
                 onTap: () => unawaited(context.push(Routes.servers)),
               ),
               NavRow(
-                icon: LucideIcons.shieldCheck,
-                title: l.certificatesTitle,
-                subtitle: l.certificatesSubtitle,
-                onTap: () => unawaited(context.push(Routes.certificates)),
+                icon: LucideIcons.download,
+                title: l.settingsAppUpdates,
+                subtitle: l.updatesSubtitle,
+                value: switch (ref.watch(updateControllerProvider).available) {
+                  final release? => l.updatesAvailableShort(release.version.toString()),
+                  null => null,
+                },
+                onTap: () => unawaited(context.push(Routes.updates)),
               ),
               NavRow(
                 icon: LucideIcons.shield,
@@ -94,14 +99,14 @@ class SettingsPage extends ConsumerWidget {
           ListCard(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(LucideIcons.sunMoon, size: 22),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: NavRow.leadingWidth, child: Icon(LucideIcons.sunMoon, size: 21)),
+                        const SizedBox(width: 12),
                         Text(l.themeTitle, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
                       ],
                     ),
@@ -204,60 +209,16 @@ class SettingsPage extends ConsumerWidget {
                     if (picked != null) await ctrl.update((x) => x.copyWith(lockAfterSeconds: picked));
                   },
                 ),
-            ],
-          ),
-          SectionHeading(l.settingsAbout),
-          ListCard(
-            children: [
               NavRow(
-                icon: LucideIcons.info,
-                title: 'GATGET Node',
-                subtitle: l.aboutTagline,
-                value: ref.watch(packageInfoProvider).value?.version,
-                showChevron: false,
-              ),
-              NavRow(
-                icon: LucideIcons.download,
-                title: l.updatesTitle,
-                subtitle: l.updatesSubtitle,
-                value: switch (ref.watch(updateControllerProvider).available) {
-                  final release? => l.updatesAvailableShort(release.version.toString()),
-                  null => null,
-                },
-                onTap: () => unawaited(context.push(Routes.updates)),
-              ),
-              NavRow(
-                icon: LucideIcons.stethoscope,
-                title: l.diagnosticsTitle,
-                subtitle: l.diagnosticsSubtitle,
-                onTap: () => unawaited(context.push(Routes.diagnostics)),
-              ),
-              NavRow(
-                icon: LucideIcons.eyeOff,
-                title: l.privacyTitle,
-                subtitle: l.privacySubtitle,
-                onTap: () => _showPrivacy(context),
-              ),
-              NavRow(
-                icon: LucideIcons.codeXml,
-                title: l.sourceCode,
-                subtitle: l.sourceCodeHint,
-                trailing: const Icon(LucideIcons.externalLink, size: 18),
-                showChevron: false,
-                onTap: () => unawaited(launchUrl(Uri.parse(projectUrl), mode: LaunchMode.externalApplication)),
-              ),
-              NavRow(
-                icon: LucideIcons.scale,
-                title: l.licenses,
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: 'GATGET Node',
-                  applicationVersion: ref.read(packageInfoProvider).value?.version,
-                  applicationLegalese: l.legalese,
-                ),
+                icon: LucideIcons.shieldCheck,
+                title: l.certificatesTitle,
+                subtitle: l.certificatesSubtitle,
+                onTap: () => unawaited(context.push(Routes.certificates)),
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          const _AboutSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
             child: Text(
@@ -288,46 +249,129 @@ class SettingsPage extends ConsumerWidget {
     final ok = await auth.authenticate(l.lockReasonEnable);
     if (ok) await ctrl.update((x) => x.copyWith(appLock: true));
   }
+}
 
-  void _showPrivacy(BuildContext context) {
+/// What the app is, folded away: only the version is asked for often.
+class _AboutSection extends ConsumerStatefulWidget {
+  const _AboutSection();
+
+  @override
+  ConsumerState<_AboutSection> createState() => _AboutSectionState();
+}
+
+class _AboutSectionState extends ConsumerState<_AboutSection> with AutomaticKeepAliveClientMixin {
+  bool _open = false;
+
+  @override
+  bool get wantKeepAlive => _open;
+
+  void _toggle() {
+    Haptics.selection(ref);
+    setState(() => _open = !_open);
+    updateKeepAlive();
+    if (!_open) return;
+    // It is the last section, so what unfolds would be below the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final l = context.l10n;
-    unawaited(
-      showAppSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.privacyTitle, style: context.text.titleLarge),
-                const SizedBox(height: 12),
-                for (final point in [
-                  l.privacyPoint1,
-                  l.privacyPoint2,
-                  l.privacyPoint3,
-                  l.privacyPoint4,
-                  l.privacyPoint5,
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2, right: 12),
-                          child: Icon(LucideIcons.circleCheck, size: 18, color: context.colors.success),
-                        ),
-                        Expanded(child: Text(point, style: context.text.bodyMedium)),
-                      ],
-                    ),
-                  ),
-              ],
+    final version = ref.watch(packageInfoProvider).value?.version;
+    return ListCard(
+      children: [
+        Semantics(
+          expanded: _open,
+          child: NavRow(
+            icon: LucideIcons.info,
+            title: l.settingsAbout,
+            subtitle: _open ? l.aboutTagline : 'GATGET Node',
+            value: version,
+            trailing: Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 20),
+            showChevron: false,
+            onTap: _toggle,
+          ),
+        ),
+        if (_open) ...[
+          NavRow(
+            icon: LucideIcons.stethoscope,
+            title: l.diagnosticsTitle,
+            subtitle: l.diagnosticsSubtitle,
+            onTap: () => unawaited(context.push(Routes.diagnostics)),
+          ),
+          NavRow(
+            icon: LucideIcons.eyeOff,
+            title: l.privacyTitle,
+            subtitle: l.privacySubtitle,
+            onTap: () => _showPrivacy(context),
+          ),
+          NavRow(
+            icon: LucideIcons.codeXml,
+            title: l.sourceCode,
+            subtitle: l.sourceCodeHint,
+            trailing: const Icon(LucideIcons.externalLink, size: 18),
+            showChevron: false,
+            onTap: () => unawaited(launchUrl(Uri.parse(projectUrl), mode: LaunchMode.externalApplication)),
+          ),
+          NavRow(
+            icon: LucideIcons.scale,
+            title: l.licenses,
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: 'GATGET Node',
+              applicationVersion: version,
+              applicationLegalese: l.legalese,
             ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+void _showPrivacy(BuildContext context) {
+  final l = context.l10n;
+  unawaited(
+    showAppSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.privacyTitle, style: context.text.titleLarge),
+              const SizedBox(height: 12),
+              for (final point in [l.privacyPoint1, l.privacyPoint2, l.privacyPoint3, l.privacyPoint4, l.privacyPoint5])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, right: 12),
+                        child: Icon(LucideIcons.circleCheck, size: 18, color: context.colors.success),
+                      ),
+                      Expanded(child: Text(point, style: context.text.bodyMedium)),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

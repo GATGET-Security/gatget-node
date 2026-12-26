@@ -102,46 +102,102 @@ class _DashboardContent extends ConsumerWidget {
       // problem with the time of the last data and a retry.
       builder: (context, ts, _) {
         final o = ts.value;
-        return PageList(
-          storageKey: 'dashboard',
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        final shown = layout.shown.toList();
+        return RefreshIndicator(
           onRefresh: () async {
             DashboardPage.refresh(ref);
             await refreshProvider(ref, overviewProvider.future);
           },
-          children: [
-            const ConnectionNotice(),
-            const AlertsSection(),
-            for (final (i, card) in layout.shown.indexed)
-              KeyedSubtree(
-                key: ValueKey(card),
-                child: switch (card) {
-                  DashboardCard.load => Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
-                    child: _LoadCard(overview: o),
+          child: CustomScrollView(
+            key: const PageStorageKey('dashboard'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Never moves: nobody should lose sight of a problem.
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.list(children: const [ConnectionNotice(), AlertsSection()]),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverReorderableList(
+                  itemCount: shown.length,
+                  onReorderStart: (_) => Haptics.heavy(ref),
+                  onReorderItem: (from, to) {
+                    if (from == to) return;
+                    Haptics.selection(ref);
+                    unawaited(
+                      ref
+                          .read(settingsProvider.notifier)
+                          .update((s) => s.copyWith(dashboard: s.dashboard.moveShown(from, to))),
+                    );
+                  },
+                  proxyDecorator: (child, _, animation) => _Lifted(animation: animation, child: child),
+                  itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
+                    key: ValueKey(shown[i]),
+                    index: i,
+                    enabled: shown.length > 1,
+                    child: switch (shown[i]) {
+                      DashboardCard.load => Padding(
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+                        child: _LoadCard(overview: o),
+                      ),
+                      DashboardCard.instances => _InstanceCounters(overview: o),
+                      DashboardCard.favorites => _FavoritesSection(overview: o),
+                      DashboardCard.activity => const _ActivitySection(),
+                    },
                   ),
-                  DashboardCard.instances => _InstanceCounters(overview: o),
-                  DashboardCard.favorites => _FavoritesSection(overview: o),
-                  DashboardCard.activity => const _ActivitySection(),
-                },
+                ),
               ),
-            if (layout.shown.isEmpty)
-              Card(
-                child: EmptyHint(icon: LucideIcons.layoutDashboard, text: context.l10n.dashAllHidden),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: SliverList.list(
+                  children: [
+                    if (shown.isEmpty)
+                      Card(
+                        child: EmptyHint(icon: LucideIcons.layoutDashboard, text: context.l10n.dashAllHidden),
+                      ),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => unawaited(showDashboardCustomize(context)),
+                        icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
+                        label: Text(context.l10n.dashCustomize),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => unawaited(showDashboardCustomize(context)),
-                icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
-                label: Text(context.l10n.dashCustomize),
-              ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
+}
+
+/// A card while it is dragged: a little larger, above the others.
+class _Lifted extends StatelessWidget {
+  const _Lifted({required this.animation, required this.child});
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) {
+      final t = Curves.easeOut.transform(animation.value);
+      return Transform.scale(
+        scale: 1 + 0.02 * t,
+        child: Material(
+          elevation: 10 * t,
+          color: context.theme.scaffoldBackgroundColor,
+          borderRadius: BorderRadius.circular(18),
+          child: child,
+        ),
+      );
+    },
+    child: child,
+  );
 }
 
 class _LoadCard extends ConsumerWidget {

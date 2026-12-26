@@ -1087,7 +1087,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dashCustomizeHint =>
-      'Seret kartu ke urutan yang kamu mau dan sembunyikan yang tidak diperlukan. Masalah selalu tetap di atas.';
+      'Seret kartu ke urutan yang kamu mau dan sembunyikan yang tidak diperlukan. Di ringkasan, tekan lama sebuah kartu untuk memindahkannya. Masalah selalu tetap di atas.';
 
   @override
   String get dashReset => 'Pulihkan tata letak bawaan';
@@ -5932,16 +5932,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsAbout => 'Tentang';
 
   @override
+  String get settingsAppUpdates => 'Pembaruan aplikasi';
+
+  @override
   String get settingsAppearance => 'Tampilan';
 
   @override
   String get settingsData => 'Data';
 
   @override
-  String get settingsSecurity => 'Keamanan';
+  String get settingsGeneral => 'Umum';
 
   @override
-  String get settingsServers => 'Server';
+  String get settingsSecurity => 'Keamanan';
 
   @override
   String get sharedStorage => 'Storage bersama';
@@ -6620,6 +6623,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get terminalGaveUp => 'Koneksi terputus. Akan dihubungkan ulang saat jaringan kembali.';
 
   @override
+  String get terminalGraphical => 'Konsol grafis';
+
+  @override
+  String get terminalHelp => 'Bantuan terminal';
+
+  @override
   String get terminalHideHint => 'Sembunyikan';
 
   @override
@@ -6627,7 +6636,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get terminalIntro =>
-      'Buka shell di node atau konsol container yang sedang berjalan. VM menggunakan konsol grafis di browser.';
+      'Buka shell di node atau konsol container yang sedang berjalan. VM membuka konsol grafisnya.';
+
+  @override
+  String get terminalIntroSessions =>
+      'Sesi tetap terbuka saat kamu memakai tampilan lain. Pengelola file memakai koneksi SSH yang sama.';
 
   @override
   String get terminalKeyDown => 'Panah bawah';
@@ -6693,9 +6706,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get terminalTitle => 'Terminal';
-
-  @override
-  String get terminalVmHint => 'VM · konsol grafis';
 
   @override
   String get terminalWaitingForNetwork => 'Koneksi terganggu, menghubungkan ulang…';
@@ -6919,9 +6929,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updatesSubtitle => 'Cari versi baru di GitHub';
-
-  @override
-  String get updatesTitle => 'Pembaruan';
 
   @override
   String get updatesUnreadable => 'Android tidak dapat membaca APK atau tanda tangannya.';

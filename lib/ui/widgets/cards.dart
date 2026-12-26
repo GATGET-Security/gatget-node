@@ -95,18 +95,26 @@ class ListCard extends StatelessWidget {
 
 /// Heading above a group of cards ("Favoriten", "Allgemein" …).
 class SectionHeading extends StatelessWidget {
-  const SectionHeading(this.text, {super.key, this.trailing});
+  const SectionHeading(this.text, {super.key, this.trailing, this.dense = false});
 
   final String text;
+
+  /// Closer to what is around it, for headings with a button in their row.
+  final bool dense;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+    padding: dense ? const EdgeInsets.fromLTRB(4, 6, 0, 0) : const EdgeInsets.fromLTRB(4, 16, 4, 6),
     child: Row(
       children: [
         Expanded(child: Text(text, style: context.text.titleMedium?.copyWith(fontSize: 16))),
-        ?trailing,
+        // A long button breaks its line instead of running out of the screen.
+        if (trailing != null)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.6),
+            child: trailing,
+          ),
       ],
     ),
   );
@@ -125,6 +133,7 @@ class NavRow extends StatelessWidget {
     this.onTap,
     this.showChevron = true,
     this.danger = false,
+    this.end = 14,
   });
 
   final IconData? icon;
@@ -137,6 +146,12 @@ class NavRow extends StatelessWidget {
   final bool showChevron;
   final bool danger;
 
+  /// Room at the end of the row; less where a button with its own ends it.
+  final double end;
+
+  /// Icons of all kinds take the same room, so that the titles line up.
+  static const leadingWidth = 24.0;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -146,15 +161,20 @@ class NavRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: EdgeInsetsDirectional.fromSTEB(14, 8, end, 8),
           child: Row(
             children: [
-              if (leading != null)
-                Padding(padding: const EdgeInsets.only(right: 12), child: leading)
-              else if (icon != null)
+              if (leading != null || icon != null)
                 Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Icon(icon, size: 21, color: color),
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: leadingWidth),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: leading ?? Icon(icon, size: 21, color: color),
+                    ),
+                  ),
                 ),
               Expanded(
                 child: Column(

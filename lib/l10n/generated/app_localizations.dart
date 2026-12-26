@@ -1895,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashCustomizeHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag the cards into your order and hide what you do not need. Problems always stay at the top.'**
+  /// **'Drag the cards into your order and hide what you do not need. On the overview itself, press and hold a card to move it. Problems always stay at the top.'**
   String get dashCustomizeHint;
 
   /// No description provided for @dashReset.
@@ -10064,6 +10064,12 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAbout;
 
+  /// No description provided for @settingsAppUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get settingsAppUpdates;
+
   /// No description provided for @settingsAppearance.
   ///
   /// In en, this message translates to:
@@ -10076,17 +10082,17 @@ abstract class AppLocalizations {
   /// **'Data'**
   String get settingsData;
 
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
   /// No description provided for @settingsSecurity.
   ///
   /// In en, this message translates to:
   /// **'Security'**
   String get settingsSecurity;
-
-  /// No description provided for @settingsServers.
-  ///
-  /// In en, this message translates to:
-  /// **'Servers'**
-  String get settingsServers;
 
   /// No description provided for @sharedStorage.
   ///
@@ -11246,6 +11252,18 @@ abstract class AppLocalizations {
   /// **'Connection lost. Reconnects when the network is back.'**
   String get terminalGaveUp;
 
+  /// No description provided for @terminalGraphical.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphical console'**
+  String get terminalGraphical;
+
+  /// No description provided for @terminalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'About the terminal'**
+  String get terminalHelp;
+
   /// No description provided for @terminalHideHint.
   ///
   /// In en, this message translates to:
@@ -11261,8 +11279,14 @@ abstract class AppLocalizations {
   /// No description provided for @terminalIntro.
   ///
   /// In en, this message translates to:
-  /// **'Open a shell on a node or the console of a running container. VMs use the graphical console in the browser.'**
+  /// **'Open a shell on a node or the console of a running container. VMs open their graphical console.'**
   String get terminalIntro;
+
+  /// No description provided for @terminalIntroSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions stay open while you use other views. The file manager uses the same SSH connections.'**
+  String get terminalIntroSessions;
 
   /// No description provided for @terminalKeyDown.
   ///
@@ -11377,12 +11401,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terminal'**
   String get terminalTitle;
-
-  /// No description provided for @terminalVmHint.
-  ///
-  /// In en, this message translates to:
-  /// **'VM · graphical console'**
-  String get terminalVmHint;
 
   /// No description provided for @terminalWaitingForNetwork.
   ///
@@ -11773,12 +11791,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look for a new version on GitHub'**
   String get updatesSubtitle;
-
-  /// No description provided for @updatesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates'**
-  String get updatesTitle;
 
   /// No description provided for @updatesUnreadable.
   ///

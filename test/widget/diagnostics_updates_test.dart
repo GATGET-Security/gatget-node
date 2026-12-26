@@ -126,6 +126,12 @@ void main() {
     await tester.tap(find.byTooltip('Settings').first);
     await settle(tester, steps: 4);
     final list = find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable)).first;
+    if (title == 'Diagnostics') {
+      await tester.scrollUntilVisible(find.text('About'), 200, scrollable: list);
+      await settle(tester, steps: 2);
+      await tester.tap(find.text('About'));
+      await settle(tester, steps: 4);
+    }
     await tester.scrollUntilVisible(find.text(title), 200, scrollable: list);
     await tester.ensureVisible(find.text(title));
     await settle(tester, steps: 2);
@@ -203,7 +209,7 @@ void main() {
     await settle(tester);
     expect(service.checks, 0, reason: 'no automatic check unless the user turns it on');
 
-    await openSettingsRow(tester, 'Updates');
+    await openSettingsRow(tester, 'App updates');
     expect(find.byType(UpdatesPage), findsOneWidget);
     expect(find.text('AA:11'), findsOneWidget, reason: 'installed signing certificate');
     await tapKey(tester, 'update-check');
@@ -231,7 +237,7 @@ void main() {
     );
     await container.read(serversProvider.notifier).addDemo();
     await settle(tester);
-    await openSettingsRow(tester, 'Updates');
+    await openSettingsRow(tester, 'App updates');
     await tapKey(tester, 'update-check');
     expect(find.text('Version 9.9.9 is available'), findsOneWidget);
 
@@ -261,7 +267,7 @@ void main() {
     // The automatic check (turned on) found the release: a badge and a hint.
     expect(container.read(updateControllerProvider).available?.version.toString(), '9.9.9');
     expect(find.byType(Badge), findsWidgets);
-    await openSettingsRow(tester, 'Updates');
+    await openSettingsRow(tester, 'App updates');
 
     await tapKey(tester, 'update-download');
     expect(find.text('All checks passed.'), findsOneWidget);

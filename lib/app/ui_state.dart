@@ -54,6 +54,17 @@ class InstanceListController extends Notifier<InstanceListState> {
   void clear() => state = InstanceListState(sort: state.sort);
 }
 
+/// A second tap on the main view that is open anyway, by its place in the
+/// navigation bar: views with two halves change to the other one.
+final areaSwitchProvider = NotifierProvider<AreaSwitch, ({int branch, int count})>(AreaSwitch.new);
+
+class AreaSwitch extends Notifier<({int branch, int count})> {
+  @override
+  ({int branch, int count}) build() => (branch: -1, count: 0);
+
+  void ask(int branch) => state = (branch: branch, count: state.count + 1);
+}
+
 /// Terminal fullscreen hides the navigation bar and system bars.
 final terminalFullscreenProvider = NotifierProvider<FullscreenController, bool>(FullscreenController.new);
 

@@ -82,6 +82,10 @@ profile.
   under a muted `TickerMode`, which also pauses its providers.
 - **Links to a half** use `context.openArea(Routes.backups)`: it marks each call as a new wish, so the same
   link works twice and closes pages on top that have no address of their own.
+- **A tap on the open main view** first closes what lies on top. At its root, Maintenance and Data change to
+  the other half (`areaSwitchProvider`); no address changes, so nothing is opened or closed.
+- **Cards of the overview** are moved by press and hold, in a `SliverReorderableList` below the alerts, or in
+  "Customise". Both save through `DashboardLayout`.
 
 ## Data flow and refresh
 

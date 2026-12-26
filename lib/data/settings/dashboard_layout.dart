@@ -47,6 +47,19 @@ final class DashboardLayout {
     return DashboardLayout._(next, hidden);
   }
 
+  /// The same among the [shown] cards. Hidden ones keep their place.
+  DashboardLayout moveShown(int from, int to) {
+    final visible = shown.toList();
+    if (from < 0 || from >= visible.length) return this;
+    final card = visible.removeAt(from);
+    visible.insert(to.clamp(0, visible.length), card);
+    final next = visible.iterator;
+    return DashboardLayout._([
+      for (final c in order)
+        if (hidden.contains(c)) c else (next..moveNext()).current,
+    ], hidden);
+  }
+
   DashboardLayout show(DashboardCard card, {required bool visible}) =>
       DashboardLayout._(order, visible ? hidden.difference({card}) : {...hidden, card});
 

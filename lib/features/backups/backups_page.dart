@@ -225,7 +225,22 @@ class _TargetRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(storage.name, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                    // Long states move below the name.
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          Text(storage.name, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                          if (!storage.readable)
+                            Pill(label: l.outcomeUnknown, icon: LucideIcons.eyeOff)
+                          else if (warning != SpaceWarning.none)
+                            Pill(label: context.spaceLabel(warning), tone: spaceTone(warning)),
+                        ],
+                      ),
+                    ),
                     Text(
                       [
                         context.storageKindLabel(storage),
@@ -237,10 +252,6 @@ class _TargetRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!storage.readable)
-                Pill(label: l.outcomeUnknown, icon: LucideIcons.eyeOff)
-              else if (warning != SpaceWarning.none)
-                Pill(label: context.spaceLabel(warning), tone: spaceTone(warning)),
             ],
           ),
           if (s.total > 0) ...[
@@ -302,8 +313,18 @@ class _JobCard extends ConsumerWidget {
           Icon(icon, size: 16, color: c.textMuted),
           const SizedBox(width: 8),
           SizedBox(width: 96, child: Text(label, style: muted)),
-          Expanded(child: Text(value, style: context.text.bodyMedium)),
-          if (trailing != null) ...[const SizedBox(width: 6), trailing],
+          // The label moves below the value where both do not fit in a line.
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                Text(value, style: context.text.bodyMedium),
+                ?trailing,
+              ],
+            ),
+          ),
         ],
       ),
     );

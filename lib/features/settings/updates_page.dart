@@ -33,7 +33,7 @@ class UpdatesPage extends ConsumerWidget {
     final ctrl = ref.read(updateControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.updatesTitle)),
+      appBar: AppBar(title: Text(l.settingsAppUpdates)),
       body: PageList(
         children: [
           SectionCard(child: Text(l.updatesIntro, style: context.text.bodyMedium)),
@@ -117,7 +117,7 @@ class _StatusCard extends StatelessWidget {
       ),
     ];
     return SectionCard(
-      title: l.updatesTitle,
+      title: l.settingsAppUpdates,
       icon: LucideIcons.download,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
