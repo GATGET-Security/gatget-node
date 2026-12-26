@@ -210,6 +210,33 @@ class Lab:
             self.press('Downloads?', seconds=8)
             return self.press(re.escape(name), seconds=15)
 
+    def documents(self, name):
+        """A folder of the phone as another app would have made it."""
+        folder = f'/sdcard/Documents/{name}'
+        adb('shell', f'rm -rf {folder}; mkdir -p "{folder}/sub dir"; printf one >{folder}/one.txt; '
+                     f'printf two >"{folder}/sub dir/two.txt"', check=True)
+
+    def pick_folder(self, name):
+        """Hands a folder below Documents to the app, in Android's own dialogs."""
+        phone = {adb('shell', c).strip() for c in ('getprop ro.product.model', 'settings get global device_name')}
+        storage = '|'.join(re.escape(x) for x in phone if x and x != 'null') + '|Internal (shared )?storage'
+        self.press('Show roots|Open navigation drawer')
+        time.sleep(1)
+        self.press(storage)
+        time.sleep(1)
+        self.press('Documents')
+        self.press(re.escape(name))
+        time.sleep(1)
+        self.press('(?i)use this folder|select')
+        self.press('(?i)allow')
+
+    def synchronise(self):
+        """Android's clock says that it is time for every planned job."""
+        jobs = re.findall(rf'JOB #\w+/(\d+):.*{re.escape(APP)}/\S*SyncJobService', adb('shell', 'dumpsys', 'jobscheduler'))
+        for job in sorted(set(jobs)):
+            print(job, adb('shell', 'cmd', 'jobscheduler', 'run', '-f', APP, job).strip(), flush=True)
+        return len(set(jobs))
+
     def handle(self, path, q):
         one = lambda k, d='': q.get(k, [d])[0]
         match path:
@@ -238,6 +265,14 @@ class Lab:
                 self.press(one('what'))
             case '/pick':
                 self.pick(one('name'))
+            case '/documents':
+                self.documents(one('name'))
+            case '/pick_folder':
+                self.pick_folder(one('name'))
+            case '/tree':
+                return sorted(adb('shell', f'cd /sdcard/Documents/{one("name")} && find . -type f').split('\n'))
+            case '/synchronise':
+                return self.synchronise()
             case '/back':
                 adb('shell', 'input', 'keyevent', '4')
             case '/state':

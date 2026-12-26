@@ -11,6 +11,9 @@ import 'package:gatget_node/app/diagnostics.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/remote_access.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/app/share_providers.dart';
+import 'package:gatget_node/app/ssh_providers.dart';
+import 'package:gatget_node/app/sync_providers.dart';
 import 'package:gatget_node/app/vpn_profiles.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
@@ -18,6 +21,8 @@ import 'package:gatget_node/data/files/sftp_fs.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/ssh/ssh_host.dart';
 import 'package:gatget_node/data/ssh/ssh_session.dart';
+import 'package:gatget_node/data/sync/sync_pair.dart';
+import 'package:gatget_node/data/sync/sync_platform.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/main.dart' as gatget;
 import 'package:integration_test/integration_test.dart';
@@ -39,6 +44,7 @@ void main() {
     await gatget.main();
   }
 
+  flow('a folder of the phone, also while the app is not looked at', start, _folder, demo: false, minutes: 10);
   flow('remote access from the first setup to all kinds of networks', start, _journey, demo: false, minutes: 30);
 }
 
@@ -73,6 +79,87 @@ final class _TrustNew implements SshPrompter {
   Future<bool> confirmHostKey(SshHost host, SshHostKey key) async => true;
   @override
   dynamic noSuchMethod(Invocation i) => null;
+}
+
+/// A real folder behind Android's own dialogs, and Android's own clock. No
+/// Proxmox server is set up.
+Future<void> _folder(Robot r) async {
+  final l = r.l;
+  const name = 'gatget-test';
+  await _phone(at: 'home', wifi: true);
+  await _lab('/documents', {'name': name});
+  await r.press(l.welcomeAlone);
+  await r.settle(1500);
+  await r.press(l.shAdd);
+  final picked = _lab('/pick_folder', {'name': name});
+  await r.tap(l.shKindDevice);
+  await picked;
+  await r.until('folder added', () => r.app.read(shareHostsProvider).isNotEmpty);
+  final phone = r.app.read(shareHostsProvider).single;
+  expect((phone.name, phone.address), (name, 'Documents/$name'));
+
+  final connection = await r.app.read(deviceFoldersProvider).open(phone.path);
+  final fs = await connection.open();
+  final ops = FileOperations(fs);
+  expect(
+    [for (final f in await fs.list('/')) (f.name, f.isDirectory, f.size)],
+    [('one.txt', false, 3), ('sub dir', true, 0)],
+  );
+  final large = Uint8List.fromList(List.generate(5 << 20, (i) => i * 31 >> 3 & 0xff));
+  Future<List<int>> content(String path, [int from = 0]) async => [await for (final c in fs.read(path, offset: from)) ...c];
+  await ops.writeFile(
+    target: '/sub dir/large.bin',
+    size: large.length,
+    open: (at) => Stream.value(Uint8List.sublistView(large, at)),
+    verify: true,
+  );
+  expect(await content('/sub dir/large.bin', 1 << 20), large.sublist(1 << 20));
+  await fs.rename('/sub dir/large.bin', '/large.bin');
+  await fs.rename('/one.txt', '/One.txt');
+  await expectLater(fs.rename('/large.bin', '/One.txt'), throwsA(isA<RemoteFsException>()));
+  await fs.makeDirectory('/empty');
+  await fs.removeDirectory('/empty');
+  await expectLater(fs.removeDirectory('/sub dir'), throwsA(isA<RemoteFsException>()));
+  expect(await _lab('/tree', {'name': name}), containsAll(['./One.txt', './large.bin', './sub dir/two.txt']));
+  await connection.close();
+
+  debugPrint('=== synchronised when Android says so');
+  String? pin;
+  final key = (await _lab('/ssh'))! as String;
+  const server = SshHost(id: 'nas', name: 'NAS', host: _server, username: 'root', auth: SshAuthMethod.key);
+  final ssh = await SftpConnection.connect(
+    host: server,
+    credentials: SshCredentials(privateKey: key),
+    prompter: _TrustNew(),
+    onPin: (p) async => pin = p.fingerprint,
+  );
+  final there = await ssh.open();
+  final target = '/tmp/gatget-sync-${DateTime.now().microsecondsSinceEpoch}';
+  await there.makeDirectory(target);
+  await r.app.read(sshHostsProvider.notifier).save(server.copyWith(hostKeyFingerprint: pin), privateKey: key);
+  // The open app is not told, otherwise it might be faster than Android.
+  final pair = SyncPair(
+    id: 'pair',
+    name: 'Pair',
+    left: SyncPlace(phone.id, '/'),
+    right: SyncPlace('nas', target),
+    schedule: const SyncSchedule(every: Duration(hours: 1), unmetered: false),
+  );
+  await r.app.read(keyValueStoreProvider).setString('sync.pairs', SyncPair.encodeList([pair]));
+  await const AndroidSyncPlatform().schedule([pair]);
+  Future<List<SyncRun>> runs() => r.app.read(syncFilesProvider).runs('pair');
+  expect(await _lab('/synchronise'), 1);
+  for (var i = 0; i < 90 && (await runs()).isEmpty; i++) {
+    await r.settle(1000);
+  }
+  final run = (await runs()).single;
+  expect((run.stop, run.report?.toRight), (null, 3));
+  expect(run.report?.trouble, isEmpty);
+  expect([for (final f in await there.list(target)) f.name]..sort(), ['One.txt', 'large.bin', 'sub dir']);
+  expect([await for (final c in there.read('$target/large.bin')) ...c], large);
+  await ssh.close();
+  await const AndroidSyncPlatform().schedule(const []);
+  expect(await _lab('/synchronise'), 0, reason: 'nothing is planned any more');
 }
 
 extension on Robot {
