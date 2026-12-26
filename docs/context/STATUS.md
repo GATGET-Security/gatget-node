@@ -3,13 +3,12 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, ready to publish, **not merged and not released**. Public: 0.12.1 (beta)
+**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, public since 2026-12-26 (beta)
 
 ## State
 
-0.13.0 is ready in pull request #23 (`claude/lucid-noether-sx1199`); the owner decides on the
-merge, which publishes it. It contains #24: releases wait for the tests of SMB, WebDAV
-and between systems. So the check *Release process* waits for the owner's approval. New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
+0.13.0 is public. From this version on, releases also wait for the tests of SMB, WebDAV and
+between systems (`shares.yml`). New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
 servers, shares, clouds and the phone (0040, 0041), synchronisation (0042), transfers that
 survive the app (0043), use without Proxmox (0044), Docker kinds that are recognised, and an
 APK without libraries for x86_64.
@@ -46,6 +45,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 | 0.12.0, Proxmox VE 9 and 8 | all live tests pass on `7da22b1`. On the way there: requests without an answer on connections Proxmox was closing (the app kept idle ones too long; fixed, not seen since), and version 8 answers with an error for drives without SMART (the app explains it, test added). Once, on 8, Proxmox gave up twice in a row on a forced stop after its own 10 seconds |
 | 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
 | Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
+| Release 0.13.0 | public on 2026-12-26 with the first run (52024109843), all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `1211b8a`, checksum and certificate right, version code 518364 after 517790, ARM libraries only. The update code of 0.12.1 finds it, downloads it and has no objection. Not installed over 0.12.1 on a device by us |
 | Release 0.12.1 | public on 2026-12-26 with the first run, all its tests green (Android 7, 14, 15, 16, remote access, Proxmox VE 8 and 9, Docker, SFTP). Looked at from outside: pre-release, immutable, tag at the tested commit `e28776e`, checksum and certificate right, version code 517790 after 517565. The update code of 0.12.0 finds and downloads it. Not installed over 0.12.0 on a device by us. Before the merge `adb install` hung on Android 7 in both attempts of one run, before any test; that job was run again and passed. If it comes back: restart Android before the second attempt (`tool/emulator/flows.sh`) |
 
 ## Validation debt
@@ -139,8 +139,8 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 ## Next steps
 
-1. **0.13.0:** the owner approves *Release process* in #23, then it can be merged. If that is not on 2026-12-26, correct the date in `CHANGELOG.md` first. The merge into `main` starts the release by itself.
-2. After the release: look at it from outside (`release.md`), install it over 0.12.1.
+1. **0.13.0 on a real phone:** install it over 0.12.1, then synchronise folders that may break.
+2. Reports from the public beta.
 3. The password field for screen readers (see validation debt).
 4. Validation debt of 0.13.0, reports from the public beta.
 5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
