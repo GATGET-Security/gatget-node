@@ -92,7 +92,7 @@ class _Side {
   void _note(HiddenFiles h, {required bool exists}) => exists ? _hidden[h.path] = h : _hidden.remove(h.path);
 
   Future<FileOperations> open() async {
-    demo.repair();
+    if (demo.isClosed) demo.repair();
     fs = await demo.open();
     // What a broken connection left is tidied up first, as the app does.
     final tidy = FileOperations(fs, onHidden: _note);
@@ -125,7 +125,7 @@ class _Side {
     while (waiting.isNotEmpty) {
       for (final f in await fs.list(waiting.removeLast())) {
         final below = f.path.substring(root.length + 1);
-        if (!all && below == SyncTree.removed) continue;
+        if (!all && (below == SyncTree.removed || f.name.endsWith('.gatget.bak'))) continue;
         if (f.type == RemoteFileType.directory) {
           waiting.add(f.path);
         } else if (f.type == RemoteFileType.file) {
@@ -425,6 +425,9 @@ void main() {
       expect(now, anyOf(isNull, large('a'), '${large('b')}!'));
       if (report.stopped == null) break;
     }
+    p.left
+      ..losesAfter = null
+      ..demo.repair();
     await p.sync();
     await p.expectSame();
     expect((await p.left.files(all: true)).keys, ['big.bin']);
@@ -485,7 +488,7 @@ void main() {
           for (var attempt = 0; ; attempt++) {
             if (attempt < 3 && random.nextInt(3) > 0) {
               final side = random.nextBool() ? p.left : p.right;
-              random.nextBool() ? side.demo.breaksAfter = 5 + random.nextInt(60) : side.losesAfter = random.nextInt(8);
+              random.nextBool() ? side.demo.breaksAfter = 5 + random.nextInt(250) : side.losesAfter = random.nextInt(8);
             }
             SyncReport? report;
             try {

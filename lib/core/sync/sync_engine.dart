@@ -384,6 +384,18 @@ final class SyncEngine {
         }
       }
     }
+    if (resume != null && as != null && await to.isGone(resume)) {
+      // It got its name, and only the answer was lost. Its content proves it.
+      final there = await to.look(as);
+      if (there?.type == RemoteFileType.file && there!.size == source.size) {
+        final sums = await Future.wait([_sum(from.fs, source), _sum(to.fs, there)]);
+        if (sameBytes(sums[0], sums[1])) {
+          _fresh = as;
+          return;
+        }
+      }
+      resume = null;
+    }
     if (resume == null && i.size >= _large) await _dropPending();
     final target = as ?? path;
     final room = i.size >= _small ? await to.fs.fileSystem(RemotePath.parent(target)) : null;
@@ -391,6 +403,12 @@ final class SyncEngine {
       throw RemoteFsException(FileFailure.noSpace, target);
     }
     HiddenFiles? started = resume;
+    SyncPending pending(HiddenFiles hidden) => SyncPending(
+      path: i.key,
+      toRight: i.toRight,
+      source: SyncMark.of(source),
+      hidden: {...hidden.toJson(), 'at': hidden.path},
+    );
     try {
       await to.writeFile(
         target: target,
@@ -417,24 +435,27 @@ final class SyncEngine {
           await _parent(i.toRight, target);
           await _same(from, source);
         },
-        onStarted: (hidden) => started = hidden,
+        onStarted: (hidden) {
+          started = hidden;
+          if (i.size < _large) return;
+          // Also if the app ends without another word.
+          state.pending = pending(hidden);
+          unawaited(save());
+        },
         onProgress: (n) {
           _moving[i.key] = n;
           _tell();
         },
       );
-      if (i.size >= _large) state.pending = null;
-      if (as != null) _fresh = as;
+      if (as != null) {
+        // Until the exchange it is still on its way.
+        _fresh = as;
+      } else if (i.size >= _large) {
+        state.pending = null;
+      }
     } on RemoteFsException catch (e) {
       if (i.size >= _large) {
-        state.pending = _isLost(e) && started != null
-            ? SyncPending(
-                path: i.key,
-                toRight: i.toRight,
-                source: SyncMark.of(source),
-                hidden: {...started!.toJson(), 'at': started!.path},
-              )
-            : null;
+        state.pending = _isLost(e) && started != null ? pending(started!) : null;
       }
       rethrow;
     }
@@ -445,8 +466,11 @@ final class SyncEngine {
   Future<void> _dropPending() async {
     final p = state.pending;
     if (p == null) return;
+    final ops = _side(p.toRight), hidden = HiddenFiles.fromJson(p.hidden['at']! as String, p.hidden);
     try {
-      await _side(p.toRight).discard(HiddenFiles.fromJson(p.hidden['at']! as String, p.hidden));
+      await ops.discard(hidden);
+      final fresh = hidden.target;
+      if (fresh.endsWith('.new.gatget.tmp') && await ops.look(fresh) != null) await ops.fs.removeFile(fresh);
     } on RemoteFsException catch (e) {
       if (_isLost(e)) rethrow;
     }
@@ -523,6 +547,7 @@ final class SyncEngine {
     );
     final old = keeps ? await _removedPath(i.toRight, i.path) : '$stem.old.gatget.tmp';
     await _same(to, target);
+    state.pending = null;
     state.swap = SyncSwap(right: i.toRight, target: target.path, fresh: _fresh, old: old);
     await save();
     await fs.rename(target.path, old);
