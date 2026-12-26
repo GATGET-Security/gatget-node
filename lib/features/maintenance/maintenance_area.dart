@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/maintenance_summary.dart';
 import '../../app/providers.dart';
+import '../../app/shell.dart' show maintenanceBranch;
 import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/add_button.dart';
@@ -23,6 +24,7 @@ class MaintenanceArea extends ConsumerWidget {
     final l = context.l10n;
     final due = ref.watch(maintenanceBadgeProvider) ?? 0;
     return AreaPage(
+      branch: maintenanceBranch,
       title: l.navMaintenance,
       request: request,
       initial: ref.read(settingsProvider).maintenanceTab.index,

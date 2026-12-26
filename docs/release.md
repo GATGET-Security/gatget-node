@@ -74,7 +74,7 @@ You need:
 7. **Store the signing secrets:** `tool/release/set_github_secrets.sh`. It asks for the password once, checks it against the keystore, shows the fingerprint and asks before uploading. It refuses an unprotected environment.
 8. **Tests:** the workflows *CI*, *Android*, *Remote access*, *Proxmox VE*, *Docker* and *SFTP* must be green for the code of the release. A result counts as long as nothing it tests has changed since.
 9. **Publish the release** (section "Publishing a release"), from here on in a browser.
-10. Install the APK from the release page on a phone (uninstall a test build first), then check Settings → Updates.
+10. Install the APK from the release page on a phone (uninstall a test build first), then check Settings → App updates.
 11. **Tidy up:** delete the clone and working copies of the keystore you do not need.
 
 ### Secrets by hand (without `gh`)
@@ -195,7 +195,7 @@ against intent: a pull request runs its own copy of that check, so a change of
 
 ## In-app update check
 
-Settings → Updates. Off by default.
+Settings → App updates. Off by default.
 
 - It sends one anonymous request to `api.github.com/repos/GATGET-Security/gatget-node/releases`. An installed beta (0.x or with a label) is told about pre-releases and final versions, a final version only about final ones. Drafts are never considered.
 - While the repository is private, GitHub answers with 404 and the app says that no public release is visible. No credentials are ever stored in the app.

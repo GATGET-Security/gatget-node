@@ -56,6 +56,28 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('what the terminal opens is explained behind the question mark', (tester) async {
+    final app = await pumpApp(tester, prefs: {'settings': '{"lang":"en","refresh":0}'});
+    await app.read(serversProvider.notifier).addDemo();
+    app.read(routerProvider).go(Routes.terminal);
+    await settle(tester);
+    final text = find.textContaining('Open a shell on a node');
+    expect(text, findsNothing);
+    final help = find.byTooltip('About the terminal');
+    final button = find.ancestor(of: help, matching: find.byType(IconButton));
+    expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+    await tester.tap(help);
+    await settle(tester);
+    expect(text, findsOneWidget);
+    await systemBack(tester);
+    await settle(tester);
+    // An open session needs the room for its own actions.
+    await tester.tap(find.text('Shell on pve'));
+    await settle(tester);
+    expect(help, findsNothing);
+    await unmountApp(tester);
+  });
+
   testWidgets('a changed host key blocks the connection without asking', (tester) async {
     final container = await pumpApp(tester, prefs: {});
     await container.read(serversProvider.notifier).addDemo();

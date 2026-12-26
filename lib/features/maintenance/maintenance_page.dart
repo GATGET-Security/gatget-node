@@ -117,10 +117,12 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
         ],
         SectionHeading(
           l.mntSystems,
+          dense: true,
           trailing: kinds.length < 2
               ? null
               : PopupMenuButton<SystemKind?>(
                   tooltip: l.mntFilterKind,
+                  style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
                   icon: Icon(LucideIcons.listFilter, color: kind == null ? null : context.theme.colorScheme.primary),
                   initialValue: kind,
                   // `null` counts as a dismissed menu, so "all" has its own
@@ -140,8 +142,9 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
               for (final f in SystemFilter.values)
                 if (f == SystemFilter.all || f == _filter || summary.systems.any((s) => f.matches(s, now)))
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
+                      visualDensity: VisualDensity.compact,
                       label: Text(_filterLabel(context, f)),
                       selected: _filter == f,
                       onSelected: (_) => setState(() => _filter = f),
@@ -150,7 +153,7 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         if (matching.isEmpty)
           Card(
             child: EmptyHint(icon: LucideIcons.circleCheck, text: l.mntFilterEmpty),
@@ -392,7 +395,7 @@ class SystemRow extends ConsumerWidget {
       if (support == SupportPhase.endingSoon) l.mntSupportEndingShort,
     ].join(' · ');
     return NavRow(
-      leading: guest != null ? GuestIcon(guest) : Icon(systemIcon(s.target.kind), size: 22),
+      leading: guest != null ? GuestIcon(guest) : Icon(systemIcon(s.target.kind), size: 23),
       title: s.target.name,
       subtitle: subtitle,
       trailing: checking

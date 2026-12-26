@@ -19,6 +19,7 @@ import 'package:gatget_node/app/file_transfers.dart';
 import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/app/updates.dart';
 import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/core/files/files.dart';
 import 'package:gatget_node/core/maintenance/maintenance.dart';
@@ -38,6 +39,8 @@ import 'package:gatget_node/features/files/places.dart';
 import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/trash_page.dart';
 import 'package:gatget_node/features/storage/storage_page.dart';
+import 'package:gatget_node/features/settings/settings_button.dart';
+import 'package:gatget_node/features/settings/settings_page.dart';
 import 'package:gatget_node/features/terminal/ssh_diagnosis_page.dart';
 import 'package:gatget_node/features/terminal/terminal_sessions.dart';
 import 'package:gatget_node/features/vpn/vpn_editor_page.dart';
@@ -48,6 +51,7 @@ import 'package:gatget_node/ui/widgets/app_sheet.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../test/helpers/access_backend.dart';
@@ -410,6 +414,16 @@ void main() {
         final container = await pumpApp(
           tester,
           size: size,
+          overrides: [
+            packageInfoProvider.overrideWith(
+              (_) => PackageInfo(
+                appName: 'GATGET Node',
+                packageName: 'example.invalid',
+                version: '0.12.1',
+                buildNumber: '8',
+              ),
+            ),
+          ],
           prefs: {'settings': '{"theme":"$mode","lang":"de","refresh":0}'},
         );
         await container.read(serversProvider.notifier).addDemo();
@@ -420,6 +434,17 @@ void main() {
         }
 
         await shot('1_overview');
+        await tester.scrollUntilVisible(find.text('Auslastung'), 200, scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        final finger = await tester.startGesture(tester.getCenter(find.text('Auslastung')));
+        await tester.pump(const Duration(milliseconds: 700));
+        for (var i = 0; i < 8; i++) {
+          await finger.moveBy(const Offset(0, 12));
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await shot('1a_overview_drag');
+        await finger.moveBy(const Offset(0, -96));
+        await finger.up();
         final entry = find.text('Übersicht anpassen');
         await tester.scrollUntilVisible(entry, 300, scrollable: find.byType(Scrollable).first);
         await shot('1b_overview_end');
@@ -431,10 +456,26 @@ void main() {
           (Routes.updatesArea, '3_updates'),
           (Routes.backups, '3b_backups'),
           (Routes.filesArea, '5_files'),
+          (Routes.terminal, '4_terminal'),
           (Routes.storage, '5b_storage'),
         ]) {
           router.go(route);
           await shot(title);
+          if (route != Routes.terminal) continue;
+          await tester.tap(find.byTooltip('Hilfe zum Terminal'));
+          await shot('4b_help');
+          await systemBack(tester);
+          await settle(tester);
+          await tester.tap(find.byType(SettingsButton));
+          await shot('6_settings');
+          final list = find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable)).first;
+          await tester.scrollUntilVisible(find.text('Über'), 200, scrollable: list);
+          await tester.drag(list, const Offset(0, -400));
+          await shot('6b_settings_end');
+          await tester.tap(find.text('Über'));
+          await shot('6c_settings_about');
+          await systemBack(tester);
+          await settle(tester);
         }
         final disk = find.byType(DiskRow);
         await tester.scrollUntilVisible(

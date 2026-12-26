@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/ui_state.dart';
 import '../context_ext.dart';
 import '../haptics.dart';
 
@@ -32,6 +33,7 @@ class AreaTab {
 class AreaPage extends ConsumerStatefulWidget {
   const AreaPage({
     super.key,
+    required this.branch,
     required this.title,
     required this.tabs,
     required this.initial,
@@ -40,6 +42,8 @@ class AreaPage extends ConsumerStatefulWidget {
     this.actions = const [],
   });
 
+  /// Its place in the navigation bar, see [areaSwitchProvider].
+  final int branch;
   final String title;
   final List<AreaTab> tabs;
 
@@ -99,6 +103,9 @@ class _AreaPageState extends ConsumerState<AreaPage> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(areaSwitchProvider, (_, wish) {
+      if (wish.branch == widget.branch) _tabs.animateTo((_tabs.index + 1) % widget.tabs.length);
+    });
     final open = widget.tabs[_index];
     return Scaffold(
       appBar: AppBar(title: Text(widget.title), actions: [...?open.actions, ...widget.actions]),

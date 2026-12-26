@@ -9,6 +9,7 @@ import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/shell.dart' show dataBranch;
 import '../../data/settings/app_settings.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/widgets/area_page.dart';
@@ -62,6 +63,7 @@ class _DataAreaState extends ConsumerState<DataArea> {
     // Going on, waiting, or stopped by a broken connection.
     final open = ref.watch(fileTransfersProvider.select((all) => all.where((t) => !t.status.isOver).length));
     return AreaPage(
+      branch: dataBranch,
       title: l.navData,
       request: widget.request,
       initial: ref.read(settingsProvider).dataTab.index,

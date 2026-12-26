@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/file_tabs.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/app/router.dart';
+import 'package:gatget_node/app/ssh_providers.dart';
 import 'package:gatget_node/app/ui_state.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/settings/app_settings.dart';
@@ -78,6 +80,56 @@ void main() {
       await _tap(tester, _half('Updates'));
       expect(_scrolled(tester, MaintenancePage), at);
       expect(find.byType(AddButton), findsNothing);
+      await unmountApp(tester);
+    });
+
+    testWidgets('a second tap on the open main view leads to the other one', (tester) async {
+      final app = await _open(tester, size: const Size(412, 700));
+      final felt = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await _tap(tester, _tab('Maintenance'));
+      await tester.drag(find.byType(MaintenancePage), const Offset(0, -300));
+      await settle(tester);
+      final at = _scrolled(tester, MaintenancePage);
+      expect(at, greaterThan(100));
+
+      felt.clear();
+      await _tap(tester, _tab('Maintenance'));
+      expect(find.byType(BackupManagementPage).hitTestable(), findsOneWidget);
+      expect(felt, ['HapticFeedbackType.lightImpact']);
+      expect(app.read(settingsProvider).maintenanceTab, MaintenanceTab.backups);
+      await _tap(tester, _tab('Maintenance'));
+      expect(find.byType(MaintenancePage).hitTestable(), findsOneWidget);
+      expect(_scrolled(tester, MaintenancePage), at);
+
+      // A page on top goes first; the half stays.
+      app.read(routerProvider).go(Routes.updateHistory);
+      await settle(tester);
+      await _tap(tester, _tab('Maintenance'));
+      expect(find.byType(MaintenancePage).hitTestable(), findsOneWidget);
+
+      // Open directories stay open.
+      await app.read(sshHostsProvider.notifier).pin('demo', SshConnector.demoHostKey);
+      app.read(routerProvider).go(Routes.filesOf(SshHost.demoHost.id));
+      await settle(tester);
+      expect(find.byType(FileTabsPage), findsOneWidget);
+      final tabs = app.read(fileTabsProvider).all.length;
+      await _tap(tester, _tab('Data'));
+      expect(find.byType(FilesHomePage).hitTestable(), findsOneWidget);
+      await _tap(tester, _tab('Data'));
+      expect(find.byType(StoragePage).hitTestable(), findsOneWidget);
+      await _tap(tester, _tab('Data'));
+      expect(find.byType(FilesHomePage).hitTestable(), findsOneWidget);
+      expect(app.read(fileTabsProvider).all, hasLength(tabs));
+
+      // The others have no halves: nothing happens.
+      await _tap(tester, _tab('Overview'));
+      await _tap(tester, _tab('Overview'));
+      expect(find.widgetWithText(AppBar, 'GATGET Node').hitTestable(), findsOneWidget);
       await unmountApp(tester);
     });
 
@@ -300,6 +352,51 @@ void main() {
       expect(layout().isStandard, isTrue);
       await unmountApp(tester);
     });
+
+    testWidgets('press and hold moves a card, a tap still opens it', (tester) async {
+      final app = await _open(tester, size: const Size(412, 1800));
+      DashboardLayout layout() => app.read(settingsProvider).dashboard;
+      final hint = find.textContaining('systems need maintenance');
+      final alerts = tester.getTopLeft(hint);
+
+      Future<void> hold(Finder card, double by) async {
+        final finger = await tester.startGesture(tester.getCenter(card));
+        await tester.pump(const Duration(milliseconds: 700));
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(Offset(0, by / 10));
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await finger.up();
+        await settle(tester);
+      }
+
+      // On a row with an action of its own.
+      await hold(find.text('Recent activity'), -700);
+      expect(layout().order.first, DashboardCard.activity);
+      expect(tester.getTopLeft(hint), alerts, reason: 'problems stay on top');
+      expect(app.read(settingsProvider).activityExpanded, isFalse, reason: 'held, not tapped');
+      expect(AppSettings.decode(app.read(settingsProvider).encode()).dashboard.encode(), layout().encode());
+      await hold(hint, 500);
+      expect(layout().order.first, DashboardCard.activity);
+      expect(tester.getTopLeft(hint), alerts);
+
+      // Without holding, the same movement scrolls and moves nothing.
+      final before = layout().encode();
+      await tester.drag(find.text('Load'), const Offset(0, -200));
+      await settle(tester);
+      expect(layout().encode(), before);
+      await _tap(tester, find.text('Recent activity'));
+      expect(app.read(settingsProvider).activityExpanded, isTrue);
+      await unmountApp(tester);
+    });
+  });
+
+  test('layout: moving what is shown leaves hidden cards in their place', () {
+    final l = DashboardLayout.of(['load', '-instances', 'favorites', 'activity']);
+    expect(l.moveShown(2, 0).encode(), ['activity', '-instances', 'load', 'favorites']);
+    expect(l.moveShown(0, 1).encode(), ['favorites', '-instances', 'load', 'activity']);
+    expect(l.moveShown(5, 0).encode(), l.encode());
+    expect(l.moveShown(0, 9).encode(), ['favorites', '-instances', 'activity', 'load']);
   });
 
   test('layout: unknown names go, missing ones appear at their usual place', () {

@@ -25,6 +25,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets/add_button.dart';
 import '../../ui/widgets/app_sheet.dart';
 import '../../ui/widgets/async_view.dart';
+import '../../ui/widgets/cards.dart';
 import '../../ui/widgets/guest_icon.dart';
 import '../../ui/widgets/status.dart';
 import '../files/add_connection.dart';
@@ -259,9 +260,14 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
               actions: [
                 // Next to an open session + opens another one; the overview
                 // has the button below and the settings of the app here.
-                if (active == null)
-                  const SettingsButton()
-                else
+                if (active == null) ...[
+                  IconButton(
+                    tooltip: l.terminalHelp,
+                    icon: Icon(LucideIcons.circleQuestionMark, size: 20, color: context.colors.textMuted),
+                    onPressed: () => unawaited(_showHelp(context)),
+                  ),
+                  const SettingsButton(),
+                ] else
                   IconButton(
                     tooltip: l.terminalNewSession,
                     icon: const Icon(LucideIcons.plus),
@@ -665,6 +671,30 @@ class _FontSizeSheet extends ConsumerWidget {
   }
 }
 
+/// What the terminal opens, for those who ask.
+Future<void> _showHelp(BuildContext context) => showAppSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l = context.l10n;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            Text(l.terminalHelp, style: context.text.titleLarge),
+            Text(l.terminalIntro, style: context.text.bodyLarge),
+            Text(l.terminalIntroSessions, style: context.text.bodyLarge),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
 /// Shown when no session is open: one tap to the most likely targets.
 class _EmptyTerminal extends ConsumerWidget {
   const _EmptyTerminal({required this.onOpen, required this.onAddSsh});
@@ -674,28 +704,19 @@ class _EmptyTerminal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     return AsyncView(
       value: ref.watch(overviewProvider),
       onRetry: () => ref.invalidate(overviewProvider),
       builder: (context, data, banner) => ListView(
         key: const PageStorageKey('terminal-targets'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, AddButton.clearance),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, AddButton.clearance),
         children: [
           ?banner,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Text(l.terminalIntro, style: context.text.bodyMedium?.copyWith(color: context.colors.textMuted)),
-          ),
           Card(
             clipBehavior: Clip.antiAlias,
             child: _TargetList(overview: data.value, onPick: onOpen),
           ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text('SSH', style: context.text.titleSmall),
-          ),
+          const SectionHeading('SSH'),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SshHostList(onOpen: (h) => unawaited(onOpen(SshTarget(h), h.displayName))),
@@ -763,27 +784,24 @@ class _TargetList extends ConsumerWidget {
 
     final tiles = <Widget>[
       for (final node in overview.onlineNodes)
-        ListTile(
-          leading: const Icon(LucideIcons.server),
-          title: Text(l.terminalNodeShell(node.name)),
-          subtitle: Text(l.terminalNodeShellHint),
-          trailing: const Icon(Icons.chevron_right_rounded),
+        NavRow(
+          leading: const Icon(LucideIcons.server, size: 23),
+          title: l.terminalNodeShell(node.name),
+          subtitle: l.terminalNodeShellHint,
           onTap: () => onPick(NodeShellTarget(node.name), node.name),
         ),
       for (final g in consoles)
-        ListTile(
+        NavRow(
           leading: GuestIcon(g),
-          title: Text(g.name),
-          subtitle: Text(context.guestCode(g)),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          title: g.name,
+          subtitle: context.guestCode(g),
           onTap: () => onPick(GuestConsoleTarget(g), g.name),
         ),
       for (final g in vms)
-        ListTile(
+        NavRow(
           leading: GuestIcon(g),
-          title: Text(g.name),
-          subtitle: Text(l.terminalVmHint),
-          trailing: const Icon(LucideIcons.monitor, size: 18),
+          title: g.name,
+          subtitle: '${context.guestCode(g)} · ${l.terminalGraphical}',
           onTap: () => openVmConsole(context, ref, g),
         ),
     ];
@@ -791,7 +809,7 @@ class _TargetList extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const Divider(indent: 16, endIndent: 16), tiles[i]],
+        for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const Divider(indent: 14, endIndent: 14), tiles[i]],
       ],
     );
   }

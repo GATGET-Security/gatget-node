@@ -12,12 +12,19 @@ import 'providers.dart';
 import 'remote_access.dart';
 import 'ui_state.dart';
 
+/// Places in the navigation bar.
+const maintenanceBranch = 2;
+const dataBranch = 4;
+
 /// How long a second press of the back button exits the app.
 const exitConfirmWindow = Duration(seconds: 2);
 
 /// Bottom navigation with five destinations. Each tab keeps its own
 /// navigation stack (StatefulShellRoute), so switching tabs never loses the
 /// user's place – e.g. an open instance detail or terminal session.
+///
+/// Tapping the active tab again leads to its root, and from there to the other
+/// half of a view that has two.
 ///
 /// Android back button: go_router first pops the current tab's stack. Once a
 /// tab is at its root, back leads to the overview; on the overview a second
@@ -75,9 +82,20 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _closeOnTop(int branch) =>
       widget.shell.route.branches[branch].navigatorKey.currentState?.popUntil((r) => r.isFirst || r.settings is Page);
 
+  /// The main views with two halves.
+  static const _withHalves = {maintenanceBranch, dataBranch};
+
   void _select(int i) {
-    Haptics.selection(ref);
     final again = i == widget.shell.currentIndex;
+    // At its root already: the other half, within reach of the thumb. The
+    // place in both stays, nothing is opened or closed.
+    final open = widget.shell.route.branches[i].navigatorKey.currentState;
+    if (again && _withHalves.contains(i) && open != null && !open.canPop()) {
+      Haptics.tap(ref);
+      ref.read(areaSwitchProvider.notifier).ask(i);
+      return;
+    }
+    Haptics.selection(ref);
     if (again) _closeOnTop(i);
     // Tapping the active tab again pops it to its root.
     widget.shell.goBranch(i, initialLocation: again);

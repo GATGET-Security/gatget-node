@@ -3,9 +3,14 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.12.0 (beta, pre-release, public)
+**Last updated:** 2026-12-26 · **Version:** 0.12.1 (beta, pre-release)
 
 ## State
+
+0.12.1 is a compact update for one-handed use: less empty space in Systems and
+Maintenance, a second tap on Maintenance or Data changes the half, cards of the
+overview are moved by press and hold, settings regrouped, terminal lists like those of
+the maintenance. The owner approved its publication on 2026-12-26.
 
 0.12.0 gives the app five new main views: Overview, Systems, Maintenance, Terminal,
 Data (ADR 0037). Maintenance has the halves Updates and Backups, Data has Files and
@@ -13,11 +18,9 @@ Storage. The overview shows health only and can be arranged; nodes stand on top 
 Systems. Files of VMs through the guest agent were measured on real Proxmox VE and
 are **not** built: SSH stays the way (ADR 0038, [vm-files.md](../research/vm-files.md)).
 
-The owner approved the publication on 2026-12-26; their test on a phone follows.
+The owner tried 0.12.0 on a Galaxy S26 Ultra: very positive, the navigation stays.
 
-0.11.0 opens the files of containers through their node (ADR 0036).
-
-0.10.1 made the file pages compact (ADR 0035).
+0.11.0 opens the files of containers through their node (ADR 0036); 0.10.1 made the file pages compact (ADR 0035).
 
 0.10.0 makes the file manager work **across systems** (ADR 0034): all nodes, VMs
 and containers on the first page, a wizard for SSH, quick access, tabs and two
@@ -51,6 +54,8 @@ What is simulated and what is real: [testing.md](../testing.md).
 | 0.12.0, Proxmox VE 9 and 8 | all live tests pass on `7da22b1`. On the way there: requests without an answer on connections Proxmox was closing (the app kept idle ones too long; fixed, not seen since), and version 8 answers with an error for drives without SMART (the app explains it, test added). Once, on 8, Proxmox gave up twice in a row on a forced stop after its own 10 seconds |
 | 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
 | Release 0.12.0 | public on 2026-12-26 with the first run, all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `a750fa5`, checksum right, same certificate, package and permissions as 0.11.0, higher version code (517565 after 516713). The update code of 0.11.0 finds and downloads it. Not installed over 0.11.0 on a device yet |
+| Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
+| 0.12.1 | all local tests pass. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster; dark and light; a card while it is dragged |
 | 0.8.0: remote access, release build, release workflow | see CHANGELOG and [testing.md](../testing.md); not repeated, nothing in there changed |
 
 ## Validation debt
@@ -64,8 +69,10 @@ What is simulated and what is real: [testing.md](../testing.md).
 - A power failure in the middle of a Compose update
 - A real phone: long lists, logs, TalkBack
 
-**New views of 0.12.0** (likewise):
+**New views of 0.12.0 and 0.12.1** (likewise):
 
+- A real phone: dragging cards with press and hold, the vibration, the second tap in everyday use
+- The second look at a silent guest agent on a VM that really is that busy
 - A real phone: swiping between the halves with gesture navigation, TalkBack, a long list of nodes
 - Real clusters and several servers: nodes on top of Systems (tested with imitations)
 - SMART of real SATA, SAS and NVMe drives (the format is from documents and earlier answers; the virtual drives have none)
@@ -130,7 +137,7 @@ What is simulated and what is real: [testing.md](../testing.md).
 
 ## Next steps
 
-1. **0.12.0:** what the owner finds on their phone (Galaxy S26 Ultra).
+1. **0.12.1:** what the owner finds on their phone (Galaxy S26 Ultra).
 2. The APK is for ARM only (ADR 0010), but plugins bring small libraries for `x86_64`. Android on such a device (some Chromebooks) then takes the app for one of `x86_64` and probably cannot start it. True of all versions, not tried. Leave these libraries out and check it in `check_apk_libs.sh`.
 3. Docker and SFTP debt above, reports from the public beta.
 4. Files: continue a single read-only file after a break (see the review of 0.10.0). Later blocks: SMB, WebDAV, folder sync; using the app without a Proxmox server (needs an ADR).

@@ -1107,7 +1107,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashCustomizeHint =>
-      'Arraste os cartões para a ordem desejada e oculte o que não precisa. Os avisos de problemas ficam sempre no topo.';
+      'Arraste os cartões para a ordem desejada e oculte o que não precisa. Na própria visão geral, mantenha um cartão pressionado para movê-lo. Os avisos de problemas ficam sempre no topo.';
 
   @override
   String get dashReset => 'Restaurar layout padrão';
@@ -6193,16 +6193,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAbout => 'Sobre';
 
   @override
+  String get settingsAppUpdates => 'Atualizações do app';
+
+  @override
   String get settingsAppearance => 'Aparência';
 
   @override
   String get settingsData => 'Dados';
 
   @override
-  String get settingsSecurity => 'Segurança';
+  String get settingsGeneral => 'Geral';
 
   @override
-  String get settingsServers => 'Servidores';
+  String get settingsSecurity => 'Segurança';
 
   @override
   String get sharedStorage => 'Armazenamento compartilhado';
@@ -6891,6 +6894,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get terminalGaveUp => 'Conexão perdida. Reconecta quando a rede voltar.';
 
   @override
+  String get terminalGraphical => 'Console gráfico';
+
+  @override
+  String get terminalHelp => 'Ajuda do terminal';
+
+  @override
   String get terminalHideHint => 'Ocultar';
 
   @override
@@ -6898,7 +6907,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get terminalIntro =>
-      'Abra um shell em um nó ou o console de um contêiner em execução. As VMs usam o console gráfico no navegador.';
+      'Abra um shell em um nó ou o console de um contêiner em execução. As VMs abrem o console gráfico.';
+
+  @override
+  String get terminalIntroSessions =>
+      'As sessões continuam abertas enquanto você usa outras telas. O gerenciador de arquivos usa as mesmas conexões SSH.';
 
   @override
   String get terminalKeyDown => 'Seta para baixo';
@@ -6964,9 +6977,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get terminalTitle => 'Terminal';
-
-  @override
-  String get terminalVmHint => 'VM · console gráfico';
 
   @override
   String get terminalWaitingForNetwork => 'Conexão interrompida, reconectando…';
@@ -7196,9 +7206,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updatesSubtitle => 'Buscar uma nova versão no GitHub';
-
-  @override
-  String get updatesTitle => 'Atualizações';
 
   @override
   String get updatesUnreadable => 'O Android não consegue ler o APK ou a assinatura dele.';

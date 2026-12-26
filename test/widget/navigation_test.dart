@@ -14,7 +14,9 @@ import 'package:gatget_node/features/settings/settings_page.dart';
 import 'package:gatget_node/features/terminal/terminal_page.dart';
 import 'package:gatget_node/l10n/generated/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:gatget_node/ui/widgets/cards.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/test_app.dart';
 import 'backup_flows_test.dart' show settle;
@@ -69,6 +71,13 @@ void main() {
   });
 
   testWidgets('everything of the settings is still there, and leaving them changes nothing', (tester) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'GATGET Node',
+      packageName: 'example.invalid',
+      version: '9.9.9',
+      buildNumber: '1',
+      buildSignature: '',
+    );
     await _open(tester, size: const Size(412, 700));
     // Each tab somewhere else than at its start.
     await tester.tap(_tab('Systems'));
@@ -90,13 +99,14 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     for (final entry in [
       'Manage servers',
-      'Certificates',
+      'App updates',
       'Language',
       'Haptic feedback',
       'Font size',
       'Auto refresh',
       'App lock',
-      'Updates',
+      'Certificates',
+      'About',
       'Diagnostics',
       'Privacy',
       'Source code',
@@ -104,6 +114,14 @@ void main() {
     ]) {
       await tester.scrollUntilVisible(find.text(entry), 150, scrollable: _settingsList);
       expect(find.text(entry), findsOneWidget);
+      if (entry != 'About') continue;
+      await settle(tester);
+      // Folded away, except for the version.
+      final about = find.ancestor(of: find.text('About'), matching: find.byType(NavRow));
+      expect(find.descendant(of: about, matching: find.text('9.9.9')), findsOneWidget);
+      expect(find.text('Diagnostics'), findsNothing);
+      await tester.tap(about);
+      await settle(tester);
     }
     await tester.scrollUntilVisible(find.text('Manage servers'), -300, scrollable: _settingsList);
     await tester.tap(find.text('Manage servers'));

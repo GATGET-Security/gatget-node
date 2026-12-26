@@ -4,6 +4,27 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.12.1] – 2026-12-26
+
+Less empty space, and more within reach of one thumb. Servers, SSH hosts, VPN
+profiles, places, tabs and settings stay.
+
+### Added
+
+- **Second tap on *Maintenance* or *Data*:** when the view is open already, tapping it again in the navigation bar changes to its other half. If a page lies on top, the first tap closes that, as before. Where you were, open folders and sessions stay.
+- **Move cards on the overview itself:** press and hold a card, then drag it. The server and the alerts stay where they are. "Customise overview" works as before.
+
+### Changed
+
+- **Systems** and **Maintenance:** much less empty space around the headings, the choice of the server and the filters.
+- **Terminal:** the explanation moved behind a small question mark next to the settings. Nodes, containers, VMs and SSH hosts look like the lists of the maintenance; VMs show their number too.
+- **Settings:** "Servers" is now "General" and has the app updates. The certificates are under "Security". "About" is folded up and shows the version; a tap opens the rest.
+
+### Fixed
+
+- **Backups** on narrow phones: a long state of a job or storage no longer runs out of its card.
+- **Updates of VMs through the guest agent:** a very busy VM was reported as "guest agent not running" although it was. When the app only looks something up, it now asks once more after two seconds. Nothing that changes a system is ever repeated.
+
 ## [0.12.0] – 2026-12-26
 
 A clearer structure: the overview shows how your homelab is doing, and everything

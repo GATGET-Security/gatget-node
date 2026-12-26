@@ -118,7 +118,7 @@ You need Android 7.0 or newer and Proxmox VE 8 or 9.
 4. Start with **Try the demo** to look around without a server.
 
 **Updating:** install the newer APK over the old one; servers and settings
-stay. Or switch on Settings → Updates: the app then asks GitHub for new
+stay. Or switch on Settings → App updates: the app then asks GitHub for new
 releases and offers an APK only if its checksum, app ID, version and signing
 certificate are right. As long as you use a beta, that includes betas.
 

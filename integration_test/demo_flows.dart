@@ -47,13 +47,23 @@ void demoFlows(Boot boot) {
     await r.tap(r.l.languageTitle);
     await r.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(r.l.languageSystem)));
     expect(r.l.navSettings, l.navSettings);
-    for (final entry in [l.manageServers, l.certificatesTitle, l.diagnosticsTitle]) {
+    for (final entry in [l.manageServers, l.settingsAppUpdates, l.certificatesTitle, l.diagnosticsTitle]) {
+      if (entry == l.diagnosticsTitle) await r.tap(l.settingsAbout);
       await r.tap(entry);
       await r.back();
       await r.see(entry);
     }
     await r.back();
     expect(find.byType(NavigationBar), findsOneWidget);
+
+    // With one thumb: the main view that is open leads to its other half.
+    for (final view in [l.navMaintenance, l.navData]) {
+      await r.tab(view);
+      final before = r.app.read(settingsProvider);
+      await r.tab(view);
+      final after = r.app.read(settingsProvider);
+      expect((after.maintenanceTab, after.dataTab), isNot((before.maintenanceTab, before.dataTab)), reason: view);
+    }
   });
 
   flow('container: create, snapshot, roll back, clone, delete', boot, (r) async {
@@ -255,7 +265,11 @@ void demoFlows(Boot boot) {
   flow('maintenance: check, update, failure, restart, upgrade', boot, (r) async {
     final l = r.l;
     Future<void> open(String name) async {
+      // From another view: a tap on the open one would lead to the backups. A
+      // page that is still open there closes with a second one.
+      await r.tab(l.navOverview);
       await r.tab(l.navMaintenance);
+      if (find.byType(AreaTabBar).hitTestable().evaluate().isEmpty) await r.tab(l.navMaintenance);
       await r.tap(name);
       await r.see(l.mntUpdatesOf(name));
     }

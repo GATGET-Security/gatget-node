@@ -1114,7 +1114,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashCustomizeHint =>
-      'Arrastra las tarjetas al orden que quieras y oculta lo que no necesites. Los avisos de problemas siempre quedan arriba.';
+      'Arrastra las tarjetas al orden que quieras y oculta lo que no necesites. En el propio resumen, mantén pulsada una tarjeta para moverla. Los avisos de problemas siempre quedan arriba.';
 
   @override
   String get dashReset => 'Restaurar el diseño predeterminado';
@@ -6215,16 +6215,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAbout => 'Acerca de';
 
   @override
+  String get settingsAppUpdates => 'Actualizaciones de la app';
+
+  @override
   String get settingsAppearance => 'Apariencia';
 
   @override
   String get settingsData => 'Datos';
 
   @override
-  String get settingsSecurity => 'Seguridad';
+  String get settingsGeneral => 'General';
 
   @override
-  String get settingsServers => 'Servidores';
+  String get settingsSecurity => 'Seguridad';
 
   @override
   String get sharedStorage => 'Almacenamiento compartido';
@@ -6913,6 +6916,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get terminalGaveUp => 'Conexión perdida. Se reconecta cuando vuelva la red.';
 
   @override
+  String get terminalGraphical => 'Consola gráfica';
+
+  @override
+  String get terminalHelp => 'Ayuda del terminal';
+
+  @override
   String get terminalHideHint => 'Ocultar';
 
   @override
@@ -6920,7 +6929,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get terminalIntro =>
-      'Abre una shell en un nodo o la consola de un contenedor en ejecución. Las VM usan la consola gráfica en el navegador.';
+      'Abre una shell en un nodo o la consola de un contenedor en ejecución. Las VM abren su consola gráfica.';
+
+  @override
+  String get terminalIntroSessions =>
+      'Las sesiones siguen abiertas mientras usas otras vistas. El gestor de archivos usa las mismas conexiones SSH.';
 
   @override
   String get terminalKeyDown => 'Flecha abajo';
@@ -6986,9 +6999,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get terminalTitle => 'Terminal';
-
-  @override
-  String get terminalVmHint => 'VM · consola gráfica';
 
   @override
   String get terminalWaitingForNetwork => 'Conexión interrumpida, reconectando…';
@@ -7218,9 +7228,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updatesSubtitle => 'Buscar una nueva versión en GitHub';
-
-  @override
-  String get updatesTitle => 'Actualizaciones';
 
   @override
   String get updatesUnreadable => 'Android no puede leer el APK o su firma.';

@@ -43,11 +43,14 @@ abstract interface class DockerBackend {
 typedef RunnerFor = Future<ScriptRunner> Function(MaintenanceTarget target, SshPrompter? prompter);
 
 final class LiveDockerBackend implements DockerBackend {
-  const LiveDockerBackend(this._runner);
+  const LiveDockerBackend(this._runner, {RunnerFor? reader}) : _reader = reader ?? _runner;
   final RunnerFor _runner;
 
+  /// For scripts that only look; may ask once more.
+  final RunnerFor _reader;
+
   Future<ScriptOutput> _read(MaintenanceTarget target, String script, Duration timeout, [SshPrompter? prompter]) async {
-    final run = await _runner(target, prompter);
+    final run = await _reader(target, prompter);
     // Lines of the inventory are JSON; a cut one could not be read.
     return ScriptOutput.parse(await run(script, timeout: timeout), maxLine: 16384);
   }

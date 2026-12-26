@@ -17,7 +17,7 @@ final dockerBackendProvider = Provider<DockerBackend>((ref) {
   final repo = ref.watch(repositoryProvider);
   final maintenance = ref.watch(maintenanceBackendProvider);
   if (repo is DemoProxmoxRepository) return DemoDockerBackend(repo, maintenance);
-  if (maintenance is LiveMaintenanceBackend) return LiveDockerBackend(maintenance.runner);
+  if (maintenance is LiveMaintenanceBackend) return LiveDockerBackend(maintenance.runner, reader: maintenance.reader);
   throw UnsupportedError('no way to Docker');
 });
 

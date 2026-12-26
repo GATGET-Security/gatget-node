@@ -103,6 +103,7 @@ Future<(LiveMaintenanceBackend, List<http.Request>, List<FakeExec>)> setup({
     },
     hostFor: (key) => links[key],
     agentPollInterval: Duration.zero,
+    agentSecondLook: Duration.zero,
   );
   addTearDown(backend.dispose);
   return (backend, requests, execs);
@@ -167,6 +168,7 @@ LiveMaintenanceBackend rootBackend(
     openSsh: openSsh ?? (_, _) => fail('no SSH here'),
     hostFor: (key) => links[key],
     agentPollInterval: Duration.zero,
+    agentSecondLook: Duration.zero,
   );
   addTearDown(backend.dispose);
   return backend;
@@ -420,6 +422,59 @@ void main() {
         start('Permission check failed (/vms/200, VM.GuestAgent.Unrestricted)', 403),
         problem(AccessProblem.agentForbidden),
       );
+    });
+
+    group('an agent that is just too busy', () {
+      const silent = 'QEMU guest agent is not running';
+      const late = "VM 200 qga command 'guest-exec' failed - got timeout";
+
+      /// Fails [times] times, then answers. Returns how often it was asked.
+      Future<int> asked(
+        Future<Object?> Function(LiveMaintenanceBackend b) query, {
+        required int times,
+        String message = silent,
+        bool fails = false,
+      }) async {
+        var left = times;
+        var execs = 0;
+        final (backend, _, _) = await setup(
+          ssh: machine,
+          api: (r) {
+            if (r.method != 'POST') return agentApi(r, output: aptCheck());
+            execs++;
+            return left-- > 0 ? agentApi(r, error: message, status: 500) : agentApi(r);
+          },
+        );
+        await (fails ? expectLater(query(backend), problem(AccessProblem.agentNotRunning)) : query(backend));
+        return execs;
+      }
+
+      test('is asked once more when the query only reads', () async {
+        expect(await asked((b) => b.check(vm, refresh: false), times: 1), 2);
+        expect(await asked((b) => b.status(vm, jobId), times: 1), 2);
+      });
+
+      test('but not a third time', () async {
+        expect(await asked((b) => b.check(vm, refresh: false), times: 9, fails: true), 2);
+      });
+
+      test('a command that may be running is not sent again', () async {
+        expect(await asked((b) => b.check(vm, refresh: false), times: 1, message: late, fails: true), 1);
+      });
+
+      test('nothing that changes the system is sent again', () async {
+        expect(await asked((b) => b.check(vm, refresh: true), times: 1, fails: true), 1);
+        expect(
+          await asked((b) => b.start(vm, jobId: jobId, ident: digestA, planDigest: digestB), times: 1, fails: true),
+          1,
+        );
+        final (backend, _, _) = await setup(
+          ssh: machine,
+          api: (r) => agentApi(r, error: silent, status: 500),
+        );
+        final run = await backend.runner(vm, null);
+        await expectLater(run('anything'), problem(AccessProblem.agentNotRunning));
+      });
     });
 
     test('an SSH host must own one of the MAC addresses of the VM', () async {

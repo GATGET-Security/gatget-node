@@ -84,6 +84,9 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
     expect(find.text('Manage servers'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('About'), 200);
+    await tester.tap(find.text('About'));
+    await settle(tester);
     await tester.scrollUntilVisible(find.text('Privacy'), 200);
     expect(find.text('Privacy'), findsOneWidget);
     await unmountApp(tester);

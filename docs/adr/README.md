@@ -43,5 +43,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0036](0036-container-files-through-the-node.md) | Files of containers through their node, SSH diagnosis | Accepted |
 | [0037](0037-main-views-with-halves.md) | One place for everything, main views with two halves | Accepted |
 | [0038](0038-files-of-vms-stay-with-ssh.md) | Files of VMs stay with SSH, not the guest agent | Accepted |
+| [0039](0039-one-second-look-at-a-silent-agent.md) | A silent guest agent is asked once more, only for reading | Accepted |
 
 Template: Context → Decision → Consequences.

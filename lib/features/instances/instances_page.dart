@@ -189,7 +189,7 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             Expanded(child: _InstanceList(state: list)),
           ],
         ),
@@ -226,7 +226,11 @@ class _InstanceList extends ConsumerWidget {
           if (nodes.isNotEmpty) ...[
             if (o.isCluster || several) _NodesHeading(cluster: o.isCluster ? o.clusterName : null, several: several),
             for (final n in nodes) NodeCard(key: ValueKey('node/${n.name}'), node: n),
-            if (guests.isNotEmpty && nodes.length > 1) SectionHeading(context.l10n.instances),
+            if (guests.isNotEmpty && nodes.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SectionHeading(context.l10n.instances, dense: true),
+              ),
           ],
           if (guests.isEmpty && !(searched && nodes.isNotEmpty))
             EmptyHint(
@@ -276,7 +280,7 @@ class _NodesHeading extends ConsumerWidget {
     final l = context.l10n;
     final name = ref.watch(activeServerProvider.select((s) => s?.displayName)) ?? '';
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 4),
+      padding: const EdgeInsets.only(left: 4),
       child: Row(
         children: [
           Expanded(
@@ -292,6 +296,12 @@ class _NodesHeading extends ConsumerWidget {
                 child: Tooltip(
                   message: l.switchServer,
                   child: TextButton.icon(
+                    // As high as a chip row: more would only be empty space.
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 40),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                    ),
                     onPressed: () => unawaited(showServerPicker(context)),
                     iconAlignment: IconAlignment.end,
                     icon: const Icon(LucideIcons.chevronsUpDown, size: 16),
