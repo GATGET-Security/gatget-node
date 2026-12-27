@@ -3,14 +3,13 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-27 · **Version:** 0.13.1+10, being released (beta); public before: 0.13.0
+**Last updated:** 2026-12-27 · **Version:** 0.13.1+10, public since 2026-12-27 (beta)
 
 ## State
 
 0.13.1 makes connections easier to set up. SMB servers and
 clouds on running Proxmox systems are suggested (ADR 0047), "Add connection" is below the tabs, clearer names, fields
-have their own place for screen readers. The owner allowed its release
-as a pre-release on 2026-12-27.
+have their own place for screen readers.
 
 0.13.0 is public. From this version on, releases also wait for the tests of SMB, WebDAV and
 between systems (`shares.yml`). New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
@@ -48,6 +47,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 | Security review of 0.11.0 (ADR 0036) by an independent agent, with attacks on a real SSH server and an imitated node | 9 findings: 1 high (the new owner change could be led to `/etc/passwd`), 2 medium, 6 low; all fixed with tests. Two rechecks of the fixes found one more of the same kind (permissions by name), also fixed: about 29,000 attempts to exchange the name, none got through |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
 | Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
+| Release 0.13.1 | public on 2026-12-27 (run 52122450022, second attempt: the emulator with Android 16 of the remote access tests lost its connection before any test began; the same app started there in two other jobs). Looked at from outside: pre-release, immutable, tag at the tested commit `0976156`, checksum and certificate right, version code 519266 after 518364, ARM libraries only. The update code of 0.13.0 finds it, downloads it and has no objection. Not installed over 0.13.0 on a device by us |
 | Release 0.13.0 | public on 2026-12-26 with the first run (52024109843), all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `1211b8a`, checksum and certificate right, version code 518364 after 517790, ARM libraries only. The update code of 0.12.1 finds it, downloads it and has no objection. Not installed over 0.12.1 on a device by us |
 
 ## Validation debt
@@ -65,7 +65,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 - Synchronising tens of thousands of files, several GiB, over mobile data; two systems with clocks that differ
 - Transfers after a real end of the app and a real power failure of the phone
 - An x86_64 device with the APK that has ARM only
-- Installing 0.13.0 over 0.12.1
+- Installing 0.13.1 over 0.13.0
 
 **Docker** (open when 0.9.0 was prepared, named in its release notes; all against real systems, never the production homelab):
 
@@ -145,7 +145,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 ## Next steps
 
-1. **0.13.0 on a real phone:** install it over 0.12.1, then synchronise folders that may break.
+1. **0.13.1 on a real phone:** install it over 0.13.0, try the search for SMB and Nextcloud at home, then synchronise folders that may break.
 2. Reports from the public beta.
 3. Validation debt of 0.13.0, reports from the public beta.
 4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
