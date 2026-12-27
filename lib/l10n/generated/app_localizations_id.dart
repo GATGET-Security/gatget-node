@@ -6205,6 +6205,33 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Cari lagi';
+
+  @override
+  String get shFindAway =>
+      'Aplikasi hanya mencari di sistem Proxmox jika Proxmox dijangkau lewat alamat privat, di rumah atau lewat VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return '$count ditemukan di Proxmox';
+  }
+
+  @override
+  String get shFindKnown => 'sudah disiapkan';
+
+  @override
+  String get shFindNone => 'Tidak ditemukan di Proxmox. Masukkan alamatnya sendiri.';
+
+  @override
+  String get shFindNoneCloud => 'Tidak ditemukan di Proxmox. Masukkan alamat yang Anda buka di browser.';
+
+  @override
+  String get shFindRunning => 'Memeriksa sistem Proxmox yang berjalan …';
+
+  @override
+  String get shFindUnsure => 'Belum dipastikan: periksa sertifikat dulu';
+
+  @override
   String get shFolderAgain => 'Pilih folder lagi';
 
   @override
@@ -6244,7 +6271,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shKindDeviceHint => 'Kamu memilihnya di Android. Aplikasi tidak melihat yang lain.';
 
   @override
-  String get shKindProxmox => 'Sistem dari Proxmox';
+  String get shKindProxmox => 'Sistem Proxmox (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Node, mesin virtual, atau kontainer';
@@ -6256,7 +6283,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba, atau Windows';
 
   @override
-  String get shKindSsh => 'Server SSH';
+  String get shKindSsh => 'Server SSH (manual)';
 
   @override
   String get shKindSshHint => 'File dan terminal server Linux, NAS, atau VPS';
@@ -6304,7 +6331,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get shSharesHelp => 'Nama dipisah koma, jika server tidak menampilkannya sendiri';
 
   @override
-  String get shSmbAddressHelp => 'Nama atau alamat, bisa juga \\\\nas\\folder';
+  String get shSmbAddressHelp =>
+      'Nama atau alamat, bisa juga \\\\nas\\folder. Setelah masuk, Anda melihat semua folder berbagi.';
 
   @override
   String get shStepCertificate => 'Sertifikat';

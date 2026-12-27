@@ -4,6 +4,25 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [0.13.1] – not released yet
+
+Setting up connections gets easier. Everything you have set up stays.
+
+### Added
+
+- **SMB servers on your Proxmox systems are suggested.** When you add a network share, the app checks your running systems and lists those that really answer as an SMB server. A tap fills in address and name; after you sign in you see the shares.
+- **Nextcloud and WebDAV are suggested too**, also behind a reverse proxy if its certificate names the domain. What the app could not confirm, because the phone does not trust the certificate, is marked.
+- The search asks only addresses that Proxmox reports, never the whole network. It signs in nowhere, accepts no certificate, and runs only while you add such a connection and reach Proxmox at a private address. You can always type the address instead, also without Proxmox.
+
+### Changed
+
+- **"Add connection" is right below the tabs** in *Data*, always at the same place.
+- Clearer names: "Proxmox system (SSH)" and "SSH server (manual)".
+
+### Fixed
+
+- **Screen readers** announced the whole card "Sign-in" of an SSH host as the password field, and a double tap hit the switch below it. Fields now are announced where they are, in all forms.
+
 ## [0.13.0] – 2026-12-26
 
 The files of your NAS, your cloud and your phone next to those of your servers,

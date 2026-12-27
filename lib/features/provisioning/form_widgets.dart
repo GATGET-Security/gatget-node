@@ -25,7 +25,9 @@ class FormSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: 2, bottom: 8),
             child: Text(title!, style: context.text.titleSmall),
           ),
-        ...children,
+        // A single text field would take in the heading and all other text of
+        // the section: screen readers would announce, and tap, all of it.
+        for (final c in children) c is TextFormField ? Semantics(container: true, child: c) : c,
         if (hint != null)
           Padding(
             padding: const EdgeInsets.only(left: 2, top: 6),
@@ -69,35 +71,39 @@ class NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return TextFormField(
-      controller: controller,
-      // Plain digit keypad (no sign, no decimal separator): CPU cores, RAM,
-      // swap and disk sizes are whole numbers.
-      keyboardType: const TextInputType.numberWithOptions(),
-      textInputAction: TextInputAction.done,
-      autocorrect: false,
-      enableSuggestions: false,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-      validator: rangeValidator(context, min, max),
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      onChanged: (v) {
-        final n = int.tryParse(v);
-        if (n != null) onChanged?.call(n);
-      },
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        helperMaxLines: 3,
-        suffixText: suffix,
-        prefixIcon: IconButton(
-          tooltip: l.decrease,
-          icon: const Icon(LucideIcons.minus, size: 18),
-          onPressed: () => _add(-step),
-        ),
-        suffixIcon: IconButton(
-          tooltip: l.increase,
-          icon: const Icon(LucideIcons.plus, size: 18),
-          onPressed: () => _add(step),
+    // Its own place for screen readers, see [FormSection].
+    return Semantics(
+      container: true,
+      child: TextFormField(
+        controller: controller,
+        // Plain digit keypad (no sign, no decimal separator): CPU cores, RAM,
+        // swap and disk sizes are whole numbers.
+        keyboardType: const TextInputType.numberWithOptions(),
+        textInputAction: TextInputAction.done,
+        autocorrect: false,
+        enableSuggestions: false,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+        validator: rangeValidator(context, min, max),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        onChanged: (v) {
+          final n = int.tryParse(v);
+          if (n != null) onChanged?.call(n);
+        },
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helper,
+          helperMaxLines: 3,
+          suffixText: suffix,
+          prefixIcon: IconButton(
+            tooltip: l.decrease,
+            icon: const Icon(LucideIcons.minus, size: 18),
+            onPressed: () => _add(-step),
+          ),
+          suffixIcon: IconButton(
+            tooltip: l.increase,
+            icon: const Icon(LucideIcons.plus, size: 18),
+            onPressed: () => _add(step),
+          ),
         ),
       ),
     );

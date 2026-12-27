@@ -6679,6 +6679,33 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Искать снова';
+
+  @override
+  String get shFindAway =>
+      'Приложение ищет на системах Proxmox, только если Proxmox доступен по частному адресу: дома или через VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return 'Найдено в Proxmox: $count';
+  }
+
+  @override
+  String get shFindKnown => 'уже настроено';
+
+  @override
+  String get shFindNone => 'В Proxmox ничего не найдено. Введите адрес вручную.';
+
+  @override
+  String get shFindNoneCloud => 'В Proxmox ничего не найдено. Введите адрес, который вы открываете в браузере.';
+
+  @override
+  String get shFindRunning => 'Проверка работающих систем Proxmox…';
+
+  @override
+  String get shFindUnsure => 'Не подтверждено: сначала проверьте сертификат';
+
+  @override
   String get shFolderAgain => 'Выбрать папку заново';
 
   @override
@@ -6718,7 +6745,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shKindDeviceHint => 'Вы выбираете её в Android. Больше приложение ничего не видит.';
 
   @override
-  String get shKindProxmox => 'Система из Proxmox';
+  String get shKindProxmox => 'Система Proxmox (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Узел, виртуальная машина или контейнер';
@@ -6730,7 +6757,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba или Windows';
 
   @override
-  String get shKindSsh => 'SSH-сервер';
+  String get shKindSsh => 'SSH-сервер (вручную)';
 
   @override
   String get shKindSshHint => 'Файлы и терминал Linux-сервера, NAS или VPS';
@@ -6778,7 +6805,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shSharesHelp => 'Имена через запятую, если сервер их не показывает';
 
   @override
-  String get shSmbAddressHelp => 'Имя или адрес, можно в виде \\\\nas\\папка';
+  String get shSmbAddressHelp => 'Имя или адрес, можно в виде \\\\nas\\папка. После входа вы увидите все общие папки.';
 
   @override
   String get shStepCertificate => 'Сертификат';

@@ -35,6 +35,7 @@ import 'package:gatget_node/features/files/add_connection.dart';
 import 'package:gatget_node/features/files/archive_sheets.dart';
 import 'package:gatget_node/features/files/container_access.dart';
 import 'package:gatget_node/features/files/file_sheets.dart';
+import 'package:gatget_node/features/files/found_shares.dart';
 import 'package:gatget_node/features/files/places.dart';
 import 'package:gatget_node/features/files/space_page.dart';
 import 'package:gatget_node/features/files/trash_page.dart';
@@ -60,6 +61,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../test/helpers/access_backend.dart';
+import '../../test/helpers/fake_shares.dart';
 import '../../test/helpers/fake_vpn.dart';
 import '../../test/helpers/faulty_repository.dart';
 import '../../test/helpers/files_app.dart';
@@ -504,6 +506,60 @@ void main() {
           ).push(MaterialPageRoute<void>(builder: (_) => FolderPickerPage(host: cloud))),
         );
         await shot('6_folder');
+        debugDisableShadows = true;
+        await unmountApp(tester);
+      });
+
+      // Setting up a connection, with servers found on the systems of Proxmox.
+      testWidgets('connect $name $mode', (tester) async {
+        debugDisableShadows = false;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final finder = FakeShareFinder(
+          there: {
+            'Fileserver': [
+              FakeShareFinder.smb('Fileserver', '192.168.178.11'),
+              FakeShareFinder.cloud('Reverse-Proxy', 'cloud.example'),
+            ],
+            'Nextcloud': [
+              FakeShareFinder.smb('Media', '192.168.178.20'),
+              FakeShareFinder.cloud('Nextcloud-Test', '192.168.178.15', confirmed: false),
+            ],
+          },
+        );
+        final (:app, backend: _) = await realFilesApp(
+          tester,
+          size: size,
+          finder: finder,
+          hosts: const [webHost],
+          settings: '{"theme":"$mode","lang":"de","refresh":0}',
+        );
+        Future<void> shot(String shot) async {
+          await settle(tester);
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/areas/${name}_${mode}_connect_$shot.png'));
+        }
+
+        app.read(routerProvider).go(Routes.files);
+        await shot('1_files');
+        await tester.tap(find.widgetWithText(FilledButton, 'Verbindung hinzufügen'));
+        await shot('2_kinds');
+        await tester.tap(find.text('Netzwerkfreigabe (SMB)'));
+        await shot('3_smb');
+        await tester.tap(find.descendant(of: find.byType(FoundShares), matching: find.text('Fileserver')));
+        await shot('4_smb_chosen');
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await settle(tester);
+        await tester.tap(find.widgetWithText(FilledButton, 'Verbindung hinzufügen'));
+        await settle(tester);
+        await tester.tap(find.text('Nextcloud oder WebDAV'));
+        await shot('5_cloud');
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await settle(tester);
+        finder.there.clear();
+        await tester.tap(find.widgetWithText(FilledButton, 'Verbindung hinzufügen'));
+        await settle(tester);
+        await tester.tap(find.text('Nextcloud oder WebDAV'));
+        await shot('6_none');
         debugDisableShadows = true;
         await unmountApp(tester);
       });

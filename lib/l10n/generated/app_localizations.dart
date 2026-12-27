@@ -10538,6 +10538,54 @@ abstract class AppLocalizations {
   /// **'{dialect}, protected against changes, but not encrypted'**
   String shFactSigned(String dialect);
 
+  /// No description provided for @shFindAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get shFindAgain;
+
+  /// No description provided for @shFindAway.
+  ///
+  /// In en, this message translates to:
+  /// **'The app searches your Proxmox systems only if it reaches Proxmox at a private address, at home or through a VPN.'**
+  String get shFindAway;
+
+  /// No description provided for @shFindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found in Proxmox'**
+  String shFindCount(int count);
+
+  /// No description provided for @shFindKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'already set up'**
+  String get shFindKnown;
+
+  /// No description provided for @shFindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found in Proxmox. Enter the address yourself.'**
+  String get shFindNone;
+
+  /// No description provided for @shFindNoneCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found in Proxmox. Enter the address you open in the browser.'**
+  String get shFindNoneCloud;
+
+  /// No description provided for @shFindRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your running Proxmox systems …'**
+  String get shFindRunning;
+
+  /// No description provided for @shFindUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: check the certificate first'**
+  String get shFindUnsure;
+
   /// No description provided for @shFolderAgain.
   ///
   /// In en, this message translates to:
@@ -10613,7 +10661,7 @@ abstract class AppLocalizations {
   /// No description provided for @shKindProxmox.
   ///
   /// In en, this message translates to:
-  /// **'System from Proxmox'**
+  /// **'Proxmox system (SSH)'**
   String get shKindProxmox;
 
   /// No description provided for @shKindProxmoxHint.
@@ -10637,7 +10685,7 @@ abstract class AppLocalizations {
   /// No description provided for @shKindSsh.
   ///
   /// In en, this message translates to:
-  /// **'SSH server'**
+  /// **'SSH server (manual)'**
   String get shKindSsh;
 
   /// No description provided for @shKindSshHint.
@@ -10727,7 +10775,7 @@ abstract class AppLocalizations {
   /// No description provided for @shSmbAddressHelp.
   ///
   /// In en, this message translates to:
-  /// **'Name or address, also as \\\\nas\\share'**
+  /// **'Name or address, also as \\\\nas\\share. After signing in you see all its shares.'**
   String get shSmbAddressHelp;
 
   /// No description provided for @shStepCertificate.

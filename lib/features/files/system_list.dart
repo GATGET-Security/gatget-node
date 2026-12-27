@@ -35,14 +35,11 @@ typedef _Entry = ({ServerProfile? server, KnownSystem? system, FileHost? host, b
 /// an SSH connection on top, the rest folded up below. Nothing here connects
 /// to anything.
 class SystemList extends ConsumerStatefulWidget {
-  const SystemList({super.key, required this.hosts, required this.query, this.onAdd});
+  const SystemList({super.key, required this.hosts, required this.query});
   final List<FileHost> hosts;
 
   /// Lower case; empty without a search.
   final String query;
-
-  /// Sets up another connection.
-  final VoidCallback? onAdd;
 
   @override
   ConsumerState<SystemList> createState() => _SystemListState();
@@ -272,7 +269,7 @@ class _SystemListState extends ConsumerState<SystemList> {
     if (searching && none && rest.isEmpty) {
       return EmptyHint(icon: LucideIcons.searchX, text: l.fmNothingFound);
     }
-    if (pinned.isEmpty && groups.isEmpty && rest.isEmpty && widget.onAdd == null) return const SizedBox.shrink();
+    if (pinned.isEmpty && groups.isEmpty && rest.isEmpty) return const SizedBox.shrink();
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -298,10 +295,6 @@ class _SystemListState extends ConsumerState<SystemList> {
                   if (several) _caption(s.name),
                   _Rows([for (final e in of) _row(e)]),
                 ],
-          ],
-          if (widget.onAdd case final add? when !searching) ...[
-            const Divider(indent: 16, endIndent: 16),
-            _FootRow(icon: LucideIcons.plus, text: l.shAdd, onTap: add, primary: true),
           ],
         ],
       ),

@@ -6490,6 +6490,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Buscar de nuevo';
+
+  @override
+  String get shFindAway =>
+      'La app solo busca en tus sistemas Proxmox si llega a Proxmox por una dirección privada, en casa o por VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return '$count en Proxmox';
+  }
+
+  @override
+  String get shFindKnown => 'ya configurado';
+
+  @override
+  String get shFindNone => 'Nada encontrado en Proxmox. Introduce tú la dirección.';
+
+  @override
+  String get shFindNoneCloud => 'Nada encontrado en Proxmox. Introduce la dirección que abres en el navegador.';
+
+  @override
+  String get shFindRunning => 'Comprobando tus sistemas Proxmox en marcha…';
+
+  @override
+  String get shFindUnsure => 'Sin confirmar: comprueba antes el certificado';
+
+  @override
   String get shFolderAgain => 'Elegir la carpeta de nuevo';
 
   @override
@@ -6529,7 +6556,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shKindDeviceHint => 'La eliges en Android. La app no ve nada más.';
 
   @override
-  String get shKindProxmox => 'Sistema de Proxmox';
+  String get shKindProxmox => 'Sistema Proxmox (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Nodo, máquina virtual o contenedor';
@@ -6541,7 +6568,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba o Windows';
 
   @override
-  String get shKindSsh => 'Servidor SSH';
+  String get shKindSsh => 'Servidor SSH (manual)';
 
   @override
   String get shKindSshHint => 'Archivos y terminal de un servidor Linux, NAS o VPS';
@@ -6589,7 +6616,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shSharesHelp => 'Nombres separados por comas, si el servidor no los muestra';
 
   @override
-  String get shSmbAddressHelp => 'Nombre o dirección, también como \\\\nas\\recurso';
+  String get shSmbAddressHelp =>
+      'Nombre o dirección, también como \\\\nas\\recurso. Tras iniciar sesión verás todos los recursos compartidos.';
 
   @override
   String get shStepCertificate => 'Certificado';

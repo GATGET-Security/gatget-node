@@ -83,6 +83,7 @@ GitHub for new releases without any account or token.
   - several folders and servers in tabs, on tablets two next to each other
   - copy files and folders from any system to any other through the phone, compared at the end, continued after a break or a restart of the app; the original stays
   - SMB 2.1 to 3.1.1, always signed or encrypted, never SMB 1; Nextcloud with a sign-in in the browser and an app password of its own
+  - SMB servers and Nextclouds on your running Proxmox systems are suggested when you add a connection, without scanning the network
   - storage analysis, trash, ZIP and TAR archives, pictures
   - containers without SSH of their own, through the SSH access to their Proxmox host: reading and writing, no open port, nothing installed. Off until you switch it on
   - straight from a node, VM or container to its files; the app checks that the SSH host really is that system

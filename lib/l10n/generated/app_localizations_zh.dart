@@ -5966,6 +5966,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => '重新搜索';
+
+  @override
+  String get shFindAway => '只有通过私有地址（在家或经由 VPN）连接 Proxmox 时，应用才会搜索你的 Proxmox 系统。';
+
+  @override
+  String shFindCount(int count) {
+    return '在 Proxmox 中找到 $count 个';
+  }
+
+  @override
+  String get shFindKnown => '已设置';
+
+  @override
+  String get shFindNone => '在 Proxmox 中没有找到。请自行输入地址。';
+
+  @override
+  String get shFindNoneCloud => '在 Proxmox 中没有找到。请输入你在浏览器中打开的地址。';
+
+  @override
+  String get shFindRunning => '正在检查运行中的 Proxmox 系统…';
+
+  @override
+  String get shFindUnsure => '未确认：请先检查证书';
+
+  @override
   String get shFolderAgain => '重新选择文件夹';
 
   @override
@@ -6002,7 +6028,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shKindDeviceHint => '由你在 Android 中选择，应用看不到其他内容。';
 
   @override
-  String get shKindProxmox => '来自 Proxmox 的系统';
+  String get shKindProxmox => 'Proxmox 系统（SSH）';
 
   @override
   String get shKindProxmoxHint => '节点、虚拟机或容器';
@@ -6014,7 +6040,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shKindSmbHint => 'NAS、Samba 或 Windows';
 
   @override
-  String get shKindSsh => 'SSH 服务器';
+  String get shKindSsh => 'SSH 服务器（手动）';
 
   @override
   String get shKindSshHint => 'Linux 服务器、NAS 或 VPS 的文件和终端';
@@ -6061,7 +6087,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shSharesHelp => '如果服务器不自动列出，请用逗号分隔名称';
 
   @override
-  String get shSmbAddressHelp => '名称或地址，也可以写成 \\\\nas\\共享名';
+  String get shSmbAddressHelp => '名称或地址，也可以写成 \\\\nas\\共享名。登录后即可看到所有共享。';
 
   @override
   String get shStepCertificate => '证书';

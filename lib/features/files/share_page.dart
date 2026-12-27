@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/file_tabs.dart';
 import '../../app/file_transfers.dart';
 import '../../app/providers.dart';
+import '../../app/share_discovery.dart';
 import '../../app/share_providers.dart';
 import '../../app/sync_providers.dart';
 import '../../core/proxmox/proxmox.dart' show InputProblem;
 import '../../data/files/file_host.dart';
 import '../../data/files/share_exception.dart';
+import '../../data/files/share_finder.dart';
 import '../../data/files/share_setup.dart';
 import '../../ui/context_ext.dart';
 import '../../ui/file_labels.dart';
@@ -25,6 +27,7 @@ import '../provisioning/form_widgets.dart';
 import '../servers/certificate_sheet.dart';
 import '../terminal/ssh_prompts.dart';
 import 'file_sheets.dart' show HostLine;
+import 'found_shares.dart';
 
 /// Sets up a share, or changes [host]. Returns what was saved.
 Future<ShareHost?> openSharePage(BuildContext context, {required FileHostKind kind, ShareHost? host}) =>
@@ -178,6 +181,16 @@ class _SharePageState extends ConsumerState<SharePage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// The name a suggestion filled in. One the user typed stays.
+  String _suggested = '';
+
+  /// Fills in where the server is. Whom to sign in as, only the user knows.
+  void _choose(FoundShare found) {
+    _address.text = found.address;
+    if (_name.text.trim().isEmpty || _name.text == _suggested) _name.text = _suggested = found.name;
+    FocusScope.of(context).unfocus();
   }
 
   /// What the page describes now. `null` if the address is none.
@@ -361,6 +374,8 @@ class _SharePageState extends ConsumerState<SharePage> {
     final l = context.l10n;
     final muted = context.text.bodySmall?.copyWith(color: context.colors.textMuted);
     final site = _site;
+    // The search goes on while its card is scrolled away.
+    if (!_editing && !_isDevice) ref.listen(shareDiscoveryProvider(widget.kind), (_, _) {});
     final cloud = site?.nextcloud ?? (_dav && _old.nextcloud && (_host?.host == _old.host));
     final browserFirst = cloud && !_byHand && !_keepPassword;
     final needsSignIn = _smb || _dav && (site != null || _editing);
@@ -397,6 +412,8 @@ class _SharePageState extends ConsumerState<SharePage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
+            if (!_editing && !_isDevice)
+              FoundShares(kind: widget.kind, chosen: _address.text.trim(), onChosen: _choose),
             FormSection(
               children: [
                 if (_isDevice) ...[
@@ -414,7 +431,7 @@ class _SharePageState extends ConsumerState<SharePage> {
                       labelText: _smb ? l.shServer : l.shDavAddress,
                       hintText: _smb ? 'nas.example' : 'https://cloud.example',
                       helperText: _smb ? l.shSmbAddressHelp : l.shDavAddressHelp,
-                      helperMaxLines: 3,
+                      helperMaxLines: 5,
                       errorMaxLines: 3,
                     ),
                     keyboardType: TextInputType.url,

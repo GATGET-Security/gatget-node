@@ -6509,6 +6509,33 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Chercher à nouveau';
+
+  @override
+  String get shFindAway =>
+      'L’app ne cherche sur vos systèmes Proxmox que si elle atteint Proxmox par une adresse privée, chez vous ou par VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return '$count dans Proxmox';
+  }
+
+  @override
+  String get shFindKnown => 'déjà configuré';
+
+  @override
+  String get shFindNone => 'Rien trouvé dans Proxmox. Saisissez l’adresse vous-même.';
+
+  @override
+  String get shFindNoneCloud => 'Rien trouvé dans Proxmox. Saisissez l’adresse que vous ouvrez dans le navigateur.';
+
+  @override
+  String get shFindRunning => 'Vérification de vos systèmes Proxmox en marche…';
+
+  @override
+  String get shFindUnsure => 'Non confirmé : vérifiez d’abord le certificat';
+
+  @override
   String get shFolderAgain => 'Choisir à nouveau le dossier';
 
   @override
@@ -6548,7 +6575,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shKindDeviceHint => 'Vous le choisissez dans Android. L’app ne voit rien d’autre.';
 
   @override
-  String get shKindProxmox => 'Système de Proxmox';
+  String get shKindProxmox => 'Système Proxmox (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Nœud, machine virtuelle ou conteneur';
@@ -6560,7 +6587,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba ou Windows';
 
   @override
-  String get shKindSsh => 'Serveur SSH';
+  String get shKindSsh => 'Serveur SSH (manuel)';
 
   @override
   String get shKindSshHint => 'Fichiers et terminal d’un serveur Linux, NAS ou VPS';
@@ -6608,7 +6635,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shSharesHelp => 'Noms séparés par des virgules, si le serveur ne les liste pas lui-même';
 
   @override
-  String get shSmbAddressHelp => 'Nom ou adresse, aussi sous la forme \\\\nas\\partage';
+  String get shSmbAddressHelp =>
+      'Nom ou adresse, aussi sous la forme \\\\nas\\partage. Une fois connecté, vous voyez tous les partages.';
 
   @override
   String get shStepCertificate => 'Certificat';

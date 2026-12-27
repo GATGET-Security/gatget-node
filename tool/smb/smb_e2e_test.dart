@@ -285,6 +285,11 @@ void main() {
       });
     }
 
+    test('is found without a sign-in, one of SMB1 is not', () async {
+      expect(await SocketTransport.greet('127.0.0.1', port: _port(4450)), '3.1.1');
+      await expectLater(SocketTransport.greet('127.0.0.1', port: _port(4456)), throwsA(isA<SmbException>()));
+    });
+
     test('a server of SMB1 is not spoken to', () async {
       await expectLater(_connect(server: 4456), _refuses(ShareFailure.outdated));
     });

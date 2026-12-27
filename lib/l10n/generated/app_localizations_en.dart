@@ -6436,6 +6436,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Search again';
+
+  @override
+  String get shFindAway =>
+      'The app searches your Proxmox systems only if it reaches Proxmox at a private address, at home or through a VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return '$count found in Proxmox';
+  }
+
+  @override
+  String get shFindKnown => 'already set up';
+
+  @override
+  String get shFindNone => 'Nothing found in Proxmox. Enter the address yourself.';
+
+  @override
+  String get shFindNoneCloud => 'Nothing found in Proxmox. Enter the address you open in the browser.';
+
+  @override
+  String get shFindRunning => 'Checking your running Proxmox systems …';
+
+  @override
+  String get shFindUnsure => 'Not confirmed: check the certificate first';
+
+  @override
   String get shFolderAgain => 'Choose the folder again';
 
   @override
@@ -6475,7 +6502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shKindDeviceHint => 'You choose it in Android. The app sees nothing else.';
 
   @override
-  String get shKindProxmox => 'System from Proxmox';
+  String get shKindProxmox => 'Proxmox system (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Node, virtual machine or container';
@@ -6487,7 +6514,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba or Windows';
 
   @override
-  String get shKindSsh => 'SSH server';
+  String get shKindSsh => 'SSH server (manual)';
 
   @override
   String get shKindSshHint => 'Files and terminal of a Linux server, NAS or VPS';
@@ -6535,7 +6562,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shSharesHelp => 'Names with commas between them, if the server does not list them itself';
 
   @override
-  String get shSmbAddressHelp => 'Name or address, also as \\\\nas\\share';
+  String get shSmbAddressHelp => 'Name or address, also as \\\\nas\\share. After signing in you see all its shares.';
 
   @override
   String get shStepCertificate => 'Certificate';

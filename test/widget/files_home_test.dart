@@ -284,7 +284,7 @@ void main() {
     await _tap(tester, find.text('Data'));
     expect(find.textContaining('over SSH, SMB, WebDAV'), findsOneWidget);
     await _tap(tester, find.text('Add connection'));
-    await _tap(tester, find.text('SSH server'));
+    await _tap(tester, find.text('SSH server (manual)'));
     expect(find.byType(TextField), findsWidgets);
     await unmountApp(tester);
   });
