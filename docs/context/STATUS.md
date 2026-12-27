@@ -25,6 +25,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 | Check | Result |
 |---|---|
+| **0.13.1**, tests | `ci.yml` and `shares.yml` green on `548d7d6`: all tests, release APK, Samba 4.15 to 4.23, Nextcloud 31 and 35, each found by the new search without a sign-in. On `502193b` (the same app): SFTP, all flows on Android 7, 14 and 16, the release build on Android 15, where the test now taps the password field where a screen reader would. New pages looked at in pictures: 320 dp with text ×1.3, 393 dp, dark and light |
 | **0.13.0**, tests | `ci.yml` green on `ee1200c`: format, translations, analysis, all 1220 tests, release APK (ARM only). The code of the app is that of `48f4266`; later commits change tests and docs only |
 | 0.13.0, SMB | Samba 4.15, 4.19 and 4.23: all 77 tests on the code of the candidate. 4.23 was new and found a dangerous gap: a link to a directory was listed as a directory, so deleting or synchronising could have gone on in what it leads to. Fixed; whatever cannot be told apart counts as a link now |
 | 0.13.0, WebDAV and between systems | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo: 104 tests pass, one skipped. Between OpenSSH, Samba, Nextcloud and Apache: all 13 pass. Since then in `shares.yml`, with the three Samba versions: all green in its first run (51999551304). The second run (52012407941) found a rare fault of the app: a connection cut while it was made again counted as "not a WebDAV server" instead of lost, for a change too. Fixed, with a test that provokes it |
