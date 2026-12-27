@@ -748,7 +748,8 @@ void main() {
 
       test('is recognised at its address, by the name in its certificate', () async {
         final found = await WebDavScout(trustedContext: _trust).look('localhost', port, system: 'x');
-        expect((found?.confirmed, found?.nextcloud, found?.product), (true, true, startsWith('Nextcloud ')));
+        expect((found?.confirmed, found?.nextcloud), (true, true));
+        expect(found?.product, matches(RegExp(r'^Nextcloud \d+\.\d+\.\d+')));
         const strict = WebDavScout();
         final maybe = await strict.look('localhost', port, system: 'nextcloud');
         expect((maybe?.confirmed, maybe?.nextcloud), (false, false));
