@@ -4,7 +4,7 @@ All notable user-visible changes. Format based on
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
-## [0.13.1] – not released yet
+## [0.13.1] – 2026-12-27
 
 Setting up connections gets easier. Everything you have set up stays.
 

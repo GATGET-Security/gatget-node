@@ -3,14 +3,14 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-27 · **Version:** 0.13.1+10, release candidate, **not published**; public: 0.13.0 (beta)
+**Last updated:** 2026-12-27 · **Version:** 0.13.1+10, being released (beta); public before: 0.13.0
 
 ## State
 
-0.13.1 is a release candidate on `claude/determined-hamilton-btev9y`: easier setting up of connections. SMB servers and
+0.13.1 makes connections easier to set up. SMB servers and
 clouds on running Proxmox systems are suggested (ADR 0047), "Add connection" is below the tabs, clearer names, fields
-have their own place for screen readers. The owner wants to publish it later: **do not merge it on your own**,
-and date its section in `CHANGELOG.md` before.
+have their own place for screen readers. The owner allowed its release
+as a pre-release on 2026-12-27.
 
 0.13.0 is public. From this version on, releases also wait for the tests of SMB, WebDAV and
 between systems (`shares.yml`). New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
@@ -147,9 +147,8 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 1. **0.13.0 on a real phone:** install it over 0.12.1, then synchronise folders that may break.
 2. Reports from the public beta.
-3. Publish 0.13.1 when the owner says so.
-4. Validation debt of 0.13.0, reports from the public beta.
-5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
+3. Validation debt of 0.13.0, reports from the public beta.
+4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 
