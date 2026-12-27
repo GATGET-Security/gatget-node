@@ -236,6 +236,32 @@ void main() {
     });
   }
 
+  group('a greeting', () {
+    test('says the version and never signs in', () async {
+      server.dialect = SmbDialect.v302;
+      expect(await SocketTransport.greet('127.0.0.1', port: server.port), '3.0.2');
+      expect(server.asked, [SmbCommand.negotiate]);
+    });
+
+    test('finds nothing in what is no server of SMB, or in silence', () async {
+      final other = await ServerSocket.bind('127.0.0.1', 0);
+      addTearDown(other.close);
+      other.listen((s) => s.add(ascii.encode('SSH-2.0-OpenSSH_9.6\r\n')));
+      const short = Duration(milliseconds: 300);
+      await expectLater(
+        SocketTransport.greet('127.0.0.1', port: other.port, timeout: short),
+        throwsA(isA<SmbException>()),
+      );
+      final silent = await ServerSocket.bind('127.0.0.1', 0);
+      addTearDown(silent.close);
+      silent.listen((s) => s.listen((_) {}, onError: (Object _) {}));
+      await expectLater(
+        SocketTransport.greet('127.0.0.1', port: silent.port, timeout: short),
+        _fails(SmbFailure.timeout),
+      );
+    });
+  });
+
   group('a server that is not who it says', () {
     test('does not know the password: its signature is wrong', () async {
       await expectLater(connect(password: 'other'), _fails(SmbFailure.integrity));

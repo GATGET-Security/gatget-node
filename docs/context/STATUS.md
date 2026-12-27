@@ -3,9 +3,14 @@
 *Living document. Update it at the end of every work session and keep it short.
 Finished items move to CHANGELOG.md.*
 
-**Last updated:** 2026-12-26 · **Version:** 0.13.0+9, public since 2026-12-26 (beta)
+**Last updated:** 2026-12-27 · **Version:** 0.13.1+10, being released (beta); public before: 0.13.0
 
 ## State
+
+0.13.1 makes connections easier to set up. SMB servers and
+clouds on running Proxmox systems are suggested (ADR 0047), "Add connection" is below the tabs, clearer names, fields
+have their own place for screen readers. The owner allowed its release
+as a pre-release on 2026-12-27.
 
 0.13.0 is public. From this version on, releases also wait for the tests of SMB, WebDAV and
 between systems (`shares.yml`). New: SMB and WebDAV clients of our own (ADR 0045, 0046), one file manager for
@@ -20,6 +25,7 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 | Check | Result |
 |---|---|
+| **0.13.1**, tests | `ci.yml` and `shares.yml` green on `548d7d6`: all tests, release APK, Samba 4.15 to 4.23, Nextcloud 31 and 35, each found by the new search without a sign-in. On `502193b` (the same app): SFTP, all flows on Android 7, 14 and 16, the release build on Android 15, where the test now taps the password field where a screen reader would. New pages looked at in pictures: 320 dp with text ×1.3, 393 dp, dark and light |
 | **0.13.0**, tests | `ci.yml` green on `ee1200c`: format, translations, analysis, all 1220 tests, release APK (ARM only). The code of the app is that of `48f4266`; later commits change tests and docs only |
 | 0.13.0, SMB | Samba 4.15, 4.19 and 4.23: all 77 tests on the code of the candidate. 4.23 was new and found a dangerous gap: a link to a directory was listed as a directory, so deleting or synchronising could have gone on in what it leads to. Fixed; whatever cannot be told apart counts as a link now |
 | 0.13.0, WebDAV and between systems | Nextcloud (current and 31), Apache, nginx, rclone and SFTPGo: 104 tests pass, one skipped. Between OpenSSH, Samba, Nextcloud and Apache: all 13 pass. Since then in `shares.yml`, with the three Samba versions: all green in its first run (51999551304). The second run (52012407941) found a rare fault of the app: a connection cut while it was made again counted as "not a WebDAV server" instead of lost, for a change too. Fixed, with a test that provokes it |
@@ -41,14 +47,15 @@ the navigation stays. A new version on `main` is released without an approval (A
 | Files of containers (0.11.0) | 27 live tests on real Proxmox VE 9 and 8 (`proxmox.yml`), privileged and unprivileged: every kind of change, a cut connection, restart, exchange, bind mounts, `sudo`; nothing on the node touched, no process left |
 | Security review of 0.11.0 (ADR 0036) by an independent agent, with attacks on a real SSH server and an imitated node | 9 findings: 1 high (the new owner change could be led to `/etc/passwd`), 2 medium, 6 low; all fixed with tests. Two rechecks of the fixes found one more of the same kind (permissions by name), also fixed: about 29,000 attempts to exchange the name, none got through |
 | Emulators (Android 7, 14, 16) | all flows pass on each, with the new ones for Docker and files; the release build passes on Android 15. One earlier run on Android 7 hung after the app was built, before the first test; the next one passed in 16 minutes, the cause is not known |
-| 0.12.0, tests | `ci.yml` green on `7da22b1`: format, translations, analysis, all tests, release APK builds. Looked at in pictures: 320 dp with text ×1.3, 393 dp, tablet, a cluster with a node that is offline; dark and light |
-| 0.12.0, Proxmox VE 9 and 8 | all live tests pass on `7da22b1`. On the way there: requests without an answer on connections Proxmox was closing (the app kept idle ones too long; fixed, not seen since), and version 8 answers with an error for drives without SMART (the app explains it, test added). Once, on 8, Proxmox gave up twice in a row on a forced stop after its own 10 seconds |
-| 0.12.0, emulators | on `9b4e71f` (the same app as `7da22b1`): all flows on Android 7, 14 and 16, the release build on Android 15 with the new views looked at. The hanging runs on Android 7 were `adb install`, which sometimes never returns there; the script now tries that once more, as long as no test has begun. Remote access (`vpn.yml`) on `7da22b1`: green on Android 10 and 16 |
 | Guest agent "not running" on Proxmox VE 8 | one live test failed once after the merge of 0.12.0 (run 51932077358, "what a look inside says about SSH"), green on the same commit in the release run. Cause: Proxmox pings the agent for 3 seconds before each command; the busy nested VM did not answer in time. Nothing had been handed over. Reading queries now ask once more, writing ones never (ADR 0039, tests with imitated answers) |
 | Release 0.13.0 | public on 2026-12-26 with the first run (52024109843), all its tests green. Looked at from outside: pre-release, immutable, tag at the tested commit `1211b8a`, checksum and certificate right, version code 518364 after 517790, ARM libraries only. The update code of 0.12.1 finds it, downloads it and has no objection. Not installed over 0.12.1 on a device by us |
-| Release 0.12.1 | public on 2026-12-26 with the first run, all its tests green (Android 7, 14, 15, 16, remote access, Proxmox VE 8 and 9, Docker, SFTP). Looked at from outside: pre-release, immutable, tag at the tested commit `e28776e`, checksum and certificate right, version code 517790 after 517565. The update code of 0.12.0 finds and downloads it. Not installed over 0.12.0 on a device by us. Before the merge `adb install` hung on Android 7 in both attempts of one run, before any test; that job was run again and passed. If it comes back: restart Android before the second attempt (`tool/emulator/flows.sh`) |
 
 ## Validation debt
+
+**New in 0.13.1** (never against the production homelab):
+
+- The search on a real homelab: many guests, several bridges, a real reverse proxy (Nginx Proxy Manager, Traefik, Caddy), Windows and NAS systems as VMs, through a VPN
+- TalkBack itself on the forms: only the positions of the fields are tested
 
 **New in 0.13.0** (never against the production homelab):
 
@@ -57,7 +64,6 @@ the navigation stays. A new version on `main` is released without an approval (A
 - A real phone: memory card and USB drive as a folder, a folder taken back by Android, scheduled runs over days with the battery savers of Samsung and others, conflicts and a stop in the middle, TalkBack
 - Synchronising tens of thousands of files, several GiB, over mobile data; two systems with clocks that differ
 - Transfers after a real end of the app and a real power failure of the phone
-- **TalkBack:** on the page of an SSH host the whole card "Sign-in" is reported as the password field, a double tap in its middle would hit the switch (seen with the release build, older than 0.13.0, not fixed). Likely wherever a form section has a single text field
 - An x86_64 device with the APK that has ARM only
 - Installing 0.13.0 over 0.12.1
 
@@ -141,9 +147,8 @@ the navigation stays. A new version on `main` is released without an approval (A
 
 1. **0.13.0 on a real phone:** install it over 0.12.1, then synchronise folders that may break.
 2. Reports from the public beta.
-3. The password field for screen readers (see validation debt).
-4. Validation debt of 0.13.0, reports from the public beta.
-5. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
+3. Validation debt of 0.13.0, reports from the public beta.
+4. Later, optional: automatic single upgrade paths (needs an ADR), clean-up of old images on request, widgets, F-Droid metadata.
 
 ## Open decisions for the project owner
 

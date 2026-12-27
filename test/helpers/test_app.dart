@@ -4,14 +4,18 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatget_node/app/app.dart';
 import 'package:gatget_node/app/providers.dart';
+import 'package:gatget_node/app/share_discovery.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/connection/server_connector.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
+import 'package:gatget_node/data/files/share_finder.dart';
 import 'package:gatget_node/data/repository.dart';
 import 'package:gatget_node/data/servers/server_profile.dart';
 import 'package:gatget_node/data/storage/stores.dart';
 import 'package:gatget_node/features/lock/app_lock.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_shares.dart';
 
 /// Connector that never touches the network: every profile gets a fast demo
 /// repository. Real-server flows are covered by client tests with mocks.
@@ -70,6 +74,7 @@ Future<ProviderContainer> pumpApp(
   KeyValueStore? store,
   ServerConnector? connector,
   DeviceAuthenticator? authenticator,
+  ShareFinder? finder,
   Size size = const Size(412, 915),
   List<Override> overrides = const [],
 }) async {
@@ -84,6 +89,8 @@ Future<ProviderContainer> pumpApp(
       secretStoreProvider.overrideWithValue(MemorySecretStore()),
       serverConnectorProvider.overrideWithValue(connector ?? FakeConnector()),
       deviceAuthenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
+      // Never the addresses of the demo systems for real.
+      shareFinderProvider.overrideWithValue(finder ?? FakeShareFinder()),
       ...overrides,
     ],
   );

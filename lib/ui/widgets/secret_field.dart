@@ -82,34 +82,38 @@ class _SecretFieldState extends State<SecretField> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: widget.controller,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    obscureText: _hidden,
-    autocorrect: false,
-    enableSuggestions: false,
-    enableIMEPersonalizedLearning: false,
-    autofillHints: widget.autofillHints,
-    textInputAction: widget.textInputAction,
-    validator: widget.validator,
-    autovalidateMode: widget.autovalidateMode,
-    onChanged: widget.onChanged,
-    onFieldSubmitted: widget.onSubmitted,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      helperText: widget.helper,
-      helperMaxLines: 3,
-      hintText: widget.hint,
-      errorText: widget.errorText,
-      errorMaxLines: 3,
-      prefixIcon: widget.icon == null ? null : Icon(widget.icon),
-      suffixIcon: _suffixed(
-        context,
-        IconButton(
-          tooltip: _hidden ? context.l10n.showPassword : context.l10n.hidePassword,
-          icon: Icon(_hidden ? LucideIcons.eye : LucideIcons.eyeOff, size: 20),
-          onPressed: widget.enabled ? () => setState(() => _hidden = !_hidden) : null,
+  Widget build(BuildContext context) => Semantics(
+    // Its own place for screen readers: it would take in the text around it.
+    container: true,
+    child: TextFormField(
+      controller: widget.controller,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      obscureText: _hidden,
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+      autofillHints: widget.autofillHints,
+      textInputAction: widget.textInputAction,
+      validator: widget.validator,
+      autovalidateMode: widget.autovalidateMode,
+      onChanged: widget.onChanged,
+      onFieldSubmitted: widget.onSubmitted,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        helperText: widget.helper,
+        helperMaxLines: 3,
+        hintText: widget.hint,
+        errorText: widget.errorText,
+        errorMaxLines: 3,
+        prefixIcon: widget.icon == null ? null : Icon(widget.icon),
+        suffixIcon: _suffixed(
+          context,
+          IconButton(
+            tooltip: _hidden ? context.l10n.showPassword : context.l10n.hidePassword,
+            icon: Icon(_hidden ? LucideIcons.eye : LucideIcons.eyeOff, size: 20),
+            onPressed: widget.enabled ? () => setState(() => _hidden = !_hidden) : null,
+          ),
         ),
       ),
     ),

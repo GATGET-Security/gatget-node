@@ -51,5 +51,6 @@ add a new ADR that supersedes the old one. Do not rewrite history.
 | [0044](0044-without-a-proxmox-server.md) | Using the app without a Proxmox server | Accepted |
 | [0045](0045-own-smb-client.md) | An SMB client of our own | Accepted |
 | [0046](0046-own-webdav-client.md) | A WebDAV client of our own, and Nextcloud | Accepted |
+| [0047](0047-finding-shares-on-known-systems.md) | Finding shares and clouds on known systems, without scanning | Accepted |
 
 Template: Context → Decision → Consequences.

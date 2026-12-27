@@ -4220,6 +4220,21 @@
       }
     }
   },
+  "shFindAgain": "Search again",
+  "shFindAway": "The app searches your Proxmox systems only if it reaches Proxmox at a private address, at home or through a VPN.",
+  "shFindCount": "{count} found in Proxmox",
+  "@shFindCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shFindKnown": "already set up",
+  "shFindNone": "Nothing found in Proxmox. Enter the address yourself.",
+  "shFindNoneCloud": "Nothing found in Proxmox. Enter the address you open in the browser.",
+  "shFindRunning": "Checking your running Proxmox systems …",
+  "shFindUnsure": "Not confirmed: check the certificate first",
   "shFolderAgain": "Choose the folder again",
   "shFolderOther": "This folder belongs to another app. Choose one of the internal storage, a memory card or a USB drive.",
   "shGroup": "Shares and clouds",
@@ -4232,11 +4247,11 @@
   "shKindDavHint": "Cloud storage over HTTPS",
   "shKindDevice": "Folder on this phone",
   "shKindDeviceHint": "You choose it in Android. The app sees nothing else.",
-  "shKindProxmox": "System from Proxmox",
+  "shKindProxmox": "Proxmox system (SSH)",
   "shKindProxmoxHint": "Node, virtual machine or container",
   "shKindSmb": "Network share (SMB)",
   "shKindSmbHint": "NAS, Samba or Windows",
-  "shKindSsh": "SSH server",
+  "shKindSsh": "SSH server (manual)",
   "shKindSshHint": "Files and terminal of a Linux server, NAS or VPS",
   "shMore": "More options",
   "shNameNotHere": "Not possible on this system: {chars} and names such as CON, or a dot or space at the end",
@@ -4258,7 +4273,7 @@
   "shServer": "Server",
   "shShares": "Other shares",
   "shSharesHelp": "Names with commas between them, if the server does not list them itself",
-  "shSmbAddressHelp": "Name or address, also as \\\\nas\\share",
+  "shSmbAddressHelp": "Name or address, also as \\\\nas\\share. After signing in you see all its shares.",
   "shStepCertificate": "Certificate",
   "shStepFiles": "Files are listed",
   "shStepSafe": "Safe connection agreed",

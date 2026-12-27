@@ -7,6 +7,7 @@ import 'package:gatget_node/app/maintenance_providers.dart';
 import 'package:gatget_node/app/providers.dart';
 import 'package:gatget_node/core/proxmox/proxmox.dart';
 import 'package:gatget_node/data/files/file_host.dart';
+import 'package:gatget_node/data/files/share_finder.dart';
 import 'package:gatget_node/data/demo/demo_files.dart';
 import 'package:gatget_node/data/demo/demo_maintenance.dart';
 import 'package:gatget_node/data/demo/demo_repository.dart';
@@ -49,11 +50,13 @@ Future<({ProviderContainer app, ProvingBackend backend})> realFilesApp(
   Size size = const Size(412, 915),
   // Instead of the simulated files for every host.
   List<Override>? connections,
+  ShareFinder? finder,
 }) async {
   final backend = ProvingBackend(DemoMaintenanceBackend(DemoProxmoxRepository(latency: Duration.zero)));
   final app = await pumpApp(
     tester,
     size: size,
+    finder: finder,
     connector: FakeConnector(
       client: ProxmoxClient(
         endpoint: homeServer.endpoint,

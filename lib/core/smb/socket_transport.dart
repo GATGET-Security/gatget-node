@@ -140,15 +140,17 @@ final class SocketTransport implements SmbTransport {
 
   // --- Beginning ----------------------------------------------------------------
 
-  Future<void> _handshake(SmbLogin login, SmbProgress? onStep) async {
-    final random = Random.secure();
+  /// The offer of this app and what the server makes of it.
+  Future<({_Exchange hello, ByteReader r, int dialect, int can, Uint8List guid})> _negotiate(
+    List<int> dialects,
+    Random random,
+  ) async {
     Uint8List some(int n) => Uint8List.fromList(List.generate(n, (_) => random.nextInt(256)));
     // A new one every time: it would show that it is the same device.
     final guid = some(16);
-    const signingRequired = 2;
     // Large requests, and encryption for the versions that ask this way.
-    final can = login.dialects.any((d) => d >= SmbDialect.v300) ? 0x44 : 0x04;
-    final hello = await _exchange(SmbCommand.negotiate, _offer(login.dialects, can, guid, some(32)));
+    final can = dialects.any((d) => d >= SmbDialect.v300) ? 0x44 : 0x04;
+    final hello = await _exchange(SmbCommand.negotiate, _offer(dialects, can, guid, some(32)));
     if (hello.status != NtStatus.success) {
       throw SmbException(
         hello.status == NtStatus.notSupported ? SmbFailure.dialectRefused : SmbFailure.protocol,
@@ -159,9 +161,41 @@ final class SocketTransport implements SmbTransport {
     final r = ByteReader(hello.answer);
     if (r.u16(_header) != 65) throw const SmbException.protocol('negotiation');
     final dialect = r.u16(_header + 4);
-    if (!login.dialects.contains(dialect)) {
+    if (!dialects.contains(dialect)) {
       throw SmbException(SmbFailure.dialectRefused, detail: SmbDialect.name(dialect));
     }
+    return (hello: hello, r: r, dialect: dialect, can: can, guid: guid);
+  }
+
+  /// Asks which version a server speaks, such as `3.1.1`, and hangs up. No
+  /// name, no password and no sign-in: this only tells whether the app could
+  /// use the server. Throws [SmbException] if not.
+  static Future<String> greet(String host, {int port = 445, Duration timeout = const Duration(seconds: 3)}) async {
+    final login = SmbLogin(host: host, port: port, timeout: timeout);
+    final t = SocketTransport._(await _reach(login, null), timeout * 2, null);
+    try {
+      final (hello: _, :r, :dialect, can: _, guid: _) = await t
+          ._negotiate(login.dialects, Random.secure())
+          .timeout(timeout);
+      if (!Spnego.offersNtlm(r.slice(r.u16(_header + 56), r.u16(_header + 58)))) {
+        throw const SmbException(SmbFailure.authUnsupported);
+      }
+      return SmbDialect.name(dialect);
+    } on TimeoutException {
+      throw const SmbException(SmbFailure.timeout, detail: 'no answer');
+    } on SmbException {
+      rethrow;
+    } on Object catch (e) {
+      throw SmbException.protocol('greeting: ${e.runtimeType}');
+    } finally {
+      t._end(const SmbException(SmbFailure.lost));
+    }
+  }
+
+  Future<void> _handshake(SmbLogin login, SmbProgress? onStep) async {
+    final random = Random.secure();
+    final (:hello, :r, :dialect, :can, :guid) = await _negotiate(login.dialects, random);
+    const signingRequired = 2;
     final abilities = r.u32(_header + 24);
     _large = abilities & 0x4 != 0;
     int most(int place) {

@@ -6493,6 +6493,33 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get shFindAgain => 'Erneut suchen';
+
+  @override
+  String get shFindAway =>
+      'Die App durchsucht deine Proxmox-Systeme nur, wenn sie Proxmox über eine private Adresse erreicht, also zu Hause oder per VPN.';
+
+  @override
+  String shFindCount(int count) {
+    return '$count in Proxmox gefunden';
+  }
+
+  @override
+  String get shFindKnown => 'bereits eingerichtet';
+
+  @override
+  String get shFindNone => 'In Proxmox nichts gefunden. Gib die Adresse selbst ein.';
+
+  @override
+  String get shFindNoneCloud => 'In Proxmox nichts gefunden. Gib die Adresse ein, die du im Browser öffnest.';
+
+  @override
+  String get shFindRunning => 'Deine laufenden Proxmox-Systeme werden geprüft …';
+
+  @override
+  String get shFindUnsure => 'Nicht bestätigt: erst Zertifikat prüfen';
+
+  @override
   String get shFolderAgain => 'Ordner neu auswählen';
 
   @override
@@ -6532,7 +6559,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shKindDeviceHint => 'Du wählst ihn in Android aus. Mehr sieht die App nicht.';
 
   @override
-  String get shKindProxmox => 'System aus Proxmox';
+  String get shKindProxmox => 'Proxmox-System (SSH)';
 
   @override
   String get shKindProxmoxHint => 'Node, virtuelle Maschine oder Container';
@@ -6544,7 +6571,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shKindSmbHint => 'NAS, Samba oder Windows';
 
   @override
-  String get shKindSsh => 'SSH-Server';
+  String get shKindSsh => 'SSH-Server (manuell)';
 
   @override
   String get shKindSshHint => 'Dateien und Terminal eines Linux-Servers, NAS oder VPS';
@@ -6592,7 +6619,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shSharesHelp => 'Namen mit Komma getrennt, falls der Server sie nicht selbst auflistet';
 
   @override
-  String get shSmbAddressHelp => 'Name oder Adresse, auch als \\\\nas\\freigabe';
+  String get shSmbAddressHelp =>
+      'Name oder Adresse, auch als \\\\nas\\freigabe. Nach der Anmeldung siehst du alle Freigaben.';
 
   @override
   String get shStepCertificate => 'Zertifikat';

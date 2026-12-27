@@ -7,5 +7,6 @@ export 'nextcloud_login.dart';
 export 'webdav_address.dart';
 export 'webdav_client.dart';
 export 'webdav_diagnosis.dart';
+export 'webdav_discovery.dart';
 export 'webdav_exception.dart';
 export 'webdav_place.dart';

@@ -63,6 +63,7 @@ final class WebDavClient {
     SecurityContext? trustedContext,
     this.patience = const WebDavPatience(),
     String userAgent = 'GATGET-Node',
+    String? via,
     this._answered = false,
   }) : _credentials = username == null || password == null
            ? null
@@ -76,6 +77,23 @@ final class WebDavClient {
        ) {
     // A part of a file has to be that part, and not of something packed.
     _http = _tls.create()..autoUncompress = false;
+    if (via != null) {
+      // To this address instead of the one the name leads to. The certificate
+      // still has to be for the name.
+      _http.findProxy = (_) => 'DIRECT';
+      _http.connectionFactory = (uri, _, _) async {
+        final task = await Socket.startConnect(via, uri.port);
+        final secure = task.socket.then(
+          (raw) => SecureSocket.secure(
+            raw,
+            host: uri.host,
+            context: _tls.securityContext,
+            onBadCertificate: (c) => _tls.acceptCertificate(c, uri.host),
+          ),
+        );
+        return ConnectionTask.fromSocket(secure, task.cancel);
+      };
+    }
   }
 
   final WebDavAddress address;

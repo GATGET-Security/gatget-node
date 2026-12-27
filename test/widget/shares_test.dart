@@ -15,8 +15,10 @@ import 'package:gatget_node/data/files/share_exception.dart';
 import 'package:gatget_node/data/files/share_setup.dart';
 import 'package:gatget_node/features/files/files_page.dart';
 import 'package:gatget_node/features/files/share_page.dart';
+import 'package:gatget_node/ui/widgets/area_page.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/fake_shares.dart';
 import '../helpers/files_app.dart';
 import 'backup_flows_test.dart' show settle;
 
@@ -114,7 +116,7 @@ void main() {
   late List<(ShareHost, String)> opened;
   Object? refuse;
 
-  Future<ProviderContainer> start(WidgetTester tester) async {
+  Future<ProviderContainer> start(WidgetTester tester, {FakeShareFinder? finder}) async {
     setup = _Setup();
     folders = _Folders();
     opened = [];
@@ -128,6 +130,7 @@ void main() {
 
     final t = await realFilesApp(
       tester,
+      finder: finder,
       connections: [
         browserProvider.overrideWithValue((_) async => true),
         shareSetupProvider.overrideWithValue(setup),
@@ -196,6 +199,103 @@ void main() {
     final host = app.read(shareHostsProvider).single;
     expect(host.port, 4450);
     expect(await app.read(boundSecretsProvider).has(host.secretKey, host.credentialBinding), isTrue);
+  });
+
+  group('found on the systems of Proxmox', () {
+    String typed(WidgetTester tester, String label) => tester.widget<TextFormField>(field(label)).controller!.text;
+
+    testWidgets('SMB: only running systems are asked, address and name are filled in, nothing else', (tester) async {
+      final finder = FakeShareFinder();
+      finder.gate = Completer();
+      final app = await start(tester, finder: finder);
+      expect(finder.looked, isEmpty, reason: 'nobody has asked for it yet');
+      await add(tester, 'Network share (SMB)');
+      expect(find.text('Checking your running Proxmox systems …'), findsOneWidget);
+      // The fields can be used all the time.
+      await type(tester, 'User name', 'anna');
+      tester.testTextInput.hide();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      final overview = (await app.read(repositoryProvider).overview());
+      final off = {
+        for (final g in overview.guests)
+          if (!g.isRunning) g.name,
+      };
+      expect(off, isNotEmpty);
+      final name = finder.looked.keys.last;
+      finder.there[name] = [FakeShareFinder.smb(name, '192.0.2.20')];
+      finder.gate!.complete();
+      await settle(tester);
+      expect(finder.looked.keys.toSet().intersection(off), isEmpty);
+      expect(finder.looked[name], isNotEmpty, reason: 'the addresses Proxmox reports');
+      await _tap(tester, find.text(name));
+      expect((typed(tester, 'Server'), typed(tester, 'Display name')), ('192.0.2.20', name));
+      expect((typed(tester, 'User name'), typed(tester, 'Password')), ('anna', ''));
+      expect(opened, isEmpty, reason: 'only the user connects');
+      await type(tester, 'Password', 'right');
+      await _tap(tester, find.text('Connect and save'));
+      expect(app.read(shareHostsProvider).single.host, '192.0.2.20');
+      expect(find.byType(FilePane), findsOneWidget);
+      expect(find.text('Media'), findsWidgets, reason: 'the shares of the server');
+    });
+
+    testWidgets('a cloud that is not confirmed says so, and its certificate is still looked at', (tester) async {
+      final finder = FakeShareFinder();
+      await start(tester, finder: finder);
+      finder.there['Pi-hole'] = [
+        FakeShareFinder.cloud('proxy', 'cloud.example'),
+        FakeShareFinder.cloud('old cloud', '192.0.2.30', confirmed: false),
+      ];
+      await add(tester, 'Nextcloud or WebDAV');
+      expect(find.text('2 found in Proxmox'), findsOneWidget);
+      expect(find.textContaining('Not confirmed'), findsOneWidget);
+      await _tap(tester, find.text('proxy'));
+      expect((typed(tester, 'Address'), typed(tester, 'Display name')), ('https://cloud.example', 'Nextcloud'));
+      // Another choice replaces the name it filled in itself.
+      await _tap(tester, find.text('2 found in Proxmox'));
+      await _tap(tester, find.text('old cloud'));
+      expect((typed(tester, 'Address'), typed(tester, 'Display name')), ('https://192.0.2.30', 'old cloud'));
+      await _tap(tester, find.text('Next'));
+      expect(find.textContaining(_pin), findsWidgets);
+      expect(setup.settled, isEmpty);
+    });
+
+    testWidgets('results do not move the fields while somebody types, and a typed name stays', (tester) async {
+      final finder = FakeShareFinder()..gate = Completer();
+      finder.there['Pi-hole'] = [FakeShareFinder.smb('Pi-hole', '192.0.2.40')];
+      await start(tester, finder: finder);
+      await add(tester, 'Network share (SMB)');
+      await type(tester, 'Display name', 'Mine');
+      final before = tester.getTopLeft(field('Server'));
+      finder.gate!.complete();
+      await settle(tester);
+      expect(find.text('1 found in Proxmox'), findsOneWidget);
+      expect(find.text('Pi-hole'), findsNothing);
+      expect(tester.getTopLeft(field('Server')), before);
+      await _tap(tester, find.text('1 found in Proxmox'));
+      await _tap(tester, find.text('Pi-hole'));
+      expect((typed(tester, 'Server'), typed(tester, 'Display name')), ('192.0.2.40', 'Mine'));
+    });
+
+    testWidgets('nothing is asked away from home, and by hand it always goes', (tester) async {
+      final finder = FakeShareFinder(near: false);
+      final app = await start(tester, finder: finder);
+      await add(tester, 'Network share (SMB)');
+      expect(find.textContaining('only if it reaches Proxmox at a private address'), findsOneWidget);
+      expect(finder.looked, isEmpty);
+      await type(tester, 'Server', 'nas.invalid');
+      await type(tester, 'User name', 'anna');
+      await type(tester, 'Password', 'right');
+      await _tap(tester, find.text('Connect and save'));
+      expect(app.read(shareHostsProvider).single.host, 'nas.invalid');
+    });
+  });
+
+  testWidgets('the button is right below the tabs', (tester) async {
+    await start(tester);
+    final bar = tester.getRect(find.byType(AreaTabBar));
+    final button = tester.getRect(find.widgetWithText(FilledButton, 'Add connection'));
+    expect(button.top - bar.bottom, inInclusiveRange(0, 24));
   });
 
   testWidgets('a cloud: certificate first, then the browser, never http', (tester) async {

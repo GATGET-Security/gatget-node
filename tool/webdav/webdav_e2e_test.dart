@@ -742,8 +742,18 @@ void main() {
 
   for (final server in clouds) {
     group('${server.name} only', () {
-      final where = 'localhost:${_env[server.port]}';
+      final port = int.parse(_env[server.port]!);
+      final where = 'localhost:$port';
       final password = _env['PASSWORD']!;
+
+      test('is recognised at its address, by the name in its certificate', () async {
+        final found = await WebDavScout(trustedContext: _trust).look('localhost', port, system: 'x');
+        expect((found?.confirmed, found?.nextcloud), (true, true));
+        expect(found?.product, matches(RegExp(r'^Nextcloud \d+\.\d+\.\d+')));
+        const strict = WebDavScout();
+        final maybe = await strict.look('localhost', port, system: 'nextcloud');
+        expect((maybe?.confirmed, maybe?.nextcloud), (false, false));
+      });
 
       test('is found, also by e-mail and in a path of its own', () async {
         for (final (typed, root, user, files) in [

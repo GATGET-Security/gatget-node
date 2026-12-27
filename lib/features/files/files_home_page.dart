@@ -104,6 +104,16 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
         storageKey: 'files-home',
         padding: AppTheme.pagePadding,
         children: [
+          // Right below the tabs, and always at the same place.
+          if (!demo && !searching)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: FilledButton.tonalIcon(
+                onPressed: () => unawaited(_add()),
+                icon: const Icon(LucideIcons.plus, size: 18),
+                label: Text(l.shAdd),
+              ),
+            ),
           const ConnectionNotice(),
           if (searching)
             Padding(
@@ -124,18 +134,10 @@ class _FilesHomePageState extends ConsumerState<FilesHomePage> {
             if (hosts.isEmpty)
               Card(
                 margin: const EdgeInsets.only(bottom: 12),
-                child: EmptyHint(
-                  icon: LucideIcons.folderOpen,
-                  text: l.shHomeEmpty,
-                  action: FilledButton.icon(
-                    onPressed: () => unawaited(_add()),
-                    icon: const Icon(LucideIcons.plus, size: 18),
-                    label: Text(l.shAdd),
-                  ),
-                ),
+                child: EmptyHint(icon: LucideIcons.folderOpen, text: l.shHomeEmpty),
               ),
           ],
-          SystemList(hosts: hosts, query: query, onAdd: demo || hosts.isEmpty ? null : () => unawaited(_add())),
+          SystemList(hosts: hosts, query: query),
           if (!searching && hosts.isNotEmpty) ...[
             if (demo)
               Padding(

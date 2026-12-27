@@ -5,5 +5,6 @@ library;
 
 export 'client.dart';
 export 'smb_exception.dart';
+export 'socket_transport.dart' show SocketTransport;
 export 'srvsvc.dart' show SmbShare;
 export 'transport.dart';
